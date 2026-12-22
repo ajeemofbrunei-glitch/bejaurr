@@ -484,6 +484,8 @@ const blobTex = texOf(cnv(64, 64, (g, w) => { const r = g.createRadialGradient(3
 const glowTex = texOf(cnv(128, 128, (g, w) => { const r = g.createRadialGradient(64, 64, 2, 64, 64, 64); r.addColorStop(0, 'rgba(255,200,120,.9)'); r.addColorStop(.5, 'rgba(255,170,80,.25)'); r.addColorStop(1, 'rgba(255,160,60,0)'); g.fillStyle = r; g.fillRect(0, 0, w, w); }));
 
 // photo textures (Poly Haven, CC0) fetched at build time into assets/tex; the drawn ones stay if they're missing
+// shop-front atlas tiles by town (assets/facades/atlas.json lists the same)
+const FAC_N = 13, FAC_SETS = { seria: [0, 1, 2, 3, 4, 5, 6, 7], kb: [8, 9], tutong: [10, 11, 12] };
 async function loadFacades() { try { const r = await fetch('assets/facades/atlas.json'); if (!r.ok) return; const a = await r.json(); new THREE.TextureLoader().load('assets/facades/atlas.jpg', t => { t.anisotropy = ANISO; t.generateMipmaps = true; wallU.tFac.value = t; wallU.uFac.value.set(1, a.cols, a.count, a.bay || 6.5); if (a.credit) $('texCredit').textContent += ' ' + a.credit; }); } catch (_) {} }
 // asphalt grain and painted-line glass beads from Strada by Leonxlnx and contributors (MIT): normal and roughness detail for the roads and their markings
 async function loadStrada() { try {
@@ -668,7 +670,7 @@ const bldChunks = []; let bldT = 0;
         if (r && !r.s.trunk && r.s.t !== 'R' && r.d < Math.max(b.hw, b.hd) + 14) { const dx = r.px - b.x, dy = r.py - b.y, u = dx * b.c + dy * b.s, w = -dx * b.s + dy * b.c, side = Math.abs(u) / b.hw > Math.abs(w) / b.hd;
           // local x of the box is the w side, local z the d side; the face looking at the street gets the photo
           const fx = side ? Math.sign(u) || 1 : 0, fz = side ? 0 : Math.sign(w) || 1, flen = side ? b.d : b.w;
-          if (flen > 5) { face.set([fx, fz, rnd(), 1], i * 4); h = 7.6 + rnd() * 1.6; } } }
+          if (flen > 5) { const set = FAC_SETS[b.x < -6000 ? 'kb' : b.x > 25000 ? 'tutong' : 'seria'], tile = set[Math.floor(rnd() * set.length)]; face.set([fx, fz, (tile + .5) / FAC_N, 1], i * 4); h = 7.6 + rnd() * 1.6; } } }
       b.h = h;
       q.setFromEuler(e.set(0, -b.a, 0));
       const hb = Math.min(H(b.x - b.hw, b.y - b.hd), H(b.x + b.hw, b.y + b.hd), H(b.x, b.y)), top = H(b.x, b.y) + h; m.compose(V(b.x, hb - 1.2, b.y), q, V(b.w, top - hb + 1.2, b.d)); walls.setMatrixAt(i, m); walls.setColorAt(i, L(WALL[Math.floor(rnd() * WALL.length)]));
