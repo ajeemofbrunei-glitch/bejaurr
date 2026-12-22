@@ -1,0 +1,21 @@
+name: Fetch Mapillary street photos
+on:
+  push:
+    branches: [smoke]
+    paths: ['.github/workflows/mapillary.yml', 'tools/fetch_mapillary.py']
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: smoke }
+      - run: pip install pillow >/dev/null
+      - name: Fetch
+        env: { MLY: '${{ secrets.MAPILLARY_TOKEN }}' }
+        run: python3 tools/fetch_mapillary.py
+      - name: Commit
+        run: |
+          git config user.name github-actions; git config user.email github-actions@users.noreply.github.com
+          git add mapillary && git commit -m "Mapillary street photos" && git push || true
