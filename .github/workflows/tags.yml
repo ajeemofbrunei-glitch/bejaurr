@@ -1,0 +1,28 @@
+name: Read extra OpenStreetMap tags
+on:
+  workflow_dispatch:
+  push:
+    branches: [tags]
+    paths:
+      - tools/fetch_tags.py
+      - .github/workflows/tags.yml
+permissions:
+  contents: write
+jobs:
+  tags:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python tools/fetch_tags.py data-tags.js && ls -la data-tags.js
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data-tags.js
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -m "Extra OpenStreetMap tags (ODbL)"
+          for i in 1 2 3; do git pull --rebase && git push && break; sleep 5; done
