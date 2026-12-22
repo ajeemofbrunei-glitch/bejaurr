@@ -5,7 +5,8 @@ from PIL import Image
 
 src, out = '/tmp/imp', 'assets/trees'
 os.makedirs(out, exist_ok=True)
-man = {'credit': 'Plants rendered from Poly Haven models (CC0)', 'plants': {}}
+man = json.load(open(f'{out}/manifest.json')) if os.path.exists(f'{out}/manifest.json') else {'credit': 'Plant pictures rendered from free 3D models', 'plants': {}}
+man['credit'] = 'Plant pictures rendered from Poly Haven models (CC0) and vinish.dev jungle models (CC BY 4.0)'
 for aid in sys.argv[1:]:
     jf = f'{src}/{aid}.json'
     if not os.path.exists(jf): print('missing', aid); continue
