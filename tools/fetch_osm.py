@@ -3,7 +3,10 @@
 Map data (c) OpenStreetMap contributors, ODbL 1.0. Read through the Overpass API.
 Same format as data.js: metres from lon 114.3175, lat 4.605, x = east, y = south.
 """
-import json, math, sys, time, urllib.request, urllib.parse
+import json, math, sys, time, socket, urllib.request, urllib.parse
+import xml.etree.ElementTree as ET
+_gai = socket.getaddrinfo
+socket.getaddrinfo = lambda *a, **k: [r for r in _gai(*a, **k) if r[0] == socket.AF_INET] or _gai(*a, **k)  # the runner has no IPv6 route
 
 S, W, N, E = 4.560, 114.165, 4.625, 114.345   # south, west, north, east
 LON0, LAT0 = 114.3175, 4.605
@@ -84,10 +87,45 @@ def code(t):
     if t.get('natural') == 'wood' or t.get('landuse') == 'forest': return 'F'
     return 'G'
 
-d = fetch(); ways, blds = [], []
+def fetch_api():
+    """OSM API /map in tiles, turned into the same shape as Overpass 'out geom'."""
+    nodes, wys = {}, {}
+    nx, ny = 6, 2
+    for i in range(nx):
+        for j in range(ny):
+            w = W + (E - W) * i / nx; e = W + (E - W) * (i + 1) / nx; s_ = S + (N - S) * j / ny; n = S + (N - S) * (j + 1) / ny
+            url = f'https://api.openstreetmap.org/api/0.6/map?bbox={w:.5f},{s_:.5f},{e:.5f},{n:.5f}'
+            for attempt in range(4):
+                try:
+                    req = urllib.request.Request(url, headers={'User-Agent': 'bejaurr-build/1.0'})
+                    with urllib.request.urlopen(req, timeout=300) as r: root = ET.parse(r).getroot()
+                    break
+                except Exception as ex:
+                    print('osm api failed', url, attempt, ex); time.sleep(15)
+            else: raise SystemExit('OSM API did not answer')
+            for nd in root.iter('node'): nodes[nd.get('id')] = (float(nd.get('lat')), float(nd.get('lon')))
+            for wy in root.iter('way'): wys[wy.get('id')] = ([x.get('ref') for x in wy.iter('nd')], {t.get('k'): t.get('v') for t in wy.iter('tag')})
+            print('tile', i, j, len(nodes), len(wys)); time.sleep(2)
+    els = []
+    for wid, (refs, tags) in wys.items():
+        if not any(k in tags for k in ('highway', 'building', 'natural', 'waterway', 'landuse', 'leisure')): continue
+        g = [{'lat': nodes[r][0], 'lon': nodes[r][1]} for r in refs if r in nodes]
+        els.append({'type': 'way', 'tags': tags, 'geometry': g})
+    return {'elements': els}
+
+import re
+HW = re.compile(r'^(motorway|trunk|primary|secondary|tertiary|residential|unclassified|living_street)(_link)?$')
+def wanted(t):
+    return bool(HW.match(t.get('highway', ''))) or 'building' in t or t.get('natural') in ('coastline', 'water', 'wood') or t.get('waterway') in ('river', 'canal', 'stream') or t.get('landuse') in ('forest', 'grass', 'recreation_ground') or t.get('leisure') in ('park', 'pitch')
+
+try: d = fetch_api()
+except SystemExit as ex: print(ex); d = fetch()
+ways, blds = [], []
 for el in d.get('elements', []):
     if el.get('type') != 'way' or 'geometry' not in el: continue
-    t = el.get('tags', {}); pts = [xy(p) for p in el['geometry']]
+    t = el.get('tags', {})
+    if not wanted(t): continue
+    pts = [xy(p) for p in el['geometry']]
     if 'building' in t and 'highway' not in t:
         if len(pts) < 3: continue
         _, cx, cy, w, dd, a = obb(pts)
