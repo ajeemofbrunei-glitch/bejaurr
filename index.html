@@ -1579,12 +1579,14 @@ function buildCockpit() {
   add(new THREE.BoxGeometry(.03, .025, Wi - .04), mAcc, x0 - .05, dy - .12, 0);
   // the cluster hood in front of the driver and the dials under it
   const hood = st.cl === 'wide' ? .62 : .4;
-  add(new THREE.BoxGeometry(.2, .03, hood), mDash, x0 + .07, dy + .07, st.cl === 'wide' ? dz - .1 : dz, 0, 0, .12, true);
-  add(new THREE.BoxGeometry(.16, .1, .03), mDash, x0 + .06, dy + .03, (st.cl === 'wide' ? dz - .1 : dz) + hood / 2);
-  add(new THREE.BoxGeometry(.16, .1, .03), mDash, x0 + .06, dy + .03, (st.cl === 'wide' ? dz - .1 : dz) - hood / 2);
+  const hz = st.cl === 'wide' ? dz - .1 : dz;
+  add(new THREE.BoxGeometry(.2, .03, hood), mDash, x0 + .12, dy + .16, hz, 0, 0, .08, true);
+  add(new THREE.BoxGeometry(.03, .025, hood), mDash, x0 + .03, dy + .145, hz);
+  for (const s2 of [1, -1]) add(new THREE.BoxGeometry(.18, .17, .025), mDash, x0 + .11, dy + .075, hz + s2 * hood / 2);
+  add(new THREE.BoxGeometry(.03, .16, hood), mBlack, x0 + .16, dy + .08, hz);
   [CK.clCtx, CK.clTex] = ckCanvas(512, 200);
   const clW = st.cl === 'wide' ? .56 : .34, cl = new THREE.Mesh(new THREE.PlaneGeometry(clW, clW * 200 / 512), new THREE.MeshBasicMaterial({ map: CK.clTex, toneMapped: false }));
-  cl.position.set(x0 + .12, dy + .005, st.cl === 'wide' ? dz - .1 : dz); cl.rotation.set(0, -Math.PI / 2, 0); cl.rotateX(-.18); G.add(cl);
+  cl.position.set(x0 + .14, dy + .075, hz); cl.rotation.set(0, -Math.PI / 2, 0); cl.rotateX(-.12); G.add(cl);
   // the centre screen, floating on top or set into the dash
   if (st.scr && st.cl !== 'wide') { const [sw, sh, kind] = st.scr; [CK.scCtx, CK.scTex] = ckCanvas(512, Math.round(512 * sh / sw));
     const sy = kind === 'float' ? dy + sh / 2 - .01 : dy - sh / 2 - .04, sx = kind === 'float' ? x0 + .2 : x0 + .03;
@@ -1599,12 +1601,12 @@ function buildCockpit() {
   add(new THREE.CylinderGeometry(.008, .01, .14, 8), mGrip, ex + .25, dy - .48, -.03);
   add(new THREE.SphereGeometry(.03, 12, 8), mGrip, ex + .25, dy - .41, -.03);
   // steering wheel on its column; the inner group turns with the front wheels
-  const piv = new THREE.Group(); piv.position.set(ex + .4, ey - .36, dz); piv.rotation.z = st.upright ? -.62 : -.42; G.add(piv);
+  const piv = new THREE.Group(); piv.position.set(ex + .5, ey - .45, dz); piv.rotation.z = st.upright ? -.62 : -.42; G.add(piv);
   const spin = new THREE.Group(); piv.add(spin); CK.wheel = spin;
   const R = st.thin ? .2 : .18, rim = new THREE.TorusGeometry(R, st.thin ? .011 : .019, 10, 40); rim.rotateY(Math.PI / 2);
   const mRim = st.thin ? M(0xe8dcc4, .4) : mGrip; spin.add(new THREE.Mesh(rim, mRim));
   const hub = new THREE.CylinderGeometry(.065, .07, .05, 18); hub.rotateZ(Math.PI / 2); spin.add(new THREE.Mesh(hub, mBlack));
-  for (const a of st.thin ? [0, 2.09, 4.19] : [Math.PI / 2, -Math.PI / 2, Math.PI]) { const sp = new THREE.Mesh(new THREE.BoxGeometry(.018, .028, R - .05), a === Math.PI && !st.thin ? mBlack : mAcc); sp.position.set(0, Math.cos(a) * (R / 2 + .02), Math.sin(a) * (R / 2 + .02)); sp.rotation.x = -a; spin.add(sp); }
+  for (const a of st.thin ? [0, 2.09, 4.19] : [Math.PI / 2, -Math.PI / 2, Math.PI]) { const sp = new THREE.Mesh(new THREE.BoxGeometry(.018, .028, R - .05), a === Math.PI && !st.thin ? mBlack : mAcc); sp.position.set(0, Math.cos(a) * (R / 2 + .02), Math.sin(a) * (R / 2 + .02)); sp.rotation.x = a - Math.PI / 2; spin.add(sp); }
   const col = new THREE.CylinderGeometry(.035, .045, .3, 10); col.rotateZ(Math.PI / 2); const cm = new THREE.Mesh(col, mBlack); cm.position.x = .17; piv.add(cm);
   // pillars, roof lining, sun visors and the door panels
   const Ab = (s) => new THREE.Vector3(gx + .02, dy, s * (Wi / 2 - .02)), At = (s) => new THREE.Vector3(gtop - .02, Hc - .06, s * (Wi / 2 - .1));
@@ -2070,7 +2072,7 @@ function frame(now) {
     const ca = S.h + look + lookK, cx = Math.cos(ca), cz = Math.sin(ca);
     if (S.cam === 0) { const d = 7 + c.L, ht = 2.4 + c.W * .9 + lookP * 8; tmp.set(S.x - cx * d, hc + ht, S.y - cz * d); tmp.y = Math.max(tmp.y, H(tmp.x, tmp.z) + 1.5); tmp2.set(S.x + fx * 5, hc + 1.3, S.y + fy * 5); }
     else if (S.cam === 1) { const hy = hc + Math.max(...c.glass.map(p => p[1])) - .2; tmp.set(S.x + fx * (c.glass[0][0] - .6), hy, S.y + fy * (c.glass[0][0] - .6)); tmp2.set(tmp.x + cx * 20, hy - .6 + lookP * 6, tmp.z + cz * 20); }
-    else if (S.cam === 4) { buildCockpit(); player.grp.updateMatrixWorld(); const pr = camera.aspect < 1, a = look + lookK + (pr ? -.1 : -.04); player.grp.localToWorld(tmp.copy(CK.eye)); player.grp.localToWorld(tmp2.set(CK.eye.x + Math.cos(a) * 20, CK.eye.y - (pr ? 4.6 : 2.6) + lookP * 6, CK.eye.z + Math.sin(a) * 20)); }
+    else if (S.cam === 4) { buildCockpit(); player.grp.updateMatrixWorld(); const pr = camera.aspect < 1, a = look + lookK + (pr ? -.1 : -.07); player.grp.localToWorld(tmp.copy(CK.eye)); player.grp.localToWorld(tmp2.set(CK.eye.x + Math.cos(a) * 20, CK.eye.y - (pr ? 3 : 1.6) + lookP * 6, CK.eye.z + Math.sin(a) * 20)); }
     else if (S.cam === 2) { tmp.set(S.x - cx * 34, hc + 62, S.y - cz * 34); tmp2.set(S.x + fx * 8, hc, S.y + fy * 8); }
     else { const d = 9 + c.L * 1.2, ht = 2.2 + lookP * 12; tmp.set(S.x - cx * d, hc + ht, S.y - cz * d); tmp.y = Math.max(tmp.y, H(tmp.x, tmp.z) + 1.2); tmp2.set(S.x, hc + 1, S.y); }
   }
@@ -2078,7 +2080,7 @@ function frame(now) {
   camPos.lerp(tmp, k); camLook.lerp(tmp2, camSnap || S.cam === 1 || inCab ? 1 : 1 - Math.exp(-dt * 8)); camSnap = false;
   camera.position.copy(camPos); camera.lookAt(camLook); updHeadGlow(); if (LANDMARK.water) LANDMARK.water.offset.y = (performance.now() / 1000 * -.9) % 1;
   camera.fov = inCab ? (camera.aspect < 1 ? 80 : 64) + Math.min(6, Math.abs(S.v) * .12) : (camera.aspect < 1 ? 74 : 60) + Math.min(14, Math.abs(S.v) * .3); camera.near = inCab ? .05 : .4; camera.updateProjectionMatrix(); document.body.classList.toggle('incab', inCab);
-  player.body.visible = !((S.cam === 1 || S.cam === 4) && !inGarage);
+  player.body.visible = !((S.cam === 1 || S.cam === 4) && !inGarage); player.wheels.forEach(w => { w.visible = !inCab; }); carFill.visible = !inCab;
   // world follows the camera
   updateWipe(dt, (S.cam === 1 || S.cam === 4) && !inGarage && running && (curWx > 1 || drops.length > 0 || S.wipe === 1));
   const sd = scene.userData.sunDir; sun.position.set(S.x + sd[0] * 200, sd[1] * 200, S.y + sd[2] * 200); sun.target.position.set(S.x, hc, S.y); sun.position.y += hc;
