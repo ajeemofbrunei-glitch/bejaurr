@@ -198,6 +198,8 @@ body.nohud #map{display:none}
 <script src="data.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
+addEventListener('error', e => { document.documentElement.dataset.err = (e.message || 'error') + ' @' + (e.lineno || 0); });
+addEventListener('unhandledrejection', e => { document.documentElement.dataset.err = 'promise: ' + ((e.reason && (e.reason.stack || e.reason.message)) || e.reason); });
 (async () => {
 const $ = id => document.getElementById(id);
 if (!window.THREE || !window.SERIA_WAYS) { $('load').textContent = 'Could not load the 3D engine. Check your connection and reload.'; throw new Error('missing'); }
@@ -1118,7 +1120,9 @@ const camPos = new THREE.Vector3(), camLook = new THREE.Vector3(), tmp = new THR
 function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); if (composer) { composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(w, h); } camera.aspect = w / h; camera.updateProjectionMatrix(); }
 addEventListener('resize', resize); resize();
 
+let frameN = 0;
 function frame(now) {
+  if (++frameN % 30 === 1) document.documentElement.dataset.f = frameN;
   const dt = Math.min(.05, (now - last) / 1000); last = now; const t = (now - t0) / 1000;
   let road = null;
   const live = running && !inGarage && !S.paused;
