@@ -1445,6 +1445,7 @@ function applyQuery() {
   if (ti >= 0 || wi >= 0) applyAtmos();
   const cm = ['chase', 'bonnet', 'high', 'orbit'].indexOf(q('camera')); if (cm >= 0) { S.cam = cm; camLabel(); }
   if (q('graphics') === 'fast') setGfx(1, true);
+  if (q('start') === 'highway') { const w = roads.find(isTrunk); if (w) { const i = Math.min(w.p.length - 2, Math.floor(w.p.length * .3)), [ax, ay] = w.p[i], [bx, by] = w.p[i + 1], h = Math.atan2(by - ay, bx - ax); S.h = h; S.x = ax + Math.sin(h) * 2.2; S.y = ay - Math.cos(h) * 2.2; S.v = 0; camSnap = true; } }
   if (q('drive') === '1') { $('go').onclick(); if (q('auto') === '1') setTimeout(() => setAuto(true), 300); }
 }
 $('go').onclick = () => { $('garage').classList.add('hide'); inGarage = false; running = true; camSnap = true; startAudio(); if (actx && actx.state === 'suspended') actx.resume().catch(() => {}); };
