@@ -375,16 +375,26 @@ const onWater = (x, y) => { if (y < coastY(x) + 8) return true; for (const P of 
 const clearSpot = (x, y, road, bpad) => { if (onWater(x, y)) return false; const r = nearest(segs, x, y); if (r && r.d < r.s.w / 2 + road) return false; return !nearBuilding(x, y, bpad); };
 
 // ---------- terrain (AWS Terrain Tiles, smoothed; flat if the file is missing) ----------
-const TERR = await (async () => { try { const [m, b] = await Promise.all([fetch('terrain.json').then(r => r.ok ? r.json() : null), fetch('terrain.bin').then(r => r.ok ? r.arrayBuffer() : null)]); if (!m || !b) return null; const raw = new Uint16Array(b), g = new Float32Array(raw.length); for (let i = 0; i < raw.length; i++) g[i] = raw[i] * m.scale; const nx = m.nx, ny = m.ny, E = 20; for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const d = Math.min(i, j, nx - 1 - i, ny - 1 - j); if (d < E) g[j * nx + i] *= d / E; } return Object.assign(m, { g }); } catch (_) { return null; } })();
-const bil = (g, x, y) => { const fx = (x - TERR.x0) / TERR.step, fy = (y - TERR.y0) / TERR.step; if (fx < 0 || fy < 0 || fx >= TERR.nx - 1 || fy >= TERR.ny - 1) return 0; const n = TERR.nx, i = fx | 0, j = fy | 0, tx = fx - i, ty = fy - j; const a = g[j * n + i], b = g[j * n + i + 1], c = g[(j + 1) * n + i], d = g[(j + 1) * n + i + 1]; return (a * (1 - tx) + b * tx) * (1 - ty) + (c * (1 - tx) + d * tx) * ty; };
+// hills for the whole map come in 960 m tiles near the roads (terrain2); the older Seria-only file is the fallback
+const TERR = await (async () => { try {
+  const [m, b] = await Promise.all([fetch('terrain2.json').then(r => r.ok ? r.json() : null), fetch('terrain2.bin').then(r => r.ok ? r.arrayBuffer() : null)]); if (!m || !b) return null;
+  const T = m.tile, N = T + 1, raw = new Uint16Array(b), map = new Map(), span = T * m.step;
+  m.tiles.forEach(([ti, tj], k) => { const g = new Float32Array(N * N); for (let q = 0; q < N * N; q++) g[q] = raw[k * N * N + q] * m.scale; map.set(ti * 1000 + tj, { ti, tj, g }); });
+  return Object.assign(m, { T, N, span, map });
+} catch (_) { return null; } })();
+const tileAt = (x, y) => TERR.map.get(Math.floor((x - TERR.x0) / TERR.span) * 1000 + Math.floor((y - TERR.y0) / TERR.span));
+const bilT = (key, x, y) => { const t = tileAt(x, y); if (!t) return 0; const g = t[key], fx = (x - TERR.x0) / TERR.step - t.ti * TERR.T, fy = (y - TERR.y0) / TERR.step - t.tj * TERR.T, n = TERR.N, i = Math.min(TERR.T - 1, fx | 0), j = Math.min(TERR.T - 1, fy | 0), tx = fx - i, ty = fy - j; const a = g[j * n + i], b = g[j * n + i + 1], c = g[(j + 1) * n + i], d = g[(j + 1) * n + i + 1]; return (a * (1 - tx) + b * tx) * (1 - ty) + (c * (1 - tx) + d * tx) * ty; };
 if (TERR) {
-  const n = TERR.nx, mm = TERR.ny, st = TERR.step, g = TERR.g;
-  for (let j = 0; j < mm; j++) for (let i = 0; i < n; i++) { const e = Math.min(i, j, n - 1 - i, mm - 1 - j) / 15; if (e < 1) g[j * n + i] *= e * e * (3 - 2 * e); }
-  const g0 = g.slice(), wb = new Float32Array(g.length), tg = new Float32Array(g.length);
-  for (const w of roads) { const hw = RW[w.t] / 2, out = hw + 7; for (let k = 1; k < w.p.length; k++) { const [ax, ay] = w.p[k - 1], [bx, by] = w.p[k], sg = { ax, ay, bx, by }; const i0 = Math.max(0, Math.floor((Math.min(ax, bx) - out - TERR.x0) / st)), i1 = Math.min(n - 1, Math.ceil((Math.max(ax, bx) + out - TERR.x0) / st)), j0 = Math.max(0, Math.floor((Math.min(ay, by) - out - TERR.y0) / st)), j1 = Math.min(mm - 1, Math.ceil((Math.max(ay, by) + out - TERR.y0) / st)); for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const q = segDist(sg, TERR.x0 + i * st, TERR.y0 + j * st); if (q.d >= out) continue; let wt = 1 - clamp((q.d - hw - 1) / 6, 0, 1); wt = wt * wt * (3 - 2 * wt); const id = j * n + i; if (wt > wb[id]) { wb[id] = wt; tg[id] = bil(g0, q.px, q.py) - .15; } } } }
-  for (let id = 0; id < g.length; id++) if (wb[id] > 0) g[id] = g0[id] * (1 - wb[id]) + tg[id] * wb[id];
+  // level the ground under each road and blend it into the hillside over a few metres
+  const st = TERR.step, n = TERR.N; for (const t of TERR.map.values()) { t.g0 = t.g.slice(); t.wb = null; }
+  for (const w of roads) { const hw = RW[w.t] / 2, out = hw + 7; for (let k = 1; k < w.p.length; k++) { const [ax, ay] = w.p[k - 1], [bx, by] = w.p[k], sg = { ax, ay, bx, by };
+    const ti0 = Math.floor((Math.min(ax, bx) - out - TERR.x0) / TERR.span), ti1 = Math.floor((Math.max(ax, bx) + out - TERR.x0) / TERR.span), tj0 = Math.floor((Math.min(ay, by) - out - TERR.y0) / TERR.span), tj1 = Math.floor((Math.max(ay, by) + out - TERR.y0) / TERR.span);
+    for (let ti = ti0; ti <= ti1; ti++) for (let tj = tj0; tj <= tj1; tj++) { const t = TERR.map.get(ti * 1000 + tj); if (!t) continue; if (!t.wb) { t.wb = new Float32Array(n * n); t.tg = new Float32Array(n * n); }
+      const bx0 = TERR.x0 + ti * TERR.span, by0 = TERR.y0 + tj * TERR.span, i0 = Math.max(0, Math.floor((Math.min(ax, bx) - out - bx0) / st)), i1 = Math.min(n - 1, Math.ceil((Math.max(ax, bx) + out - bx0) / st)), j0 = Math.max(0, Math.floor((Math.min(ay, by) - out - by0) / st)), j1 = Math.min(n - 1, Math.ceil((Math.max(ay, by) + out - by0) / st));
+      for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const q = segDist(sg, bx0 + i * st, by0 + j * st); if (q.d >= out) continue; let wt = 1 - clamp((q.d - hw - 1) / 6, 0, 1); wt = wt * wt * (3 - 2 * wt); const id = j * n + i; if (wt > t.wb[id]) { t.wb[id] = wt; t.tg[id] = bilT('g0', q.px, q.py) - .15; } } } } }
+  for (const t of TERR.map.values()) { if (t.wb) for (let id = 0; id < t.g.length; id++) if (t.wb[id] > 0) t.g[id] = t.g0[id] * (1 - t.wb[id]) + t.tg[id] * t.wb[id]; t.g0 = t.wb = t.tg = null; }
 }
-const H = (x, y) => TERR ? bil(TERR.g, x, y) : 0;
+const H = (x, y) => TERR ? bilT('g', x, y) : 0;
 const densify = (pts, step) => { const out = [pts[0]]; for (let i = 1; i < pts.length; i++) { const [ax, ay] = pts[i - 1], [bx, by] = pts[i], n = Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay) / step)); for (let k = 1; k <= n; k++) out.push([ax + (bx - ax) * k / n, ay + (by - ay) * k / n]); } return out; };
 
 // ---------- renderer and scene ----------
@@ -467,16 +477,23 @@ async function loadPhotoTextures() {
 
 // ---------- ground, sea, water, parks ----------
 const groundMat = new THREE.MeshStandardMaterial({ map: grassTex, vertexColors: true, roughness: 1, envMapIntensity: .6 });
+const terrTiles = [];
 const terrainMesh = TERR && (() => {
-  const n = TERR.nx, mm = TERR.ny, st = TERR.step, P = new Float32Array(n * mm * 3), C = new Float32Array(n * mm * 3), U = new Float32Array(n * mm * 2), I = new Uint32Array((n - 1) * (mm - 1) * 6);
-  const a = L(0xb8d49a), b = L(0xffffff), c = L(0xd8c98f), wood = L(0x6f8f50), park = L(0xe6f6c6), t = new THREE.Color();
+  const n = TERR.N, st = TERR.step, a = L(0x9fc47c), b = L(0xdcecc0), c = L(0xcfc394), wood = L(0x6f8f50), park = L(0xe6f6c6), t = new THREE.Color();
   const bb = P2 => { const xs = P2.map(p => p[0]), ys = P2.map(p => p[1]); return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; };
   const wb = woods.map(bb), gb = greens.map(bb), inB = (B, x, y) => x > B[0] && x < B[2] && y > B[1] && y < B[3];
-  for (let j = 0; j < mm; j++) for (let i = 0; i < n; i++) { const id = j * n + i, x = TERR.x0 + i * st, z = TERR.y0 + j * st; P.set([x, TERR.g[id], z], id * 3); U.set([x / 15, z / 15], id * 2); const nz = vnoise(x / 260, z / 260) * .7 + vnoise(x / 70, z / 70) * .3; t.copy(a).lerp(b, nz); if (vnoise(x / 400 + 9, z / 400) > .72) t.lerp(c, .5); if (woods.some((W, k) => inB(wb[k], x, z) && inPoly(x, z, W))) t.lerp(wood, .7); else if (greens.some((W, k) => inB(gb[k], x, z) && inPoly(x, z, W))) t.lerp(park, .6); C.set([t.r, t.g, t.b], id * 3); }
-  let o = 0; for (let j = 0; j < mm - 1; j++) for (let i = 0; i < n - 1; i++) { const q = j * n + i; I.set([q, q + n, q + 1, q + 1, q + n, q + n + 1], o); o += 6; }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('color', new THREE.BufferAttribute(C, 3)); g.setAttribute('uv', new THREE.BufferAttribute(U, 2)); g.setIndex(new THREE.BufferAttribute(I, 1)); g.computeVertexNormals();
+  const I = new Uint32Array((n - 1) * (n - 1) * 6); let o = 0; for (let j = 0; j < n - 1; j++) for (let i = 0; i < n - 1; i++) { const q = j * n + i; I.set([q, q + n, q + 1, q + 1, q + n, q + n + 1], o); o += 6; }
+  const idx = new THREE.BufferAttribute(I, 1);
   const tex2 = grassTex.clone(); tex2.needsUpdate = true; tex2.repeat.set(1, 1);
-  const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: tex2, vertexColors: true, roughness: 1, envMapIntensity: .6 })); m.receiveShadow = true; m.frustumCulled = false; scene.add(m); return m;
+  const mat = new THREE.MeshStandardMaterial({ map: tex2, vertexColors: true, roughness: 1, envMapIntensity: .6 });
+  for (const tl of TERR.map.values()) {
+    const x0 = TERR.x0 + tl.ti * TERR.span, z0 = TERR.y0 + tl.tj * TERR.span, P = new Float32Array(n * n * 3), C = new Float32Array(n * n * 3), U = new Float32Array(n * n * 2);
+    const wk = woods.filter((W, k) => wb[k][2] > x0 && wb[k][0] < x0 + TERR.span && wb[k][3] > z0 && wb[k][1] < z0 + TERR.span), gk = greens.filter((W, k) => gb[k][2] > x0 && gb[k][0] < x0 + TERR.span && gb[k][3] > z0 && gb[k][1] < z0 + TERR.span);
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const id = j * n + i, x = x0 + i * st, z = z0 + j * st; P.set([x, tl.g[id], z], id * 3); U.set([x / 15, z / 15], id * 2); const nz = vnoise(x / 260, z / 260) * .7 + vnoise(x / 70, z / 70) * .3; t.copy(a).lerp(b, nz); if (vnoise(x / 400 + 9, z / 400) > .74) t.lerp(c, .45); if (wk.some(W => inPoly(x, z, W))) t.lerp(wood, .7); else if (gk.some(W => inPoly(x, z, W))) t.lerp(park, .6); C.set([t.r, t.g, t.b], id * 3); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('color', new THREE.BufferAttribute(C, 3)); g.setAttribute('uv', new THREE.BufferAttribute(U, 2)); g.setIndex(idx); g.computeVertexNormals(); g.computeBoundingSphere();
+    const m = new THREE.Mesh(g, mat); m.receiveShadow = true; scene.add(m); terrTiles.push({ x: x0 + TERR.span / 2, y: z0 + TERR.span / 2, m });
+  }
+  return { material: mat };
 })();
 const GSZ = 16000;
 const ground = (() => { const g = new THREE.PlaneGeometry(GSZ, GSZ, 200, 200); g.rotateX(-Math.PI / 2); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 3), 3)); const m = new THREE.Mesh(g, groundMat); m.receiveShadow = true; m.frustumCulled = false; if (TERR) m.position.y = -.25; scene.add(m); return m; })();
@@ -814,7 +831,7 @@ const clouds = new THREE.Group(); scene.add(clouds);
 
 const worldChunks = []; let chunkT = 0;
 {
-  const CS = 1000, skip = new Set([ground, grass, sea, hillsMesh]); for (const ch of bldChunks) for (const im of ch.ims) skip.add(im);
+  const CS = 1000, skip = new Set([ground, grass, sea, hillsMesh]); for (const t of terrTiles) { skip.add(t.m); worldChunks.push({ x: t.x, y: t.y, m: t.m, src: { visible: true } }); } for (const ch of bldChunks) for (const im of ch.ims) skip.add(im);
   const cell = (x, z) => Math.floor(x / CS) + ',' + Math.floor(z / CS), cc = k => { const [i, j] = k.split(',').map(Number); return [(i + .5) * CS, (j + .5) * CS]; };
   const keep = (src, m, x, y) => { m.castShadow = src.castShadow; m.receiveShadow = src.receiveShadow; m.renderOrder = src.renderOrder; if (src.customDepthMaterial) m.customDepthMaterial = src.customDepthMaterial; m.frustumCulled = src.isInstancedMesh ? false : true; m.matrixAutoUpdate = src.matrixAutoUpdate; m.position.copy(src.position); m.quaternion.copy(src.quaternion); m.scale.copy(src.scale); scene.add(m); worldChunks.push({ x, y, m, src }); };
   for (const o of scene.children.slice()) {
@@ -1130,7 +1147,7 @@ pickRoute(S.route || 'free');
 // put the car on the road nearest a place, pointing toward another place
 function placeOn(k, toward) {
   const P = PLACES[k], T = toward && PLACES[toward]; let best = null;
-  for (const w of roads) if (w.t !== 'R' && (!P.trunk || isTrunk(w))) for (let i = 1; i < w.p.length; i++) { const [ax, ay] = w.p[i - 1], [bx, by] = w.p[i], q = segDist({ ax, ay, bx, by }, P.x, P.y), l = Math.hypot(bx - ax, by - ay); if (P.trunk && T && ((bx - ax) * (T.x - ax) + (by - ay) * (T.y - ay)) < 0) continue; if (l > 40 && (!best || q.d < best.d)) best = { d: q.d, ax, ay, bx, by, px: q.px, py: q.py }; }
+  for (const w of roads) if (w.t !== 'R' && (!P.trunk || isTrunk(w))) for (let i = 1; i < w.p.length; i++) { const [ax, ay] = w.p[i - 1], [bx, by] = w.p[i], q = segDist({ ax, ay, bx, by }, P.x, P.y), l = Math.hypot(bx - ax, by - ay); if ((P.trunk || isTrunk(w)) && T && ((bx - ax) * (T.x - ax) + (by - ay) * (T.y - ay)) < 0) continue; if (l > 40 && (!best || q.d < best.d)) best = { d: q.d, ax, ay, bx, by, px: q.px, py: q.py }; }
   if (!best) return;
   let h = Math.atan2(best.by - best.ay, best.bx - best.ax);
   if (T && Math.cos(Math.atan2(T.y - best.py, T.x - best.px) - h) < 0) h += Math.PI;
