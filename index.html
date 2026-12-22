@@ -1195,6 +1195,58 @@ const aroutes = routes.slice(); { const n0 = routes.length; for (const p of rout
 for (const p of routeOf(roads.filter(w => w.t === 'T').map(w => w.p))) if (plen(p) > 300) mkRoute(p, false, RW.T, 13.9);
 for (const w of roads) if (w.t === 'R' && plen(w.p) > 900) mkRoute(w.p, false, RW.R, 11.1);
 const posOn = (r, s, out) => { s = clamp(s, 0, r.len); let lo = 0, hi = r.cum.length - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (r.cum[m] <= s) lo = m; else hi = m; } const a = r.pts[lo], b = r.pts[hi], sl = r.cum[hi] - r.cum[lo] || 1, t = (s - r.cum[lo]) / sl; out.x = a[0] + (b[0] - a[0]) * t; out.y = a[1] + (b[1] - a[1]) * t; out.h = Math.atan2(b[1] - a[1], b[0] - a[0]); return out; };
+// ---------- highway signs: green overhead boards with the towns ahead, and green road-name boards on the verge ----------
+// after Brunei's own signs: green face, white border and white lettering (Rumi only for now)
+const SIGNS = { mats: [], list: [] };
+{
+  const TOWNS = [['Kuala Belait', -13900, 2250], ['Seria', 144, -771], ['Lumut', 14700, -6745], ['Tutong', 37000, -22200], ['Jerudong', 58000, -34500]];
+  const BSB = [69100, -31500];
+  const atl = [], SW = 512, SH = 160, COLS = 4, ROWS = 12;
+  const slot = (draw) => { let a = atl[atl.length - 1]; if (!a || a.n >= COLS * ROWS) { const c = document.createElement('canvas'); c.width = SW * COLS; c.height = SH * ROWS; a = { c, g: c.getContext('2d'), n: 0, parts: [] }; atl.push(a); } const k = a.n++, cx = (k % COLS) * SW, cy = Math.floor(k / COLS) * SH; a.g.save(); a.g.translate(cx, cy); draw(a.g); a.g.restore(); return { a, u0: cx / (SW * COLS), u1: (cx + SW) / (SW * COLS), v0: 1 - (cy + SH) / (SH * ROWS), v1: 1 - cy / (SH * ROWS) }; };
+  const face = (g, rows, title) => { g.fillStyle = '#0b6b43'; g.fillRect(0, 0, SW, SH); g.strokeStyle = '#fff'; g.lineWidth = 7; g.strokeRect(9, 9, SW - 18, SH - 18); g.fillStyle = '#fff'; g.textBaseline = 'middle';
+    if (title) { g.textAlign = 'center'; let fs = 58; g.font = '600 ' + fs + 'px "Barlow Semi Condensed",sans-serif'; while (g.measureText(title).width > SW - 50 && fs > 30) { fs -= 2; g.font = '600 ' + fs + 'px "Barlow Semi Condensed",sans-serif'; } g.fillText(title, SW / 2, SH / 2 + 2); return; }
+    const h = (SH - 30) / rows.length; rows.forEach(([name, km], i) => { const y = 15 + h * (i + .5); g.textAlign = 'left'; g.font = '600 ' + Math.round(h * .62) + 'px "Barlow Semi Condensed",sans-serif'; g.fillText(name, 30, y); g.textAlign = 'right'; g.fillText(km, SW - 30, y); }); };
+  const steel = [], boards = [];
+  const quad = (s, x, y, z, ry, w, hgt) => { const g = new THREE.PlaneGeometry(w, hgt); const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, s.u0 + (s.u1 - s.u0) * uv.getX(i), s.v0 + (s.v1 - s.v0) * uv.getY(i)); g.applyMatrix4(M4(x, y, z, 0, ry, 0)); s.a.parts.push(g); };
+  const free = (x, y, own) => { for (const sg of segs.near(x, y, 1)) if (segDist(sg, x, y).d < sg.w / 2 + .6) return false; return !onWater(x, y); };
+  const grey = L(0xa4aab0);
+  for (const r of routes) { if (!r.oneway || r.len < 2500) continue;
+    // where each town sits along this carriageway
+    const tS = []; const q = { x: 0, y: 0, h: 0 };
+    for (const [n, tx, ty] of TOWNS) { let bs = -1, bd = 2600; for (let s = 0; s <= r.len; s += 50) { posOn(r, s, q); const d = Math.hypot(q.x - tx, q.y - ty); if (d < bd) { bd = d; bs = s; } } if (bs >= 0) tS.push([n, bs]); }
+    posOn(r, r.len, q); const eastEnd = q.x > r.pts[0][0], endX = q.x, endY = q.y;
+    let nameAt = -1e9;
+    for (let s = 1200; s < r.len - 300; s += 4200) {
+      // overhead board: the next two towns, then the capital when heading east
+      const far = eastEnd ? ['Bandar Seri Begawan', BSB[0], BSB[1]] : TOWNS[0];
+      const rows = tS.filter(([n, ts]) => ts > s + 700 && n !== far[0]).sort((a, b) => a[1] - b[1]).map(([n, ts]) => [n, Math.round((ts - s) / 1000) + ' km']).slice(0, 2);
+      const fts = tS.find(t => t[0] === far[0]); if (!fts || fts[1] > s + 700) rows.push([far[0], Math.round((fts ? fts[1] - s : r.len - s + Math.hypot(far[1] - endX, far[2] - endY) * 1.25) / 1000) + ' km']);
+      if (!rows.length) continue; const shown = rows.slice(0, 3);
+      let placed = false;
+      for (let tr = 0; tr < 8 && !placed; tr++) { const ss = s + tr * 60; posOn(r, ss, q); const ux = Math.cos(q.h), uy = Math.sin(q.h), nx = -uy, ny = ux, half = r.w / 2 + 1.6;
+        const L1 = [q.x + nx * half, q.y + ny * half], R1 = [q.x - nx * half, q.y - ny * half]; if (!free(L1[0], L1[1]) || !free(R1[0], R1[1]) || townAt(q.x, q.y)) continue;
+        const g0 = Math.max(H(L1[0], L1[1]), H(R1[0], R1[1]), H(q.x, q.y)), ry = Math.atan2(-ux, -uy), top = g0 + 6.4;
+        for (const P of [L1, R1]) steel.push([new THREE.CylinderGeometry(.22, .26, top - H(P[0], P[1]) + .4, 10), M4(P[0], (top + H(P[0], P[1])) / 2, P[1]), grey]);
+        const span = half * 2 + .4; for (const dy of [-.2, 2.6]) steel.push([new THREE.BoxGeometry(.25, .25, span), M4(q.x, top + dy, q.y, 0, ry + Math.PI / 2, 0), grey]);
+        const bw = Math.min(7.2, r.w + 1), bh = bw * SH / SW * (shown.length > 2 ? 1.25 : 1); const sl = slot(g => face(g, shown));
+        quad(sl, q.x - ux * .2, top + 1.2, q.y - uy * .2, ry, bw, bh); steel.push([new THREE.BoxGeometry(bw, bh, .08), M4(q.x + ux * .02, top + 1.2, q.y + uy * .02, 0, ry, 0), L(0x7d8389)]);
+        SIGNS.list.push(['g', q.x, q.y, q.h, shown.map(r => r.join(' ')).join(' / ')]); placed = true; }
+      // road-name board on the left verge, like the photos of Lebuhraya Telisai Lumut
+      if (s - nameAt > 7000) { posOn(r, s + 900, q); const nr = nearest(segs, q.x, q.y), nm = nr && nr.s.name; if (nm && /Highway/.test(nm)) {
+        const title = 'Lebuhraya ' + nm.replace(/\s*Highway\s*/, '').replace(/[–-]/g, ' '), ux = Math.cos(q.h), uy = Math.sin(q.h), off = r.w / 2 + 3.2, x = q.x + uy * off, y = q.y - ux * off;
+        if (free(x, y)) { const g0 = H(x, y), ry = Math.atan2(-ux, -uy), bw = 4.6, bh = bw * SH / SW; const sl = slot(g => face(g, null, title));
+          for (const k of [-1, 1]) steel.push([new THREE.CylinderGeometry(.08, .08, 3.6, 8), M4(x + Math.cos(ry) * k * 1.4, g0 + 1.8, y - Math.sin(ry) * k * 1.4), grey]);
+          quad(sl, x - ux * .05, g0 + 2.9, y - uy * .05, ry, bw, bh); steel.push([new THREE.BoxGeometry(bw, bh, .06), M4(x + ux * .03, g0 + 2.9, y + uy * .03, 0, ry, 0), L(0x7d8389)]); nameAt = s; SIGNS.list.push(['n', x, y, q.h, title]); } } }
+    } }
+  if (steel.length) { const m = new THREE.Mesh(mergeGeos(steel), new THREE.MeshStandardMaterial({ vertexColors: true, metalness: .55, roughness: .45 })); m.castShadow = true; m.receiveShadow = true; scene.add(m); }
+  for (const a of atl) { if (!a.parts.length) continue; const t = new THREE.CanvasTexture(a.c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 8;
+    const n = a.parts.reduce((s, g) => s + g.attributes.position.count, 0), P = new Float32Array(n * 3), N = new Float32Array(n * 3), U = new Float32Array(n * 2); let o = 0;
+    for (const g0 of a.parts) { const g = g0.index ? g0.toNonIndexed() : g0; P.set(g.attributes.position.array, o * 3); N.set(g.attributes.normal.array, o * 3); U.set(g.attributes.uv.array, o * 2); o += g.attributes.position.count; }
+    const bg = new THREE.BufferGeometry(); bg.setAttribute('position', new THREE.BufferAttribute(P, 3)); bg.setAttribute('normal', new THREE.BufferAttribute(N, 3)); bg.setAttribute('uv', new THREE.BufferAttribute(U, 2));
+    const mat = new THREE.MeshStandardMaterial({ map: t, emissiveMap: t, emissive: new THREE.Color(1, 1, 1), emissiveIntensity: 0, roughness: .55, metalness: 0 }); SIGNS.mats.push(mat); scene.add(new THREE.Mesh(bg, mat)); }
+  SIGNS.n = atl.reduce((s, a) => s + a.n, 0);
+}
+
 const traffic = [];
 {
   seed = 909; const total = routes.reduce((a, r) => a + r.len, 0), N = MOBILE ? 24 : 34, weights = [.14, .14, .12, .14, .16, .03, .04, .12, .05, .06];
@@ -1371,9 +1423,9 @@ function navBuild() {
     aroutes.forEach((r, i) => { if (r.oneway) return; r.pts.forEach((p, k) => { for (const o of vg.near(p[0], p[1], 1)) { if (o.i <= i || Math.hypot(o.x - p[0], o.y - p[1]) > 9) continue; cuts[i].add(r.cum[k]); cuts[o.i].add(o.s); joins.push([{ i, s: r.cum[k] }, { i: o.i, s: o.s }]); } }); }); }
   const N = NAVG.nodes, A = NAVG.adj, id = new Map();
   aroutes.forEach((r, i) => { const ss = [...cuts[i]].sort((a, b) => a - b), list = []; for (const sv of ss) { if (list.length && sv - N[list[list.length - 1]].s < .5) continue; const n = N.length; N.push({ i, s: sv }); A.push([]); list.push(n); id.set(i + ':' + Math.round(sv * 2), n); } NAVG.byRoute.push(list);
-    for (let k = 1; k < list.length; k++) { const a = list[k - 1], b = list[k], d = N[b].s - N[a].s; A[a].push([b, d, 1]); if (!r.oneway) A[b].push([a, d, -1]); } });
+    for (let k = 1; k < list.length; k++) { const a = list[k - 1], b = list[k], d = (N[b].s - N[a].s) * Math.pow(27.8 / (r.speed || 13.9), 1.6); A[a].push([b, d, 1]); if (!r.oneway) A[b].push([a, d, -1]); } });
   const nodeAt = o => { const list = NAVG.byRoute[o.i]; let best = list[0], bd = 1e9; for (const n of list) { const d = Math.abs(N[n].s - o.s); if (d < bd) { bd = d; best = n; } } return best; };
-  for (const a of joins) { const ns = [...new Set(a.map(nodeAt))]; for (const x of ns) for (const y of ns) if (x !== y && N[x].i !== N[y].i) A[x].push([y, 6, 0]); }
+  for (const a of joins) { const ns = [...new Set(a.map(nodeAt))]; for (const x of ns) for (const y of ns) if (x !== y && N[x].i !== N[y].i) A[x].push([y, 25, 0]); }
 }
 // plan legs from (r, s, dir allowed) to place k: [{ r, s0, s1, dir }]
 function navPlan(r0, s0, k) {
@@ -1916,7 +1968,7 @@ function applyAtmos() {
   fog.near = w > 1 ? 60 : w ? 200 : 380; fog.far = w > 1 ? 900 : w ? 1800 : 2600;
   const night = t === 2;
   stars.visible = night && !grey; sunSprite.visible = !night && w === 0; clouds.visible = w < 2; cloudMat.emissive.copy(L(night ? 0x0a0e16 : t === 1 ? 0x9a6a5a : grey ? 0x6a7480 : 0x7f8a94));
-  scene.userData.lampGlow.visible = night || (t === 1 && w > 0); lampHeadMat.color.copy(L(night ? 0xffd9a0 : 0x9a9a92)); if (LANDMARK.arch) LANDMARK.arch.emissiveIntensity = night ? .55 : t === 1 ? .15 : 0; if (LANDMARK.base) LANDMARK.base.emissiveIntensity = night ? 2.2 : 0;
+  scene.userData.lampGlow.visible = night || (t === 1 && w > 0); lampHeadMat.color.copy(L(night ? 0xffd9a0 : 0x9a9a92)); SIGNS.mats.forEach(m => { m.emissiveIntensity = night ? .22 : 0; }); if (LANDMARK.arch) LANDMARK.arch.emissiveIntensity = night ? .55 : t === 1 ? .15 : 0; if (LANDMARK.base) LANDMARK.base.emissiveIntensity = night ? 2.2 : 0;
   wallMat.emissive.copy(night ? L(0xffd49a) : new THREE.Color(0, 0, 0));
   const lightsOn = S.lights === 1 || (!S.lights && (night || w > 1)); headMat.emissiveIntensity = lightsOn ? 2.2 : .4; headLight.visible = lightsOn; for (const g of headGlows) g.visible = lightsOn; headLight.intensity = night ? 3.2 : 1.5; carFill.intensity = night ? 1.6 : t === 1 ? .5 : 0; $('iLight').classList.toggle('on', lightsOn); $('qLights').setAttribute('aria-pressed', lightsOn);
   for (const m of opticsMats) m.emissiveIntensity = lightsOn ? 1.6 : 0;
