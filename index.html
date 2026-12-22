@@ -190,7 +190,7 @@ body.nohud #map{display:none}
     <p>About 9 km of Jalan Tengah, the Seria–Belait highway, 260 side roads, 1,270 buildings, the coastline and rivers of Seria, taken from OpenStreetMap on 21 December 2026.</p>
     <p>Building heights, roofs, windows, trees, grass and the oil pumpjacks are invented to fill the scene, and the hills are smoothed from terrain data.</p>
     <p>Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, ODbL 1.0. Rendering by <a href="https://threejs.org">three.js</a>, MIT licence. Hills from <a href="https://registry.opendata.aws/terrain-tiles/">AWS Terrain Tiles</a>. Live weather by <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0). <span id="modelCredit">The cars are original low-poly designs in common body styles, not copies of any real model.</span> <span id="texCredit">Textures are drawn by the page itself.</span></p>
-    <p>Skies and roadside plants from <a href="https://polyhaven.com/">Poly Haven</a> (CC0); the plants are drawn from pictures rendered from their 3D models. Engine sound from <a href="https://opengameart.org/content/racing-car-engine-sound-loops">racing car engine sound loops</a> by domasx2 (CC0). Live radio is played from the public streams of RTB (Nasional, Pelangi, Pilihan, Harmoni and Nur Islam FM) and Kristal FM, using <a href="https://github.com/video-dev/hls.js">hls.js</a> (Apache 2.0).</p>
+    <p>Skies and roadside plants from <a href="https://polyhaven.com/">Poly Haven</a> (CC0); the plants are drawn from pictures rendered from their 3D models. Coconut palm, banana, bamboo and monstera pictures are rendered from the <a href="https://vinish.dev/free-3d-models/jungle">jungle models by vinish.dev</a> (CC BY 4.0). Wall, roof and lawn textures from Poly Haven and <a href="https://ambientcg.com/">ambientCG</a> (CC0). Engine sound from <a href="https://opengameart.org/content/racing-car-engine-sound-loops">racing car engine sound loops</a> by domasx2 (CC0). Live radio is played from the public streams of RTB (Nasional, Pelangi, Pilihan, Harmoni and Nur Islam FM) and Kristal FM, using <a href="https://github.com/video-dev/hls.js">hls.js</a> (Apache 2.0).</p>
     <button id="aboutX">Close</button>
   </div>
 </div>
@@ -329,6 +329,13 @@ async function loadPhotoTextures() {
     const apply = async (slot, mats, rep) => { const e = man.slots && man.slots[slot]; if (!e) return; const [mp, nm, rg] = await Promise.all([ld(e.diff, true), e.nor ? ld(e.nor) : null, e.rough ? ld(e.rough) : null]); for (const m of mats) { if (!m) continue; if (mp) { if (rep) mp.repeat.set(rep, rep); m.map = mp; } if (nm) { if (rep) nm.repeat.set(rep, rep); m.normalMap = nm; m.normalScale.set(.8, .8); } if (rg) { if (rep) rg.repeat.set(rep, rep); m.roughnessMap = rg; m.roughness = 1; } m.needsUpdate = true; } };
     await Promise.all([apply('road', [roadMat]), apply('grass', [terrainMesh && terrainMesh.material]), apply('grass', [groundMat], 1600), apply('sand', [sandMat]), apply('roof', [roofMat])]);
     if (man.credit) $('texCredit').textContent = man.credit + '.';
+    const r2 = await fetch('assets/tex2/manifest.json'); if (!r2.ok) return; const m2 = await r2.json();
+    const ld2 = (f, srgb) => new Promise(res => tl.load('assets/tex2/' + f, t => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = ANISO; if (srgb) t.encoding = THREE.sRGBEncoding; res(t); }, undefined, () => res(null)));
+    const apply2 = async (slot, mats, rep) => { const e = m2.slots && m2.slots[slot]; if (!e || !e.diff) return; const [mp, nm, rg] = await Promise.all([ld2(e.diff, true), e.nor ? ld2(e.nor) : null, e.rough ? ld2(e.rough) : null]); for (const m of mats) { if (!m) continue; for (const t of [mp, nm, rg]) if (t && rep) t.repeat.set(rep, rep); if (mp) m.map = mp; if (nm) { m.normalMap = nm; m.normalScale.set(.7, .7); } if (rg) { m.roughnessMap = rg; m.roughness = 1; } m.needsUpdate = true; } };
+    await Promise.all([apply2('lawn', [terrainMesh && terrainMesh.material], 4), apply2('lawn', [groundMat], 6400), apply2('roof', [roofMat]), apply2('flat', [flatMat])]);
+    const w = m2.slots && m2.slots.wall; if (w && w.diff) { const t = await ld2(w.diff, false); if (t) wallU.tPlaster.value = t; }
+    if (terrainMesh) terrainMesh.material.color.setRGB(.95, 1, .9);
+    if (m2.credit) $('texCredit').textContent += ' ' + m2.credit + '.';
   } catch (_) {}
 }
 
@@ -394,7 +401,36 @@ const yellowMat = new THREE.MeshStandardMaterial({ color: L(0xf0c419), roughness
 const WALL = [0xf3efe6, 0xe9e2d0, 0xf6e7c8, 0xdfe8ea, 0xf1d9cf, 0xe6ecd8, 0xfaf7f0, 0xe8dcc8];
 const ROOF = [0xb5523b, 0x8a4a3a, 0x3f5f7a, 0x6c7a5a, 0xa0522d, 0x5a616c, 0x2f6d6a, 0x9b3b33];
 const roofMat = new THREE.MeshStandardMaterial({ map: roofTex, roughness: .7, envMapIntensity: .7 });
-const wallMat = new THREE.MeshStandardMaterial({ map: facadeTex, emissiveMap: windowGlow, emissive: new THREE.Color(0, 0, 0), roughness: .85, envMapIntensity: .6 });
+const flatMat = new THREE.MeshStandardMaterial({ map: roofTex, roughness: .9 });
+const topUV = sc => sh => { sh.vertexShader = sh.vertexShader.replace('#include <uv_vertex>', '#ifdef USE_UV\n  vUv = (instanceMatrix * vec4(position, 1.)).xz / ' + sc.toFixed(1) + ';\n#endif'); };
+roofMat.onBeforeCompile = topUV(2.6); flatMat.onBeforeCompile = topUV(4.0);
+// one 3.2 m wide by 3.1 m tall bay of wall: red = glass, green = window frame and sill
+const winTex = (() => { const t = new THREE.CanvasTexture(cnv(256, 256, (g, w) => { const X = m => m / 3.2 * w, Y = m => w - m / 3.1 * w; g.fillStyle = '#000'; g.fillRect(0, 0, w, w); g.fillStyle = 'rgb(0,255,0)'; g.fillRect(X(.55), Y(2.5), X(2.65) - X(.55), Y(.78) - Y(2.5)); g.fillStyle = 'rgb(255,0,0)'; g.fillRect(X(.65), Y(2.4), X(2.55) - X(.65), Y(.9) - Y(2.4)); g.fillStyle = 'rgb(0,255,0)'; g.fillRect(X(1.57), Y(2.4), X(1.63) - X(1.57), Y(.9) - Y(2.4)); g.fillRect(X(.65), Y(1.92), X(2.55) - X(.65), Y(1.86) - Y(1.92)); g.fillRect(X(.45), Y(.86), X(2.75) - X(.45), Y(.74) - Y(.86)); })); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = ANISO; return t; })();
+const wallU = { tPlaster: { value: new THREE.DataTexture(new Uint8Array([200, 200, 200, 255]), 1, 1) }, tWin: { value: winTex } };
+wallU.tPlaster.value.needsUpdate = true;
+const wallMat = new THREE.MeshStandardMaterial({ emissive: new THREE.Color(0, 0, 0), roughness: .88, metalness: 0, envMapIntensity: .8 });
+wallMat.onBeforeCompile = sh => {
+  Object.assign(sh.uniforms, wallU);
+  sh.vertexShader = 'varying vec2 vWU; varying float vSide; varying float vH; varying float vSeed;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+    vec3 isc = vec3(length(instanceMatrix[0].xyz), length(instanceMatrix[1].xyz), length(instanceMatrix[2].xyz));
+    vec3 lp = position * isc; vSide = 1. - abs(normal.y); vH = isc.y; vSeed = fract(instanceMatrix[3].x * .137 + instanceMatrix[3].z * .291);
+    vWU = abs(normal.x) > .5 ? vec2(lp.z, lp.y) : vec2(lp.x, lp.y);`);
+  sh.fragmentShader = 'uniform sampler2D tPlaster; uniform sampler2D tWin; varying vec2 vWU; varying float vSide; varying float vH; varying float vSeed;\n' + sh.fragmentShader
+    .replace('#include <map_fragment>', `float gy = vWU.y - 1.2;
+      vec4 wm = texture2D(tWin, vec2(vWU.x / 3.2 + vSeed, gy / 3.1));
+      float inF = vSide * step(.6, gy) * step(gy, vH - 2.3);
+      float glass = wm.r * inF, frame = wm.g * (1. - wm.r) * inF;
+      vec3 pl = texture2D(tPlaster, vWU / 3.5).rgb; float grain = clamp(dot(pl, vec3(.299, .587, .114)) * 1.7, .72, 1.18);
+      diffuseColor.rgb *= grain;
+      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.025, .03, .035), glass);
+      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.85), frame * .85);
+      diffuseColor.rgb *= mix(.55, 1., smoothstep(-.2, 1.4, gy));
+      vec2 cell = floor(vec2(vWU.x / 3.2 + vSeed, gy / 3.1));
+      float lit = step(.42, fract(sin(dot(cell + vSeed * 31.7, vec2(12.9898, 78.233))) * 43758.5453));`)
+    .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(roughness, .06, glass);')
+    .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = mix(metalness, .9, glass);')
+    .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance *= glass * lit;');
+};
 {
   const n = boxes.length;
   const wallG = new THREE.BoxGeometry(1, 1, 1); wallG.translate(0, .5, 0);
@@ -402,7 +438,7 @@ const wallMat = new THREE.MeshStandardMaterial({ map: facadeTex, emissiveMap: wi
   const flatG = new THREE.BoxGeometry(1, 1, 1); flatG.translate(0, .5, 0);
   const walls = new THREE.InstancedMesh(wallG, wallMat, n);
   const roofs = new THREE.InstancedMesh(roofG, roofMat, n);
-  const flats = new THREE.InstancedMesh(flatG, new THREE.MeshStandardMaterial({ map: roofTex, roughness: .9 }), n);
+  const flats = new THREE.InstancedMesh(flatG, flatMat, n);
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), zero = new THREE.Matrix4().makeScale(0, 0, 0), V = (x, y, z) => new THREE.Vector3(x, y, z);
   seed = 31;
   boxes.forEach((b, i) => {
@@ -470,15 +506,21 @@ for (const w of roads) if (w.t === 'P') { for (let i = 1; i < w.p.length; i++) {
     // shrubs and ferns along the road verges
     const bush = [], fern = []; seed = 515;
     for (const w of roads) { const step = w.t === 'R' ? 26 : 14; for (let i = 1; i < w.p.length; i++) { const [ax, ay] = w.p[i - 1], [bx, by] = w.p[i], len = Math.hypot(bx - ax, by - ay), ux = (bx - ax) / len, uy = (by - ay) / len; for (let s0 = rnd() * step; s0 < len; s0 += step * (.6 + rnd() * .8)) { const side = rnd() < .5 ? -1 : 1, off = RW[w.t] / 2 + 2.2 + rnd() * 6, x = ax + ux * s0 - uy * off * side, y = ay + uy * s0 + ux * off * side; if (!clearSpot(x, y, 1.6, 1.5)) continue; if (rnd() < .45) bush.push([x, y, 2.2 + rnd() * 1.8]); else fern.push([x, y, .45 + rnd() * .35]); } } }
-    impostor(PLANTS.plants.island_tree_03 ? 'island_tree_03' : 'island_tree_01', bush); impostor('fern_02', fern);
+    if (PLANTS.plants['banana-plant']) {
+      const ban = [], bam = [], shr = [], mon = [], fer = []; seed = 616;
+      for (const b of bush) { const v = rnd(); if (v < .5) ban.push([b[0], b[1], 2.6 + rnd() * 1.4]); else if (v < .65) bam.push([b[0], b[1], 5.5 + rnd() * 2]); else shr.push(b); }
+      for (const f of fern) (rnd() < .55 ? mon : fer).push([f[0], f[1], rnd() < .55 ? .8 + rnd() * .5 : f[2]]);
+      impostor('banana-plant', ban); impostor('bamboo-clump', bam); impostor('island_tree_03', shr); if (PLANTS.plants.monstera) impostor('monstera', mon); else fer.push(...mon); impostor('fern_02', fer);
+    } else { impostor(PLANTS.plants.island_tree_03 ? 'island_tree_03' : 'island_tree_01', bush); impostor('fern_02', fern); }
   } else mk(broadG, broad);
-  mk(palmG, trees.filter(t => t[2]));
+  const palms = trees.filter(t => t[2]);
+  if (PLANTS && PLANTS.plants['coconut-palm']) { seed = 808; impostor('coconut-palm', palms.map(t => [t[0], t[1], 7.5 * t[3] * (.9 + rnd() * .3)])); } else mk(palmG, palms);
 }
 
 // grass clumps near the car, generated tile by tile and cached
-const GT = 24, GR = MOBILE ? 2 : 3, GPER = MOBILE ? 170 : 260;
+const GT = 24, GR = MOBILE ? 2 : 3, GPER = MOBILE ? 320 : 520;
 const grassTiles = new Map();
-const clumpG = (() => { const P = [], C = [], base = L(0x355e22), tip = L(0xb6cf6a); for (let k = 0; k < 9; k++) { const a = k / 9 * 6.283 + rnd(), h = .3 + rnd() * .45, lx = Math.cos(a) * .12, lz = Math.sin(a) * .12, px = -Math.sin(a) * .04, pz = Math.cos(a) * .04, tx = Math.cos(a) * .25, tz = Math.sin(a) * .25; P.push(lx - px, 0, lz - pz, lx + px, 0, lz + pz, lx + tx, h, lz + tz); C.push(base.r, base.g, base.b, base.r, base.g, base.b, tip.r, tip.g, tip.b); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.computeVertexNormals(); return g; })();
+const clumpG = (() => { const P = [], C = [], base = L(0x2c4f18), tip = L(0x86b552); for (let k = 0; k < 14; k++) { const a = k / 14 * 6.283 + rnd() * .8, rr = .05 + rnd() * .18, h = .14 + rnd() * .22, lx = Math.cos(a) * rr, lz = Math.sin(a) * rr, px = -Math.sin(a) * .018, pz = Math.cos(a) * .018, tx = Math.cos(a) * .07, tz = Math.sin(a) * .07; P.push(lx - px, 0, lz - pz, lx + px, 0, lz + pz, lx + tx, h, lz + tz); C.push(base.r, base.g, base.b, base.r, base.g, base.b, tip.r, tip.g, tip.b); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.computeVertexNormals(); return g; })();
 const grassMax = (2 * GR + 1) ** 2 * GPER;
 const grassMat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
 const windU = { value: 0 };
@@ -952,6 +994,8 @@ async function setGfx(level, manual) {
   cmp.addPass(new THREE.RenderPass(scene, camera));
   const bloom = new THREE.UnrealBloomPass(new THREE.Vector2(w, h), .32, .45, .92); cmp.addPass(bloom);
   cmp.addPass(new THREE.ShaderPass(THREE.GammaCorrectionShader));
+  cmp.addPass(new THREE.ShaderPass({ uniforms: { tDiffuse: { value: null } }, vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: 'uniform sampler2D tDiffuse; varying vec2 vUv; void main() { vec4 c = texture2D(tDiffuse, vUv); vec3 col = c.rgb; float l = dot(col, vec3(.2126, .7152, .0722)); col = mix(vec3(l), col, 1.12); col = (col - .5) * 1.07 + .5; vec2 d = vUv - .5; col *= 1. - dot(d, d) * .5; gl_FragColor = vec4(clamp(col, 0., 1.), c.a); }' }));
   composer = cmp; resize();
 }
 $('bGfx').onclick = () => { setGfx(S.gfx ? 0 : 1, true); toast(S.gfx ? 'Fast graphics' : 'High graphics, with glow'); };
