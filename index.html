@@ -154,6 +154,7 @@ body.nohud #map{display:none}
 #spdBox i{font-style:normal;font-size:17px;font-weight:800;color:var(--acc)}
 #rpmBar{position:absolute;left:8px;right:8px;bottom:3px;height:3px;border-radius:2px;background:rgba(255,255,255,.15);overflow:hidden}
 #rpmFill{display:block;height:100%;width:0;background:linear-gradient(90deg,#fff 0,#fff 75%,#ff5a4a 82%)}
+#navCard{display:none;align-items:center;gap:10px;border-radius:16px;padding:8px 12px;background:linear-gradient(135deg,rgba(18,110,200,.92),rgba(10,70,140,.92));border:1px solid rgba(255,255,255,.25);color:#fff}body.nav #navCard{display:flex}body.ingarage #navCard{display:none!important}#navArr{width:44px;height:44px;flex:none}#navCard b{display:block;font-size:22px;line-height:1.05}#navCard span{display:block;font-size:14px;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:60vw}
 #roadBar{display:flex;align-items:center;gap:10px;border-radius:16px;padding:8px 12px;text-align:start;border:1px solid rgba(255,255,255,.14)}
 #rchip{background:var(--acc);color:#1d1400;font-weight:800;border-radius:7px;padding:1px 7px;font-size:14px;flex:none}
 #rname{font-size:19px;font-weight:700;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -230,7 +231,7 @@ body.ingarage .hud,body.ingarage #lookB,body.ingarage #rtbCard,body.ingarage #ra
 <canvas id="c"></canvas>
 
 <div id="radioList" class="glass" role="dialog" aria-label="Radio stations"><div id="rlHead"><b>Radio</b><button id="rlX" aria-label="Close station list">&#10005;</button></div><div id="rlItems"></div></div>
-<div id="rtbCard" class="glass"><div id="rtbHead"><b id="rtbName">RTB radio</b><span>Tap ▶ to play</span></div><iframe id="rtbFrame" title="RTB radio player" allow="autoplay; encrypted-media"></iframe><button id="rtbX" aria-label="Close radio player">&#10005;</button></div>
+<div id="rtbCard" class="glass"><div id="rtbHead"><b id="rtbName">RTB radio</b><span>Tap ▶ to play · <a id="rtbOpen" href="#" target="_blank" rel="noopener" style="color:#9fd0ff;pointer-events:auto">no sound? open here</a></span></div><iframe id="rtbFrame" title="RTB radio player" allow="autoplay; encrypted-media"></iframe><button id="rtbX" aria-label="Close radio player">&#10005;</button></div>
 <div class="hud" id="topL"><canvas id="map" width="264" height="264" aria-label="Minimap"></canvas></div>
 <div class="hud" id="topR">
   <div id="btnRow">
@@ -242,6 +243,7 @@ body.ingarage .hud,body.ingarage #lookB,body.ingarage #rtbCard,body.ingarage #ra
     <div id="spdBox" class="glass"><b id="kmh">0</b><span><i id="gear">N</i>km/h</span><div id="rpmBar"><i id="rpmFill"></i></div></div>
   </div>
   <button id="roadBar" class="glass" aria-expanded="false" aria-controls="card"><span id="rchip">JT</span><b id="rname">Jalan Tengah</b><span id="rnext"></span><span id="rcaret">&#9662;</span></button>
+  <div id="navCard" class="glass"><canvas id="navArr" width="96" height="96"></canvas><div><b id="navDist">300 m</b><span id="navName">Turn right</span></div></div>
   <div id="card" class="glass">
     <div class="cl"><span>Now</span><b id="sNow">Jalan Tengah</b><em>Seria, Belait</em></div>
     <div class="cl"><span>Next</span><b id="sNext">–</b><em id="sNextD"></em></div>
@@ -1322,7 +1324,7 @@ function startRoute(id) {
   const r = ROUTES.find(q => q.id === id); route = null;
   if (!r || r.id === 'free' || r.soon) return;
   if (r.id === 'tengah') { startAt(); S.trip = 0; camSnap = true; bldT = 0; return; }
-  placeOn(r.from, r.to); S.trip = 0; route = { to: r.to, t0: performance.now(), done: false };
+  placeOn(r.from, r.to); S.trip = 0; route = { to: r.to, t0: performance.now(), done: false }; NAV.pts = []; NAV.t = 0;
   // face the way the route actually leaves, so a start on a side road doesn't begin with a U-turn
   { const f = apFind(); if (f) { const pl = navPlan(f.r, f.s, r.to); if (pl && pl[0] && pl[0].r === f.r) { posOn(f.r, f.s, apP); const h = pl[0].dir > 0 ? apP.h : apP.h + Math.PI; if (Math.cos(h - S.h) < 0) { S.h = h; S.x = apP.x + Math.sin(h) * 1.9; S.y = apP.y - Math.cos(h) * 1.9; } } } }
   toast('Drive to ' + PLACES[r.to].name + ', ' + (Math.hypot(PLACES[r.to].x - S.x, PLACES[r.to].y - S.y) / 1000).toFixed(1) + ' km away', 3.5);
@@ -1409,6 +1411,42 @@ function planAt(d, out) {
     rem -= Math.max(0, left); li++; s = AP.plan[li].s0; }
 }
 function apPlanStart() { AP.plan = null; AP.leg = 0; if (!route || route.done || !AP.r) return; const p = navPlan(AP.r, AP.s, route.to); if (p && p.length) { AP.plan = p; AP.leg = 0; AP.r = p[0].r; AP.dir = p[0].dir; } }
+
+// ---------- route guidance: a line on the map and the next turn, like a phone navigation app ----------
+const NAV = { pts: [], turns: [], at: 0, t: 0, off: 0, P: { x: 0, y: 0, h: 0 } };
+function navReplan() {
+  NAV.pts = []; NAV.turns = []; NAV.at = 0; if (!route || route.done) return; const f = apFind(); if (!f) return;
+  const sd = AP.dir; AP.dir = f.dir; const plan = navPlan(f.r, f.s, route.to); AP.dir = sd; if (!plan) return;
+  const pts = []; const q = NAV.P;
+  plan.forEach((L, li) => { const n = Math.max(1, Math.ceil(Math.abs(L.s1 - L.s0) / 12)); for (let k = 0; k <= n; k++) { posOn(L.r, L.s0 + (L.s1 - L.s0) * k / n, q); pts.push([q.x, q.y, li]); } });
+  const P = PLACES[route.to]; pts.push([P.x, P.y, plan.length]);
+  const cum = [0]; for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+  // a turn wherever the heading 30 m before and after a point differs by more than 35 degrees
+  const hAt = (i, d) => { let j = i; const c0 = cum[i]; if (d > 0) { while (j < pts.length - 1 && cum[j] - c0 < d) j++; return Math.atan2(pts[j][1] - pts[i][1], pts[j][0] - pts[i][0]); } while (j > 0 && c0 - cum[j] < -d) j--; return Math.atan2(pts[i][1] - pts[j][1], pts[i][0] - pts[j][0]); };
+  let last = -1e9;
+  for (let i = 1; i < pts.length - 1; i++) { if (cum[i] - last < 60) continue; const a = Math.atan2(Math.sin(hAt(i, 30) - hAt(i, -30)), Math.cos(hAt(i, 30) - hAt(i, -30)));
+    if (Math.abs(a) > .6) { let bi = i, ba = Math.abs(a); for (let j = i + 1; j < pts.length - 1 && cum[j] - cum[i] < 30; j++) { const b = Math.abs(Math.atan2(Math.sin(hAt(j, 30) - hAt(j, -30)), Math.cos(hAt(j, 30) - hAt(j, -30)))); if (b > ba) { ba = b; bi = j; } }
+      const aa = Math.atan2(Math.sin(hAt(bi, 30) - hAt(bi, -30)), Math.cos(hAt(bi, 30) - hAt(bi, -30))), k2 = Math.min(pts.length - 1, bi + 4), nr = nearest(segs, pts[k2][0], pts[k2][1]);
+      NAV.turns.push({ i: bi, a: aa, name: nr ? nr.s.name : '' }); last = cum[bi]; i = bi; } }
+  NAV.pts = pts; NAV.cum = cum; NAV.off = 0;
+}
+function navUpdate(dt) {
+  const on = !!(route && !route.done && running && !inGarage); document.body.classList.toggle('nav', on && NAV.pts.length > 1); if (!on) { NAV.pts = []; return; }
+  NAV.t -= dt; if (NAV.t <= 0 && (!NAV.pts.length || NAV.off > 40)) { NAV.t = 3; navReplan(); }
+  const P = NAV.pts; if (P.length < 2) return;
+  let bi = NAV.at, bd = 1e9; for (let i = Math.max(0, NAV.at - 5); i < Math.min(P.length, NAV.at + 60); i++) { const d = Math.hypot(P[i][0] - S.x, P[i][1] - S.y); if (d < bd) { bd = d; bi = i; } } NAV.at = bi; NAV.off = bd;
+  const t = NAV.turns.find(t => t.i > bi + 1), P0 = PLACES[route.to];
+  const dist = t ? NAV.cum[t.i] - NAV.cum[bi] : NAV.cum[P.length - 1] - NAV.cum[bi];
+  $('navDist').textContent = fmtD(Math.max(10, dist));
+  const a = t ? t.a : 0, kind = !t ? 'flag' : Math.abs(a) > 2.4 ? 'u' : a > 1.2 ? 'right' : a < -1.2 ? 'left' : a > 0 ? 'bear right' : 'bear left';
+  $('navName').textContent = !t ? (dist < 1500 ? 'Arriving at ' : 'Continue to ') + P0.name : (kind === 'u' ? 'Make a U-turn' : kind.startsWith('bear') ? 'Keep ' + kind.slice(5) : 'Turn ' + kind) + (t.name && t.name !== 'Side road' ? ' onto ' + t.name : '');
+  NAV.kind = kind; NAV.a = a; NAV.text = $('navName').textContent; NAV.dist = $('navDist').textContent;
+  const g = $('navArr').getContext('2d'); g.clearRect(0, 0, 96, 96); g.save(); g.translate(48, 52); g.strokeStyle = '#fff'; g.fillStyle = '#fff'; g.lineWidth = 11; g.lineCap = 'round'; g.lineJoin = 'round';
+  if (kind === 'flag') { g.beginPath(); g.moveTo(-12, 34); g.lineTo(-12, -34); g.stroke(); g.beginPath(); g.moveTo(-12, -34); g.lineTo(26, -22); g.lineTo(-12, -8); g.fill(); }
+  else if (kind === 'u') { g.beginPath(); g.moveTo(14, 34); g.lineTo(14, -10); g.arc(-4, -10, 18, 0, Math.PI, true); g.lineTo(-22, 14); g.stroke(); g.beginPath(); g.moveTo(-36, 8); g.lineTo(-22, 30); g.lineTo(-8, 8); g.fill(); }
+  else { const ang = clamp(a, -1.6, 1.6); g.beginPath(); g.moveTo(0, 36); g.lineTo(0, 2); const ex = Math.sin(ang) * 28, ey = 2 - Math.cos(ang) * 28; g.lineTo(ex, ey); g.stroke(); g.translate(ex, ey); g.rotate(ang); g.beginPath(); g.moveTo(0, -22); g.lineTo(-17, 2); g.lineTo(17, 2); g.closePath(); g.fill(); }
+  g.restore();
+}
 function apNext() { const r0 = AP.r; posOn(r0, AP.dir > 0 ? r0.len : 0, apP); const hEnd = AP.dir > 0 ? apP.h : apP.h + Math.PI; let best = null; for (const r of aroutes) { if (r === r0) continue; for (const [s, dir] of [[0, 1], [r.len, -1]]) { if (r.oneway && dir < 0) continue; posOn(r, s, apQ); const d = Math.hypot(apQ.x - apP.x, apQ.y - apP.y); if (d > 30) continue; const hq = dir > 0 ? apQ.h : apQ.h + Math.PI, dh = Math.abs(Math.atan2(Math.sin(hq - hEnd), Math.cos(hq - hEnd))), sc = d + dh * 25; if (dh < 1.7 && (!best || sc < best.sc)) best = { r, s, dir, sc }; } } return best; }
 function setAuto(on) {
   if (on) { const f = apFind(); if (!f) { toast('Auto drive works on the main roads. Drive onto one first.'); on = false; } else { AP.r = f.r; AP.s = f.s; AP.dir = f.dir; apPlanStart(); cruiseOff(); toast('Auto drive on. Brake or steer to take over.'); } }
@@ -1552,6 +1590,7 @@ const CK_STYLE = {
 };
 const ckStyle = c => CK_STYLE[c.name] || (/4x4/.test(c.name) ? CK_STYLE.box : /'5|'6|Muscle/.test(c.name) ? CK_STYLE.classic : /'9/.test(c.name) ? CK_STYLE.Coupe : CK_STYLE.Sedan);
 const CK = { grp: null, key: '', eye: new THREE.Vector3(), wheel: null, clTex: null, clCtx: null, scTex: null, scCtx: null, clT: 0, scT: 0, mir: [], st: null, frame: 0 };
+const ckGrain = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), im = g.createImageData(128, 128); for (let i = 0; i < im.data.length; i += 4) { const v = 200 + Math.random() * 55; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 255; } g.putImageData(im, 0, 0); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(5, 5); return t; })();
 const ckCanvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; return [c.getContext('2d'), t]; };
 // a box between two points, for pillars, stems and handles
 function ckBeam(a, b, w, h, mat) { const d = new THREE.Vector3().subVectors(b, a), m = new THREE.Mesh(new THREE.BoxGeometry(d.length(), h, w), mat); m.position.copy(a).add(b).multiplyScalar(.5); m.quaternion.setFromUnitVectors(new THREE.Vector3(1, 0, 0), d.normalize()); return m; }
@@ -1568,7 +1607,7 @@ function buildCockpit() {
   const dy = Math.min(c.glass[0][1] + .02, Hc - .5) + (st.upright ? .04 : 0), dz = Wi * .25;
   const ey = Math.min(Hc - .26, dy + (st.low ? .24 : .3) + (st.up || 0)), ex = Math.min(gx - .95, gtop - .25);
   CK.eye.set(ex, ey, dz);
-  const M = (col, r = .85, met = 0) => new THREE.MeshStandardMaterial({ color: L(col), roughness: r, metalness: met, envMapIntensity: .5 });
+  const M = (col, r = .85, met = 0) => new THREE.MeshStandardMaterial({ color: L(col), roughness: r, metalness: met, envMapIntensity: .5, map: met ? null : ckGrain });
   const mDash = M(st.dash, .9), mLow = M(st.lower, .8), mAcc = M(st.acc, .35, .7), mBlack = M(0x0c0d0e, .6), mLiner = M(0xb9b4aa, .95), mGrip = M(0x141516, .55);
   const add = (geo, mat, x, y, z, rx = 0, ry = 0, rz = 0, shadow = false) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); m.castShadow = shadow; m.receiveShadow = true; G.add(m); return m; };
   const x0 = ex + .62, x1 = Math.max(gx + .14, ex + .9), dl = x1 - x0;
@@ -1663,7 +1702,7 @@ function ckDrawScreen() {
   g.fillStyle = 'rgba(255,255,255,.08)'; g.fillRect(W * .52, Hh * .08, W * .44, Hh * .5); g.fillStyle = st.ink; g.font = '600 ' + Math.round(Hh * .11) + 'px sans-serif'; g.fillText('RADIO', W * .55, Hh * .2);
   g.fillStyle = '#fff'; g.font = '700 ' + Math.round(Hh * .14) + 'px "Barlow Semi Condensed",sans-serif'; g.fillText((CK.radioTxt || 'Off').slice(0, 16), W * .55, Hh * .38);
   g.fillStyle = 'rgba(255,255,255,.08)'; g.fillRect(W * .04, Hh * .66, W * .92, Hh * .26); g.fillStyle = st.ink; g.beginPath(); g.moveTo(W * .08, Hh * .86); g.lineTo(W * .1, Hh * .72); g.lineTo(W * .12, Hh * .86); g.fill();
-  g.fillStyle = '#fff'; g.font = '600 ' + Math.round(Hh * .12) + 'px "Barlow Semi Condensed",sans-serif'; g.fillText((CK.roadTxt || '').slice(0, 30), W * .16, Hh * .79);
+  g.fillStyle = '#fff'; g.font = '600 ' + Math.round(Hh * .12) + 'px "Barlow Semi Condensed",sans-serif'; g.fillText((CK.roadTxt || '').slice(0, 34), W * .16, Hh * .79);
   CK.scTex.needsUpdate = true;
 }
 // called every frame; returns true while the driver's seat is in use
@@ -1672,7 +1711,7 @@ function updateCockpit(dt, kmh, rpm, gear) {
   buildCockpit(); if (CK.grp.parent !== player.grp) player.grp.add(CK.grp);
   const c = CARS[S.car]; CK.wheel.rotation.x = -S.steer / (c.steer || .6) * 2.6;
   CK.clT -= dt; if (CK.clT <= 0) { CK.clT = 1 / 15; ckDrawCluster(kmh, Math.round(rpm), gear); }
-  CK.scT -= dt; if (CK.scT <= 0) { CK.scT = .5; const d = new Date(); CK.timeTxt = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); CK.radioTxt = radioI >= 0 ? RADIO[radioI].name : 'Radio off'; CK.roadTxt = $('rname').textContent; ckDrawScreen(); }
+  CK.scT -= dt; if (CK.scT <= 0) { CK.scT = .5; const d = new Date(); CK.timeTxt = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); CK.radioTxt = radioI >= 0 ? RADIO[radioI].name : 'Radio off'; CK.roadTxt = document.body.classList.contains('nav') ? NAV.dist + '  ' + NAV.text : $('rname').textContent; ckDrawScreen(); }
   return true;
 }
 // the mirrors are drawn just before the main picture, a few at a time to keep phones smooth
@@ -1791,7 +1830,7 @@ const RADIO = [
 ];
 let radioI = -1, radioEl = null, hlsObj = null, hlsLoad = null;
 const loadHls = () => hlsLoad || (hlsLoad = new Promise((res, rej) => { if (window.Hls) return res(); const sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js'; sc.onload = res; sc.onerror = rej; document.head.appendChild(sc); }));
-function rtbCard(id, name) { const c = $('rtbCard'); if (!id) { c.classList.remove('show'); $('rtbFrame').removeAttribute('src'); return; } $('rtbName').textContent = name || 'RTB radio'; $('rtbFrame').src = 'https://rtb-player.glueapi.io/latest/p/' + id + '?skin=title'; c.classList.add('show'); }
+function rtbCard(id, name) { const c = $('rtbCard'); if (!id) { c.classList.remove('show'); $('rtbFrame').removeAttribute('src'); return; } $('rtbName').textContent = name || 'RTB radio'; $('rtbFrame').src = 'https://rtb-player.glueapi.io/latest/p/' + id + '?skin=title'; $('rtbOpen').href = 'https://rtb-player.glueapi.io/latest/p/' + id; c.classList.add('show'); }
 function radioStop() { rtbCard(0); if (hlsObj) { hlsObj.destroy(); hlsObj = null; } if (radioEl) { radioEl.pause(); radioEl.removeAttribute('src'); radioEl.load(); } }
 async function tune(i) {
   radioStop(); radioI = i; $('bRadio').innerHTML = 'Radio: <b>' + (i < 0 ? 'Off' : RADIO[i].name) + '</b>';
@@ -1964,6 +2003,8 @@ function drawMap() {
   mctx.clearRect(0, 0, W, W); mctx.drawImage(mapImg, ox, oy, span, span, 0, 0, W, W);
   mctx.fillStyle = '#1b1f24'; for (const t of traffic) { const x = ((t.x - MX0) * MS - ox) * k, y = ((t.y - MY0) * MS - oy) * k; if (x > 0 && y > 0 && x < W && y < W) { mctx.beginPath(); mctx.arc(x, y, 4, 0, 7); mctx.fill(); } }
   if (TT.on) { const cp = TT.cps[TT.i]; let x = ((cp.x - MX0) * MS - ox) * k, y = ((cp.y - MY0) * MS - oy) * k; const dx = x - W / 2, dy = y - W / 2, dd = Math.hypot(dx, dy), lim = W / 2 - 10; if (dd > lim) { x = W / 2 + dx / dd * lim; y = W / 2 + dy / dd * lim; } mctx.fillStyle = '#ffb81c'; mctx.strokeStyle = '#1b1f24'; mctx.lineWidth = 3; mctx.beginPath(); mctx.arc(x, y, 9, 0, 7); mctx.fill(); mctx.stroke(); }
+  if (NAV.pts.length > 1 && document.body.classList.contains('nav')) { mctx.lineCap = mctx.lineJoin = 'round'; for (const [lw, col] of [[11, '#fff'], [7, '#1e88e5']]) { mctx.strokeStyle = col; mctx.lineWidth = lw; mctx.beginPath(); let st = false; for (let i = Math.max(0, NAV.at - 1); i < NAV.pts.length; i++) { const x = ((NAV.pts[i][0] - MX0) * MS - ox) * k, y = ((NAV.pts[i][1] - MY0) * MS - oy) * k; if (st) mctx.lineTo(x, y); else { mctx.moveTo(x, y); st = true; } if (Math.abs(x - W / 2) > W * 1.5 || Math.abs(y - W / 2) > W * 1.5) break; } mctx.stroke(); }
+    const P0 = PLACES[route.to]; let x = ((P0.x - MX0) * MS - ox) * k, y = ((P0.y - MY0) * MS - oy) * k; const dx = x - W / 2, dy = y - W / 2, dd = Math.hypot(dx, dy), lim = W / 2 - 12; if (dd > lim) { x = W / 2 + dx / dd * lim; y = W / 2 + dy / dd * lim; } mctx.fillStyle = '#1e88e5'; mctx.strokeStyle = '#fff'; mctx.lineWidth = 3; mctx.beginPath(); mctx.arc(x, y, 9, 0, 7); mctx.fill(); mctx.stroke(); }
   mctx.save(); mctx.translate(W / 2, W / 2); mctx.rotate(S.h); mctx.fillStyle = '#e8262f'; mctx.strokeStyle = '#fff'; mctx.lineWidth = 3;
   mctx.beginPath(); mctx.moveTo(16, 0); mctx.lineTo(-10, 10); mctx.lineTo(-5, 0); mctx.lineTo(-10, -10); mctx.closePath(); mctx.fill(); mctx.stroke(); mctx.restore();
 }
@@ -2098,7 +2139,7 @@ function frame(now) {
   else if (eng) { const on = S.snd && running && !inGarage && !S.paused, now2 = actx.currentTime; if (c.ev) { eng.o3.frequency.setTargetAtTime(120 + v * 22, now2, .05); eng.g3.gain.setTargetAtTime(on ? .02 + (K.gas ? .02 : 0) : 0, now2, .1); eng.g.gain.setTargetAtTime(0, now2, .1); } else { const f = rpm / 60 * 2; eng.o1.frequency.setTargetAtTime(f, now2, .04); eng.o2.frequency.setTargetAtTime(f * .5, now2, .04); eng.f.frequency.setTargetAtTime(400 + rpm * .12 + (IN.gas > .1 ? 300 : 0), now2, .05); eng.g.gain.setTargetAtTime(on ? .028 + (IN.gas > .1 ? .03 : 0) : 0, now2, .08); eng.g3.gain.setTargetAtTime(0, now2, .1); } }
   hudT -= dt;
   if (hudT <= 0) {
-    hudT = .2; $('kmh').textContent = Math.round(v * 3.6); $('gear').textContent = manualNow ? (S.gm < 0 ? 'R' : S.gm === 0 ? 'N' : String(S.gm)) : S.v < -.3 ? 'R' : v < .3 ? 'N' : 'D' + gear;
+    hudT = .2; navUpdate(.2); $('kmh').textContent = Math.round(v * 3.6); $('gear').textContent = manualNow ? (S.gm < 0 ? 'R' : S.gm === 0 ? 'N' : String(S.gm)) : S.v < -.3 ? 'R' : v < .3 ? 'N' : 'D' + gear;
     $('iWipe').classList.toggle('on', S.wipe === 1 || (S.wipe === 0 && curWx > 1));
     const rr = road || nearest(segs, S.x, S.y); $('rname').textContent = rr && rr.d < rr.s.w / 2 + 12 ? rr.s.name : 'Off road';
     const rn = rr && rr.d < rr.s.w / 2 + 12 ? rr.s.name : 'Off road'; $('rchip').textContent = !rr || rn === 'Off road' ? '—' : rr.s.trunk ? 'HW' : /^(Simpang|Spg)/i.test(rn) ? 'SPG' : /^Lorong/i.test(rn) ? 'LRG' : 'JLN';
