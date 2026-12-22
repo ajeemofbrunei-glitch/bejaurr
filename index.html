@@ -1203,9 +1203,9 @@ const SIGNS = { mats: [], list: [] };
   const BSB = [69100, -31500];
   const atl = [], SW = 512, SH = 160, COLS = 4, ROWS = 12;
   const slot = (draw) => { let a = atl[atl.length - 1]; if (!a || a.n >= COLS * ROWS) { const c = document.createElement('canvas'); c.width = SW * COLS; c.height = SH * ROWS; a = { c, g: c.getContext('2d'), n: 0, parts: [] }; atl.push(a); } const k = a.n++, cx = (k % COLS) * SW, cy = Math.floor(k / COLS) * SH; a.g.save(); a.g.translate(cx, cy); draw(a.g); a.g.restore(); return { a, u0: cx / (SW * COLS), u1: (cx + SW) / (SW * COLS), v0: 1 - (cy + SH) / (SH * ROWS), v1: 1 - cy / (SH * ROWS) }; };
-  const face = (g, rows, title) => { g.fillStyle = '#0b6b43'; g.fillRect(0, 0, SW, SH); g.strokeStyle = '#fff'; g.lineWidth = 7; g.strokeRect(9, 9, SW - 18, SH - 18); g.fillStyle = '#fff'; g.textBaseline = 'middle';
+  const face = (g, rows, title) => { g.fillStyle = '#0d8150'; g.fillRect(0, 0, SW, SH); g.strokeStyle = '#fff'; g.lineWidth = 7; g.strokeRect(9, 9, SW - 18, SH - 18); g.fillStyle = '#fff'; g.textBaseline = 'middle';
     if (title) { g.textAlign = 'center'; let fs = 58; g.font = '600 ' + fs + 'px "Barlow Semi Condensed",sans-serif'; while (g.measureText(title).width > SW - 50 && fs > 30) { fs -= 2; g.font = '600 ' + fs + 'px "Barlow Semi Condensed",sans-serif'; } g.fillText(title, SW / 2, SH / 2 + 2); return; }
-    const h = (SH - 30) / rows.length; rows.forEach(([name, km], i) => { const y = 15 + h * (i + .5); g.textAlign = 'left'; g.font = '600 ' + Math.round(h * .62) + 'px "Barlow Semi Condensed",sans-serif'; g.fillText(name, 30, y); g.textAlign = 'right'; g.fillText(km, SW - 30, y); }); };
+    const h = (SH - 30) / rows.length; rows.forEach(([name, km], i) => { const y = 15 + h * (i + .5); g.textAlign = 'left'; g.font = '700 ' + Math.round(h * .8) + 'px "Barlow Semi Condensed",sans-serif'; const kw = g.measureText(km).width; g.textAlign = 'right'; g.fillText(km, SW - 26, y); g.textAlign = 'left'; let fs = Math.round(h * .8); while (g.measureText(name).width > SW - 70 - kw && fs > 14) { fs -= 1; g.font = '700 ' + fs + 'px "Barlow Semi Condensed",sans-serif'; } g.fillText(name, 26, y); }); };
   const steel = [], boards = [];
   const quad = (s, x, y, z, ry, w, hgt) => { const g = new THREE.PlaneGeometry(w, hgt); const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, s.u0 + (s.u1 - s.u0) * uv.getX(i), s.v0 + (s.v1 - s.v0) * uv.getY(i)); g.applyMatrix4(M4(x, y, z, 0, ry, 0)); s.a.parts.push(g.toNonIndexed()); g.dispose(); };
   const free = (x, y, own) => { for (const sg of segs.near(x, y, 1)) if (segDist(sg, x, y).d < sg.w / 2 + .6) return false; return !onWater(x, y); };
@@ -1228,8 +1228,8 @@ const SIGNS = { mats: [], list: [] };
         const g0 = Math.max(H(L1[0], L1[1]), H(R1[0], R1[1]), H(q.x, q.y)), ry = Math.atan2(-ux, -uy), top = g0 + 6.4;
         for (const P of [L1, R1]) steel.push([new THREE.CylinderGeometry(.22, .26, top - H(P[0], P[1]) + .4, 10), M4(P[0], (top + H(P[0], P[1])) / 2, P[1]), grey]);
         const span = half * 2 + .4; for (const dy of [-.2, 2.6]) steel.push([new THREE.BoxGeometry(.25, .25, span), M4(q.x, top + dy, q.y, 0, ry + Math.PI / 2, 0), grey]);
-        const bw = Math.min(7.2, r.w + 1), bh = bw * SH / SW * (shown.length > 2 ? 1.25 : 1); const sl = slot(g => face(g, shown));
-        quad(sl, q.x - ux * .2, top + 1.2, q.y - uy * .2, ry, bw, bh); steel.push([new THREE.BoxGeometry(bw, bh, .08), M4(q.x + ux * .02, top + 1.2, q.y + uy * .02, 0, ry, 0), L(0x7d8389)]);
+        const bw = Math.min(10, r.w + 3), bh = bw * SH / SW * (shown.length > 2 ? 1.35 : 1.1); const sl = slot(g => face(g, shown));
+        quad(sl, q.x - ux * .2, top + bh / 2 - .3, q.y - uy * .2, ry, bw, bh); steel.push([new THREE.BoxGeometry(bw, bh, .08), M4(q.x + ux * .02, top + bh / 2 - .3, q.y + uy * .02, 0, ry, 0), L(0x7d8389)]);
         SIGNS.list.push(['g', q.x, q.y, q.h, shown.map(r => r.join(' ')).join(' / ')]); placed = true; }
       // road-name board on the left verge, like the photos of Lebuhraya Telisai Lumut
       if (s - nameAt > 7000) { posOn(r, s + 900, q); const nr = nearest(segs, q.x, q.y), nm = nr && nr.s.name; if (nm && /Highway/.test(nm)) {
@@ -1968,7 +1968,7 @@ function applyAtmos() {
   fog.near = w > 1 ? 60 : w ? 200 : 380; fog.far = w > 1 ? 900 : w ? 1800 : 2600;
   const night = t === 2;
   stars.visible = night && !grey; sunSprite.visible = !night && w === 0; clouds.visible = w < 2; cloudMat.emissive.copy(L(night ? 0x0a0e16 : t === 1 ? 0x9a6a5a : grey ? 0x6a7480 : 0x7f8a94));
-  scene.userData.lampGlow.visible = night || (t === 1 && w > 0); lampHeadMat.color.copy(L(night ? 0xffd9a0 : 0x9a9a92)); SIGNS.mats.forEach(m => { m.emissiveIntensity = night ? .22 : 0; }); if (LANDMARK.arch) LANDMARK.arch.emissiveIntensity = night ? .55 : t === 1 ? .15 : 0; if (LANDMARK.base) LANDMARK.base.emissiveIntensity = night ? 2.2 : 0;
+  scene.userData.lampGlow.visible = night || (t === 1 && w > 0); lampHeadMat.color.copy(L(night ? 0xffd9a0 : 0x9a9a92)); SIGNS.mats.forEach(m => { m.emissiveIntensity = night ? .25 : .07; }); if (LANDMARK.arch) LANDMARK.arch.emissiveIntensity = night ? .55 : t === 1 ? .15 : 0; if (LANDMARK.base) LANDMARK.base.emissiveIntensity = night ? 2.2 : 0;
   wallMat.emissive.copy(night ? L(0xffd49a) : new THREE.Color(0, 0, 0));
   const lightsOn = S.lights === 1 || (!S.lights && (night || w > 1)); headMat.emissiveIntensity = lightsOn ? 2.2 : .4; headLight.visible = lightsOn; for (const g of headGlows) g.visible = lightsOn; headLight.intensity = night ? 3.2 : 1.5; carFill.intensity = night ? 1.6 : t === 1 ? .5 : 0; $('iLight').classList.toggle('on', lightsOn); $('qLights').setAttribute('aria-pressed', lightsOn);
   for (const m of opticsMats) m.emissiveIntensity = lightsOn ? 1.6 : 0;
