@@ -5,7 +5,7 @@ Same format as data.js: metres from lon 114.3175, lat 4.605, x = east, y = south
 """
 import json, math, sys, time, urllib.request, urllib.parse
 
-S, W, N, E = 4.560, 4.165, 4.625, 4.345   # south, west, north, east
+S, W, N, E = 4.560, 114.165, 4.625, 114.345   # south, west, north, east
 LON0, LAT0 = 114.3175, 4.605
 KX = 111320 * math.cos(math.radians(LAT0)); KY = 110574
 OUT = sys.argv[1] if len(sys.argv) > 1 else 'data-kb.js'
