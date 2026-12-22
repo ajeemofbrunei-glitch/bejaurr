@@ -133,6 +133,9 @@ body.nohud #map{display:none}
 .ib[aria-pressed=true]{background:#2fd17a;color:#04210f}
 .ib[aria-expanded=true]{background:var(--acc);color:#1d1400}
 #camLbl{position:absolute;bottom:2px;left:0;right:0;font-style:normal;font-size:9px;font-weight:700;opacity:.8;text-align:center}
+#gauge{position:fixed;right:max(8px,env(safe-area-inset-right));bottom:calc(max(14px,env(safe-area-inset-bottom)) + 192px);width:150px;height:150px;pointer-events:none}
+@media(orientation:landscape){#gauge{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 150px);width:140px;height:140px}}
+#spdBox,#spd{display:none!important}
 #spdBox{border-radius:16px;padding:2px 12px 4px;display:flex;align-items:center;gap:6px;min-width:76px;position:relative;border:1px solid rgba(255,255,255,.14)}
 #spdBox b{font-size:30px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
 #spdBox span{font-size:12px;line-height:1.05;opacity:.9;display:flex;flex-direction:column}
@@ -201,15 +204,19 @@ body.nohud #map{display:none}
 .ped.brk,.ped.hbk{width:88px!important}.ped.gas{width:74px!important}
 #lookB{bottom:max(22px,calc(env(safe-area-inset-bottom) + 14px))!important;left:auto!important;right:calc(max(14px,env(safe-area-inset-right)) + 182px)}
 #rtbCard{display:none;position:fixed;z-index:8;left:50%;transform:translateX(-50%);top:calc(max(10px,env(safe-area-inset-top)) + 124px);width:min(92vw,440px);border-radius:18px;overflow:hidden;border:2px solid var(--acc);box-shadow:0 10px 40px rgba(0,0,0,.5);background:rgba(8,24,34,.92)}
+#radioList{display:none;position:fixed;z-index:8;left:50%;transform:translateX(-50%);top:calc(max(10px,env(safe-area-inset-top)) + 124px);width:min(86vw,340px);max-height:60vh;overflow-y:auto;border-radius:18px;border:1px solid rgba(255,255,255,.16);background:rgba(8,24,34,.94);color:#fff;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+#radioList.show{display:block}#rlHead{display:flex;justify-content:space-between;align-items:center;padding:12px 14px 6px}#rlHead b{font-size:19px}#rlX{width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.12)}
+#rlItems button{display:flex;width:100%;justify-content:space-between;align-items:center;padding:12px 16px;border-top:1px solid rgba(255,255,255,.08);text-align:start;font-size:17px;font-weight:600}#rlItems button i{font-style:normal;font-size:13px;opacity:.7;font-weight:500}#rlItems button[aria-pressed=true]{background:rgba(255,184,28,.18);color:var(--acc)}
 #rtbHead{display:flex;align-items:baseline;gap:10px;padding:10px 46px 4px 14px;color:#fff}#rtbHead b{font-size:18px}#rtbHead span{font-size:14px;color:var(--acc)}
 #rtbCard.show{display:block}#rtbFrame{border:0;width:100%;height:96px;display:block}#rtbX{position:absolute;top:4px;right:4px;width:30px;height:30px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;font-size:14px}
 @media(orientation:landscape){#rtbCard{width:min(470px,60vw)}}
-body.ingarage .hud,body.ingarage #lookB,body.ingarage #rtbCard{display:none!important}
+body.ingarage .hud,body.ingarage #lookB,body.ingarage #rtbCard,body.ingarage #radioList,body.ingarage #gauge{display:none!important}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
 
+<div id="radioList" class="glass" role="dialog" aria-label="Radio stations"><div id="rlHead"><b>Radio</b><button id="rlX" aria-label="Close station list">&#10005;</button></div><div id="rlItems"></div></div>
 <div id="rtbCard" class="glass"><div id="rtbHead"><b id="rtbName">RTB radio</b><span>Tap ▶ to play</span></div><iframe id="rtbFrame" title="RTB radio player" allow="autoplay; encrypted-media"></iframe><button id="rtbX" aria-label="Close radio player">&#10005;</button></div>
 <div class="hud" id="topL"><canvas id="map" width="264" height="264" aria-label="Minimap"></canvas></div>
 <div class="hud" id="topR">
@@ -262,6 +269,7 @@ body.ingarage .hud,body.ingarage #lookB,body.ingarage #rtbCard{display:none!impo
 
 <div class="hud" id="tt"><b id="ttTime">0:00</b><span id="ttInfo">Checkpoint 1 of 5</span> <span id="ttArrow">&#9650;</span></div>
 <canvas id="wipe"></canvas>
+<canvas class="hud" id="gauge" width="320" height="320" aria-label="Speed and revs"></canvas>
 <div class="hud" id="spd"><canvas id="dial" width="240" height="240" aria-hidden="true"></canvas><div id="ind"><i id="iAuto">AUTO</i><i id="iMan">MANUAL</i><i id="iWipe">WIPERS</i><i id="iDmg">DAMAGE</i><i id="iCru">CRUISE</i><i id="iLight">LIGHTS</i></div></div>
 <div class="hud glass" id="keys">W A S D drive · Space handbrake · G auto drive · K cruise · C camera · Q E L look · R repair · I wipers · B N radio · Z X gears · H panel · F full screen · Esc pause</div>
 
@@ -1006,7 +1014,7 @@ for (const w of roads) if (w.t === 'R' && plen(w.p) > 900) mkRoute(w.p, false, R
 const posOn = (r, s, out) => { s = clamp(s, 0, r.len); let lo = 0, hi = r.cum.length - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (r.cum[m] <= s) lo = m; else hi = m; } const a = r.pts[lo], b = r.pts[hi], sl = r.cum[hi] - r.cum[lo] || 1, t = (s - r.cum[lo]) / sl; out.x = a[0] + (b[0] - a[0]) * t; out.y = a[1] + (b[1] - a[1]) * t; out.h = Math.atan2(b[1] - a[1], b[0] - a[0]); return out; };
 const traffic = [];
 {
-  seed = 909; const total = routes.reduce((a, r) => a + r.len, 0), N = MOBILE ? 22 : 32, weights = [.14, .14, .12, .14, .16, .03, .04, .12, .05, .06];
+  seed = 909; const total = routes.reduce((a, r) => a + r.len, 0), N = MOBILE ? 24 : 34, weights = [.14, .14, .12, .14, .16, .03, .04, .12, .05, .06];
   const pickCar = () => { let v = rnd(); for (let i = 0; i < weights.length; i++) { if ((v -= weights[i]) < 0) return i; } return 0; };
   const main = routes.find(r => !r.oneway && r.speed === 19.4);
   for (let i = 0; i < N; i++) {
@@ -1018,23 +1026,38 @@ const traffic = [];
   }
 }
 const tp = { x: 0, y: 0, h: 0 }, eTmp = new THREE.Euler();
+// places a car can appear, every 60 m along every route, so traffic can be kept near the player anywhere on the map
+const spawnGrid = new Grid(400);
+{ const q = { x: 0, y: 0, h: 0 }; for (const r of routes) for (let s = 30; s < r.len - 30; s += 60) { posOn(r, s, q); spawnGrid.add({ r, s, x: q.x, y: q.y }, q.x, q.y, q.x, q.y); } }
+const laneFor = (r, fast) => r.oneway ? (fast ? -2.275 : 1.375) : r.w / 4;
+function respawnCar(c, nearMin = 380) {
+  let best = null, tries = 0;
+  const cands = [...spawnGrid.near(S.x, S.y, 3)];
+  while (tries++ < 40 && cands.length) { const o = cands[Math.floor(Math.random() * cands.length)], d = Math.hypot(o.x - S.x, o.y - S.y); if (d < nearMin || d > 1150) continue; if (o.r.speed < 12 && Math.random() < .7) continue; if (traffic.some(t => t !== c && Math.hypot(t.x - o.x, t.y - o.y) < 70)) continue; best = o; break; }
+  if (!best) return false;
+  const r = best.r, fast = r.oneway && Math.random() < .35;
+  Object.assign(c, { r, s: best.s, dir: r.oneway ? 1 : (Math.random() < .5 ? 1 : -1), v: r.speed * .9, vt: r.speed * (fast ? 1.08 + Math.random() * .15 : .82 + Math.random() * .2), lane: laneFor(r, fast), hs: null, wait: 0 });
+  posOn(r, c.s, tp); c.x = tp.x; c.y = tp.y; return true;
+}
 function updateTraffic(dt) {
   for (const c of traffic) {
+    if (c.lane === undefined) c.lane = laneFor(c.r, false);
+    if (Math.hypot(c.x - S.x, c.y - S.y) > 1500 && !respawnCar(c)) continue;
     const r = c.r;
     // keep a gap to cars ahead (other traffic and the player)
     let target = c.vt; const fx = Math.cos(c.h), fy = Math.sin(c.h);
-    for (const o of traffic) { if (o === c || o.r !== r || o.dir !== c.dir) continue; const ds = (o.s - c.s) * c.dir; if (ds > 0 && ds < 40) target = Math.min(target, Math.max(0, (ds - 9) * .7)); }
+    for (const o of traffic) { if (o === c || o.r !== r || o.dir !== c.dir || Math.abs(o.lane - c.lane) > 1) continue; const ds = (o.s - c.s) * c.dir; if (ds > 0 && ds < 60) target = Math.min(target, Math.max(0, o.v + (ds - 10 - c.v * .9) * .5)); }
     const px = S.x - c.x, py = S.y - c.y, ahead = px * fx + py * fy, side = Math.abs(-px * fy + py * fx);
     if (ahead > 0 && ahead < 30 && side < 2.6) target = Math.min(target, Math.max(0, (ahead - 7) * .8));
     if (c.wait > 0) { c.wait -= dt; target = 0; }
     c.v += clamp(target - c.v, -9 * dt, 3 * dt);
     c.s += c.v * dt * c.dir;
     if (c.s > r.len || c.s < 0) {
-      if (r.oneway) { posOn(r, 0, tp); if (Math.hypot(tp.x - S.x, tp.y - S.y) > 250) { c.s = 0; c.hs = null; } else { c.s = r.len; c.v = 0; } }
+      if (r.oneway) { if (!respawnCar(c, 250)) { c.s = r.len; c.v = 0; } continue; }
       else { c.dir = -c.dir; c.s = clamp(c.s, 0, r.len); c.hs = null; }
     }
     posOn(r, c.s, tp);
-    const h = c.dir > 0 ? tp.h : tp.h + Math.PI, lane = r.oneway ? 1.375 : r.w / 4;
+    const h = c.dir > 0 ? tp.h : tp.h + Math.PI, lane = c.lane;
     if (c.hs === null) c.hs = h; let dh = Math.atan2(Math.sin(h - c.hs), Math.cos(h - c.hs)); c.hs += dh * Math.min(1, dt * 4);
     c.x = tp.x + Math.sin(h) * lane; c.y = tp.y - Math.cos(h) * lane; c.h = c.hs;
     const far = Math.hypot(c.x - camera.position.x, c.y - camera.position.z) > (MOBILE ? 650 : 1100); c.car.grp.visible = !far;
@@ -1074,7 +1097,7 @@ $('bQs').onclick = () => { if (!togglePanel('qs', 'bQs')) { $('cruiseBox').class
 $('roadBar').onclick = () => { const on = togglePanel('card', 'roadBar'); $('rcaret').innerHTML = on ? '&#9652;' : '&#9662;'; };
 $('qCruise').onclick = () => togglePanel('cruiseBox');
 $('cruR').addEventListener('input', () => { $('cruV').textContent = $('cruR').value + ' km/h'; if (S.cruise) S.cruise = +$('cruR').value / 3.6; });
-$('qWipe').onclick = () => cycleWipe(); $('qRadio').onclick = () => radioStep(1); $('qFull').onclick = () => toggleFull(); $('qHud').onclick = () => toggleHud();
+$('qWipe').onclick = () => cycleWipe(); $('qRadio').onclick = () => radioList(); $('qFull').onclick = () => toggleFull(); $('qHud').onclick = () => toggleHud();
 $('rtbX').onclick = () => { tune(-1); };
 // jump to a town: the nearest bigger road to its centre
 const PLACES = { kb: { name: 'Kuala Belait', x: -13900, y: 2250 }, seria: { name: 'Seria', x: 144, y: -771 }, lumut: { name: 'Lumut', x: 14700, y: -6745 }, tutong: { name: 'Tutong', x: 37000, y: -22200 }, jer: { name: 'Jerudong', x: 58000, y: -34500 } };
@@ -1144,7 +1167,7 @@ let toastT = 0;
 function toast(msg, secs = 2.6) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), secs * 1000); }
 
 // ---------- auto drive: follows the main roads, keeps left, slows for bends and cars ahead ----------
-const AP = { r: null, s: 0, dir: 1 }, apP = { x: 0, y: 0, h: 0 }, apQ = { x: 0, y: 0, h: 0 };
+const AP = { r: null, s: 0, dir: 1, lo: null, lt: 1.375, lead: 0 }, apP = { x: 0, y: 0, h: 0 }, apQ = { x: 0, y: 0, h: 0 };
 function apFind() { let best = null; for (const r of routes) for (let s = 0; s <= r.len; s += 6) { posOn(r, s, apP); const d = Math.hypot(apP.x - S.x, apP.y - S.y); if (d > 30 || (best && d >= best.d)) continue; let dir = Math.cos(apP.h - S.h) >= 0 ? 1 : -1; if (r.oneway && dir < 0) continue; best = { d, r, s, dir }; } return best; }
 function apNext() { const r0 = AP.r; posOn(r0, AP.dir > 0 ? r0.len : 0, apP); const hEnd = AP.dir > 0 ? apP.h : apP.h + Math.PI; let best = null; for (const r of routes) { if (r === r0) continue; for (const [s, dir] of [[0, 1], [r.len, -1]]) { if (r.oneway && dir < 0) continue; posOn(r, s, apQ); const d = Math.hypot(apQ.x - apP.x, apQ.y - apP.y); if (d > 30) continue; const hq = dir > 0 ? apQ.h : apQ.h + Math.PI, dh = Math.abs(Math.atan2(Math.sin(hq - hEnd), Math.cos(hq - hEnd))), sc = d + dh * 25; if (dh < 1.7 && (!best || sc < best.sc)) best = { r, s, dir, sc }; } } return best; }
 function setAuto(on) {
@@ -1159,16 +1182,28 @@ function autoPilot(c, depth = 0) {
   if (bd > 30) { setAuto(false); return { gas: 0, brake: 1, steer: 0 }; }
   const v = Math.max(0, S.v), la = 7 + v * .8; let st = AP.s + AP.dir * la, uturn = false;
   if (st > r.len || st < 0) { const nx = apNext(); if (nx && depth < 2 && Math.abs((AP.dir > 0 ? r.len : 0) - AP.s) < 25) { AP.r = nx.r; AP.s = nx.s; AP.dir = nx.dir; return autoPilot(c, depth + 1); } if (Math.abs((AP.dir > 0 ? r.len : 0) - AP.s) < 6) { if (r.oneway) { setAuto(false); return { gas: 0, brake: 1, steer: 0 }; } AP.dir = -AP.dir; uturn = true; } st = clamp(st, 0, r.len); }
-  posOn(r, st, apP); const h = AP.dir > 0 ? apP.h : apP.h + Math.PI, lane = r.oneway ? 1.375 : r.w / 4;
+  posOn(r, st, apP); const h = AP.dir > 0 ? apP.h : apP.h + Math.PI; if (!r.oneway) AP.lt = r.w / 4; else if (AP.lt > 2 || AP.lt < -3) AP.lt = 1.375; if (AP.lo === null) AP.lo = AP.lt; AP.lo += clamp(AP.lt - AP.lo, -1.3 / 60, 1.3 / 60) * (r.oneway ? 1 : 30); const lane = AP.lo;
   const tx = apP.x + Math.sin(h) * lane, ty = apP.y - Math.cos(h) * lane;
   const a0 = Math.atan2(ty - S.y, tx - S.x) - S.h, a = Math.atan2(Math.sin(a0), Math.cos(a0)), dist = Math.max(4, Math.hypot(tx - S.x, ty - S.y));
   const want = Math.atan(2 * (c.ax - c.rx) * Math.sin(a) / dist), maxS = c.steer / (1 + Math.abs(S.v) / (curWx > 1 ? 9 : 12));
-  let vt = Math.min(r.speed, c.vmax * .95), turn = 0;
+  const open = r.oneway ? 36.1 : r.speed >= 19 ? 22.2 : r.speed >= 16 ? 19.4 : r.speed >= 13 ? 16.7 : 12.5;
+  let vt = Math.min(open, c.vmax * .92), turn = 0;
   for (let k = 1; k <= 5; k++) { posOn(r, clamp(AP.s + AP.dir * k * 12, 0, r.len), apQ); const hk = AP.dir > 0 ? apQ.h : apQ.h + Math.PI; turn = Math.max(turn, Math.abs(Math.atan2(Math.sin(hk - h), Math.cos(hk - h))) / (k * 12)); }
   if (turn > 1e-3) vt = Math.min(vt, Math.sqrt(4.2 / turn));
   if (curWx > 1) vt *= .85;
   const fx = Math.cos(S.h), fy = Math.sin(S.h);
-  for (const t of traffic) { const dx = t.x - S.x, dy = t.y - S.y, ah = dx * fx + dy * fy, sd = Math.abs(-dx * fy + dy * fx); if (ah > 0 && ah < 45 && sd < 2.4) vt = Math.min(vt, Math.max(0, (ah - 8) * .7)); }
+  // follow the car in front at about a second and a half; on a highway, pass it in the right lane and come back left
+  let lead = null, rightBusy = false, leftBusy = false;
+  for (const t of traffic) { if (!t.car.grp.visible && Math.hypot(t.x - S.x, t.y - S.y) > 400) continue; const dx = t.x - S.x, dy = t.y - S.y, ah = dx * fx + dy * fy, sl = dx * fy - dy * fx;
+    if (Math.abs(sl) < 1.9 && ah > 0 && ah < 160 && (!lead || ah < lead.ah)) lead = { ah, v: t.v };
+    if (sl < -1.9 && sl > -5.6 && ah > -22 && ah < 45) rightBusy = true;
+    if (sl > 1.9 && sl < 5.6 && ah > -14 && ah < 40) leftBusy = true; }
+  const want0 = vt;
+  if (lead) { const gap = lead.ah - 5, desired = 7 + Math.max(0, S.v) * 1.5; vt = Math.min(vt, Math.max(0, lead.v + (gap - desired) * .45)); if (gap < 5) vt = 0; }
+  if (r.oneway) { const inLeft = AP.lt > 0;
+    if (inLeft && lead && lead.ah < 90 && lead.v < want0 - 3 && !rightBusy) AP.lt = -2.275;
+    else if (!inLeft && !leftBusy && (!lead || lead.ah > 70)) AP.lt = 1.375; }
+  AP.lead = lead ? lead.ah : 0;
   if (Math.abs(a) > 1.1 || uturn) vt = Math.min(vt, 4);
   const dv = vt - S.v;
   return { gas: dv > 0 ? clamp(dv / 2, 0, 1) : 0, brake: dv < -1 ? clamp(-dv / 6, 0, 1) : 0, steer: clamp(want / maxS, -1, 1) };
@@ -1264,6 +1299,31 @@ function drawDial(rpm, redline, dmg) {
   if (dmg > .02) { dctx.fillStyle = 'rgba(8,24,34,.6)'; dctx.fillRect(c - 44, c + 70, 88, 10); dctx.fillStyle = '#ff7a5c'; dctx.fillRect(c - 44, c + 70, 88 * dmg, 10); }
 }
 
+const gctx = $('gauge').getContext('2d');
+function drawGauge(rpm, redline, kmh, gear) {
+  const g = gctx, W = 320, c = W / 2, R = 146, a0 = Math.PI * .72, span = Math.PI * 1.56, mx = 8000, A = x => a0 + span * clamp(x / mx, 0, 1);
+  g.clearRect(0, 0, W, W);
+  const bg = g.createRadialGradient(c, c * .8, 20, c, c, R + 8); bg.addColorStop(0, 'rgba(26,44,56,.92)'); bg.addColorStop(1, 'rgba(6,14,20,.94)');
+  g.fillStyle = bg; g.beginPath(); g.arc(c, c, R + 8, 0, 7); g.fill();
+  g.lineWidth = 3; g.strokeStyle = 'rgba(255,255,255,.28)'; g.beginPath(); g.arc(c, c, R + 7, 0, 7); g.stroke();
+  // ticks and numbers
+  for (let x = 0; x <= mx; x += 250) { const a = A(x), big = x % 1000 === 0, r0 = R - (big ? 18 : 9); g.strokeStyle = x >= redline ? '#ff5a4a' : big ? 'rgba(255,255,255,.9)' : 'rgba(255,255,255,.45)'; g.lineWidth = big ? 4 : 2; g.beginPath(); g.moveTo(c + Math.cos(a) * r0, c + Math.sin(a) * r0); g.lineTo(c + Math.cos(a) * (R - 2), c + Math.sin(a) * (R - 2)); g.stroke();
+    if (big) { g.fillStyle = x >= redline ? '#ff7a6a' : 'rgba(255,255,255,.85)'; g.font = '700 22px "Barlow Semi Condensed",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(x / 1000, c + Math.cos(a) * (R - 36), c + Math.sin(a) * (R - 36)); } }
+  // the lit rev band
+  const ar = A(rpm), grd = g.createLinearGradient(c - R, 0, c + R, 0); grd.addColorStop(0, '#3fd6c9'); grd.addColorStop(.7, '#ffb81c'); grd.addColorStop(1, '#ff5a4a');
+  g.lineCap = 'round'; g.lineWidth = 9; g.strokeStyle = 'rgba(255,255,255,.08)'; g.beginPath(); g.arc(c, c, R - 52, a0, a0 + span); g.stroke();
+  g.strokeStyle = rpm > redline ? '#ff5a4a' : grd; g.beginPath(); g.arc(c, c, R - 52, a0, Math.max(a0 + .01, ar)); g.stroke();
+  g.strokeStyle = '#fff'; g.lineWidth = 4; g.beginPath(); g.moveTo(c + Math.cos(ar) * (R - 26), c + Math.sin(ar) * (R - 26)); g.lineTo(c + Math.cos(ar) * (R - 4), c + Math.sin(ar) * (R - 4)); g.stroke();
+  // speed, unit and gear
+  g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.font = '800 72px "Barlow Semi Condensed",sans-serif'; g.fillText(kmh, c, c + 14);
+  g.fillStyle = 'rgba(255,255,255,.7)'; g.font = '600 20px "Barlow Semi Condensed",sans-serif'; g.fillText('km/h', c, c + 40);
+  g.fillStyle = '#ffb81c'; g.font = '800 38px "Barlow Semi Condensed",sans-serif'; g.fillText(gear, c, c + 84);
+  // warning lights along the bottom
+  const L = [['P', K.hand, '#ff5a4a'], ['A', S.auto, '#7fe08a'], ['C', S.cruise > 0, '#ffb81c'], ['☼', $('iLight').classList.contains('on'), '#8fc7ff'], ['!', S.dmg > .3, '#ff9c8a']];
+  g.font = '800 17px "Barlow Semi Condensed",sans-serif'; L.forEach(([t, on, col], i) => { const x = c + (i - 2) * 30, y = c + 122; g.fillStyle = on ? col : 'rgba(255,255,255,.16)'; g.beginPath(); g.arc(x, y - 6, 11, 0, 7); g.fill(); g.fillStyle = on ? '#0a141b' : 'rgba(255,255,255,.35)'; g.fillText(t, x, y); });
+  if (S.auto && AP.lead) { g.fillStyle = 'rgba(127,224,138,.9)'; g.font = '700 16px "Barlow Semi Condensed",sans-serif'; g.fillText('car ahead ' + Math.round(AP.lead) + ' m', c, c - 58); }
+}
+
 // ---------- wipers and rain on the windscreen (bonnet camera) ----------
 const wcv = $('wipe'), wctx = wcv.getContext('2d'); const drops = []; let wipeA = 0, wipeDir = 1, wipeOn = false;
 function updateWipe(dt, show) {
@@ -1315,12 +1375,12 @@ $('bTrial').onclick = startTrial;
 // ---------- live radio: RTB stations and Kristal FM ----------
 const RTB = 'https://d2kziuzkf9oizb.cloudfront.net/';
 const RADIO = [
-  { name: 'Pelangi FM', url: RTB + 'rd001/playlist.m3u8?id=6', hls: true, rtb: 6 },
-  { name: 'Pilihan FM', url: RTB + 'rd003/playlist.m3u8?id=7', hls: true, rtb: 7 },
-  { name: 'Nasional FM', url: RTB + 'rd005/playlist.m3u8?id=4', hls: true, rtb: 4 },
-  { name: 'Harmoni FM', url: RTB + 'rd002/playlist.m3u8?id=3', hls: true, rtb: 3 },
-  { name: 'Nur Islam FM', url: RTB + 'rd004/playlist.m3u8?id=5', hls: true, rtb: 5 },
-  { name: 'Kristal FM', url: 'https://play.thestreamtech.com:7038/', hls: false },
+  { name: 'Pelangi FM', by: 'RTB', url: RTB + 'rd001/playlist.m3u8?id=6', hls: true, rtb: 6 },
+  { name: 'Pilihan FM', by: 'RTB', url: RTB + 'rd003/playlist.m3u8?id=7', hls: true, rtb: 7 },
+  { name: 'Nasional FM', by: 'RTB', url: RTB + 'rd005/playlist.m3u8?id=4', hls: true, rtb: 4 },
+  { name: 'Harmoni FM', by: 'RTB', url: RTB + 'rd002/playlist.m3u8?id=3', hls: true, rtb: 3 },
+  { name: 'Nur Islam FM', by: 'RTB', url: RTB + 'rd004/playlist.m3u8?id=5', hls: true, rtb: 5 },
+  { name: 'Kristal FM', by: 'Kristal', url: 'https://play.thestreamtech.com:7038/', hls: false },
 ];
 let radioI = -1, radioEl = null, hlsObj = null, hlsLoad = null;
 const loadHls = () => hlsLoad || (hlsLoad = new Promise((res, rej) => { if (window.Hls) return res(); const sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js'; sc.onload = res; sc.onerror = rej; document.head.appendChild(sc); }));
@@ -1348,8 +1408,11 @@ async function tune(i) {
   hlsObj.on(Hls.Events.MANIFEST_PARSED, () => { radioEl.play().then(() => { done = true; ok(); }).catch(() => { done = true; fail(); }); });
   hlsObj.loadSource(st.url); hlsObj.attachMedia(radioEl);
 }
+function radioList(open) { const L = $('radioList'); if (open === undefined) open = !L.classList.contains('show'); if (open) { $('rlItems').innerHTML = [{ name: 'Off', by: '' }].concat(RADIO).map((st, k) => `<button data-st="${k - 1}" aria-pressed="${k - 1 === radioI}">${st.name}<i>${st.by || ''}</i></button>`).join(''); } L.classList.toggle('show', open); }
+$('rlItems').addEventListener('click', e => { const b = e.target.closest('[data-st]'); if (!b) return; radioList(false); tune(Number(b.dataset.st)); });
+$('rlX').onclick = () => radioList(false);
 function radioStep(d) { let i = radioI + d; if (i >= RADIO.length) i = -1; if (i < -1) i = RADIO.length - 1; tune(i); }
-$('bRadio').onclick = () => radioStep(1);
+$('bRadio').onclick = () => { closeSheet(); radioList(true); };
 
 // ---------- graphics: High has a soft glow on bright lights; Fast skips it ----------
 let composer = null, fxLoad = null;
@@ -1392,7 +1455,8 @@ $('bCar').onclick = () => { closeSheet(); inGarage = true; document.body.classLi
 const TIMES = ['Live', 'Day', 'Sunset', 'Night'], TN = ['Day', 'Sunset', 'Night'], WX = ['Live', 'Clear', 'Cloudy', 'Rain', 'Changing'], WN = ['Clear', 'Cloudy', 'Rain'];
 let curTime = 0, curWx = 0, liveWx = null;
 const liveTime = () => { const d = new Date(), h = (d.getUTCHours() + 8) % 24 + d.getUTCMinutes() / 60; return h >= 6.6 && h < 17.8 ? 0 : (h >= 17.8 && h < 19.1) || (h >= 5.9 && h < 6.6) ? 1 : 2; };
-async function fetchWeather() { try { const r = await fetch('https://api.open-meteo.com/v1/forecast?latitude=4.605&longitude=114.318&current=weather_code,precipitation&timezone=Asia%2FBrunei'); if (!r.ok) return; const j = await r.json(), c = j.current.weather_code, p = j.current.precipitation || 0; liveWx = c >= 51 || p > 0.1 ? 2 : c >= 2 ? 1 : 0; applyAtmos(); } catch (_) {} }
+let wxAt = [0, 0];
+async function fetchWeather() { try { const lat = (4.605 - S.y / 110574).toFixed(3), lon = (114.3175 + S.x / (111320 * Math.cos(4.605 * Math.PI / 180))).toFixed(3); wxAt = [S.x, S.y]; const r = await fetch('https://api.open-meteo.com/v1/forecast?latitude=' + lat + '&longitude=' + lon + '&current=weather_code,precipitation&timezone=Asia%2FBrunei'); if (!r.ok) return; const j = await r.json(), c = j.current.weather_code, p = j.current.precipitation || 0; liveWx = c >= 51 || p > 0.1 ? 2 : c >= 2 ? 1 : 0; applyAtmos(); } catch (_) {} }
 function applyAtmos() {
   const t = curTime = S.time ? S.time - 1 : liveTime(), w = curWx = S.wx === 4 ? chgWx : S.wx ? S.wx - 1 : (liveWx === null ? 0 : liveWx);
   $('bTime').innerHTML = 'Time: <b>' + (S.time ? TN[t] : 'Live · ' + TN[t]) + '</b>'; $('bWx').innerHTML = 'Weather: <b>' + (S.wx === 4 ? 'Changing · ' + WN[w] : S.wx ? WN[w] : liveWx === null ? 'Live · no data' : 'Live · ' + WN[w]) + '</b>';
@@ -1433,6 +1497,8 @@ function cycleWx() { S.wx = (S.wx + 1) % 5; applyAtmos(); }
 let chgWx = 0; setInterval(() => { if (S.wx !== 4) return; const r = Math.random(); chgWx = chgWx === 2 ? 1 : chgWx === 0 ? (r < .6 ? 1 : 0) : (r < .45 ? 2 : r < .8 ? 0 : 1); applyAtmos(); toast(['The sky is clearing', 'Clouds are rolling in', 'Rain is starting'][chgWx], 2.5); }, 150000);
 setInterval(() => { if (!S.time && liveTime() !== curTime) applyAtmos(); }, 60000);
 setInterval(fetchWeather, 15 * 60000);
+// live weather follows you: read it again after about 15 km
+setInterval(() => { if (Math.hypot(S.x - wxAt[0], S.y - wxAt[1]) > 15000) fetchWeather(); }, 30000);
 $('bTime').onclick = cycleTime; $('bWx').onclick = cycleWx;
 
 // rain streaks around the camera
@@ -1603,7 +1669,7 @@ function frame(now) {
   if (rain.visible) updateRain(dt, camPos.x, camPos.z, fx * S.v, fy * S.v);
   // engine sound: a simple automatic gearbox drives the pitch
   const v = Math.abs(S.v), gs = c.vmax / 5.5, gear = S.v < -.3 ? 0 : Math.min(6, 1 + Math.floor(v / gs)), manualNow = S.manual && !S.auto, rpm = manualNow ? manualRpm(c, IN.gas || 0) : gear ? 900 + ((v - (gear - 1) * gs) / gs) * 4800 + (gear > 1 ? 1200 : 0) : 900 + v * 300;
-  dialT -= dt; if (dialT <= 0 && !document.body.classList.contains('nohud')) { dialT = 1 / 30; drawDial(rpm, 6500, S.dmg); $('rpmFill').style.width = clamp(rpm / 7500 * 100, 0, 100) + '%'; }
+  dialT -= dt; if (dialT <= 0 && !document.body.classList.contains('nohud')) { dialT = 1 / 30; drawGauge(rpm, 6500, Math.round(v * 3.6), manualNow ? (S.gm < 0 ? 'R' : S.gm === 0 ? 'N' : String(S.gm)) : S.v < -.3 ? 'R' : v < .3 ? 'N' : 'D' + gear); $('rpmFill').style.width = clamp(rpm / 7500 * 100, 0, 100) + '%'; }
   if (eng && eng.smp) { const on = S.snd && running && !inGarage && !S.paused, now2 = actx.currentTime, th = IN.gas || 0; eng.smp.playbackRate.setTargetAtTime(clamp(rpm / 2300, .38, 3.2), now2, .05); eng.sg.gain.setTargetAtTime(on ? .16 + th * .16 : 0, now2, .08); eng.sf.frequency.setTargetAtTime(900 + rpm * .5 + th * 1200, now2, .06); eng.o2.frequency.setTargetAtTime(rpm / 60, now2, .04); eng.g.gain.setTargetAtTime(on ? .012 + th * .01 : 0, now2, .08); eng.f.frequency.setTargetAtTime(220 + rpm * .03, now2, .05); }
   else if (eng) { const on = S.snd && running && !inGarage && !S.paused, now2 = actx.currentTime; if (c.ev) { eng.o3.frequency.setTargetAtTime(120 + v * 22, now2, .05); eng.g3.gain.setTargetAtTime(on ? .02 + (K.gas ? .02 : 0) : 0, now2, .1); eng.g.gain.setTargetAtTime(0, now2, .1); } else { const f = rpm / 60 * 2; eng.o1.frequency.setTargetAtTime(f, now2, .04); eng.o2.frequency.setTargetAtTime(f * .5, now2, .04); eng.f.frequency.setTargetAtTime(400 + rpm * .12 + (IN.gas > .1 ? 300 : 0), now2, .05); eng.g.gain.setTargetAtTime(on ? .028 + (IN.gas > .1 ? .03 : 0) : 0, now2, .08); eng.g3.gain.setTargetAtTime(0, now2, .1); } }
   hudT -= dt;
