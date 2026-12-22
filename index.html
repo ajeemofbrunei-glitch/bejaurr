@@ -52,6 +52,18 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 #sheet button b{color:var(--acc);font-weight:700}
 #garage{position:fixed;inset:0;z-index:5;display:flex;align-items:flex-end;justify-content:center;padding:18px max(16px,env(safe-area-inset-left)) max(18px,env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(9,36,52,0) 30%,rgba(9,36,52,.78) 58%,rgba(6,24,36,.97))}
 #garage.hide{display:none}
+#garage .step{display:none}#garage[data-step="1"] #st1,#garage[data-step="2"] #st2,#garage[data-step="3"] #st3{display:block}
+#garage[data-step="1"]{background:radial-gradient(120% 80% at 50% 30%,#14506e 0,#0b2a3c 55%,#061823 100%);align-items:center}
+#garage[data-step="1"] small{display:none}
+.splash{text-align:center;padding:0 8px}.splash h1{font-size:clamp(56px,16vw,96px)!important;margin-bottom:4px!important}.splash .tag{font-size:18px!important;opacity:.85;margin-bottom:34px!important}
+#lbar{height:8px;border-radius:4px;background:rgba(255,255,255,.14);overflow:hidden;max-width:420px;margin:0 auto 10px}#lfill{display:block;height:100%;width:3%;background:var(--acc);border-radius:4px;transition:width .4s}
+.splash #load{display:block;margin:0 0 26px!important;font-size:15px}
+.big{background:var(--acc);color:#1d1400;font-weight:800;font-size:20px;height:56px;padding:0 30px;border-radius:16px;box-shadow:0 6px 24px rgba(255,184,28,.35)}.big:disabled{opacity:.35;box-shadow:none}
+#garage .sh{display:flex;align-items:center;gap:10px;margin-bottom:6px;flex-wrap:wrap}#garage .sh h2{margin:0;font-size:26px;font-weight:800;width:100%}
+.stepno{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--acc);font-weight:700}
+.back{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.12);font-size:28px;line-height:1}
+#garage .nav{display:flex;gap:10px;align-items:center;margin-top:6px}
+#st3 #routes{flex-direction:column;overflow:visible;max-height:46vh;overflow-y:auto}#st3 #routes button{width:100%}
 #garage .in{max-width:760px;width:100%}
 #garage h1{font-size:clamp(36px,8vw,56px);line-height:1.02;margin:0 0 6px;font-weight:800}
 #garage h1 em{font-style:normal;color:var(--acc)}
@@ -63,7 +75,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 #cars i{display:block;font-style:normal;font-size:13px;opacity:.8}
 #cars span{display:block;font-size:13px;margin-top:4px}
 #cols{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 10px}
-#routesH{margin:4px 0 6px;font-size:15px;text-transform:uppercase;letter-spacing:.06em;opacity:.85}
+
 #routes{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;margin-bottom:12px}
 #routes button{flex:none;scroll-snap-align:start;width:170px;text-align:start;border-radius:14px;padding:9px 12px;background:rgba(255,255,255,.08);border:2px solid transparent}
 #routes button[aria-pressed=true]{border-color:var(--acc);background:rgba(255,184,28,.14)}
@@ -293,15 +305,25 @@ body.ingarage .hud,body.ingarage #lookB,body.ingarage #rtbCard,body.ingarage #ra
 </div>
 <div class="hud" id="osm">Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors</div>
 
-<div id="garage">
+<div id="garage" data-step="1">
   <div class="in">
-    <h1>Bejaurr<em>.</em></h1>
+    <div class="step" id="st1">
+      <div class="splash"><h1>Bejaurr<em>.</em></h1><p class="tag">Real Brunei roads, Kuala Belait to Jerudong</p>
+      <div id="lbar"><i id="lfill"></i></div><span id="load">Loading the 3D engine…</span>
+      <button id="next1" class="big" disabled>Start</button></div>
+    </div>
+    <div class="step" id="st2">
+    <div class="sh"><span class="stepno">Step 1 of 2</span><h2>Choose your car</h2></div>
     <p id="gtext">Pick a car and a road, then drive real Brunei roads from Kuala Belait through Seria and Tutong to Jerudong, laid out from OpenStreetMap data. Brunei drives on the left.</p>
     <div id="cars" role="group" aria-label="Car"></div>
     <div id="cols" role="group" aria-label="Colour"></div>
-    <h3 id="routesH">Pick a road</h3>
+    <div class="nav"><button id="next2" class="big">Next: choose a road</button></div>
+    </div>
+    <div class="step" id="st3">
+    <div class="sh"><button id="back3" class="back" aria-label="Back to cars">&#8249;</button><span class="stepno">Step 2 of 2</span><h2 id="routesH">Choose your road</h2></div>
     <div id="routes" role="group" aria-labelledby="routesH"></div>
-    <button id="go" disabled>Start driving</button><span id="load">Loading the town…</span>
+    <div class="nav"><button id="go" class="big" disabled>Start driving</button></div>
+    </div>
     <small>Phone: hold GAS and BRAKE on the right, steer on the left, drag the screen to look around. Roads, coast, rivers and building outlines © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors (ODbL). 3D by three.js (MIT). Cars from the Generic passenger car pack by Comrade1280 (CC BY 4.0); heights, trees and pumpjacks are invented.</small>
   </div>
 </div>
@@ -364,7 +386,7 @@ class Grid {
   near(x, y, r = 1) { const c = this.c, i0 = Math.floor(x / c), j0 = Math.floor(y / c), out = new Set(); for (let i = i0 - r; i <= i0 + r; i++) for (let j = j0 - r; j <= j0 + r; j++) { const a = this.m.get(this.key(i, j)); if (a) for (const o of a) out.add(o); } return out; }
 }
 const segs = new Grid(40), wsegs = new Grid(40), bgrid = new Grid(50);
-for (const w of roads) { const name = roadName(w), wd = RW[w.t]; for (let i = 1; i < w.p.length; i++) { const [ax, ay] = w.p[i - 1], [bx, by] = w.p[i]; segs.add({ ax, ay, bx, by, w: wd, name, t: w.t, trunk: isTrunk(w) }, Math.min(ax, bx) - wd, Math.min(ay, by) - wd, Math.max(ax, bx) + wd, Math.max(ay, by) + wd); } }
+for (const w of roads) { const name = roadName(w), wd = RW[w.t]; for (let i = 1; i < w.p.length; i++) { const [ax, ay] = w.p[i - 1], [bx, by] = w.p[i]; segs.add({ ax, ay, bx, by, w: wd, name, t: w.t, trunk: isTrunk(w), wid: w }, Math.min(ax, bx) - wd, Math.min(ay, by) - wd, Math.max(ax, bx) + wd, Math.max(ay, by) + wd); } }
 for (const p of rivers) for (let i = 1; i < p.length; i++) { const [ax, ay] = p[i - 1], [bx, by] = p[i]; wsegs.add({ ax, ay, bx, by, w: 16 }, Math.min(ax, bx) - 16, Math.min(ay, by) - 16, Math.max(ax, bx) + 16, Math.max(ay, by) + 16); }
 const segDist = (s, x, y) => { const dx = s.bx - s.ax, dy = s.by - s.ay, l2 = dx * dx + dy * dy || 1; const t = clamp(((x - s.ax) * dx + (y - s.ay) * dy) / l2, 0, 1); const px = s.ax + dx * t, py = s.ay + dy * t; return { d: Math.hypot(x - px, y - py), px, py, t }; };
 const nearest = (g, x, y, r = 1) => { let best = null; for (const s of g.near(x, y, r)) { const q = segDist(s, x, y); if (!best || q.d - s.w / 2 < best.d - best.s.w / 2) best = Object.assign(q, { s }); } return best; };
@@ -374,6 +396,7 @@ const nearBuilding = (x, y, pad) => { for (const b of bgrid.near(x, y)) if (inBo
 const onWater = (x, y) => { if (y < coastY(x) + 8) return true; for (const P of waterPolys) if (inPoly(x, y, P)) return true; const r = nearest(wsegs, x, y); return !!(r && r.d < 12); };
 const clearSpot = (x, y, road, bpad) => { if (onWater(x, y)) return false; const r = nearest(segs, x, y); if (r && r.d < r.s.w / 2 + road) return false; return !nearBuilding(x, y, bpad); };
 
+$('lfill').style.width = '15%'; $('load').textContent = 'Reading the hills…'; await new Promise(r => setTimeout(r, 0));
 // ---------- terrain (AWS Terrain Tiles, smoothed; flat if the file is missing) ----------
 // hills for the whole map come in 960 m tiles near the roads (terrain2); the older Seria-only file is the fallback
 const TERR = await (async () => { try {
@@ -458,6 +481,7 @@ const blobTex = texOf(cnv(64, 64, (g, w) => { const r = g.createRadialGradient(3
 const glowTex = texOf(cnv(128, 128, (g, w) => { const r = g.createRadialGradient(64, 64, 2, 64, 64, 64); r.addColorStop(0, 'rgba(255,200,120,.9)'); r.addColorStop(.5, 'rgba(255,170,80,.25)'); r.addColorStop(1, 'rgba(255,160,60,0)'); g.fillStyle = r; g.fillRect(0, 0, w, w); }));
 
 // photo textures (Poly Haven, CC0) fetched at build time into assets/tex; the drawn ones stay if they're missing
+async function loadFacades() { try { const r = await fetch('assets/facades/atlas.json'); if (!r.ok) return; const a = await r.json(); new THREE.TextureLoader().load('assets/facades/atlas.jpg', t => { t.anisotropy = ANISO; t.generateMipmaps = true; wallU.tFac.value = t; wallU.uFac.value.set(1, a.cols, a.count, a.bay || 6.5); if (a.credit) $('texCredit').textContent += ' ' + a.credit; }); } catch (_) {} }
 async function loadPhotoTextures() {
   try {
     const r = await fetch('assets/tex/manifest.json'); if (!r.ok) return; const man = await r.json(), tl = new THREE.TextureLoader();
@@ -562,6 +586,7 @@ const yellowMat = new THREE.MeshStandardMaterial({ color: L(0xe3b81a), roughness
   meshFrom(W.P, W.I, markMat, 2.2); if (Y.P.length) meshFrom(Y.P, Y.I, yellowMat, 2.2);
 }
 
+$('lfill').style.width = '40%'; $('load').textContent = 'Building the towns…'; await new Promise(r => setTimeout(r, 0));
 // ---------- buildings ----------
 const WALL = [0xf3efe6, 0xe9e2d0, 0xf6e7c8, 0xdfe8ea, 0xf1d9cf, 0xe6ecd8, 0xfaf7f0, 0xe8dcc8];
 const ROOF = [0xb5523b, 0x8a4a3a, 0x3f5f7a, 0x6c7a5a, 0xa0522d, 0x5a616c, 0x2f6d6a, 0x9b3b33];
@@ -571,25 +596,36 @@ const topUV = sc => sh => { sh.vertexShader = sh.vertexShader.replace('#include 
 roofMat.onBeforeCompile = topUV(2.6); flatMat.onBeforeCompile = topUV(4.0);
 // one 3.2 m wide by 3.1 m tall bay of wall: red = glass, green = window frame and sill
 const winTex = (() => { const t = new THREE.CanvasTexture(cnv(256, 256, (g, w) => { const X = m => m / 3.2 * w, Y = m => w - m / 3.1 * w; g.fillStyle = '#000'; g.fillRect(0, 0, w, w); g.fillStyle = 'rgb(0,255,0)'; g.fillRect(X(.55), Y(2.5), X(2.65) - X(.55), Y(.78) - Y(2.5)); g.fillStyle = 'rgb(255,0,0)'; g.fillRect(X(.65), Y(2.4), X(2.55) - X(.65), Y(.9) - Y(2.4)); g.fillStyle = 'rgb(0,255,0)'; g.fillRect(X(1.57), Y(2.4), X(1.63) - X(1.57), Y(.9) - Y(2.4)); g.fillRect(X(.65), Y(1.92), X(2.55) - X(.65), Y(1.86) - Y(1.92)); g.fillRect(X(.45), Y(.86), X(2.75) - X(.45), Y(.74) - Y(.86)); })); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = ANISO; return t; })();
-const wallU = { tPlaster: { value: new THREE.DataTexture(new Uint8Array([200, 200, 200, 255]), 1, 1) }, tWin: { value: winTex } };
+const wallU = { tPlaster: { value: new THREE.DataTexture(new Uint8Array([200, 200, 200, 255]), 1, 1) }, tWin: { value: winTex }, tFac: { value: new THREE.DataTexture(new Uint8Array([200, 200, 200, 255]), 1, 1) }, uFac: { value: new THREE.Vector4(0, 1, 1, 1) } };
 wallU.tPlaster.value.needsUpdate = true;
 const wallMat = new THREE.MeshStandardMaterial({ emissive: new THREE.Color(0, 0, 0), roughness: .88, metalness: 0, envMapIntensity: .8 });
 wallMat.onBeforeCompile = sh => {
   Object.assign(sh.uniforms, wallU);
-  sh.vertexShader = 'varying vec2 vWU; varying float vSide; varying float vH; varying float vSeed;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+  sh.vertexShader = 'attribute vec4 iFace; varying vec2 vWU; varying float vSide; varying float vH; varying float vSeed; varying float vFront; varying float vFS; varying float vFT; varying float vFW;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
     vec3 isc = vec3(length(instanceMatrix[0].xyz), length(instanceMatrix[1].xyz), length(instanceMatrix[2].xyz));
     vec3 lp = position * isc; vSide = 1. - abs(normal.y); vH = isc.y; vSeed = fract(instanceMatrix[3].x * .137 + instanceMatrix[3].z * .291);
-    vWU = abs(normal.x) > .5 ? vec2(lp.z, lp.y) : vec2(lp.x, lp.y);`);
-  sh.fragmentShader = 'uniform sampler2D tPlaster; uniform sampler2D tWin; varying vec2 vWU; varying float vSide; varying float vH; varying float vSeed;\n' + sh.fragmentShader
+    vWU = abs(normal.x) > .5 ? vec2(lp.z, lp.y) : vec2(lp.x, lp.y);
+    vFront = iFace.w * step(.9, dot(normal.xz, iFace.xy)); vFS = lp.x * iFace.y - lp.z * iFace.x; vFT = iFace.z; vFW = abs(iFace.x) > .5 ? isc.z : isc.x;`);
+  sh.fragmentShader = 'uniform sampler2D tPlaster; uniform sampler2D tWin; uniform sampler2D tFac; uniform vec4 uFac; varying vec2 vWU; varying float vSide; varying float vH; varying float vSeed; varying float vFront; varying float vFS; varying float vFT; varying float vFW;\n' + sh.fragmentShader
     .replace('#include <map_fragment>', `float gy = vWU.y - 1.2;
       vec4 wm = texture2D(tWin, vec2(vWU.x / 3.2 + vSeed, gy / 3.1));
-      float inF = vSide * step(.6, gy) * step(gy, vH - 2.3);
+      float fr = vFront * uFac.x; float inF = vSide * step(.6, gy) * step(gy, vH - 2.3) * (1. - fr);
       float glass = wm.r * inF, frame = wm.g * (1. - wm.r) * inF;
       vec3 pl = texture2D(tPlaster, vWU / 3.5).rgb; float grain = clamp(dot(pl, vec3(.299, .587, .114)) * 1.7, .72, 1.18);
       diffuseColor.rgb *= grain;
       diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.11, .14, .17), glass);
       diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.85), frame * .85);
       diffuseColor.rgb *= mix(.55, 1., smoothstep(-.2, 1.4, gy));
+      if (fr > .5) {
+        // the shop front: a photo bay about uFac.w metres wide, repeated along the front, from the pavement to the roof
+        float bays = max(1., floor(vFW / uFac.w + .5)); float fu = fract((vFS / vFW + .5) * bays); float fv = clamp((gy - 3.) / (vH - 4.2), 0., 1.);
+        float tile = floor(vFT * uFac.z); vec2 cr = vec2(mod(tile, uFac.y), floor(tile / uFac.y)); float rows = ceil(uFac.z / uFac.y);
+        vec2 uvF = vec2((cr.x + .004 + fu * .992) / uFac.y, (cr.y + 1. - (.004 + fv * .992)) / rows);
+        vec3 ph = pow(texture2D(tFac, vec2(uvF.x, 1. - uvF.y)).rgb, vec3(2.2));
+        diffuseColor.rgb = ph * 1.08;
+        // the covered walkway on the ground floor: dark shop openings between pillars, a lighter soffit on top
+        if (gy < 3.) { float col = step(fu, .06) + step(.94, fu); float soff = smoothstep(2.6, 2.75, gy); vec3 inside = mix(vec3(.035, .04, .045), vec3(.16, .15, .13), smoothstep(.2, 2.2, gy) * .35); diffuseColor.rgb = mix(mix(inside, vec3(.62, .6, .55), col), vec3(.7, .68, .62), soff); }
+      }
       vec2 cell = floor(vec2(vWU.x / 3.2 + vSeed, gy / 3.1));
       float lit = step(.42, fract(sin(dot(cell + vSeed * 31.7, vec2(12.9898, 78.233))) * 43758.5453));`)
     .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(roughness, .06, glass);')
@@ -606,12 +642,19 @@ const bldChunks = []; let bldT = 0;
   const groups = new Map(); for (const b of boxes) { const key = Math.floor(b.x / 1500) + ',' + Math.floor(b.y / 1500); if (!groups.has(key)) groups.set(key, []); groups.get(key).push(b); }
   seed = 31;
   for (const [key, list] of groups) {
-    const n = list.length, walls = new THREE.InstancedMesh(wallG, wallMat, n), roofs = new THREE.InstancedMesh(roofG, roofMat, n), flats = new THREE.InstancedMesh(flatG, flatMat, n);
+    const n = list.length, face = new Float32Array(n * 4), wg = new THREE.BufferGeometry(); for (const k in wallG.attributes) wg.setAttribute(k, wallG.attributes[k]); wg.setIndex(wallG.index); wg.setAttribute('iFace', new THREE.InstancedBufferAttribute(face, 4));
+    const walls = new THREE.InstancedMesh(wg, wallMat, n), roofs = new THREE.InstancedMesh(roofG, roofMat, n), flats = new THREE.InstancedMesh(flatG, flatMat, n);
     let cx = 0, cy = 0;
     list.forEach((b, i) => {
       cx += b.x / n; cy += b.y / n;
       const area = b.w * b.d, big = area > 1400;
-      const h = big ? 7 + rnd() * 6 : area > 450 ? 5.5 + rnd() * 3 : 3.6 + rnd() * 1.8; b.h = h;
+      let h = big ? 7 + rnd() * 6 : area > 450 ? 5.5 + rnd() * 3 : 3.6 + rnd() * 1.8;
+      if (area > 60 && area < 2600 && townAt(b.x, b.y)) { const r = nearest(segs, b.x, b.y, 1);
+        if (r && !r.s.trunk && r.s.t !== 'R' && r.d < Math.max(b.hw, b.hd) + 14) { const dx = r.px - b.x, dy = r.py - b.y, u = dx * b.c + dy * b.s, w = -dx * b.s + dy * b.c, side = Math.abs(u) / b.hw > Math.abs(w) / b.hd;
+          // local x of the box is the w side, local z the d side; the face looking at the street gets the photo
+          const fx = side ? Math.sign(u) || 1 : 0, fz = side ? 0 : Math.sign(w) || 1, flen = side ? b.d : b.w;
+          if (flen > 5) { face.set([fx, fz, rnd(), 1], i * 4); h = 7.6 + rnd() * 1.6; } } }
+      b.h = h;
       q.setFromEuler(e.set(0, -b.a, 0));
       const hb = Math.min(H(b.x - b.hw, b.y - b.hd), H(b.x + b.hw, b.y + b.hd), H(b.x, b.y)), top = H(b.x, b.y) + h; m.compose(V(b.x, hb - 1.2, b.y), q, V(b.w, top - hb + 1.2, b.d)); walls.setMatrixAt(i, m); walls.setColorAt(i, L(WALL[Math.floor(rnd() * WALL.length)]));
       if (big) { m.compose(V(b.x, top, b.y), q, V(b.w * .98, .45, b.d * .98)); flats.setMatrixAt(i, m); roofs.setMatrixAt(i, zero); flats.setColorAt(i, L(0x9aa0a6)); roofs.setColorAt(i, L(0x9aa0a6)); }
@@ -623,6 +666,7 @@ const bldChunks = []; let bldT = 0;
   }
 }
 
+$('lfill').style.width = '55%'; $('load').textContent = 'Planting the trees…'; await new Promise(r => setTimeout(r, 0));
 // ---------- trees ----------
 const mergeGeos = parts => { let n = 0; const gs = parts.map(([g, m]) => { const c = (g.index ? g.toNonIndexed() : g.clone()); if (m) c.applyMatrix4(m); n += c.attributes.position.count; return c; }); const P = new Float32Array(n * 3), N = new Float32Array(n * 3), C = new Float32Array(n * 3); let o = 0; gs.forEach((g, k) => { P.set(g.attributes.position.array, o * 3); N.set(g.attributes.normal.array, o * 3); const col = parts[k][2]; if (col) for (let i = 0; i < g.attributes.position.count; i++) C.set([col.r, col.g, col.b], (o + i) * 3); else C.fill(1, o * 3, (o + g.attributes.position.count) * 3); o += g.attributes.position.count; g.dispose(); }); const out = new THREE.BufferGeometry(); out.setAttribute('position', new THREE.BufferAttribute(P, 3)); out.setAttribute('normal', new THREE.BufferAttribute(N, 3)); out.setAttribute('color', new THREE.BufferAttribute(C, 3)); return out; };
 const M4 = (x, y, z, rx = 0, ry = 0, rz = 0, sx = 1, sy = 1, sz = 1) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), new THREE.Vector3(sx, sy, sz));
@@ -732,6 +776,7 @@ const grassTile = (i, j) => { const k = i * 100003 + j; let t = grassTiles.get(k
 let gti = 1e9, gtj = 1e9;
 const updateGrass = (x, y) => { const i0 = Math.floor(x / GT), j0 = Math.floor(y / GT); if (i0 === gti && j0 === gtj) return; gti = i0; gtj = j0; const arr = grass.instanceMatrix.array; let o = 0; for (let i = i0 - GR; i <= i0 + GR; i++) for (let j = j0 - GR; j <= j0 + GR; j++) { const t = grassTile(i, j); if (o + t.length > arr.length) break; arr.set(t, o); o += t.length; } grass.count = o / 16; grass.instanceMatrix.needsUpdate = true; };
 
+$('lfill').style.width = '72%'; $('load').textContent = 'Lighting the roads…'; await new Promise(r => setTimeout(r, 0));
 // ---------- street lamps along the main roads ----------
 const lampHeadMat = new THREE.MeshBasicMaterial({ color: L(0x9a9a92) });
 const lampGlowMat = new THREE.MeshBasicMaterial({ map: glowTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false });
@@ -756,16 +801,18 @@ const lampGlowMat = new THREE.MeshBasicMaterial({ map: glowTex, transparent: tru
   spots.forEach(([x, y, a], i) => { q.setFromEuler(e.set(0, -a, 0)); m.compose(new THREE.Vector3(x, H(x, y), y), q, one); im.setMatrixAt(i, m); }); im.frustumCulled = false; scene.add(im); }
 
 // ---------- guardrails along the highways ----------
+const railGrid = new Grid(40);
 {
   const steel = new THREE.MeshStandardMaterial({ color: L(0xb9bec3), metalness: .75, roughness: .38, envMapIntensity: 1, side: THREE.DoubleSide });
   const P = [], I = [], posts = [], okp = [];
-  const railOk = (x, y) => { for (const sg of segs.near(x, y, 1)) { if (sg.trunk) continue; const q = segDist(sg, x, y); if (q.d < sg.w / 2 + 6) return false; } return true; };
+  // a rail stops where another road crosses or joins: side roads keep a gap, slip roads and other carriageways must not be crossed
+  const railOk = (x, y, w) => { for (const sg of segs.near(x, y, 1)) { if (sg.wid === w) continue; const q = segDist(sg, x, y); if (q.d < sg.w / 2 + (sg.trunk ? .6 : 6)) return false; } return true; };
   for (const w of roads) if (isTrunk(w)) {
     const pts = densify(w.p, 4);
     for (const side of [1, -1]) {
       const off = (RW.P / 2 + 1.1) * side, base = P.length / 3;
-      for (let i = 0; i < pts.length; i++) { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l, x = pts[i][0] + nx * off, y = pts[i][1] + ny * off, h = H(x, y); P.push(x, h + .5, y, x, h + .82, y); const o = railOk(x, y); okp.push(o); if (o) posts.push([x, y]); }
-      for (let i = 0; i < pts.length - 1; i++) { if (!okp[okp.length - pts.length + i] || !okp[okp.length - pts.length + i + 1]) continue; const q = base + i * 2; I.push(q, q + 1, q + 2, q + 1, q + 3, q + 2); }
+      for (let i = 0; i < pts.length; i++) { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l, x = pts[i][0] + nx * off, y = pts[i][1] + ny * off, h = H(x, y); P.push(x, h + .5, y, x, h + .82, y); const o = railOk(x, y, w); okp.push(o); if (o) posts.push([x, y]); }
+      for (let i = 0; i < pts.length - 1; i++) { if (!okp[okp.length - pts.length + i] || !okp[okp.length - pts.length + i + 1]) continue; const q = base + i * 2; I.push(q, q + 1, q + 2, q + 1, q + 3, q + 2); const ax = P[q * 3], ay = P[q * 3 + 2], bx = P[(q + 2) * 3], by = P[(q + 2) * 3 + 2]; railGrid.add({ ax, ay, bx, by, w: 0 }, Math.min(ax, bx), Math.min(ay, by), Math.max(ax, bx), Math.max(ay, by)); }
     }
   }
   if (P.length) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals(); const m = new THREE.Mesh(g, steel); m.castShadow = true; scene.add(m);
@@ -856,6 +903,7 @@ const worldChunks = []; let chunkT = 0;
 }
 const chunkVis = (force) => { const far = Math.max(1500, fog.far) + 760; for (const c of worldChunks) { const v = c.src.visible && Math.abs(c.x - S.x) < far && Math.abs(c.y - S.y) < far; if (c.m.visible !== v) c.m.visible = v; } };
 
+$('lfill').style.width = '85%'; $('load').textContent = 'Preparing the cars…'; await new Promise(r => setTimeout(r, 0));
 // ---------- cars: original low-poly designs in common body styles (nose along +x) ----------
 const CARS = [
   { name: 'Compact', model: 'Compact Body', sub: 'Small and nimble', L: 3.65, W: 1.66, r: .3, ax: 1.2, rx: -1.2, ly: .7, acc: 4.6, vmax: 44, steer: .66, bevel: .08,
@@ -1059,7 +1107,7 @@ function respawnCar(c, nearMin = 380) {
 }
 function updateTraffic(dt) {
   for (const c of traffic) {
-    if (c.lane === undefined) c.lane = laneFor(c.r, false);
+    if (c.lane === undefined) c.lane = laneFor(c.r, false); if (c.stuck) c.stuck = Math.max(0, c.stuck - dt * .4);
     if (Math.hypot(c.x - S.x, c.y - S.y) > 1500 && !respawnCar(c)) continue;
     const r = c.r;
     // keep a gap to cars ahead (other traffic and the player)
@@ -1213,7 +1261,7 @@ function autoPilot(c, depth = 0) {
   // follow the car in front at about a second and a half; on a highway, pass it in the right lane and come back left
   let lead = null, rightBusy = false, leftBusy = false;
   for (const t of traffic) { if (!t.car.grp.visible && Math.hypot(t.x - S.x, t.y - S.y) > 400) continue; const dx = t.x - S.x, dy = t.y - S.y, ah = dx * fx + dy * fy, sl = dx * fy - dy * fx;
-    if (Math.abs(sl) < 1.9 && ah > 0 && ah < 160 && (!lead || ah < lead.ah)) lead = { ah, v: t.v };
+    if (Math.abs(sl) < 1.9 && ah > 0 && ah < 160 && (!lead || ah < lead.ah)) lead = { ah, v: t.v, t };
     if (ah > 0 && ah < 24 && Math.abs(sl) < 3.6) vt = Math.min(vt, Math.max(0, (ah - 9) * .6));
     if (sl < -1.9 && sl > -5.6 && ah > -22 && ah < 45) rightBusy = true;
     if (sl > 1.9 && sl < 5.6 && ah > -14 && ah < 40) leftBusy = true; }
@@ -1223,6 +1271,8 @@ function autoPilot(c, depth = 0) {
     if (inLeft && lead && lead.ah < 90 && lead.v < want0 - 3 && !rightBusy) AP.lt = -2.275;
     else if (!inLeft && !leftBusy && (!lead || lead.ah > 70)) AP.lt = 1.375; }
   AP.lead = lead ? lead.ah : 0;
+  // a stand-off (a car stopped nose to nose, or wedged in front) never lasts: after a few seconds that car drives off
+  if (lead && lead.ah < 14 && Math.abs(S.v) < .6 && lead.v < .6) { AP.stall = (AP.stall || 0) + 1 / 60; if (AP.stall > 4) { AP.stall = 0; respawnCar(lead.t, 300); } } else AP.stall = 0;
   if (Math.abs(a) > 1.1 || uturn) vt = Math.min(vt, 4);
   const dv = vt - S.v;
   return { gas: dv > 0 ? clamp(dv / 2, 0, 1) : 0, brake: dv < -1 ? clamp(-dv / 6, 0, 1) : 0, steer: clamp(want / maxS, -1, 1) };
@@ -1468,7 +1518,10 @@ $('cars').addEventListener('click', e => { const b = e.target.closest('[data-car
 $('cols').addEventListener('click', e => { const b = e.target.closest('[data-col]'); if (b) { S.col = +b.dataset.col; setPlayerCar(); } });
 function refreshGarage() { for (const b of document.querySelectorAll('[data-car]')) b.setAttribute('aria-pressed', +b.dataset.car === S.car); for (const b of document.querySelectorAll('[data-col]')) b.setAttribute('aria-pressed', +b.dataset.col === S.col); }
 let inGarage = true;
-$('bCar').onclick = () => { closeSheet(); inGarage = true; document.body.classList.add('ingarage'); S.v = 0; cruiseOff(); $('go').textContent = 'Back to driving'; $('gtext').textContent = 'Choose a car and a colour.'; $('garage').classList.remove('hide'); };
+const frontStep = n => { $('garage').dataset.step = n; };
+$('next1').onclick = () => frontStep(2); $('next2').onclick = () => frontStep(3); $('back3').onclick = () => frontStep(2);
+const stageAt = (pct, text) => { $('lfill').style.width = pct + '%'; if (text) $('load').textContent = text; };
+$('bCar').onclick = () => { closeSheet(); frontStep(2); inGarage = true; document.body.classList.add('ingarage'); S.v = 0; cruiseOff(); $('go').textContent = 'Back to driving'; $('gtext').textContent = 'Choose a car and a colour.'; $('garage').classList.remove('hide'); };
 
 // time of day and weather
 const TIMES = ['Live', 'Day', 'Sunset', 'Night'], TN = ['Day', 'Sunset', 'Night'], WX = ['Live', 'Clear', 'Cloudy', 'Rain', 'Changing'], WN = ['Clear', 'Cloudy', 'Rain'];
@@ -1629,7 +1682,14 @@ function physics(dt) {
     nx += (pu * b.c - pw * b.s) * push; ny += (pu * b.s + pw * b.c) * push;
     hit(); S.v *= .55; cruiseOff();
   }
-  for (const t of traffic) { const dx = nx - t.x, dy = ny - t.y, d = Math.hypot(dx, dy), m = (c.L + t.car.spec.L) / 2 * .55; if (d < m && d > .01) { nx += dx / d * (m - d); ny += dy / d * (m - d); hit(); S.v *= .45; t.v = 0; t.wait = 2; cruiseOff(); } }
+  { const RR = c.W / 2 + .2; for (const rl of railGrid.near(nx, ny, 1)) { const q = segDist(rl, nx, ny); if (q.d >= RR) continue;
+      // which side of the rail were we on before this step? stay on that side
+      const qs = segDist(rl, S.x, S.y); let ux = S.x - qs.px, uy = S.y - qs.py, ul = Math.hypot(ux, uy); if (ul < 1e-3) { ux = nx - q.px; uy = ny - q.py; ul = Math.hypot(ux, uy) || 1; }
+      ux /= ul; uy /= ul; const side = (nx - q.px) * ux + (ny - q.py) * uy; nx = q.px + ux * RR + (nx - q.px - ux * side); ny = q.py + uy * RR + (ny - q.py - uy * side);
+      const rdx = rl.bx - rl.ax, rdy = rl.by - rl.ay, rlen = Math.hypot(rdx, rdy) || 1, f = Math.abs(Math.sin(Math.atan2(rdy, rdx) - S.h));
+      if (f > .3 && Math.abs(S.v) > 4) hit(); else if (Math.abs(S.v) > 3) bump();
+      S.v *= 1 - Math.min(.85, f * .9) * (f > .3 ? 1 : .08); const ra = Math.atan2(rdy, rdx), rh = Math.cos(ra - S.h) >= 0 ? ra : ra + Math.PI; S.h += Math.atan2(Math.sin(rh - S.h), Math.cos(rh - S.h)) * Math.min(.5, f); cruiseOff(); } }
+  for (const t of traffic) { const dx = nx - t.x, dy = ny - t.y, d = Math.hypot(dx, dy), m = (c.L + t.car.spec.L) / 2 * .55; if (d < m && d > .01) { nx += dx / d * (m - d); ny += dy / d * (m - d); hit(); S.v *= .45; t.v = 0; if (t.wait <= 0) t.wait = 2; t.stuck = (t.stuck || 0) + dt; if (t.stuck > 2.5) { t.stuck = 0; respawnCar(t, 300); } cruiseOff(); } }
   const cy = coastY(nx) + 4; if (ny < cy) { ny = cy; S.v *= .9; }
   nx = clamp(nx, WB.x0 + 50, WB.x1 - 50); ny = Math.min(WB.y1 - 50, ny);
   S.trip += Math.hypot(nx - S.x, ny - S.y); S.x = nx; S.y = ny;
@@ -1719,7 +1779,7 @@ const boot = async d => {
   if (d && d.route) { S.route = d.route; pickRoute(S.route); }
   if (d && d.lights) { S.lights = d.lights % 3; $('bLights').innerHTML = 'Headlights: <b>' + LIGHTS[S.lights] + '</b>'; }
   if (d && d.manual) setManual(true); if (d && d.wipe) { S.wipe = d.wipe % 3; $('bWipe').innerHTML = 'Wipers: <b>' + WIPE[S.wipe] + '</b>'; } if (d && d.gfx >= 0 && d.gfx !== undefined) { S.gfx = d.gfx; S.gfxSet = true; }
-  setGfx(S.gfx); setPlayerCar(); applyAtmos(); fetchWeather(); loadPhotoTextures(); camSnap = true; t0 = last = performance.now(); requestAnimationFrame(frame); $('go').disabled = false; $('load').textContent = ''; setTimeout(applyQuery, 0);
+  setGfx(S.gfx); setPlayerCar(); applyAtmos(); fetchWeather(); loadPhotoTextures(); loadFacades(); camSnap = true; t0 = last = performance.now(); requestAnimationFrame(frame); $('go').disabled = false; stageAt(100, 'Ready'); $('next1').disabled = false; setTimeout(applyQuery, 0);
 };
 if (hot && hot.ready) hot.ready(boot); else boot(hot && hot.data || {});
 
