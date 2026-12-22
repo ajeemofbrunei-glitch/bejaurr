@@ -1371,9 +1371,9 @@ function navBuild() {
     aroutes.forEach((r, i) => { if (r.oneway) return; r.pts.forEach((p, k) => { for (const o of vg.near(p[0], p[1], 1)) { if (o.i <= i || Math.hypot(o.x - p[0], o.y - p[1]) > 9) continue; cuts[i].add(r.cum[k]); cuts[o.i].add(o.s); joins.push([{ i, s: r.cum[k] }, { i: o.i, s: o.s }]); } }); }); }
   const N = NAVG.nodes, A = NAVG.adj, id = new Map();
   aroutes.forEach((r, i) => { const ss = [...cuts[i]].sort((a, b) => a - b), list = []; for (const sv of ss) { if (list.length && sv - N[list[list.length - 1]].s < .5) continue; const n = N.length; N.push({ i, s: sv }); A.push([]); list.push(n); id.set(i + ':' + Math.round(sv * 2), n); } NAVG.byRoute.push(list);
-    for (let k = 1; k < list.length; k++) { const a = list[k - 1], b = list[k], d = N[b].s - N[a].s; A[a].push([b, d, 1]); if (!r.oneway) A[b].push([a, d, -1]); } });
+    for (let k = 1; k < list.length; k++) { const a = list[k - 1], b = list[k], d = (N[b].s - N[a].s) * Math.pow(27.8 / (r.speed || 13.9), 1.6); A[a].push([b, d, 1]); if (!r.oneway) A[b].push([a, d, -1]); } });
   const nodeAt = o => { const list = NAVG.byRoute[o.i]; let best = list[0], bd = 1e9; for (const n of list) { const d = Math.abs(N[n].s - o.s); if (d < bd) { bd = d; best = n; } } return best; };
-  for (const a of joins) { const ns = [...new Set(a.map(nodeAt))]; for (const x of ns) for (const y of ns) if (x !== y && N[x].i !== N[y].i) A[x].push([y, 6, 0]); }
+  for (const a of joins) { const ns = [...new Set(a.map(nodeAt))]; for (const x of ns) for (const y of ns) if (x !== y && N[x].i !== N[y].i) A[x].push([y, 25, 0]); }
 }
 // plan legs from (r, s, dir allowed) to place k: [{ r, s0, s1, dir }]
 function navPlan(r0, s0, k) {
