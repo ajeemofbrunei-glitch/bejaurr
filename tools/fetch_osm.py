@@ -135,7 +135,10 @@ for el in d.get('elements', []):
     c = code(t); eps = 1.5 if c in 'PSTR' else 4
     pts = rdp(pts, eps)
     s = ' '.join(f"{round(x)},{round(y)}" for x, y in pts)
-    if len(pts) >= 2: ways.append(f"{c}|{s}")
+    if len(pts) >= 2:
+        nm = (t.get('name:en') or t.get('name') or '').replace('|', ' ').replace('`', "'").strip()
+        trunk = '1' if t.get('highway', '').replace('_link', '') in ('motorway', 'trunk') else ''
+        ways.append(f"{c}|{s}|{nm}|{trunk}" if c in 'PSTR' and (nm or trunk) else f"{c}|{s}")
 order = 'PSTRCWFG'; ways.sort(key=lambda l: order.index(l[0]))
 with open(OUT, 'w') as f:
     f.write('// Seria to Kuala Belait, Brunei. Map data (c) OpenStreetMap contributors, ODbL 1.0, https://www.openstreetmap.org/copyright\n')
