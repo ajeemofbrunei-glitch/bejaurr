@@ -872,6 +872,7 @@ function ensureExtra(k) {
       const bb = new THREE.Box3(); for (const p of body) bb.union(p.g.boundingBox); const cx = (bb.max.x + bb.min.x) / 2, cz = (bb.max.z + bb.min.z) / 2;
       for (const p of body) { p.g.translate(-cx, -ground, -cz); p.g.computeBoundingBox(); }
       for (const w of wheels) { w.c[0] -= cx; w.c[1] -= ground; w.c[2] -= cz; }
+      if (!(bb.max.x - bb.min.x > 2.5 && bb.max.x - bb.min.x < 7.5) || wheels.length < 4) throw new Error('bad model');
       const fr = wheels.filter(w => w.c[0] > 0), re = wheels.filter(w => w.c[0] <= 0), h = bb.max.y - ground;
       Object.assign(c, { L: bb.max.x - bb.min.x, W: bb.max.z - bb.min.z, r: rr, ax: fr.length ? fr[0].c[0] : 1.3, rx: re.length ? re[0].c[0] : -1.3, ly: h * .45, glass: [[1, h * .72], [-.5, h]] });
       MODELS[k] = { body, wheels, height: h, own: true };
