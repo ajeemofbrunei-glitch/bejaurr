@@ -485,6 +485,14 @@ const glowTex = texOf(cnv(128, 128, (g, w) => { const r = g.createRadialGradient
 
 // photo textures (Poly Haven, CC0) fetched at build time into assets/tex; the drawn ones stay if they're missing
 async function loadFacades() { try { const r = await fetch('assets/facades/atlas.json'); if (!r.ok) return; const a = await r.json(); new THREE.TextureLoader().load('assets/facades/atlas.jpg', t => { t.anisotropy = ANISO; t.generateMipmaps = true; wallU.tFac.value = t; wallU.uFac.value.set(1, a.cols, a.count, a.bay || 6.5); if (a.credit) $('texCredit').textContent += ' ' + a.credit; }); } catch (_) {} }
+// asphalt grain and painted-line glass beads from Strada by Leonxlnx and contributors (MIT): normal and roughness detail for the roads and their markings
+async function loadStrada() { try {
+  const tl = new THREE.TextureLoader(), ld = f => new Promise(res => tl.load('assets/strada/' + f, t => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = ANISO; res(t); }, undefined, () => res(null)));
+  const [an, ar, pn, pr] = await Promise.all(['asphalt_n.jpg', 'asphalt_r.jpg', 'paint_n.jpg', 'paint_r.jpg'].map(ld));
+  if (an && ar) for (const m of [roadMat, roadMatHW]) { m.normalMap = an; m.normalScale.set(.9, .9); m.roughnessMap = ar; m.roughness = 1; m.needsUpdate = true; }
+  if (pn && pr) for (const m of [markMat, yellowMat]) { pn.repeat.copy(wearTex.repeat); pr.repeat.copy(wearTex.repeat); m.normalMap = pn; m.normalScale.set(.6, .6); m.roughnessMap = pr; m.roughness = 1; m.needsUpdate = true; }
+  $('texCredit').textContent += ' Asphalt grain and road-paint detail from Strada by Leonxlnx and contributors (MIT).';
+} catch (_) {} }
 async function loadPhotoTextures() {
   try {
     const r = await fetch('assets/tex/manifest.json'); if (!r.ok) return; const man = await r.json(), tl = new THREE.TextureLoader();
@@ -1660,7 +1668,7 @@ const fxScripts = ['shaders/CopyShader.js', 'shaders/LuminosityHighPassShader.js
 function loadFx() { return fxLoad || (fxLoad = fxScripts.reduce((p, f) => p.then(() => new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/' + f; sc.onload = res; sc.onerror = rej; document.head.appendChild(sc); })), Promise.resolve())); }
 async function setGfx(level, manual) {
   S.gfx = level; if (manual) S.gfxSet = true; $('bGfx').innerHTML = 'Graphics: <b>' + (level ? 'Fast' : 'High') + '</b>';
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, level ? 1 : (MOBILE ? 1.5 : 1.75)));
+  renderer.setPixelRatio(Math.max(.6, Math.min(window.devicePixelRatio || 1, level ? 1 : (MOBILE ? 1.5 : 1.75)) * ADR.scale));
   if (level) { composer = null; resize(); return; }
   try { await loadFx(); } catch (_) { composer = null; return; }
   if (S.gfx) return;
@@ -1876,8 +1884,13 @@ function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h
 addEventListener('resize', resize); resize();
 
 let frameN = 0;
+// adaptive resolution (idea from Strada): draw fewer pixels when the phone can't keep up, and more again when it can
+const ADR = { acc: 0, n: 0, scale: 1 };
+const basePR = () => Math.min(window.devicePixelRatio || 1, S.gfx ? 1 : (MOBILE ? 1.5 : 1.75));
+function adaptRes(dt) { if (inGarage || S.paused) { ADR.acc = ADR.n = 0; return; } ADR.acc += dt; ADR.n++; if (ADR.acc < 2) return; const fps = ADR.n / ADR.acc; ADR.acc = ADR.n = 0; let sc = ADR.scale; if (fps < 40) sc = Math.max(.55, sc - .1); else if (fps > 55) sc = Math.min(1, sc + .05); if (Math.abs(sc - ADR.scale) > .01) { ADR.scale = sc; renderer.setPixelRatio(Math.max(.6, basePR() * sc)); resize(); } }
 function frame(now) {
   if (++frameN % 30 === 1) document.documentElement.dataset.f = frameN;
+  adaptRes(Math.min(.5, Math.max(0, (now - last) / 1000)));
   const dt = clamp((now - last) / 1000, 0, .05); last = now; const t = (now - t0) / 1000;
   let road = null;
   const live = running && !inGarage && !S.paused;
@@ -1951,7 +1964,7 @@ const boot = async d => {
   if (d && d.route) { S.route = d.route; pickRoute(S.route); }
   if (d && d.lights) { S.lights = d.lights % 3; $('bLights').innerHTML = 'Headlights: <b>' + LIGHTS[S.lights] + '</b>'; }
   if (d && d.manual) setManual(true); if (d && d.wipe) { S.wipe = d.wipe % 3; $('bWipe').innerHTML = 'Wipers: <b>' + WIPE[S.wipe] + '</b>'; } if (d && d.gfx >= 0 && d.gfx !== undefined) { S.gfx = d.gfx; S.gfxSet = true; }
-  setGfx(S.gfx); setPlayerCar(); applyAtmos(); fetchWeather(); loadPhotoTextures(); loadFacades(); camSnap = true; t0 = last = performance.now(); requestAnimationFrame(frame); $('go').disabled = false; stageAt(100, 'Ready'); $('next1').disabled = false; setTimeout(applyQuery, 0);
+  setGfx(S.gfx); setPlayerCar(); applyAtmos(); fetchWeather(); loadPhotoTextures().then(loadStrada); loadFacades(); camSnap = true; t0 = last = performance.now(); requestAnimationFrame(frame); $('go').disabled = false; stageAt(100, 'Ready'); $('next1').disabled = false; setTimeout(applyQuery, 0);
 };
 if (hot && hot.ready) hot.ready(boot); else boot(hot && hot.data || {});
 
