@@ -1,0 +1,33 @@
+{
+ "credit": "Photo textures from Poly Haven (CC0): Oak Veneer 01, Brown Mud Leaves 01, Aerial Beach 01, Factory Wall.",
+ "slots": {
+  "road": {
+   "id": "oak_veneer_01",
+   "name": "Oak Veneer 01",
+   "diff": "road_diff.jpg",
+   "nor": "road_nor.jpg",
+   "rough": "road_rough.jpg"
+  },
+  "grass": {
+   "id": "brown_mud_leaves_01",
+   "name": "Brown Mud Leaves 01",
+   "diff": "grass_diff.jpg",
+   "nor": "grass_nor.jpg",
+   "rough": "grass_rough.jpg"
+  },
+  "sand": {
+   "id": "aerial_beach_01",
+   "name": "Aerial Beach 01",
+   "diff": "sand_diff.jpg",
+   "nor": "sand_nor.jpg",
+   "rough": "sand_rough.jpg"
+  },
+  "roof": {
+   "id": "factory_wall",
+   "name": "Factory Wall",
+   "diff": "roof_diff.jpg",
+   "nor": "roof_nor.jpg",
+   "rough": "roof_rough.jpg"
+  }
+ }
+}
