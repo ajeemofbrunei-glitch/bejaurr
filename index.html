@@ -422,13 +422,13 @@ wallMat.onBeforeCompile = sh => {
       float glass = wm.r * inF, frame = wm.g * (1. - wm.r) * inF;
       vec3 pl = texture2D(tPlaster, vWU / 3.5).rgb; float grain = clamp(dot(pl, vec3(.299, .587, .114)) * 1.7, .72, 1.18);
       diffuseColor.rgb *= grain;
-      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.025, .03, .035), glass);
+      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.11, .14, .17), glass);
       diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.85), frame * .85);
       diffuseColor.rgb *= mix(.55, 1., smoothstep(-.2, 1.4, gy));
       vec2 cell = floor(vec2(vWU.x / 3.2 + vSeed, gy / 3.1));
       float lit = step(.42, fract(sin(dot(cell + vSeed * 31.7, vec2(12.9898, 78.233))) * 43758.5453));`)
     .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(roughness, .06, glass);')
-    .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = mix(metalness, .9, glass);')
+    .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = mix(metalness, .55, glass);')
     .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance *= glass * lit;');
 };
 {
