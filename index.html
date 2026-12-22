@@ -990,12 +990,12 @@ $('cruR').addEventListener('input', () => { $('cruV').textContent = $('cruR').va
 $('qWipe').onclick = () => cycleWipe(); $('qRadio').onclick = () => radioStep(1); $('qFull').onclick = () => toggleFull(); $('qHud').onclick = () => toggleHud();
 $('rtbX').onclick = () => { tune(-1); };
 // jump to a town: the nearest bigger road to its centre
-const PLACES = { kb: { name: 'Kuala Belait', x: -14480, y: 2210 }, seria: { name: 'Seria', x: 144, y: -771 } };
+const PLACES = { kb: { name: 'Kuala Belait', x: -13900, y: 2250 }, seria: { name: 'Seria', x: 144, y: -771 } };
 function goPlace(k) {
   const P = PLACES[k]; let best = null;
   for (const w of roads) if (w.t !== 'R') for (let i = 1; i < w.p.length; i++) { const [ax, ay] = w.p[i - 1], [bx, by] = w.p[i], q = segDist({ ax, ay, bx, by }, P.x, P.y), l = Math.hypot(bx - ax, by - ay); if (l > 40 && (!best || q.d < best.d)) best = { d: q.d, ax, ay, bx, by }; }
   if (!best) return; const h = Math.atan2(best.by - best.ay, best.bx - best.ax);
-  S.h = h; S.x = (best.ax + best.bx) / 2 + Math.sin(h) * 1.9; S.y = (best.ay + best.by) / 2 - Math.cos(h) * 1.9; S.v = 0; S.cruise = 0; camSnap = true;
+  const f = Math.min(.5, 30 / Math.hypot(best.bx - best.ax, best.by - best.ay)); S.h = h; S.x = best.ax + (best.bx - best.ax) * f + Math.sin(h) * 1.9; S.y = best.ay + (best.by - best.ay) * f - Math.cos(h) * 1.9; S.v = 0; S.cruise = 0; camSnap = true; bldT = 0;
   if (S.auto) setAuto(false);
   $('bGoKB').innerHTML = 'Drive to: <b>' + (k === 'kb' ? 'Seria' : 'Kuala Belait') + '</b>'; $('bGoKB').dataset.to = k === 'kb' ? 'seria' : 'kb';
   toast('You are in ' + P.name, 2.5);
