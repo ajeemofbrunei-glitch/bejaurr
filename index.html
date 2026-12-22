@@ -1214,7 +1214,7 @@ const SIGNS = { mats: [], list: [], tex: [] };
   const board = rows => (g, hp) => { plate(g, hp); const h = (hp - 26) / rows.length;
     rows.forEach(([name, km], i) => { const y0 = 13 + h * i, jw = jawiOf(name); g.textAlign = 'right'; fit(g, km, RF, '700', Math.round(h * .42), 140); const kw = g.measureText(km).width; g.fillText(km, SW - 26, y0 + h * .68);
       g.textAlign = 'left'; fit(g, name, RF, '700', Math.round(h * .42), SW - 80 - kw); g.fillText(name, 26, y0 + h * .68);
-      if (jw) { g.direction = 'rtl'; g.textAlign = 'right'; fit(g, jw, JF, '700', Math.round(h * .36), SW - 80 - kw); g.fillText(jw, SW - 52 - kw, y0 + h * .27); g.direction = 'ltr'; } }); };
+      if (jw) { g.direction = 'rtl'; g.textAlign = 'left'; fit(g, jw, JF, '700', Math.round(h * .42), SW - 80 - kw); g.fillText(jw, 26, y0 + h * .26); g.direction = 'ltr'; } }); };
   // road-name board: Jawi line on top, Rumi underneath, both centred
   const named = title => (g, hp) => { plate(g, hp); const jw = jawiOf(title); g.textAlign = 'center';
     if (jw) { g.direction = 'rtl'; fit(g, jw, JF, '700', 66, SW - 60); g.fillText(jw, SW / 2, hp * .34); g.direction = 'ltr'; fit(g, title, RF, '600', 60, SW - 60); g.fillText(title, SW / 2, hp * .72); }
@@ -1228,10 +1228,10 @@ const SIGNS = { mats: [], list: [], tex: [] };
   const free = (x, y) => { for (const sg of segs.near(x, y, 1)) if (segDist(sg, x, y).d < sg.w / 2 + .6) return false; return !onWater(x, y); };
   const grey = L(0xa4aab0), back = L(0x7d8389);
   // the board on two posts beside the road, at s along r, `side` metres to the left of its centre line
-  const verge = (r, s, side, w, hpx, draw, lift) => { const q = { x: 0, y: 0, h: 0 }; posOn(r, s, q); const ux = Math.cos(q.h), uy = Math.sin(q.h), x = q.x + uy * side, y = q.y - ux * side; if (!free(x, y)) return null;
+  const verge = (r, s, side, w, hpx, draw, lift, tip = 0) => { const q = { x: 0, y: 0, h: 0 }; posOn(r, s, q); const ux = Math.cos(q.h), uy = Math.sin(q.h), x = q.x + uy * side, y = q.y - ux * side; if (!free(x, y)) return null;
     const g0 = H(x, y), ry = Math.atan2(-ux, -uy), bh = w * hpx / SW, cy = g0 + lift + bh / 2, sl = slot(draw, hpx);
     for (const k of [-1, 1]) steel.push([new THREE.CylinderGeometry(.08, .08, cy + bh / 2 - g0, 8), M4(x + Math.cos(ry) * k * w * .3, (cy + bh / 2 + g0) / 2, y - Math.sin(ry) * k * w * .3), grey]);
-    quad(sl, x - ux * .05, cy, y - uy * .05, ry, w, bh); steel.push([new THREE.BoxGeometry(w, bh, .06), M4(x + ux * .03, cy, y + uy * .03, 0, ry, 0), back]); return [x, y, q.h]; };
+    quad(sl, x - ux * .05, cy, y - uy * .05, ry, w, bh); const bw2 = w * (1 - tip), sh = w * tip / 2; steel.push([new THREE.BoxGeometry(bw2, bh, .06), M4(x + ux * .03 + Math.cos(ry) * sh, cy, y + uy * .03 - Math.sin(ry) * sh, 0, ry, 0), back]); return [x, y, q.h]; };
   // named roads that leave each carriageway on the left, for the exit arrows
   const exitsFor = r => { const out = [], q = { x: 0, y: 0, h: 0 }, seen = new Map(), rg = new Grid(60);
     for (let k = 1; k < r.pts.length; k++) { const [ax, ay] = r.pts[k - 1], [bx, by] = r.pts[k]; rg.add({ k, ax, ay, bx, by }, Math.min(ax, bx), Math.min(ay, by), Math.max(ax, bx), Math.max(ay, by)); }
@@ -1246,7 +1246,7 @@ const SIGNS = { mats: [], list: [], tex: [] };
     for (const [n, tx, ty] of TOWNS) { let bs = -1, bd = 2600; for (let s = 0; s <= r.len; s += 50) { posOn(r, s, q); const d = Math.hypot(q.x - tx, q.y - ty); if (d < bd) { bd = d; bs = s; } } if (bs >= 0) tS.push([n, bs]); }
     posOn(r, r.len, q); const eastEnd = q.x > r.pts[0][0], endX = q.x, endY = q.y;
     const exits = exitsFor(r); let nameAt = -1e9, lastExit = -1e9;
-    for (const ex of exits) { if (ex.s < 260 || ex.s - lastExit < 600) continue; const at = verge(r, ex.s - 180, r.w / 2 + 3, 3.4, 110, blade(ex.name), 1.9); if (at) { lastExit = ex.s; SIGNS.list.push(['e', at[0], at[1], at[2], ex.name]); } }
+    for (const ex of exits) { if (ex.s < 260 || ex.s - lastExit < 600) continue; const at = verge(r, ex.s - 180, r.w / 2 + 3, 3.4, 110, blade(ex.name), 1.9, 110 * .5 / SW); if (at) { lastExit = ex.s; SIGNS.list.push(['e', at[0], at[1], at[2], ex.name]); } }
     for (let s = 1200; s < r.len - 300; s += 4200) {
       const far = eastEnd ? ['Bandar Seri Begawan', BSB[0], BSB[1]] : TOWNS[0];
       const rows = tS.filter(([n, ts]) => ts > s + 700 && n !== far[0]).sort((a, b) => a[1] - b[1]).map(([n, ts]) => [n, Math.round((ts - s) / 1000) + ' km']).slice(0, 2);
@@ -1269,7 +1269,7 @@ const SIGNS = { mats: [], list: [], tex: [] };
     const n = a.parts.reduce((s, g) => s + g.attributes.position.count, 0), P = new Float32Array(n * 3), N = new Float32Array(n * 3), U = new Float32Array(n * 2); let o = 0;
     for (const g of a.parts) { P.set(g.attributes.position.array, o * 3); N.set(g.attributes.normal.array, o * 3); U.set(g.attributes.uv.array, o * 2); o += g.attributes.position.count; }
     const bg = new THREE.BufferGeometry(); bg.setAttribute('position', new THREE.BufferAttribute(P, 3)); bg.setAttribute('normal', new THREE.BufferAttribute(N, 3)); bg.setAttribute('uv', new THREE.BufferAttribute(U, 2));
-    const mat = new THREE.MeshStandardMaterial({ map: t, emissiveMap: t, emissive: new THREE.Color(1, 1, 1), emissiveIntensity: .06, roughness: .55, metalness: 0 }); SIGNS.mats.push(mat); scene.add(new THREE.Mesh(bg, mat)); }
+    const mat = new THREE.MeshStandardMaterial({ map: t, emissiveMap: t, emissive: new THREE.Color(1, 1, 1), emissiveIntensity: .06, roughness: .55, metalness: 0, alphaTest: .5 }); SIGNS.mats.push(mat); scene.add(new THREE.Mesh(bg, mat)); }
   SIGNS.n = atl.reduce((s, a) => s + a.n, 0);
   // the Jawi font arrives after the signs are drawn: draw them again once it has loaded
   if (document.fonts && document.fonts.load) Promise.all(['700 40px "Noto Naskh Arabic"', '700 40px "Barlow Semi Condensed"', '600 40px "Barlow Semi Condensed"'].map(f => document.fonts.load(f, 'لبوهراي Aa'))).then(() => { for (const [a, t] of SIGNS.tex) { a.draws.forEach(d => d()); t.needsUpdate = true; } }).catch(() => {});
