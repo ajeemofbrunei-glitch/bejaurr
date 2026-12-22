@@ -2,7 +2,7 @@ name: Smoke test the game in headless Chrome
 on:
   push:
     branches: [smoke]
-    paths-ignore: ['shots/**']
+    paths-ignore: ['shots/**', 'facades/**', 'tools/fetch_facade_photos.py', '.github/workflows/facades.yml']
 permissions:
   contents: write
 jobs:
