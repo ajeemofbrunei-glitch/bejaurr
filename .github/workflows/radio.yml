@@ -1,0 +1,16 @@
+name: Check the RTB radio player
+on:
+  push:
+    branches: [smoke]
+    paths: ['tools/radio.mjs', '.github/workflows/radio.yml']
+jobs:
+  radio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm i playwright@1.49.1 && npx playwright install --with-deps chromium
+      - run: node tools/radio.mjs
