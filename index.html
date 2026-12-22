@@ -1028,12 +1028,15 @@ let player = null;
 const carFill = new THREE.PointLight(L(0xdfe6ff), 0, 11, 1.2); // soft light over your own car at night, so a dark car stays visible
 const headLight = new THREE.SpotLight(L(0xfff2d8), 0, 110, .55, .5, 1.2); headLight.visible = false;
 const headTarget = new THREE.Object3D();
-// glow on your own car's headlamps, so they read as lit from outside the car
-const lampSpr = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 1, 32, 32, 32); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.25, 'rgba(255,246,225,.85)'); r.addColorStop(1, 'rgba(255,240,210,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
-const headGlowMat = new THREE.MeshBasicMaterial({ map: lampSpr, color: 0xffffff, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false });
-// a flat glow facing forward: seen from in front of the car, invisible from behind
-const headGlowGeo = new THREE.PlaneGeometry(.62, .62); headGlowGeo.rotateY(Math.PI / 2);
-const headGlows = [new THREE.Mesh(headGlowGeo, headGlowMat), new THREE.Mesh(headGlowGeo, headGlowMat)]; for (const g of headGlows) g.visible = false;
+// glow on your own car's headlamps: a bright core, a wide soft halo and a thin flare, strongest seen from in front
+const glowCanvas = (draw) => { const c = document.createElement('canvas'); c.width = c.height = 128; draw(c.getContext('2d')); return new THREE.CanvasTexture(c); };
+const coreTex = glowCanvas(g => { const r = g.createRadialGradient(64, 64, 2, 64, 64, 64); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.18, 'rgba(255,252,240,.95)'); r.addColorStop(.5, 'rgba(255,240,210,.35)'); r.addColorStop(1, 'rgba(255,235,200,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128); });
+const haloTex = glowCanvas(g => { const r = g.createRadialGradient(64, 64, 4, 64, 64, 64); r.addColorStop(0, 'rgba(255,244,220,.55)'); r.addColorStop(.35, 'rgba(255,232,195,.18)'); r.addColorStop(1, 'rgba(255,225,185,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128); g.save(); g.translate(64, 64); g.scale(1, .05); const f = g.createRadialGradient(0, 0, 0, 0, 0, 64); f.addColorStop(0, 'rgba(255,250,235,.7)'); f.addColorStop(1, 'rgba(255,250,235,0)'); g.fillStyle = f; g.beginPath(); g.arc(0, 0, 64, 0, Math.PI * 2); g.fill(); g.restore(); });
+const glowMat = map => new THREE.SpriteMaterial({ map, color: 0xffffff, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false });
+const coreMat = glowMat(coreTex), haloMat = glowMat(haloTex);
+const headGlows = []; for (let i = 0; i < 2; i++) { const core = new THREE.Sprite(coreMat), halo = new THREE.Sprite(haloMat); core.scale.set(.9, .9, 1); halo.scale.set(2.8, 2.8, 1); halo.position.x = .25; const g = new THREE.Group(); g.add(core, halo); g.visible = false; headGlows.push(g); }
+const glowFwd = new THREE.Vector3(), glowEye = new THREE.Vector3();
+function updHeadGlow() { if (!player || !headGlows[0].visible) return; glowFwd.set(1, 0, 0).applyQuaternion(player.grp.quaternion); glowEye.copy(camera.position).sub(player.grp.position).normalize(); const f = clamp(glowFwd.dot(glowEye) * 1.5 + .15, 0, 1); coreMat.opacity = f; haloMat.opacity = f * (curTime === 2 ? 1 : .6); }
 const extraLoad = {};
 function ensureExtra(k) {
   const c = CARS[k]; if (!c.extra || MODELS[k] || extraLoad[k]) return;
@@ -1070,7 +1073,7 @@ function ensureExtra(k) {
     } catch (e) { toast('Could not load the ' + c.name); }
   })();
 }
-function setPlayerCar() { ensureExtra(S.car); if (player) scene.remove(player.grp); player = buildCar(S.car, S.col, true); player.grp.add(headLight, headTarget, carFill, ...headGlows); headGlows.forEach((g, i) => g.position.set(CARS[S.car].L / 2 + .06, CARS[S.car].ly, (i ? 1 : -1) * (CARS[S.car].W / 2 - .32))); carFill.position.set(-1.2, 3.6, 0); headLight.position.set(CARS[S.car].L / 2, CARS[S.car].ly, 0); headTarget.position.set(25, -1, 0); headLight.target = headTarget; scene.add(player.grp); refreshGarage(); }
+function setPlayerCar() { ensureExtra(S.car); if (player) scene.remove(player.grp); player = buildCar(S.car, S.col, true); player.grp.add(headLight, headTarget, carFill, ...headGlows); headGlows.forEach((g, i) => g.position.set(CARS[S.car].L / 2 + .12, CARS[S.car].ly, (i ? 1 : -1) * (CARS[S.car].W / 2 - .32))); carFill.position.set(-1.2, 3.6, 0); headLight.position.set(CARS[S.car].L / 2, CARS[S.car].ly, 0); headTarget.position.set(25, -1, 0); headLight.target = headTarget; scene.add(player.grp); refreshGarage(); }
 const startAt = () => { const a = [144, -771], b = [-260, -635]; const h = Math.atan2(b[1] - a[1], b[0] - a[0]); S.h = h; S.x = a[0] + (b[0] - a[0]) * .2 + Math.sin(h) * 1.9; S.y = a[1] + (b[1] - a[1]) * .2 - Math.cos(h) * 1.9; S.v = 0; S.steer = 0; };
 startAt();
 
@@ -1743,7 +1746,7 @@ function frame(now) {
   }
   const k = camSnap || S.cam === 1 ? 1 : 1 - Math.exp(-dt * 5);
   camPos.lerp(tmp, k); camLook.lerp(tmp2, camSnap || S.cam === 1 ? 1 : 1 - Math.exp(-dt * 8)); camSnap = false;
-  camera.position.copy(camPos); camera.lookAt(camLook);
+  camera.position.copy(camPos); camera.lookAt(camLook); updHeadGlow();
   camera.fov = (camera.aspect < 1 ? 74 : 60) + Math.min(14, Math.abs(S.v) * .3); camera.updateProjectionMatrix();
   player.body.visible = !(S.cam === 1 && !inGarage);
   // world follows the camera
