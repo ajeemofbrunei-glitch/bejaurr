@@ -194,11 +194,15 @@ body.nohud #map{display:none}
 .steer{width:70px!important;height:92px!important}
 .ped.brk,.ped.hbk{width:88px!important}.ped.gas{width:74px!important}
 #lookB{bottom:max(22px,calc(env(safe-area-inset-bottom) + 14px))!important;left:auto!important;right:calc(max(14px,env(safe-area-inset-right)) + 182px)}
+#rtbCard{display:none;position:fixed;z-index:6;top:calc(max(10px,env(safe-area-inset-top)) + 122px);left:calc(max(10px,env(safe-area-inset-left)) + 116px);right:max(10px,env(safe-area-inset-right));height:66px;border-radius:16px;overflow:hidden;border:1px solid rgba(255,255,255,.14)}
+#rtbCard.show{display:block}#rtbFrame{border:0;width:100%;height:100%}#rtbX{position:absolute;top:4px;right:4px;width:30px;height:30px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;font-size:14px}
+@media(orientation:landscape){#rtbCard{left:auto;width:min(470px,60vw)}}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
 
+<div id="rtbCard" class="glass"><iframe id="rtbFrame" title="RTB radio player" allow="autoplay; encrypted-media"></iframe><button id="rtbX" aria-label="Close radio player">&#10005;</button></div>
 <div class="hud" id="topL"><canvas id="map" width="264" height="264" aria-label="Minimap"></canvas></div>
 <div class="hud" id="topR">
   <div id="btnRow">
@@ -754,10 +758,7 @@ CARS.push(Object.assign({}, CARS[5], { name: 'Coupe', model: 'Coupe Body', sub: 
   Object.assign({}, CARS[2], { name: 'SUV', model: 'SUV Body', sub: 'Tall family 4x4', acc: 5.2, vmax: 52 }),
   Object.assign({}, CARS[3], { name: 'Off-roader', model: 'Offroad Body', sub: 'Short, tough and high', acc: 4.6, vmax: 45, pickup: false }),
   Object.assign({}, CARS[4], { name: 'Wagon', model: 'Wagon Body', sub: 'Long roof, big boot', acc: 5.6, vmax: 52 }));
-// detailed cars that load only when picked (never in traffic); badges and plates removed
-CARS.push(Object.assign({}, CARS[6], { name: 'Euro Coupe', model: null, sub: "Late-90s sports coupe", extra: 'assets/cars2/e36.glb', paintRe: /^paint_shader/, acc: 6.6, vmax: 63, steer: .64 }),
-  Object.assign({}, CARS[4], { name: 'Muscle 70', model: null, sub: 'Big V8, long bonnet', extra: 'assets/cars2/gsx.glb', paintRe: /^body$/, acc: 6.9, vmax: 60, steer: .52 }),
-  Object.assign({}, CARS[4], { name: 'Classic Cruiser', model: null, sub: 'Late-50s open-top land yacht', extra: 'assets/cars2/eld.glb', paintRe: /^body$/, acc: 4.6, vmax: 52, steer: .46 }));
+// detailed cars that load only when picked go here: { ...CARS[n], name, model: null, extra: 'assets/cars2/x.glb', paintRe }
 const PAINT = [0xc8202a, 0xf2f2ee, 0xa9b0b7, 0x1f2328, 0x2456a6, 0x7fb8c9, 0xf2c230, 0x1f6f50];
 const PAINT_NAMES = ['Red', 'Pearl white', 'Silver', 'Black', 'Blue', 'Mint', 'Yellow', 'Green'];
 const paintMats = PAINT.map(c => new THREE.MeshPhysicalMaterial({ color: L(c), metalness: .55, roughness: .32, clearcoat: 1, clearcoatRoughness: .08, envMapIntensity: 1.2 }));
@@ -805,7 +806,7 @@ function buildCar(k, col, hero) {
 
 // 3D car models (Generic passenger car pack by Comrade1280, CC BY 4.0), loaded when the files are there
 const MODELS = {};
-const CREDIT2 = 'Euro Coupe based on <a href="https://sketchfab.com/3d-models/1999-bmw-m3-e36-coupe-0300a10d893345f1bc25c3b457b139af">1999 BMW M3 E36 Coupe</a> by <a href="https://sketchfab.com/ddiaz-design">Ddiaz Design</a>. Muscle 70 based on <a href="https://sketchfab.com/3d-models/1970-buick-gsx-121bbfc2b4ef4c72a52f4c664765e69c">1970 Buick GSX</a> and Classic Cruiser based on <a href="https://sketchfab.com/3d-models/1959-cadillac-eldorado-biarritz-convertible-49d115809f8649de9fcd06d8d88d4c21">1959 Cadillac Eldorado Biarritz Convertible</a>, both by <a href="https://sketchfab.com/outpiston">OUTPISTON</a>. All three <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>; changed: badges and plates removed, simplified and compressed. The changed files in assets/cars2 are shared under the same licence. ';
+const CREDIT2 = '';
 await (async () => {
   try {
     const info = await fetch('assets/cars/cars.json').then(r => r.ok ? r.json() : null); if (!info) return;
@@ -966,6 +967,7 @@ $('roadBar').onclick = () => { const on = togglePanel('card', 'roadBar'); $('rca
 $('qCruise').onclick = () => togglePanel('cruiseBox');
 $('cruR').addEventListener('input', () => { $('cruV').textContent = $('cruR').value + ' km/h'; if (S.cruise) S.cruise = +$('cruR').value / 3.6; });
 $('qWipe').onclick = () => cycleWipe(); $('qRadio').onclick = () => radioStep(1); $('qFull').onclick = () => toggleFull(); $('qHud').onclick = () => toggleHud();
+$('rtbX').onclick = () => { tune(-1); };
 $('bLook').onclick = () => { closeSheet(); lookKey = Math.PI; setTimeout(() => { lookKey = 0; }, 2500); };
 // headlights: auto (night or rain), on, off
 const LIGHTS = ['Auto', 'On', 'Off'];
@@ -1160,23 +1162,24 @@ $('bTrial').onclick = startTrial;
 // ---------- live radio: RTB stations and Kristal FM ----------
 const RTB = 'https://d2kziuzkf9oizb.cloudfront.net/';
 const RADIO = [
-  { name: 'Pelangi FM', url: RTB + 'rd001/playlist.m3u8?id=6', hls: true },
-  { name: 'Pilihan FM', url: RTB + 'rd003/playlist.m3u8?id=7', hls: true },
-  { name: 'Nasional FM', url: RTB + 'rd005/playlist.m3u8?id=4', hls: true },
-  { name: 'Harmoni FM', url: RTB + 'rd002/playlist.m3u8?id=3', hls: true },
-  { name: 'Nur Islam FM', url: RTB + 'rd004/playlist.m3u8?id=5', hls: true },
+  { name: 'Pelangi FM', url: RTB + 'rd001/playlist.m3u8?id=6', hls: true, rtb: 6 },
+  { name: 'Pilihan FM', url: RTB + 'rd003/playlist.m3u8?id=7', hls: true, rtb: 7 },
+  { name: 'Nasional FM', url: RTB + 'rd005/playlist.m3u8?id=4', hls: true, rtb: 4 },
+  { name: 'Harmoni FM', url: RTB + 'rd002/playlist.m3u8?id=3', hls: true, rtb: 3 },
+  { name: 'Nur Islam FM', url: RTB + 'rd004/playlist.m3u8?id=5', hls: true, rtb: 5 },
   { name: 'Kristal FM', url: 'https://play.thestreamtech.com:7038/', hls: false },
 ];
 let radioI = -1, radioEl = null, hlsObj = null, hlsLoad = null;
 const loadHls = () => hlsLoad || (hlsLoad = new Promise((res, rej) => { if (window.Hls) return res(); const sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js'; sc.onload = res; sc.onerror = rej; document.head.appendChild(sc); }));
-function radioStop() { if (hlsObj) { hlsObj.destroy(); hlsObj = null; } if (radioEl) { radioEl.pause(); radioEl.removeAttribute('src'); radioEl.load(); } }
+function rtbCard(id) { const c = $('rtbCard'); if (!id) { c.classList.remove('show'); $('rtbFrame').removeAttribute('src'); return; } $('rtbFrame').src = 'https://rtb-player.glueapi.io/latest/p/' + id + '?skin=title'; c.classList.add('show'); }
+function radioStop() { rtbCard(0); if (hlsObj) { hlsObj.destroy(); hlsObj = null; } if (radioEl) { radioEl.pause(); radioEl.removeAttribute('src'); radioEl.load(); } }
 async function tune(i) {
   radioStop(); radioI = i; $('bRadio').innerHTML = 'Radio: <b>' + (i < 0 ? 'Off' : RADIO[i].name) + '</b>';
   if (i < 0) { toast('Radio off'); return; }
   const st = RADIO[i]; toast('Tuning to ' + st.name + '…');
   if (!radioEl) { radioEl = new Audio(); radioEl.preload = 'none'; }
   radioEl.muted = !S.snd; radioEl.volume = .85;
-  const fail = () => { if (radioI === i) { toast(st.name + " won't play here right now. Try another station.", 3.5); } };
+  const fail = () => { if (radioI !== i) return; if (st.rtb) { radioStop(); rtbCard(st.rtb); toast('Tap play on the RTB player to listen to ' + st.name, 4); } else toast(st.name + " won't play here right now. Try another station.", 3.5); };
   const ok = () => { if (radioI === i) toast('On air: ' + st.name); };
   const tryNative = () => new Promise(res => { radioEl.src = st.url; radioEl.play().then(() => res(true)).catch(() => res(false)); setTimeout(() => res(!radioEl.paused), 9000); });
   if (!st.hls) { (await tryNative()) ? ok() : fail(); return; }
