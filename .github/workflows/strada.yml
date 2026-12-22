@@ -1,0 +1,45 @@
+name: Look at Strada road surfaces
+on:
+  push:
+    branches: [smoke]
+    paths: ['.github/workflows/strada.yml']
+permissions:
+  contents: write
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: smoke }
+      - name: Fetch Strada (MIT) and list its surfaces
+        run: |
+          git clone --depth 1 https://github.com/Leonxlnx/Strada.git /tmp/strada
+          mkdir -p strada
+          cp /tmp/strada/LICENSE strada/LICENSE
+          (cd /tmp/strada && git log -1 --format='%H %ci' > /tmp/rev.txt)
+          cp /tmp/rev.txt strada/REVISION.txt
+          find /tmp/strada/public/surface -maxdepth 3 -type f -printf '%s %p\n' | sort -k2 > strada/surface-files.txt
+          ls -la /tmp/strada/src | head -80 > strada/src-files.txt
+          grep -rn "surface/" /tmp/strada/src --include=*.js | head -80 > strada/surface-uses.txt || true
+          pip install pillow >/dev/null
+          python3 - <<'PY'
+          import os, glob
+          from PIL import Image
+          fs=[f for f in sorted(glob.glob('/tmp/strada/public/surface/**/*',recursive=True)) if f.lower().endswith(('.png','.jpg','.jpeg','.webp'))]
+          ths=[]
+          for f in fs[:48]:
+              try:
+                  im=Image.open(f).convert('RGB'); im.thumbnail((256,256)); ths.append((os.path.relpath(f,'/tmp/strada/public/surface'),im))
+              except Exception as e: print('skip',f,e)
+          if ths:
+              cols=6; rows=(len(ths)+cols-1)//cols; sheet=Image.new('RGB',(cols*260,rows*280),'white')
+              from PIL import ImageDraw
+              d=ImageDraw.Draw(sheet)
+              for i,(n,im) in enumerate(ths):
+                  x=(i%cols)*260; y=(i//cols)*280; sheet.paste(im,(x,y)); d.text((x+2,y+258),n[:40],fill=(0,0,0))
+              sheet.save('strada/surface-sheet.jpg',quality=85)
+          PY
+      - name: Commit the list
+        run: |
+          git config user.name github-actions; git config user.email github-actions@users.noreply.github.com
+          git add strada && git commit -m "Strada surface list" && git push || true
