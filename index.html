@@ -203,6 +203,7 @@ body.nohud #map{display:none}
 #rtbCard{display:none;position:fixed;z-index:6;top:calc(max(10px,env(safe-area-inset-top)) + 122px);left:calc(max(10px,env(safe-area-inset-left)) + 116px);right:max(10px,env(safe-area-inset-right));height:66px;border-radius:16px;overflow:hidden;border:1px solid rgba(255,255,255,.14)}
 #rtbCard.show{display:block}#rtbFrame{border:0;width:100%;height:100%}#rtbX{position:absolute;top:4px;right:4px;width:30px;height:30px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;font-size:14px}
 @media(orientation:landscape){#rtbCard{left:auto;width:min(470px,60vw)}}
+body.ingarage .hud,body.ingarage #lookB,body.ingarage #rtbCard{display:none!important}
 </style>
 </head>
 <body>
@@ -286,7 +287,7 @@ body.nohud #map{display:none}
 <div id="garage">
   <div class="in">
     <h1>Bejaurr<em>.</em></h1>
-    <p id="gtext">Pick a car and drive the real hills and roads of Seria: Jalan Tengah, the Seria–Belait highway and the side roads of Seria, laid out from real OpenStreetMap data. Brunei drives on the left.</p>
+    <p id="gtext">Pick a car and a road, then drive real Brunei roads from Seria to Kuala Belait, laid out from OpenStreetMap data. Brunei drives on the left.</p>
     <div id="cars" role="group" aria-label="Car"></div>
     <div id="cols" role="group" aria-label="Colour"></div>
     <h3 id="routesH">Pick a road</h3>
@@ -1017,10 +1018,10 @@ const ROUTES = [
   { id: 'jer-kb', name: 'Jerudong → Kuala Belait', sub: 'Coming soon', soon: true },
   { id: 'kb-jer', name: 'Kuala Belait → Jerudong', sub: 'Coming soon', soon: true }];
 PLACES.seriaHw = { name: 'Seria', x: 1400, y: 1100, trunk: true };
-let route = null;
+let route = null, routeDirty = true; document.body.classList.add('ingarage');
 $('routes').innerHTML = ROUTES.map(r => `<button data-route="${r.id}" aria-pressed="false"${r.soon ? ' disabled' : ''}><b>${r.name}</b><i>${r.sub}</i></button>`).join('');
-const pickRoute = id => { S.route = id; for (const b of document.querySelectorAll('[data-route]')) b.setAttribute('aria-pressed', b.dataset.route === id); };
-$('routes').addEventListener('click', e => { const b = e.target.closest('[data-route]'); if (b && !b.disabled) pickRoute(b.dataset.route); });
+const pickRoute = id => { S.route = id; for (const b of document.querySelectorAll('[data-route]')) { b.setAttribute('aria-pressed', b.dataset.route === id); if (b.dataset.route === id) $('routes').scrollLeft = Math.max(0, b.offsetLeft - 16); } };
+$('routes').addEventListener('click', e => { const b = e.target.closest('[data-route]'); if (b && !b.disabled) { pickRoute(b.dataset.route); routeDirty = true; } });
 pickRoute(S.route || 'free');
 // put the car on the road nearest a place, pointing toward another place
 function placeOn(k, toward) {
@@ -1302,7 +1303,7 @@ $('cars').addEventListener('click', e => { const b = e.target.closest('[data-car
 $('cols').addEventListener('click', e => { const b = e.target.closest('[data-col]'); if (b) { S.col = +b.dataset.col; setPlayerCar(); } });
 function refreshGarage() { for (const b of document.querySelectorAll('[data-car]')) b.setAttribute('aria-pressed', +b.dataset.car === S.car); for (const b of document.querySelectorAll('[data-col]')) b.setAttribute('aria-pressed', +b.dataset.col === S.col); }
 let inGarage = true;
-$('bCar').onclick = () => { closeSheet(); inGarage = true; S.v = 0; cruiseOff(); $('go').textContent = 'Back to driving'; $('gtext').textContent = 'Choose a car and a colour.'; $('garage').classList.remove('hide'); };
+$('bCar').onclick = () => { closeSheet(); inGarage = true; document.body.classList.add('ingarage'); S.v = 0; cruiseOff(); $('go').textContent = 'Back to driving'; $('gtext').textContent = 'Choose a car and a colour.'; $('garage').classList.remove('hide'); };
 
 // time of day and weather
 const TIMES = ['Live', 'Day', 'Sunset', 'Night'], TN = ['Day', 'Sunset', 'Night'], WX = ['Live', 'Clear', 'Cloudy', 'Rain', 'Changing'], WN = ['Clear', 'Cloudy', 'Rain'];
@@ -1566,7 +1567,7 @@ function applyQuery() {
   if (q('start') === 'highway') { let best = null; for (const w of roads) if (isTrunk(w)) for (let k = 0; k < w.p.length - 1; k++) { const [x0, y0] = w.p[k], [x1, y1] = w.p[k + 1], l = Math.hypot(x1 - x0, y1 - y0); if (!best || l > best.l) best = { l, x0, y0, x1, y1 }; } if (best) { const h = Math.atan2(best.y1 - best.y0, best.x1 - best.x0), f = Math.min(.5, 60 / best.l); S.h = h; S.x = best.x0 + (best.x1 - best.x0) * f + Math.sin(h) * 1.9; S.y = best.y0 + (best.y1 - best.y0) * f - Math.cos(h) * 1.9; S.v = 0; camSnap = true; } }
   if (q('drive') === '1') { $('go').onclick(); if (q('auto') === '1') setTimeout(() => setAuto(true), 300); }
 }
-$('go').onclick = () => { startRoute(S.route); $('garage').classList.add('hide'); inGarage = false; running = true; camSnap = true; startAudio(); if (actx && actx.state === 'suspended') actx.resume().catch(() => {}); };
+$('go').onclick = () => { if (routeDirty) startRoute(S.route); routeDirty = false; document.body.classList.remove('ingarage'); $('garage').classList.add('hide'); inGarage = false; running = true; camSnap = true; startAudio(); if (actx && actx.state === 'suspended') actx.resume().catch(() => {}); };
 })();
 </script>
 </body>
