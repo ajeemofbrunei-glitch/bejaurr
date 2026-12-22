@@ -1,7 +1,7 @@
 // Load the game in headless Chrome and report page errors, for a few start points
 import { chromium } from 'playwright';
 const base = 'http://127.0.0.1:8000/index.html';
-const runs = (process.env.RUNS || 'route=jer-kb,start=tutong,route=seria-jer,start=kb,start=lumut').split(',');
+const runs = (process.env.RUNS || 'route=jer-kb,start=tutong,route=seria-jer,start=jer,start=lumut').split(',');
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 for (const q of runs) {
   const page = await browser.newPage({ viewport: { width: 412, height: 915 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
@@ -9,9 +9,9 @@ for (const q of runs) {
   page.on('pageerror', e => errs.push('pageerror: ' + e.message + ' ' + (e.stack || '').split('\n').slice(0, 3).join(' | ')));
   page.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') errs.push(m.type() + ': ' + m.text().slice(0, 300)); });
   const t0 = Date.now();
-  await page.goto(base + '?' + q + '&muted=1', { waitUntil: 'load', timeout: 120000 });
+  await page.goto(base + '?' + q + '&muted=1&time=day&weather=clear&car=sedan', { waitUntil: 'load', timeout: 120000 });
   await page.waitForTimeout(12000);
-  try { await page.click('#go', { timeout: 3000 }); } catch (_) {}
+  await page.evaluate(() => { const b = document.getElementById('go'); if (b) b.click(); });
   await page.waitForTimeout(8000);
   const info = await page.evaluate(() => ({ title: document.title, rname: (document.getElementById('rname') || {}).textContent, kmh: (document.getElementById('kmh') || {}).textContent }));
   await page.screenshot({ path: 'shot-' + q.replace(/[^a-z0-9]+/gi, '_') + '.png' });
