@@ -758,7 +758,14 @@ CARS.push(Object.assign({}, CARS[5], { name: 'Coupe', model: 'Coupe Body', sub: 
   Object.assign({}, CARS[2], { name: 'SUV', model: 'SUV Body', sub: 'Tall family 4x4', acc: 5.2, vmax: 52 }),
   Object.assign({}, CARS[3], { name: 'Off-roader', model: 'Offroad Body', sub: 'Short, tough and high', acc: 4.6, vmax: 45, pickup: false }),
   Object.assign({}, CARS[4], { name: 'Wagon', model: 'Wagon Body', sub: 'Long roof, big boot', acc: 5.6, vmax: 52 }));
-// detailed cars that load only when picked go here: { ...CARS[n], name, model: null, extra: 'assets/cars2/x.glb', paintRe }
+// detailed cars that load only when picked (never in traffic). axis/front: which way the model's nose points; len: real length in metres
+const X = (base, o) => Object.assign({}, CARS[base], { model: null }, o);
+CARS.push(X(6, { name: "Stinger '96", sub: 'Mid-90s European sports coupe', extra: 'assets/cars2/stinger96.glb', axis: 'x', front: 1, len: 4.4, wheelRe: /WheelStock/, paintRe: /Boxer96_Body/, hideRe: /Carbadges|Numberplates/, acc: 6.8, vmax: 64, steer: .64 }),
+  X(6, { name: "Phoenix '93", sub: 'Retro 90s American coupe', extra: 'assets/cars2/phoenix93.glb', axis: 'x', front: -1, len: 4.75, wheelRe: /^Wheel_/, paintRe: /Body_Phoenix93/, acc: 6.6, vmax: 62, steer: .6 }),
+  X(5, { name: 'Muscle Classic', sub: 'Simple 70s-style muscle car', extra: 'assets/cars2/muscle.glb', axis: 'z', front: 1, len: 4.85, autoWheels: true, acc: 6.9, vmax: 60, steer: .52 }),
+  X(4, { name: "Cruiser '53", sub: 'Big 50s chrome sedan', extra: 'assets/cars2/cruiser53.glb', axis: 'z', front: 1, len: 5.6, acc: 4.3, vmax: 48, steer: .46 }),
+  X(4, { name: "Lowrider '64", sub: '60s cruiser, low and long', extra: 'assets/cars2/lowrider64.glb', axis: 'z', front: 1, len: 5.4, autoWheels: true, acc: 4.6, vmax: 50, steer: .48 }),
+  X(8, { name: 'Box 4x4', sub: 'Square, tough off-roader', extra: 'assets/cars2/box4x4.glb', axis: 'z', front: 1, len: 4.85, autoWheels: true, acc: 5, vmax: 50, steer: .5 }));
 const PAINT = [0xc8202a, 0xf2f2ee, 0xa9b0b7, 0x1f2328, 0x2456a6, 0x7fb8c9, 0xf2c230, 0x1f6f50];
 const PAINT_NAMES = ['Red', 'Pearl white', 'Silver', 'Black', 'Blue', 'Mint', 'Yellow', 'Green'];
 const paintMats = PAINT.map(c => new THREE.MeshPhysicalMaterial({ color: L(c), metalness: .55, roughness: .32, clearcoat: 1, clearcoatRoughness: .08, envMapIntensity: 1.2 }));
@@ -806,7 +813,7 @@ function buildCar(k, col, hero) {
 
 // 3D car models (Generic passenger car pack by Comrade1280, CC BY 4.0), loaded when the files are there
 const MODELS = {};
-const CREDIT2 = '';
+const CREDIT2 = 'Stinger &#39;96 based on <a href="https://sketchfab.com/3d-models/stinger-96-low-poly-model-a9832fee5393460baf1675fade6f2f25">Stinger &#39;96 - Low Poly model</a> by <a href="https://sketchfab.com/DanielZhabotinsky">Daniel Zhabotinsky</a>. Phoenix &#39;93 based on <a href="https://sketchfab.com/3d-models/phoenix-93-retro-styled-model-e7626bef2217427ab2594c8f0e9e1317">Phoenix &#39;93 - Retro Styled Model</a> by <a href="https://sketchfab.com/DanielZhabotinsky">Daniel Zhabotinsky</a>. Muscle Classic based on <a href="https://sketchfab.com/3d-models/classic-muscle-car-641efc889e5f4543bae51d0922e6f4b3">Classic Muscle car</a> by <a href="https://sketchfab.com/Lexyc16">Lexyc16</a>. Cruiser &#39;53 based on <a href="https://sketchfab.com/3d-models/low-poly-car-cadillac-75-sedan-1953-2935f8faa5f64ce4a3bd65af0f925c21">Low Poly Car - Cadillac 75 Sedan 1953</a> by <a href="https://sketchfab.com/tedpermana">tedpermana</a>. Lowrider &#39;64 based on <a href="https://sketchfab.com/3d-models/impala-1964-lowrider-c68508c056a34a34997992deb4355166">Impala 1964 Lowrider</a> by <a href="https://sketchfab.com/mrkuza">mrkuza</a>. Box 4x4 based on <a href="https://sketchfab.com/3d-models/mercedes-benz-g-class-w263-1a2a52b16cad4e618af347461817895c">Mercedes Benz G-class W263</a> by <a href="https://sketchfab.com/Lexyc16">Lexyc16</a>. All <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; changed: turned, scaled, textures shrunk, badges and plates hidden. ';
 await (async () => {
   try {
     const info = await fetch('assets/cars/cars.json').then(r => r.ok ? r.json() : null); if (!info) return;
@@ -856,27 +863,29 @@ function ensureExtra(k) {
       toast('Loading the ' + c.name + '…', 4);
       const gltf = await new Promise((res, rej) => new THREE.GLTFLoader().load(c.extra, res, undefined, rej));
       const root = gltf.scene; root.updateMatrixWorld(true);
-      const R = new THREE.Matrix4().makeRotationY(Math.PI / 2); // model front is +z, the game's front is +x
-      const wheelOf = o => { for (let q = o; q; q = q.parent) { const n = q.name || ''; if (/steering|arch|well/i.test(n)) return false; if (/^wheel_(FL|FR|RL|RR)|wheel_wheel_tire/i.test(n)) return true; } return false; };
+      // turn the model so its front is +x, then scale it to the car's real length
+      const rot = new THREE.Matrix4().makeRotationY(c.axis === 'x' ? (c.front > 0 ? 0 : Math.PI) : (c.front > 0 ? Math.PI / 2 : -Math.PI / 2));
+      const raw = [];
+      root.traverse(o => { if (!o.isMesh) return; const mn = (o.material && o.material.name) || ''; if (/badg|emblem|numberplate/i.test(mn) || (c.hideRe && c.hideRe.test(mn))) return; const g = o.geometry.clone(); g.applyMatrix4(o.matrixWorld); g.applyMatrix4(rot); g.computeBoundingBox(); raw.push({ o, g, mn }); });
+      const all = new THREE.Box3(); for (const r of raw) all.union(r.g.boundingBox);
+      const sc = c.len / (all.max.x - all.min.x), SM = new THREE.Matrix4().makeScale(sc, sc, sc);
+      const ctr = all.getCenter(new THREE.Vector3());
+      for (const r of raw) { r.g.translate(-ctr.x, -all.min.y, -ctr.z); r.g.applyMatrix4(SM); r.g.computeBoundingBox(); }
+      const Lm = c.len, Wm = (all.max.z - all.min.z) * sc, Hm = (all.max.y - all.min.y) * sc;
+      const isWheel = r => { if (c.wheelRe) { for (let q = r.o; q; q = q.parent) if (c.wheelRe.test(q.name || '')) return true; return false; } if (!c.autoWheels) return false; const b = r.g.boundingBox, dx = b.max.x - b.min.x, dy = b.max.y - b.min.y, dz = b.max.z - b.min.z, cy = (b.max.y + b.min.y) / 2, cz = (b.max.z + b.min.z) / 2; return dy > .045 * Lm && dy < .2 * Lm && Math.abs(dx / dy - 1) < .2 && dz < .75 * dy && Math.abs(cz) > .22 * Wm && cy < .4 * Hm; };
       const quads = new Map(), body = [];
-      root.traverse(o => {
-        if (!o.isMesh) return; const mn = (o.material && o.material.name) || '';
-        if (/badg|emblem|numberplate/i.test(mn)) return;
-        const g = o.geometry.clone(); g.applyMatrix4(o.matrixWorld); g.applyMatrix4(R); g.computeBoundingBox();
-        const mat = o.material; if (mat) { mat.envMapIntensity = 1; if (mat.transparent) mat.depthWrite = false; }
-        const part = { g, mat, name: c.paintRe.test(mn) ? 'body' : /window|glass/i.test(mn) && !/light/i.test(mn) ? 'glass' : mn };
-        if (wheelOf(o)) { const bc = g.boundingBox.getCenter(new THREE.Vector3()), key = (bc.x > 0 ? 'f' : 'r') + (bc.z > 0 ? 'l' : 'r'); if (!quads.has(key)) quads.set(key, []); quads.get(key).push(part); }
+      for (const r of raw) {
+        const mat = r.o.material; if (mat) { mat.envMapIntensity = 1; if (mat.transparent) mat.depthWrite = false; }
+        const part = { g: r.g, mat, name: c.paintRe && c.paintRe.test(r.mn) ? 'body' : r.mn || 'part' };
+        if (isWheel(r)) { const bc = r.g.boundingBox.getCenter(new THREE.Vector3()), key = (bc.x > 0 ? 'f' : 'r') + (bc.z > 0 ? 'l' : 'r'); if (!quads.has(key)) quads.set(key, []); quads.get(key).push(part); }
         else body.push(part);
-      });
-      const wheels = []; let ground = 0, rr = .3;
-      for (const parts of quads.values()) { const bb = new THREE.Box3(); for (const p of parts) bb.union(p.g.boundingBox); const cc = bb.getCenter(new THREE.Vector3()); rr = (bb.max.y - bb.min.y) / 2; ground = bb.min.y; for (const p of parts) p.g.translate(-cc.x, -cc.y, -cc.z); wheels.push({ c: [cc.x, cc.y, cc.z], r: rr, parts }); }
-      const bb = new THREE.Box3(); for (const p of body) bb.union(p.g.boundingBox); const cx = (bb.max.x + bb.min.x) / 2, cz = (bb.max.z + bb.min.z) / 2;
-      for (const p of body) { p.g.translate(-cx, -ground, -cz); p.g.computeBoundingBox(); }
-      for (const w of wheels) { w.c[0] -= cx; w.c[1] -= ground; w.c[2] -= cz; }
-      if (!(bb.max.x - bb.min.x > 2.5 && bb.max.x - bb.min.x < 7.5) || wheels.length < 4) throw new Error('bad model');
-      const fr = wheels.filter(w => w.c[0] > 0), re = wheels.filter(w => w.c[0] <= 0), h = bb.max.y - ground;
-      Object.assign(c, { L: bb.max.x - bb.min.x, W: bb.max.z - bb.min.z, r: rr, ax: fr.length ? fr[0].c[0] : 1.3, rx: re.length ? re[0].c[0] : -1.3, ly: h * .45, glass: [[1, h * .72], [-.5, h]] });
-      MODELS[k] = { body, wheels, height: h, own: true };
+      }
+      const wheels = []; let rr = .32;
+      for (const parts of quads.values()) { const bb = new THREE.Box3(); for (const p of parts) bb.union(p.g.boundingBox); const cc = bb.getCenter(new THREE.Vector3()); rr = (bb.max.y - bb.min.y) / 2; for (const p of parts) p.g.translate(-cc.x, -cc.y, -cc.z); wheels.push({ c: [cc.x, cc.y, cc.z], r: rr, parts }); }
+      if (wheels.length && wheels.length !== 4) { for (const w of wheels) for (const p of w.parts) { p.g.translate(w.c[0], w.c[1], w.c[2]); body.push(p); } wheels.length = 0; }
+      const fr = wheels.filter(w => w.c[0] > 0), re = wheels.filter(w => w.c[0] <= 0);
+      Object.assign(c, { L: Lm, W: Wm, r: wheels.length ? rr : .33, ax: fr.length ? fr[0].c[0] : Lm * .3, rx: re.length ? re[0].c[0] : -Lm * .3, ly: Hm * .45, glass: [[1, Hm * .72], [-.5, Hm]] });
+      MODELS[k] = { body, wheels, height: Hm, own: true };
       if (S.car === k) setPlayerCar();
     } catch (e) { toast('Could not load the ' + c.name); }
   })();
