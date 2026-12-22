@@ -1446,7 +1446,7 @@ function applyQuery() {
   if (ti >= 0 || wi >= 0) applyAtmos();
   const cm = ['chase', 'bonnet', 'high', 'orbit'].indexOf(q('camera')); if (cm >= 0) { S.cam = cm; camLabel(); }
   if (q('graphics') === 'fast') setGfx(1, true);
-  if (q('start') === 'highway') { const w = roads.find(isTrunk); if (w) { let i = Math.floor(w.p.length * .45); for (let k = 0; k < w.p.length - 2; k++) { const j = (Math.floor(w.p.length * .45) + k) % (w.p.length - 1), [x0, y0] = w.p[j], [x1, y1] = w.p[j + 1]; if (Math.hypot(x1 - x0, y1 - y0) > 90 && ![...segs.near(x0, y0, 2)].some(sg => sg.t !== 'P' && segDist(sg, x0, y0).d < 60)) { i = j; break; } } const [ax, ay] = w.p[i], [bx, by] = w.p[i + 1], h = Math.atan2(by - ay, bx - ax); S.h = h; S.x = ax + Math.sin(h) * 2.2; S.y = ay - Math.cos(h) * 2.2; S.v = 0; camSnap = true; } }
+  if (q('start') === 'highway') { let best = null; for (const w of roads) if (isTrunk(w)) for (let k = 0; k < w.p.length - 1; k++) { const [x0, y0] = w.p[k], [x1, y1] = w.p[k + 1], l = Math.hypot(x1 - x0, y1 - y0); if (!best || l > best.l) best = { l, x0, y0, x1, y1 }; } if (best) { const h = Math.atan2(best.y1 - best.y0, best.x1 - best.x0), f = Math.min(.5, 60 / best.l); S.h = h; S.x = best.x0 + (best.x1 - best.x0) * f + Math.sin(h) * 1.9; S.y = best.y0 + (best.y1 - best.y0) * f - Math.cos(h) * 1.9; S.v = 0; camSnap = true; } }
   if (q('drive') === '1') { $('go').onclick(); if (q('auto') === '1') setTimeout(() => setAuto(true), 300); }
 }
 $('go').onclick = () => { $('garage').classList.add('hide'); inGarage = false; running = true; camSnap = true; startAudio(); if (actx && actx.state === 'suspended') actx.resume().catch(() => {}); };
