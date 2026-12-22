@@ -1,0 +1,19 @@
+name: Smoke test the game in headless Chrome
+on:
+  push:
+    branches: [smoke]
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm i playwright@1.49.1 && npx playwright install --with-deps chromium
+      - run: (python3 -m http.server 8000 >/dev/null 2>&1 &) && sleep 2 && node tools/smoke.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shots
+          path: shot-*.png
