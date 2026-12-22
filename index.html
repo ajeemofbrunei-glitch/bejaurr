@@ -222,6 +222,7 @@ body.nohud #map{display:none}
 #rtbHead{display:flex;align-items:baseline;gap:10px;padding:10px 46px 4px 14px;color:#fff}#rtbHead b{font-size:18px}#rtbHead span{font-size:14px;color:var(--acc)}
 #rtbCard.show{display:block}#rtbFrame{border:0;width:100%;height:96px;display:block}#rtbX{position:absolute;top:4px;right:4px;width:30px;height:30px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;font-size:14px}
 @media(orientation:landscape){#rtbCard{width:min(470px,60vw)}}
+body.incab #gauge{display:none!important}
 body.ingarage .hud,body.ingarage #lookB,body.ingarage #rtbCard,body.ingarage #radioList,body.ingarage #gauge{display:none!important}
 </style>
 </head>
@@ -1263,9 +1264,9 @@ canvas.addEventListener('pointerdown', e => { dragId = e.pointerId; dragX = e.cl
 canvas.addEventListener('pointermove', e => { if (e.pointerId !== dragId) return; look -= (e.clientX - dragX) * .008; lookP = clamp(lookP + (e.clientY - dragY) * .004, -.3, .9); dragX = e.clientX; dragY = e.clientY; lastDrag = performance.now() / 1000; });
 for (const ev of ['pointerup', 'pointercancel']) canvas.addEventListener(ev, e => { if (e.pointerId === dragId) dragId = null; });
 
-const CAMS = ['Chase', 'Bonnet', 'High', 'Orbit'];
+const CAMS = ['Chase', 'Bonnet', 'High', 'Orbit', 'Driver'];
 function camLabel() { $('camLbl').textContent = CAMS[S.cam]; }
-function cycleCam() { S.cam = (S.cam + 1) % 4; camLabel(); camSnap = true; }
+function cycleCam() { S.cam = (S.cam + 1) % 5; camLabel(); camSnap = true; }
 function cruiseOff() { if (S.cruise) { S.cruise = 0; showCruise(); } }
 function toggleCruise() { if (S.cruise) S.cruise = 0; else { const v = Math.round(Math.max(S.v * 3.6, +$('cruR').value) / 5) * 5; $('cruR').value = clamp(v, 20, 200); S.cruise = +$('cruR').value / 3.6; } showCruise(); }
 function showCruise() { $('bCru').setAttribute('aria-pressed', !!S.cruise); $('qCruise').setAttribute('aria-pressed', !!S.cruise); $('iCru').classList.toggle('on', !!S.cruise); $('cruV').textContent = $('cruR').value + ' km/h'; }
@@ -1530,6 +1531,160 @@ $('bPause').onclick = () => togglePause(true); $('pResume').onclick = () => togg
 $('pCar').onclick = () => { togglePause(false); $('bCar').onclick(); };
 $('pTrial').onclick = () => { togglePause(false); startTrial(); };
 document.addEventListener('visibilitychange', () => { if (document.hidden && running && !inGarage && !S.paused) togglePause(true); });
+
+// ---------- driver's seat (right-hand drive, as in Brunei) ----------
+// each car type gets its own dashboard, drawn from what real cars of that kind have:
+// twin dials with a small screen between (city cars, pickups, sedans), a wide double screen (MPVs),
+// a big centre rev counter (sports cars), three round dials (coupes), square-set round dials (off-roaders)
+const CK_STYLE = {
+  Compact: { dash: 0x2c2e33, lower: 0x3b3e44, acc: 0xaeb4bc, cl: 'digital', scr: [.2, .12, 'float'], ink: '#7fd3ff' },
+  Hatchback: { dash: 0x1d1e21, lower: 0x2a2b2f, acc: 0xc8202a, cl: 'twin', scr: [.2, .12, 'float'], ink: '#ff4a4a' },
+  MPV: { dash: 0x8f887c, lower: 0x2e2f33, acc: 0xa8b0b8, cl: 'wide', scr: [.3, .12, 'wide'], ink: '#9fe0ff', up: .1 },
+  Pickup: { dash: 0x222326, lower: 0x2e3034, acc: 0x8a9099, cl: 'twin', scr: [.22, .14, 'float'], ink: '#4aa3ff', grab: true },
+  Sedan: { dash: 0x2a2b2e, lower: 0x4a2226, acc: 0xb9bcc2, cl: 'twin', scr: [.22, .13, 'float'], ink: '#ffffff' },
+  'Sports car': { dash: 0x161618, lower: 0x222225, acc: 0xd0202a, cl: 'tacho', scr: [.18, .1, 'inset'], ink: '#ff3b30', low: true },
+  Coupe: { dash: 0x1a1a1c, lower: 0x2a2a2d, acc: 0xb0b4ba, cl: 'three', scr: [.18, .1, 'inset'], ink: '#ffffff', low: true },
+  SUV: { dash: 0x2b2826, lower: 0x5b4636, acc: 0x9aa0a8, cl: 'digital', scr: [.26, .15, 'float'], ink: '#8fe3c0', vents: true },
+  'Off-roader': { dash: 0x2f3134, lower: 0x3a3c40, acc: 0x6e7379, cl: 'round', scr: [.17, .1, 'inset'], ink: '#ffb020', grab: true, upright: true },
+  Wagon: { dash: 0x25262a, lower: 0x8a7458, acc: 0xbfc2c7, cl: 'twin', scr: [.22, .13, 'float'], ink: '#ffffff' },
+  classic: { dash: 0x3a2a22, lower: 0x5a4030, acc: 0xd6dadf, cl: 'strip', scr: null, ink: '#ffd890', thin: true },
+  box: { dash: 0x2f3134, lower: 0x3a3c40, acc: 0x6e7379, cl: 'round', scr: [.17, .1, 'inset'], ink: '#ffb020', grab: true, upright: true }
+};
+const ckStyle = c => CK_STYLE[c.name] || (/4x4/.test(c.name) ? CK_STYLE.box : /'5|'6|Muscle/.test(c.name) ? CK_STYLE.classic : /'9/.test(c.name) ? CK_STYLE.Coupe : CK_STYLE.Sedan);
+const CK = { grp: null, key: '', eye: new THREE.Vector3(), wheel: null, clTex: null, clCtx: null, scTex: null, scCtx: null, clT: 0, scT: 0, mir: [], st: null, frame: 0 };
+const ckCanvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; return [c.getContext('2d'), t]; };
+// a box between two points, for pillars, stems and handles
+function ckBeam(a, b, w, h, mat) { const d = new THREE.Vector3().subVectors(b, a), m = new THREE.Mesh(new THREE.BoxGeometry(d.length(), h, w), mat); m.position.copy(a).add(b).multiplyScalar(.5); m.quaternion.setFromUnitVectors(new THREE.Vector3(1, 0, 0), d.normalize()); return m; }
+function ckMirror(w, h, pw, ph) {
+  const rt = new THREE.WebGLRenderTarget(w, h, { encoding: THREE.LinearEncoding }); const cam = new THREE.PerspectiveCamera(30, w / h, .3, 600);
+  const g = new THREE.PlaneGeometry(pw, ph); const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setX(i, 1 - uv.getX(i)); // flipped, like a mirror
+  const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: rt.texture, toneMapped: false })); return { rt, cam, m, n: 0 };
+}
+function buildCockpit() {
+  const c = CARS[S.car], st = ckStyle(c), W = c.W, Wi = W - .2, Hc = Math.max(...c.glass.map(p => p[1])), gx = c.glass[0][0], gtop = c.glass[1][0];
+  const key = S.car + ':' + S.col + ':' + gx.toFixed(2) + ':' + Hc.toFixed(2); if (CK.key === key && CK.grp) return; CK.key = key; CK.st = st;
+  if (CK.grp) { CK.grp.traverse(o => { if (o.geometry) o.geometry.dispose(); }); CK.grp.parent && CK.grp.parent.remove(CK.grp); CK.mir.forEach(m => m.rt.dispose()); }
+  const G = CK.grp = new THREE.Group(); CK.mir = [];
+  const dy = Math.min(c.glass[0][1] + .02, Hc - .5) + (st.upright ? .04 : 0), dz = Wi * .25;
+  const ey = Math.min(Hc - .26, dy + (st.low ? .24 : .3) + (st.up || 0)), ex = Math.min(gx - .95, gtop - .25);
+  CK.eye.set(ex, ey, dz);
+  const M = (col, r = .85, met = 0) => new THREE.MeshStandardMaterial({ color: L(col), roughness: r, metalness: met, envMapIntensity: .5 });
+  const mDash = M(st.dash, .9), mLow = M(st.lower, .8), mAcc = M(st.acc, .35, .7), mBlack = M(0x0c0d0e, .6), mLiner = M(0xb9b4aa, .95), mGrip = M(0x141516, .55);
+  const add = (geo, mat, x, y, z, rx = 0, ry = 0, rz = 0, shadow = false) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); m.castShadow = shadow; m.receiveShadow = true; G.add(m); return m; };
+  const x0 = ex + .5, x1 = gx + .14, dl = x1 - x0;
+  // dashboard: top slab, face, knee panel and a soft lip
+  add(new THREE.BoxGeometry(dl, .06, Wi), mDash, x0 + dl / 2, dy - .03, 0, 0, 0, .05, true);
+  add(new THREE.BoxGeometry(.12, .26, Wi), mDash, x0 + .02, dy - .19, 0, 0, 0, -.25);
+  add(new THREE.BoxGeometry(.22, .3, Wi), mLow, x0 + .1, dy - .46, 0, 0, 0, .35);
+  add(new THREE.BoxGeometry(.03, .025, Wi - .04), mAcc, x0 - .05, dy - .12, 0);
+  // the cluster hood in front of the driver and the dials under it
+  const hood = st.cl === 'wide' ? .62 : .4;
+  add(new THREE.BoxGeometry(.2, .03, hood), mDash, x0 + .07, dy + .07, st.cl === 'wide' ? dz - .1 : dz, 0, 0, .12, true);
+  add(new THREE.BoxGeometry(.16, .1, .03), mDash, x0 + .06, dy + .03, (st.cl === 'wide' ? dz - .1 : dz) + hood / 2);
+  add(new THREE.BoxGeometry(.16, .1, .03), mDash, x0 + .06, dy + .03, (st.cl === 'wide' ? dz - .1 : dz) - hood / 2);
+  [CK.clCtx, CK.clTex] = ckCanvas(512, 200);
+  const clW = st.cl === 'wide' ? .56 : .34, cl = new THREE.Mesh(new THREE.PlaneGeometry(clW, clW * 200 / 512), new THREE.MeshBasicMaterial({ map: CK.clTex, toneMapped: false }));
+  cl.position.set(x0 + .12, dy + .005, st.cl === 'wide' ? dz - .1 : dz); cl.rotation.set(0, -Math.PI / 2, 0); cl.rotateX(-.18); G.add(cl);
+  // the centre screen, floating on top or set into the dash
+  if (st.scr && st.cl !== 'wide') { const [sw, sh, kind] = st.scr; [CK.scCtx, CK.scTex] = ckCanvas(512, Math.round(512 * sh / sw));
+    const sy = kind === 'float' ? dy + sh / 2 - .01 : dy - sh / 2 - .04, sx = kind === 'float' ? x0 + .2 : x0 + .03;
+    const sc = new THREE.Mesh(new THREE.PlaneGeometry(sw, sh), new THREE.MeshBasicMaterial({ map: CK.scTex, toneMapped: false })); sc.position.set(sx, sy, -.04); sc.rotation.set(0, -Math.PI / 2 + .22, 0); sc.rotateX(kind === 'float' ? -.12 : -.3); G.add(sc);
+    add(new THREE.BoxGeometry(.025, sh + .02, sw + .02), mBlack, sx + .015, sy, -.04, 0, .22, kind === 'float' ? -.12 : -.3); }
+  else if (st.cl === 'wide') CK.scCtx = null;
+  // air vents: one at each end and a pair in the middle (a long strip on the SUV)
+  const vent = (z, w) => { add(new THREE.BoxGeometry(.02, .06, w), mBlack, x0 - .03, dy - .1, z); add(new THREE.BoxGeometry(.022, .07, w + .02), mAcc, x0 - .025, dy - .1, z).scale.set(1, 1, 1); };
+  if (st.vents) vent(-.05, Wi * .55); else { vent(Wi / 2 - .12, .1); vent(-Wi / 2 + .12, .1); if (!st.scr || st.scr[2] !== 'inset') { vent(.09, .07); vent(-.17, .07); } }
+  // centre console and gear lever
+  add(new THREE.BoxGeometry(.85, .16, .2), mLow, ex + .02, dy - .62, -.03);
+  add(new THREE.CylinderGeometry(.008, .01, .14, 8), mGrip, ex + .25, dy - .48, -.03);
+  add(new THREE.SphereGeometry(.03, 12, 8), mGrip, ex + .25, dy - .41, -.03);
+  // steering wheel on its column; the inner group turns with the front wheels
+  const piv = new THREE.Group(); piv.position.set(ex + .4, ey - .36, dz); piv.rotation.z = st.upright ? -.62 : -.42; G.add(piv);
+  const spin = new THREE.Group(); piv.add(spin); CK.wheel = spin;
+  const R = st.thin ? .2 : .18, rim = new THREE.TorusGeometry(R, st.thin ? .011 : .019, 10, 40); rim.rotateY(Math.PI / 2);
+  const mRim = st.thin ? M(0xe8dcc4, .4) : mGrip; spin.add(new THREE.Mesh(rim, mRim));
+  const hub = new THREE.CylinderGeometry(.065, .07, .05, 18); hub.rotateZ(Math.PI / 2); spin.add(new THREE.Mesh(hub, mBlack));
+  for (const a of st.thin ? [0, 2.09, 4.19] : [Math.PI / 2, -Math.PI / 2, Math.PI]) { const sp = new THREE.Mesh(new THREE.BoxGeometry(.018, .028, R - .05), a === Math.PI && !st.thin ? mBlack : mAcc); sp.position.set(0, Math.cos(a) * (R / 2 + .02), Math.sin(a) * (R / 2 + .02)); sp.rotation.x = -a; spin.add(sp); }
+  const col = new THREE.CylinderGeometry(.035, .045, .3, 10); col.rotateZ(Math.PI / 2); const cm = new THREE.Mesh(col, mBlack); cm.position.x = .17; piv.add(cm);
+  // pillars, roof lining, sun visors and the door panels
+  const Ab = (s) => new THREE.Vector3(gx + .02, dy, s * (Wi / 2 - .02)), At = (s) => new THREE.Vector3(gtop - .02, Hc - .06, s * (Wi / 2 - .1));
+  for (const s of [-1, 1]) { G.add(ckBeam(Ab(s), At(s), .07, .1, mDash));
+    add(new THREE.BoxGeometry(.06, Hc - dy - .02, .06), mLiner, ex - .62, (Hc + dy) / 2 - .05, s * (Wi / 2 - .03));
+    add(new THREE.BoxGeometry(gx - ex + .7, .5, .05), mLow, (gx + ex - .7) / 2, dy - .3, s * (Wi / 2 + .02), 0, 0, 0);
+    add(new THREE.BoxGeometry(gx - ex + .7, .05, .1), mDash, (gx + ex - .7) / 2, dy - .03, s * (Wi / 2 - .02));
+    add(new THREE.BoxGeometry(.4, .04, .08), mDash, ex - .05, dy - .26, s * (Wi / 2 - .06));
+    add(new THREE.BoxGeometry(.24, .015, .34), mLiner, gtop - .14, Hc - .1, s * Wi * .25, 0, 0, -.2); }
+  add(new THREE.BoxGeometry(gtop - ex + 1, .04, Wi + .04), mLiner, (gtop + ex - 1) / 2, Hc - .02, 0, 0, 0, 0, true);
+  add(new THREE.BoxGeometry(.08, .08, Wi), mLiner, gtop - .02, Hc - .07, 0);
+  if (st.grab) { const gz = -Wi / 2 + .18; G.add(ckBeam(new THREE.Vector3(x0 - .04, dy - .05, gz - .12), new THREE.Vector3(x0 - .07, dy + .02, gz), .025, .025, mGrip)); G.add(ckBeam(new THREE.Vector3(x0 - .07, dy + .02, gz), new THREE.Vector3(x0 - .04, dy - .05, gz + .12), .025, .025, mGrip)); }
+  // the bonnet seen through the windscreen, in the car's own paint
+  const hl = c.L / 2 - .12 - gx; add(new THREE.BoxGeometry(hl, .04, W * .86), paintMats[S.col], gx + hl / 2, dy - .1 - hl * .06, 0, 0, 0, -.08);
+  // passenger seat back, for when you look left
+  add(new THREE.BoxGeometry(.12, .62, .5), mLow, ex - .3, ey - .38, -dz, 0, 0, .12);
+  // mirrors: the inside one and one on each door, each a small live picture looking back
+  const rv = ckMirror(320, 96, .25, .075); rv.m.position.set(gtop + .02, Hc - .17, -.03); rv.m.rotation.y = -Math.PI / 2 + .12; rv.kind = 'rear'; G.add(rv.m);
+  add(new THREE.BoxGeometry(.035, .09, .27), mBlack, gtop + .04, Hc - .17, -.03, 0, .12, 0); G.add(ckBeam(new THREE.Vector3(gtop + .04, Hc - .13, -.03), new THREE.Vector3(gtop + .02, Hc - .05, -.03), .02, .02, mBlack));
+  CK.mir.push(rv);
+  for (const s of [-1, 1]) { const wm = ckMirror(160, 112, .15, .1), z = s * (W / 2 + .1); wm.m.position.set(gx - .08, dy + .11, z); wm.m.rotation.y = -Math.PI / 2 - s * .25; wm.kind = 'wing'; wm.s = s; G.add(wm.m);
+    add(new THREE.BoxGeometry(.06, .13, .19), paintMats[S.col], gx - .05, dy + .11, z, 0, -s * .25, 0); add(new THREE.BoxGeometry(.06, .04, .16), mBlack, gx - .02, dy + .02, s * (W / 2 - .02)); CK.mir.push(wm); }
+  CK.clT = CK.scT = 0;
+}
+const ckTmp = new THREE.Vector3(), ckTmp2 = new THREE.Vector3(), ckFr = new THREE.Frustum(), ckPM = new THREE.Matrix4();
+function ckDrawCluster(kmh, rpm, gear) {
+  const g = CK.clCtx, st = CK.st, ink = st.ink, W = 512, Hh = 200; g.fillStyle = '#050607'; g.fillRect(0, 0, W, Hh);
+  const dial = (cx, cy, r, v, max, labels, redFrom, txt, sub) => { const a0 = Math.PI * .78, sp = Math.PI * 1.44;
+    g.strokeStyle = 'rgba(255,255,255,.14)'; g.lineWidth = 2; g.beginPath(); g.arc(cx, cy, r, 0, 7); g.stroke();
+    for (let i = 0; i <= labels; i++) { const a = a0 + sp * i / labels, red = redFrom && i / labels >= redFrom; g.strokeStyle = red ? '#ff3b30' : '#e8ecef'; g.lineWidth = 3; g.beginPath(); g.moveTo(cx + Math.cos(a) * r * .8, cy + Math.sin(a) * r * .8); g.lineTo(cx + Math.cos(a) * r * .93, cy + Math.sin(a) * r * .93); g.stroke();
+      g.fillStyle = red ? '#ff3b30' : '#cfd5da'; g.font = '600 ' + Math.round(r * .2) + 'px "Barlow Semi Condensed",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(Math.round(max * i / labels / (max > 1000 ? 1000 : 1))), cx + Math.cos(a) * r * .63, cy + Math.sin(a) * r * .63); }
+    const an = a0 + sp * clamp(v / max, 0, 1); g.strokeStyle = ink; g.lineWidth = 4; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(an) * r * .86, cy + Math.sin(an) * r * .86); g.stroke(); g.fillStyle = '#222'; g.beginPath(); g.arc(cx, cy, r * .09, 0, 7); g.fill();
+    if (txt) { g.fillStyle = '#fff'; g.font = '700 ' + Math.round(r * .36) + 'px "Barlow Semi Condensed",sans-serif'; g.fillText(txt, cx, cy + r * .42); } if (sub) { g.fillStyle = 'rgba(255,255,255,.55)'; g.font = '500 ' + Math.round(r * .15) + 'px sans-serif'; g.fillText(sub, cx, cy + r * .68); } };
+  const big = (x, y, s, t, col) => { g.fillStyle = col || '#fff'; g.font = '700 ' + s + 'px "Barlow Semi Condensed",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, x, y); };
+  const bar = (x, y, w, h, f, col) => { g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(x, y, w, h); g.fillStyle = col; g.fillRect(x, y, w * clamp(f, 0, 1), h); };
+  if (st.cl === 'twin') { dial(110, 100, 88, rpm, 8000, 8, .8, null, 'rpm'); dial(402, 100, 88, kmh, 200, 10, 0, null, 'km/h'); g.fillStyle = '#0d1114'; g.fillRect(200, 38, 112, 124); big(256, 82, 48, String(kmh)); big(256, 122, 18, 'km/h', 'rgba(255,255,255,.6)'); big(256, 148, 22, gear, ink); }
+  else if (st.cl === 'digital' || st.cl === 'wide') { const cx = st.cl === 'wide' ? 150 : 256; g.strokeStyle = 'rgba(255,255,255,.1)'; g.lineWidth = 14; g.beginPath(); g.arc(cx, 112, 78, Math.PI * .8, Math.PI * 2.2); g.stroke(); g.strokeStyle = ink; g.beginPath(); g.arc(cx, 112, 78, Math.PI * .8, Math.PI * (.8 + 1.4 * clamp(rpm / 8000, 0, 1))); g.stroke();
+    big(cx, 104, 66, String(kmh)); big(cx, 146, 18, 'km/h', 'rgba(255,255,255,.6)'); big(cx, 178, 22, gear, ink);
+    if (st.cl === 'wide') { g.fillStyle = '#0b1218'; g.fillRect(270, 20, 230, 160); big(385, 60, 22, CK.timeTxt || '', '#fff'); big(385, 100, 20, CK.radioTxt || 'Radio off', ink); big(385, 140, 16, CK.roadTxt || '', 'rgba(255,255,255,.7)'); }
+    else { bar(40, 60, 90, 8, .7, '#8fd18f'); big(85, 84, 14, 'FUEL', 'rgba(255,255,255,.5)'); bar(382, 60, 90, 8, .5, ink); big(427, 84, 14, 'TEMP', 'rgba(255,255,255,.5)'); big(85, 140, 18, CK.timeTxt || '', '#fff'); big(427, 140, 16, (S.trip / 1000).toFixed(1) + ' km', '#fff'); } }
+  else if (st.cl === 'tacho') { dial(256, 104, 94, rpm, 9000, 9, .78, String(kmh), gear); bar(40, 90, 110, 10, .7, '#ddd'); big(95, 120, 14, 'FUEL', 'rgba(255,255,255,.5)'); big(427, 96, 20, CK.timeTxt || '', '#fff'); big(427, 124, 14, (S.trip / 1000).toFixed(1) + ' km', 'rgba(255,255,255,.6)'); }
+  else if (st.cl === 'three') { dial(86, 112, 62, .6, 1, 4, 0, null, 'fuel'); dial(256, 100, 94, rpm, 8000, 8, .8, gear, 'rpm'); dial(426, 112, 62, kmh, 240, 6, 0, String(kmh), 'km/h'); }
+  else if (st.cl === 'round') { g.strokeStyle = '#3a3d42'; g.lineWidth = 6; g.strokeRect(14, 8, 484, 184); dial(140, 100, 84, kmh, 180, 9, 0, String(kmh), 'km/h'); dial(372, 100, 84, rpm, 7000, 7, .85, gear, 'rpm'); }
+  else { // strip speedometer: a long window with a sliding red needle
+    g.fillStyle = '#e8dcc0'; g.fillRect(20, 60, 472, 70); for (let i = 0; i <= 12; i++) { const x = 30 + i * 37.7; g.fillStyle = '#2a2218'; g.fillRect(x - 1, 64, 2, i % 2 ? 12 : 22); if (i % 2 === 0) big(x, 104, 18, String(i * 10), '#2a2218'); }
+    g.fillStyle = '#d0202a'; g.fillRect(30 + clamp(kmh / 120, 0, 1) * 452 - 2, 62, 4, 66); big(256, 168, 20, gear, ink); big(70, 168, 16, (S.trip / 1000).toFixed(1) + ' km', 'rgba(255,255,255,.6)'); }
+  CK.clTex.needsUpdate = true;
+}
+function ckDrawScreen() {
+  const g = CK.scCtx; if (!g) return; const W = g.canvas.width, Hh = g.canvas.height, st = CK.st;
+  const bg = g.createLinearGradient(0, 0, 0, Hh); bg.addColorStop(0, '#101820'); bg.addColorStop(1, '#070b0f'); g.fillStyle = bg; g.fillRect(0, 0, W, Hh);
+  g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.font = '700 ' + Math.round(Hh * .26) + 'px "Barlow Semi Condensed",sans-serif'; g.fillText(CK.timeTxt || '', W * .05, Hh * .24);
+  g.font = '500 ' + Math.round(Hh * .1) + 'px sans-serif'; g.fillStyle = 'rgba(255,255,255,.6)'; g.fillText(['Clear', 'Cloudy', 'Rain', 'Storm', 'Haze'][curWx] || '', W * .05, Hh * .44);
+  g.fillStyle = 'rgba(255,255,255,.08)'; g.fillRect(W * .52, Hh * .08, W * .44, Hh * .5); g.fillStyle = st.ink; g.font = '600 ' + Math.round(Hh * .11) + 'px sans-serif'; g.fillText('RADIO', W * .55, Hh * .2);
+  g.fillStyle = '#fff'; g.font = '700 ' + Math.round(Hh * .14) + 'px "Barlow Semi Condensed",sans-serif'; g.fillText((CK.radioTxt || 'Off').slice(0, 16), W * .55, Hh * .38);
+  g.fillStyle = 'rgba(255,255,255,.08)'; g.fillRect(W * .04, Hh * .66, W * .92, Hh * .26); g.fillStyle = st.ink; g.beginPath(); g.moveTo(W * .08, Hh * .86); g.lineTo(W * .1, Hh * .72); g.lineTo(W * .12, Hh * .86); g.fill();
+  g.fillStyle = '#fff'; g.font = '600 ' + Math.round(Hh * .12) + 'px "Barlow Semi Condensed",sans-serif'; g.fillText((CK.roadTxt || '').slice(0, 30), W * .16, Hh * .79);
+  CK.scTex.needsUpdate = true;
+}
+// called every frame; returns true while the driver's seat is in use
+function updateCockpit(dt, kmh, rpm, gear) {
+  const on = S.cam === 4 && !inGarage && player; if (CK.grp) CK.grp.visible = !!on; if (!on) return false;
+  buildCockpit(); if (CK.grp.parent !== player.grp) player.grp.add(CK.grp);
+  const c = CARS[S.car]; CK.wheel.rotation.x = -S.steer / (c.steer || .6) * 2.6;
+  CK.clT -= dt; if (CK.clT <= 0) { CK.clT = 1 / 15; ckDrawCluster(kmh, Math.round(rpm), gear); }
+  CK.scT -= dt; if (CK.scT <= 0) { CK.scT = .5; const d = new Date(); CK.timeTxt = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); CK.radioTxt = radioI >= 0 ? RADIO[radioI].name : 'Radio off'; CK.roadTxt = $('rname').textContent; ckDrawScreen(); }
+  return true;
+}
+// the mirrors are drawn just before the main picture, a few at a time to keep phones smooth
+function renderMirrors() {
+  if (S.cam !== 4 || inGarage || !CK.grp || !CK.grp.visible) return; CK.frame++;
+  ckPM.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); ckFr.setFromProjectionMatrix(ckPM);
+  const slow = ADR.scale < .8 ? 3 : 2;
+  CK.mir.forEach((m, i) => { if ((CK.frame + i) % slow) return; m.m.getWorldPosition(ckTmp); if (!ckFr.containsPoint(ckTmp)) return;
+    m.cam.position.copy(ckTmp); player.grp.localToWorld(ckTmp2.set(m.m.position.x - 30, m.m.position.y + .4, m.kind === 'wing' ? m.m.position.z + m.s * 6 : m.m.position.z)); m.cam.lookAt(ckTmp2);
+    m.cam.fov = m.kind === 'wing' ? 34 : 22; m.cam.updateProjectionMatrix();
+    CK.grp.visible = false; const bv = player.body.visible; player.body.visible = m.kind === 'wing';
+    renderer.setRenderTarget(m.rt); renderer.render(scene, m.cam); renderer.setRenderTarget(null);
+    player.body.visible = bv; CK.grp.visible = true; });
+}
 
 // ---------- dashboard dial ----------
 const dctx = $('dial').getContext('2d');
@@ -1915,16 +2070,17 @@ function frame(now) {
     const ca = S.h + look + lookK, cx = Math.cos(ca), cz = Math.sin(ca);
     if (S.cam === 0) { const d = 7 + c.L, ht = 2.4 + c.W * .9 + lookP * 8; tmp.set(S.x - cx * d, hc + ht, S.y - cz * d); tmp.y = Math.max(tmp.y, H(tmp.x, tmp.z) + 1.5); tmp2.set(S.x + fx * 5, hc + 1.3, S.y + fy * 5); }
     else if (S.cam === 1) { const hy = hc + Math.max(...c.glass.map(p => p[1])) - .2; tmp.set(S.x + fx * (c.glass[0][0] - .6), hy, S.y + fy * (c.glass[0][0] - .6)); tmp2.set(tmp.x + cx * 20, hy - .6 + lookP * 6, tmp.z + cz * 20); }
+    else if (S.cam === 4) { buildCockpit(); player.grp.updateMatrixWorld(); const pr = camera.aspect < 1, a = look + lookK + (pr ? -.1 : -.04); player.grp.localToWorld(tmp.copy(CK.eye)); player.grp.localToWorld(tmp2.set(CK.eye.x + Math.cos(a) * 20, CK.eye.y - (pr ? 4.6 : 2.6) + lookP * 6, CK.eye.z + Math.sin(a) * 20)); }
     else if (S.cam === 2) { tmp.set(S.x - cx * 34, hc + 62, S.y - cz * 34); tmp2.set(S.x + fx * 8, hc, S.y + fy * 8); }
     else { const d = 9 + c.L * 1.2, ht = 2.2 + lookP * 12; tmp.set(S.x - cx * d, hc + ht, S.y - cz * d); tmp.y = Math.max(tmp.y, H(tmp.x, tmp.z) + 1.2); tmp2.set(S.x, hc + 1, S.y); }
   }
-  const k = camSnap || S.cam === 1 ? 1 : 1 - Math.exp(-dt * 5);
-  camPos.lerp(tmp, k); camLook.lerp(tmp2, camSnap || S.cam === 1 ? 1 : 1 - Math.exp(-dt * 8)); camSnap = false;
+  const inCab = S.cam === 4 && !inGarage, k = camSnap || S.cam === 1 || inCab ? 1 : 1 - Math.exp(-dt * 5);
+  camPos.lerp(tmp, k); camLook.lerp(tmp2, camSnap || S.cam === 1 || inCab ? 1 : 1 - Math.exp(-dt * 8)); camSnap = false;
   camera.position.copy(camPos); camera.lookAt(camLook); updHeadGlow(); if (LANDMARK.water) LANDMARK.water.offset.y = (performance.now() / 1000 * -.9) % 1;
-  camera.fov = (camera.aspect < 1 ? 74 : 60) + Math.min(14, Math.abs(S.v) * .3); camera.updateProjectionMatrix();
-  player.body.visible = !(S.cam === 1 && !inGarage);
+  camera.fov = inCab ? (camera.aspect < 1 ? 80 : 64) + Math.min(6, Math.abs(S.v) * .12) : (camera.aspect < 1 ? 74 : 60) + Math.min(14, Math.abs(S.v) * .3); camera.near = inCab ? .05 : .4; camera.updateProjectionMatrix(); document.body.classList.toggle('incab', inCab);
+  player.body.visible = !((S.cam === 1 || S.cam === 4) && !inGarage);
   // world follows the camera
-  updateWipe(dt, S.cam === 1 && !inGarage && running && (curWx > 1 || drops.length > 0 || S.wipe === 1));
+  updateWipe(dt, (S.cam === 1 || S.cam === 4) && !inGarage && running && (curWx > 1 || drops.length > 0 || S.wipe === 1));
   const sd = scene.userData.sunDir; sun.position.set(S.x + sd[0] * 200, sd[1] * 200, S.y + sd[2] * 200); sun.target.position.set(S.x, hc, S.y); sun.position.y += hc;
   sky.position.set(camPos.x, 0, camPos.z); stars.position.copy(sky.position);
   sunSprite.position.set(camPos.x + sd[0] * 4000, sd[1] * 4000, camPos.z + sd[2] * 4000);
@@ -1935,6 +2091,7 @@ function frame(now) {
   // engine sound: a simple automatic gearbox drives the pitch
   const v = Math.abs(S.v), gs = c.vmax / 5.5, gear = S.v < -.3 ? 0 : Math.min(6, 1 + Math.floor(v / gs)), manualNow = S.manual && !S.auto, rpm = manualNow ? manualRpm(c, IN.gas || 0) : gear ? 900 + ((v - (gear - 1) * gs) / gs) * 4800 + (gear > 1 ? 1200 : 0) : 900 + v * 300;
   dialT -= dt; if (dialT <= 0 && !document.body.classList.contains('nohud')) { dialT = 1 / 30; drawGauge(rpm, 6500, Math.round(v * 3.6), manualNow ? (S.gm < 0 ? 'R' : S.gm === 0 ? 'N' : String(S.gm)) : S.v < -.3 ? 'R' : v < .3 ? 'N' : 'D' + gear); $('rpmFill').style.width = clamp(rpm / 7500 * 100, 0, 100) + '%'; }
+  updateCockpit(dt, Math.round(v * 3.6), rpm, manualNow ? (S.gm < 0 ? 'R' : S.gm === 0 ? 'N' : String(S.gm)) : S.v < -.3 ? 'R' : v < .3 ? 'N' : 'D' + gear);
   if (eng && eng.smp) { const on = S.snd && running && !inGarage && !S.paused, now2 = actx.currentTime, th = IN.gas || 0; eng.smp.playbackRate.setTargetAtTime(clamp(rpm / 2300, .38, 3.2), now2, .05); eng.sg.gain.setTargetAtTime(on ? .16 + th * .16 : 0, now2, .08); eng.sf.frequency.setTargetAtTime(900 + rpm * .5 + th * 1200, now2, .06); eng.o2.frequency.setTargetAtTime(rpm / 60, now2, .04); eng.g.gain.setTargetAtTime(on ? .012 + th * .01 : 0, now2, .08); eng.f.frequency.setTargetAtTime(220 + rpm * .03, now2, .05); }
   else if (eng) { const on = S.snd && running && !inGarage && !S.paused, now2 = actx.currentTime; if (c.ev) { eng.o3.frequency.setTargetAtTime(120 + v * 22, now2, .05); eng.g3.gain.setTargetAtTime(on ? .02 + (K.gas ? .02 : 0) : 0, now2, .1); eng.g.gain.setTargetAtTime(0, now2, .1); } else { const f = rpm / 60 * 2; eng.o1.frequency.setTargetAtTime(f, now2, .04); eng.o2.frequency.setTargetAtTime(f * .5, now2, .04); eng.f.frequency.setTargetAtTime(400 + rpm * .12 + (IN.gas > .1 ? 300 : 0), now2, .05); eng.g.gain.setTargetAtTime(on ? .028 + (IN.gas > .1 ? .03 : 0) : 0, now2, .08); eng.g3.gain.setTargetAtTime(0, now2, .1); } }
   hudT -= dt;
@@ -1949,6 +2106,7 @@ function frame(now) {
     $('trip').textContent = 'Trip ' + (S.trip / 1000).toFixed(1) + ' km · avg ' + Math.round(S.tRun > 1 ? S.trip / S.tRun * 3.6 : 0) + ' · max ' + Math.round(S.vmaxSeen * 3.6) + ' km/h · hits ' + S.hits;
     drawMap();
   }
+  renderMirrors();
   if (composer) composer.render(); else renderer.render(scene, camera);
   // drop to fast graphics once if the phone is struggling
   if (live && !S.gfxSet && !S.gfx && composer) { perfN++; perfS += dt; if (perfN === 240) { if (perfS / perfN > .04) { setGfx(1); toast('Switched to fast graphics for smoother driving', 3); } } }
@@ -1961,7 +2119,7 @@ if (hot && hot.snapshot) hot.snapshot(() => ({ x: S.x, y: S.y, h: S.h, cam: S.ca
 const boot = async d => {
   if (!d || typeof d.x !== 'number') { try { d = JSON.parse(localStorage.getItem('bejaurr.save') || 'null') || d; } catch (_) {} }
   await SKY.ready;
-  if (d && typeof d.x === 'number') { Object.assign(S, { x: d.x, y: d.y, h: d.h, cam: d.cam | 0, car: clamp(d.car | 0, 0, CARS.length - 1), col: clamp(d.col | 0, 0, PAINT.length - 1), time: (d.time | 0) % 4, wx: (d.wx | 0) % 5, trip: +d.trip || 0 }); camLabel(); }
+  if (d && typeof d.x === 'number') { Object.assign(S, { x: d.x, y: d.y, h: d.h, cam: (d.cam | 0) % 5, car: clamp(d.car | 0, 0, CARS.length - 1), col: clamp(d.col | 0, 0, PAINT.length - 1), time: (d.time | 0) % 4, wx: (d.wx | 0) % 5, trip: +d.trip || 0 }); camLabel(); }
   else goPlace('seria'); // first visit: start on a road, not on the grass at the map's origin
   if (d && d.route) { S.route = d.route; pickRoute(S.route); }
   if (d && d.lights) { S.lights = d.lights % 3; $('bLights').innerHTML = 'Headlights: <b>' + LIGHTS[S.lights] + '</b>'; }
@@ -1978,7 +2136,7 @@ function applyQuery() {
   const ti = ['live', 'day', 'sunset', 'night'].indexOf(q('time')); if (ti >= 0) S.time = ti;
   const wi = ['live', 'clear', 'cloudy', 'rain', 'changing'].indexOf(q('weather')); if (wi >= 0) S.wx = wi;
   if (ti >= 0 || wi >= 0) applyAtmos();
-  const cm = ['chase', 'bonnet', 'high', 'orbit'].indexOf(q('camera')); if (cm >= 0) { S.cam = cm; camLabel(); }
+  const cm = ['chase', 'bonnet', 'high', 'orbit', 'driver'].indexOf(q('camera')); if (cm >= 0) { S.cam = cm; camLabel(); }
   if (q('graphics') === 'fast') setGfx(1, true);
   if (ROUTES.some(r => r.id === q('route') && !r.soon)) pickRoute(q('route'));
   if (PLACES[q('start')]) goPlace(q('start'));

@@ -1,7 +1,7 @@
 // Load the game in headless Chrome and report page errors, for a few start points
 import { chromium } from 'playwright';
 const base = 'http://127.0.0.1:8000/index.html';
-const runs = (process.env.RUNS || 'at=37769,-22114,3.47|at=37769,-22114,3.2&camera=high').split('|');
+const runs = (process.env.RUNS || 'start=seria&camera=driver|start=jerPark&camera=driver&car=pickup|start=kb&camera=driver&car=mpv&time=night|start=seria&camera=driver&car=sportscar&square=1').split('|');
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 for (const q of runs) {
   const page = await browser.newPage({ viewport: q.includes('square') ? { width: 960, height: 900 } : { width: 412, height: 915 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
