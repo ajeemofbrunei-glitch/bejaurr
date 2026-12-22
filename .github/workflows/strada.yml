@@ -21,6 +21,15 @@ jobs:
           find /tmp/strada/public/surface -maxdepth 3 -type f -printf '%s %p\n' | sort -k2 > strada/surface-files.txt
           ls -la /tmp/strada/src | head -80 > strada/src-files.txt
           grep -rn "surface/" /tmp/strada/src --include=*.js | head -80 > strada/surface-uses.txt || true
+          grep -rn -B3 -A12 "chip.png\|beads.png\|slate.png" /tmp/strada/src --include=*.js | head -400 > strada/chip-uses.txt || true
+          pip install pillow numpy >/dev/null
+          python3 - <<'PY2'
+          from PIL import Image; import numpy as np
+          for f in ['chip.png','beads.png','slate.png','schist.png']:
+              im=Image.open('/tmp/strada/public/surface/'+f); a=np.asarray(im).astype(float)
+              print(f, im.mode, im.size, [ (round(a[...,c].mean(),1), round(a[...,c].std(),1)) for c in range(a.shape[2]) ])
+              im.save('strada/'+f)
+          PY2
           pip install pillow >/dev/null
           python3 - <<'PY'
           import os, glob
@@ -42,4 +51,4 @@ jobs:
       - name: Commit the list
         run: |
           git config user.name github-actions; git config user.email github-actions@users.noreply.github.com
-          git add strada && git commit -m "Strada surface list" && git push || true
+          git add strada && git commit -m "Strada surface details" && git push || true
