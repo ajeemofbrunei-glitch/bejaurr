@@ -1,0 +1,4 @@
+/tmp/strada/src/cockpit.js:972:  if(map){map.decoding='async';map.src=asset('./surface/relief.webp')}
+/tmp/strada/src/onda.js:23:  const resource=await binary('./surface/onda.bin')
+/tmp/strada/src/bosco.js:23:  const resource=await binary('./surface/bosco.bin')
+/tmp/strada/src/surface-images.js:20:const path=file=>asset('./surface/'+file)
