@@ -1,0 +1,9 @@
+name: Probe radio player headers
+on: workflow_dispatch
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          for u in "https://rtb-player.glueapi.io/latest/p/7?skin=title" "https://rtb-player.glueapi.io/latest/p/6"; do echo "== $u"; curl -4 -sS -D - -o body.html "$u" | head -40; head -c 1500 body.html; echo; done
+          echo "== stream"; curl -4 -sS -D - -o /dev/null "https://d2kziuzkf9oizb.cloudfront.net/rd003/playlist.m3u8?id=7" | head -20
