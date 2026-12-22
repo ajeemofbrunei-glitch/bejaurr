@@ -1,7 +1,7 @@
 // Load the game in headless Chrome and report page errors, for a few start points
 import { chromium } from 'playwright';
 const base = 'http://127.0.0.1:8000/index.html';
-const runs = (process.env.RUNS || 'at=1744,1012,-0.33&time=night&camera=orbit&spin=1|at=1744,1012,-0.33&time=sunset&camera=orbit&spin=1|at=-2162,2356,-0.31&time=night').split('|');
+const runs = (process.env.RUNS || 'start=seria&home=1|start=kb&square=1').split('|');
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 for (const q of runs) {
   const page = await browser.newPage({ viewport: q.includes('square') ? { width: 960, height: 900 } : { width: 412, height: 915 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
@@ -22,6 +22,7 @@ for (const q of runs) {
   if (q.includes('radio')) await page.evaluate(() => document.getElementById('qRadio').click());
   if (q.includes('auto')) { await page.evaluate(() => document.getElementById('bAuto').click()); await page.waitForTimeout(20000); }
   await page.waitForTimeout(8000);
+  if (q.includes('home')) { await page.screenshot({ path: 'shot-home-hud.png' }); await page.evaluate(() => document.getElementById('bHome').click()); await page.waitForTimeout(1500); }
   const info = await page.evaluate(() => ({ title: document.title, rname: (document.getElementById('rname') || {}).textContent, kmh: (document.getElementById('kmh') || {}).textContent }));
   await page.screenshot({ path: 'shot-' + q.replace(/[^a-z0-9]+/gi, '_') + '.png' });
   console.log('RUN', q, 'ms', Date.now() - t0, JSON.stringify(info));

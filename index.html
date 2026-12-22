@@ -233,6 +233,7 @@ body.ingarage .hud,body.ingarage #lookB,body.ingarage #rtbCard,body.ingarage #ra
 <div class="hud" id="topL"><canvas id="map" width="264" height="264" aria-label="Minimap"></canvas></div>
 <div class="hud" id="topR">
   <div id="btnRow">
+    <button id="bHome" class="ib glass" aria-label="Front page"><svg viewBox="0 0 24 24"><path d="M12 3.2 2.8 11h2.7v9h5v-5.6h3V20h5v-9h2.7z"/></svg></button>
     <button id="bPause" class="ib glass" aria-label="Pause"><svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
     <button id="bCam" class="ib glass" aria-label="Change camera"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-2h6l2 2h3v11H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/></svg><i id="camLbl">Chase</i></button>
     <button id="bAuto" class="ib glass" aria-pressed="false" aria-label="Auto drive"><b>AUTO</b></button>
@@ -1357,6 +1358,7 @@ function togglePause(force) {
   if (actx) { if (S.paused) actx.suspend().catch(() => {}); else actx.resume().catch(() => {}); }
   if (radioEl) { if (S.paused) radioEl.pause(); else if (radioI >= 0 && S.snd) radioEl.play().catch(() => {}); }
 }
+$('bHome').onclick = () => { if (S.paused) togglePause(false); if (S.auto) setAuto(false); $('bCar').onclick(); frontStep(1); $('next1').disabled = false; };
 $('bPause').onclick = () => togglePause(true); $('pResume').onclick = () => togglePause(false);
 $('pCar').onclick = () => { togglePause(false); $('bCar').onclick(); };
 $('pTrial').onclick = () => { togglePause(false); startTrial(); };
