@@ -1571,7 +1571,7 @@ function buildCockpit() {
   const M = (col, r = .85, met = 0) => new THREE.MeshStandardMaterial({ color: L(col), roughness: r, metalness: met, envMapIntensity: .5 });
   const mDash = M(st.dash, .9), mLow = M(st.lower, .8), mAcc = M(st.acc, .35, .7), mBlack = M(0x0c0d0e, .6), mLiner = M(0xb9b4aa, .95), mGrip = M(0x141516, .55);
   const add = (geo, mat, x, y, z, rx = 0, ry = 0, rz = 0, shadow = false) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); m.castShadow = shadow; m.receiveShadow = true; G.add(m); return m; };
-  const x0 = ex + .5, x1 = gx + .14, dl = x1 - x0;
+  const x0 = ex + .62, x1 = Math.max(gx + .14, ex + .9), dl = x1 - x0;
   // dashboard: top slab, face, knee panel and a soft lip
   add(new THREE.BoxGeometry(dl, .06, Wi), mDash, x0 + dl / 2, dy - .03, 0, 0, 0, .05, true);
   add(new THREE.BoxGeometry(.12, .26, Wi), mDash, x0 + .02, dy - .19, 0, 0, 0, -.25);
@@ -1601,7 +1601,7 @@ function buildCockpit() {
   add(new THREE.CylinderGeometry(.008, .01, .14, 8), mGrip, ex + .25, dy - .48, -.03);
   add(new THREE.SphereGeometry(.03, 12, 8), mGrip, ex + .25, dy - .41, -.03);
   // steering wheel on its column; the inner group turns with the front wheels
-  const piv = new THREE.Group(); piv.position.set(ex + .5, ey - .45, dz); piv.rotation.z = st.upright ? -.62 : -.42; G.add(piv);
+  const piv = new THREE.Group(); piv.position.set(ex + .45, ey - .42, dz); piv.rotation.z = st.upright ? -.62 : -.42; G.add(piv);
   const spin = new THREE.Group(); piv.add(spin); CK.wheel = spin;
   const R = st.thin ? .2 : .18, rim = new THREE.TorusGeometry(R, st.thin ? .011 : .019, 10, 40); rim.rotateY(Math.PI / 2);
   const mRim = st.thin ? M(0xe8dcc4, .4) : mGrip; spin.add(new THREE.Mesh(rim, mRim));
