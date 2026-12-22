@@ -11,7 +11,7 @@ def q(**p):
             with urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=60) as r: return json.load(r)
         except Exception as e: print('retry', e); time.sleep(3)
     return {}
-roots = sys.argv[1:] or ['Category:Seria', 'Category:Kuala Belait', 'Category:Pekan Tutong', 'Category:Tutong', 'Category:Shophouses in Brunei', 'Category:Streets in Kuala Belait', 'Category:Buildings in Kuala Belait', 'Category:Buildings in Seria', 'Category:Jalan McKerron', 'Category:Jalan Pretty']
+roots = sys.argv[1:] or ['Category:Kuala Belait', 'Category:Seria', 'Category:Pekan Tutong', 'Category:Tutong', 'Category:Shophouses in Brunei', 'Category:Buildings in Kuala Belait', 'Category:Jalan McKerron', 'Category:Jalan Pretty, Kuala Belait', 'Category:Jalan Bunga Raya', 'Category:Jalan Sultan', 'Category:Jalan Bendahari', 'Category:Jalan Dato Shahbandar', 'Category:Jalan Padang, Kuala Belait', 'Category:Jalan Jaya Negara']
 seen, files, cats = set(), [], list(roots)
 depth = {c: 0 for c in cats}
 while cats:
@@ -24,15 +24,15 @@ while cats:
         for m in r.get('query', {}).get('categorymembers', []):
             t = m['title']
             if t.startswith('Category:'):
-                if depth[c] < 2 and not any(w in t for w in ['Maps', 'maps', 'people', 'People', 'logos', 'Logos', 'flags']): depth[t] = depth[c] + 1; cats.append(t)
-            elif t.lower().endswith(('.jpg', '.jpeg', '.png')): files.append(t)
+                if depth[c] < 1 and any(w in t for w in ['Jalan', 'Buildings', 'Streets', 'Shophouse', 'Bandar', 'Pekan', 'Simpang']): depth[t] = depth[c] + 1; cats.append(t)
+            elif t.lower().endswith(('.jpg', '.jpeg')) and not any(w in t.lower() for w in ['1945', '195', '196', 'dessert', 'rojak', 'porsche', 'sultan', 'majlis', 'dove', 'speciosa', 'map', 'aerial', 'night', 'ramah', 'acara', 'omar', 'bolkiah', 'yang_berhormat', 'pengiran']): files.append(t)
         if 'continue' in r: cont = {'cmcontinue': r['continue']['cmcontinue']}
         else: break
-files = list(dict.fromkeys(files)); print('categories', len(seen), 'files', len(files))
+files = list(dict.fromkeys(files))[:160]; print('categories', len(seen), 'files', len(files), flush=True)
 os.makedirs('facades', exist_ok=True)
 meta = []
 for i in range(0, len(files), 40):
-    r = q(action='query', titles='|'.join(files[i:i + 40]), prop='imageinfo', iiprop='url|extmetadata|size', iiurlwidth=900)
+    r = q(action='query', titles='|'.join(files[i:i + 40]), prop='imageinfo', iiprop='url|extmetadata|size', iiurlwidth=800)
     for pg in r.get('query', {}).get('pages', {}).values():
         ii = (pg.get('imageinfo') or [{}])[0]; em = ii.get('extmetadata', {})
         lic = em.get('LicenseShortName', {}).get('value', ''); art = em.get('Artist', {}).get('value', '')
@@ -45,7 +45,6 @@ for k, m in enumerate(meta):
         with urllib.request.urlopen(urllib.request.Request(m['thumb'], headers=UA), timeout=60) as r: open(fn, 'wb').write(r.read())
         m['file'] = fn
     except Exception as e: print('skip', m['title'], e)
-    time.sleep(.3)
 json.dump(meta, open('facades/meta.json', 'w'), indent=1)
 # contact sheets, 20 to a sheet, numbered
 from PIL import Image, ImageDraw
