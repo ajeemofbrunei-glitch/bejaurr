@@ -1207,7 +1207,7 @@ const SIGNS = { mats: [], list: [] };
     if (title) { g.textAlign = 'center'; let fs = 58; g.font = '600 ' + fs + 'px "Barlow Semi Condensed",sans-serif'; while (g.measureText(title).width > SW - 50 && fs > 30) { fs -= 2; g.font = '600 ' + fs + 'px "Barlow Semi Condensed",sans-serif'; } g.fillText(title, SW / 2, SH / 2 + 2); return; }
     const h = (SH - 30) / rows.length; rows.forEach(([name, km], i) => { const y = 15 + h * (i + .5); g.textAlign = 'left'; g.font = '600 ' + Math.round(h * .62) + 'px "Barlow Semi Condensed",sans-serif'; g.fillText(name, 30, y); g.textAlign = 'right'; g.fillText(km, SW - 30, y); }); };
   const steel = [], boards = [];
-  const quad = (s, x, y, z, ry, w, hgt) => { const g = new THREE.PlaneGeometry(w, hgt); const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, s.u0 + (s.u1 - s.u0) * uv.getX(i), s.v0 + (s.v1 - s.v0) * uv.getY(i)); g.applyMatrix4(M4(x, y, z, 0, ry, 0)); s.a.parts.push(g); };
+  const quad = (s, x, y, z, ry, w, hgt) => { const g = new THREE.PlaneGeometry(w, hgt); const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, s.u0 + (s.u1 - s.u0) * uv.getX(i), s.v0 + (s.v1 - s.v0) * uv.getY(i)); g.applyMatrix4(M4(x, y, z, 0, ry, 0)); s.a.parts.push(g.toNonIndexed()); g.dispose(); };
   const free = (x, y, own) => { for (const sg of segs.near(x, y, 1)) if (segDist(sg, x, y).d < sg.w / 2 + .6) return false; return !onWater(x, y); };
   const grey = L(0xa4aab0);
   for (const r of routes) { if (!r.oneway || r.len < 2500) continue;
