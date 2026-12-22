@@ -1185,10 +1185,22 @@ const boot = async d => {
   await SKY.ready;
   if (d && typeof d.x === 'number') { Object.assign(S, { x: d.x, y: d.y, h: d.h, cam: d.cam | 0, car: clamp(d.car | 0, 0, CARS.length - 1), col: clamp(d.col | 0, 0, PAINT.length - 1), time: (d.time | 0) % 4, wx: (d.wx | 0) % 4, trip: +d.trip || 0 }); $('bCam').textContent = CAMS[S.cam]; }
   if (d && d.manual) setManual(true); if (d && d.wipe) { S.wipe = d.wipe % 3; $('bWipe').innerHTML = 'Wipers: <b>' + WIPE[S.wipe] + '</b>'; } if (d && d.gfx >= 0 && d.gfx !== undefined) { S.gfx = d.gfx; S.gfxSet = true; }
-  setGfx(S.gfx); setPlayerCar(); applyAtmos(); fetchWeather(); loadPhotoTextures(); camSnap = true; t0 = last = performance.now(); requestAnimationFrame(frame); $('go').disabled = false; $('load').textContent = '';
+  setGfx(S.gfx); setPlayerCar(); applyAtmos(); fetchWeather(); loadPhotoTextures(); camSnap = true; t0 = last = performance.now(); requestAnimationFrame(frame); $('go').disabled = false; $('load').textContent = ''; setTimeout(applyQuery, 0);
 };
 if (hot && hot.ready) hot.ready(boot); else boot(hot && hot.data || {});
 
+// link settings, e.g. ?car=sedan&time=night&weather=rain&camera=bonnet&drive=1&auto=1
+const QS = new URLSearchParams(location.search);
+function applyQuery() {
+  const q = k => (QS.get(k) || '').toLowerCase();
+  const ci = CARS.findIndex(c => c.name.toLowerCase().replace(/[^a-z]/g, '') === q('car').replace(/[^a-z]/g, '')); if (ci >= 0) { S.car = ci; setPlayerCar(); }
+  const ti = ['live', 'day', 'sunset', 'night'].indexOf(q('time')); if (ti >= 0) S.time = ti;
+  const wi = ['live', 'clear', 'cloudy', 'rain'].indexOf(q('weather')); if (wi >= 0) S.wx = wi;
+  if (ti >= 0 || wi >= 0) applyAtmos();
+  const cm = ['chase', 'bonnet', 'high', 'orbit'].indexOf(q('camera')); if (cm >= 0) { S.cam = cm; $('bCam').textContent = CAMS[cm]; }
+  if (q('graphics') === 'fast') setGfx(1, true);
+  if (q('drive') === '1') { $('go').onclick(); if (q('auto') === '1') setTimeout(() => setAuto(true), 300); }
+}
 $('go').onclick = () => { $('garage').classList.add('hide'); inGarage = false; running = true; camSnap = true; startAudio(); if (actx && actx.state === 'suspended') actx.resume().catch(() => {}); };
 })();
 </script>
