@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700;800&family=Noto+Naskh+Arabic:wght@700&display=swap">
 <style>
 :root{color-scheme:dark;--ink:#fff;--pill:rgba(8,24,34,.6);--acc:#ffb81c;--sea:#0d3b52}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -1195,29 +1195,59 @@ const aroutes = routes.slice(); { const n0 = routes.length; for (const p of rout
 for (const p of routeOf(roads.filter(w => w.t === 'T').map(w => w.p))) if (plen(p) > 300) mkRoute(p, false, RW.T, 13.9);
 for (const w of roads) if (w.t === 'R' && plen(w.p) > 900) mkRoute(w.p, false, RW.R, 11.1);
 const posOn = (r, s, out) => { s = clamp(s, 0, r.len); let lo = 0, hi = r.cum.length - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (r.cum[m] <= s) lo = m; else hi = m; } const a = r.pts[lo], b = r.pts[hi], sl = r.cum[hi] - r.cum[lo] || 1, t = (s - r.cum[lo]) / sl; out.x = a[0] + (b[0] - a[0]) * t; out.y = a[1] + (b[1] - a[1]) * t; out.h = Math.atan2(b[1] - a[1], b[0] - a[0]); return out; };
-// ---------- highway signs: green overhead boards with the towns ahead, and green road-name boards on the verge ----------
-// after Brunei's own signs: green face, white border and white lettering (Rumi only for now)
-const SIGNS = { mats: [], list: [] };
+// ---------- highway signs: green overhead boards with the towns ahead, green road-name boards and exit arrows ----------
+// after Brunei's own signs: green face, white border, white lettering, the Jawi line above the Rumi one.
+// Jawi spellings are copied from photos of the real highway signs (Lebuhraya Telisai Lumut, Lumut Belait, Tungku-Jerudong)
+// and from Wikipedia and Wikidata (Kuala Belait, Seria, Tutong, Muara, Bandar Seri Begawan)
+const SIGNS = { mats: [], list: [], tex: [] };
 {
+  const JAWI = { 'Lebuhraya': 'لبوهراي', 'Kuala Belait': 'کوالا بلاءيت', 'Belait': 'بلاءيت', 'Seria': 'سريا', 'Lumut': 'لوموت', 'Telisai': 'تليساي', 'Tutong': 'توتوڠ', 'Muara': 'موارا', 'Tungku': 'توڠكو', 'Jerudong': 'جرودوڠ', 'Bandar Seri Begawan': 'باندر سري بݢاون' };
+  const jawiOf = name => { if (JAWI[name]) return JAWI[name]; const w = name.split(' '), out = []; for (let i = 0; i < w.length; i++) { const two = w[i] + ' ' + (w[i + 1] || ''); if (JAWI[two]) { out.push(JAWI[two]); i++; } else if (JAWI[w[i]]) out.push(JAWI[w[i]]); else return null; } return out.join(' '); };
+  const JF = '"Noto Naskh Arabic","Noto Sans Arabic","Amiri","Geeza Pro","Tahoma",serif', RF = '"Barlow Semi Condensed",sans-serif';
   const TOWNS = [['Kuala Belait', -13900, 2250], ['Seria', 144, -771], ['Lumut', 14700, -6745], ['Tutong', 37000, -22200], ['Jerudong', 58000, -34500]];
   const BSB = [69100, -31500];
-  const atl = [], SW = 512, SH = 160, COLS = 4, ROWS = 12;
-  const slot = (draw) => { let a = atl[atl.length - 1]; if (!a || a.n >= COLS * ROWS) { const c = document.createElement('canvas'); c.width = SW * COLS; c.height = SH * ROWS; a = { c, g: c.getContext('2d'), n: 0, parts: [] }; atl.push(a); } const k = a.n++, cx = (k % COLS) * SW, cy = Math.floor(k / COLS) * SH; a.g.save(); a.g.translate(cx, cy); draw(a.g); a.g.restore(); return { a, u0: cx / (SW * COLS), u1: (cx + SW) / (SW * COLS), v0: 1 - (cy + SH) / (SH * ROWS), v1: 1 - cy / (SH * ROWS) }; };
-  const face = (g, rows, title) => { g.fillStyle = '#0d8150'; g.fillRect(0, 0, SW, SH); g.strokeStyle = '#fff'; g.lineWidth = 7; g.strokeRect(9, 9, SW - 18, SH - 18); g.fillStyle = '#fff'; g.textBaseline = 'middle';
-    if (title) { g.textAlign = 'center'; let fs = 58; g.font = '600 ' + fs + 'px "Barlow Semi Condensed",sans-serif'; while (g.measureText(title).width > SW - 50 && fs > 30) { fs -= 2; g.font = '600 ' + fs + 'px "Barlow Semi Condensed",sans-serif'; } g.fillText(title, SW / 2, SH / 2 + 2); return; }
-    const h = (SH - 30) / rows.length; rows.forEach(([name, km], i) => { const y = 15 + h * (i + .5); g.textAlign = 'left'; g.font = '700 ' + Math.round(h * .8) + 'px "Barlow Semi Condensed",sans-serif'; const kw = g.measureText(km).width; g.textAlign = 'right'; g.fillText(km, SW - 26, y); g.textAlign = 'left'; let fs = Math.round(h * .8); while (g.measureText(name).width > SW - 70 - kw && fs > 14) { fs -= 1; g.font = '700 ' + fs + 'px "Barlow Semi Condensed",sans-serif'; } g.fillText(name, 26, y); }); };
-  const steel = [], boards = [];
+  const atl = [], SW = 512, SH = 320, COLS = 4, ROWS = 6;
+  const slot = (draw, hp = SH) => { let a = atl[atl.length - 1]; if (!a || a.n >= COLS * ROWS) { const c = document.createElement('canvas'); c.width = SW * COLS; c.height = SH * ROWS; a = { c, g: c.getContext('2d'), n: 0, parts: [], draws: [] }; atl.push(a); } const k = a.n++, cx = (k % COLS) * SW, cy = Math.floor(k / COLS) * SH; const run = () => { a.g.save(); a.g.translate(cx, cy); a.g.clearRect(0, 0, SW, SH); a.g.beginPath(); a.g.rect(0, 0, SW, hp); a.g.clip(); draw(a.g, hp); a.g.restore(); }; a.draws.push(run); run(); return { a, u0: cx / (SW * COLS), u1: (cx + SW) / (SW * COLS), v0: 1 - (cy + hp) / (SH * ROWS), v1: 1 - cy / (SH * ROWS) }; };
+  const fit = (g, txt, fam, wt, size, maxW) => { let fs = size; g.font = wt + ' ' + fs + 'px ' + fam; while (g.measureText(txt).width > maxW && fs > 12) { fs -= 1; g.font = wt + ' ' + fs + 'px ' + fam; } };
+  const plate = (g, hp, w = SW) => { g.fillStyle = '#0d8150'; g.fillRect(0, 0, w, hp); g.strokeStyle = '#fff'; g.lineWidth = 7; g.strokeRect(9, 9, w - 18, hp - 18); g.fillStyle = '#fff'; g.textBaseline = 'middle'; };
+  // overhead board: one block per destination, Jawi above Rumi, distance on the right
+  const board = rows => (g, hp) => { plate(g, hp); const h = (hp - 26) / rows.length;
+    rows.forEach(([name, km], i) => { const y0 = 13 + h * i, jw = jawiOf(name); g.textAlign = 'right'; fit(g, km, RF, '700', Math.round(h * .42), 140); const kw = g.measureText(km).width; g.fillText(km, SW - 26, y0 + h * .68);
+      g.textAlign = 'left'; fit(g, name, RF, '700', Math.round(h * .42), SW - 80 - kw); g.fillText(name, 26, y0 + h * .68);
+      if (jw) { g.direction = 'rtl'; g.textAlign = 'right'; fit(g, jw, JF, '700', Math.round(h * .36), SW - 80 - kw); g.fillText(jw, SW - 52 - kw, y0 + h * .27); g.direction = 'ltr'; } }); };
+  // road-name board: Jawi line on top, Rumi underneath, both centred
+  const named = title => (g, hp) => { plate(g, hp); const jw = jawiOf(title); g.textAlign = 'center';
+    if (jw) { g.direction = 'rtl'; fit(g, jw, JF, '700', 66, SW - 60); g.fillText(jw, SW / 2, hp * .34); g.direction = 'ltr'; fit(g, title, RF, '600', 60, SW - 60); g.fillText(title, SW / 2, hp * .72); }
+    else { fit(g, title, RF, '600', 64, SW - 60); g.fillText(title, SW / 2, hp / 2); } };
+  // exit arrow: a green blade pointing left, towards the slip road (traffic keeps left in Brunei)
+  const blade = name => (g, hp) => { const t = 18; g.fillStyle = '#0d8150'; g.beginPath(); g.moveTo(0, hp / 2); g.lineTo(hp * .5, 0); g.lineTo(SW, 0); g.lineTo(SW, hp); g.lineTo(hp * .5, hp); g.closePath(); g.fill();
+    g.strokeStyle = '#fff'; g.lineWidth = 6; g.beginPath(); g.moveTo(t, hp / 2); g.lineTo(hp * .5 + 4, 8); g.lineTo(SW - 8, 8); g.lineTo(SW - 8, hp - 8); g.lineTo(hp * .5 + 4, hp - 8); g.closePath(); g.stroke();
+    g.fillStyle = '#fff'; g.textBaseline = 'middle'; g.textAlign = 'center'; fit(g, name, RF, '700', Math.round(hp * .5), SW - hp * .5 - 40); g.fillText(name, (SW + hp * .5) / 2, hp / 2 + 2); };
+  const steel = [];
   const quad = (s, x, y, z, ry, w, hgt) => { const g = new THREE.PlaneGeometry(w, hgt); const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, s.u0 + (s.u1 - s.u0) * uv.getX(i), s.v0 + (s.v1 - s.v0) * uv.getY(i)); g.applyMatrix4(M4(x, y, z, 0, ry, 0)); s.a.parts.push(g.toNonIndexed()); g.dispose(); };
-  const free = (x, y, own) => { for (const sg of segs.near(x, y, 1)) if (segDist(sg, x, y).d < sg.w / 2 + .6) return false; return !onWater(x, y); };
-  const grey = L(0xa4aab0);
+  const free = (x, y) => { for (const sg of segs.near(x, y, 1)) if (segDist(sg, x, y).d < sg.w / 2 + .6) return false; return !onWater(x, y); };
+  const grey = L(0xa4aab0), back = L(0x7d8389);
+  // the board on two posts beside the road, at s along r, `side` metres to the left of its centre line
+  const verge = (r, s, side, w, hpx, draw, lift) => { const q = { x: 0, y: 0, h: 0 }; posOn(r, s, q); const ux = Math.cos(q.h), uy = Math.sin(q.h), x = q.x + uy * side, y = q.y - ux * side; if (!free(x, y)) return null;
+    const g0 = H(x, y), ry = Math.atan2(-ux, -uy), bh = w * hpx / SW, cy = g0 + lift + bh / 2, sl = slot(draw, hpx);
+    for (const k of [-1, 1]) steel.push([new THREE.CylinderGeometry(.08, .08, cy + bh / 2 - g0, 8), M4(x + Math.cos(ry) * k * w * .3, (cy + bh / 2 + g0) / 2, y - Math.sin(ry) * k * w * .3), grey]);
+    quad(sl, x - ux * .05, cy, y - uy * .05, ry, w, bh); steel.push([new THREE.BoxGeometry(w, bh, .06), M4(x + ux * .03, cy, y + uy * .03, 0, ry, 0), back]); return [x, y, q.h]; };
+  // named roads that leave each carriageway on the left, for the exit arrows
+  const exitsFor = r => { const out = [], q = { x: 0, y: 0, h: 0 }, seen = new Map(), rg = new Grid(60);
+    for (let k = 1; k < r.pts.length; k++) { const [ax, ay] = r.pts[k - 1], [bx, by] = r.pts[k]; rg.add({ k, ax, ay, bx, by }, Math.min(ax, bx), Math.min(ay, by), Math.max(ax, bx), Math.max(ay, by)); }
+    for (const w of roads) { if (isTrunk(w) || w.t === 'R' || !w.name || w.name === 'Side road' || /Highway/.test(w.name) || w.p.length < 2) continue;
+      for (const e of [0, 1]) { const E = e ? w.p[w.p.length - 1] : w.p[0], N2 = e ? w.p[w.p.length - 2] : w.p[1];
+        let best = null; for (const sg of rg.near(E[0], E[1], 1)) { const sd = segDist(sg, E[0], E[1]); if (sd.d < 14 && (!best || sd.d < best.d)) best = { d: sd.d, s: r.cum[sg.k - 1] + sd.t * Math.hypot(sg.bx - sg.ax, sg.by - sg.ay) }; }
+        if (!best) continue; posOn(r, best.s, q); const lx = Math.sin(q.h), ly = -Math.cos(q.h); if ((N2[0] - E[0]) * lx + (N2[1] - E[1]) * ly <= 0) continue;
+        const prev = seen.get(w.name); if (prev !== undefined && Math.abs(prev - best.s) < 1500) continue; seen.set(w.name, best.s); out.push({ s: best.s, name: w.name }); } }
+    return out.sort((a, b) => a.s - b.s); };
   for (const r of routes) { if (!r.oneway || r.len < 2500) continue;
-    // where each town sits along this carriageway
     const tS = []; const q = { x: 0, y: 0, h: 0 };
     for (const [n, tx, ty] of TOWNS) { let bs = -1, bd = 2600; for (let s = 0; s <= r.len; s += 50) { posOn(r, s, q); const d = Math.hypot(q.x - tx, q.y - ty); if (d < bd) { bd = d; bs = s; } } if (bs >= 0) tS.push([n, bs]); }
     posOn(r, r.len, q); const eastEnd = q.x > r.pts[0][0], endX = q.x, endY = q.y;
-    let nameAt = -1e9;
+    const exits = exitsFor(r); let nameAt = -1e9, lastExit = -1e9;
+    for (const ex of exits) { if (ex.s < 260 || ex.s - lastExit < 600) continue; const at = verge(r, ex.s - 180, r.w / 2 + 3, 3.4, 110, blade(ex.name), 1.9); if (at) { lastExit = ex.s; SIGNS.list.push(['e', at[0], at[1], at[2], ex.name]); } }
     for (let s = 1200; s < r.len - 300; s += 4200) {
-      // overhead board: the next two towns, then the capital when heading east
       const far = eastEnd ? ['Bandar Seri Begawan', BSB[0], BSB[1]] : TOWNS[0];
       const rows = tS.filter(([n, ts]) => ts > s + 700 && n !== far[0]).sort((a, b) => a[1] - b[1]).map(([n, ts]) => [n, Math.round((ts - s) / 1000) + ' km']).slice(0, 2);
       const fts = tS.find(t => t[0] === far[0]); if (!fts || fts[1] > s + 700) rows.push([far[0], Math.round((fts ? fts[1] - s : r.len - s + Math.hypot(far[1] - endX, far[2] - endY) * 1.25) / 1000) + ' km']);
@@ -1228,23 +1258,21 @@ const SIGNS = { mats: [], list: [] };
         const g0 = Math.max(H(L1[0], L1[1]), H(R1[0], R1[1]), H(q.x, q.y)), ry = Math.atan2(-ux, -uy), top = g0 + 6.4;
         for (const P of [L1, R1]) steel.push([new THREE.CylinderGeometry(.22, .26, top - H(P[0], P[1]) + .4, 10), M4(P[0], (top + H(P[0], P[1])) / 2, P[1]), grey]);
         const span = half * 2 + .4; for (const dy of [-.2, 2.6]) steel.push([new THREE.BoxGeometry(.25, .25, span), M4(q.x, top + dy, q.y, 0, ry + Math.PI / 2, 0), grey]);
-        const bw = Math.min(10, r.w + 3), bh = bw * SH / SW * (shown.length > 2 ? 1.35 : 1.1); const sl = slot(g => face(g, shown));
-        quad(sl, q.x - ux * .2, top + bh / 2 - .3, q.y - uy * .2, ry, bw, bh); steel.push([new THREE.BoxGeometry(bw, bh, .08), M4(q.x + ux * .02, top + bh / 2 - .3, q.y + uy * .02, 0, ry, 0), L(0x7d8389)]);
+        const hpx = 26 + shown.length * 92, bw = Math.min(8.6, r.w + 2), bh = bw * hpx / SW; const sl = slot(board(shown), hpx);
+        quad(sl, q.x - ux * .2, top + bh / 2 - .3, q.y - uy * .2, ry, bw, bh); steel.push([new THREE.BoxGeometry(bw, bh, .08), M4(q.x + ux * .02, top + bh / 2 - .3, q.y + uy * .02, 0, ry, 0), back]);
         SIGNS.list.push(['g', q.x, q.y, q.h, shown.map(r => r.join(' ')).join(' / ')]); placed = true; }
-      // road-name board on the left verge, like the photos of Lebuhraya Telisai Lumut
       if (s - nameAt > 7000) { posOn(r, s + 900, q); const nr = nearest(segs, q.x, q.y), nm = nr && nr.s.name; if (nm && /Highway/.test(nm)) {
-        const title = 'Lebuhraya ' + nm.replace(/\s*Highway\s*/, '').replace(/[–-]/g, ' '), ux = Math.cos(q.h), uy = Math.sin(q.h), off = r.w / 2 + 3.2, x = q.x + uy * off, y = q.y - ux * off;
-        if (free(x, y)) { const g0 = H(x, y), ry = Math.atan2(-ux, -uy), bw = 4.6, bh = bw * SH / SW; const sl = slot(g => face(g, null, title));
-          for (const k of [-1, 1]) steel.push([new THREE.CylinderGeometry(.08, .08, 3.6, 8), M4(x + Math.cos(ry) * k * 1.4, g0 + 1.8, y - Math.sin(ry) * k * 1.4), grey]);
-          quad(sl, x - ux * .05, g0 + 2.9, y - uy * .05, ry, bw, bh); steel.push([new THREE.BoxGeometry(bw, bh, .06), M4(x + ux * .03, g0 + 2.9, y + uy * .03, 0, ry, 0), L(0x7d8389)]); nameAt = s; SIGNS.list.push(['n', x, y, q.h, title]); } } }
+        const title = 'Lebuhraya ' + nm.replace(/\s*Highway\s*/, '').replace(/[–-]/g, ' ').trim(); const at = verge(r, s + 900, r.w / 2 + 3.2, 4.6, 190, named(title), 1.4); if (at) { nameAt = s; SIGNS.list.push(['n', at[0], at[1], at[2], title]); } } }
     } }
   if (steel.length) { const m = new THREE.Mesh(mergeGeos(steel), new THREE.MeshStandardMaterial({ vertexColors: true, metalness: .55, roughness: .45 })); m.castShadow = true; m.receiveShadow = true; scene.add(m); }
-  for (const a of atl) { if (!a.parts.length) continue; const t = new THREE.CanvasTexture(a.c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 8;
+  for (const a of atl) { if (!a.parts.length) continue; const t = new THREE.CanvasTexture(a.c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 8; SIGNS.tex.push([a, t]);
     const n = a.parts.reduce((s, g) => s + g.attributes.position.count, 0), P = new Float32Array(n * 3), N = new Float32Array(n * 3), U = new Float32Array(n * 2); let o = 0;
-    for (const g0 of a.parts) { const g = g0.index ? g0.toNonIndexed() : g0; P.set(g.attributes.position.array, o * 3); N.set(g.attributes.normal.array, o * 3); U.set(g.attributes.uv.array, o * 2); o += g.attributes.position.count; }
+    for (const g of a.parts) { P.set(g.attributes.position.array, o * 3); N.set(g.attributes.normal.array, o * 3); U.set(g.attributes.uv.array, o * 2); o += g.attributes.position.count; }
     const bg = new THREE.BufferGeometry(); bg.setAttribute('position', new THREE.BufferAttribute(P, 3)); bg.setAttribute('normal', new THREE.BufferAttribute(N, 3)); bg.setAttribute('uv', new THREE.BufferAttribute(U, 2));
-    const mat = new THREE.MeshStandardMaterial({ map: t, emissiveMap: t, emissive: new THREE.Color(1, 1, 1), emissiveIntensity: 0, roughness: .55, metalness: 0 }); SIGNS.mats.push(mat); scene.add(new THREE.Mesh(bg, mat)); }
+    const mat = new THREE.MeshStandardMaterial({ map: t, emissiveMap: t, emissive: new THREE.Color(1, 1, 1), emissiveIntensity: .06, roughness: .55, metalness: 0 }); SIGNS.mats.push(mat); scene.add(new THREE.Mesh(bg, mat)); }
   SIGNS.n = atl.reduce((s, a) => s + a.n, 0);
+  // the Jawi font arrives after the signs are drawn: draw them again once it has loaded
+  if (document.fonts && document.fonts.load) Promise.all(['700 40px "Noto Naskh Arabic"', '700 40px "Barlow Semi Condensed"', '600 40px "Barlow Semi Condensed"'].map(f => document.fonts.load(f, 'لبوهراي Aa'))).then(() => { for (const [a, t] of SIGNS.tex) { a.draws.forEach(d => d()); t.needsUpdate = true; } }).catch(() => {});
 }
 
 const traffic = [];
@@ -1968,7 +1996,7 @@ function applyAtmos() {
   fog.near = w > 1 ? 60 : w ? 200 : 380; fog.far = w > 1 ? 900 : w ? 1800 : 2600;
   const night = t === 2;
   stars.visible = night && !grey; sunSprite.visible = !night && w === 0; clouds.visible = w < 2; cloudMat.emissive.copy(L(night ? 0x0a0e16 : t === 1 ? 0x9a6a5a : grey ? 0x6a7480 : 0x7f8a94));
-  scene.userData.lampGlow.visible = night || (t === 1 && w > 0); lampHeadMat.color.copy(L(night ? 0xffd9a0 : 0x9a9a92)); SIGNS.mats.forEach(m => { m.emissiveIntensity = night ? .25 : .07; }); if (LANDMARK.arch) LANDMARK.arch.emissiveIntensity = night ? .55 : t === 1 ? .15 : 0; if (LANDMARK.base) LANDMARK.base.emissiveIntensity = night ? 2.2 : 0;
+  scene.userData.lampGlow.visible = night || (t === 1 && w > 0); lampHeadMat.color.copy(L(night ? 0xffd9a0 : 0x9a9a92)); SIGNS.mats.forEach(m => { m.emissiveIntensity = night ? .1 : .06; }); if (LANDMARK.arch) LANDMARK.arch.emissiveIntensity = night ? .55 : t === 1 ? .15 : 0; if (LANDMARK.base) LANDMARK.base.emissiveIntensity = night ? 2.2 : 0;
   wallMat.emissive.copy(night ? L(0xffd49a) : new THREE.Color(0, 0, 0));
   const lightsOn = S.lights === 1 || (!S.lights && (night || w > 1)); headMat.emissiveIntensity = lightsOn ? 2.2 : .4; headLight.visible = lightsOn; for (const g of headGlows) g.visible = lightsOn; headLight.intensity = night ? 3.2 : 1.5; carFill.intensity = night ? 1.6 : t === 1 ? .5 : 0; $('iLight').classList.toggle('on', lightsOn); $('qLights').setAttribute('aria-pressed', lightsOn);
   for (const m of opticsMats) m.emissiveIntensity = lightsOn ? 1.6 : 0;
