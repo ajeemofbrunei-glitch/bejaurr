@@ -1,0 +1,82 @@
+{
+ "credit": "Skies from Poly Haven (CC0)",
+ "skies": {
+  "day_clear": {
+   "file": "day_clear.jpg",
+   "asset": "kloofendal_48d_partly_cloudy_puresky",
+   "sun": [
+    0.5953,
+    0.2367
+   ],
+   "sunStrength": 100000.0,
+   "horizon": "#a5acbc",
+   "zenith": "#9ba6bd"
+  },
+  "day_cloudy": {
+   "file": "day_cloudy.jpg",
+   "asset": "kloofendal_overcast_puresky",
+   "sun": [
+    0.5915,
+    0.3733
+   ],
+   "sunStrength": 5.7,
+   "horizon": "#858a93",
+   "zenith": "#919cad"
+  },
+  "day_rain": {
+   "file": "day_rain.jpg",
+   "asset": "overcast_soil_puresky",
+   "sun": [
+    0.4668,
+    0.3053
+   ],
+   "sunStrength": 3.5,
+   "horizon": "#3e3c3a",
+   "zenith": "#767676"
+  },
+  "sunset_clear": {
+   "file": "sunset_clear.jpg",
+   "asset": "belfast_sunset_puresky",
+   "sun": [
+    0.6005,
+    0.4855
+   ],
+   "sunStrength": 28.7,
+   "horizon": "#82797c",
+   "zenith": "#737a9a"
+  },
+  "sunset_cloudy": {
+   "file": "sunset_cloudy.jpg",
+   "asset": "kloppenheim_01_puresky",
+   "sun": [
+    0.6006,
+    0.478
+   ],
+   "sunStrength": 104.4,
+   "horizon": "#5a5e6a",
+   "zenith": "#5b6c87"
+  },
+  "night_clear": {
+   "file": "night_clear.jpg",
+   "asset": "kloppenheim_02_puresky",
+   "sun": [
+    0.5991,
+    0.3982
+   ],
+   "sunStrength": 100000.0,
+   "horizon": "#21272e",
+   "zenith": "#06080e"
+  },
+  "night_cloudy": {
+   "file": "night_cloudy.jpg",
+   "asset": "kloppenheim_07_puresky",
+   "sun": [
+    0.5979,
+    0.2859
+   ],
+   "sunStrength": 49.5,
+   "horizon": "#0b0b0c",
+   "zenith": "#090c0f"
+  }
+ }
+}
