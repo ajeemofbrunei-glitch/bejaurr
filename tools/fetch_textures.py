@@ -8,13 +8,14 @@ import json, os, urllib.request
 
 UA = {"User-Agent": "bejaurr-texture-build/1.0"}
 OUT = os.path.join(os.path.dirname(__file__), "..", "assets", "tex")
+# Each slot takes the most downloaded texture whose own id contains one of its words.
 SLOTS = {
-    "road": ["asphalt", "road"],
+    "road": ["asphalt"],
     "grass": ["grass"],
     "sand": ["sand"],
-    "roof": ["roof", "roofing"],
+    "roof": ["roof"],
 }
-AVOID = {"road": ["snow", "wet", "lines"], "grass": ["snow", "dry", "dead", "rock"], "sand": ["snow", "rock", "wet"], "roof": ["moss", "snow"]}
+AVOID = {"road": ["snow", "wet", "track", "cracked"], "grass": ["snow", "dry", "dead", "rock", "wild", "path"], "sand": ["snow", "rock", "wet", "stone"], "roof": ["moss", "snow", "metal"]}
 
 
 def get(url):
@@ -24,14 +25,14 @@ def get(url):
 
 def pick(assets, slot):
     keys, avoid = SLOTS[slot], AVOID[slot]
-    best = None
+    cands = []
     for aid, a in assets.items():
-        words = [w.lower() for w in a.get("categories", []) + a.get("tags", [])] + aid.lower().split("_")
-        if not any(k in words for k in keys) or any(v in words for v in avoid):
-            continue
-        if best is None or a.get("download_count", 0) > best[1].get("download_count", 0):
-            best = (aid, a)
-    return best
+        toks = aid.lower().split("_")
+        if any(k in toks for k in keys) and not any(v in toks for v in avoid):
+            cands.append((a.get("download_count", 0), aid, a))
+    cands.sort(reverse=True)
+    print(slot, "candidates:", [c[1] for c in cands[:8]])
+    return (cands[0][1], cands[0][2]) if cands else None
 
 
 def main():
