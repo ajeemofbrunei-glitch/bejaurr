@@ -1,7 +1,7 @@
 // Load the game in headless Chrome and report page errors, for a few start points
 import { chromium } from 'playwright';
 const base = 'http://127.0.0.1:8000/index.html';
-const runs = (process.env.RUNS || 'route=jer-kb,start=tutong,route=seria-jer,start=jer,start=lumut').split(',');
+const runs = (process.env.RUNS || 'start=kb,start=kb&radio=1,start=tutong&cam=1').split(',');
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 for (const q of runs) {
   const page = await browser.newPage({ viewport: { width: 412, height: 915 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
@@ -12,6 +12,7 @@ for (const q of runs) {
   await page.goto(base + '?' + q + '&muted=1&time=day&weather=clear&car=sedan', { waitUntil: 'load', timeout: 120000 });
   await page.waitForTimeout(12000);
   await page.evaluate(() => { const b = document.getElementById('go'); if (b) b.click(); });
+  if (q.includes('radio')) await page.evaluate(() => document.getElementById('bRadio').click());
   await page.waitForTimeout(8000);
   const info = await page.evaluate(() => ({ title: document.title, rname: (document.getElementById('rname') || {}).textContent, kmh: (document.getElementById('kmh') || {}).textContent }));
   await page.screenshot({ path: 'shot-' + q.replace(/[^a-z0-9]+/gi, '_') + '.png' });
