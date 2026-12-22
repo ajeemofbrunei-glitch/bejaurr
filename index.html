@@ -62,7 +62,13 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 #cars b{display:block;font-size:18px;line-height:1.1}
 #cars i{display:block;font-style:normal;font-size:13px;opacity:.8}
 #cars span{display:block;font-size:13px;margin-top:4px}
-#cols{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px}
+#cols{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 10px}
+#routesH{margin:4px 0 6px;font-size:15px;text-transform:uppercase;letter-spacing:.06em;opacity:.85}
+#routes{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;margin-bottom:12px}
+#routes button{flex:none;scroll-snap-align:start;width:170px;text-align:start;border-radius:14px;padding:9px 12px;background:rgba(255,255,255,.08);border:2px solid transparent}
+#routes button[aria-pressed=true]{border-color:var(--acc);background:rgba(255,184,28,.14)}
+#routes button:disabled{opacity:.45}
+#routes b{display:block;font-size:16px;line-height:1.15}#routes i{display:block;font-style:normal;font-size:12px;opacity:.8;margin-top:3px}
 #cols button{width:40px;height:40px;border-radius:50%;border:3px solid rgba(255,255,255,.35)}
 #cols button[aria-pressed=true]{border-color:var(--acc);transform:scale(1.08)}
 #go{background:var(--acc);color:#1d1400;font-weight:800;font-size:20px;height:56px;padding:0 28px;border-radius:16px;box-shadow:0 6px 24px rgba(255,184,28,.35)}
@@ -283,6 +289,8 @@ body.nohud #map{display:none}
     <p id="gtext">Pick a car and drive the real hills and roads of Seria: Jalan Tengah, the Seria–Belait highway and the side roads of Seria, laid out from real OpenStreetMap data. Brunei drives on the left.</p>
     <div id="cars" role="group" aria-label="Car"></div>
     <div id="cols" role="group" aria-label="Colour"></div>
+    <h3 id="routesH">Pick a road</h3>
+    <div id="routes" role="group" aria-labelledby="routesH"></div>
     <button id="go" disabled>Start driving</button><span id="load">Loading the town…</span>
     <small>Phone: hold GAS and BRAKE on the right, steer on the left, drag the screen to look around. Roads, coast, rivers and building outlines © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors (ODbL). 3D by three.js (MIT). Cars from the Generic passenger car pack by Comrade1280 (CC BY 4.0); heights, trees and pumpjacks are invented.</small>
   </div>
@@ -1000,6 +1008,36 @@ function goPlace(k) {
   $('bGoKB').innerHTML = 'Drive to: <b>' + (k === 'kb' ? 'Seria' : 'Kuala Belait') + '</b>'; $('bGoKB').dataset.to = k === 'kb' ? 'seria' : 'kb';
   toast('You are in ' + P.name, 2.5);
 }
+// roads to pick on the front page
+const ROUTES = [
+  { id: 'free', name: 'Carry on', sub: 'Start where you stopped last time' },
+  { id: 'tengah', name: 'Jalan Tengah', sub: 'Seria town, the main street' },
+  { id: 'seria-kb', name: 'Seria → Kuala Belait', sub: 'About 14 km west on the highway', from: 'seriaHw', to: 'kb' },
+  { id: 'kb-seria', name: 'Kuala Belait → Seria', sub: 'About 14 km east on the highway', from: 'kb', to: 'seria' },
+  { id: 'jer-kb', name: 'Jerudong → Kuala Belait', sub: 'Coming soon', soon: true },
+  { id: 'kb-jer', name: 'Kuala Belait → Jerudong', sub: 'Coming soon', soon: true }];
+PLACES.seriaHw = { name: 'Seria', x: 1400, y: 1100, trunk: true };
+let route = null;
+$('routes').innerHTML = ROUTES.map(r => `<button data-route="${r.id}" aria-pressed="false"${r.soon ? ' disabled' : ''}><b>${r.name}</b><i>${r.sub}</i></button>`).join('');
+const pickRoute = id => { S.route = id; for (const b of document.querySelectorAll('[data-route]')) b.setAttribute('aria-pressed', b.dataset.route === id); };
+$('routes').addEventListener('click', e => { const b = e.target.closest('[data-route]'); if (b && !b.disabled) pickRoute(b.dataset.route); });
+pickRoute(S.route || 'free');
+// put the car on the road nearest a place, pointing toward another place
+function placeOn(k, toward) {
+  const P = PLACES[k], T = toward && PLACES[toward]; let best = null;
+  for (const w of roads) if (w.t !== 'R' && (!P.trunk || isTrunk(w))) for (let i = 1; i < w.p.length; i++) { const [ax, ay] = w.p[i - 1], [bx, by] = w.p[i], q = segDist({ ax, ay, bx, by }, P.x, P.y), l = Math.hypot(bx - ax, by - ay); if (l > 40 && (!best || q.d < best.d)) best = { d: q.d, ax, ay, bx, by, px: q.px, py: q.py }; }
+  if (!best) return;
+  let h = Math.atan2(best.by - best.ay, best.bx - best.ax);
+  if (T && Math.cos(Math.atan2(T.y - best.py, T.x - best.px) - h) < 0) h += Math.PI;
+  S.h = h; S.x = best.px + Math.sin(h) * 1.9; S.y = best.py - Math.cos(h) * 1.9; S.v = 0; S.cruise = 0; camSnap = true; bldT = 0;
+}
+function startRoute(id) {
+  const r = ROUTES.find(q => q.id === id); route = null;
+  if (!r || r.id === 'free' || r.soon) return;
+  if (r.id === 'tengah') { startAt(); S.trip = 0; camSnap = true; bldT = 0; return; }
+  placeOn(r.from, r.to); S.trip = 0; route = { to: r.to, t0: performance.now(), done: false };
+  toast('Drive to ' + PLACES[r.to].name + ', ' + (Math.hypot(PLACES[r.to].x - S.x, PLACES[r.to].y - S.y) / 1000).toFixed(1) + ' km away', 3.5);
+}
 $('bGoKB').onclick = () => { closeSheet(); goPlace($('bGoKB').dataset.to || 'kb'); };
 $('bLook').onclick = () => { closeSheet(); lookKey = Math.PI; setTimeout(() => { lookKey = 0; }, 2500); };
 // headlights: auto (night or rain), on, off
@@ -1252,7 +1290,7 @@ async function setGfx(level, manual) {
 $('bGfx').onclick = () => { setGfx(S.gfx ? 0 : 1, true); toast(S.gfx ? 'Fast graphics' : 'High graphics, with glow'); };
 
 // ---------- keep the drive between visits ----------
-const saveNow = () => { try { localStorage.setItem('bejaurr.save', JSON.stringify({ x: S.x, y: S.y, h: S.h, cam: S.cam, car: S.car, col: S.col, time: S.time, wx: S.wx, trip: S.trip, manual: S.manual, gfx: S.gfxSet ? S.gfx : -1, wipe: S.wipe, lights: S.lights | 0 })); } catch (_) {} };
+const saveNow = () => { try { localStorage.setItem('bejaurr.save', JSON.stringify({ x: S.x, y: S.y, h: S.h, cam: S.cam, car: S.car, col: S.col, time: S.time, wx: S.wx, trip: S.trip, manual: S.manual, gfx: S.gfxSet ? S.gfx : -1, wipe: S.wipe, lights: S.lights | 0, route: S.route })); } catch (_) {} };
 setInterval(() => { if (running && !inGarage) saveNow(); }, 5000);
 addEventListener('pagehide', saveNow);
 
@@ -1488,7 +1526,8 @@ function frame(now) {
     const rr = road || nearest(segs, S.x, S.y); $('rname').textContent = rr && rr.d < rr.s.w / 2 + 12 ? rr.s.name : 'Off road';
     const rn = rr && rr.d < rr.s.w / 2 + 12 ? rr.s.name : 'Off road'; $('rchip').textContent = !rr || rn === 'Off road' ? '—' : rr.s.trunk ? 'HW' : /^(Simpang|Spg)/i.test(rn) ? 'SPG' : /^Lorong/i.test(rn) ? 'LRG' : 'JLN';
     $('sNow').textContent = rn; $('sTrip').textContent = (S.trip / 1000).toFixed(1) + ' km'; $('sAvg').textContent = Math.round(S.tRun > 1 ? S.trip / S.tRun * 3.6 : 0) + ' km/h'; $('sMax').textContent = Math.round(S.vmaxSeen * 3.6) + ' km/h'; $('sHits').textContent = S.hits;
-    nextT -= .2; if (nextT <= 0) { nextT = 1; const nx = nextRoad(rn); $('rnext').textContent = nx ? 'next ' + fmtD(nx.d) : ''; $('sNext').textContent = nx ? nx.name : '–'; $('sNextD').textContent = nx ? fmtD(nx.d) : ''; const d = new Date(), hh = (d.getUTCHours() + 8) % 24; $('sClock').textContent = S.time ? ['12:00', '18:40', '22:00'][curTime] : String(hh).padStart(2, '0') + ':' + String(d.getUTCMinutes()).padStart(2, '0'); $('sTime').textContent = TN[curTime] + (S.time ? '' : ' · live'); $('sWx').textContent = WN[curWx] + (S.wx === 4 ? ' · changing' : S.wx ? '' : ' · live'); }
+    nextT -= .2; if (nextT <= 0) { nextT = 1; const nx = nextRoad(rn); $('rnext').textContent = nx ? 'next ' + fmtD(nx.d) : '';
+      if (route && !route.done) { const P = PLACES[route.to], dd = Math.hypot(P.x - S.x, P.y - S.y); $('rnext').textContent = P.name + ' ' + fmtD(dd); if (dd < 350) { route.done = true; const secs = (performance.now() - route.t0) / 1000; toast('You reached ' + P.name + ' in ' + Math.floor(secs / 60) + ' min ' + Math.round(secs % 60) + ' s', 5); } } $('sNext').textContent = nx ? nx.name : '–'; $('sNextD').textContent = nx ? fmtD(nx.d) : ''; const d = new Date(), hh = (d.getUTCHours() + 8) % 24; $('sClock').textContent = S.time ? ['12:00', '18:40', '22:00'][curTime] : String(hh).padStart(2, '0') + ':' + String(d.getUTCMinutes()).padStart(2, '0'); $('sTime').textContent = TN[curTime] + (S.time ? '' : ' · live'); $('sWx').textContent = WN[curWx] + (S.wx === 4 ? ' · changing' : S.wx ? '' : ' · live'); }
     $('trip').textContent = 'Trip ' + (S.trip / 1000).toFixed(1) + ' km · avg ' + Math.round(S.tRun > 1 ? S.trip / S.tRun * 3.6 : 0) + ' · max ' + Math.round(S.vmaxSeen * 3.6) + ' km/h · hits ' + S.hits;
     drawMap();
   }
@@ -1505,6 +1544,7 @@ const boot = async d => {
   if (!d || typeof d.x !== 'number') { try { d = JSON.parse(localStorage.getItem('bejaurr.save') || 'null') || d; } catch (_) {} }
   await SKY.ready;
   if (d && typeof d.x === 'number') { Object.assign(S, { x: d.x, y: d.y, h: d.h, cam: d.cam | 0, car: clamp(d.car | 0, 0, CARS.length - 1), col: clamp(d.col | 0, 0, PAINT.length - 1), time: (d.time | 0) % 4, wx: (d.wx | 0) % 5, trip: +d.trip || 0 }); camLabel(); }
+  if (d && d.route) { S.route = d.route; pickRoute(S.route); }
   if (d && d.lights) { S.lights = d.lights % 3; $('bLights').innerHTML = 'Headlights: <b>' + LIGHTS[S.lights] + '</b>'; }
   if (d && d.manual) setManual(true); if (d && d.wipe) { S.wipe = d.wipe % 3; $('bWipe').innerHTML = 'Wipers: <b>' + WIPE[S.wipe] + '</b>'; } if (d && d.gfx >= 0 && d.gfx !== undefined) { S.gfx = d.gfx; S.gfxSet = true; }
   setGfx(S.gfx); setPlayerCar(); applyAtmos(); fetchWeather(); loadPhotoTextures(); camSnap = true; t0 = last = performance.now(); requestAnimationFrame(frame); $('go').disabled = false; $('load').textContent = ''; setTimeout(applyQuery, 0);
@@ -1521,11 +1561,12 @@ function applyQuery() {
   if (ti >= 0 || wi >= 0) applyAtmos();
   const cm = ['chase', 'bonnet', 'high', 'orbit'].indexOf(q('camera')); if (cm >= 0) { S.cam = cm; camLabel(); }
   if (q('graphics') === 'fast') setGfx(1, true);
+  if (ROUTES.some(r => r.id === q('route') && !r.soon)) pickRoute(q('route'));
   if (q('start') === 'kb') goPlace('kb');
   if (q('start') === 'highway') { let best = null; for (const w of roads) if (isTrunk(w)) for (let k = 0; k < w.p.length - 1; k++) { const [x0, y0] = w.p[k], [x1, y1] = w.p[k + 1], l = Math.hypot(x1 - x0, y1 - y0); if (!best || l > best.l) best = { l, x0, y0, x1, y1 }; } if (best) { const h = Math.atan2(best.y1 - best.y0, best.x1 - best.x0), f = Math.min(.5, 60 / best.l); S.h = h; S.x = best.x0 + (best.x1 - best.x0) * f + Math.sin(h) * 1.9; S.y = best.y0 + (best.y1 - best.y0) * f - Math.cos(h) * 1.9; S.v = 0; camSnap = true; } }
   if (q('drive') === '1') { $('go').onclick(); if (q('auto') === '1') setTimeout(() => setAuto(true), 300); }
 }
-$('go').onclick = () => { $('garage').classList.add('hide'); inGarage = false; running = true; camSnap = true; startAudio(); if (actx && actx.state === 'suspended') actx.resume().catch(() => {}); };
+$('go').onclick = () => { startRoute(S.route); $('garage').classList.add('hide'); inGarage = false; running = true; camSnap = true; startAudio(); if (actx && actx.state === 'suspended') actx.resume().catch(() => {}); };
 })();
 </script>
 </body>
