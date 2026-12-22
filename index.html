@@ -582,7 +582,11 @@ const yellowMat = new THREE.MeshStandardMaterial({ color: L(0xe3b81a), roughness
   for (const w of roads) {
     curW = w; const ry = RY[w.t] + .04, y = (x, z) => H(x, z) + ry, h = RW[w.t] / 2 - .45;
     // a highway carriageway: hard shoulder on the left, two lanes, a thin strip by the median (left is -n here)
-    if (isTrunk(w)) { dashes(W, w.p, -3.2, .2, y, 6, 0); dashes(W, w.p, .45, .16, y, 3, 7); dashes(W, w.p, 4.1, .2, y, 6, 0); }
+    if (isTrunk(w)) { dashes(W, w.p, -3.2, .2, y, 6, 0); dashes(W, w.p, .45, .16, y, 3, 7); dashes(W, w.p, 4.1, .2, y, 6, 0);
+      let next = 300 + ((w.p[0][0] * 7 + w.p[0][1] * 3) % 500 + 500) % 500, run = 0;
+      for (let i = 1; i < w.p.length; i++) { const [ax, ay] = w.p[i - 1], [bx, by] = w.p[i], len = Math.hypot(bx - ax, by - ay); if (len < .01) continue; const ux = (bx - ax) / len, uy = (by - ay) / len, nx = -uy, ny = ux;
+        while (next < run + len) { const s0 = next - run; for (let k = 0; k < 6; k++) { const sb = s0 + k * 4.5; if (sb > len) break; const cx = ax + ux * sb, cy = ay + uy * sb; for (const [o0, o1] of [[-2.95, .2], [.7, 3.85]]) { const p0 = [cx + nx * o0, cy + ny * o0], p1 = [cx + nx * o1, cy + ny * o1]; if (!onOtherRoad((p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2, curW, -.3)) ribbon([p0, p1], .5, y, Y.P, Y.I); } } next += 900; }
+        run += len; } }
     else if (w.t === 'P' || w.t === 'S') { dashes(W, w.p, 0, .16, y, 3, 6); dashes(W, w.p, h, .16, y, 6, 0); dashes(W, w.p, -h, .16, y, 6, 0); }
     else if (w.t === 'T') { dashes(W, w.p, 0, .14, y, 2.5, 6); dashes(W, w.p, h - .1, .13, y, 6, 0); dashes(W, w.p, -h + .1, .13, y, 6, 0); }
   }
@@ -795,6 +799,92 @@ const lampGlowMat = new THREE.MeshBasicMaterial({ map: glowTex, transparent: tru
   spots.forEach(([x, y, a], i) => { q.setFromEuler(e.set(0, -a, 0)); m.compose(new THREE.Vector3(x, H(x, y), y), q, one); for (const im of [pole, arm, head, glow]) im.setMatrixAt(i, m); });
   for (const im of [pole, arm, head, glow]) { im.frustumCulled = false; scene.add(im); }
   pole.castShadow = true; glow.visible = false; scene.userData.lampGlow = glow;
+}
+
+// ---------- power pylons and lines beside the highways (one line, on the verge of the eastbound carriageway) ----------
+{
+  const spots = [], wires = [];
+  for (const w of roads) if (isTrunk(w)) {
+    const p0 = w.p[0], p1 = w.p[w.p.length - 1]; if (p1[0] - p0[0] < 0) continue;
+    let acc = 160, prev = null;
+    for (let i = 1; i < w.p.length; i++) { const [ax, ay] = w.p[i - 1], [bx, by] = w.p[i], len = Math.hypot(bx - ax, by - ay); if (len < .1) continue; const ux = (bx - ax) / len, uy = (by - ay) / len;
+      for (let s = acc; s < len; s += 330) { const off = RW.P / 2 + 38, x = ax + ux * s + uy * off, y = ay + uy * s - ux * off; let ok = !townAt(x, y) && !onWater(x, y) && !nearBuilding(x, y, 6); if (ok) for (const sg of segs.near(x, y, 1)) if (segDist(sg, x, y).d < sg.w / 2 + 12) { ok = false; break; }
+        const a = Math.atan2(uy, ux); if (ok) { const pt = [x, y, a]; spots.push(pt); if (prev && Math.hypot(prev[0] - x, prev[1] - y) < 420) wires.push([prev, pt]); prev = pt; } else prev = null; }
+      acc = ((acc - len) % 330 + 330) % 330; } }
+  if (spots.length) {
+    const parts = [], Hh = 34, legs = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
+    for (const [sx, sz] of legs) { const g = new THREE.BoxGeometry(.28, Hh, .28); const m = new THREE.Matrix4().makeTranslation(sx * 2.4, Hh / 2, sz * 2.4); m.multiply(new THREE.Matrix4().makeRotationAxis(new THREE.Vector3(sz, 0, -sx).normalize(), .065)); parts.push([g, m]); }
+    for (let k = 1; k < 7; k++) { const y = k * Hh / 7, wd = 4.8 * (1 - y / Hh * .82); for (const r of [0, Math.PI / 2]) parts.push([new THREE.BoxGeometry(wd, .14, .14), M4(0, y, 0, 0, r, 0).multiply(new THREE.Matrix4().makeTranslation(0, 0, wd / 2))], [new THREE.BoxGeometry(wd, .14, .14), M4(0, y, 0, 0, r, 0).multiply(new THREE.Matrix4().makeTranslation(0, 0, -wd / 2))]); }
+    for (let k = 0; k < 6; k++) { const y0 = k * Hh / 7, y1 = (k + 1) * Hh / 7, wd = 4.8 * (1 - (y0 + y1) / 2 / Hh * .82), d = Math.hypot(wd, y1 - y0); for (const r of [0, Math.PI / 2, Math.PI, Math.PI * 1.5]) parts.push([new THREE.BoxGeometry(.1, d, .1), M4(0, (y0 + y1) / 2, 0, 0, r, 0).multiply(new THREE.Matrix4().makeTranslation(0, 0, wd / 2)).multiply(new THREE.Matrix4().makeRotationZ(Math.atan2(wd, y1 - y0) * (k % 2 ? 1 : -1)))]); }
+    for (const [y, wd] of [[Hh * .62, 13], [Hh * .78, 11], [Hh * .93, 9]]) parts.push([new THREE.BoxGeometry(.3, .35, wd), M4(0, y, 0)]);
+    parts.push([new THREE.ConeGeometry(.5, 3, 4), M4(0, Hh + 1.3, 0)]);
+    const tg = mergeGeos(parts.map(([g, m]) => [g, m, L(0x9aa0a6)]));
+    const im = new THREE.InstancedMesh(tg, new THREE.MeshStandardMaterial({ vertexColors: true, metalness: .6, roughness: .45 }), spots.length), mm = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), one = new THREE.Vector3(1, 1, 1);
+    spots.forEach(([x, y, a], i) => { q.setFromEuler(e.set(0, -a, 0)); mm.compose(new THREE.Vector3(x, H(x, y), y), q, one); im.setMatrixAt(i, mm); });
+    im.castShadow = true; scene.add(im);
+    // three cables between neighbouring pylons, sagging
+    const LP = []; for (const [a, b] of wires) { for (const [y, wd] of [[Hh * .62, 13], [Hh * .78, 11], [Hh * .93, 9]]) for (const sd of [-1, 1]) { const f = p => { const lz = sd * (wd / 2 - .2); return [p[0] - Math.sin(p[2]) * lz, p[1] + Math.cos(p[2]) * lz]; }; const A = f(a), B = f(b), ha = H(a[0], a[1]) + y - .4, hb = H(b[0], b[1]) + y - .4, n = 10, sag = Math.hypot(B[0] - A[0], B[1] - A[1]) * .03; let px = A[0], py = ha, pz = A[1]; for (let k = 1; k <= n; k++) { const t = k / n, x = A[0] + (B[0] - A[0]) * t, z = A[1] + (B[1] - A[1]) * t, yy = ha + (hb - ha) * t - sag * 4 * t * (1 - t); LP.push(px, py, pz, x, yy, z); px = x; py = yy; pz = z; } } }
+    const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute(LP, 3));
+    const lines = new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ color: L(0x2c2f33) })); lines.frustumCulled = false; scene.add(lines);
+  }
+}
+
+// ---------- Jerudong Park gate: the big sign wall with its water cascade, and the golden Crystal Arch (own models, after photos of the place) ----------
+const LANDMARK = { water: null, arch: null, base: null };
+{
+  const L_ = L;
+  const clear = (x, y, r) => { for (const sg of segs.near(x, y, 2)) { if (segDist(sg, x, y).d < sg.w / 2 + r) return false; } return !nearBuilding(x, y, r * .5) && !onWater(x, y); };
+  const spot = (x, y, r) => { if (clear(x, y, r)) return [x, y]; for (let d = 6; d < 120; d += 6) for (let k = 0; k < 16; k++) { const a = k / 16 * Math.PI * 2, px = x + Math.cos(a) * d, py = y + Math.sin(a) * d; if (clear(px, py, r)) return [px, py]; } return null; };
+  // the road beside the gate, to face things toward it
+  const gx = 57440, gy = -36668; let road = null; for (const sg of segs.near(gx, gy, 2)) { const q = segDist(sg, gx, gy); if (!road || q.d < road.d) road = { ...q, sg }; }
+  const along = road ? Math.atan2(road.sg.by - road.sg.ay, road.sg.bx - road.sg.ax) : 0;
+  const nx = -Math.sin(along), ny = Math.cos(along); // a side of the road
+  const place = (grp, x, y, face) => { grp.position.set(x, H(x, y), y); grp.rotation.y = -face; scene.add(grp); };
+  // sign wall: a long low wall with a cream cap, a green lettered face, a cascade under it and a pool in front behind a chain fence
+  const sw = spot(gx + nx * 22, gy + ny * 22, 14); LANDMARK.sw = sw;
+  if (sw) {
+    const g = new THREE.Group(), L = 30;
+    const cream = new THREE.MeshStandardMaterial({ color: L_(0xe8dca8), roughness: .7 }), stone = new THREE.MeshStandardMaterial({ color: L_(0xbdb6a4), roughness: .85 }), gold = new THREE.MeshStandardMaterial({ color: L_(0xd9b33a), roughness: .35, metalness: .6 });
+    const txt = texOf(cnv(1024, 128, (c, w, h) => { c.fillStyle = '#3f8f68'; c.fillRect(0, 0, w, h); c.strokeStyle = '#f3f0e4'; c.lineWidth = 3; c.strokeRect(4, 4, w - 8, h - 8); c.fillStyle = '#f6f4ea'; c.font = 'italic 800 92px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('JERUDONG PARK', w / 2, h / 2 + 4); }));
+    txt.wrapS = txt.wrapT = THREE.ClampToEdgeWrapping; txt.repeat.set(1, 1);
+    const face = new THREE.Mesh(new THREE.PlaneGeometry(L - 2, 2.4), new THREE.MeshStandardMaterial({ map: txt, roughness: .6 })); face.position.set(0, 2.55, .42); face.rotation.x = -.12;
+    const wall = new THREE.Mesh(new THREE.BoxGeometry(L, 1.6, .8), stone); wall.position.y = .8;
+    const back = new THREE.Mesh(new THREE.BoxGeometry(L, 2.8, .7), cream); back.position.set(0, 2.5, -.05);
+    const cap = new THREE.Mesh(new THREE.BoxGeometry(L + .6, .35, 1.1), gold); cap.position.set(0, 4.05, 0);
+    const wt = texOf(cnv(64, 256, (c, w, h) => { for (let y = 0; y < h; y++) { const v = 170 + Math.random() * 85 | 0; c.fillStyle = `rgba(${v},${v + 10 > 255 ? 255 : v + 10},255,${.55 + Math.random() * .35})`; c.fillRect(0, y, w, 1); } for (let i = 0; i < 90; i++) { c.fillStyle = 'rgba(255,255,255,.8)'; c.fillRect(Math.random() * w, Math.random() * h, 1 + Math.random() * 2, 6 + Math.random() * 20); } }));
+    wt.repeat.set(14, 1); LANDMARK.water = wt;
+    const fall = new THREE.Mesh(new THREE.PlaneGeometry(L - 3, 1.5), new THREE.MeshStandardMaterial({ map: wt, transparent: true, roughness: .1, metalness: .1, emissive: L_(0x1a3340) })); fall.position.set(0, .85, .43);
+    const pool = new THREE.Mesh(new THREE.BoxGeometry(L, .25, 3.2), new THREE.MeshStandardMaterial({ color: L_(0x2d6f86), roughness: .08, metalness: .2 })); pool.position.set(0, .12, 2.1);
+    const rim = new THREE.Mesh(new THREE.BoxGeometry(L + .4, .4, .3), stone); rim.position.set(0, .2, 3.8);
+    g.add(wall, back, cap, face, fall, pool, rim);
+    const post = new THREE.BoxGeometry(.32, .9, .32), pm = new THREE.MeshStandardMaterial({ color: L_(0x8d8a84), roughness: .9 }), chainM = new THREE.MeshStandardMaterial({ color: L_(0x55575a), roughness: .5, metalness: .6 });
+    for (let i = 0; i <= 8; i++) { const p = new THREE.Mesh(post, pm); p.position.set(-L / 2 + i * L / 8, .45, 6); g.add(p); if (i < 8) { const ch = new THREE.Mesh(new THREE.CylinderGeometry(.025, .025, L / 8, 4), chainM); ch.rotation.z = Math.PI / 2; ch.position.set(-L / 2 + (i + .5) * L / 8, .62, 6); g.add(ch); } }
+    const ang = Math.atan2(gy - sw[1], gx - sw[0]); // face the road
+    place(g, sw[0], sw[1], ang - Math.PI / 2);
+    g.traverse(m => { if (m.isMesh) { m.castShadow = m.receiveShadow = true; } });
+  }
+  // Crystal Arch: two golden arches crossed over a round fountain, a crown on top
+  const ca = spot(gx + nx * 70, gy + ny * 70, 18); LANDMARK.ca = ca;
+  if (ca) {
+    const g = new THREE.Group(), goldM = new THREE.MeshStandardMaterial({ color: L_(0xe0b84a), roughness: .28, metalness: .85, emissive: L_(0xffcc66), emissiveIntensity: 0 });
+    LANDMARK.arch = goldM;
+    const span = 9, hgt = 21;
+    for (const rot of [0, Math.PI / 2]) for (const side of [-1, 1]) {
+      const pts = []; for (let i = 0; i <= 20; i++) { const t = i / 20, x = side * span * (1 - t * .92) * Math.cos(t * Math.PI * .25) , y = hgt * Math.sin(t * Math.PI / 2); pts.push(new THREE.Vector3(x, y, 0)); }
+      const tube = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 40, .55, 10), goldM); tube.rotation.y = rot; g.add(tube);
+    }
+    const crown = new THREE.Mesh(new THREE.TorusGeometry(2.6, .35, 10, 32), goldM); crown.position.y = hgt + .6; crown.rotation.x = Math.PI / 2; g.add(crown);
+    const ball = new THREE.Mesh(new THREE.SphereGeometry(1.3, 20, 14), goldM); ball.position.y = hgt + 1.8; g.add(ball);
+    const white = new THREE.MeshStandardMaterial({ color: L_(0xf1efe8), roughness: .5 }), baseGlow = new THREE.MeshStandardMaterial({ color: L_(0x6b4bb8), roughness: .4, emissive: L_(0x7a4dff), emissiveIntensity: 0 });
+    LANDMARK.base = baseGlow;
+    const basin = new THREE.Mesh(new THREE.CylinderGeometry(12, 12.4, .8, 48), white); basin.position.y = .4; g.add(basin);
+    const band = new THREE.Mesh(new THREE.CylinderGeometry(12.45, 12.45, .25, 48, 1, true), baseGlow); band.position.y = .55; g.add(band);
+    const water = new THREE.Mesh(new THREE.CylinderGeometry(11.5, 11.5, .1, 48), new THREE.MeshStandardMaterial({ color: L_(0x3d86a3), roughness: .05, metalness: .2 })); water.position.y = .78; g.add(water);
+    [[4, 1.4], [2.8, 2.6], [1.7, 3.6], [.9, 4.4]].forEach(([r, y]) => { const t = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 1.1, .5, 32), white); t.position.y = y; g.add(t); });
+    const jet = new THREE.Mesh(new THREE.ConeGeometry(.7, 3, 16, 1, true), new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: .55, roughness: .1 })); jet.position.y = 6.2; g.add(jet);
+    place(g, ca[0], ca[1], along);
+    g.traverse(m => { if (m.isMesh) m.castShadow = m.receiveShadow = true; });
+  }
 }
 
 // ---------- marker posts on rural verges (white with a red reflector) ----------
@@ -1088,6 +1178,7 @@ const mkRoute = (pts, oneway, w, speed) => { const cum = [0]; for (let i = 1; i 
   for (const p of L2) mkRoute(p, true, RW.P, 27.8); }
 for (const p of routeOf(roads.filter(w => w.t === 'P' && !isTrunk(w)).map(w => w.p))) mkRoute(p, false, RW.P, 19.4);
 for (const p of routeOf(roads.filter(w => w.t === 'S').map(w => w.p))) if (plen(p) > 300) mkRoute(p, false, RW.S, 16.7);
+const aroutes = routes.slice(); { const n0 = routes.length; for (const p of routeOf(roads.filter(w => w.t === 'S').map(w => w.p))) if (plen(p) > 30 && plen(p) <= 300) mkRoute(p, false, RW.S, 13.9); for (const p of routeOf(roads.filter(w => w.t === 'T').map(w => w.p))) if (plen(p) > 30) mkRoute(p, false, RW.T, 13.9); for (const w of roads) if (w.t === 'R' && plen(w.p) > 12) mkRoute(w.p, false, RW.R, 11.1); aroutes.push(...routes.splice(n0)); }
 for (const p of routeOf(roads.filter(w => w.t === 'T').map(w => w.p))) if (plen(p) > 300) mkRoute(p, false, RW.T, 13.9);
 for (const w of roads) if (w.t === 'R' && plen(w.p) > 900) mkRoute(w.p, false, RW.R, 11.1);
 const posOn = (r, s, out) => { s = clamp(s, 0, r.len); let lo = 0, hi = r.cum.length - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (r.cum[m] <= s) lo = m; else hi = m; } const a = r.pts[lo], b = r.pts[hi], sl = r.cum[hi] - r.cum[lo] || 1, t = (s - r.cum[lo]) / sl; out.x = a[0] + (b[0] - a[0]) * t; out.y = a[1] + (b[1] - a[1]) * t; out.h = Math.atan2(b[1] - a[1], b[0] - a[0]); return out; };
@@ -1195,12 +1286,13 @@ const ROUTES = [
   { id: 'tengah', name: 'Jalan Tengah', sub: 'Seria town, the main street' },
   { id: 'seria-kb', name: 'Seria → Kuala Belait', sub: 'About 14 km west on the highway', from: 'seriaHw', to: 'kb' },
   { id: 'kb-seria', name: 'Kuala Belait → Seria', sub: 'About 14 km east on the highway', from: 'kb', to: 'seria' },
-  { id: 'jer-kb', name: 'Jerudong → Kuala Belait', sub: 'About 85 km west through Tutong and Seria', from: 'jerHw', to: 'kb' },
-  { id: 'kb-jer', name: 'Kuala Belait → Jerudong', sub: 'About 85 km east through Seria and Tutong', from: 'kb', to: 'jer' },
-  { id: 'seria-jer', name: 'Seria → Jerudong', sub: 'About 70 km east on the highways', from: 'seriaHw', to: 'jer' },
+  { id: 'jer-kb', name: 'Jerudong Park → Kuala Belait', sub: 'Start at the park, west through Tutong and Seria', from: 'jerPark', to: 'kb' },
+  { id: 'kb-jer', name: 'Kuala Belait → Jerudong Park', sub: 'East through Seria and Tutong to the park', from: 'kb', to: 'jerPark' },
+  { id: 'seria-jer', name: 'Seria → Jerudong Park', sub: 'East on the highways to the park', from: 'seriaHw', to: 'jerPark' },
   { id: 'tutong', name: 'Tutong town', sub: 'Drive around Pekan Tutong', from: 'tutong', to: 'jer' }];
 PLACES.seriaHw = { name: 'Seria', x: 1400, y: 1100, trunk: true };
 PLACES.jerHw = { name: 'Jerudong', x: 54530, y: -35470, trunk: true };
+PLACES.jerPark = { name: 'Jerudong Park', x: 57440, y: -36668 }; // Simpang 591 by the Jerudong Park Playground (OpenStreetMap)
 let route = null, routeDirty = true; document.body.classList.add('ingarage');
 $('routes').innerHTML = ROUTES.map(r => `<button data-route="${r.id}" aria-pressed="false"${r.soon ? ' disabled' : ''}><b>${r.name}</b><i>${r.sub}</i></button>`).join('');
 const pickRoute = id => { S.route = id; for (const b of document.querySelectorAll('[data-route]')) { b.setAttribute('aria-pressed', b.dataset.route === id); if (b.dataset.route === id) $('routes').scrollLeft = Math.max(0, b.offsetLeft - 16); } };
@@ -1220,6 +1312,8 @@ function startRoute(id) {
   if (!r || r.id === 'free' || r.soon) return;
   if (r.id === 'tengah') { startAt(); S.trip = 0; camSnap = true; bldT = 0; return; }
   placeOn(r.from, r.to); S.trip = 0; route = { to: r.to, t0: performance.now(), done: false };
+  // face the way the route actually leaves, so a start on a side road doesn't begin with a U-turn
+  { const f = apFind(); if (f) { const pl = navPlan(f.r, f.s, r.to); if (pl && pl[0] && pl[0].r === f.r) { posOn(f.r, f.s, apP); const h = pl[0].dir > 0 ? apP.h : apP.h + Math.PI; if (Math.cos(h - S.h) < 0) { S.h = h; S.x = apP.x + Math.sin(h) * 1.9; S.y = apP.y - Math.cos(h) * 1.9; } } } }
   toast('Drive to ' + PLACES[r.to].name + ', ' + (Math.hypot(PLACES[r.to].x - S.x, PLACES[r.to].y - S.y) / 1000).toFixed(1) + ' km away', 3.5);
 }
 $('bGoKB').onclick = () => { closeSheet(); goPlace($('bGoKB').dataset.to || 'kb'); };
@@ -1246,36 +1340,98 @@ let toastT = 0;
 function toast(msg, secs = 2.6) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), secs * 1000); }
 
 // ---------- auto drive: follows the main roads, keeps left, slows for bends and cars ahead ----------
-const AP = { r: null, s: 0, dir: 1, lo: null, lt: 1.375, lead: 0 }, apP = { x: 0, y: 0, h: 0 }, apQ = { x: 0, y: 0, h: 0 };
-function apFind() { let best = null; for (const r of routes) for (let s = 0; s <= r.len; s += 6) { posOn(r, s, apP); const d = Math.hypot(apP.x - S.x, apP.y - S.y); if (d > 30 || (best && d >= best.d)) continue; let dir = Math.cos(apP.h - S.h) >= 0 ? 1 : -1; if (r.oneway && dir < 0) continue; best = { d, r, s, dir }; } return best; }
-function apNext() { const r0 = AP.r; posOn(r0, AP.dir > 0 ? r0.len : 0, apP); const hEnd = AP.dir > 0 ? apP.h : apP.h + Math.PI; let best = null; for (const r of routes) { if (r === r0) continue; for (const [s, dir] of [[0, 1], [r.len, -1]]) { if (r.oneway && dir < 0) continue; posOn(r, s, apQ); const d = Math.hypot(apQ.x - apP.x, apQ.y - apP.y); if (d > 30) continue; const hq = dir > 0 ? apQ.h : apQ.h + Math.PI, dh = Math.abs(Math.atan2(Math.sin(hq - hEnd), Math.cos(hq - hEnd))), sc = d + dh * 25; if (dh < 1.7 && (!best || sc < best.sc)) best = { r, s, dir, sc }; } } return best; }
+const AP = { r: null, s: 0, dir: 1, lo: null, lt: 1.375, lead: 0, plan: null, leg: 0 }, apP = { x: 0, y: 0, h: 0 }, apQ = { x: 0, y: 0, h: 0 };
+function apFind() { let best = null; for (const r of aroutes) for (let s = 0; s <= r.len; s += 6) { posOn(r, s, apP); const d = Math.hypot(apP.x - S.x, apP.y - S.y); if (d > 30 || (best && d >= best.d)) continue; let dir = Math.cos(apP.h - S.h) >= 0 ? 1 : -1; if (r.oneway && dir < 0) continue; best = { d, r, s, dir }; } return best; }
+// ---------- the way to a place over the auto-drive roads: junction graph + Dijkstra, driven as legs ----------
+const NAVG = { built: false, nodes: [], adj: [], byRoute: [] };
+function navBuild() {
+  if (NAVG.built) return; NAVG.built = true;
+  const key = (x, y) => Math.round(x * 2) + ',' + Math.round(y * 2), at = new Map(), cuts = aroutes.map(r => new Set([0, r.len]));
+  aroutes.forEach((r, i) => r.pts.forEach((p, k) => { const kk = key(p[0], p[1]); let a = at.get(kk); if (!a) at.set(kk, a = []); a.push({ i, s: r.cum[k] }); }));
+  const joins = [];
+  for (const a of at.values()) { const ids = new Set(a.map(o => o.i)); if (ids.size < 2) continue; for (const o of a) cuts[o.i].add(o.s); joins.push(a); }
+  // road ends that stop near (not on) another road: join to its nearest point
+  const pg = new Grid(40); aroutes.forEach((r, i) => { for (let k = 1; k < r.pts.length; k++) { const [ax, ay] = r.pts[k - 1], [bx, by] = r.pts[k]; pg.add({ i, k, ax, ay, bx, by }, Math.min(ax, bx), Math.min(ay, by), Math.max(ax, bx), Math.max(ay, by)); } });
+  aroutes.forEach((r, i) => { for (const e of [0, 1]) { const [x, y] = e ? r.pts[r.pts.length - 1] : r.pts[0]; let best = null; for (const sg of pg.near(x, y, 1)) { if (sg.i === i) continue; const q = segDist(sg, x, y); if (q.d < 14 && (!best || q.d < best.d)) best = { d: q.d, i: sg.i, s: aroutes[sg.i].cum[sg.k - 1] + q.t * Math.hypot(sg.bx - sg.ax, sg.by - sg.ay) }; } if (best) { cuts[best.i].add(best.s); joins.push([{ i, s: e ? r.len : 0 }, { i: best.i, s: best.s }]); } } });
+  // town streets that meet without sharing a point (simplified map lines, dual carriageways): join two-way roads whose points come within 9 m
+  { const vg = new Grid(20); aroutes.forEach((r, i) => { if (r.oneway) return; r.pts.forEach((p, k) => vg.add({ i, s: r.cum[k], x: p[0], y: p[1] }, p[0], p[1], p[0], p[1])); });
+    aroutes.forEach((r, i) => { if (r.oneway) return; r.pts.forEach((p, k) => { for (const o of vg.near(p[0], p[1], 1)) { if (o.i <= i || Math.hypot(o.x - p[0], o.y - p[1]) > 9) continue; cuts[i].add(r.cum[k]); cuts[o.i].add(o.s); joins.push([{ i, s: r.cum[k] }, { i: o.i, s: o.s }]); } }); }); }
+  const N = NAVG.nodes, A = NAVG.adj, id = new Map();
+  aroutes.forEach((r, i) => { const ss = [...cuts[i]].sort((a, b) => a - b), list = []; for (const sv of ss) { if (list.length && sv - N[list[list.length - 1]].s < .5) continue; const n = N.length; N.push({ i, s: sv }); A.push([]); list.push(n); id.set(i + ':' + Math.round(sv * 2), n); } NAVG.byRoute.push(list);
+    for (let k = 1; k < list.length; k++) { const a = list[k - 1], b = list[k], d = N[b].s - N[a].s; A[a].push([b, d, 1]); if (!r.oneway) A[b].push([a, d, -1]); } });
+  const nodeAt = o => { const list = NAVG.byRoute[o.i]; let best = list[0], bd = 1e9; for (const n of list) { const d = Math.abs(N[n].s - o.s); if (d < bd) { bd = d; best = n; } } return best; };
+  for (const a of joins) { const ns = [...new Set(a.map(nodeAt))]; for (const x of ns) for (const y of ns) if (x !== y && N[x].i !== N[y].i) A[x].push([y, 6, 0]); }
+}
+// plan legs from (r, s, dir allowed) to place k: [{ r, s0, s1, dir }]
+function navPlan(r0, s0, k) {
+  navBuild(); const P = PLACES[k], N = NAVG.nodes, A = NAVG.adj, i0 = aroutes.indexOf(r0); if (i0 < 0 || !P) return null;
+  // goal: the nearest point of any auto road to the place
+  let gi = -1, gs = 0, gd = 1e9; aroutes.forEach((r, i) => { for (let q = 0; q < r.pts.length; q++) { const d = Math.hypot(r.pts[q][0] - P.x, r.pts[q][1] - P.y); if (d < gd) { gd = d; gi = i; gs = r.cum[q]; } } });
+  if (gi < 0 || gd > 600) return null;
+  const n = N.length, D = new Float64Array(n + 1).fill(Infinity), prev = new Int32Array(n + 1).fill(-1), pdir = new Int8Array(n + 1), H = [];
+  const push = (d, v) => { H.push([d, v]); let c = H.length - 1; while (c > 0) { const p = (c - 1) >> 1; if (H[p][0] <= H[c][0]) break; [H[p], H[c]] = [H[c], H[p]]; c = p; } };
+  const pop = () => { const top = H[0], last = H.pop(); if (H.length) { H[0] = last; let c = 0; for (;;) { const l = 2 * c + 1, rr = l + 1; let m = c; if (l < H.length && H[l][0] < H[m][0]) m = l; if (rr < H.length && H[rr][0] < H[m][0]) m = rr; if (m === c) break; [H[m], H[c]] = [H[c], H[m]]; c = m; } } return top; };
+  const START = n; // the car itself
+  for (const nd of NAVG.byRoute[i0]) { const ds = N[nd].s - s0; if (ds >= 0 || !r0.oneway) { const dir = ds >= 0 ? 1 : -1; const c = Math.abs(ds) + (dir !== AP.dir && !r0.oneway ? 40 : 0); if (c < D[nd]) { D[nd] = c; prev[nd] = START; pdir[nd] = dir; push(c, nd); } } }
+  let best = Infinity, bestNode = -1, bestDir = 1;
+  // already on the goal road ahead?
+  if (i0 === gi && (gs >= s0 || !r0.oneway)) { best = Math.abs(gs - s0); bestNode = START; bestDir = gs >= s0 ? 1 : -1; }
+  while (H.length) { const [c, v] = pop(); if (c > D[v] || c >= best) continue; const nv = N[v];
+    if (nv.i === gi && (gs >= nv.s || !aroutes[gi].oneway)) { const t = c + Math.abs(gs - nv.s); if (t < best) { best = t; bestNode = v; bestDir = gs >= nv.s ? 1 : -1; } }
+    for (const [w, d, dir] of A[v]) { const nc = c + d + (dir === 0 ? 0 : 0); if (nc < D[w]) { D[w] = nc; prev[w] = v; pdir[w] = dir; push(nc, w); } } }
+  if (bestNode < 0) return null;
+  // walk back to legs
+  const chain = []; for (let v = bestNode; v !== START && v >= 0; v = prev[v]) chain.push(v); chain.reverse();
+  const legs = []; let cur = { r: r0, s0, s1: s0, dir: 0 };
+  for (const v of chain) { const nv = N[v], rr = aroutes[nv.i];
+    if (rr === cur.r) { cur.s1 = nv.s; if (!cur.dir) cur.dir = nv.s >= cur.s0 ? 1 : -1; }
+    else { if (cur.dir) legs.push(cur); cur = { r: rr, s0: nv.s, s1: nv.s, dir: 0 }; } }
+  if (cur.r === aroutes[gi]) { cur.s1 = gs; } if (!cur.dir) cur.dir = cur.s1 >= cur.s0 ? 1 : -1; if (cur.dir) legs.push(cur);
+  if (!legs.length) legs.push({ r: r0, s0, s1: gs, dir: bestDir });
+  return legs.filter(L => Math.abs(L.s1 - L.s0) > .5 || L === legs[legs.length - 1]);
+}
+// where the plan is d metres ahead of the car: point and heading on the current or a later leg
+function planAt(d, out) {
+  let li = AP.leg, s = AP.s, rem = d;
+  for (;;) { const L = AP.plan[li], left = (L.s1 - s) * L.dir;
+    if (rem <= left || li === AP.plan.length - 1) { posOn(L.r, clamp(s + L.dir * Math.min(rem, Math.max(left, 0)), 0, L.r.len), out); if (L.dir < 0) out.h += Math.PI; return out; }
+    rem -= Math.max(0, left); li++; s = AP.plan[li].s0; }
+}
+function apPlanStart() { AP.plan = null; AP.leg = 0; if (!route || route.done || !AP.r) return; const p = navPlan(AP.r, AP.s, route.to); if (p && p.length) { AP.plan = p; AP.leg = 0; AP.r = p[0].r; AP.dir = p[0].dir; } }
+function apNext() { const r0 = AP.r; posOn(r0, AP.dir > 0 ? r0.len : 0, apP); const hEnd = AP.dir > 0 ? apP.h : apP.h + Math.PI; let best = null; for (const r of aroutes) { if (r === r0) continue; for (const [s, dir] of [[0, 1], [r.len, -1]]) { if (r.oneway && dir < 0) continue; posOn(r, s, apQ); const d = Math.hypot(apQ.x - apP.x, apQ.y - apP.y); if (d > 30) continue; const hq = dir > 0 ? apQ.h : apQ.h + Math.PI, dh = Math.abs(Math.atan2(Math.sin(hq - hEnd), Math.cos(hq - hEnd))), sc = d + dh * 25; if (dh < 1.7 && (!best || sc < best.sc)) best = { r, s, dir, sc }; } } return best; }
 function setAuto(on) {
-  if (on) { const f = apFind(); if (!f) { toast('Auto drive works on the main roads. Drive onto one first.'); on = false; } else { AP.r = f.r; AP.s = f.s; AP.dir = f.dir; cruiseOff(); toast('Auto drive on. Brake or steer to take over.'); } }
+  if (on) { const f = apFind(); if (!f) { toast('Auto drive works on the main roads. Drive onto one first.'); on = false; } else { AP.r = f.r; AP.s = f.s; AP.dir = f.dir; apPlanStart(); cruiseOff(); toast('Auto drive on. Brake or steer to take over.'); } }
   else if (S.auto) toast('Auto drive off');
   S.auto = on; $('bAuto').setAttribute('aria-pressed', on); $('iAuto').classList.toggle('on', on);
 }
+function apDrive(c, r, v, la) { planAt(la, apP); const h = apP.h; return apSteer(c, r, h, (k, out) => planAt(k, out), 10); }
 function autoPilot(c, depth = 0) {
   const r = AP.r; let bs = AP.s, bd = 1e9;
   for (let q = -10; q <= 30; q += 1.5) { const s = AP.s + q * AP.dir; if (s < 0 || s > r.len) continue; posOn(r, s, apP); const d = Math.hypot(apP.x - S.x, apP.y - S.y); if (d < bd) { bd = d; bs = s; } }
   AP.s = bs;
   if (bd > 30) { setAuto(false); return { gas: 0, brake: 1, steer: 0 }; }
   const v = Math.max(0, S.v), la = 7 + v * .8; let st = AP.s + AP.dir * la, uturn = false;
+  if (AP.plan) { const L = AP.plan[AP.leg]; if (L.r !== r) AP.plan = null; else if ((L.s1 - AP.s) * L.dir < 3) { if (AP.leg < AP.plan.length - 1 && depth < 3) { AP.leg++; const nx = AP.plan[AP.leg]; AP.r = nx.r; AP.s = nx.s0; AP.dir = nx.dir; return autoPilot(c, depth + 1); } AP.plan = null; } }
+  if (AP.plan) return apDrive(c, r, v, la);
   if (st > r.len || st < 0) { const nx = apNext(); if (nx && depth < 2 && Math.abs((AP.dir > 0 ? r.len : 0) - AP.s) < 25) { AP.r = nx.r; AP.s = nx.s; AP.dir = nx.dir; return autoPilot(c, depth + 1); } if (Math.abs((AP.dir > 0 ? r.len : 0) - AP.s) < 6) { if (r.oneway) { setAuto(false); return { gas: 0, brake: 1, steer: 0 }; } AP.dir = -AP.dir; uturn = true; } st = clamp(st, 0, r.len); }
-  posOn(r, st, apP); const h = AP.dir > 0 ? apP.h : apP.h + Math.PI; if (!r.oneway) AP.lt = r.w / 4; else if (AP.lt > 2 || AP.lt < -3) AP.lt = 1.375; if (AP.lo === null) AP.lo = AP.lt; AP.lo += clamp(AP.lt - AP.lo, -1.3 / 60, 1.3 / 60) * (r.oneway ? 1 : 30); const lane = AP.lo;
+  posOn(r, st, apP); const h = AP.dir > 0 ? apP.h : apP.h + Math.PI;
+  return apSteer(c, r, h, (d, out) => { posOn(r, clamp(AP.s + AP.dir * d, 0, r.len), out); if (AP.dir < 0) out.h += Math.PI; return out; }, 5, uturn);
+}
+function apSteer(c, r, h, sample, kmax, uturn) { if (!r.oneway) AP.lt = r.w / 4; else if (AP.lt > 2 || AP.lt < -3) AP.lt = 1.375; if (AP.lo === null) AP.lo = AP.lt; AP.lo += clamp(AP.lt - AP.lo, -1.3 / 60, 1.3 / 60) * (r.oneway ? 1 : 30); const lane = AP.lo;
   const tx = apP.x + Math.sin(h) * lane, ty = apP.y - Math.cos(h) * lane;
   const a0 = Math.atan2(ty - S.y, tx - S.x) - S.h, a = Math.atan2(Math.sin(a0), Math.cos(a0)), dist = Math.max(4, Math.hypot(tx - S.x, ty - S.y));
   const want = Math.atan(2 * (c.ax - c.rx) * Math.sin(a) / dist), maxS = c.steer / (1 + Math.abs(S.v) / (curWx > 1 ? 9 : 12));
   const open = r.oneway ? 36.1 : r.speed >= 19 ? 22.2 : r.speed >= 16 ? 19.4 : r.speed >= 13 ? 16.7 : 12.5;
   let vt = Math.min(open, c.vmax * .92), turn = 0;
-  for (let k = 1; k <= 5; k++) { posOn(r, clamp(AP.s + AP.dir * k * 12, 0, r.len), apQ); const hk = AP.dir > 0 ? apQ.h : apQ.h + Math.PI; turn = Math.max(turn, Math.abs(Math.atan2(Math.sin(hk - h), Math.cos(hk - h))) / (k * 12)); }
+  for (let k = 1; k <= kmax; k++) { sample(k * 12, apQ); const hk = apQ.h; turn = Math.max(turn, Math.abs(Math.atan2(Math.sin(hk - h), Math.cos(hk - h))) / (k * 12)); }
   if (turn > 1e-3) vt = Math.min(vt, Math.sqrt(4.2 / turn));
   if (curWx > 1) vt *= .85;
   const fx = Math.cos(S.h), fy = Math.sin(S.h);
   // follow the car in front at about a second and a half; on a highway, pass it in the right lane and come back left
-  let lead = null, rightBusy = false, leftBusy = false;
+  let lead = null, rightBusy = false, leftBusy = false, block = null;
   for (const t of traffic) { if (!t.car.grp.visible && Math.hypot(t.x - S.x, t.y - S.y) > 400) continue; const dx = t.x - S.x, dy = t.y - S.y, ah = dx * fx + dy * fy, sl = dx * fy - dy * fx;
     if (Math.abs(sl) < 1.9 && ah > 0 && ah < 160 && (!lead || ah < lead.ah)) lead = { ah, v: t.v, t };
-    if (ah > 0 && ah < 24 && Math.abs(sl) < 3.6) vt = Math.min(vt, Math.max(0, (ah - 9) * .6));
+    if (ah > 0 && ah < 24 && Math.abs(sl) < 3.6) { const lim = Math.max(0, (ah - 9) * .6); if (lim < vt) { vt = lim; block = t; } }
     if (sl < -1.9 && sl > -5.6 && ah > -22 && ah < 45) rightBusy = true;
     if (sl > 1.9 && sl < 5.6 && ah > -14 && ah < 40) leftBusy = true; }
   const want0 = vt;
@@ -1285,7 +1441,8 @@ function autoPilot(c, depth = 0) {
     else if (!inLeft && !leftBusy && (!lead || lead.ah > 70)) AP.lt = 1.375; }
   AP.lead = lead ? lead.ah : 0;
   // a stand-off (a car stopped nose to nose, or wedged in front) never lasts: after a few seconds that car drives off
-  if (lead && lead.ah < 14 && Math.abs(S.v) < .6 && lead.v < .6) { AP.stall = (AP.stall || 0) + 1 / 60; if (AP.stall > 4) { AP.stall = 0; respawnCar(lead.t, 300); } } else AP.stall = 0;
+  const stuckBy = lead && lead.ah < 14 && lead.v < .6 ? lead.t : block && block.v < .6 ? block : null;
+  if (stuckBy && Math.abs(S.v) < .6) { AP.stall = (AP.stall || 0) + 1 / 60; if (AP.stall > 4) { AP.stall = 0; respawnCar(stuckBy, 300); } } else AP.stall = 0;
   if (Math.abs(a) > 1.1 || uturn) vt = Math.min(vt, 4);
   const dv = vt - S.v;
   return { gas: dv > 0 ? clamp(dv / 2, 0, 1) : 0, brake: dv < -1 ? clamp(-dv / 6, 0, 1) : 0, steer: clamp(want / maxS, -1, 1) };
@@ -1553,7 +1710,7 @@ function applyAtmos() {
   fog.near = w > 1 ? 60 : w ? 200 : 380; fog.far = w > 1 ? 900 : w ? 1800 : 2600;
   const night = t === 2;
   stars.visible = night && !grey; sunSprite.visible = !night && w === 0; clouds.visible = w < 2; cloudMat.emissive.copy(L(night ? 0x0a0e16 : t === 1 ? 0x9a6a5a : grey ? 0x6a7480 : 0x7f8a94));
-  scene.userData.lampGlow.visible = night || (t === 1 && w > 0); lampHeadMat.color.copy(L(night ? 0xffd9a0 : 0x9a9a92));
+  scene.userData.lampGlow.visible = night || (t === 1 && w > 0); lampHeadMat.color.copy(L(night ? 0xffd9a0 : 0x9a9a92)); if (LANDMARK.arch) LANDMARK.arch.emissiveIntensity = night ? .55 : t === 1 ? .15 : 0; if (LANDMARK.base) LANDMARK.base.emissiveIntensity = night ? 2.2 : 0;
   wallMat.emissive.copy(night ? L(0xffd49a) : new THREE.Color(0, 0, 0));
   const lightsOn = S.lights === 1 || (!S.lights && (night || w > 1)); headMat.emissiveIntensity = lightsOn ? 2.2 : .4; headLight.visible = lightsOn; for (const g of headGlows) g.visible = lightsOn; headLight.intensity = night ? 3.2 : 1.5; carFill.intensity = night ? 1.6 : t === 1 ? .5 : 0; $('iLight').classList.toggle('on', lightsOn); $('qLights').setAttribute('aria-pressed', lightsOn);
   for (const m of opticsMats) m.emissiveIntensity = lightsOn ? 1.6 : 0;
@@ -1748,7 +1905,7 @@ function frame(now) {
   }
   const k = camSnap || S.cam === 1 ? 1 : 1 - Math.exp(-dt * 5);
   camPos.lerp(tmp, k); camLook.lerp(tmp2, camSnap || S.cam === 1 ? 1 : 1 - Math.exp(-dt * 8)); camSnap = false;
-  camera.position.copy(camPos); camera.lookAt(camLook); updHeadGlow();
+  camera.position.copy(camPos); camera.lookAt(camLook); updHeadGlow(); if (LANDMARK.water) LANDMARK.water.offset.y = (performance.now() / 1000 * -.9) % 1;
   camera.fov = (camera.aspect < 1 ? 74 : 60) + Math.min(14, Math.abs(S.v) * .3); camera.updateProjectionMatrix();
   player.body.visible = !(S.cam === 1 && !inGarage);
   // world follows the camera
