@@ -36,6 +36,30 @@
    "w": 3.225,
    "h": 0.436,
    "frames": 8
+  },
+  "coconut-palm": {
+   "file": "coconut-palm.webp",
+   "w": 8.399,
+   "h": 9.528,
+   "frames": 8
+  },
+  "banana-plant": {
+   "file": "banana-plant.webp",
+   "w": 4.083,
+   "h": 4.198,
+   "frames": 8
+  },
+  "bamboo-clump": {
+   "file": "bamboo-clump.webp",
+   "w": 2.874,
+   "h": 7.985,
+   "frames": 8
+  },
+  "monstera": {
+   "file": "monstera.webp",
+   "w": 2.363,
+   "h": 0.984,
+   "frames": 8
   }
  }
 }

@@ -1,0 +1,25 @@
+{
+ "credit": "Wall, roof and lawn textures from Poly Haven and ambientCG (CC0)",
+ "slots": {
+  "wall": {
+   "diff": "wall_diff.jpg",
+   "nor": "wall_nor.jpg",
+   "rough": "wall_rough.jpg"
+  },
+  "roof": {
+   "diff": "roof_diff.jpg",
+   "nor": "roof_nor.jpg",
+   "rough": "roof_rough.jpg"
+  },
+  "flat": {
+   "diff": "flat_diff.jpg",
+   "nor": "flat_nor.jpg",
+   "rough": "flat_rough.jpg"
+  },
+  "lawn": {
+   "diff": "lawn_diff.jpg",
+   "nor": "lawn_nor.jpg",
+   "rough": "lawn_rough.jpg"
+  }
+ }
+}
