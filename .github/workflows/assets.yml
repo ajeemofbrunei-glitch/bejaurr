@@ -1,0 +1,87 @@
+name: Build skies, plants and sounds
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - tools/fetch_sky.py
+      - tools/fetch_trees.py
+      - tools/render_trees.py
+      - tools/pack_trees.py
+      - tools/fetch_misc.sh
+      - .github/workflows/assets.yml
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: assets
+  cancel-in-progress: false
+
+jobs:
+  quick:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install numpy opencv-python-headless
+      - name: Skies from Poly Haven
+        run: python tools/fetch_sky.py
+      - name: Engine sound and radio check
+        run: bash tools/fetch_misc.sh
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/sky assets/sound assets/radio
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -m "Add skies, engine sound and radio check"
+          for i in 1 2 3; do git pull --rebase && git push && break; sleep 5; done
+      - name: Rebuild the Pages site
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds" || true
+
+  plants:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install numpy pillow
+      - name: Install Blender
+        run: sudo snap install blender --channel=4.2lts/stable --classic && blender --version
+      - name: Download plant models
+        run: python tools/fetch_trees.py island_tree_01 island_tree_02 island_tree_03 pachira_aquatica_01 shrub_02 fern_02
+      - name: Render impostors
+        run: |
+          mkdir -p /tmp/imp
+          for m in island_tree_01 island_tree_02 island_tree_03 pachira_aquatica_01; do
+            blender -b --python-exit-code 1 -P tools/render_trees.py -- /tmp/models/$m/$m.gltf /tmp/imp/$m 8 512 > /tmp/imp/$m.log 2>&1 || { echo "render failed: $m"; tail -30 /tmp/imp/$m.log; }
+            grep -E "^size|Error" /tmp/imp/$m.log | head -5
+          done
+          for m in shrub_02 fern_02; do
+            blender -b --python-exit-code 1 -P tools/render_trees.py -- /tmp/models/$m/$m.gltf /tmp/imp/$m 8 256 > /tmp/imp/$m.log 2>&1 || { echo "render failed: $m"; tail -30 /tmp/imp/$m.log; }
+            grep -E "^size|Error" /tmp/imp/$m.log | head -5
+          done
+          ls -la /tmp/imp | head -80
+      - name: Pack
+        run: python tools/pack_trees.py island_tree_01 island_tree_02 island_tree_03 pachira_aquatica_01 shrub_02 fern_02
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/trees
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -m "Add plant impostors rendered from Poly Haven models"
+          for i in 1 2 3; do git pull --rebase && git push && break; sleep 5; done
+      - name: Rebuild the Pages site
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds" || true
