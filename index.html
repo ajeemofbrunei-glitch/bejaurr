@@ -123,7 +123,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
     <div id="cars" role="group" aria-label="Car"></div>
     <div id="cols" role="group" aria-label="Colour"></div>
     <button id="go" disabled>Start driving</button><span id="load">Loading the town…</span>
-    <small>Phone: hold GAS and BRAKE on the right, steer on the left, drag the screen to look around. Roads, coast, rivers and building outlines © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors (ODbL). 3D by three.js (MIT). Cars, heights, trees and pumpjacks are our own inventions.</small>
+    <small>Phone: hold GAS and BRAKE on the right, steer on the left, drag the screen to look around. Roads, coast, rivers and building outlines © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors (ODbL). 3D by three.js (MIT). Cars from the Generic passenger car pack by Comrade1280 (CC BY 4.0); heights, trees and pumpjacks are invented.</small>
   </div>
 </div>
 
@@ -131,8 +131,8 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
   <div class="card">
     <h2 id="aboutH">About Bejaurr</h2>
     <p>About 9 km of Jalan Tengah, the Seria–Belait highway, 260 side roads, 1,270 buildings, the coastline and rivers of Seria, taken from OpenStreetMap on 21 December 2026.</p>
-    <p>The cars are original low-poly designs in common body styles, not copies of any real model. Building heights, roofs, windows, trees, grass and the oil pumpjacks are invented to fill the scene, and the ground is flat, as Seria mostly is.</p>
-    <p>Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, ODbL 1.0. Rendering by <a href="https://threejs.org">three.js</a>, MIT licence. Hills from <a href="https://registry.opendata.aws/terrain-tiles/">AWS Terrain Tiles</a>. Live weather by <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0). <span id="texCredit">Textures are drawn by the page itself.</span></p>
+    <p>Building heights, roofs, windows, trees, grass and the oil pumpjacks are invented to fill the scene, and the hills are smoothed from terrain data.</p>
+    <p>Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, ODbL 1.0. Rendering by <a href="https://threejs.org">three.js</a>, MIT licence. Hills from <a href="https://registry.opendata.aws/terrain-tiles/">AWS Terrain Tiles</a>. Live weather by <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0). <span id="modelCredit">The cars are original low-poly designs in common body styles, not copies of any real model.</span> <span id="texCredit">Textures are drawn by the page itself.</span></p>
     <button id="aboutX">Close</button>
   </div>
 </div>
@@ -426,25 +426,29 @@ const clouds = new THREE.Group(); scene.add(clouds);
 
 // ---------- cars: original low-poly designs in common body styles (nose along +x) ----------
 const CARS = [
-  { name: 'City hatch', sub: 'Small and nimble', L: 3.65, W: 1.66, r: .3, ax: 1.2, rx: -1.2, ly: .7, acc: 4.6, vmax: 44, steer: .66, bevel: .08,
+  { name: 'Compact', model: 'Compact Body', sub: 'Small and nimble', L: 3.65, W: 1.66, r: .3, ax: 1.2, rx: -1.2, ly: .7, acc: 4.6, vmax: 44, steer: .66, bevel: .08,
     body: [[-1.8, .3], [1.78, .3], [1.84, .48], [1.82, .7], [1.55, .84], [.75, .95], [-1.55, 1], [-1.8, .96], [-1.84, .6]],
     glass: [[.75, .93], [.05, 1.45], [-1.42, 1.48], [-1.74, 1]], roof: [[.1, 1.42], [-1.42, 1.45], [-1.46, 1.51], [.04, 1.48]] },
-  { name: 'Electric hatch', sub: 'Round retro EV', L: 4.2, W: 1.83, r: .34, ax: 1.35, rx: -1.35, ly: .74, acc: 6.6, vmax: 44, steer: .62, bevel: .13, ev: true, round: true,
+  { name: 'Hatchback', model: 'Hatchback Body', sub: 'Everyday five-door', L: 4.2, W: 1.83, r: .34, ax: 1.35, rx: -1.35, ly: .74, acc: 5.8, vmax: 50, steer: .62, bevel: .13,
     body: [[-2.02, .33], [2, .33], [2.08, .5], [2.07, .72], [1.88, .86], [1, .95], [-1.72, 1], [-2, .92], [-2.08, .62]],
     glass: [[1, .93], [.55, 1.3], [.1, 1.48], [-1.18, 1.5], [-1.66, 1.34], [-1.92, .98]], roof: [[.15, 1.45], [-1.18, 1.47], [-1.22, 1.54], [.1, 1.52]] },
-  { name: 'Family MPV', sub: 'Seven seats, tall and boxy', L: 4.7, W: 1.74, r: .33, ax: 1.45, rx: -1.45, ly: .86, acc: 4.2, vmax: 47, steer: .58, bevel: .08,
+  { name: 'MPV', model: 'minivan body', sub: 'Seven seats, tall and boxy', L: 4.7, W: 1.74, r: .33, ax: 1.45, rx: -1.45, ly: .86, acc: 4.2, vmax: 47, steer: .58, bevel: .08,
     body: [[-2.33, .33], [2.32, .33], [2.36, .55], [2.33, .85], [2.1, 1], [1.35, 1.08], [-2.3, 1.12], [-2.36, .75]],
     glass: [[1.35, 1.06], [.55, 1.85], [-2.2, 1.9], [-2.3, 1.12]], roof: [[.6, 1.82], [-2.2, 1.87], [-2.25, 1.95], [.52, 1.9]] },
-  { name: 'Double-cab pickup', sub: 'Big wheels, open bed', L: 5.3, W: 1.88, r: .4, ax: 1.65, rx: -1.6, ly: 1, acc: 4.9, vmax: 50, steer: .55, bevel: .07, pickup: true,
+  { name: 'Pickup', model: 'Pickup Body', sub: 'Big wheels, open bed', L: 5.3, W: 1.88, r: .4, ax: 1.65, rx: -1.6, ly: 1, acc: 4.9, vmax: 50, steer: .55, bevel: .07, pickup: true,
     body: [[-2.65, .5], [2.6, .5], [2.66, .75], [2.64, 1.05], [2.4, 1.2], [1.45, 1.28], [-2.6, 1.3], [-2.66, .88]],
     glass: [[1.45, 1.26], [.85, 1.92], [-.95, 1.96], [-1.05, 1.3]], roof: [[.9, 1.89], [-.95, 1.93], [-1, 2], [.83, 1.96]] },
-  { name: 'Sedan', sub: 'Smooth highway cruiser', L: 4.6, W: 1.8, r: .33, ax: 1.45, rx: -1.45, ly: .72, acc: 5.6, vmax: 53, steer: .6, bevel: .08,
+  { name: 'Sedan', model: 'Sedan Body', sub: 'Smooth highway cruiser', L: 4.6, W: 1.8, r: .33, ax: 1.45, rx: -1.45, ly: .72, acc: 5.6, vmax: 53, steer: .6, bevel: .08,
     body: [[-2.28, .33], [2.25, .33], [2.32, .5], [2.3, .72], [2.05, .84], [1, .95], [-1.2, .97], [-2.2, .95], [-2.3, .66]],
     glass: [[1, .93], [.25, 1.42], [-.85, 1.45], [-1.55, .96]], roof: [[.3, 1.39], [-.85, 1.42], [-.9, 1.48], [.22, 1.45]] },
-  { name: 'Sports coupe', sub: 'Low, loud and quick', L: 4.4, W: 1.9, r: .32, ax: 1.35, rx: -1.3, ly: .5, acc: 9, vmax: 70, steer: .58, bevel: .09, spoiler: true,
+  { name: 'Sports car', model: 'Sport body', sub: 'Low, loud and quick', L: 4.4, W: 1.9, r: .32, ax: 1.35, rx: -1.3, ly: .5, acc: 9, vmax: 70, steer: .58, bevel: .09, spoiler: true,
     body: [[-2.18, .27], [2.15, .27], [2.25, .42], [2.22, .56], [1.95, .66], [.65, .78], [-1.7, .84], [-2.15, .82], [-2.22, .52]],
     glass: [[.65, .76], [-.15, 1.16], [-.85, 1.18], [-1.85, .84]], roof: [[-.1, 1.13], [-.85, 1.15], [-.9, 1.2], [-.15, 1.19]] }
 ];
+CARS.push(Object.assign({}, CARS[5], { name: 'Coupe', model: 'Coupe Body', sub: 'Two doors, sporty', acc: 7, vmax: 60, spoiler: false }),
+  Object.assign({}, CARS[2], { name: 'SUV', model: 'SUV Body', sub: 'Tall family 4x4', acc: 5.2, vmax: 52 }),
+  Object.assign({}, CARS[3], { name: 'Off-roader', model: 'Offroad Body', sub: 'Short, tough and high', acc: 4.6, vmax: 45, pickup: false }),
+  Object.assign({}, CARS[4], { name: 'Wagon', model: 'Wagon Body', sub: 'Long roof, big boot', acc: 5.6, vmax: 52 }));
 const PAINT = [0xc8202a, 0xf2f2ee, 0xa9b0b7, 0x1f2328, 0x2456a6, 0x7fb8c9, 0xf2c230, 0x1f6f50];
 const PAINT_NAMES = ['Red', 'Pearl white', 'Silver', 'Black', 'Blue', 'Mint', 'Yellow', 'Green'];
 const paintMats = PAINT.map(c => new THREE.MeshPhysicalMaterial({ color: L(c), metalness: .55, roughness: .32, clearcoat: 1, clearcoatRoughness: .08, envMapIntensity: 1.2 }));
@@ -479,6 +483,7 @@ function carGeos(k) {
   return carGeoCache[k] = g;
 }
 function buildCar(k, col, hero) {
+  if (MODELS[k]) return buildModelCar(k, col, hero);
   const c = CARS[k], G = carGeos(k), grp = new THREE.Group(), body = new THREE.Group(); grp.add(body);
   const add = (geo, mat, parent = body) => { const m = new THREE.Mesh(geo, mat); m.castShadow = !!hero; parent.add(m); return m; };
   add(G.paint, paintMats[col]); add(G.glass, glassMat); add(G.trim, trimMat); add(G.head, headMat); add(G.tail, hero ? tailMat.clone() : tailMat);
@@ -486,6 +491,42 @@ function buildCar(k, col, hero) {
   for (const [x, z] of [[c.ax, 1], [c.ax, -1], [c.rx, 1], [c.rx, -1]]) { const w = new THREE.Group(); w.position.set(x, c.r, z * (c.W / 2 - .14)); const spin = new THREE.Group(); spin.add(new THREE.Mesh(G.tyre, tyreMat), new THREE.Mesh(G.rim, chromeMat)); if (hero) spin.children[0].castShadow = true; w.add(spin); grp.add(w); wheels.push(w); }
   const blob = new THREE.Mesh(new THREE.PlaneGeometry(c.L * 1.25, c.W * 1.6), blobMat); blob.rotation.x = -Math.PI / 2; blob.position.y = .02; grp.add(blob);
   return { grp, body, wheels, spec: c, tail: body.children[4] };
+}
+
+// 3D car models (Generic passenger car pack by Comrade1280, CC BY 4.0), loaded when the files are there
+const MODELS = {};
+await (async () => {
+  try {
+    const info = await fetch('assets/cars/cars.json').then(r => r.ok ? r.json() : null); if (!info) return;
+    $('load').textContent = 'Loading the cars…';
+    if (!THREE.GLTFLoader) await new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js'; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+    const gltf = await new Promise((res, rej) => new THREE.GLTFLoader().load('assets/cars/scene.gltf', res, ev => { if (ev.total) $('load').textContent = 'Loading the cars… ' + Math.round(ev.loaded / ev.total * 100) + '%'; }, rej));
+    gltf.scene.updateMatrixWorld(true);
+    const byIndex = new Map(); gltf.scene.traverse(o => { const a = gltf.parser.associations && gltf.parser.associations.get(o); if (a && (a.type === 'nodes' || a.nodes !== undefined)) byIndex.set(a.index !== undefined ? a.index : a.nodes, o); });
+    const nodeObj = async i => byIndex.get(i) || await gltf.parser.getDependency('node', i);
+    const bake = (obj, M, shift) => { const out = []; obj.traverse(o => { if (!o.isMesh) return; const g = o.geometry.clone(); g.applyMatrix4(o.matrixWorld); g.applyMatrix4(M); if (shift) g.translate(-shift[0], -shift[1], -shift[2]); g.computeBoundingBox(); out.push({ g, mat: o.material, name: (o.material && o.material.name) || '' }); }); return out; };
+    for (const e of info) {
+      const k = CARS.findIndex(c => c.model === e.name); if (k < 0) continue;
+      const M = new THREE.Matrix4().fromArray(e.toLocal);
+      const body = bake(await nodeObj(e.body), M), wheels = [];
+      for (const w of e.wheels) wheels.push({ c: w.c, r: w.r, parts: bake(await nodeObj(w.node), M, w.c) });
+      const bb = new THREE.Box3(); for (const p of body) bb.union(p.g.boundingBox);
+      const c = CARS[k]; Object.assign(c, { L: bb.max.x - bb.min.x, W: bb.max.z - bb.min.z, r: e.r, ax: e.ax, rx: e.rx, ly: e.height * .45, glass: [[e.ax * .35, e.height * .72], [-.5, e.height]] });
+      MODELS[k] = { body, wheels, height: e.height };
+    }
+    $('modelCredit').innerHTML = 'Cars based on <a href="https://sketchfab.com/3d-models/generic-passenger-car-pack-20f9af9b8a404d5cb022ac6fe87f21f5">Generic passenger car pack</a> by <a href="https://sketchfab.com/comrade1280">Comrade1280</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Changed: body textures turned into paint masks, wheels split for steering.';
+  } catch (_) {}
+})();
+const modelPaint = new Map();
+const paintFor = (base, col) => { const key = base.uuid + col; let m = modelPaint.get(key); if (!m) { m = new THREE.MeshPhysicalMaterial({ color: L(PAINT[col]), map: base.map, roughnessMap: base.roughnessMap, metalnessMap: base.metalnessMap, metalness: .5, roughness: .6, clearcoat: 1, clearcoatRoughness: .08, envMapIntensity: 1.2 }); modelPaint.set(key, m); } return m; };
+function buildModelCar(k, col, hero) {
+  const md = MODELS[k], c = CARS[k], grp = new THREE.Group(), body = new THREE.Group(); grp.add(body);
+  for (const p of md.body) { const isGlass = /glass/i.test(p.name), isBody = /^body/i.test(p.name); const m = new THREE.Mesh(p.g, isGlass ? glassMat : isBody ? paintFor(p.mat, col) : p.mat); m.castShadow = !!hero && !isGlass; body.add(m); }
+  const wheels = [];
+  const ws = md.wheels.slice().sort((a, b) => b.c[0] - a.c[0] || a.c[2] - b.c[2]);
+  for (const w of ws) { const piv = new THREE.Group(); piv.position.set(w.c[0], w.c[1], w.c[2]); const spin = new THREE.Group(); for (const p of w.parts) { const m = new THREE.Mesh(p.g, p.mat); m.castShadow = !!hero; spin.add(m); } piv.add(spin); grp.add(piv); wheels.push(piv); }
+  const blob = new THREE.Mesh(new THREE.PlaneGeometry(c.L * 1.25, c.W * 1.6), blobMat); blob.rotation.x = -Math.PI / 2; blob.position.y = .02; grp.add(blob);
+  return { grp, body, wheels, spec: c, tail: null };
 }
 
 // ---------- the player's car ----------
@@ -510,7 +551,7 @@ for (const w of roads) if (w.t === 'R' && plen(w.p) > 900) mkRoute(w.p, false, R
 const posOn = (r, s, out) => { s = clamp(s, 0, r.len); let lo = 0, hi = r.cum.length - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (r.cum[m] <= s) lo = m; else hi = m; } const a = r.pts[lo], b = r.pts[hi], sl = r.cum[hi] - r.cum[lo] || 1, t = (s - r.cum[lo]) / sl; out.x = a[0] + (b[0] - a[0]) * t; out.y = a[1] + (b[1] - a[1]) * t; out.h = Math.atan2(b[1] - a[1], b[0] - a[0]); return out; };
 const traffic = [];
 {
-  seed = 909; const total = routes.reduce((a, r) => a + r.len, 0), N = MOBILE ? 22 : 32, weights = [.26, .12, .18, .16, .22, .06];
+  seed = 909; const total = routes.reduce((a, r) => a + r.len, 0), N = MOBILE ? 22 : 32, weights = [.14, .14, .12, .14, .16, .03, .04, .12, .05, .06];
   const pickCar = () => { let v = rnd(); for (let i = 0; i < weights.length; i++) { if ((v -= weights[i]) < 0) return i; } return 0; };
   const main = routes.find(r => !r.oneway && r.speed === 17);
   for (let i = 0; i < N; i++) {
@@ -722,7 +763,7 @@ function frame(now) {
   const hc = H(S.x, S.y), fxp = Math.cos(S.h), fyp = Math.sin(S.h), hl = c.L / 2, hw2 = c.W / 2; player.grp.position.set(S.x, hc + .1, S.y); player.grp.quaternion.setFromEuler(eTmp.set(Math.atan2(H(S.x - fyp * hw2, S.y + fxp * hw2) - H(S.x + fyp * hw2, S.y - fxp * hw2), c.W) * -1, -S.h, Math.atan2(H(S.x + fxp * hl, S.y + fyp * hl) - H(S.x - fxp * hl, S.y - fyp * hl), c.L), 'YZX'));
   player.body.rotation.x = -S.steer * clamp(Math.abs(S.v) / 15, 0, 1) * .08; player.body.rotation.z = (K.gas ? -.012 : 0) + (K.brake && S.v > 1 ? .02 : 0);
   player.wheels.forEach((w, i) => { w.children[0].rotation.z -= S.v * dt / c.r; w.rotation.y = i < 2 ? -S.steer : 0; });
-  player.tail.material.emissiveIntensity = K.brake || K.hand ? 2.5 : (curTime === 2 || curWx > 1 ? .9 : .25);
+  if (player.tail) player.tail.material.emissiveIntensity = K.brake || K.hand ? 2.5 : (curTime === 2 || curWx > 1 ? .9 : .25);
   // camera
   const fx = Math.cos(S.h), fy = Math.sin(S.h);
   if (inGarage) { orbitA += dt * .25; const d = c.L * 1.55 + 3; tmp.set(S.x + Math.cos(orbitA) * d, hc + 2.1, S.y + Math.sin(orbitA) * d); tmp2.set(S.x, hc + .8, S.y); }
