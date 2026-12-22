@@ -1030,8 +1030,10 @@ const headLight = new THREE.SpotLight(L(0xfff2d8), 0, 110, .55, .5, 1.2); headLi
 const headTarget = new THREE.Object3D();
 // glow on your own car's headlamps, so they read as lit from outside the car
 const lampSpr = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 1, 32, 32, 32); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.25, 'rgba(255,246,225,.85)'); r.addColorStop(1, 'rgba(255,240,210,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
-const headGlowMat = new THREE.SpriteMaterial({ map: lampSpr, color: 0xffffff, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false });
-const headGlows = [new THREE.Sprite(headGlowMat), new THREE.Sprite(headGlowMat)]; for (const g of headGlows) { g.scale.set(.75, .75, 1); g.visible = false; }
+const headGlowMat = new THREE.MeshBasicMaterial({ map: lampSpr, color: 0xffffff, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false });
+// a flat glow facing forward: seen from in front of the car, invisible from behind
+const headGlowGeo = new THREE.PlaneGeometry(.62, .62); headGlowGeo.rotateY(Math.PI / 2);
+const headGlows = [new THREE.Mesh(headGlowGeo, headGlowMat), new THREE.Mesh(headGlowGeo, headGlowMat)]; for (const g of headGlows) g.visible = false;
 const extraLoad = {};
 function ensureExtra(k) {
   const c = CARS[k]; if (!c.extra || MODELS[k] || extraLoad[k]) return;
@@ -1783,6 +1785,7 @@ const boot = async d => {
   if (!d || typeof d.x !== 'number') { try { d = JSON.parse(localStorage.getItem('bejaurr.save') || 'null') || d; } catch (_) {} }
   await SKY.ready;
   if (d && typeof d.x === 'number') { Object.assign(S, { x: d.x, y: d.y, h: d.h, cam: d.cam | 0, car: clamp(d.car | 0, 0, CARS.length - 1), col: clamp(d.col | 0, 0, PAINT.length - 1), time: (d.time | 0) % 4, wx: (d.wx | 0) % 5, trip: +d.trip || 0 }); camLabel(); }
+  else goPlace('seria'); // first visit: start on a road, not on the grass at the map's origin
   if (d && d.route) { S.route = d.route; pickRoute(S.route); }
   if (d && d.lights) { S.lights = d.lights % 3; $('bLights').innerHTML = 'Headlights: <b>' + LIGHTS[S.lights] + '</b>'; }
   if (d && d.manual) setManual(true); if (d && d.wipe) { S.wipe = d.wipe % 3; $('bWipe').innerHTML = 'Wipers: <b>' + WIPE[S.wipe] + '</b>'; } if (d && d.gfx >= 0 && d.gfx !== undefined) { S.gfx = d.gfx; S.gfxSet = true; }
