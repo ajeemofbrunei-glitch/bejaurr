@@ -1421,7 +1421,7 @@ function physics(dt) {
   }
   for (const t of traffic) { const dx = nx - t.x, dy = ny - t.y, d = Math.hypot(dx, dy), m = (c.L + t.car.spec.L) / 2 * .55; if (d < m && d > .01) { nx += dx / d * (m - d); ny += dy / d * (m - d); hit(); S.v *= .45; t.v = 0; t.wait = 2; cruiseOff(); } }
   const cy = coastY(nx) + 4; if (ny < cy) { ny = cy; S.v *= .9; }
-  nx = clamp(nx, -4250, 4900); ny = Math.min(1550, ny);
+  nx = clamp(nx, WB.x0 + 50, WB.x1 - 50); ny = Math.min(WB.y1 - 50, ny);
   S.trip += Math.hypot(nx - S.x, ny - S.y); S.x = nx; S.y = ny;
   if (Math.abs(S.v) > .5) S.tRun += dt; S.vmaxSeen = Math.max(S.vmaxSeen, Math.abs(S.v));
   return r;
