@@ -6,7 +6,7 @@ Play: https://ajeemofbrunei-glitch.github.io/bejaurr/
 
 ## Credits
 
-- Roads, coast, rivers and building outlines © OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright). Read 21 December 2026.
+- Roads, road names, coast, rivers and building outlines © OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright). Seria read 21 December 2026 (data.js); Seria to Kuala Belait read 22 December 2026 (data-kb.js, built by tools/fetch_osm.py and tools/clip_map.py).
 - Hills from AWS Terrain Tiles (https://registry.opendata.aws/terrain-tiles/), smoothed into terrain.bin by tools/terrain.py.
 - Live weather from Open-Meteo (https://open-meteo.com/), CC BY 4.0.
 - Photo textures from Poly Haven (https://polyhaven.com/), CC0, downloaded by .github/workflows/textures.yml into assets/tex.
