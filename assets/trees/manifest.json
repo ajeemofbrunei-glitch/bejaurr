@@ -1,0 +1,41 @@
+{
+ "credit": "Plants rendered from Poly Haven models (CC0)",
+ "plants": {
+  "island_tree_01": {
+   "file": "island_tree_01.webp",
+   "w": 5.002,
+   "h": 5.116,
+   "frames": 8
+  },
+  "island_tree_02": {
+   "file": "island_tree_02.webp",
+   "w": 6.099,
+   "h": 3.473,
+   "frames": 8
+  },
+  "island_tree_03": {
+   "file": "island_tree_03.webp",
+   "w": 4.293,
+   "h": 2.664,
+   "frames": 8
+  },
+  "pachira_aquatica_01": {
+   "file": "pachira_aquatica_01.webp",
+   "w": 12.65,
+   "h": 1.942,
+   "frames": 8
+  },
+  "shrub_02": {
+   "file": "shrub_02.webp",
+   "w": 6.065,
+   "h": 1.737,
+   "frames": 8
+  },
+  "fern_02": {
+   "file": "fern_02.webp",
+   "w": 3.225,
+   "h": 0.436,
+   "frames": 8
+  }
+ }
+}
