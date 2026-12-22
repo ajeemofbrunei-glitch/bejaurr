@@ -1,7 +1,7 @@
 // Load the game in headless Chrome and report page errors, for a few start points
 import { chromium } from 'playwright';
 const base = 'http://127.0.0.1:8000/index.html';
-const runs = (process.env.RUNS || 'at=-2162,2356,-0.31&time=night&square=1|at=1744,1012,-0.33&time=night&camera=orbit|time=night&camera=orbit|start=kb&time=night&square=1').split('|');
+const runs = (process.env.RUNS || 'at=1744,1012,-0.33&time=night&camera=orbit&spin=1|at=1744,1012,-0.33&time=sunset&camera=orbit&spin=1|at=-2162,2356,-0.31&time=night').split('|');
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 for (const q of runs) {
   const page = await browser.newPage({ viewport: q.includes('square') ? { width: 960, height: 900 } : { width: 412, height: 915 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
@@ -18,6 +18,7 @@ for (const q of runs) {
     }
   }
   await page.evaluate(() => { const b = document.getElementById('go'); if (b) b.click(); });
+  if (q.includes('spin')) { await page.waitForTimeout(4000); await page.mouse.move(395, 500); await page.mouse.down(); for (let k = 1; k <= 12; k++) await page.mouse.move(395 - k * 32, 500); await page.mouse.up(); }
   if (q.includes('radio')) await page.evaluate(() => document.getElementById('qRadio').click());
   if (q.includes('auto')) { await page.evaluate(() => document.getElementById('bAuto').click()); await page.waitForTimeout(20000); }
   await page.waitForTimeout(8000);
