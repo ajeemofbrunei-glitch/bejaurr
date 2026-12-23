@@ -1,61 +1,75 @@
 """Blender script: render a walking person into an impostor sheet: V views around it (columns) by F walk frames (rows).
 
-Run: blender -b -P tools/render_people.py -- model.glb out_prefix views frames width
+Run: blender -b -P tools/render_people.py -- avatar.fbx walk.fbx out_prefix views frames width
+The avatar takes the walk from the animation file (same skeleton). The person is turned to walk toward -Y and the camera
+follows the body each frame, so the walk stays in place. View 0 looks at the front; views go round toward the person's left.
 Writes out_prefix_f{f}_v{v}.png and out_prefix.json (size in metres, views, frames).
-The person faces -Y in Blender (glTF +Z forward); view 0 looks at the front, views go round towards the person's left.
 """
 import bpy, sys, math, json
 import numpy as np
 
-glb, out, views, frames, width = sys.argv[sys.argv.index('--') + 1:][:5]
+av, anim, out, views, frames, width = sys.argv[sys.argv.index('--') + 1:][:6]
 views, frames, width = int(views), int(frames), int(width)
 bpy.ops.wm.read_factory_settings(use_empty=True)
-bpy.ops.import_scene.gltf(filepath=glb)
 sc = bpy.context.scene
-arms = [o for o in sc.objects if o.type == 'ARMATURE']
-acts = list(bpy.data.actions)
-print('actions', [a.name for a in acts])
-walk = next((a for a in acts if 'walk' in a.name.lower()), acts[0] if acts else None)
-f0, f1 = (walk.frame_range if walk else (1, 2))
-print('walk', walk.name if walk else None, f0, f1)
-for o in arms:
-    if o.animation_data is None: o.animation_data_create()
-    o.animation_data.action = walk
-    # drop NLA strips so only the walk plays
-    for t in list(o.animation_data.nla_tracks): o.animation_data.nla_tracks.remove(t)
+bpy.ops.import_scene.fbx(filepath=av)
+A = next(o for o in sc.objects if o.type == 'ARMATURE')
 meshes = [o for o in sc.objects if o.type == 'MESH']
-for m in bpy.data.materials: print('material', m.name)
+hi = [o for o in meshes if 'hipoly' in o.name.lower()]
+if hi:
+    for o in meshes:
+        if o not in hi: bpy.data.objects.remove(o, do_unlink=True)
+    meshes = hi
+print('meshes', [o.name for o in meshes])
+before = set(sc.objects)
+bpy.ops.import_scene.fbx(filepath=anim)
+new = [o for o in sc.objects if o not in before]
+B = next((o for o in new if o.type == 'ARMATURE' and o.animation_data and o.animation_data.action), None)
+act = B.animation_data.action if B else None
+for o in new: bpy.data.objects.remove(o, do_unlink=True)
+print('action', act.name if act else None, act.frame_range if act else None)
+if A.animation_data is None: A.animation_data_create()
+A.animation_data.action = act
+f0, f1 = act.frame_range
 
-def bounds():
-    dg = bpy.context.evaluated_depsgraph_get(); pts = []
+def pts():
+    dg = bpy.context.evaluated_depsgraph_get(); P = []
     for o in meshes:
         me = o.evaluated_get(dg).to_mesh(); co = np.empty(len(me.vertices) * 3, np.float32); me.vertices.foreach_get('co', co); co = co.reshape(-1, 3)
-        M = np.array(o.matrix_world, np.float32); pts.append(co @ M[:3, :3].T + M[:3, 3]); o.evaluated_get(dg).to_mesh_clear()
-    return np.concatenate(pts)
-allp = []
+        M = np.array(o.matrix_world, np.float32); P.append(co @ M[:3, :3].T + M[:3, 3]); o.evaluated_get(dg).to_mesh_clear()
+    return np.concatenate(P)
+def fr(f): return f0 + (f1 - f0) * f / frames
+# which way does it walk? turn it to walk toward -Y
+sc.frame_set(int(fr(0))); a = pts(); sc.frame_set(int(f1)); b = pts()
+d = np.median(b[:, :2], 0) - np.median(a[:, :2], 0)
+if np.hypot(*d) > .3:
+    ang = math.atan2(d[1], d[0]); A.rotation_euler[2] += -math.pi / 2 - ang
+    print('walks', np.hypot(*d), 'turned', -math.pi / 2 - ang)
+else: print('in place')
+bpy.context.view_layer.update()
+cent, allp = [], []
 for f in range(frames):
-    sc.frame_set(int(f0 + (f1 - f0) * f / frames)); allp.append(bounds())
+    sc.frame_set(int(round(fr(f)))); P = pts(); c = np.median(P[:, :2], 0); cent.append(c); P[:, :2] -= c; allp.append(P)
 P = np.concatenate(allp)
 z0, z1 = float(P[:, 2].min()), float(P[:, 2].max())
-cx, cy = float(np.median(P[:, 0])), float(np.median(P[:, 1]))
-R = float(np.quantile(np.hypot(P[:, 0] - cx, P[:, 1] - cy), .999)) * 1.08
+R = float(np.quantile(np.hypot(P[:, 0], P[:, 1]), .999)) * 1.08
 H = (z1 - z0) * 1.03; W = 2 * R
 print('size', W, H)
-sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = 20; sc.cycles.use_denoising = True; sc.cycles.max_bounces = 3
+sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = 24; sc.cycles.use_denoising = True; sc.cycles.max_bounces = 3
 sc.render.film_transparent = True; sc.render.image_settings.file_format = 'PNG'; sc.render.image_settings.color_mode = 'RGBA'
 sc.view_settings.view_transform = 'Standard'
 sc.render.resolution_x = width; sc.render.resolution_y = round(width * H / W); sc.render.resolution_percentage = 100
 world = bpy.data.worlds.new('w'); sc.world = world; world.use_nodes = True
-bg = world.node_tree.nodes['Background']; bg.inputs[0].default_value = (0.9, 0.93, 1.0, 1); bg.inputs[1].default_value = 0.9
-target = bpy.data.objects.new('t', None); sc.collection.objects.link(target); target.location = (cx, cy, z0 + H / 2)
+bg = world.node_tree.nodes['Background']; bg.inputs[0].default_value = (0.9, 0.93, 1.0, 1); bg.inputs[1].default_value = 1.0
+target = bpy.data.objects.new('t', None); sc.collection.objects.link(target)
 cd = bpy.data.cameras.new('c'); cd.type = 'ORTHO'; cd.ortho_scale = max(W, H); cd.clip_end = 1000
 cam = bpy.data.objects.new('c', cd); sc.collection.objects.link(cam); sc.camera = cam
 con = cam.constraints.new('TRACK_TO'); con.target = target; con.track_axis = 'TRACK_NEGATIVE_Z'; con.up_axis = 'UP_Y'
-sd = bpy.data.lights.new('s', 'SUN'); sd.energy = 2.4; sd.angle = .2
+sd = bpy.data.lights.new('s', 'SUN'); sd.energy = 2.6; sd.angle = .25
 sun = bpy.data.objects.new('s', sd); sc.collection.objects.link(sun)
 D = max(W, H) * 6
 for f in range(frames):
-    sc.frame_set(int(f0 + (f1 - f0) * f / frames))
+    sc.frame_set(int(round(fr(f)))); cx, cy = cent[f]; target.location = (cx, cy, z0 + H / 2)
     for v in range(views):
         a = 2 * math.pi * v / views
         cam.location = (cx + D * math.sin(a), cy - D * math.cos(a), z0 + H / 2)

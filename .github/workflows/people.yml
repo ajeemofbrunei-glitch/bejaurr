@@ -19,7 +19,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -28,24 +28,33 @@ jobs:
       - run: pip install numpy pillow
       - name: Install Blender
         run: sudo snap install blender --channel=4.2lts/stable --classic && blender --version
-      - name: Download models
+      - name: Get Microsoft Rocketbox avatars and a walk (MIT licence)
         run: |
-          mkdir -p /tmp/pm
-          curl -sSfL -o /tmp/pm/soldier.glb https://raw.githubusercontent.com/mrdoob/three.js/dev/examples/models/gltf/Soldier.glb
+          git clone -q --depth 1 --filter=blob:none --no-checkout https://github.com/microsoft/Microsoft-Rocketbox /tmp/rb
+          cd /tmp/rb && git ls-tree -r --name-only HEAD > /tmp/tree.txt
+          grep -iE "^Assets/Animations/.*walk[^/]*\.fbx$" /tmp/tree.txt | head -60
+          WALK=$(grep -iE "^Assets/Animations/.*walk[^/]*\.fbx$" /tmp/tree.txt | grep -viE "back|side|left|right|stair|turn|carry|phone|run|stop|start|jog|limp|drunk|injur|sneak|old|tired|fast|slow|crouch|bag|box" | head -1)
+          echo "walk: $WALK"; echo "$WALK" > /tmp/walk.txt
+          AV=$(grep -E "^Assets/Avatars/Adults/(Male|Female)_Adult_0[1-8]/Export/[^/]*\.fbx$" /tmp/tree.txt | grep -v "_facial" | head -8)
+          echo "$AV" > /tmp/avs.txt; cat /tmp/avs.txt
+          git sparse-checkout init --no-cone
+          { echo "$WALK"; for a in $AV; do echo "$(dirname $(dirname $a))/*"; done; echo "LICENSE*"; } > .git/info/sparse-checkout
+          git checkout -q HEAD && du -sh /tmp/rb/Assets
       - name: Render
         run: |
-          mkdir -p /tmp/ppl
-          for m in soldier; do
-            blender -b --python-exit-code 1 -P tools/render_people.py -- /tmp/pm/$m.glb /tmp/ppl/$m 8 8 160 > /tmp/ppl/$m.log 2>&1 || { echo "render failed: $m"; tail -40 /tmp/ppl/$m.log; }
-            grep -E "^size|^walk|^actions|^material|Error" /tmp/ppl/$m.log | head -20
+          mkdir -p /tmp/ppl; WALK=/tmp/rb/$(cat /tmp/walk.txt); n=0
+          for a in $(cat /tmp/avs.txt); do m=$(basename $a .fbx | tr 'A-Z' 'a-z'); echo "$m" >> /tmp/names.txt
+            blender -b --python-exit-code 1 -P tools/render_people.py -- /tmp/rb/$a "$WALK" /tmp/ppl/$m 8 8 160 > /tmp/ppl/$m.log 2>&1 || { echo "render failed: $m"; tail -30 /tmp/ppl/$m.log; }
+            grep -E "^size|^action|^meshes|^walks|^in place|Error" /tmp/ppl/$m.log | head -8
           done
       - name: Pack
-        run: python tools/pack_people.py soldier
+        run: python tools/pack_people.py $(cat /tmp/names.txt)
       - name: Commit
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/people
+          git rm -q --cached assets/people/soldier.webp 2>/dev/null; rm -f assets/people/soldier.webp
+          git add -A assets/people
           if git diff --cached --quiet; then echo "No changes"; exit 0; fi
-          git commit -m "Add walking people pictures"
+          git commit -m "Walking people pictures from Microsoft Rocketbox avatars (MIT)"
           for i in 1 2 3; do git pull --rebase && git push && break; sleep 5; done
