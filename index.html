@@ -399,6 +399,7 @@ const trunkName = (() => { const pts = []; for (const w of WAYS) if (w.trunk && 
 const roadName = w => w.name ? w.name : NAMED ? (w.trunk ? trunkName(w) : w.t === 'P' ? 'Main road' : 'Side road') : w.t === 'P' ? (isTrunk(w) ? 'Lebuh Raya Seria–Belait' : 'Jalan Tengah') : w.t === 'S' ? 'Jalan Lorong 3 Barat' : w.t === 'T' ? (w.p.length > 15 ? 'Jalan Utara' : 'Lorong 10 Barat') : 'Side road';
 const closed = p => p.length > 3 && p[0][0] === p[p.length - 1][0] && p[0][1] === p[p.length - 1][1];
 const waterPolys = WAYS.filter(w => w.t === 'W' && closed(w.p)).map(w => w.p);
+for (const P of waterPolys) { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const [x, y] of P) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } P.bb = [x0, y0, x1, y1]; } // so a long river outline is only tested near it
 const rivers = WAYS.filter(w => w.t === 'W' && !closed(w.p)).map(w => w.p);
 const woods = WAYS.filter(w => w.t === 'F').map(w => w.p);
 const greens = WAYS.filter(w => w.t === 'G').map(w => w.p);
@@ -511,11 +512,11 @@ for (const [k, name, x, y] of MCD) { if (x < WB.x0 || x > WB.x1 - 300 || y < WB.
   b.mcd = name; MCDB.push(b); }
 { const kept = boxes.filter(b => !b.drop2); if (kept.length < boxes.length) { boxes.length = 0; boxes.push(...kept); bgrid.m.clear(); for (const b of boxes) { const r = Math.hypot(b.w, b.d) / 2; bgrid.add(b, b.x - r, b.y - r, b.x + r, b.y + r); } } }
 // Bandar's two great mosques get their own models; the plain map blocks on their sites are not drawn (they still stop the car)
-const BIGM = [['omar', 68984, -31450, 60], ['jame', 67066, -32396, 70]].map(([k, x, y, r]) => { let main = null;
+const BIGM = [['omar', 68984, -31450, 60], ['jame', 67066, -32396, 70], ['supa', -3380, 503, 50]].map(([k, x, y, r]) => { let main = null;
   for (const o of bgrid.near(x, y, 2)) if (Math.hypot(o.x - x, o.y - y) < r) { o.lm = true; if (!main || o.w * o.d > main.w * main.d) main = o; }
   return { k, x: main ? main.x : x, y: main ? main.y : y, a: main ? main.a : 0, w: main ? main.w : 40, d: main ? main.d : 30 }; });
 const nearBuilding = (x, y, pad) => { for (const b of bgrid.near(x, y)) if (inBox(b, x, y, pad)) return true; return false; };
-const onWater = (x, y) => { if (y < coastY(x) + 8) return true; for (const P of waterPolys) if (inPoly(x, y, P)) return true; const r = nearest(wsegs, x, y); return !!(r && r.d < 12); };
+const onWater = (x, y) => { if (y < coastY(x) + 8) return true; for (const P of waterPolys) if (x >= P.bb[0] && x <= P.bb[2] && y >= P.bb[1] && y <= P.bb[3] && inPoly(x, y, P)) return true; const r = nearest(wsegs, x, y); return !!(r && r.d < 12); };
 const clearSpot = (x, y, road, bpad) => { if (onWater(x, y)) return false; const r = nearest(segs, x, y); if (r && r.d < r.s.w / 2 + road) return false; return !nearBuilding(x, y, bpad); };
 
 $('lfill').style.width = '15%'; $('load').textContent = 'Reading the hills…'; await new Promise(r => setTimeout(r, 0));
@@ -836,7 +837,7 @@ const kindOf = b => { let best = null, bd = Math.max(b.hw, b.hd) + 3; for (const
   return { k: area < 230 || (area < 450 && inRes(b.x, b.y)) ? 'h' : 'y', lv }; };
 const HOUSE_WALL = [0xf4e3b5, 0xdcebcf, 0xd2e2ef, 0xf2d6c6, 0xf8f4ea, 0xe8dbee, 0xf6e6a6, 0xd8ebe3, 0xf0efe8, 0xe9f0c8];
 const HOUSE_ROOF = [0xa63d2c, 0x2f5f8f, 0x3d6e3f, 0x7a3b2e, 0x8a8f96, 0xb24a2c, 0x1f4f6e, 0x5d4637];
-const domes = [], pillars = [], fences = [];
+const domes = [], pillars = [], fences = [], stilts = [];
 {
   const wallG = new THREE.BoxGeometry(1, 1, 1); wallG.translate(0, .5, 0);
   // a hipped roof: a ridge along local x, sloping ends; built in a 1 x 1 x 1 box, stretched to each house
@@ -859,7 +860,8 @@ const domes = [], pillars = [], fences = [];
       cx += b.x / n; cy += b.y / n;
       const area = b.w * b.d, K = b.ghost ? { k: 'r', lv: 0 } : kindOf(b), kd = K.k, big = area > 1400 || kd === 'i' && area > 500;
       let h = big ? 7 + rnd() * 6 : area > 450 ? 5.5 + rnd() * 3 : 3.6 + rnd() * 1.8, house = kd === 'h' && area < 700, porch = null;
-      if (house) h = K.lv ? K.lv * 3.1 + .3 : area > 160 && rnd() < (b.x < -6000 ? .7 : .4) ? 6.4 : area > 90 && b.x < -6000 && rnd() < .4 ? 6.4 : 3.4 + rnd() * .3;  // Kuala Belait's street photos: mostly two-storey houses
+      const stilt = b.x > 62000 && onWater(b.x, b.y); // Kampong Ayer: a wooden house on stilts over the river
+      if (stilt) { house = true; h = 3.3 + rnd() * .5; } else if (house) h = K.lv ? K.lv * 3.1 + .3 : area > 160 && rnd() < (b.x < -6000 ? .7 : .4) ? 6.4 : area > 90 && b.x < -6000 && rnd() < .4 ? 6.4 : 3.4 + rnd() * .3;  // Kuala Belait's street photos: mostly two-storey houses
       else if (kd === 'a') h = (K.lv || 3 + Math.floor(rnd() * 3)) * 3.1 + .4;
       else if (kd === 's' || kd === 'g') h = (K.lv || 2) * 3.4 + .4;
       else if (kd === 'i') h = 6 + rnd() * 3;
@@ -872,7 +874,7 @@ const domes = [], pillars = [], fences = [];
           const fx = side ? Math.sign(u) || 1 : 0, fz = side ? 0 : Math.sign(w) || 1, flen = side ? b.d : b.w;
           if (flen > 5) { const set = FAC_SETS[b.x < -6000 ? 'kb' : b.x > 25000 ? 'tutong' : 'seria'], tile = set[Math.floor(rnd() * set.length)]; face.set([fx, fz, (tile + .5) / FAC_N, 1], i * 4); h = 7.6 + rnd() * 1.6; } } }
       // a house that faces a road within 25 m gets a car porch on that side
-      if (house && rd && rd.d < Math.max(b.hw, b.hd) + 25 && area > 50) { const dx = rd.px - b.x, dy = rd.py - b.y, u = dx * b.c + dy * b.s, w = -dx * b.s + dy * b.c, side = Math.abs(u) / b.hw > Math.abs(w) / b.hd;
+      if (!stilt && house && rd && rd.d < Math.max(b.hw, b.hd) + 25 && area > 50) { const dx = rd.px - b.x, dy = rd.py - b.y, u = dx * b.c + dy * b.s, w = -dx * b.s + dy * b.c, side = Math.abs(u) / b.hw > Math.abs(w) / b.hd;
         const len = side ? b.d : b.w, pw = Math.min(len * .55, 6), off = (side ? b.hw : b.hd) + 1.6, lx = side ? Math.sign(u) * off : (rnd() - .5) * (len - pw) * .5, lz = side ? (rnd() - .5) * (len - pw) * .5 : Math.sign(w) * off;
         porch = { x: b.x + lx * b.c - lz * b.s, y: b.y + lx * b.s + lz * b.c, a: side ? b.a + (u > 0 ? 0 : Math.PI) : b.a + (w > 0 ? Math.PI / 2 : -Math.PI / 2), w: pw };
         // a low front wall with a gate gap at the porch, like most Brunei homes, where there's room before the road
@@ -881,17 +883,18 @@ const domes = [], pillars = [], fences = [];
           let clear = true; for (const sgm of segs.near(wx, wy, 1)) if (segDist(sgm, wx, wy).d < sgm.w / 2 + 1.2) clear = false; if (clear && !nearBuilding(wx, wy, .3)) fences.push([wx, wy, side ? b.a + Math.PI / 2 : b.a, t1 - t0]); } }
       b.h = h; kinds[i] = house || kd === 'm' ? 1 : kd === 'i' ? 2 : 0;
       q.setFromEuler(e.set(0, -b.a, 0));
-      const hb = Math.min(H(b.x - b.hw, b.y - b.hd), H(b.x + b.hw, b.y + b.hd), H(b.x, b.y)), top = H(b.x, b.y) + h;
+      const WL = TERR ? .5 : .08, hb = stilt ? WL + 2.3 : Math.min(H(b.x - b.hw, b.y - b.hd), H(b.x + b.hw, b.y + b.hd), H(b.x, b.y)), top = stilt ? hb + h : H(b.x, b.y) + h;
+      if (stilt) { for (const [sx, sz] of [[-.42, -.42], [.42, -.42], [.42, .42], [-.42, .42], [0, -.42], [0, .42]]) { const lx = sx * b.w, lz = sz * b.d; pillars.push([b.x + lx * b.c - lz * b.s, b.y + lx * b.s + lz * b.c, WL - 1.5, hb]); } stilts.push([b.x, b.y, hb, b]); }
       const seriaHouse = house && b.x > -7500 && b.x < 9500 && b.y > -3500 && b.y < 3500; // the oil company houses of Seria and Panaga: white walls, dark brown or charcoal roofs (street photos)
       const kbHouse = house && b.x < -6000; // Kuala Belait: cream or white walls, red and maroon roofs (street photos)
-      const wc = kbHouse ? [0xf3e9cf, 0xf6f0dc, 0xefe2c0, 0xf8f5ec][Math.floor(rnd() * 4)] : seriaHouse ? [0xf4f2ec, 0xf0ede4, 0xf7f6f2, 0xece7da][Math.floor(rnd() * 4)] : house ? HOUSE_WALL[Math.floor(rnd() * HOUSE_WALL.length)] : kd === 'i' ? [0xc9ced3, 0xb9c4cc, 0xd8d4c8][Math.floor(rnd() * 3)] : kd === 'm' ? 0xf7f5ef : WALL[Math.floor(rnd() * WALL.length)];
+      const wc = stilt ? [0x8cc3dc, 0xa6d4ab, 0xf1c9d2, 0xf3efe4, 0xead9a2, 0x6fa7c9][Math.floor(rnd() * 6)] : kbHouse ? [0xf3e9cf, 0xf6f0dc, 0xefe2c0, 0xf8f5ec][Math.floor(rnd() * 4)] : seriaHouse ? [0xf4f2ec, 0xf0ede4, 0xf7f6f2, 0xece7da][Math.floor(rnd() * 4)] : house ? HOUSE_WALL[Math.floor(rnd() * HOUSE_WALL.length)] : kd === 'i' ? [0xc9ced3, 0xb9c4cc, 0xd8d4c8][Math.floor(rnd() * 3)] : kd === 'm' ? 0xf7f5ef : WALL[Math.floor(rnd() * WALL.length)];
       if (kd === 'r') { m.compose(V(b.x, top - .5, b.y), q, V(b.w * .98, .5, b.d * .98)); walls.setMatrixAt(i, m); walls.setColorAt(i, L(0xf2f2f0)); for (const [sx, sz] of [[-.4, -.4], [.4, -.4], [.4, .4], [-.4, .4]]) pillars.push([b.x + sx * b.w * b.c - sz * b.d * b.s, b.y + sx * b.w * b.s + sz * b.d * b.c, hb, top - .5]); }
-      else { m.compose(V(b.x, hb - 1.2, b.y), q, V(b.w, top - hb + 1.2, b.d)); walls.setMatrixAt(i, m); walls.setColorAt(i, L(wc)); }
-      if (big || kd === 'r' || kd === 'm' || (!house && kd !== 'g' && kd !== 'i')) { if (kd !== 'r') { m.compose(V(b.x, top, b.y), q, V(b.w * .98, .45, b.d * .98)); flats.setMatrixAt(i, m); } else flats.setMatrixAt(i, zero); roofs.setMatrixAt(i, zero); flats.setColorAt(i, L(0x9aa0a6)); roofs.setColorAt(i, L(0x9aa0a6));
+      else { const sink = stilt ? 0 : 1.2; m.compose(V(b.x, hb - sink, b.y), q, V(b.w, top - hb + sink, b.d)); walls.setMatrixAt(i, m); walls.setColorAt(i, L(wc)); }
+      if (!stilt && (big || kd === 'r' || kd === 'm' || (!house && kd !== 'g' && kd !== 'i'))) { if (kd !== 'r') { m.compose(V(b.x, top, b.y), q, V(b.w * .98, .45, b.d * .98)); flats.setMatrixAt(i, m); } else flats.setMatrixAt(i, zero); roofs.setMatrixAt(i, zero); flats.setColorAt(i, L(0x9aa0a6)); roofs.setColorAt(i, L(0x9aa0a6));
         if (kd === 'm') domes.push([b.x, b.y, top + .45, Math.min(b.w, b.d) * .34]); }
       else { // the hipped roof runs along the longer side, with eaves; houses get a steeper roof
         const lw = b.w >= b.d, rq = lw ? q : new THREE.Quaternion().setFromEuler(new THREE.Euler(0, -b.a - Math.PI / 2, 0)), L1 = (lw ? b.w : b.d) + (house ? 1.8 : .9), L2 = (lw ? b.d : b.w) + (house ? 1.8 : .9);
-        m.compose(V(b.x, top - .05, b.y), rq, V(L1, Math.min(b.w, b.d) * (house ? .42 : .24), L2)); roofs.setMatrixAt(i, m); flats.setMatrixAt(i, zero); const rc = L(kbHouse ? [0xa02a22, 0x8c1f1f, 0xb3362a, 0x7a2426][Math.floor(rnd() * 4)] : seriaHouse ? [0x3b2e28, 0x2e2f33, 0x4a3a30, 0x3a3f45][Math.floor(rnd() * 4)] : house ? HOUSE_ROOF[Math.floor(rnd() * HOUSE_ROOF.length)] : ROOF[Math.floor(rnd() * ROOF.length)]); roofs.setColorAt(i, rc); flats.setColorAt(i, rc); }
+        m.compose(V(b.x, top - .05, b.y), rq, V(L1, Math.min(b.w, b.d) * (house ? .42 : .24), L2)); roofs.setMatrixAt(i, m); flats.setMatrixAt(i, zero); const rc = L(stilt ? [0x8d9297, 0xa5382e, 0x707f8e, 0x9a9fa3][Math.floor(rnd() * 4)] : kbHouse ? [0xa02a22, 0x8c1f1f, 0xb3362a, 0x7a2426][Math.floor(rnd() * 4)] : seriaHouse ? [0x3b2e28, 0x2e2f33, 0x4a3a30, 0x3a3f45][Math.floor(rnd() * 4)] : house ? HOUSE_ROOF[Math.floor(rnd() * HOUSE_ROOF.length)] : ROOF[Math.floor(rnd() * ROOF.length)]); roofs.setColorAt(i, rc); flats.setColorAt(i, rc); }
       if (porch) { const pq = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, -porch.a, 0)); m.compose(V(porch.x, H(porch.x, porch.y), porch.y), pq, V(3.2, 1, porch.w)); porches.setMatrixAt(i, m); porches.setColorAt(i, L(0xe9e6df)); }
       else { porches.setMatrixAt(i, zero); porches.setColorAt(i, L(0xffffff)); }
     });
@@ -905,6 +908,13 @@ const domes = [], pillars = [], fences = [];
   // mosques get a gold dome; petrol-station canopies stand on four pillars
   if (domes.length) { const g = new THREE.SphereGeometry(1, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), im = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ color: L(0xd9a92e), metalness: .85, roughness: .28 }), domes.length);
     domes.forEach(([x, y, h, r], i) => { m.compose(V(x, h, y), new THREE.Quaternion(), V(r, r * 1.15, r)); im.setMatrixAt(i, m); }); im.frustumCulled = false; im.castShadow = true; scene.add(im); }
+  // Kampong Ayer's plank walkways: each stilt house joined to its nearest neighbours
+  if (stilts.length) { const sg3 = new Grid(40), walks = [], done = new Set(); stilts.forEach((st, i) => { st.i = i; sg3.add(st, st[0], st[1], st[0], st[1]); });
+    for (const st of stilts) { const nb = [...sg3.near(st[0], st[1], 1)].filter(o => o !== st).map(o => [Math.hypot(o[0] - st[0], o[1] - st[1]), o]).filter(([d]) => d < 32).sort((a, b) => a[0] - b[0]).slice(0, 2);
+      for (const [d, o] of nb) { const key = Math.min(st.i, o.i) + ',' + Math.max(st.i, o.i); if (done.has(key)) continue; done.add(key); walks.push([(st[0] + o[0]) / 2, (st[1] + o[1]) / 2, Math.min(st[2], o[2]) - .15, Math.atan2(o[1] - st[1], o[0] - st[0]), d]); } }
+    if (walks.length) { const g = new THREE.BoxGeometry(1, .14, 1.5), im = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ color: L(0x8a6a48), roughness: .9 }), walks.length), wq = new THREE.Quaternion();
+      walks.forEach(([x, y, h, a, d], i) => { wq.setFromEuler(new THREE.Euler(0, -a, 0)); m.compose(V(x, h, y), wq, V(d, 1, 1)); im.setMatrixAt(i, m); }); im.frustumCulled = false; im.receiveShadow = true; scene.add(im); }
+    window.BEJ_STILT = [stilts.length, walks.length]; }
   if (pillars.length) { const g = new THREE.BoxGeometry(.4, 1, .4); g.translate(0, .5, 0); const im = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ color: L(0xe8e8e8), roughness: .6 }), pillars.length);
     pillars.forEach(([x, y, h0, h1], i) => { m.compose(V(x, h0, y), new THREE.Quaternion(), V(1, h1 - h0, 1)); im.setMatrixAt(i, m); }); im.frustumCulled = false; scene.add(im); }
 }
@@ -976,6 +986,7 @@ for (const w of roads) if (w.t === 'P' && !isTrunk(w)) { for (let i = 1; i < w.p
   const mk = (g, list) => { const im = new THREE.InstancedMesh(g, mat, list.length); const q = new THREE.Quaternion(), e = new THREE.Euler(), m = new THREE.Matrix4(); list.forEach((t, i) => { q.setFromEuler(e.set((rnd() - .5) * .08, rnd() * 6.28, (rnd() - .5) * .08)); m.compose(new THREE.Vector3(t[0], H(t[0], t[1]) - .1, t[1]), q, new THREE.Vector3(t[3], t[3], t[3])); im.setMatrixAt(i, m); }); im.frustumCulled = false; im.castShadow = true; scene.add(im); };
   // keep the McDonald's restaurants in view: no trees in their grounds
   for (let i = trees.length - 1; i >= 0; i--) if (MCDB.some(b => Math.hypot(trees[i][0] - b.x, trees[i][1] - b.y) < Math.max(b.w, b.d) / 2 + 22)) trees.splice(i, 1);
+  for (let i = trees.length - 1; i >= 0; i--) if (BIGM.some(b => Math.hypot(trees[i][0] - b.x, trees[i][1] - b.y) < Math.max(b.w, b.d) / 2 + (b.k === 'omar' ? 75 : 30))) trees.splice(i, 1); // open ground round the two great mosques
   const broad = trees.filter(t => !t[2]);
   if (PLANTS && PLANTS.plants.island_tree_01) {
     // real tree pictures: three island trees and a smaller pachira, roughly 6 to 15 m tall
@@ -1650,6 +1661,41 @@ const POI = (window.BEJ_POI || '').trim().split('\n').filter(Boolean).map(l => {
   const minaret = (g, x, z, h, r) => { cyl(g, r, h, x, 0, z, white, 12); for (const f of [.45, .78]) cyl(g, r * 1.45, .8, x, h * f, z, white, 12); cyl(g, r * .8, 3, x, h, z, white, 12); onion(g, r * 1.1, x, h + 3, z); };
   const clearAt = (x, y, pad) => ![...segs.near(x, y, 2)].some(sg => segDist(sg, x, y).d < sg.w / 2 + pad);
   for (const m of BIGM) { const g = new THREE.Group(); const L2 = Math.max(m.w, m.d), S2 = Math.min(m.w, m.d), along = m.w >= m.d ? m.a : m.a + Math.PI / 2;
+    if (m.k === 'supa') { // Supa Save Seria on Jalan Tengah, after the photo sent in: a long white store with grey panels, glass front, taller entrance block, porch, car park, flags and a phone mast
+      const r = nearest(segs, m.x, m.y, 3), th = r ? Math.atan2(r.px - m.x, r.py - m.y) : 0; // local +z looks at the road
+      const W = 70, D = 40, zb = -20, fz = zb + D / 2; // building from z -40 to 0; car park in front
+      const grey = new THREE.MeshStandardMaterial({ color: L(0x9a9c9e), roughness: .7 }), panel = new THREE.MeshStandardMaterial({ color: L(0x45484b), roughness: .6 }), glass = new THREE.MeshStandardMaterial({ color: L(0x1d2a35), roughness: .08, metalness: .6 }), black = new THREE.MeshStandardMaterial({ color: L(0x1c1c1c), roughness: .6 });
+      box(g, W, 7.5, D, 0, 0, zb, white);
+      for (let i = 0; i < 12; i++) box(g, W / 12 - .1, 2.6, .25, -W / 2 + (i + .5) * W / 12, 4.6, fz + .15, i % 3 === 1 ? grey : white);
+      box(g, W * .62, 4.2, .3, W * .17, 0, fz + .1, glass);
+      for (let i = 0; i <= 9; i++) cyl(g, .32, 4.6, -W * .14 + i * W * .62 / 9, 0, fz + 1.4, white, 10);
+      box(g, W * .65, .6, 1.8, W * .17, 4.6, fz + .9, white);
+      // the taller entrance block with a dark sign band
+      box(g, 22, 11, 16, -10, 0, fz - 8, white); box(g, 20, 3.2, 10, -10, 7.5, fz - 4, glass);
+      const sign = (txt, jw, w, h) => texOf(cnv(1024, Math.round(1024 * h / w), (c, cw, ch) => { c.fillStyle = '#44474a'; c.fillRect(0, 0, cw, ch); c.fillStyle = '#3fd13a'; c.textAlign = 'center'; c.textBaseline = 'middle';
+        if (jw) { c.font = `700 ${ch * .42}px sans-serif`; c.fillText(jw, cw / 2, ch * .36); c.font = `700 ${ch * .2}px sans-serif`; c.fillText(txt, cw / 2, ch * .76); } else { c.font = `700 ${ch * .5}px sans-serif`; c.fillText(txt, cw / 2, ch * .52); } }));
+      const top = new THREE.Mesh(new THREE.BoxGeometry(18, 2.6, 2), [panel, panel, panel, panel, new THREE.MeshStandardMaterial({ map: sign('supa save', '', 18, 2.6), roughness: .6 }), panel]); top.position.set(-10, 9.6, fz + 1); g.add(top);
+      const cor = new THREE.Mesh(new THREE.BoxGeometry(11, 6, 1.2), [panel, panel, panel, panel, new THREE.MeshStandardMaterial({ map: sign('supa save', 'سوڤا جيمت', 11, 6), roughness: .6 }), panel]); cor.position.set(6, 5.8, fz + 1.6); g.add(cor);
+      // the flat porch on thick round columns at the left end
+      box(g, 18, 1.3, 13, -W / 2 + 7, 5.2, fz + 5.5, grey); for (const [x, z] of [[-W / 2 + 0, fz + 11], [-W / 2 + 14, fz + 11], [-W / 2 + 0, fz + 1.5]]) cyl(g, .75, 5.2, x, 0, z, white, 14);
+      // car park: tarmac with white bays, islands with black and white kerbs and hedges, lamps
+      const tm = texOf(cnv(512, 256, (c, w, h) => { c.fillStyle = '#4a4c4f'; c.fillRect(0, 0, w, h); c.strokeStyle = '#e8e8e8'; c.lineWidth = 3; for (let i = 0; i <= 26; i++) { const x = i * w / 26; c.beginPath(); c.moveTo(x, 0); c.lineTo(x, h * .3); c.moveTo(x, h * .7); c.lineTo(x, h); c.stroke(); } c.beginPath(); c.moveTo(0, h * .3); c.lineTo(w, h * .3); c.moveTo(0, h * .7); c.lineTo(w, h * .7); c.stroke(); }));
+      const park = new THREE.Mesh(new THREE.PlaneGeometry(W, 34), new THREE.MeshStandardMaterial({ map: tm, roughness: .9 })); park.rotation.x = -Math.PI / 2; park.position.set(0, .06, fz + 19); park.receiveShadow = true; g.add(park);
+      const kerbT = texOf(cnv(64, 8, (c, w, h) => { c.fillStyle = '#f4f4f4'; c.fillRect(0, 0, w, h); c.fillStyle = '#151515'; c.fillRect(0, 0, w / 2, h); })), hedge = new THREE.MeshStandardMaterial({ color: L(0x8fae2e), roughness: .9 });
+      for (const [x, z, l] of [[-18, fz + 19, 14], [18, fz + 19, 14], [0, fz + 33, 20]]) { const k = new THREE.Mesh(new THREE.BoxGeometry(l, .3, 3.2), new THREE.MeshStandardMaterial({ map: (() => { const t = kerbT.clone(); t.needsUpdate = true; t.repeat.set(l / 1.6, 1); return t; })(), roughness: .8 })); k.position.set(x, .15, z); g.add(k);
+        box(g, l - 1, .9, 2.2, x, .3, z, hedge); cyl(g, .12, 4, x + l / 3, 0, z, new THREE.MeshStandardMaterial({ color: L(0x6b5a46) }), 6); const cr = new THREE.Mesh(new THREE.SphereGeometry(1.9, 10, 8), new THREE.MeshStandardMaterial({ color: L(0x3f7a2c), roughness: .9 })); cr.position.set(x + l / 3, 5, z); g.add(cr);
+        cyl(g, .12, 6, x - l / 3, 0, z, black, 8); const lh = new THREE.Mesh(new THREE.ConeGeometry(.6, .7, 8), black); lh.position.set(x - l / 3, 6.2, z); g.add(lh); }
+      // three flagpoles by the entrance: two Brunei flags and a yellow one
+      const flagT = texOf(cnv(256, 128, (c, w, h) => { c.fillStyle = '#f7d917'; c.fillRect(0, 0, w, h); c.save(); c.translate(0, h * .28); c.rotate(.42); c.fillStyle = '#ffffff'; c.fillRect(-20, 0, w * 1.3, h * .16); c.fillStyle = '#111111'; c.fillRect(-20, h * .16, w * 1.3, h * .1); c.restore(); c.fillStyle = '#cc2b2b'; c.beginPath(); c.arc(w / 2, h / 2, h * .16, 0, Math.PI * 2); c.fill(); }));
+      const yel = new THREE.MeshStandardMaterial({ color: L(0xf7d917), roughness: .7, side: THREE.DoubleSide }), fl = new THREE.MeshStandardMaterial({ map: flagT, roughness: .7, side: THREE.DoubleSide }), steel = new THREE.MeshStandardMaterial({ color: L(0xd6d8da), metalness: .8, roughness: .3 });
+      [[-24, 12, fl], [-20, 14, fl], [-16, 12.5, yel]].forEach(([x, hgt, mt]) => { cyl(g, .09, hgt, x, 0, fz + 9, steel, 8); const f = new THREE.Mesh(new THREE.PlaneGeometry(3, 1.5), mt); f.position.set(x + 1.6, hgt - 1, fz + 9); g.add(f); });
+      // the red and white lattice phone mast behind the left end
+      { const mx = -W / 2 + 4, mz = zb - D / 2 - 8, red = new THREE.MeshStandardMaterial({ color: L(0xc8302a), roughness: .6 });
+        for (let k = 0; k < 10; k++) { const y0 = k * 4, w0 = 3.2 - k * .22, w1 = 3.2 - (k + 1) * .22, mt = Math.floor(k / 2) % 2 ? white : red;
+          for (const [sx, sz] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const a = new THREE.Vector3(mx + sx * w0, y0, mz + sz * w0), b2 = new THREE.Vector3(mx + sx * w1, y0 + 4, mz + sz * w1), len = a.distanceTo(b2), lg = new THREE.Mesh(new THREE.CylinderGeometry(.08, .08, len, 4), mt); lg.position.copy(a).add(b2).multiplyScalar(.5); lg.lookAt(b2); lg.rotateX(Math.PI / 2); g.add(lg); }
+          const ring = new THREE.Mesh(new THREE.BoxGeometry(w1 * 2, .1, w1 * 2), mt); ring.position.set(mx, y0 + 4, mz); g.add(ring); const x1 = new THREE.Mesh(new THREE.BoxGeometry(w0 * 2.8, .07, .07), mt); x1.position.set(mx, y0 + 2, mz + w0 * .9); x1.rotation.z = .9; g.add(x1); }
+        for (const a of [0, 2.1, 4.2]) { const dish = new THREE.Mesh(new THREE.BoxGeometry(.5, 2.2, .3), white); dish.position.set(mx + Math.cos(a) * 1.4, 38, mz + Math.sin(a) * 1.4); g.add(dish); } }
+      g.position.set(m.x, H(m.x, m.y) - .1, m.y); g.rotation.y = th; g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); scene.add(g); continue; }
     if (m.k === 'omar') { const HL = Math.min(L2, 62), HS = Math.min(S2, 34);
       box(g, HL, 3, HS + 8, 0, 0, 0, white); box(g, HL, 13, HS, 0, 3, 0, white); for (let i = -5; i <= 5; i++) box(g, 2.2, 7, .3, i * HL / 11, 5, HS / 2 + .2, dark), box(g, 2.2, 7, .3, i * HL / 11, 5, -HS / 2 - .2, dark);
       box(g, HL + .6, 1, HS + .6, 0, 16, 0, white); cyl(g, 10, 7, 0, 17, 0, white, 24); for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2; box(g, 1.4, 4, .3, Math.cos(a) * 10.1, 18.5, Math.sin(a) * 10.1, dark).rotation.y = -a + Math.PI / 2; }

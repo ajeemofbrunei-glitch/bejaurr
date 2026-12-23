@@ -1,7 +1,7 @@
 // Load the game in headless Chrome and report page errors, for a few start points
 import { chromium } from 'playwright';
 const base = 'http://127.0.0.1:8000/index.html';
-const runs = (process.env.RUNS || 'at=67000,-32230,-1.18&camera=orbit|at=67230,-32300,-2.6|at=66930,-32520,0.75').split('|');
+const runs = (process.env.RUNS || 'at=-3291,458,2.68&camera=orbit|at=-3300,520,3.0|at=69077,-31452,1.57|at=69250,-31150,1.9&camera=orbit|at=69100,-31000,1.57&bigmap=1').split('|');
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 for (const q of runs) {
   const page = await browser.newPage({ viewport: q.includes('square') ? { width: 960, height: 900 } : { width: 412, height: 915 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
