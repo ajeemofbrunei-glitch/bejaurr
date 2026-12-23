@@ -510,6 +510,10 @@ for (const [k, name, x, y] of MCD) { if (x < WB.x0 || x > WB.x1 - 300 || y < WB.
     boxes.push(b); const rr = Math.hypot(b.w, b.d) / 2; bgrid.add(b, bx - rr, by - rr, bx + rr, by + rr); }
   b.mcd = name; MCDB.push(b); }
 { const kept = boxes.filter(b => !b.drop2); if (kept.length < boxes.length) { boxes.length = 0; boxes.push(...kept); bgrid.m.clear(); for (const b of boxes) { const r = Math.hypot(b.w, b.d) / 2; bgrid.add(b, b.x - r, b.y - r, b.x + r, b.y + r); } } }
+// Bandar's two great mosques get their own models; the plain map blocks on their sites are not drawn (they still stop the car)
+const BIGM = [['omar', 68984, -31450, 60], ['jame', 67066, -32396, 70]].map(([k, x, y, r]) => { let main = null;
+  for (const o of bgrid.near(x, y, 2)) if (Math.hypot(o.x - x, o.y - y) < r) { o.lm = true; if (!main || o.w * o.d > main.w * main.d) main = o; }
+  return { k, x: main ? main.x : x, y: main ? main.y : y, a: main ? main.a : 0, w: main ? main.w : 40, d: main ? main.d : 30 }; });
 const nearBuilding = (x, y, pad) => { for (const b of bgrid.near(x, y)) if (inBox(b, x, y, pad)) return true; return false; };
 const onWater = (x, y) => { if (y < coastY(x) + 8) return true; for (const P of waterPolys) if (inPoly(x, y, P)) return true; const r = nearest(wsegs, x, y); return !!(r && r.d < 12); };
 const clearSpot = (x, y, road, bpad) => { if (onWater(x, y)) return false; const r = nearest(segs, x, y); if (r && r.d < r.s.w / 2 + road) return false; return !nearBuilding(x, y, bpad); };
@@ -844,7 +848,7 @@ const domes = [], pillars = [], fences = [];
   const porchMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .7 });
   const flatG = new THREE.BoxGeometry(1, 1, 1); flatG.translate(0, .5, 0);
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), zero = new THREE.Matrix4().makeScale(0, 0, 0), V = (x, y, z) => new THREE.Vector3(x, y, z);
-  const groups = new Map(); for (const b of boxes) { if (b.mcd) continue; const key = Math.floor(b.x / 1500) + ',' + Math.floor(b.y / 1500); if (!groups.has(key)) groups.set(key, []); groups.get(key).push(b); }
+  const groups = new Map(); for (const b of boxes) { if (b.mcd || b.lm) continue; const key = Math.floor(b.x / 1500) + ',' + Math.floor(b.y / 1500); if (!groups.has(key)) groups.set(key, []); groups.get(key).push(b); }
   seed = 31;
   for (const [key, list] of groups) {
     const n = list.length, face = new Float32Array(n * 4), wg = new THREE.BufferGeometry(); for (const k in wallG.attributes) wg.setAttribute(k, wallG.attributes[k]); wg.setIndex(wallG.index); wg.setAttribute('iFace', new THREE.InstancedBufferAttribute(face, 4));
@@ -1635,6 +1639,36 @@ function updateTraffic(dt) {
 
 // ---------- landmarks a local knows a road by, from the map's named places (OpenStreetMap) ----------
 const POI = (window.BEJ_POI || '').trim().split('\n').filter(Boolean).map(l => { const r = l.split('|'), [x, y] = r[2].split(',').map(Number); return { k: r[0], name: r[1], x, y }; });
+// ---------- Bandar's two great mosques, own models after photos: Omar 'Ali Saifuddien (white hall, one big gold dome, tall minaret, lagoon)
+// and Jame' Asr Hassanil Bolkiah (gold domes over a square hall, four minarets with gold caps) ----------
+{ const white = new THREE.MeshStandardMaterial({ color: L(0xf5f3ec), roughness: .55 }), gold = new THREE.MeshStandardMaterial({ color: L(0xe0b030), roughness: .3, metalness: .75 }),
+    blue = new THREE.MeshStandardMaterial({ color: L(0x2f5d8a), roughness: .5 }), dark = new THREE.MeshStandardMaterial({ color: L(0x2a2f36), roughness: .6 }), water = new THREE.MeshStandardMaterial({ color: L(0x3d7f8f), roughness: .08, metalness: .25 });
+  const box = (g, w, h, d, x, y, z, m) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y + h / 2, z); g.add(o); return o; };
+  const onion = (g, r, x, y, z, m = gold) => { const pts = []; for (let i = 0; i <= 16; i++) { const t = i / 16, a = t * Math.PI; pts.push(new THREE.Vector2(Math.max(.001, r * Math.sin(a) * (1 + .18 * Math.sin(a)) * (1 - t * t * .55)), r * 1.45 * t)); }
+    const o = new THREE.Mesh(new THREE.LatheGeometry(pts, 20), m); o.position.set(x, y, z); g.add(o); const tip = new THREE.Mesh(new THREE.ConeGeometry(r * .06, r * .7, 8), m); tip.position.set(x, y + r * 1.45 + r * .3, z); g.add(tip); return o; };
+  const cyl = (g, r, h, x, y, z, m, n = 16) => { const o = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, n), m); o.position.set(x, y + h / 2, z); g.add(o); return o; };
+  const minaret = (g, x, z, h, r) => { cyl(g, r, h, x, 0, z, white, 12); for (const f of [.45, .78]) cyl(g, r * 1.45, .8, x, h * f, z, white, 12); cyl(g, r * .8, 3, x, h, z, white, 12); onion(g, r * 1.1, x, h + 3, z); };
+  const clearAt = (x, y, pad) => ![...segs.near(x, y, 2)].some(sg => segDist(sg, x, y).d < sg.w / 2 + pad);
+  for (const m of BIGM) { const g = new THREE.Group(); const L2 = Math.max(m.w, m.d), S2 = Math.min(m.w, m.d), along = m.w >= m.d ? m.a : m.a + Math.PI / 2;
+    if (m.k === 'omar') { const HL = Math.min(L2, 62), HS = Math.min(S2, 34);
+      box(g, HL, 3, HS + 8, 0, 0, 0, white); box(g, HL, 13, HS, 0, 3, 0, white); for (let i = -5; i <= 5; i++) box(g, 2.2, 7, .3, i * HL / 11, 5, HS / 2 + .2, dark), box(g, 2.2, 7, .3, i * HL / 11, 5, -HS / 2 - .2, dark);
+      box(g, HL + .6, 1, HS + .6, 0, 16, 0, white); cyl(g, 10, 7, 0, 17, 0, white, 24); for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2; box(g, 1.4, 4, .3, Math.cos(a) * 10.1, 18.5, Math.sin(a) * 10.1, dark).rotation.y = -a + Math.PI / 2; }
+      onion(g, 11, 0, 24, 0);
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) { box(g, 4, 21, 4, sx * HL / 2, 0, sz * HS / 2, white); onion(g, 2.6, sx * HL / 2, 21, sz * HS / 2); }
+      minaret(g, HL / 2 + 26, 0, 50, 2.2);
+      // the lagoon around it, only where no road runs
+      const tiles = [], step = 8; for (let u = -HL / 2 - 40; u <= HL / 2 + 40; u += step) for (let v = -HS / 2 - 40; v <= HS / 2 + 40; v += step) { if (Math.abs(u) < HL / 2 + 6 && Math.abs(v) < HS / 2 + 8) continue; if (Math.abs(u - (HL / 2 + 26)) < 6 && Math.abs(v) < 6) continue;
+        const x = m.x + Math.cos(along) * u - Math.sin(along) * v, y = m.y + Math.sin(along) * u + Math.cos(along) * v; if (clearAt(x, y, 7) && !nearBuilding(x, y, 2)) tiles.push([u, v]); }
+      if (tiles.length) { const im = new THREE.InstancedMesh(new THREE.BoxGeometry(step, .3, step), water, tiles.length), mm = new THREE.Matrix4(); tiles.forEach(([u, v], i) => { mm.makeTranslation(u, .15, v); im.setMatrixAt(i, mm); }); g.add(im); }
+      // the stone royal barge in the lagoon
+      const bz = HS / 2 + 22, bg = new THREE.Group(); box(bg, 34, 2.5, 7, 0, 0, 0, white); box(bg, 14, 5, 5, 0, 2.5, 0, white); onion(bg, 2.4, 0, 7.5, 0); box(bg, 4, 4, 2, -17, 1, 0, gold); bg.position.set(0, 0, bz); g.add(bg);
+    } else { const HW = Math.min(L2, 72), HD = Math.min(S2, 72), Q = Math.min(HW, HD);
+      box(g, HW, 2.5, HD, 0, 0, 0, white); box(g, HW - 6, 12, HD - 6, 0, 2.5, 0, white); box(g, HW - 5.6, 1.4, HD - 5.6, 0, 11, 0, blue);
+      cyl(g, Q * .2, 6, 0, 14.5, 0, white, 24); onion(g, Q * .22, 0, 20.5, 0);
+      for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2 + Math.PI / 8, rr = Q * .3; cyl(g, 3.2, 3, Math.cos(a) * rr, 14.5, Math.sin(a) * rr, white, 12); onion(g, 3.4, Math.cos(a) * rr, 17.5, Math.sin(a) * rr); }
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) { onion(g, 2.6, sx * (HW / 2 - 3) * .6, 14.5, sz * (HD / 2 - 3)); onion(g, 2.6, sx * (HW / 2 - 3), 14.5, sz * (HD / 2 - 3) * .6); minaret(g, sx * (HW / 2 + 3), sz * (HD / 2 + 3), 46, 2); } }
+    g.position.set(m.x, H(m.x, m.y) - .2, m.y); g.rotation.y = -along; g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); scene.add(g); }
+  window.BEJ_BIGM = BIGM.map(m => m.k + '@' + Math.round(m.x) + ',' + Math.round(m.y)); }
 // ---------- the Ferris wheel inside Jerudong Park Playground: a white wheel on A-frame legs, seen from the highway (own model; place from OpenStreetMap and a street photo) ----------
 { const R = 15, wx0 = 57590, wy0 = -36655; let wx = wx0, wy = wy0;
   const ok = (x, y) => ![...segs.near(x, y, 2)].some(sg => segDist(sg, x, y).d < sg.w / 2 + 12) && !nearBuilding(x, y, 6) && !onWater(x, y);
