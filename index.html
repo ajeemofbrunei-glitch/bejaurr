@@ -810,7 +810,7 @@ const kindOf = b => { let best = null, bd = Math.max(b.hw, b.hd) + 3; for (const
   return { k: area < 230 || (area < 450 && inRes(b.x, b.y)) ? 'h' : 'y', lv }; };
 const HOUSE_WALL = [0xf4e3b5, 0xdcebcf, 0xd2e2ef, 0xf2d6c6, 0xf8f4ea, 0xe8dbee, 0xf6e6a6, 0xd8ebe3, 0xf0efe8, 0xe9f0c8];
 const HOUSE_ROOF = [0xa63d2c, 0x2f5f8f, 0x3d6e3f, 0x7a3b2e, 0x8a8f96, 0xb24a2c, 0x1f4f6e, 0x5d4637];
-const domes = [], pillars = [];
+const domes = [], pillars = [], fences = [];
 {
   const wallG = new THREE.BoxGeometry(1, 1, 1); wallG.translate(0, .5, 0);
   // a hipped roof: a ridge along local x, sloping ends; built in a 1 x 1 x 1 box, stretched to each house
@@ -848,18 +848,22 @@ const domes = [], pillars = [];
       // a house that faces a road within 25 m gets a car porch on that side
       if (house && rd && rd.d < Math.max(b.hw, b.hd) + 25 && area > 50) { const dx = rd.px - b.x, dy = rd.py - b.y, u = dx * b.c + dy * b.s, w = -dx * b.s + dy * b.c, side = Math.abs(u) / b.hw > Math.abs(w) / b.hd;
         const len = side ? b.d : b.w, pw = Math.min(len * .55, 6), off = (side ? b.hw : b.hd) + 1.6, lx = side ? Math.sign(u) * off : (rnd() - .5) * (len - pw) * .5, lz = side ? (rnd() - .5) * (len - pw) * .5 : Math.sign(w) * off;
-        porch = { x: b.x + lx * b.c - lz * b.s, y: b.y + lx * b.s + lz * b.c, a: side ? b.a + (u > 0 ? 0 : Math.PI) : b.a + (w > 0 ? Math.PI / 2 : -Math.PI / 2), w: pw }; }
+        porch = { x: b.x + lx * b.c - lz * b.s, y: b.y + lx * b.s + lz * b.c, a: side ? b.a + (u > 0 ? 0 : Math.PI) : b.a + (w > 0 ? Math.PI / 2 : -Math.PI / 2), w: pw };
+        // a low front wall with a gate gap at the porch, like most Brunei homes, where there's room before the road
+        const fo = (side ? b.hw : b.hd) + 5.6, flen = (side ? b.d : b.w) + 2, g0 = side ? lz : lx, sg2 = side ? Math.sign(u) || 1 : Math.sign(w) || 1;
+        for (const [t0, t1] of [[-flen / 2, g0 - 2.4], [g0 + 2.4, flen / 2]]) { if (t1 - t0 < 1) continue; const tm = (t0 + t1) / 2, fx2 = side ? sg2 * fo : tm, fz2 = side ? tm : sg2 * fo, wx = b.x + fx2 * b.c - fz2 * b.s, wy = b.y + fx2 * b.s + fz2 * b.c;
+          let clear = true; for (const sgm of segs.near(wx, wy, 1)) if (segDist(sgm, wx, wy).d < sgm.w / 2 + 1.2) clear = false; if (clear && !nearBuilding(wx, wy, .3)) fences.push([wx, wy, side ? b.a + Math.PI / 2 : b.a, t1 - t0]); } }
       b.h = h; kinds[i] = house || kd === 'm' ? 1 : kd === 'i' ? 2 : 0;
       q.setFromEuler(e.set(0, -b.a, 0));
       const hb = Math.min(H(b.x - b.hw, b.y - b.hd), H(b.x + b.hw, b.y + b.hd), H(b.x, b.y)), top = H(b.x, b.y) + h;
       const wc = house ? HOUSE_WALL[Math.floor(rnd() * HOUSE_WALL.length)] : kd === 'i' ? [0xc9ced3, 0xb9c4cc, 0xd8d4c8][Math.floor(rnd() * 3)] : kd === 'm' ? 0xf7f5ef : WALL[Math.floor(rnd() * WALL.length)];
       if (kd === 'r') { m.compose(V(b.x, top - .5, b.y), q, V(b.w * .98, .5, b.d * .98)); walls.setMatrixAt(i, m); walls.setColorAt(i, L(0xf2f2f0)); for (const [sx, sz] of [[-.4, -.4], [.4, -.4], [.4, .4], [-.4, .4]]) pillars.push([b.x + sx * b.w * b.c - sz * b.d * b.s, b.y + sx * b.w * b.s + sz * b.d * b.c, hb, top - .5]); }
       else { m.compose(V(b.x, hb - 1.2, b.y), q, V(b.w, top - hb + 1.2, b.d)); walls.setMatrixAt(i, m); walls.setColorAt(i, L(wc)); }
-      if (big || kd === 'r' || kd === 'm' || kd === 'a' && area > 600) { if (kd !== 'r') { m.compose(V(b.x, top, b.y), q, V(b.w * .98, .45, b.d * .98)); flats.setMatrixAt(i, m); } else flats.setMatrixAt(i, zero); roofs.setMatrixAt(i, zero); flats.setColorAt(i, L(0x9aa0a6)); roofs.setColorAt(i, L(0x9aa0a6));
+      if (big || kd === 'r' || kd === 'm' || (!house && kd !== 'g' && kd !== 'i')) { if (kd !== 'r') { m.compose(V(b.x, top, b.y), q, V(b.w * .98, .45, b.d * .98)); flats.setMatrixAt(i, m); } else flats.setMatrixAt(i, zero); roofs.setMatrixAt(i, zero); flats.setColorAt(i, L(0x9aa0a6)); roofs.setColorAt(i, L(0x9aa0a6));
         if (kd === 'm') domes.push([b.x, b.y, top + .45, Math.min(b.w, b.d) * .34]); }
       else { // the hipped roof runs along the longer side, with eaves; houses get a steeper roof
-        const lw = b.w >= b.d, rq = lw ? q : new THREE.Quaternion().setFromEuler(new THREE.Euler(0, -b.a - Math.PI / 2, 0)), L1 = (lw ? b.w : b.d) + (house ? 1.3 : .9), L2 = (lw ? b.d : b.w) + (house ? 1.3 : .9);
-        m.compose(V(b.x, top - .05, b.y), rq, V(L1, Math.min(b.w, b.d) * (house ? .3 : .24), L2)); roofs.setMatrixAt(i, m); flats.setMatrixAt(i, zero); const rc = L(house ? HOUSE_ROOF[Math.floor(rnd() * HOUSE_ROOF.length)] : ROOF[Math.floor(rnd() * ROOF.length)]); roofs.setColorAt(i, rc); flats.setColorAt(i, rc); }
+        const lw = b.w >= b.d, rq = lw ? q : new THREE.Quaternion().setFromEuler(new THREE.Euler(0, -b.a - Math.PI / 2, 0)), L1 = (lw ? b.w : b.d) + (house ? 1.8 : .9), L2 = (lw ? b.d : b.w) + (house ? 1.8 : .9);
+        m.compose(V(b.x, top - .05, b.y), rq, V(L1, Math.min(b.w, b.d) * (house ? .42 : .24), L2)); roofs.setMatrixAt(i, m); flats.setMatrixAt(i, zero); const rc = L(house ? HOUSE_ROOF[Math.floor(rnd() * HOUSE_ROOF.length)] : ROOF[Math.floor(rnd() * ROOF.length)]); roofs.setColorAt(i, rc); flats.setColorAt(i, rc); }
       if (porch) { const pq = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, -porch.a, 0)); m.compose(V(porch.x, H(porch.x, porch.y), porch.y), pq, V(3.2, 1, porch.w)); porches.setMatrixAt(i, m); porches.setColorAt(i, L(0xe9e6df)); }
       else { porches.setMatrixAt(i, zero); porches.setColorAt(i, L(0xffffff)); }
     });
@@ -867,6 +871,9 @@ const domes = [], pillars = [];
     for (const im of ims) { im.frustumCulled = false; im.castShadow = true; im.receiveShadow = true; im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; scene.add(im); }
     bldChunks.push({ x: cx, y: cy, ims });
   }
+  // the house front walls: white or cream, about 1.2 m high, with a coping
+  if (fences.length) { const g = new THREE.BoxGeometry(1, 1.2, .18); g.translate(0, .6, 0); const im = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ roughness: .85 }), fences.length), cq = new THREE.Quaternion(), FC = [0xf2efe6, 0xe9e2cf, 0xf6f6f2, 0xdfe6e9];
+    fences.forEach(([x, y, a, l], i) => { cq.setFromEuler(new THREE.Euler(0, -a, 0)); m.compose(V(x, H(x, y) - .1, y), cq, V(l, 1, 1)); im.setMatrixAt(i, m); im.setColorAt(i, L(FC[i % 4])); }); im.frustumCulled = false; im.castShadow = true; im.receiveShadow = true; scene.add(im); window.BEJ_FENCES = fences.length; }
   // mosques get a gold dome; petrol-station canopies stand on four pillars
   if (domes.length) { const g = new THREE.SphereGeometry(1, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), im = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ color: L(0xd9a92e), metalness: .85, roughness: .28 }), domes.length);
     domes.forEach(([x, y, h, r], i) => { m.compose(V(x, h, y), new THREE.Quaternion(), V(r, r * 1.15, r)); im.setMatrixAt(i, m); }); im.frustumCulled = false; im.castShadow = true; scene.add(im); }
@@ -939,6 +946,8 @@ for (const w of roads) if (w.t === 'P' && !isTrunk(w)) { for (let i = 1; i < w.p
   const palmG = mergeGeos(fronds);
   const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .9, flatShading: true, side: THREE.DoubleSide, envMapIntensity: .6 });
   const mk = (g, list) => { const im = new THREE.InstancedMesh(g, mat, list.length); const q = new THREE.Quaternion(), e = new THREE.Euler(), m = new THREE.Matrix4(); list.forEach((t, i) => { q.setFromEuler(e.set((rnd() - .5) * .08, rnd() * 6.28, (rnd() - .5) * .08)); m.compose(new THREE.Vector3(t[0], H(t[0], t[1]) - .1, t[1]), q, new THREE.Vector3(t[3], t[3], t[3])); im.setMatrixAt(i, m); }); im.frustumCulled = false; im.castShadow = true; scene.add(im); };
+  // keep the McDonald's restaurants in view: no trees in their grounds
+  for (let i = trees.length - 1; i >= 0; i--) if (MCDB.some(b => Math.hypot(trees[i][0] - b.x, trees[i][1] - b.y) < Math.max(b.w, b.d) / 2 + 22)) trees.splice(i, 1);
   const broad = trees.filter(t => !t[2]);
   if (PLANTS && PLANTS.plants.island_tree_01) {
     // real tree pictures: three island trees and a smaller pachira, roughly 6 to 15 m tall
@@ -1641,12 +1650,18 @@ if (PEOPLE && Object.keys(PEOPLE).length) { const keys = Object.keys(PEOPLE).sor
   PEDS.imp = sets; }
 window.__pedNear = () => { for (const p of PEDS.slice(0, 10)) pedSpot(p, true, 22); };
 window.__pv = () => { const on = PEDS.filter(p => p.on); return { imp: !!PEDS.imp, on: on.length, near: on.map(p => Math.round(Math.hypot(p.x - S.x, p.y - S.y))).sort((a, b) => a - b).slice(0, 6) }; };
-// a place to walk: the verge of a town street near the car, clear of buildings and other roads
-function pedSpot(p, near, dmax) { for (let k = 0; k < (dmax ? 200 : 30); k++) { const a = S.h + (Math.random() < .7 ? (Math.random() - .5) * 2.1 : Math.random() * 6.283), d = dmax ? 6 + Math.random() * dmax : near ? 12 + Math.random() * 120 : 110 + Math.random() * 110, x = S.x + Math.cos(a) * d, y = S.y + Math.sin(a) * d;
-    const r = nearest(segs, x, y); if (!r || r.s.trunk || r.d > 60) continue; const sg = r.s, L = Math.hypot(sg.bx - sg.ax, sg.by - sg.ay); if (L < 12) continue;
-    const side = Math.random() < .5 ? 1 : -1, off = sg.w / 2 + 1.4 + Math.random() * .8, t = Math.random(), ux = (sg.bx - sg.ax) / L, uy = (sg.by - sg.ay) / L, px = sg.ax + ux * L * t - uy * off * side, py = sg.ay + uy * L * t + ux * off * side;
-    if (!(townAt(px, py) || nearBuilding(px, py, 30)) || nearBuilding(px, py, .8) || onOtherRoad(px, py, sg.wid, .6) || onWater(px, py)) continue;
-    Object.assign(p, { on: true, sg, t, dir: Math.random() < .5 ? 1 : -1, off, side, back: 0, down: 0, x: px, y: py }); return true; } p.on = false; return false; }
+// a place to walk: along the front of a building or house near the car, a little out from its wall and clear of every road
+function pedSpot(p, near, dmax) { for (let k = 0; k < (dmax ? 200 : 40); k++) { const a = S.h + (Math.random() < .7 ? (Math.random() - .5) * 2.1 : Math.random() * 6.283), d = dmax ? 6 + Math.random() * dmax : near ? 12 + Math.random() * 120 : 110 + Math.random() * 110, x = S.x + Math.cos(a) * d, y = S.y + Math.sin(a) * d;
+    const cand = [...bgrid.near(x, y, 1)].filter(b => !b.mcd || Math.random() < .5); if (!cand.length) continue; const b = cand[Math.floor(Math.random() * cand.length)];
+    const r = nearest(segs, b.x, b.y); if (!r || r.d > 70) continue; const dx = r.px - b.x, dy = r.py - b.y;
+    // the side of the building that faces the road
+    const ux = b.c, uy = b.s, vx = -b.s, vy = b.c, du = dx * ux + dy * uy, dv = dx * vx + dy * vy;
+    const alongU = Math.abs(du) > Math.abs(dv), sg = Math.sign(alongU ? du : dv) || 1, nx = alongU ? ux * sg : vx * sg, ny = alongU ? uy * sg : vy * sg, out = (alongU ? b.hw : b.hd) + 1.3, half = alongU ? b.hd : b.hw;
+    if (half < 3) continue; const tx = alongU ? vx : ux, ty = alongU ? vy : uy;
+    const ax = b.x + nx * out - tx * half, ay = b.y + ny * out - ty * half, bx = b.x + nx * out + tx * half, by = b.y + ny * out + ty * half;
+    let ok = true; for (let q = 0; q <= 6 && ok; q++) { const px = ax + (bx - ax) * q / 6, py = ay + (by - ay) * q / 6; if (onWater(px, py)) ok = false; for (const sgm of segs.near(px, py, 1)) if (segDist(sgm, px, py).d < sgm.w / 2 + 1) { ok = false; break; } for (const o of bgrid.near(px, py)) if (o !== b && inBox(o, px, py, .4)) ok = false; }
+    if (!ok) continue; const t = Math.random();
+    Object.assign(p, { on: true, sg: { ax, ay, bx, by, bld: true }, t, dir: Math.random() < .5 ? 1 : -1, off: 0, side: 1, back: 0, down: 0, x: ax + (bx - ax) * t, y: ay + (by - ay) * t, wait: 0 }); return true; } p.on = false; return false; }
 let pedT = 0; const pm4 = new THREE.Matrix4(), pq = new THREE.Quaternion(), pe = new THREE.Euler(), pv3 = new THREE.Vector3(), ps3 = new THREE.Vector3(1, 1, 1);
 function updatePeds(dt) { const M = PEDS.mesh; if (!M) return; pedT += dt; const fx = Math.cos(S.h), fy = Math.sin(S.h);
   for (const p of PEDS) {
@@ -1657,10 +1672,11 @@ function updatePeds(dt) { const M = PEDS.mesh; if (!M) return; pedT += dt; const
       const dx = p.x - S.x, dy = p.y - S.y, ah = dx * fx + dy * fy, sl = Math.abs(-dx * fy + dy * fx), danger = Math.abs(S.v) > 2 && ah > -2 && ah < 12 && sl < 3.5;
       p.back = clamp(p.back + (danger ? 2.6 : -.6) * dt, 0, 2.2);
       if (p.down > 0) p.down -= dt; else if (!danger) { p.t += p.dir * p.v * dt / L; p.ph += p.v * dt * 5.2; p.wd += p.v * dt; }
-      if (p.t > 1 || p.t < 0) { p.t = clamp(p.t, 0, 1); const ex = p.t ? sg.bx : sg.ax, ey = p.t ? sg.by : sg.ay; let nx = null;
+      if (p.sg.bld && (p.t > 1 || p.t < 0)) { p.t = clamp(p.t, 0, 1); p.dir = -p.dir; }
+      else if (p.t > 1 || p.t < 0) { p.t = clamp(p.t, 0, 1); const ex = p.t ? sg.bx : sg.ax, ey = p.t ? sg.by : sg.ay; let nx = null;
         for (const o of segs.near(ex, ey, 0)) { if (o === sg || o.trunk) continue; const e0 = Math.hypot(o.ax - ex, o.ay - ey) < 2, e1 = Math.hypot(o.bx - ex, o.by - ey) < 2; if (!e0 && !e1) continue; const ox = e0 ? o.bx - o.ax : o.ax - o.bx, oy = e0 ? o.by - o.ay : o.ay - o.by; if ((ox * ux + oy * uy) * (p.t ? 1 : -1) / Math.hypot(ox, oy) > .7) { nx = { o, e0 }; break; } }
         if (nx) { p.sg = nx.o; p.t = nx.e0 ? 0 : 1; p.dir = nx.e0 ? 1 : -1; } else p.dir = -p.dir; }
-      const s2 = p.sg, L2 = Math.hypot(s2.bx - s2.ax, s2.by - s2.ay), u2x = (s2.bx - s2.ax) / L2, u2y = (s2.by - s2.ay) / L2, off = p.off + p.back;
+      const s2 = p.sg, L2 = Math.hypot(s2.bx - s2.ax, s2.by - s2.ay), u2x = (s2.bx - s2.ax) / L2, u2y = (s2.by - s2.ay) / L2, off = s2.bld ? 0 : p.off + p.back;
       const nx2 = s2.ax + u2x * L2 * p.t - u2y * off * p.side, ny2 = s2.ay + u2y * L2 * p.t + u2x * off * p.side;
       if (nearBuilding(nx2, ny2, .5)) p.dir = -p.dir; else { p.x = nx2; p.y = ny2; }
       p.h = Math.atan2(u2y * p.dir, u2x * p.dir); }
@@ -1841,7 +1857,11 @@ $('mcdB').addEventListener('click', e => { const b = e.target.closest('[data-mcd
       box(W, 5.2, D, wallM, 0, 2.6, 0); box(W + .3, 1.3, D + .3, redM, 0, 5, 0); box(W + .1, .25, D + .1, roofM, 0, 5.75, 0); face(W * .8, 2.6, glassM, 0, 1.6);
       if (/DT/.test(k)) { const lw = 3.6, lz = F + 1.4 + lw / 2; box(W + 8, .08, lw, laneM, 0, .05, lz); box(lw, .08, D + 4, laneM, W / 2 + 1.4 + lw / 2, .05, 0); }
     }
-    g.position.set(b.x, y0, b.y); g.rotation.y = -b.a; scene.add(g); } }
+    g.position.set(b.x, y0, b.y); g.rotation.y = -b.a; scene.add(g);
+    // where auto drive parks: in front of the doors (at the order board for Seria's drive-thru, under the porch at the Airport Mall)
+    const sp = /Seria/.test(k) ? [-W * .12, F + 3.2] : /Airport/.test(k) ? [0, F + 4.6] : /KB/.test(k) ? [W * .25, F + 6.5] : /Jerudong/.test(k) ? [W * .3, F + 4] : /Lambak/.test(k) ? [0, F + 7] : [0, F + 6];
+    const ry = (x, z, t) => [x * Math.cos(t) + z * Math.sin(t), -x * Math.sin(t) + z * Math.cos(t)], toW = (x, z) => { const [a1, b1] = ry(x, z, f.rotation.y), [a2, b2] = ry(a1, b1, -b.a); return { x: b.x + a2, z: b.y + b2 }; }, wp = toW(sp[0], sp[1]), wb = toW(sp[0], 0);
+    const key = (MCD.find(m => m[1] === k) || [])[0]; if (key && PLACES[key]) { PLACES[key].park = { x: wp.x, y: wp.z, h: Math.atan2(wb.z - wp.z, wb.x - wp.x) }; PLACES[key].x = wp.x; PLACES[key].y = wp.z; } } }  // trips are planned to the road in front of the doors
 // a tall red sign with the restaurant's name at each one on the map
 { const cv = (txt) => cnv(512, 160, g => { g.fillStyle = '#a3141c'; g.fillRect(0, 0, 512, 160); g.fillStyle = '#7a0f15'; g.fillRect(0, 118, 512, 42); g.fillStyle = '#fff'; g.font = 'bold 54px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText("McDonald's", 256, 58); g.fillStyle = '#fff'; g.font = 'bold 30px system-ui, sans-serif'; g.fillText(txt, 256, 139); });
   const pole = new THREE.MeshStandardMaterial({ color: L(0x9aa0a6), roughness: .5, metalness: .6 });
@@ -2000,7 +2020,15 @@ function setAuto(on) {
   S.auto = on; $('bAuto').setAttribute('aria-pressed', on); $('iAuto').classList.toggle('on', on);
 }
 function apDrive(c, r, v, la) { planAt(la, apP); const h = apP.h; return apSteer(c, r, h, (k, out) => planAt(k, out), 10); }
+// the last bit of a trip to a McDonald's: leave the road and pull up in front of the restaurant
+function apPark(c, P, d) { AP.parking = true; AP.pstuck = Math.abs(S.v) < .3 && d > 2.4 ? (AP.pstuck || 0) + 1 / 60 : 0;
+  const a0 = Math.atan2(P.y - S.y, P.x - S.x) - S.h, a = Math.atan2(Math.sin(a0), Math.cos(a0));
+  if (d < 2.4 || (d < 6 && Math.abs(a) > 1.6) || AP.pstuck > 4) { if (Math.abs(S.v) < .3) { AP.parking = false; AP.pstuck = 0; route.done = true; const secs = (performance.now() - route.t0) / 1000; toast('Parked at ' + PLACES[route.to].name + ' after ' + Math.floor(secs / 60) + ' min ' + Math.round(secs % 60) + ' s', 5); setAuto(false); S.v = 0; } return { gas: 0, brake: 1, steer: 0 }; }
+  const want = Math.abs(a) > 1.3 ? Math.sign(a) * 9 : Math.atan(2 * (c.ax - c.rx) * Math.sin(a) / Math.max(4, d)), maxS = c.steer / (1 + Math.abs(S.v) / 12);
+  let vt = clamp(d * .45, 1.2, 7); if (Math.abs(a) > .8) vt = Math.min(vt, 3); const dv = vt - S.v;
+  return { gas: dv > 0 ? clamp(dv / 2, 0, 1) : 0, brake: dv < -.5 ? clamp(-dv / 4, 0, 1) : 0, steer: clamp(want / maxS, -1, 1) }; }
 function autoPilot(c, depth = 0) {
+  if (route && !route.done && PLACES[route.to] && PLACES[route.to].park && (!AP.plan || AP.leg >= AP.plan.length - 1 || AP.parking)) { const P = PLACES[route.to].park, d = Math.hypot(P.x - S.x, P.y - S.y); if (AP.parking || d < 60) return apPark(c, P, d); }
   const r = AP.r; let bs = AP.s, bd = 1e9;
   for (let q = -10; q <= 30; q += 1.5) { const s = AP.s + q * AP.dir; if (s < 0 || s > r.len) continue; posOn(r, s, apP); const d = Math.hypot(apP.x - S.x, apP.y - S.y); if (d < bd) { bd = d; bs = s; } }
   AP.s = bs;
@@ -2760,7 +2788,7 @@ function frame(now) {
     const rn = rr && rr.d < rr.s.w / 2 + 12 ? rr.s.name : 'Off road'; $('rchip').textContent = !rr || rn === 'Off road' ? '—' : rr.s.trunk ? 'HW' : /^(Simpang|Spg)/i.test(rn) ? 'SPG' : /^Lorong/i.test(rn) ? 'LRG' : 'JLN';
     $('sNow').textContent = rn; $('sTrip').textContent = (S.trip / 1000).toFixed(1) + ' km'; $('sAvg').textContent = Math.round(S.tRun > 1 ? S.trip / S.tRun * 3.6 : 0) + ' km/h'; $('sMax').textContent = Math.round(S.vmaxSeen * 3.6) + ' km/h'; $('sHits').textContent = S.hits;
     nextT -= .2; if (nextT <= 0) { nextT = 1; const nx = nextRoad(rn); $('rnext').textContent = nx ? 'next ' + fmtD(nx.d) : '';
-      if (route && !route.done) { const P = PLACES[route.to], dd = Math.hypot(P.x - S.x, P.y - S.y); $('rnext').textContent = P.name + ' ' + fmtD(dd); if (dd < 350) { route.done = true; const secs = (performance.now() - route.t0) / 1000; toast('You reached ' + P.name + ' in ' + Math.floor(secs / 60) + ' min ' + Math.round(secs % 60) + ' s', 5); } } $('sNext').textContent = nx ? nx.name : '–'; $('sNextD').textContent = nx ? fmtD(nx.d) : ''; const d = new Date(), hh = (d.getUTCHours() + 8) % 24; $('sClock').textContent = S.time ? ['12:00', '18:40', '22:00'][curTime] : String(hh).padStart(2, '0') + ':' + String(d.getUTCMinutes()).padStart(2, '0'); $('sTime').textContent = TN[curTime] + (S.time ? '' : ' · live'); $('sWx').textContent = WN[curWx] + (S.wx === 4 ? ' · changing' : S.wx ? '' : ' · live'); }
+      if (route && !route.done) { const P = PLACES[route.to], dd = Math.hypot(P.x - S.x, P.y - S.y); $('rnext').textContent = P.name + ' ' + fmtD(dd); if (P.park ? !S.auto && Math.hypot(P.park.x - S.x, P.park.y - S.y) < 30 : dd < 350) { route.done = true; const secs = (performance.now() - route.t0) / 1000; toast('You reached ' + P.name + ' in ' + Math.floor(secs / 60) + ' min ' + Math.round(secs % 60) + ' s', 5); } } $('sNext').textContent = nx ? nx.name : '–'; $('sNextD').textContent = nx ? fmtD(nx.d) : ''; const d = new Date(), hh = (d.getUTCHours() + 8) % 24; $('sClock').textContent = S.time ? ['12:00', '18:40', '22:00'][curTime] : String(hh).padStart(2, '0') + ':' + String(d.getUTCMinutes()).padStart(2, '0'); $('sTime').textContent = TN[curTime] + (S.time ? '' : ' · live'); $('sWx').textContent = WN[curWx] + (S.wx === 4 ? ' · changing' : S.wx ? '' : ' · live'); }
     $('trip').textContent = 'Trip ' + (S.trip / 1000).toFixed(1) + ' km · avg ' + Math.round(S.tRun > 1 ? S.trip / S.tRun * 3.6 : 0) + ' · max ' + Math.round(S.vmaxSeen * 3.6) + ' km/h · hits ' + S.hits;
     drawMap();
   }
