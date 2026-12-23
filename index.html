@@ -225,7 +225,7 @@ body.nohud #map{display:none}
 #rtbHead{display:flex;align-items:baseline;gap:10px;padding:10px 46px 4px 14px;color:#fff}#rtbHead b{font-size:18px}#rtbHead span{font-size:14px;color:var(--acc)}
 #rtbCard.show{display:block}#rtbFrame{border:0;width:100%;height:96px;display:block}#rtbX{position:absolute;top:4px;right:4px;width:30px;height:30px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;font-size:14px}
 @media(orientation:landscape){#rtbCard{width:min(470px,60vw)}}
-#rtbMin{position:absolute;top:4px;right:40px;width:30px;height:30px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;font-size:18px;line-height:28px}
+#rtbCard:not(.min) #rtbHead{padding-right:80px}#rtbMin{position:absolute;top:4px;right:40px;width:30px;height:30px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;font-size:18px;line-height:28px}
 #rtbCard.min{width:auto;max-width:60vw;left:auto;right:10px;transform:none;top:calc(max(10px,env(safe-area-inset-top)) + 64px);border-radius:22px;cursor:pointer}#rtbCard.min #rtbHead{padding:7px 14px}#rtbCard.min #rtbHead span,#rtbCard.min #rtbX,#rtbCard.min #rtbMin{display:none}#rtbCard.min #rtbName::before{content:'\266A  '}#rtbCard.min #rtbFrame{position:absolute;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none}
 body.incab #gauge{display:none!important}
 body.ingarage .hud,body.ingarage #lookB,body.ingarage #rtbCard,body.ingarage #radioList,body.ingarage #gauge{display:none!important}
@@ -453,9 +453,16 @@ const liftHere = (x, y, h) => { if (!OVER.length) return 0; const ch = Math.cos(
 const boxes = BLD.map(([x, y, w, d, a100]) => { const a = a100 / 100, c = Math.cos(a), s = Math.sin(a); const b = { x, y, hw: w / 2, hd: d / 2, a, c, s, w, d }; const r = Math.hypot(w, d) / 2; bgrid.add(b, x - r, y - r, x + r, y + r); return b; });
 const inBox = (b, x, y, pad) => { const dx = x - b.x, dy = y - b.y, u = dx * b.c + dy * b.s, v = -dx * b.s + dy * b.c; return Math.abs(u) < b.hw + pad && Math.abs(v) < b.hd + pad; };
 // a building mapped across a road (a canopy, a gate, a covered drive): the road runs under it, so it gets no walls and stops no car
-for (const b of boxes) for (const sg of segs.near(b.x, b.y, 1)) { const q = segDist(sg, b.x, b.y); if (inBox(b, q.px, q.py, -.3) || inBox(b, sg.ax, sg.ay, .5) || inBox(b, sg.bx, sg.by, .5)) { b.ghost = true; break; }
-  // a building whose wall stands on the road's surface (mapped a little out): drawn as it is, but it doesn't stop cars
-  if (inBox(b, q.px, q.py, sg.w / 2 + .3)) b.noHit = true; }
+// the map's building boxes are drawn round each footprint, so an L-shaped block can reach over the road. Pull back the side that does,
+// so the wall stands a metre off the road's edge; a road that runs right through a box makes it a canopy over the road
+for (const b of boxes) { for (const sg of segs.near(b.x, b.y, 1)) { const q = segDist(sg, b.x, b.y), dx = q.px - b.x, dy = q.py - b.y, u = dx * b.c + dy * b.s, w = -dx * b.s + dy * b.c, m = sg.w / 2 + 1;
+    if (Math.abs(u) > b.hw + m || Math.abs(w) > b.hd + m) continue;
+    if (Math.abs(u) < b.hw - 1 && Math.abs(w) < b.hd - 1) { b.ghost = true; break; }
+    // pull back the side facing the road: keep the far wall where it is
+    const onU = Math.abs(u) / b.hw > Math.abs(w) / b.hd, sg2 = onU ? Math.sign(u) || 1 : Math.sign(w) || 1, far = -sg2 * (onU ? b.hw : b.hd), near = sg2 * Math.max(0, (onU ? Math.abs(u) : Math.abs(w)) - m), half = Math.abs(near - far) / 2, mid = (near + far) / 2;
+    if (half < 1.8) { b.ghost = true; break; }
+    if (onU) { b.hw = half; b.w = half * 2; b.x += mid * b.c; b.y += mid * b.s; } else { b.hd = half; b.d = half * 2; b.x -= mid * b.s; b.y += mid * b.c; } }
+  if (!b.ghost) for (const sg of segs.near(b.x, b.y, 1)) { const q = segDist(sg, b.x, b.y); if (inBox(b, q.px, q.py, sg.w / 2 - .5) || inBox(b, sg.ax, sg.ay, .5) || inBox(b, sg.bx, sg.by, .5)) { b.noHit = true; break; } } }
 const nearBuilding = (x, y, pad) => { for (const b of bgrid.near(x, y)) if (inBox(b, x, y, pad)) return true; return false; };
 const onWater = (x, y) => { if (y < coastY(x) + 8) return true; for (const P of waterPolys) if (inPoly(x, y, P)) return true; const r = nearest(wsegs, x, y); return !!(r && r.d < 12); };
 const clearSpot = (x, y, road, bpad) => { if (onWater(x, y)) return false; const r = nearest(segs, x, y); if (r && r.d < r.s.w / 2 + road) return false; return !nearBuilding(x, y, bpad); };
@@ -587,7 +594,7 @@ const terrainMesh = TERR && (() => {
   for (const tl of TERR.map.values()) {
     const x0 = TERR.x0 + tl.ti * TERR.span, z0 = TERR.y0 + tl.tj * TERR.span, P = new Float32Array(n * n * 3), C = new Float32Array(n * n * 3), U = new Float32Array(n * n * 2);
     const wk = woods.filter((W, k) => wb[k][2] > x0 && wb[k][0] < x0 + TERR.span && wb[k][3] > z0 && wb[k][1] < z0 + TERR.span), gk = greens.filter((W, k) => gb[k][2] > x0 && gb[k][0] < x0 + TERR.span && gb[k][3] > z0 && gb[k][1] < z0 + TERR.span);
-    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const id = j * n + i, x = x0 + i * st, z = z0 + j * st; P.set([x, tl.g[id] - (tl.wb ? tl.wb[id] * .9 : 0), z], id * 3); U.set([x / 15, z / 15], id * 2); const nz = vnoise(x / 260, z / 260) * .7 + vnoise(x / 70, z / 70) * .3; t.copy(a).lerp(b, nz); if (vnoise(x / 400 + 9, z / 400) > .74) t.lerp(c, .45); if (wk.some(W => inPoly(x, z, W))) t.lerp(wood, .7); else if (gk.some(W => inPoly(x, z, W))) t.lerp(park, .6); C.set([t.r, t.g, t.b], id * 3); }
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const id = j * n + i, x = x0 + i * st, z = z0 + j * st; P.set([x, tl.g[id] - (tl.wb ? tl.wb[id] * .9 : 0), z], id * 3); U.set([x / 15, z / 15], id * 2); const nz = vnoise(x / 260, z / 260) * .7 + vnoise(x / 70, z / 70) * .3; t.copy(a).lerp(b, nz); { const dn = vnoise(x / 300 + 9, z / 300); if (dn > .6) t.lerp(c, Math.min(.5, (dn - .6) * 2.5)); } if (wk.some(W => inPoly(x, z, W))) t.lerp(wood, .7); else if (gk.some(W => inPoly(x, z, W))) t.lerp(park, .6); C.set([t.r, t.g, t.b], id * 3); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('color', new THREE.BufferAttribute(C, 3)); g.setAttribute('uv', new THREE.BufferAttribute(U, 2)); g.setIndex(idx); g.computeVertexNormals(); g.computeBoundingSphere();
     const m = new THREE.Mesh(g, mat); m.receiveShadow = true; scene.add(m); terrTiles.push({ x: x0 + TERR.span / 2, y: z0 + TERR.span / 2, m }); tl.wb = null;
   }
@@ -641,6 +648,10 @@ const townAt = (x, y) => { let n = 0; for (const b of bgrid.near(x, y, 1)) if (M
   kerbMat.onBeforeCompile = sh => { sh.vertexShader = 'varying vec3 vKW;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vKW = (modelMatrix * vec4(transformed, 1.)).xyz;'); sh.fragmentShader = 'varying vec3 vKW;\n' + sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n  float kc = mod(floor(vKW.x * .9) + floor(vKW.z * .9), 2.);\n  diffuseColor.rgb *= mix(vec3(.82, .82, .8), vec3(.05, .055, .06), kc);'); };
   for (const w of roads) if (!isTrunk(w) && w.t !== 'R') { const pts = densify(w.p, 6); let run = []; const flush = () => { if (run.length > 1) ribbon(run, RW[w.t] + .9, (x, z) => H(x, z) + RY[w.t] - .02 + (w.lift ? liftOf(w, x, z) : 0), P, I, false); run = []; }; for (let i = 0; i < pts.length; i++) { if (townAt(pts[i][0], pts[i][1])) run.push(pts[i]); else { if (run.length) run.push(pts[i]); flush(); } } flush(); }
   if (P.length) meshFrom(P, I, kerbMat); }
+// a strip of bare earth and gravel along the edge of roads outside town, where the grass is worn away
+{ const P = [], I = [], earthMat = new THREE.MeshStandardMaterial({ color: L(0x8f7a5c), roughness: 1, map: noiseTex(6, 3) });
+  for (const w of roads) if (w.t !== 'R' && !w.ring) { const pts = densify(w.p, 6); let run = []; const flush = () => { if (run.length > 1) ribbon(run, RW[w.t] + 2.4, (x, z) => H(x, z) + RY[w.t] - .045 + (w.lift ? liftOf(w, x, z) : 0), P, I, false); run = []; }; for (const q of pts) { if (townAt(q[0], q[1])) flush(); else run.push(q); } flush(); }
+  if (P.length) meshFrom(P, I, earthMat, 3); }
 roadMat.polygonOffset = true; roadMat.polygonOffsetFactor = -1; roadMat.polygonOffsetUnits = -2;
 const roadMatHW = new THREE.MeshStandardMaterial({ polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2, map: asphaltTex, color: new THREE.Color(1.32, 1.3, 1.26), roughness: .9, metalness: 0, envMapIntensity: .7 }); roadMatHW.onBeforeCompile = roadMat.onBeforeCompile;
 { const P = [], I = [], P2 = [], I2 = []; for (const w of roads) { const hw = isTrunk(w), yf = w.lift ? (x, z) => H(x, z) + RY[w.t] + liftOf(w, x, z) : (x, z) => H(x, z) + RY[w.t];
@@ -873,8 +884,10 @@ for (const w of roads) if (w.t === 'P' && !isTrunk(w)) { for (let i = 1; i < w.p
   const broad = trees.filter(t => !t[2]);
   if (PLANTS && PLANTS.plants.island_tree_01) {
     // real tree pictures: three island trees and a smaller pachira, roughly 6 to 15 m tall
-    const kinds = ['island_tree_01', 'island_tree_02', 'island_tree_03'].filter(k => PLANTS.plants[k]), groups = kinds.map(() => []);
-    seed = 77; for (const t of broad) { const k = Math.floor(rnd() * kinds.length); groups[k].push([t[0], t[1], 8 * t[3] * (.85 + rnd() * .4)]); }
+    // lush broadleaf trees (Poly Haven) where we have them, the twisted island trees only now and then
+    const wts = PLANTS.plants.tree_small_02 ? { tree_small_02: 5, jacaranda_tree: PLANTS.plants.jacaranda_tree ? 3 : 0, island_tree_01: 1 } : { island_tree_01: 1, island_tree_02: 1, island_tree_03: 1 };
+    const kinds = Object.keys(wts).filter(k => PLANTS.plants[k] && wts[k]), groups = kinds.map(() => []), wsum = kinds.reduce((a, k) => a + wts[k], 0);
+    seed = 77; for (const t of broad) { let v = rnd() * wsum, k = 0; while (v > wts[kinds[k]] && k < kinds.length - 1) v -= wts[kinds[k++]]; groups[k].push([t[0], t[1], (kinds[k] === 'jacaranda_tree' ? 11 : kinds[k] === 'tree_small_02' ? 9 : 8) * t[3] * (.85 + rnd() * .4)]); }
     kinds.forEach((k, i) => impostor(k, groups[i]));
     // shrubs and ferns along the road verges
     const bush = [], fern = []; seed = 515;
@@ -903,10 +916,10 @@ for (const w of roads) if (w.t === 'P' && !isTrunk(w)) { for (let i = 1; i < w.p
     for (let i = 0; i < 40; i++) crown(rnd() * 1024, 185 + rnd() * 25, 16 + rnd() * 14, false); }));
   tex.wrapS = THREE.RepeatWrapping; tex.encoding = THREE.sRGBEncoding; tex.anisotropy = ANISO;
   // once the plant pictures have loaded, paint the band again from them: rows of real trees, palms, bamboo and bananas, darker towards the back
-  if (PLANTS && typeof Image !== 'undefined') { const ids = ['island_tree_01', 'island_tree_02', 'island_tree_03', 'coconut-palm', 'banana-plant', 'bamboo-clump', 'pachira_aquatica_01'].filter(k => PLANTS.plants[k]);
+  if (PLANTS && typeof Image !== 'undefined') { const ids = ['jacaranda_tree', 'tree_small_02', 'island_tree_01', 'island_tree_02', 'island_tree_03', 'coconut-palm', 'banana-plant', 'bamboo-clump', 'pachira_aquatica_01'].filter(k => PLANTS.plants[k]);
     Promise.all(ids.map(k => new Promise(res => { const im = new Image(); im.onload = () => res({ k, im, fr: PLANTS.plants[k].frames }); im.onerror = () => res(null); im.src = 'assets/trees/' + PLANTS.plants[k].file; }))).then(list => { list = list.filter(Boolean); if (list.length < 3) return;
       const c = tex.image, g = c.getContext('2d'), W2 = c.width, H2 = c.height, by = k => list.filter(o => k.includes(o.k)); seed = 4242;
-      const big = by(['island_tree_01', 'island_tree_02', 'pachira_aquatica_01', 'coconut-palm']), low = by(['island_tree_03', 'banana-plant', 'bamboo-clump', 'coconut-palm']);
+      const big = PLANTS.plants.tree_small_02 ? by(['jacaranda_tree', 'tree_small_02', 'tree_small_02', 'coconut-palm']) : by(['island_tree_01', 'island_tree_02', 'pachira_aquatica_01', 'coconut-palm']), low = by(['island_tree_03', 'banana-plant', 'bamboo-clump', 'coconut-palm']);
       const draw = (set, n, h0, h1, base, f) => { g.filter = f; for (let i = 0; i < n; i++) { const o = set[Math.floor(rnd() * set.length)], fw = o.im.width / o.fr, fh = o.im.height, hh = h0 + rnd() * (h1 - h0), ww = hh * fw / fh, x = rnd() * W2, fi = Math.floor(rnd() * o.fr), y = base + rnd() * 10;
         for (const dx of [-W2, 0, W2]) { const xx = x + dx - ww / 2; if (xx > W2 || xx + ww < 0) continue; g.drawImage(o.im, fi * fw, 0, fw, fh, xx, y - hh, ww, hh); } } };
       g.clearRect(0, 0, W2, H2); g.filter = 'none';
@@ -937,10 +950,15 @@ const grassMat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE
 const windU = { value: 0 };
 grassMat.onBeforeCompile = sh => { sh.uniforms.uTime = windU; sh.vertexShader = 'uniform float uTime;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  float gw = sin(uTime * 1.9 + instanceMatrix[3].x * .23 + instanceMatrix[3].z * .17) + .5 * sin(uTime * 3.1 + instanceMatrix[3].z * .41);\n  transformed.x += gw * .07 * position.y; transformed.z += gw * .04 * position.y;'); };
 const grass = new THREE.InstancedMesh(clumpG, grassMat, grassMax);
-grass.frustumCulled = false; grass.count = 0; scene.add(grass);
-const grassTile = (i, j) => { const k = i * 100003 + j; let t = grassTiles.get(k); if (t) return t; const out = [], m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(); let s0 = seed; seed = k; for (let n = 0; n < GPER; n++) { const x = (i + rnd()) * GT, y = (j + rnd()) * GT; if (!clearSpot(x, y, .6, .6)) continue; const sc = .7 + rnd() * .9; q.setFromEuler(e.set(0, rnd() * 6.28, 0)); m.compose(new THREE.Vector3(x, H(x, y), y), q, new THREE.Vector3(sc, sc * (.8 + rnd() * .6), sc)); out.push(...m.elements); } seed = s0; t = new Float32Array(out); grassTiles.set(k, t); if (grassTiles.size > 600) grassTiles.delete(grassTiles.keys().next().value); return t; };
+grass.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(grassMax * 3).fill(1), 3); grass.frustumCulled = false; grass.count = 0; scene.add(grass);
+// mown grass near the road; further out, patches of tall wild grass and patches gone dry and yellow
+const grassTile = (i, j) => { const k = i * 100003 + j; let t = grassTiles.get(k); if (t) return t; const out = [], col = [], m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(); let s0 = seed; seed = k;
+  for (let n = 0; n < GPER; n++) { const x = (i + rnd()) * GT, y = (j + rnd()) * GT; if (!clearSpot(x, y, .6, .6)) continue; const rd = nearest(segs, x, y), off = rd ? rd.d - rd.s.w / 2 : 99, wild = off > 2.5 && vnoise(x / 16 + 3, y / 16) > .5, dry = vnoise(x / 34, y / 34 + 7);
+    const sc = .7 + rnd() * .9, tall = wild ? 2.6 + rnd() * 2.6 : .8 + rnd() * .6; q.setFromEuler(e.set((rnd() - .5) * (wild ? .3 : .1), rnd() * 6.28, (rnd() - .5) * (wild ? .3 : .1))); m.compose(new THREE.Vector3(x, H(x, y), y), q, new THREE.Vector3(sc * (wild ? 1.4 : 1), sc * tall, sc * (wild ? 1.4 : 1))); out.push(...m.elements);
+    const d = clamp((dry - .5) * 3, 0, 1) * (wild ? 1 : .7), g = .9 + rnd() * .2; col.push(g * (1 + .45 * d), g * (1 + .12 * d), g * (1 - .45 * d)); }
+  seed = s0; t = { m: new Float32Array(out), c: new Float32Array(col) }; grassTiles.set(k, t); if (grassTiles.size > 600) grassTiles.delete(grassTiles.keys().next().value); return t; };
 let gti = 1e9, gtj = 1e9;
-const updateGrass = (x, y) => { const i0 = Math.floor(x / GT), j0 = Math.floor(y / GT); if (i0 === gti && j0 === gtj) return; gti = i0; gtj = j0; const arr = grass.instanceMatrix.array; let o = 0; for (let i = i0 - GR; i <= i0 + GR; i++) for (let j = j0 - GR; j <= j0 + GR; j++) { const t = grassTile(i, j); if (o + t.length > arr.length) break; arr.set(t, o); o += t.length; } grass.count = o / 16; grass.instanceMatrix.needsUpdate = true; };
+const updateGrass = (x, y) => { const i0 = Math.floor(x / GT), j0 = Math.floor(y / GT); if (i0 === gti && j0 === gtj) return; gti = i0; gtj = j0; const arr = grass.instanceMatrix.array, ca = grass.instanceColor.array; let o = 0; for (let i = i0 - GR; i <= i0 + GR; i++) for (let j = j0 - GR; j <= j0 + GR; j++) { const t = grassTile(i, j); if (o + t.m.length > arr.length) break; arr.set(t.m, o); ca.set(t.c, o / 16 * 3); o += t.m.length; } grass.count = o / 16; grass.instanceMatrix.needsUpdate = true; grass.instanceColor.needsUpdate = true; };
 
 // is (x, y) clear of every road surface, by margin m? (no exceptions at corners or road ends)
 const ISLANDS = roads.filter(w => w.ring && w.p.length > 3 && Math.hypot(w.p[0][0] - w.p[w.p.length - 1][0], w.p[0][1] - w.p[w.p.length - 1][1]) < 2).map(w => { const cx = w.p.reduce((a, q) => a + q[0], 0) / w.p.length, cy = w.p.reduce((a, q) => a + q[1], 0) / w.p.length; return { cx, cy, r: Math.max(...w.p.map(q => Math.hypot(q[0] - cx, q[1] - cy))) + RW[w.t] / 2 + 2 }; });
@@ -1118,18 +1136,20 @@ const LANDMARK = { water: null, arch: null, base: null };
 }
 // ---------- forested hills on the inland horizon ----------
 let hillsMesh = null;
-const hillsMat = new THREE.MeshBasicMaterial({ vertexColors: true, fog: false, side: THREE.DoubleSide });
+const hillsTex = texOf(cnv(512, 256, (g, w) => { g.fillStyle = '#2c4a24'; g.fillRect(0, 0, 512, 256); seed = 9191; for (let i = 0; i < 2600; i++) { const x = rnd() * 512, y = rnd() * 256, r = 3 + rnd() * 9, l = rnd(); const gr = g.createRadialGradient(x - r * .3, y - r * .4, r * .1, x, y, r); gr.addColorStop(0, `rgb(${80 + l * 50},${120 + l * 50},${55 + l * 30})`); gr.addColorStop(.7, `rgb(${40 + l * 25},${72 + l * 30},${32 + l * 18})`); gr.addColorStop(1, 'rgba(20,40,18,0)'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); for (const dx of [-512, 512]) if (x + dx > -r && x + dx < 512 + r) { g.beginPath(); g.arc(x + dx, y, r, 0, 7); g.fill(); } } }));
+hillsTex.wrapS = hillsTex.wrapT = THREE.RepeatWrapping;
+const hillsMat = new THREE.MeshBasicMaterial({ vertexColors: true, fog: false, side: THREE.DoubleSide, map: hillsTex });
 {
-  const cx = 0, cy = 0, segs = 160, rows = 6, P = [], C = [], I = [], dark = L(0x22401f), mid = L(0x3d6b33), t = new THREE.Color();
+  const cx = 0, cy = 0, segs = 160, rows = 6, P = [], C = [], I = [], UVh = [], dark = L(0x22401f), mid = L(0x3d6b33), t = new THREE.Color();
   for (let i = 0; i <= segs; i++) {
     const a = i / segs * Math.PI * 2, sx = Math.cos(a), sy = Math.sin(a), inland = clamp((sy + .15) / .5, 0, 1);
     for (let j = 0; j <= rows; j++) {
       const r = 5600 + j * 260, hh = j === 0 || j === rows ? 0 : inland * (40 + 210 * Math.pow(vnoise(a * 7 + j * .3, j * .7), 1.6) + 70 * vnoise(a * 23, j));
-      P.push(cx + sx * r, hh - 15, cy + sy * r); t.copy(dark).lerp(mid, vnoise(a * 40, j * 2) * .8 + hh / 600); C.push(t.r, t.g, t.b);
+      P.push(cx + sx * r, hh - 15, cy + sy * r); UVh.push(i / segs * 90, hh / 70 + j * .3); t.copy(dark).lerp(mid, vnoise(a * 40, j * 2) * .8 + hh / 600); t.multiplyScalar(1.9); C.push(t.r, t.g, t.b);
     }
   }
   for (let i = 0; i < segs; i++) for (let j = 0; j < rows; j++) { const q = i * (rows + 1) + j; I.push(q, q + 1, q + rows + 1, q + 1, q + rows + 2, q + rows + 1); }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setIndex(I); g.computeVertexNormals();
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(UVh, 2)); g.setIndex(I); g.computeVertexNormals();
   const m = new THREE.Mesh(g, hillsMat); m.frustumCulled = false; scene.add(m); hillsMesh = m;
 }
 
