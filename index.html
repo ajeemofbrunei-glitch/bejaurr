@@ -512,7 +512,7 @@ for (const [k, name, x, y] of MCD) { if (x < WB.x0 || x > WB.x1 - 300 || y < WB.
   b.mcd = name; MCDB.push(b); }
 { const kept = boxes.filter(b => !b.drop2); if (kept.length < boxes.length) { boxes.length = 0; boxes.push(...kept); bgrid.m.clear(); for (const b of boxes) { const r = Math.hypot(b.w, b.d) / 2; bgrid.add(b, b.x - r, b.y - r, b.x + r, b.y + r); } } }
 // Bandar's two great mosques get their own models; the plain map blocks on their sites are not drawn (they still stop the car)
-const BIGM = [['omar', 68984, -31450, 60], ['jame', 67066, -32396, 70], ['supa', -3380, 503, 50]].map(([k, x, y, r]) => { let main = null;
+const BIGM = [['omar', 68984, -31450, 60], ['jame', 67066, -32396, 70], ['supa', -3380, 503, 50], ['pandan', -9438, 2067, 45]].map(([k, x, y, r]) => { let main = null;
   for (const o of bgrid.near(x, y, 2)) if (Math.hypot(o.x - x, o.y - y) < r) { o.lm = true; if (!main || o.w * o.d > main.w * main.d) main = o; }
   return { k, x: main ? main.x : x, y: main ? main.y : y, a: main ? main.a : 0, w: main ? main.w : 40, d: main ? main.d : 30 }; });
 const nearBuilding = (x, y, pad) => { for (const b of bgrid.near(x, y)) if (inBox(b, x, y, pad)) return true; return false; };
@@ -540,6 +540,12 @@ if (TERR) {
       for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const q = segDist(sg, bx0 + i * st, by0 + j * st); if (q.d >= out) continue; let wt = 1 - clamp((q.d - hw - 2) / 22, 0, 1); wt = wt * wt * (3 - 2 * wt); const id = j * n + i; if (wt > t.wb[id]) { t.wb[id] = wt; t.tg[id] = bilT('g0', q.px, q.py) - .15; } } } } }
   for (const t of TERR.map.values()) { if (t.wb) for (let id = 0; id < t.g.length; id++) if (t.wb[id] > 0) t.g[id] = t.g0[id] * (1 - t.wb[id]) + t.tg[id] * t.wb[id]; t.g0 = t.tg = null; }
 }
+if (TERR) { // under wide water (the Brunei River at Bandar) the ground drops below the water, except close to a road (bridges and the river bank roads)
+  const st = TERR.step, n = TERR.N;
+  for (const P of waterPolys) { const [x0, y0, x1, y1] = P.bb; if (Math.max(x1 - x0, y1 - y0) < 400) continue;
+    for (const t of TERR.map.values()) { const bx0 = TERR.x0 + t.ti * TERR.span, by0 = TERR.y0 + t.tj * TERR.span; if (bx0 > x1 || bx0 + TERR.span < x0 || by0 > y1 || by0 + TERR.span < y0) continue;
+      for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const x = bx0 + i * st, y = by0 + j * st; if (x < x0 || x > x1 || y < y0 || y > y1 || !inPoly(x, y, P)) continue;
+        const r = nearest(segs, x, y, 1); if (r && r.d < r.s.w / 2 + 14) continue; t.g[j * n + i] = Math.min(t.g[j * n + i], -1.2); } } } }
 const H = (x, y) => TERR ? bilT('g', x, y) : 0;
 const densify = (pts, step) => { const out = [pts[0]]; for (let i = 1; i < pts.length; i++) { const [ax, ay] = pts[i - 1], [bx, by] = pts[i], n = Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay) / step)); for (let k = 1; k <= n; k++) out.push([ax + (bx - ax) * k / n, ay + (by - ay) * k / n]); } return out; };
 
@@ -799,6 +805,11 @@ wallMat.onBeforeCompile = sh => {
         float fu = fract(vWU.x / 4.5 + vSeed * 7.), st = mod(max(gy, 0.), 3.1), wu = step(.33, fu) * step(fu, .67), wv = step(.95, st) * step(st, 2.15);
         float fw = step(.3, fu) * step(fu, .7) * step(.88, st) * step(st, 2.22); float hin = vSide * step(.6, gy) * step(gy, vH - 2.1);
         glass = wu * wv * hin; frame = max(fw - wu * wv, 0.) * hin;
+      } else if (vKind > 2.5) {
+        // a mosque hall: tall arched windows in a row, a green band under the roof line
+        float fu = fract(vWU.x / 3.6 + vSeed * 5.), ac = fu - .5, ar = 3.3 + sqrt(max(0., .036 - ac * ac)) * 6.; float hin = vSide * step(.5, gy);
+        glass = step(abs(ac), .19) * step(gy, ar) * hin; frame = max(step(abs(ac), .25) * step(gy, ar + .35) - glass, 0.) * hin;
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.42, .66, .55), step(vH - 2.2, gy) * step(gy, vH - 1.5) * vSide);
       } else if (vKind > 1.5) {
         // a shed or factory: steel cladding in vertical ribs, a high strip of windows, no rows of offices
         glass = vSide * step(fract(vWU.x / 6.), .7) * step(vH - 3.2, gy) * step(gy, vH - 2.6); frame = 0.;
@@ -865,7 +876,7 @@ const domes = [], pillars = [], fences = [], stilts = [];
       else if (kd === 'a') h = (K.lv || 3 + Math.floor(rnd() * 3)) * 3.1 + .4;
       else if (kd === 's' || kd === 'g') h = (K.lv || 2) * 3.4 + .4;
       else if (kd === 'i') h = 6 + rnd() * 3;
-      else if (kd === 'm') h = 8;
+      else if (kd === 'm') h = 6.8;
       else if (K.lv) h = K.lv * 3.2 + .4;
       const rd = nearest(segs, b.x, b.y, 1);
       if (!house && kd !== 'i' && kd !== 'r' && area > 60 && area < 2600 && townAt(b.x, b.y)) { const r = rd;
@@ -881,13 +892,13 @@ const domes = [], pillars = [], fences = [], stilts = [];
         const fo = (side ? b.hw : b.hd) + 5.6, flen = (side ? b.d : b.w) + 2, g0 = side ? lz : lx, sg2 = side ? Math.sign(u) || 1 : Math.sign(w) || 1;
         for (const [t0, t1] of [[-flen / 2, g0 - 1.7], [g0 + 1.7, flen / 2]]) { if (t1 - t0 < 3) continue; const tm = (t0 + t1) / 2, fx2 = side ? sg2 * fo : tm, fz2 = side ? tm : sg2 * fo, wx = b.x + fx2 * b.c - fz2 * b.s, wy = b.y + fx2 * b.s + fz2 * b.c;
           let clear = true; for (const sgm of segs.near(wx, wy, 1)) if (segDist(sgm, wx, wy).d < sgm.w / 2 + 1.2) clear = false; if (clear && !nearBuilding(wx, wy, .3)) fences.push([wx, wy, side ? b.a + Math.PI / 2 : b.a, t1 - t0]); } }
-      b.h = h; kinds[i] = house || kd === 'm' ? 1 : kd === 'i' ? 2 : 0;
+      b.h = h; kinds[i] = kd === 'm' && !house ? 3 : house ? 1 : kd === 'i' ? 2 : 0;
       q.setFromEuler(e.set(0, -b.a, 0));
       const WL = TERR ? .5 : .08, hb = stilt ? WL + 2.3 : Math.min(H(b.x - b.hw, b.y - b.hd), H(b.x + b.hw, b.y + b.hd), H(b.x, b.y)), top = stilt ? hb + h : H(b.x, b.y) + h;
       if (stilt) { for (const [sx, sz] of [[-.42, -.42], [.42, -.42], [.42, .42], [-.42, .42], [0, -.42], [0, .42]]) { const lx = sx * b.w, lz = sz * b.d; pillars.push([b.x + lx * b.c - lz * b.s, b.y + lx * b.s + lz * b.c, WL - 1.5, hb]); } stilts.push([b.x, b.y, hb, b]); }
       const seriaHouse = house && b.x > -7500 && b.x < 9500 && b.y > -3500 && b.y < 3500; // the oil company houses of Seria and Panaga: white walls, dark brown or charcoal roofs (street photos)
       const kbHouse = house && b.x < -6000; // Kuala Belait: cream or white walls, red and maroon roofs (street photos)
-      const wc = stilt ? [0x8cc3dc, 0xa6d4ab, 0xf1c9d2, 0xf3efe4, 0xead9a2, 0x6fa7c9][Math.floor(rnd() * 6)] : kbHouse ? [0xf3e9cf, 0xf6f0dc, 0xefe2c0, 0xf8f5ec][Math.floor(rnd() * 4)] : seriaHouse ? [0xf4f2ec, 0xf0ede4, 0xf7f6f2, 0xece7da][Math.floor(rnd() * 4)] : house ? HOUSE_WALL[Math.floor(rnd() * HOUSE_WALL.length)] : kd === 'i' ? [0xc9ced3, 0xb9c4cc, 0xd8d4c8][Math.floor(rnd() * 3)] : kd === 'm' ? 0xf7f5ef : WALL[Math.floor(rnd() * WALL.length)];
+      const wc = kd === 'm' && !house ? [0xf2ead2, 0xf4efe2, 0xeee4c8][Math.floor(rnd() * 3)] : stilt ? [0x8cc3dc, 0xa6d4ab, 0xf1c9d2, 0xf3efe4, 0xead9a2, 0x6fa7c9][Math.floor(rnd() * 6)] : kbHouse ? [0xf3e9cf, 0xf6f0dc, 0xefe2c0, 0xf8f5ec][Math.floor(rnd() * 4)] : seriaHouse ? [0xf4f2ec, 0xf0ede4, 0xf7f6f2, 0xece7da][Math.floor(rnd() * 4)] : house ? HOUSE_WALL[Math.floor(rnd() * HOUSE_WALL.length)] : kd === 'i' ? [0xc9ced3, 0xb9c4cc, 0xd8d4c8][Math.floor(rnd() * 3)] : kd === 'm' ? 0xf7f5ef : WALL[Math.floor(rnd() * WALL.length)];
       if (kd === 'r') { m.compose(V(b.x, top - .5, b.y), q, V(b.w * .98, .5, b.d * .98)); walls.setMatrixAt(i, m); walls.setColorAt(i, L(0xf2f2f0)); for (const [sx, sz] of [[-.4, -.4], [.4, -.4], [.4, .4], [-.4, .4]]) pillars.push([b.x + sx * b.w * b.c - sz * b.d * b.s, b.y + sx * b.w * b.s + sz * b.d * b.c, hb, top - .5]); }
       else { const sink = stilt ? 0 : 1.2; m.compose(V(b.x, hb - sink, b.y), q, V(b.w, top - hb + sink, b.d)); walls.setMatrixAt(i, m); walls.setColorAt(i, L(wc)); }
       if (!stilt && (big || kd === 'r' || kd === 'm' || (!house && kd !== 'g' && kd !== 'i'))) { if (kd !== 'r') { m.compose(V(b.x, top, b.y), q, V(b.w * .98, .45, b.d * .98)); flats.setMatrixAt(i, m); } else flats.setMatrixAt(i, zero); roofs.setMatrixAt(i, zero); flats.setColorAt(i, L(0x9aa0a6)); roofs.setColorAt(i, L(0x9aa0a6));
@@ -906,7 +917,7 @@ const domes = [], pillars = [], fences = [], stilts = [];
   if (fences.length) { const g = new THREE.BoxGeometry(1, 1, .16); g.translate(0, .5, 0); const im = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ roughness: .85 }), fences.length), cq = new THREE.Quaternion(), FC = [0xf2efe6, 0xe9e2cf, 0xf6f6f2, 0xdfe6e9];
     fences.forEach(([x, y, a, l], i) => { cq.setFromEuler(new THREE.Euler(0, -a, 0)); m.compose(V(x, H(x, y) - .1, y), cq, V(l, 1, 1)); im.setMatrixAt(i, m); im.setColorAt(i, L(FC[i % 4])); }); im.frustumCulled = false; im.castShadow = true; im.receiveShadow = true; scene.add(im); window.BEJ_FENCES = fences.length; }
   // mosques get a gold dome; petrol-station canopies stand on four pillars
-  if (domes.length) { const g = new THREE.SphereGeometry(1, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), im = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ color: L(0xd9a92e), metalness: .85, roughness: .28 }), domes.length);
+  if (domes.length) { const g = new THREE.SphereGeometry(1, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), im = new THREE.InstancedMesh(g, (window.BEJ_DOMEM = new THREE.MeshStandardMaterial({ color: L(0xd9a92e), metalness: .7, roughness: .3, emissive: L(0x000000) })), domes.length);
     domes.forEach(([x, y, h, r], i) => { m.compose(V(x, h, y), new THREE.Quaternion(), V(r, r * 1.15, r)); im.setMatrixAt(i, m); }); im.frustumCulled = false; im.castShadow = true; scene.add(im); }
   // Kampong Ayer's plank walkways: each stilt house joined to its nearest neighbours
   if (stilts.length) { const sg3 = new Grid(40), walks = [], done = new Set(); stilts.forEach((st, i) => { st.i = i; sg3.add(st, st[0], st[1], st[0], st[1]); });
@@ -1663,6 +1674,7 @@ const POI = (window.BEJ_POI || '').trim().split('\n').filter(Boolean).map(l => {
   for (const m of BIGM) { const g = new THREE.Group(); const L2 = Math.max(m.w, m.d), S2 = Math.min(m.w, m.d), along = m.w >= m.d ? m.a : m.a + Math.PI / 2;
     if (m.k === 'supa') { // Supa Save Seria on Jalan Tengah, after the photo sent in: a long white store with grey panels, glass front, taller entrance block, porch, car park, flags and a phone mast
       const r = nearest(segs, m.x, m.y, 3), th = r ? Math.atan2(r.px - m.x, r.py - m.y) : 0; // local +z looks at the road
+      window.BEJ_SUPA = r ? [th, Math.round(r.px), Math.round(r.py), r.s.name, Math.round(r.d)] : null;
       const W = 70, D = 40, zb = -20, fz = zb + D / 2; // building from z -40 to 0; car park in front
       const grey = new THREE.MeshStandardMaterial({ color: L(0x9a9c9e), roughness: .7 }), panel = new THREE.MeshStandardMaterial({ color: L(0x45484b), roughness: .6 }), glass = new THREE.MeshStandardMaterial({ color: L(0x1d2a35), roughness: .08, metalness: .6 }), black = new THREE.MeshStandardMaterial({ color: L(0x1c1c1c), roughness: .6 });
       box(g, W, 7.5, D, 0, 0, zb, white);
@@ -1695,6 +1707,32 @@ const POI = (window.BEJ_POI || '').trim().split('\n').filter(Boolean).map(l => {
           for (const [sx, sz] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const a = new THREE.Vector3(mx + sx * w0, y0, mz + sz * w0), b2 = new THREE.Vector3(mx + sx * w1, y0 + 4, mz + sz * w1), len = a.distanceTo(b2), lg = new THREE.Mesh(new THREE.CylinderGeometry(.08, .08, len, 4), mt); lg.position.copy(a).add(b2).multiplyScalar(.5); lg.lookAt(b2); lg.rotateX(Math.PI / 2); g.add(lg); }
           const ring = new THREE.Mesh(new THREE.BoxGeometry(w1 * 2, .1, w1 * 2), mt); ring.position.set(mx, y0 + 4, mz); g.add(ring); const x1 = new THREE.Mesh(new THREE.BoxGeometry(w0 * 2.8, .07, .07), mt); x1.position.set(mx, y0 + 2, mz + w0 * .9); x1.rotation.z = .9; g.add(x1); }
         for (const a of [0, 2.1, 4.2]) { const dish = new THREE.Mesh(new THREE.BoxGeometry(.5, 2.2, .3), white); dish.position.set(mx + Math.cos(a) * 1.4, 38, mz + Math.sin(a) * 1.4); g.add(dish); } }
+      g.position.set(m.x, H(m.x, m.y) - .1, m.y); g.rotation.y = th; g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); scene.add(g); continue; }
+    if (m.k === 'pandan') { // Masjid Kampong Pandan, Kuala Belait, after the photo sent in: a low cream hall with green arches, a pale blue-green sloping roof up to a drum,
+      // one big ribbed cream dome with a crescent, small domed turrets round the roof, and a very tall slim tiered minaret at the left front
+      const r = nearest(segs, m.x, m.y, 3), th = r ? Math.atan2(r.px - m.x, r.py - m.y) : 0;
+      const cream = new THREE.MeshStandardMaterial({ color: L(0xefe6cc), roughness: .6 }), domeC = new THREE.MeshStandardMaterial({ color: L(0xd9d6c2), roughness: .45, metalness: .15 }), green = new THREE.MeshStandardMaterial({ color: L(0x5fae8c), roughness: .6 }), roofM = new THREE.MeshStandardMaterial({ color: L(0xa9d3cb), roughness: .55, metalness: .1 });
+      const HL = Math.min(Math.max(L2, 30), 48), HS = Math.min(Math.max(S2, 26), 40), Hh = 8;
+      const archT = texOf(cnv(512, 128, (c, w, h) => { c.fillStyle = '#efe6cc'; c.fillRect(0, 0, w, h); for (let i = 0; i < 8; i++) { const x = i * 64 + 32; c.fillStyle = '#5fae8c'; c.beginPath(); c.moveTo(x - 22, h); c.lineTo(x - 22, 50); c.quadraticCurveTo(x - 22, 18, x, 8); c.quadraticCurveTo(x + 22, 18, x + 22, 50); c.lineTo(x + 22, h); c.fill();
+        c.fillStyle = '#2c3a40'; c.beginPath(); c.moveTo(x - 15, h); c.lineTo(x - 15, 54); c.quadraticCurveTo(x - 15, 28, x, 18); c.quadraticCurveTo(x + 15, 28, x + 15, 54); c.lineTo(x + 15, h); c.fill(); } c.fillStyle = '#5fae8c'; c.fillRect(0, 0, w, 5); }));
+      const am = (len) => { const t = archT.clone(); t.needsUpdate = true; t.repeat.set(len / 26, 1); return new THREE.MeshStandardMaterial({ map: t, roughness: .6 }); };
+      const hall = new THREE.Mesh(new THREE.BoxGeometry(HL, Hh, HS), [am(HS), am(HS), cream, cream, am(HL), am(HL)]); hall.position.y = Hh / 2; g.add(hall);
+      box(g, HL + 1, .6, HS + 1, 0, Hh, 0, cream);
+      const roof = new THREE.Mesh(new THREE.CylinderGeometry(11 * Math.SQRT2, Math.SQRT2 / 2, 5.5, 4, 1, true), roofM); roof.geometry.rotateY(Math.PI / 4); roof.scale.set(HL / 2 / (Math.SQRT2 / 2) / Math.SQRT2 * Math.SQRT2 / 2, 1, HS / 2 / (Math.SQRT2 / 2) / Math.SQRT2 * Math.SQRT2 / 2);
+      { const rg = new THREE.CylinderGeometry(1, 1, 5.5, 4, 1, true); rg.rotateY(Math.PI / 4); const pos = rg.attributes.position; for (let i = 0; i < pos.count; i++) { const top = pos.getY(i) > 0, sx = Math.sign(pos.getX(i)), sz = Math.sign(pos.getZ(i)); pos.setXYZ(i, sx * (top ? 10.5 : HL / 2), pos.getY(i), sz * (top ? 10.5 : HS / 2)); } rg.computeVertexNormals(); roof.geometry = rg; roof.scale.set(1, 1, 1); }
+      roof.position.y = Hh + .6 + 2.75; g.add(roof);
+      cyl(g, 10.5, 5, 0, Hh + 6, 0, cream, 28); cyl(g, 10.7, 1.3, 0, Hh + 7.4, 0, green, 28); for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2; box(g, 1.1, 2.8, .3, Math.cos(a) * 10.6, Hh + 6.3, Math.sin(a) * 10.6, green).rotation.y = -a + Math.PI / 2; }
+      { const pts = []; for (let i = 0; i <= 18; i++) { const t = i / 18, a = t * Math.PI / 2; pts.push(new THREE.Vector2(Math.max(.01, 10.4 * Math.cos(a) * (1 + .06 * Math.sin(a * 2))), 12.5 * Math.sin(a))); }
+        const dm = new THREE.Mesh(new THREE.LatheGeometry(pts, 32), domeC); dm.position.y = Hh + 11; g.add(dm);
+        for (let i = 0; i < 16; i++) { const rib = new THREE.Mesh(new THREE.TorusGeometry(10.5, .12, 4, 24, Math.PI / 2), domeC); rib.scale.set(1, 1.19, 1); rib.rotation.y = i / 16 * Math.PI * 2; rib.position.y = Hh + 11; g.add(rib); }
+        cyl(g, .25, 2.2, 0, Hh + 23.4, 0, gold, 8); const cres = new THREE.Mesh(new THREE.TorusGeometry(.9, .18, 6, 16, Math.PI * 1.5), gold); cres.position.y = Hh + 26.4; cres.rotation.z = Math.PI * .75; g.add(cres); }
+      const turret = (x, z, hh, rr) => { cyl(g, rr, hh, x, Hh, z, cream, 10); cyl(g, rr * 1.2, .4, x, Hh + hh * .6, z, green, 10); onion(g, rr * 1.05, x, Hh + hh, z, domeC); };
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) turret(sx * (HL / 2 - 1.2), sz * (HS / 2 - 1.2), 5, 1.1);
+      for (const sx of [-1, 1]) turret(sx * 8, HS / 2 - 1.2, 6.5, 1.2);
+      // the minaret: square base, then round shafts in tiers with balconies, a small dome on top
+      const mx = -HL / 2 - 5, mz = HS / 2 - 3; box(g, 5, 14, 5, mx, 0, mz, cream); box(g, 5.6, .6, 5.6, mx, 14, mz, green);
+      cyl(g, 2, 14, mx, 14.6, mz, cream, 12); cyl(g, 2.8, .7, mx, 28.6, mz, green, 12); cyl(g, 1.6, 9, mx, 29.3, mz, cream, 12); cyl(g, 2.3, .6, mx, 38.3, mz, green, 12);
+      cyl(g, 1.25, 6, mx, 38.9, mz, cream, 10); for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; cyl(g, .18, 3, mx + Math.cos(a) * 1.25, 44.9, mz + Math.sin(a) * 1.25, cream, 6); } onion(g, 1.5, mx, 47.9, mz, domeC);
       g.position.set(m.x, H(m.x, m.y) - .1, m.y); g.rotation.y = th; g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); scene.add(g); continue; }
     if (m.k === 'omar') { const HL = Math.min(L2, 62), HS = Math.min(S2, 34);
       box(g, HL, 3, HS + 8, 0, 0, 0, white); box(g, HL, 13, HS, 0, 3, 0, white); for (let i = -5; i <= 5; i++) box(g, 2.2, 7, .3, i * HL / 11, 5, HS / 2 + .2, dark), box(g, 2.2, 7, .3, i * HL / 11, 5, -HS / 2 - .2, dark);
@@ -1754,7 +1792,7 @@ const POI = (window.BEJ_POI || '').trim().split('\n').filter(Boolean).map(l => {
     for (const [w, h, d, m, x, y] of [[4.5, 1.6, 1.6, black, 0, 1.3], [1.6, 2.4, 1.8, black, -2.6, 1.7], [6.6, .3, 1.9, red, -.4, .45], [.5, .9, .5, black, 1.8, 2.5]]) { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, 0); o.castShadow = true; loco.add(o); }
     for (const x of [-2.6, -.8, 1, 2.2]) for (const z of [-.95, .95]) { const wh = new THREE.Mesh(new THREE.CylinderGeometry(.55, .55, .2, 14), red); wh.rotation.x = Math.PI / 2; wh.position.set(x, .5, z); loco.add(wh); } } }
 // mosques get a minaret beside the dome (white shaft, gold cap)
-{ const ms = POI.filter(p => p.k === 'mosque'); if (ms.length) { const g = new THREE.CylinderGeometry(.9, 1.1, 22, 10); g.translate(0, 11, 0); const cap = new THREE.ConeGeometry(1.3, 3.4, 10); cap.translate(0, 23.7, 0);
+{ const ms = POI.filter(p => p.k === 'mosque' && !BIGM.some(b => b.k !== 'supa' && Math.hypot(b.x - p.x, b.y - p.y) < 120)); if (ms.length) { const g = new THREE.CylinderGeometry(.9, 1.1, 22, 10); g.translate(0, 11, 0); const cap = new THREE.ConeGeometry(1.3, 3.4, 10); cap.translate(0, 23.7, 0);
     const im = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ color: L(0xf4f1ea), roughness: .7 }), ms.length), ic = new THREE.InstancedMesh(cap, new THREE.MeshStandardMaterial({ color: L(0xd9a92e), metalness: .85, roughness: .3 }), ms.length), mm = new THREE.Matrix4();
     ms.forEach((p, i) => { let x = p.x + 9, y = p.y; for (const [dx, dy] of [[9, 0], [-9, 0], [0, 9], [0, -9], [12, 12]]) { const ok = ![...segs.near(p.x + dx, p.y + dy, 1)].some(sg => segDist(sg, p.x + dx, p.y + dy).d < sg.w / 2 + 2); if (ok) { x = p.x + dx; y = p.y + dy; break; } }
       mm.makeTranslation(x, H(x, y) - .2, y); im.setMatrixAt(i, mm); ic.setMatrixAt(i, mm); }); for (const o of [im, ic]) { o.castShadow = true; o.frustumCulled = false; scene.add(o); } } }
@@ -2015,13 +2053,33 @@ $('mcdB').addEventListener('click', e => { const b = e.target.closest('[data-mcd
       for (const x of [-W * .12, W * .2]) { box(.16, 3.2, .16, frameM, x - 1.9, 1.6, lz + lw / 2); box(.16, 3.2, .16, frameM, x + 1.9, 1.6, lz + lw / 2); box(4, .35, .16, frameM, x, 3.2, lz + lw / 2); face(1.4, .26, lit(signT('Order Here', '#1c1d1f')), x, 3.2, lz + lw / 2 + .09);
         box(1.1, 1.9, .3, frameM, x + 1.2, 1.2, lz + lw / 2 + .5); face(.95, 1.7, lit(glassT(2, 4, '#202124', true), .9), x + 1.2, 1.25, lz + lw / 2 + .66); }
     } else if (/KB/.test(k)) {
-      // Kuala Belait: white block with a wing on big square columns, two black name bands (Jawi above, English below), red panel and a wide lit dining floor, ramp in front
-      box(W, 11.5, D, whiteM, 0, 5.75, 0); box(W * .42, 7, 6, whiteM, -W * .29, 8, F + 3); for (const x of [-W * .46, -W * .12]) box(1.1, 4.5, 1.1, whiteM, x, 2.25, F + 5.4);
-      box(W * .42, .9, .15, blackM, -W * .29, 5, F + 6.05);
-      face(W * .5, 1.2, lit(signT(JAWI, '#141516', true)), W * .2, 10.2); face(W * .4, 1.1, lit(signT("McDonald's", '#141516')), W * .25, 7.9);
-      box(2.4, 5, .5, redM, -W * .02, 6, F + .25); face(W * .42, 2.6, lit(glassT(6, 1, '#d9d9d6', true), .8), W * .25, 5.7); box(W * .42, .7, .3, redM, W * .25, 3.9, F + .15);
-      face(W * .8, 3, woodM('#8b6a4a', '#5b4430', true, 5, 1), W * .05, 1.6); for (const [x, y] of [[-W * .4, 9.5], [-W * .25, 9.5], [W * .42, 9.5]]) face(1.3, 1.5, M(0x2b5fa8, { roughness: .2, metalness: .4 }), x, y, F + (x < -W * .2 ? 6.08 : .08));
-      box(W + 4, 1, 2.5, whiteM, 0, .5, F + 1.6); box(W + 4, .06, .06, frameM, 0, 1.95, F + 2.8); for (let x = -W / 2 - 2; x <= W / 2 + 2; x += 2) box(.06, 1, .06, frameM, x, 1.45, F + 2.8);
+      // Kuala Belait, after the photo sent in: the store sits in the yard of Kompleks 333, a three-storey block with brick-brown panels round a long band of blue glass,
+      // its name in English and Jawi on the band above, an open gap on tall pale columns in the middle of the ground floor leading in to the store, and a tall pole sign by the road
+      const CW = Math.max(W + 34, 52), CD = 24, z0 = F - CD, x0 = W * .25, gw = 11, gl = x0 - gw / 2, gr = x0 + gw / 2, HT = 13;
+      const brick = M(0x8b5a3e, { roughness: .8 }), blueG = M(0x1f3f86, { roughness: .12, metalness: .55 }), pale = M(0xe7e3d8), greyR = M(0x8e9296);
+      if (blueG.emissive) { blueG.emissive.setHex(0x0a1430); }
+      const blk = (xa, xb, y, h) => box(xb - xa, h, CD, brick, (xa + xb) / 2, y + h / 2, F - CD / 2);
+      blk(-CW / 2, gl, 0, HT); blk(gr, CW / 2, 0, HT); blk(gl, gr, 5, HT - 5);
+      face(CW - 3, 5.2, blueG, 0, 7.8, F + .08); box(CW, .5, .5, brick, 0, 5.1, F + .1);
+      face(CW * .5, 1.3, lit(signT('KOMPLEKS 333', '#8b5a3e')), -CW * .16, 11.9, F + .09); face(CW * .3, 1.3, lit(signT('كومڤليک ٣٣٣', '#8b5a3e', true)), CW * .26, 11.9, F + .09);
+      box(CW * .3, 2.4, 8, greyR, -CW * .1, HT + 1.2, F - 9); box(CW * .14, 3, 6, greyR, CW * .25, HT + 1.5, F - 14);
+      // ground floor: dark shop glass left and right, a shop banner on the right wing, the open gap with pale columns
+      face(gl + CW / 2 - 2, 3.6, glassM, (gl - CW / 2) / 2, 2.2, F + .08); face(CW / 2 - gr - 2, 3.6, glassM, (gr + CW / 2) / 2, 2.2, F + .08);
+      face(CW / 2 - gr - 4, 1.6, lit(signT('333', '#f2f2f0', false, '#1a3a7a'), .5), (gr + CW / 2) / 2, 4.3, F + .1);
+      for (const x of [gl + .6, gr - .6]) box(1, 5, 1, pale, x, 2.5, F - .5);
+      box(.4, 5, CD - 4, whiteM, gl + .2, 2.5, F - CD / 2 - 2); box(.4, 5, CD - 4, whiteM, gr - .2, 2.5, F - CD / 2 - 2);
+      // the store front at the back of the gap: white wall, red panel, lit name and glass
+      const zs = F - 12; box(gw - .8, 5, .5, whiteM, x0, 2.5, zs); face(gw * .55, 2.4, lit(glassT(4, 1, '#d9d9d6', true), .8), x0 + 1.2, 1.6, zs + .27);
+      box(1.8, 4.6, .4, redM, x0 - gw / 2 + 1.6, 2.3, zs + .4); face(gw * .6, .8, lit(signT("McDonald's", '#141516')), x0 + 1, 4.2, zs + .28);
+      box(gw, .06, CD - 12, M(0x55575a, { roughness: .9 }), x0, .03, F - 6);
+      // the tall pole sign by the road at the left: a grey pole, a red sign box with the name, a black Jawi strip and a round McCafé sign; a big red board lower down
+      const px = -CW / 2 + 4, pz = F + 2.6; box(.9, 22, .9, M(0xa7abaf, { metalness: .5, roughness: .4 }), px, 11, pz);
+      box(5.6, 3.2, 1.2, redM, px, 21.6, pz); face(5.2, 1.6, lit(signT("McDonald's", '#c8102e', false, '#ffc72c'), .9), px, 22, pz + .61); box(5.2, .9, .3, blackM, px, 19.4, pz); face(5, .8, lit(signT(JAWI, '#141516', true)), px, 19.4, pz + .16);
+      { const disc = new THREE.Mesh(new THREE.CylinderGeometry(.9, .9, .2, 20), blackM); disc.rotation.x = Math.PI / 2; disc.position.set(px - 1.3, 16.8, pz); f.add(disc); face(1.5, .4, lit(signT('McCafé', '#141516')), px - 1.3, 16.8, pz + .11); }
+      box(3.6, 4.6, .3, redM, px + 1.2, 5.2, pz + .4); box(.2, 3, .2, blackM, px + 2.8, 1.5, pz + .4);
+      // a small white and dark blue building at the left end, the drive in from the road
+      box(9, 4, 8, whiteM, -CW / 2 - 6, 2, F - 5); box(9.1, 1, 8.1, M(0x1c2f66), -CW / 2 - 6, 3.4, F - 5);
+      box(gw + 2, .05, 6, M(0x5b5d60, { roughness: .9 }), x0, .03, F + 3); kerb(gl + CW / 2 - 2, (gl - CW / 2) / 2 - 1, F + 3.4); kerb(CW / 2 - gr - 2, (gr + CW / 2) / 2 + 1, F + 3.4);
     } else if (/Jerudong/.test(k)) {
       // Jerudong: long two-storey; glazed ground floor, pale ledge, orange wood upper floor with a row of windows, red end panel and entrance canopy, red lane and zebra crossing in front
       box(W, 7, D, brownM, 0, 3.5, 0); face(W * .9, 3, lit(glassT(8, 1, '#3a3532', true), .6), 0, 1.6);
@@ -2074,7 +2132,7 @@ $('mcdB').addEventListener('click', e => { const b = e.target.closest('[data-mcd
     }
     g.position.set(b.x, y0, b.y); g.rotation.y = -b.a; scene.add(g);
     // where auto drive parks: in front of the doors (at the order board for Seria's drive-thru, under the porch at the Airport Mall)
-    const sp = /Seria/.test(k) ? [-W * .12, F + 3.2] : /Airport/.test(k) ? [0, F + 4.6] : /KB/.test(k) ? [W * .25, F + 6.5] : /Jerudong/.test(k) ? [W * .3, F + 4] : /Lambak/.test(k) ? [0, F + 7] : [0, F + 6];
+    const sp = /Seria/.test(k) ? [-W * .12, F + 3.2] : /Airport/.test(k) ? [0, F + 4.6] : /KB/.test(k) ? [W * .25, F + 3.5] : /Jerudong/.test(k) ? [W * .3, F + 4] : /Lambak/.test(k) ? [0, F + 7] : [0, F + 6];
     const ry = (x, z, t) => [x * Math.cos(t) + z * Math.sin(t), -x * Math.sin(t) + z * Math.cos(t)], toW = (x, z) => { const [a1, b1] = ry(x, z, f.rotation.y), [a2, b2] = ry(a1, b1, -b.a); return { x: b.x + a2, z: b.y + b2 }; }, wp = toW(sp[0], sp[1]), wb = toW(sp[0], 0);
     const key = (MCD.find(m => m[1] === k) || [])[0]; if (key && PLACES[key]) { PLACES[key].park = { x: wp.x, y: wp.z, h: Math.atan2(wb.z - wp.z, wb.x - wp.x) }; PLACES[key].x = wp.x; PLACES[key].y = wp.z; } } }  // trips are planned to the road in front of the doors
 // a tall red sign with the restaurant's name at each one on the map
@@ -2732,7 +2790,7 @@ function applyAtmos() {
   fog.near = w > 1 ? 60 : w ? 200 : 380; fog.far = w > 1 ? 900 : w ? 1800 : 2600;
   const night = t === 2;
   stars.visible = night && !grey; sunSprite.visible = !night && w === 0; clouds.visible = w < 2; cloudMat.emissive.copy(L(night ? 0x0a0e16 : t === 1 ? 0x9a6a5a : grey ? 0x6a7480 : 0x7f8a94));
-  scene.userData.lampGlow.visible = night || (t === 1 && w > 0); lampHeadMat.color.copy(L(night ? 0xffd9a0 : 0x9a9a92)); SIGNS.mats.forEach(m => { m.emissiveIntensity = night ? .1 : .06; }); if (LANDMARK.arch) LANDMARK.arch.emissiveIntensity = night ? .55 : t === 1 ? .15 : 0; if (LANDMARK.base) LANDMARK.base.emissiveIntensity = night ? 2.2 : 0;
+  scene.userData.lampGlow.visible = night || (t === 1 && w > 0); lampHeadMat.color.copy(L(night ? 0xffd9a0 : 0x9a9a92)); SIGNS.mats.forEach(m => { m.emissiveIntensity = night ? .1 : .06; }); if (window.BEJ_DOMEM) window.BEJ_DOMEM.emissive.setHex(night ? 0x5a4512 : 0x000000); if (LANDMARK.arch) LANDMARK.arch.emissiveIntensity = night ? .55 : t === 1 ? .15 : 0; if (LANDMARK.base) LANDMARK.base.emissiveIntensity = night ? 2.2 : 0;
   wallMat.emissive.copy(night ? L(0xffd49a) : new THREE.Color(0, 0, 0));
   const lightsOn = S.lights === 1 || (!S.lights && (night || w > 1)); headMat.emissiveIntensity = lightsOn ? 2.2 : .4; headLight.visible = lightsOn; for (const g of headGlows) g.visible = lightsOn; headLight.intensity = night ? 3.2 : 1.5; carFill.intensity = night ? 1.6 : t === 1 ? .5 : 0; $('iLight').classList.toggle('on', lightsOn); $('qLights').setAttribute('aria-pressed', lightsOn);
   for (const m of opticsMats) m.emissiveIntensity = lightsOn ? 1.6 : 0;
