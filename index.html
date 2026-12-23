@@ -612,7 +612,8 @@ const glowTex = texOf(cnv(128, 128, (g, w) => { const r = g.createRadialGradient
 
 // photo textures (Poly Haven, CC0) fetched at build time into assets/tex; the drawn ones stay if they're missing
 // shop-front atlas tiles by town (assets/facades/atlas.json lists the same)
-const FAC_N = 13, FAC_SETS = { seria: [0, 1, 2, 3, 4, 5, 6, 7], kb: [8, 9], tutong: [10, 11, 12] };
+// Tutong's three pictures (10 to 12) and Seria's 3 were shot from below at an angle, so walls using them leaned: they are left out, and Tutong and Bandar walls use the plain window pattern
+const FAC_N = 13, FAC_SETS = { seria: [0, 1, 2, 4, 5, 6, 7], kb: [8, 9], tutong: [] };
 async function loadFacades() { try { const r = await fetch('assets/facades/atlas.json'); if (!r.ok) return; const a = await r.json(); new THREE.TextureLoader().load('assets/facades/atlas.jpg', t => { t.anisotropy = ANISO; t.generateMipmaps = true; wallU.tFac.value = t; wallU.uFac.value.set(1, a.cols, a.count, a.bay || 6.5); if (a.credit) $('texCredit').textContent += ' ' + a.credit; }); } catch (_) {} }
 // asphalt grain and painted-line glass beads from Strada by Leonxlnx and contributors (MIT): normal and roughness detail for the roads and their markings
 async function loadStrada() { try {
@@ -900,7 +901,7 @@ const domes = [], pillars = [], fences = [], stilts = [], arcades = [];
         if (r && !r.s.trunk && r.s.t !== 'R' && r.d < Math.max(b.hw, b.hd) + 14) { const dx = r.px - b.x, dy = r.py - b.y, u = dx * b.c + dy * b.s, w = -dx * b.s + dy * b.c, side = Math.abs(u) / b.hw > Math.abs(w) / b.hd;
           // local x of the box is the w side, local z the d side; the face looking at the street gets the photo
           const fx = side ? Math.sign(u) || 1 : 0, fz = side ? 0 : Math.sign(w) || 1, flen = side ? b.d : b.w;
-          if (flen > 5) { const set = FAC_SETS[b.x < -6000 ? 'kb' : b.x > 25000 ? 'tutong' : 'seria'], tile = set[Math.floor(rnd() * set.length)]; face.set([fx, fz, (tile + .5) / FAC_N, 1], i * 4); h = 7.6 + rnd() * 1.6;
+          if (flen > 5) { const set = FAC_SETS[b.x < -6000 ? 'kb' : b.x > 25000 ? 'tutong' : 'seria'], tile = set[Math.floor(rnd() * set.length)]; if (set.length) face.set([fx, fz, (tile + .5) / FAC_N, 1], i * 4); h = 7.6 + rnd() * 1.6;
             if (b.x > 62000) { h = 10.2 + rnd() * 3.2; // Bandar's shophouse rows: three or four storeys over a covered five-foot way on columns
               const lx = fx * b.hw, lz = fz * b.hd, wx = b.x + lx * b.c - lz * b.s, wy = b.y + lx * b.s + lz * b.c, nx = fx * b.c - fz * b.s, ny = fx * b.s + fz * b.c;
               const cx = wx + nx * 2.4, cy = wy + ny * 2.4; if (![...segs.near(cx, cy, 1)].some(sg => segDist(sg, cx, cy).d < sg.w / 2 + .8)) arcades.push([wx, wy, nx, ny, flen]); } } } }
