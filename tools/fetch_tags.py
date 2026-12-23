@@ -68,6 +68,13 @@ for e in els:
     k = {'residential': 'h', 'commercial': 'c', 'retail': 'c', 'industrial': 'i'}[e['tags']['landuse']]
     pts = [xy(p['lat'], p['lon']) for p in g]
     areas.append(k + '|' + ' '.join('%d,%d' % p for p in pts))
+# farmland and orchards (f), sand and beaches (s): to colour the ground under them
+els = q(f'(way["landuse"~"^(farmland|farmyard|orchard|plantation|meadow)$"]({S},{W},{N},{E});way["natural"~"^(sand|beach)$"]({S},{W},{N},{E}););out geom tags;')
+for e in els:
+    g = e.get('geometry') or []
+    if len(g) < 4: continue
+    k = 's' if e['tags'].get('natural') in ('sand', 'beach') else 'f'
+    areas.append(k + '|' + ' '.join('%d,%d' % xy(p['lat'], p['lon']) for p in g))
 print('areas', len(areas), collections.Counter(a[0] for a in areas))
 # roundabouts and other closed road loops: the main map lost them when its lines were simplified
 rings = []
