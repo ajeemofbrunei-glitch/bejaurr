@@ -43,10 +43,20 @@ bpy.ops.import_scene.fbx(filepath=anim)
 new = [o for o in sc.objects if o not in before]
 B = next((o for o in new if o.type == 'ARMATURE' and o.animation_data and o.animation_data.action), None)
 act = B.animation_data.action if B else None
-for o in new: bpy.data.objects.remove(o, do_unlink=True)
+for o in new:
+    if o is not B: bpy.data.objects.remove(o, do_unlink=True)
 print('action', act.name if act else None, act.frame_range if act else None)
-if A.animation_data is None: A.animation_data_create()
-A.animation_data.action = act
+# the walk was recorded on a skeleton whose resting pose differs from each avatar's, so playing its keys on the avatar
+# bends the body wrongly (arms stuck out, leaning back). Instead the avatar's bones copy the walking skeleton's bones in world space.
+B.hide_render = True
+n = 0
+for pb in A.pose.bones:
+    if pb.name not in B.pose.bones: continue
+    c = pb.constraints.new('COPY_ROTATION'); c.target = B; c.subtarget = pb.name; c.target_space = c.owner_space = 'WORLD'; n += 1
+    if pb.parent is None or pb.name in ('Bip01', 'Bip01 Pelvis'):
+        c = pb.constraints.new('COPY_LOCATION'); c.target = B; c.subtarget = pb.name; c.target_space = c.owner_space = 'WORLD'
+print('bones copied', n, 'of', len(A.pose.bones))
+if A.animation_data: A.animation_data.action = None
 f0, f1 = act.frame_range
 
 def pts():
@@ -55,12 +65,12 @@ def pts():
         me = o.evaluated_get(dg).to_mesh(); co = np.empty(len(me.vertices) * 3, np.float32); me.vertices.foreach_get('co', co); co = co.reshape(-1, 3)
         M = np.array(o.matrix_world, np.float32); P.append(co @ M[:3, :3].T + M[:3, 3]); o.evaluated_get(dg).to_mesh_clear()
     return np.concatenate(P)
-def fr(f): return f0 + 1 + (f1 - f0 - 1) * f / frames  # the first frame of these files is the bind pose
+def fr(f): return f0 + 1 + (f1 - f0 - 1) * f / frames  # skip the first frame, in case it holds the resting pose
 # which way does it walk? turn it to walk toward -Y
 sc.frame_set(int(fr(0))); a = pts(); sc.frame_set(int(f1)); b = pts()
 d = np.median(b[:, :2], 0) - np.median(a[:, :2], 0)
 if np.hypot(*d) > .3:
-    ang = math.atan2(d[1], d[0]); A.rotation_euler[2] += -math.pi / 2 - ang
+    ang = math.atan2(d[1], d[0]); B.rotation_euler[2] += -math.pi / 2 - ang
     print('walks', np.hypot(*d), 'turned', -math.pi / 2 - ang)
 else: print('in place')
 bpy.context.view_layer.update()
