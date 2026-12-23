@@ -103,7 +103,11 @@ for wid, (refs, t) in wys.items():
         _, cx, cy, w, dd, a = obb(pts)
         if 3 <= w <= 250 and 3 <= dd <= 250: blds.append(f"{round(cx)},{round(cy)},{round(w)},{round(dd)},{round(a * 100)}")
         continue
-    c = code(t); pts = rdp(pts, 1.5 if c in 'PSTR' else 4)
+    c = code(t); e = 1.5 if c in 'PSTR' else 4
+    if len(pts) > 3 and pts[0] == pts[-1]:
+        # a closed ring (a roundabout): simplify each half, or the whole ring shrinks to one point
+        h = len(pts) // 2; pts = rdp(pts[:h + 1], e)[:-1] + rdp(pts[h:], e)
+    else: pts = rdp(pts, e)
     s = ' '.join(f"{round(x)},{round(y)}" for x, y in pts)
     nm = (t.get('name:en') or t.get('name') or '').replace('|', ' ').replace('`', "'").strip()
     trunk = '1' if t.get('highway', '').replace('_link', '') in ('motorway', 'trunk') else ''

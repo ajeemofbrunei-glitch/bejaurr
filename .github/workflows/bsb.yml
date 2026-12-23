@@ -28,7 +28,8 @@ jobs:
       - name: Read OpenStreetMap from Jerudong to Bandar
         run: python -u tools/fetch_bsb.py /tmp/data-bsb.raw.js && ls -la /tmp/data-bsb.raw.js
       - name: Add it to the map
-        run: cp data-bn.js /tmp/data-bn.before.js && python tools/merge_bsb.py data-bn.js /tmp/data-bsb.raw.js && ls -la data-bn.js
+        # start again from the map before the first extension (be2f05b), so a rerun replaces the east part rather than adding it twice
+        run: git show be2f05b:data-bn.js > data-bn.js && python tools/merge_bsb.py data-bn.js /tmp/data-bsb.raw.js && ls -la data-bn.js
       - name: Commit
         run: |
           git config user.name "github-actions[bot]"
