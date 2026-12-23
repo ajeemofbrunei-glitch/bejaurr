@@ -146,10 +146,11 @@ for rid in sorted(wrels):
     except Exception as ex: print('relation failed', rid, ex); continue
     nd = {n.get('id'): (float(n.get('lat')), float(n.get('lon'))) for n in root.iter('node')}
     wd = {w.get('id'): [x.get('ref') for x in w.iter('nd')] for w in root.iter('way')}
-    rel = root.find('relation')
+    rel = next((x for x in root.iter('relation') if x.get('id') == rid), None)
+    if rel is None: print('relation missing', rid); continue
     parts = [[xy(*nd[r]) for r in wd[m.get('ref')] if r in nd] for m in rel.iter('member') if m.get('type') == 'way' and m.get('role') in ('outer', '') and m.get('ref') in wd]
     parts = [p for p in parts if len(p) >= 2]
-    rings = []
+    rings, opened = [], []
     while parts:
         cur = parts.pop(0)
         while cur[0] != cur[-1]:
@@ -162,8 +163,11 @@ for rid in sorted(wrels):
                 parts.pop(i); break
             else: break
         if cur[0] == cur[-1] and len(cur) > 3: rings.append(cur)
+        else: opened.append((len(cur), round(math.dist(cur[0], cur[-1]))))
+    print('relation', rid, {x.get('k'): x.get('v') for x in rel.iter('tag')}.get('name', ''), 'members', len(list(rel.iter('member'))), 'ways got', len(wd), 'rings', len(rings), 'left open', opened[:6], flush=True)
     for r in rings:
         c = clip(r[:-1])
+        print('  ring', len(r), 'clipped', len(c))
         if len(c) < 3: continue
         c = rdp(c + [c[0]], 4)
         if len(c) < 4: continue
