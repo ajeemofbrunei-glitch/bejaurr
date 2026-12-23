@@ -108,6 +108,8 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 #toast{position:fixed;z-index:7;left:50%;top:38%;transform:translate(-50%,-50%);padding:10px 18px;border-radius:14px;font-size:17px;font-weight:700;opacity:0;transition:opacity .25s;pointer-events:none;text-align:center;max-width:86vw}
 #toast.on{opacity:1}
 #pause{position:fixed;inset:0;z-index:6;display:none;place-items:center;background:rgba(4,16,24,.55)}
+#acc{position:fixed;z-index:6;left:50%;top:30%;transform:translate(-50%,-50%);display:none;border-radius:18px;padding:16px 20px;text-align:center;min-width:250px;max-width:86vw}#acc.show{display:block}#acc h2{margin:0 0 4px;font-size:26px;color:#ff9c8a}#acc p{margin:0 0 10px;font-size:15px;opacity:.9}#acc button{display:block;width:100%;height:46px;margin-top:8px;border-radius:12px;font-weight:700;font-size:17px;background:rgba(255,255,255,.12)}#acc button:first-of-type{background:var(--acc);color:#1d1400}
+#flash{position:fixed;inset:0;z-index:5;pointer-events:none;background:#fff;opacity:0;transition:opacity .5s}
 #pause.show{display:grid}
 #pause .card{border-radius:18px;padding:18px 22px;text-align:center;min-width:240px}
 #pause h2{margin:0 0 12px;font-size:30px}
@@ -301,6 +303,8 @@ body.ingarage .hud,body.ingarage #lookB,body.ingarage #rtbCard,body.ingarage #ra
 </div>
 <button id="hudBtn" class="glass">Show panel</button>
 <div id="toast" class="glass" role="status" aria-live="polite"></div>
+<div id="flash"></div>
+<div id="acc" class="glass" role="alertdialog" aria-labelledby="accH"><h2 id="accH">Accident</h2><p id="accT"></p><button id="accFix">Recover</button><button id="accGo">Keep driving</button></div>
 <div id="pause" role="dialog" aria-modal="true" aria-labelledby="pauseH"><div class="card glass"><h2 id="pauseH">Paused</h2><button id="pResume">Keep driving</button><button id="pCar">Change car</button><button id="pTrial">Time trial</button></div></div>
 <div id="wheel" role="dialog" aria-modal="true"><div class="card glass"><p id="wheelT">Connect your wheel or gamepad and press any button on it.</p><button id="wheelN">Next</button><button id="wheelX">Cancel</button></div></div>
 <div class="hud pad" id="rp">
@@ -368,10 +372,25 @@ const NAMED = WAYS.some(w => w.name || w.trunk);
 const BLD = window.SERIA_BLD.split(' ').map(s => s.split(',').map(Number));
 const RW = { P: 11, S: 9, T: 8, R: 6 };
 const RY = { P: .13, S: .125, T: .12, R: .115 };
+// roundabouts: simplifying the map's lines shrank each closed ring to a single point, which broke the roads that meet there.
+// put the rings back from the extra map tags, and drop the leftover points
+{ const pl = p => { let l = 0; for (let i = 1; i < p.length; i++) l += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); return l; };
+  const RINGS = (window.BEJ_RING || '').trim().split('\n').filter(Boolean).map(l => { const r = l.split('|'); return { t: r[0], p: r[1].split(' ').map(q => q.split(',').map(Number)), name: '', trunk: false, ring: true }; }).filter(r => r.p.length > 2);
+  for (let i = WAYS.length - 1; i >= 0; i--) { const w = WAYS[i]; if ('PSTR'.includes(w.t) && pl(w.p) < 3) WAYS.splice(i, 1); }
+  const near = (x, y, P) => { let m = 1e9; for (let i = 1; i < P.length; i++) { const ax = P[i - 1][0], ay = P[i - 1][1], dx = P[i][0] - ax, dy = P[i][1] - ay, l2 = dx * dx + dy * dy || 1, t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / l2)); m = Math.min(m, Math.hypot(x - ax - dx * t, y - ay - dy * t)); } return m; };
+  // keep a ring only if the map has no road along it already (a ring split into arcs may have survived)
+  const kept = RINGS.filter(R => { const xs = R.p.map(q => q[0]), ys = R.p.map(q => q[1]), x0 = Math.min(...xs) - 5, x1 = Math.max(...xs) + 5, y0 = Math.min(...ys) - 5, y1 = Math.max(...ys) + 5;
+    const near2 = WAYS.filter(w => 'PSTR'.includes(w.t) && !w.ring && w.p.some(q => q[0] > x0 - 200 && q[0] < x1 + 200 && q[1] > y0 - 200 && q[1] < y1 + 200));
+    let n = 0, cov = 0; for (let i = 1; i < R.p.length; i++) { const [ax, ay] = R.p[i - 1], [bx, by] = R.p[i], k = Math.max(1, Math.round(Math.hypot(bx - ax, by - ay) / 3)); for (let j = 0; j < k; j++) { const x = ax + (bx - ax) * j / k, y = ay + (by - ay) * j / k; n++; if (near2.some(w => near(x, y, w.p) < 2.5)) cov++; } }
+    return cov < n * .5; });
+  WAYS.push(...kept); window.BEJ_RINGS_ADDED = kept.length; }
 const roads = WAYS.filter(w => RW[w.t]);
 const meanY = p => p.reduce((a, q) => a + q[1], 0) / p.length;
 const isTrunk = w => NAMED ? w.trunk : w.t === 'P' && Math.min(...w.p.map(q => q[1])) > -50 && Math.min(...w.p.map(q => q[0])) > 800;
-const roadName = w => w.name ? w.name : NAMED ? (w.trunk ? 'Seria–Belait Highway' : w.t === 'P' ? 'Main road' : 'Side road') : w.t === 'P' ? (isTrunk(w) ? 'Lebuh Raya Seria–Belait' : 'Jalan Tengah') : w.t === 'S' ? 'Jalan Lorong 3 Barat' : w.t === 'T' ? (w.p.length > 15 ? 'Jalan Utara' : 'Lorong 10 Barat') : 'Side road';
+// an unnamed highway piece takes the name of the named highway it runs beside; short ones are slip roads
+const trunkName = (() => { const pts = []; for (const w of WAYS) if (w.trunk && w.name) for (const q of w.p) pts.push([q[0], q[1], w.name]); return w => { if (w._tn) return w._tn; let l = 0; for (let i = 1; i < w.p.length; i++) l += Math.hypot(w.p[i][0] - w.p[i - 1][0], w.p[i][1] - w.p[i - 1][1]); let nm = 'Slip road';
+  if (l > 700) { const m = w.p[w.p.length >> 1]; let bd = 400; for (const q of pts) { const d = Math.hypot(q[0] - m[0], q[1] - m[1]); if (d < bd) { bd = d; nm = q[2]; } } } return (w._tn = nm); }; })();
+const roadName = w => w.name ? w.name : NAMED ? (w.trunk ? trunkName(w) : w.t === 'P' ? 'Main road' : 'Side road') : w.t === 'P' ? (isTrunk(w) ? 'Lebuh Raya Seria–Belait' : 'Jalan Tengah') : w.t === 'S' ? 'Jalan Lorong 3 Barat' : w.t === 'T' ? (w.p.length > 15 ? 'Jalan Utara' : 'Lorong 10 Barat') : 'Side road';
 const closed = p => p.length > 3 && p[0][0] === p[p.length - 1][0] && p[0][1] === p[p.length - 1][1];
 const waterPolys = WAYS.filter(w => w.t === 'W' && closed(w.p)).map(w => w.p);
 const rivers = WAYS.filter(w => w.t === 'W' && !closed(w.p)).map(w => w.p);
@@ -431,6 +450,10 @@ const ghost = (sg, x, y) => (sg.wid.lift && liftOf(sg.wid, x, y) > 1.5) || (sg.w
 const liftHere = (x, y, h) => { if (!OVER.length) return 0; const ch = Math.cos(h), sh = Math.sin(h); for (const sg of segs.near(x, y, 0)) { if (!sg.wid.lift) continue; const q = segDist(sg, x, y); if (q.d > sg.w / 2 + 1.5) continue; const sl = Math.hypot(sg.bx - sg.ax, sg.by - sg.ay) || 1; if (Math.abs(((sg.bx - sg.ax) * ch + (sg.by - sg.ay) * sh) / sl) < .7) continue; return liftOf(sg.wid, x, y); } return 0; };
 const boxes = BLD.map(([x, y, w, d, a100]) => { const a = a100 / 100, c = Math.cos(a), s = Math.sin(a); const b = { x, y, hw: w / 2, hd: d / 2, a, c, s, w, d }; const r = Math.hypot(w, d) / 2; bgrid.add(b, x - r, y - r, x + r, y + r); return b; });
 const inBox = (b, x, y, pad) => { const dx = x - b.x, dy = y - b.y, u = dx * b.c + dy * b.s, v = -dx * b.s + dy * b.c; return Math.abs(u) < b.hw + pad && Math.abs(v) < b.hd + pad; };
+// a building mapped across a road (a canopy, a gate, a covered drive): the road runs under it, so it gets no walls and stops no car
+for (const b of boxes) for (const sg of segs.near(b.x, b.y, 1)) { const q = segDist(sg, b.x, b.y); if (inBox(b, q.px, q.py, -.3) || inBox(b, sg.ax, sg.ay, .5) || inBox(b, sg.bx, sg.by, .5)) { b.ghost = true; break; }
+  // a building whose wall stands on the road's surface (mapped a little out): drawn as it is, but it doesn't stop cars
+  if (inBox(b, q.px, q.py, sg.w / 2 + .3)) b.noHit = true; }
 const nearBuilding = (x, y, pad) => { for (const b of bgrid.near(x, y)) if (inBox(b, x, y, pad)) return true; return false; };
 const onWater = (x, y) => { if (y < coastY(x) + 8) return true; for (const P of waterPolys) if (inPoly(x, y, P)) return true; const r = nearest(wsegs, x, y); return !!(r && r.d < 12); };
 const clearSpot = (x, y, road, bpad) => { if (onWater(x, y)) return false; const r = nearest(segs, x, y); if (r && r.d < r.s.w / 2 + road) return false; return !nearBuilding(x, y, bpad); };
@@ -543,7 +566,7 @@ async function loadPhotoTextures() {
     const apply2 = async (slot, mats, rep) => { const e = m2.slots && m2.slots[slot]; if (!e || !e.diff) return; const [mp, nm, rg] = await Promise.all([ld2(e.diff, true), e.nor ? ld2(e.nor) : null, e.rough ? ld2(e.rough) : null]); for (const m of mats) { if (!m) continue; for (const t of [mp, nm, rg]) if (t && rep) t.repeat.set(rep, rep); if (mp) m.map = mp; if (nm) { m.normalMap = nm; m.normalScale.set(.7, .7); } if (rg) { m.roughnessMap = rg; m.roughness = 1; } m.needsUpdate = true; } };
     await Promise.all([apply2('lawn', [terrainMesh && terrainMesh.material], 4), apply2('lawn', [groundMat], GSZ / 7.5), apply2('roof', [roofMat]), apply2('flat', [flatMat])]);
     const w = m2.slots && m2.slots.wall; if (w && w.diff) { const t = await ld2(w.diff, false); if (t) wallU.tPlaster.value = t; }
-    if (terrainMesh) terrainMesh.material.color.setRGB(.9, 1.06, .72);
+    if (terrainMesh) terrainMesh.material.color.setRGB(.92, 1, .76);
     if (m2.credit) $('texCredit').textContent += ' ' + m2.credit + '.';
   } catch (_) {}
 }
@@ -752,7 +775,7 @@ const domes = [], pillars = [];
     let cx = 0, cy = 0;
     list.forEach((b, i) => {
       cx += b.x / n; cy += b.y / n;
-      const area = b.w * b.d, K = kindOf(b), kd = K.k, big = area > 1400 || kd === 'i' && area > 500;
+      const area = b.w * b.d, K = b.ghost ? { k: 'r', lv: 0 } : kindOf(b), kd = K.k, big = area > 1400 || kd === 'i' && area > 500;
       let h = big ? 7 + rnd() * 6 : area > 450 ? 5.5 + rnd() * 3 : 3.6 + rnd() * 1.8, house = kd === 'h' && area < 700, porch = null;
       if (house) h = K.lv ? K.lv * 3.1 + .3 : area > 160 && rnd() < .4 ? 6.4 : 3.4 + rnd() * .3;
       else if (kd === 'a') h = (K.lv || 3 + Math.floor(rnd() * 3)) * 3.1 + .4;
@@ -770,7 +793,7 @@ const domes = [], pillars = [];
       if (house && rd && rd.d < Math.max(b.hw, b.hd) + 25 && area > 50) { const dx = rd.px - b.x, dy = rd.py - b.y, u = dx * b.c + dy * b.s, w = -dx * b.s + dy * b.c, side = Math.abs(u) / b.hw > Math.abs(w) / b.hd;
         const len = side ? b.d : b.w, pw = Math.min(len * .55, 6), off = (side ? b.hw : b.hd) + 1.6, lx = side ? Math.sign(u) * off : (rnd() - .5) * (len - pw) * .5, lz = side ? (rnd() - .5) * (len - pw) * .5 : Math.sign(w) * off;
         porch = { x: b.x + lx * b.c - lz * b.s, y: b.y + lx * b.s + lz * b.c, a: side ? b.a + (u > 0 ? 0 : Math.PI) : b.a + (w > 0 ? Math.PI / 2 : -Math.PI / 2), w: pw }; }
-      b.h = h; kinds[i] = house ? 1 : kd === 'i' ? 2 : 0;
+      b.h = h; kinds[i] = house || kd === 'm' ? 1 : kd === 'i' ? 2 : 0;
       q.setFromEuler(e.set(0, -b.a, 0));
       const hb = Math.min(H(b.x - b.hw, b.y - b.hd), H(b.x + b.hw, b.y + b.hd), H(b.x, b.y)), top = H(b.x, b.y) + h;
       const wc = house ? HOUSE_WALL[Math.floor(rnd() * HOUSE_WALL.length)] : kd === 'i' ? [0xc9ced3, 0xb9c4cc, 0xd8d4c8][Math.floor(rnd() * 3)] : kd === 'm' ? 0xf7f5ef : WALL[Math.floor(rnd() * WALL.length)];
@@ -918,6 +941,8 @@ let gti = 1e9, gtj = 1e9;
 const updateGrass = (x, y) => { const i0 = Math.floor(x / GT), j0 = Math.floor(y / GT); if (i0 === gti && j0 === gtj) return; gti = i0; gtj = j0; const arr = grass.instanceMatrix.array; let o = 0; for (let i = i0 - GR; i <= i0 + GR; i++) for (let j = j0 - GR; j <= j0 + GR; j++) { const t = grassTile(i, j); if (o + t.length > arr.length) break; arr.set(t, o); o += t.length; } grass.count = o / 16; grass.instanceMatrix.needsUpdate = true; };
 
 // is (x, y) clear of every road surface, by margin m? (no exceptions at corners or road ends)
+const ISLANDS = roads.filter(w => w.ring && w.p.length > 3 && Math.hypot(w.p[0][0] - w.p[w.p.length - 1][0], w.p[0][1] - w.p[w.p.length - 1][1]) < 2).map(w => { const cx = w.p.reduce((a, q) => a + q[0], 0) / w.p.length, cy = w.p.reduce((a, q) => a + q[1], 0) / w.p.length; return { cx, cy, r: Math.max(...w.p.map(q => Math.hypot(q[0] - cx, q[1] - cy))) + RW[w.t] / 2 + 2 }; });
+const inIsland = (x, y) => ISLANDS.some(I => Math.hypot(x - I.cx, y - I.cy) < I.r);
 const offRoad = (x, y, m) => { for (const sg of segs.near(x, y, 1)) if (segDist(sg, x, y).d < sg.w / 2 + m) return false; return true; };
 // ---------- the median between the two highway carriageways: its centre line, a steel barrier along it ----------
 // the carriageways are mapped as two lines usually 10 to 16 m apart, so the strip between them is narrow
@@ -926,7 +951,7 @@ const MED = [], medGrid = new Grid(40), railGrid = new Grid(40);
   for (const w of roads) { if (!isTrunk(w) || w.p[w.p.length - 1][0] <= w.p[0][0]) continue; const pts = densify(w.p, 4); let run = [];
     const flush = () => { if (run.length > 4) MED.push(run); run = []; };
     for (let i = 0; i < pts.length; i++) { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, ux = (b[0] - a[0]) / l, uy = (b[1] - a[1]) / l, [x, y] = pts[i];
-      let best = null; for (const sg of segs.near(x, y, 1)) { if (!sg.trunk || sg.wid === w) continue; const sl = Math.hypot(sg.bx - sg.ax, sg.by - sg.ay) || 1; if (((sg.bx - sg.ax) * ux + (sg.by - sg.ay) * uy) / sl > -.85) continue; const q = segDist(sg, x, y); if (q.d > 10.4 && q.d < 30 && (!best || q.d < best.d)) best = q; }
+      let best = null; for (const sg of segs.near(x, y, 1)) { if (!sg.trunk || sg.wid === w) continue; const sl = Math.hypot(sg.bx - sg.ax, sg.by - sg.ay) || 1; if (((sg.bx - sg.ax) * ux + (sg.by - sg.ay) * uy) / sl > -.85) continue; const q = segDist(sg, x, y); if (q.d > 11.4 && q.d < 30 && (!best || q.d < best.d)) best = q; }
       if (!best) { flush(); continue; }
       const mx = (x + best.px) / 2, my = (y + best.py) / 2; let ok = true;
       for (const sg of segs.near(mx, my, 1)) { if (ghost(sg, mx, my)) continue; const d = segDist(sg, mx, my).d; if (d < sg.w / 2 + (sg.trunk ? .4 : 3)) { ok = false; break; } }
@@ -947,13 +972,14 @@ const nearMedian = (x, y, r) => { for (const sg of medGrid.near(x, y, 1)) if (se
 
 $('lfill').style.width = '72%'; $('load').textContent = 'Lighting the roads…'; await new Promise(r => setTimeout(r, 0));
 // ---------- street lamps along the main roads ----------
-const lampHeadMat = new THREE.MeshBasicMaterial({ color: L(0x9a9a92) });
+const lampHeadMat = new THREE.MeshBasicMaterial({ color: L(0x9a9a92) }), poleGrid = new Grid(20);
 const lampGlowMat = new THREE.MeshBasicMaterial({ map: glowTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false });
 {
   const spots = [];
   // twin-arm lamps on the median, one arm over each carriageway
   for (const run of MED) { let acc = 30; for (let i = 1; i < run.length; i++) { acc += Math.hypot(run[i][0] - run[i - 1][0], run[i][1] - run[i - 1][1]); if (acc < 60) continue; acc = 0; const [x, y, ox, oy] = run[i], a = Math.atan2(oy, ox); spots.push([x, y, a], [x, y, a + Math.PI]); } }
-  for (const w of roads) if (w.t === 'P' || w.t === 'S') { const hw = isTrunk(w), gap = hw ? 60 : 40; let acc = 0, side = 1; for (let i = 1; i < w.p.length; i++) { const [ax, ay] = w.p[i - 1], [bx, by] = w.p[i], len = Math.hypot(bx - ax, by - ay), ux = (bx - ax) / len, uy = (by - ay) / len; for (let s = gap - acc; s < len; s += gap) { side = hw ? 1 : -side; const off = RW[w.t] / 2 + 1.3, x = ax + ux * s - uy * off * side, y = ay + uy * s + ux * off * side; if (!onWater(x, y) && !nearBuilding(x, y, 1) && offRoad(x, y, .5) && !(hw && nearMedian(x, y, 16))) spots.push([x, y, Math.atan2(ux * side, -uy * side)]); } acc = (acc + len) % gap; } }
+  for (const w of roads) if ((w.t === 'P' || w.t === 'S') && !w.ring) { const hw = isTrunk(w), gap = hw ? 60 : 40; let acc = 0, side = 1; for (let i = 1; i < w.p.length; i++) { const [ax, ay] = w.p[i - 1], [bx, by] = w.p[i], len = Math.hypot(bx - ax, by - ay), ux = (bx - ax) / len, uy = (by - ay) / len; for (let s = gap - acc; s < len; s += gap) { side = hw ? 1 : -side; const off = RW[w.t] / 2 + 1.3, x = ax + ux * s - uy * off * side, y = ay + uy * s + ux * off * side; if (!onWater(x, y) && !nearBuilding(x, y, 1) && offRoad(x, y, .5) && !(hw && nearMedian(x, y, 16)) && !inIsland(x, y)) spots.push([x, y, Math.atan2(ux * side, -uy * side)]); } acc = (acc + len) % gap; } }
+  for (const [x, y] of spots) poleGrid.add({ x, y }, x, y, x, y);
   const steel = new THREE.MeshStandardMaterial({ color: L(0x8d9297), roughness: .5, metalness: .6 });
   const pole = new THREE.InstancedMesh((() => { const g = new THREE.CylinderGeometry(.09, .14, 8.5, 6); g.translate(0, 4.25, 0); return g; })(), steel, spots.length);
   const arm = new THREE.InstancedMesh((() => { const g = new THREE.BoxGeometry(1.8, .1, .1); g.translate(.9, 8.4, 0); return g; })(), steel, spots.length);
@@ -1463,6 +1489,7 @@ function updateTraffic(dt) {
     const px = S.x - c.x, py = S.y - c.y, ahead = px * fx + py * fy, side = Math.abs(-px * fy + py * fx);
     if (ahead > 0 && ahead < 30 && side < 2.6) target = Math.min(target, Math.max(0, (ahead - 7) * .8));
     if (c.wait > 0) { c.wait -= dt; target = 0; }
+    if (c.slowT > 0) { c.slowT -= dt; target = Math.min(target, c.crashed ? 0 : 8); }
     c.v += clamp(target - c.v, -9 * dt, 3 * dt);
     c.s += c.v * dt * c.dir;
     if (c.s > r.len || c.s < 0) {
@@ -1532,7 +1559,7 @@ const ROUTES = [
   { id: 'jer-kb', name: 'Jerudong Park → Kuala Belait', sub: 'Start at the park, west through Tutong and Seria', from: 'jerPark', to: 'kb' },
   { id: 'kb-jer', name: 'Kuala Belait → Jerudong Park', sub: 'East through Seria and Tutong to the park', from: 'kb', to: 'jerPark' },
   { id: 'seria-jer', name: 'Seria → Jerudong Park', sub: 'East on the highways to the park', from: 'seriaHw', to: 'jerPark' },
-  { id: 'tutong', name: 'Tutong town', sub: 'Drive around Pekan Tutong', from: 'tutong', to: 'jer' }];
+  { id: 'tutong', name: 'Tutong town', sub: 'Drive around Pekan Tutong', from: 'tutong' }];
 PLACES.seriaHw = { name: 'Seria', x: 1400, y: 1100, trunk: true };
 PLACES.jerHw = { name: 'Jerudong', x: 54530, y: -35470, trunk: true };
 PLACES.jerPark = { name: 'Jerudong Park', x: 57440, y: -36668 }; // Simpang 591 by the Jerudong Park Playground (OpenStreetMap)
@@ -1554,6 +1581,7 @@ function startRoute(id) {
   const r = ROUTES.find(q => q.id === id); route = null;
   if (!r || r.id === 'free' || r.soon) return;
   if (r.id === 'tengah') { startAt(); S.trip = 0; camSnap = true; bldT = 0; return; }
+  if (!r.to) { placeOn(r.from); S.trip = 0; NAV.pts = []; NAV.t = 0; toast('You are in ' + PLACES[r.from].name + '. Drive where you like.', 3); return; }
   placeOn(r.from, r.to); S.trip = 0; route = { to: r.to, t0: performance.now(), done: false }; NAV.pts = []; NAV.t = 0;
   // face the way the route actually leaves, so a start on a side road doesn't begin with a U-turn
   { const f = apFind(); if (f) { const pl = navPlan(f.r, f.s, r.to); if (pl && pl[0] && pl[0].r === f.r) { posOn(f.r, f.s, apP); const h = pl[0].dir > 0 ? apP.h : apP.h + Math.PI; if (Math.cos(h - S.h) < 0) { S.h = h; S.x = apP.x + Math.sin(h) * 1.9; S.y = apP.y - Math.cos(h) * 1.9; } } } }
@@ -2241,6 +2269,26 @@ function drawMap() {
 
 // ---------- physics ----------
 let hitT = 0, nextT = 0;
+// ---------- accidents: a hard hit stops the car with a bang, dents it, lets it smoke and turns the hazard lights on ----------
+const ACC = { t: 0, shake: 0, smoke: [], puffT: 0, hazard: false };
+function crashSound(v) { if (!actx || !S.snd) return; try { const n = actx.sampleRate * .9 | 0, b = actx.createBuffer(1, n, actx.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) { const k = i / n; d[i] = (Math.random() * 2 - 1) * Math.pow(1 - k, 2.2) * (k < .02 ? k / .02 : 1) + (Math.random() < .002 * (1 - k) ? (Math.random() - .5) * 1.6 : 0); }
+  const src = actx.createBufferSource(); src.buffer = b; const lp = actx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1400 + v * 60; const g = actx.createGain(); g.gain.value = Math.min(1, .35 + v / 40); src.connect(lp).connect(g).connect(actx.destination); src.start();
+  const o = actx.createOscillator(), og = actx.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(90, actx.currentTime); o.frequency.exponentialRampToValueAtTime(38, actx.currentTime + .35); og.gain.setValueAtTime(.5, actx.currentTime); og.gain.exponentialRampToValueAtTime(.001, actx.currentTime + .4); o.connect(og).connect(actx.destination); o.start(); o.stop(actx.currentTime + .45); } catch (_) {} }
+function accident(v, what) { if (ACC.t > 0) return; ACC.t = 3; S.crashes = (S.crashes || 0) + 1; S.dmg = Math.min(1, S.dmg + clamp(v / 45, .2, .7)); $('iDmg').classList.add('on'); ACC.shake = clamp(v / 14, .35, 1.4); ACC.hazard = true; crashSound(v);
+  if (S.auto) setAuto(false); cruiseOff(); const fl = $('flash'); fl.style.transition = 'none'; fl.style.opacity = Math.min(.55, v / 60); requestAnimationFrame(() => { fl.style.transition = 'opacity .6s'; fl.style.opacity = 0; });
+  for (const o of traffic) if (Math.hypot(o.x - S.x, o.y - S.y) < 150) o.slowT = Math.max(o.slowT || 0, 15);
+  $('accT').textContent = 'You hit ' + what + ' at ' + Math.round(v * 3.6) + ' km/h. ' + (S.dmg > .75 ? 'The car is badly damaged.' : 'The car is damaged.') + ' Hazard lights are on.'; $('acc').classList.add('show'); }
+$('accFix').onclick = () => { $('acc').classList.remove('show'); ACC.hazard = false; for (const p of ACC.smoke) p.life = 0; backToRoad(); };
+$('accGo').onclick = () => { $('acc').classList.remove('show'); };
+// smoke from the bonnet of a damaged car, and the hazard lights
+const smokeTex = texOf(cnv(64, 64, (g, w) => { const r = g.createRadialGradient(32, 32, 2, 32, 32, 32); r.addColorStop(0, 'rgba(110,110,110,.9)'); r.addColorStop(.6, 'rgba(90,90,90,.35)'); r.addColorStop(1, 'rgba(80,80,80,0)'); g.fillStyle = r; g.fillRect(0, 0, w, w); }));
+for (let i = 0; i < 28; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: smokeTex, transparent: true, depthWrite: false, opacity: 0 })); sp.visible = false; scene.add(sp); ACC.smoke.push({ sp, life: 0 }); }
+const hazMat = new THREE.SpriteMaterial({ map: glowTex, color: 0xffa21c, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false });
+const hazards = [0, 1, 2, 3].map(() => { const sp = new THREE.Sprite(hazMat); sp.scale.set(.9, .9, .9); sp.visible = false; return sp; });
+function updAccident(dt, t) { ACC.t = Math.max(0, ACC.t - dt); ACC.shake = Math.max(0, ACC.shake - dt * 1.6);
+  if (player) { const c = CARS[S.car]; hazards.forEach((h, i) => { if (h.parent !== player.grp) player.grp.add(h); h.position.set((i < 2 ? 1 : -1) * (c.L / 2 - .05), c.ly || .8, (i % 2 ? 1 : -1) * (c.W / 2 - .1)); h.visible = ACC.hazard && (t % .9) < .45; }); }
+  if (S.dmg > .45 && player && (ACC.puffT -= dt) < 0) { ACC.puffT = .16 / S.dmg; const p = ACC.smoke.find(q => q.life <= 0); if (p) { const c = CARS[S.car]; p.life = 2.6; p.x = S.x + Math.cos(S.h) * c.L * .38; p.y = S.y + Math.sin(S.h) * c.L * .38; p.z = H(S.x, S.y) + 1.1; } }
+  for (const p of ACC.smoke) { if (p.life <= 0) { p.sp.visible = false; continue; } p.life -= dt; p.z += dt * 1.3; const a = p.life / 2.6, sz = 1 + (1 - a) * 3.5; p.sp.visible = true; p.sp.position.set(p.x, p.z, p.y); p.sp.scale.set(sz, sz, sz); p.sp.material.opacity = a * .55 * Math.min(1, S.dmg * 1.4); } }
 const fmtD = d => d < 950 ? Math.round(d / 50) * 50 + ' m' : (d / 1000).toFixed(1) + ' km';
 // look ahead along the road for the next road with another name
 function nextRoad(cur) {
@@ -2253,7 +2301,7 @@ function nextRoad(cur) {
   }
   return null;
 }
-function hit() { if (Math.abs(S.v) <= 2) return; bump(); if (hitT > 0) return; hitT = .8; S.hits++; S.dmg = Math.min(1, S.dmg + Math.min(.25, Math.abs(S.v) / 60)); $('iDmg').classList.toggle('on', S.dmg > .3); }
+function hit(vi = Math.abs(S.v), what = 'something') { if (vi > 8.5) accident(vi, what); if (Math.abs(S.v) <= 2) return; bump(); if (hitT > 0) return; hitT = .8; S.hits++; S.dmg = Math.min(1, S.dmg + Math.min(.25, Math.abs(S.v) / 60)); $('iDmg').classList.toggle('on', S.dmg > .3); }
 function physics(dt) {
   const c = CARS[S.car], r = nearest(segs, S.x, S.y), onRoad = !!(r && r.d < r.s.w / 2 + .8);
   const vmax = (onRoad ? c.vmax : 12) * (1 - S.dmg * .3), cd = (.4 * c.acc - .25) / (c.vmax * c.vmax), wet = curWx > 1;
@@ -2281,7 +2329,7 @@ function physics(dt) {
   S.h += S.v / (c.ax - c.rx) * Math.tan(S.steer) * dt;
   let nx = S.x + Math.cos(S.h) * S.v * dt, ny = S.y + Math.sin(S.h) * S.v * dt;
   const R = c.W / 2 + .7;
-  for (const b of bgrid.near(nx, ny)) {
+  for (const b of bgrid.near(nx, ny)) { if (b.ghost || b.noHit) continue;
     const dx = nx - b.x, dy = ny - b.y, u = dx * b.c + dy * b.s, w = -dx * b.s + dy * b.c;
     const cu = clamp(u, -b.hw, b.hw), cw = clamp(w, -b.hd, b.hd), du = u - cu, dw = w - cw, d = Math.hypot(du, dw);
     if (d >= R) continue;
@@ -2289,16 +2337,18 @@ function physics(dt) {
     if (d > 1e-4) { pu = du / d; pw = dw / d; push = R - d; }
     else { const eu = b.hw - Math.abs(u), ew = b.hd - Math.abs(w); if (eu < ew) { pu = Math.sign(u) || 1; pw = 0; push = eu + R; } else { pu = 0; pw = Math.sign(w) || 1; push = ew + R; } }
     nx += (pu * b.c - pw * b.s) * push; ny += (pu * b.s + pw * b.c) * push;
-    hit(); S.v *= .55; cruiseOff();
+    hit(Math.abs(S.v), 'a building'); S.v *= Math.abs(S.v) > 8.5 ? .05 : .55; cruiseOff();
   }
+  // lamp posts are solid
+  { const R = c.W / 2 + .15; for (const pl of poleGrid.near(nx, ny, 1)) { const dx = nx - pl.x, dy = ny - pl.y, d = Math.hypot(dx, dy); if (d >= R || d < 1e-3) continue; nx = pl.x + dx / d * R; ny = pl.y + dy / d * R; hit(Math.abs(S.v), 'a lamp post'); S.v *= Math.abs(S.v) > 8.5 ? 0 : .3; cruiseOff(); } }
   { const RR = c.W / 2 + .2; if (liftHere(S.x, S.y, S.h) < 2) for (const rl of railGrid.near(nx, ny, 1)) { const q = segDist(rl, nx, ny); if (q.d >= RR) continue;
       // which side of the rail were we on before this step? stay on that side
       const qs = segDist(rl, S.x, S.y); let ux = S.x - qs.px, uy = S.y - qs.py, ul = Math.hypot(ux, uy); if (ul < 1e-3) { ux = nx - q.px; uy = ny - q.py; ul = Math.hypot(ux, uy) || 1; }
       ux /= ul; uy /= ul; const side = (nx - q.px) * ux + (ny - q.py) * uy; nx = q.px + ux * RR + (nx - q.px - ux * side); ny = q.py + uy * RR + (ny - q.py - uy * side);
       const rdx = rl.bx - rl.ax, rdy = rl.by - rl.ay, rlen = Math.hypot(rdx, rdy) || 1, f = Math.abs(Math.sin(Math.atan2(rdy, rdx) - S.h));
-      if (f > .3 && Math.abs(S.v) > 4) hit(); else if (Math.abs(S.v) > 3) bump();
+      if (f > .3 && Math.abs(S.v) > 4) hit(Math.abs(S.v) * f, 'the guardrail'); else if (Math.abs(S.v) > 3) bump();
       S.v *= 1 - Math.min(.85, f * .9) * (f > .3 ? 1 : .08); const ra = Math.atan2(rdy, rdx), rh = Math.cos(ra - S.h) >= 0 ? ra : ra + Math.PI; S.h += Math.atan2(Math.sin(rh - S.h), Math.cos(rh - S.h)) * Math.min(.5, f); cruiseOff(); } }
-  for (const t of traffic) { const dx = nx - t.x, dy = ny - t.y, d = Math.hypot(dx, dy), m = (c.L + t.car.spec.L) / 2 * .55; if (d < m && d > .01) { nx += dx / d * (m - d); ny += dy / d * (m - d); hit(); S.v *= .45; t.v = 0; if (t.wait <= 0) t.wait = 2; t.stuck = (t.stuck || 0) + dt; if (t.stuck > 2.5) { t.stuck = 0; respawnCar(t, 300); } cruiseOff(); } }
+  for (const t of traffic) { const dx = nx - t.x, dy = ny - t.y, d = Math.hypot(dx, dy), m = (c.L + t.car.spec.L) / 2 * .55; if (d < m && d > .01) { nx += dx / d * (m - d); ny += dy / d * (m - d); const rvx = S.v * Math.cos(S.h) - t.v * Math.cos(t.h || 0), rvy = S.v * Math.sin(S.h) - t.v * Math.sin(t.h || 0), vr = Math.max(0, -(rvx * dx + rvy * dy) / d) * (S.v * (Math.cos(S.h) * -dx + Math.sin(S.h) * -dy) / d > 2 ? 1 : 0); if (vr > 8.5) { t.crashed = true; t.slowT = 25; for (const o of traffic) if (Math.hypot(o.x - t.x, o.y - t.y) < 150 && o !== t) o.slowT = 18; } hit(Math.max(vr, 3), 'another car'); S.v *= vr > 8.5 ? .1 : .45; t.v = 0; if (t.wait <= 0) t.wait = 2; t.stuck = (t.stuck || 0) + dt; if (t.stuck > 2.5) { t.stuck = 0; respawnCar(t, 300); } cruiseOff(); } }
   const cy = coastY(nx) + 4; if (ny < cy) { ny = cy; S.v *= .9; }
   nx = clamp(nx, WB.x0 + 50, WB.x1 - 50); ny = Math.min(WB.y1 - 50, ny);
   S.trip += Math.hypot(nx - S.x, ny - S.y); S.x = nx; S.y = ny;
@@ -2325,7 +2375,7 @@ function frame(now) {
   let road = null;
   const live = running && !inGarage && !S.paused;
   if (live) { road = physics(dt); updateTrial(dt); }
-  bumpT = Math.max(0, bumpT - dt); hitT = Math.max(0, hitT - dt); windU.value = t; if (hillsMesh) { hillsMesh.position.set(S.x, 0, S.y); const sl = (coastY(S.x + 1500) - coastY(S.x - 1500)) / 3000; hillsMesh.rotation.y = Math.atan2(-sl, 1); } groundFollow(S.x, S.y); bldT -= dt; if (bldT <= 0) { bldT = .5; chunkVis(); for (const ch of bldChunks) { const v = Math.hypot(ch.x - S.x, ch.y - S.y) < 3800; for (const im of ch.ims) im.visible = v; } } { const tw = curWx > 1 ? 1 : 0; if (t < 2) roadU.uWet.value = tw; roadU.uWet.value += (tw - roadU.uWet.value) * Math.min(1, dt / (tw ? 25 : 150)); roadMat.envMapIntensity = .7 + roadU.uWet.value * 1.1; }
+  bumpT = Math.max(0, bumpT - dt); hitT = Math.max(0, hitT - dt); updAccident(dt, t); windU.value = t; if (hillsMesh) { hillsMesh.position.set(S.x, 0, S.y); const sl = (coastY(S.x + 1500) - coastY(S.x - 1500)) / 3000; hillsMesh.rotation.y = Math.atan2(-sl, 1); } groundFollow(S.x, S.y); bldT -= dt; if (bldT <= 0) { bldT = .5; chunkVis(); for (const ch of bldChunks) { const v = Math.hypot(ch.x - S.x, ch.y - S.y) < 3800; for (const im of ch.ims) im.visible = v; } } { const tw = curWx > 1 ? 1 : 0; if (t < 2) roadU.uWet.value = tw; roadU.uWet.value += (tw - roadU.uWet.value) * Math.min(1, dt / (tw ? 25 : 150)); roadMat.envMapIntensity = .7 + roadU.uWet.value * 1.1; }
   if (!S.paused) updateTraffic(running ? dt : dt * .6);
   const c = CARS[S.car];
   const HL = (x, y) => H(x, y) + liftHere(x, y, S.h), hc = HL(S.x, S.y), fxp = Math.cos(S.h), fyp = Math.sin(S.h), hl = c.L / 2, hw2 = c.W / 2; player.grp.position.set(S.x, hc + .1, S.y); player.grp.quaternion.setFromEuler(eTmp.set(Math.atan2(HL(S.x - fyp * hw2, S.y + fxp * hw2) - HL(S.x + fyp * hw2, S.y - fxp * hw2), c.W) * -1, -S.h, Math.atan2(HL(S.x + fxp * hl, S.y + fyp * hl) - HL(S.x - fxp * hl, S.y - fyp * hl), c.L), 'YZX'));
@@ -2349,7 +2399,7 @@ function frame(now) {
   }
   const inCab = S.cam === 4 && !inGarage, k = camSnap || S.cam === 1 || inCab ? 1 : 1 - Math.exp(-dt * 5);
   camPos.lerp(tmp, k); camLook.lerp(tmp2, camSnap || S.cam === 1 || inCab ? 1 : 1 - Math.exp(-dt * 8)); camSnap = false;
-  camera.position.copy(camPos); camera.lookAt(camLook); updHeadGlow(); if (LANDMARK.water) LANDMARK.water.offset.y = (performance.now() / 1000 * -.9) % 1;
+  camera.position.copy(camPos); if (ACC.shake > 0) camera.position.add(new THREE.Vector3((Math.random() - .5) * ACC.shake * .5, (Math.random() - .5) * ACC.shake * .4, (Math.random() - .5) * ACC.shake * .5)); camera.lookAt(camLook); updHeadGlow(); if (LANDMARK.water) LANDMARK.water.offset.y = (performance.now() / 1000 * -.9) % 1;
   camera.fov = inCab ? (camera.aspect < 1 ? 80 : 64) + Math.min(6, Math.abs(S.v) * .12) : (camera.aspect < 1 ? 74 : 60) + Math.min(14, Math.abs(S.v) * .3); camera.near = inCab ? .05 : .4; camera.updateProjectionMatrix(); document.body.classList.toggle('incab', inCab);
   player.body.visible = !((S.cam === 1 || S.cam === 4) && !inGarage); player.wheels.forEach(w => { w.visible = !inCab; }); carFill.visible = !inCab;
   // world follows the camera
