@@ -401,7 +401,11 @@ const waterPolys = WAYS.filter(w => w.t === 'W' && closed(w.p)).map(w => w.p);
 const rivers = WAYS.filter(w => w.t === 'W' && !closed(w.p)).map(w => w.p);
 const woods = WAYS.filter(w => w.t === 'F').map(w => w.p);
 const greens = WAYS.filter(w => w.t === 'G').map(w => w.p);
-const C0 = WAYS.find(w => w.t === 'C').p, coast = [[C0[0][0] + 3000, C0[0][1] - 800]].concat(C0);
+// the coastline comes in pieces (the map was read in parts): chain them from the far east going west
+const C0 = (() => { const Cs = WAYS.filter(w => w.t === 'C').map(w => w.p); let line = Cs.reduce((a, b) => b[0][0] > a[0][0] ? b : a), used = new Set([line]);
+  for (;;) { const L = line[line.length - 1], cand = Cs.filter(c => !used.has(c) && c[0][0] <= L[0] + 5 && Math.hypot(c[0][0] - L[0], c[0][1] - L[1]) < 600);
+    if (!cand.length) break; const c = cand.reduce((a, b) => Math.min(...b.map(q => q[0])) < Math.min(...a.map(q => q[0])) ? b : a); used.add(c); line = line.concat(c.slice(1)); }
+  return line; })(), coast = [[C0[0][0] + 3000, C0[0][1] - 800]].concat(C0);
 const CW = coast[coast.length - 1], seaPoly = coast.concat([[CW[0] - 6000, CW[1]], [CW[0] - 6000, -70000], [coast[0][0], -70000]]);
 // the play area, from the map data
 const WB = (() => { let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const w of WAYS) if (w.t !== 'C') for (const [x, y] of w.p) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } return { x0, x1, y0, y1 }; })();
@@ -2584,7 +2588,11 @@ function physics(dt) {
   }
   // lamp posts are solid
   { const R = c.W / 2 + .15; for (const pl of poleGrid.near(nx, ny, 1)) { const dx = nx - pl.x, dy = ny - pl.y, d = Math.hypot(dx, dy); if (d >= R || d < 1e-3) continue; nx = pl.x + dx / d * R; ny = pl.y + dy / d * R; hit(Math.abs(S.v), 'a lamp post'); S.v *= Math.abs(S.v) > 8.5 ? 0 : .3; cruiseOff(); } }
+  // a side road whose line crosses the highway's centre rail goes under or over it (or through a gap), so that rail doesn't stop a car on it
+  const sideSegs = [...segs.near(S.x, S.y, 1)].filter(sg => { if (sg.trunk) return false; const l = Math.hypot(sg.bx - sg.ax, sg.by - sg.ay) || 1; return Math.abs(((sg.bx - sg.ax) * Math.cos(S.h) + (sg.by - sg.ay) * Math.sin(S.h)) / l) > .7 && segDist(sg, S.x, S.y).d < sg.w / 2 + 1.5; });
+  const crosses = (a, b) => { const o = (p, q, r) => Math.sign((q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x)); const A = { x: a.ax, y: a.ay }, B = { x: a.bx, y: a.by }, C = { x: b.ax, y: b.ay }, D = { x: b.bx, y: b.by }; return o(A, B, C) !== o(A, B, D) && o(C, D, A) !== o(C, D, B); };
   { const RR = c.W / 2 + .2; if (liftHere(S.x, S.y, S.h) < 2) for (const rl of railGrid.near(nx, ny, 1)) { const q = segDist(rl, nx, ny); if (q.d >= RR) continue;
+      if (sideSegs.length && [...segs.near(S.x, S.y, 1)].some(sg => sideSegs.some(o => o.wid === sg.wid) && (crosses(sg, rl) || Math.min(segDist(sg, rl.ax, rl.ay).d, segDist(sg, rl.bx, rl.by).d) < sg.w / 2 + 1))) continue;
       // which side of the rail were we on before this step? stay on that side
       const qs = segDist(rl, S.x, S.y); let ux = S.x - qs.px, uy = S.y - qs.py, ul = Math.hypot(ux, uy); if (ul < 1e-3) { ux = nx - q.px; uy = ny - q.py; ul = Math.hypot(ux, uy) || 1; }
       ux /= ul; uy /= ul; const side = (nx - q.px) * ux + (ny - q.py) * uy; nx = q.px + ux * RR + (nx - q.px - ux * side); ny = q.py + uy * RR + (ny - q.py - uy * side);
