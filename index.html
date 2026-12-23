@@ -921,7 +921,7 @@ for (const w of roads) if (w.t === 'P' && !isTrunk(w)) { for (let i = 1; i < w.p
       const h = h0 * (.8 + vnoise(x / 90, y / 90) * .5), gy = H(x, y) - .5, n = P.length / 3; P.push(x, gy, y, x, gy + h, y); U.push(u, 0, u, 1);
       if (run > 0) I.push(n - 2, n - 1, n, n - 1, n + 1, n); run++; } };
   // left of travel is (dy, -dx) here; highways get the outer side only, other roads outside town get both
-  for (const w of roads) { if (w.t === 'R') continue; const pts = densify(w.p, 10), hw = isTrunk(w);
+  for (const w of roads) { if (w.t === 'R' || w.ring) continue; const pts = densify(w.p, 10), hw = isTrunk(w);
     for (const side of hw ? [1] : [1, -1]) { const base = RW[w.t] / 2; wall(pts, side * (base + (hw ? 26 : 22)), 15, 0); wall(pts, side * (base + (hw ? 48 : 44)), 21, .37); } }
   if (P.length) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); const m = new THREE.Mesh(g, mat); scene.add(m); }
 }
