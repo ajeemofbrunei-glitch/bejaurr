@@ -51,8 +51,11 @@ seen = set(w0); add = []
 for l in w1:
     if l in seen: continue
     q = P(l)
-    if max(x for x, _ in q) < EDGE: continue
+    ring = l[0] in 'PSTR' and len(q) > 3 and q[0] == q[-1]
+    # inside the old map, only roundabouts are added: the old map's own rings had shrunk to a point
+    if max(x for x, _ in q) < EDGE and not ring: continue
     if covered(ocells, l): continue
+    if ring and max(x for x, _ in q) < EDGE: add.append(l); seen.add(l); continue
     c = l[0]
     mx, my = q[len(q) // 2]
     if c in 'PS' or l.split('|')[3:4] == ['1'] or c in 'CWF' or (c == 'T' and nearMain(mx, my, 1500)) or (c in 'RG' and (nearSpot(mx, my, 1400) or nearMain(mx, my, 150))):

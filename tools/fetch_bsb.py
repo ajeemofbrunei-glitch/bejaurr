@@ -13,6 +13,8 @@ KX = 111320 * math.cos(math.radians(LAT0)); KY = 110574
 OUT = sys.argv[1] if len(sys.argv) > 1 else 'data-bsb.raw.js'
 # rough line of the route (lon, lat): Seria, Lumut, Sungai Liang, Tutong, Kiudang turn, Jerudong
 ROUTE = [(114.84, 4.95), (114.88, 4.925), (114.916, 4.907), (114.94, 4.94), (114.952, 4.965), (114.976, 4.962)]
+# and the Muara–Tutong Highway along the coast, from where the old map stops to Gadong
+HWY = [(114.85, 4.962), (114.887, 4.977), (114.92, 4.983), (114.955, 4.986), (114.976, 4.962)]
 STEP, NEAR = 0.02, 0.03
 
 def dseg(px, py, a, b):
@@ -25,7 +27,7 @@ while lon < 115.0:
     lat = 4.87
     while lat < 4.99:
         c = (lon + STEP / 2, lat + STEP / 2)
-        if min(dseg(c[0], c[1], ROUTE[i], ROUTE[i + 1]) for i in range(len(ROUTE) - 1)) < NEAR: tiles.append((lon, lat))
+        if min(dseg(c[0], c[1], ROUTE[i], ROUTE[i + 1]) for i in range(len(ROUTE) - 1)) < NEAR or min(dseg(c[0], c[1], HWY[i], HWY[i + 1]) for i in range(len(HWY) - 1)) < .016: tiles.append((lon, lat))
         lat += STEP
     lon += STEP
 print('tiles', len(tiles))
