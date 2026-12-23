@@ -2,7 +2,7 @@ name: Fetch Mapillary street photos
 on:
   push:
     branches: [smoke]
-    paths: ['.github/workflows/mapillary.yml', 'tools/fetch_mapillary.py']
+    paths: ['.github/workflows/mapillary.yml', 'tools/fetch_mapillary.py', 'tools/fetch_mapillary_route.py']
 permissions:
   contents: write
 jobs:
@@ -14,8 +14,8 @@ jobs:
       - run: pip install pillow >/dev/null
       - name: Fetch
         env: { MLY: '${{ secrets.MAPILLARY_TOKEN }}' }
-        run: python3 tools/fetch_mapillary.py
+        run: python3 tools/fetch_mapillary_route.py
       - name: Commit
         run: |
           git config user.name github-actions; git config user.email github-actions@users.noreply.github.com
-          git add mapillary && git commit -m "Mapillary street photos" && (git pull --rebase origin smoke && git push)
+          git add mapillary_route && git commit -m "Mapillary street photos along the routes" && (git pull --rebase origin smoke && git push)
