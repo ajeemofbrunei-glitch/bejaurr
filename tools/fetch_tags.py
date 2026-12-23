@@ -1,6 +1,8 @@
 """Read extra OpenStreetMap tags for the Bejaurr map from the Overpass API: what kind each building is, which roads are bridges,
 and which areas are housing, shops or industry. Writes data-tags.js. Map data (c) OpenStreetMap contributors, ODbL 1.0."""
-import json, math, sys, time, urllib.request, urllib.parse, collections
+import json, math, sys, time, socket, urllib.request, urllib.parse, collections
+_gai = socket.getaddrinfo
+socket.getaddrinfo = lambda *a, **k: [r for r in _gai(*a, **k) if r[0] == socket.AF_INET] or _gai(*a, **k)
 LON0, LAT0 = 114.3175, 4.605
 KX = 111320 * math.cos(math.radians(LAT0)); KY = 110574
 OUT = sys.argv[1] if len(sys.argv) > 1 else 'data-tags.js'
@@ -10,7 +12,7 @@ W, E, S, N = 114.17, 114.88, 4.55, 4.96
 EPS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter']
 def q(body):
     data = urllib.parse.urlencode({'data': '[out:json][timeout:170];' + body}).encode()
-    for k in range(8):
+    for k in range(12):
         url = EPS[k % len(EPS)]
         try:
             req = urllib.request.Request(url, data=data, headers={'User-Agent': 'bejaurr-build/1.0'})
