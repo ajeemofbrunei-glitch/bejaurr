@@ -347,7 +347,7 @@ body.ingarage .hud,body.ingarage #lookB,body.ingarage #rtbCard,body.ingarage #ra
     <p>Seria west to Kuala Belait: about 20 km of coast with the Seria–Belait highway, Jalan Tengah, 1,600 side roads, 8,000 buildings, the coastline and rivers, taken from OpenStreetMap on 22 December 2026.</p>
     <p>Building heights, roofs, windows, trees, grass and the oil pumpjacks are invented to fill the scene, and the hills are smoothed from terrain data.</p>
     <p>Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, ODbL 1.0. Rendering by <a href="https://threejs.org">three.js</a>, MIT licence. Hills from <a href="https://registry.opendata.aws/terrain-tiles/">AWS Terrain Tiles</a>. Live weather by <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0). <span id="modelCredit">The cars are original low-poly designs in common body styles, not copies of any real model.</span> <span id="texCredit">Textures are drawn by the page itself.</span></p>
-    <p>Skies and roadside plants from <a href="https://polyhaven.com/">Poly Haven</a> (CC0); the plants are drawn from pictures rendered from their 3D models. Coconut palm, banana, bamboo and monstera pictures are rendered from the <a href="https://vinish.dev/free-3d-models/jungle">jungle models by vinish.dev</a> (CC BY 4.0). Wall, roof and lawn textures from Poly Haven and <a href="https://ambientcg.com/">ambientCG</a> (CC0). Engine sound from <a href="https://opengameart.org/content/racing-car-engine-sound-loops">racing car engine sound loops</a> by domasx2 (CC0). Live radio is played from the public streams of RTB (Nasional, Pelangi, Pilihan, Harmoni and Nur Islam FM) and Kristal FM, using <a href="https://github.com/video-dev/hls.js">hls.js</a> (Apache 2.0).</p>
+    <p>Skies and roadside plants from <a href="https://polyhaven.com/">Poly Haven</a> (CC0); the plants are drawn from pictures rendered from their 3D models. Coconut palm, banana, bamboo and monstera pictures are rendered from the <a href="https://vinish.dev/free-3d-models/jungle">jungle models by vinish.dev</a> (CC BY 4.0). Wall, roof and lawn textures from Poly Haven and <a href="https://ambientcg.com/">ambientCG</a> (CC0). People walking by the roads are rendered from the <a href="https://github.com/microsoft/Microsoft-Rocketbox">Microsoft Rocketbox</a> avatars and walk animations (MIT). Engine sound from <a href="https://opengameart.org/content/racing-car-engine-sound-loops">racing car engine sound loops</a> by domasx2 (CC0). Live radio is played from the public streams of RTB (Nasional, Pelangi, Pilihan, Harmoni and Nur Islam FM) and Kristal FM, using <a href="https://github.com/video-dev/hls.js">hls.js</a> (Apache 2.0).</p>
     <button id="aboutX">Close</button>
   </div>
 </div>
@@ -1607,6 +1607,34 @@ const PEDS = [];
     const sh = SHIRT[i % SHIRT.length], pa = PANTS[(i * 7) % PANTS.length], sk = SKIN[(i * 3) % SKIN.length];
     torso.setColorAt(i, col.setHex(sh)); head.setColorAt(i, col.setHex(sk)); arms.setColorAt(2 * i, col.setHex(sk)); arms.setColorAt(2 * i + 1, col.setHex(sk)); legs.setColorAt(2 * i, col.setHex(pa)); legs.setColorAt(2 * i + 1, col.setHex(pa)); PEDS.push(p); }
   PEDS.mesh = { torso, head, arms, legs }; }
+// real people: men and women from Microsoft's Rocketbox library (MIT), drawn as pictures from 8 sides by 8 steps of the walk.
+// Each person is one flat card that turns to the camera; the shader picks the side and the step.
+const PEOPLE = await fetch('assets/people/manifest.json').then(r => r.ok ? r.json() : null).catch(() => null);
+if (PEOPLE && Object.keys(PEOPLE).length) { const keys = Object.keys(PEOPLE).sort(), M = keys.length, K = Math.ceil(PEDS.length / M), sets = [];
+  for (const k of keys) { const info = PEOPLE[k], tex = new THREE.TextureLoader().load('assets/people/' + info.file); tex.encoding = THREE.sRGBEncoding; tex.anisotropy = ANISO;
+    const hook = sh => {
+      sh.uniforms.uViews = { value: info.views }; sh.uniforms.uFrames = { value: info.frames }; sh.uniforms.uSize = { value: new THREE.Vector2(info.w, info.h) };
+      sh.vertexShader = 'uniform float uViews; uniform float uFrames; uniform vec2 uSize; attribute float iYaw; attribute float iStep;\n' + sh.vertexShader
+        .replace('#include <uv_vertex>', `vec3 ibase = (modelMatrix * instanceMatrix * vec4(0., 0., 0., 1.)).xyz;
+          vec3 tc = cameraPosition - ibase; tc.y = 0.; tc = normalize(tc + vec3(1e-4, 0., 0.));
+          float icy = cos(iYaw), isy = sin(iYaw);
+          float ilx = tc.x * icy - tc.z * isy, ilz = tc.x * isy + tc.z * icy;
+          float iv = floor(mod(atan(ilx, ilz) / 6.2831853 * uViews + .5, uViews)), ist = floor(mod(iStep, uFrames));
+          #ifdef USE_UV
+          vUv = vec2((iv + uv.x) / uViews, (ist + uv.y) / uFrames);
+          #endif`)
+        .replace('#include <begin_vertex>', 'vec3 transformed = vec3(tc.z, 0., -tc.x) * position.x * uSize.x + vec3(0., position.y * uSize.y, 0.);'); };
+    const mat = new THREE.MeshBasicMaterial({ map: tex, alphaTest: .5, side: THREE.DoubleSide }); mat.onBeforeCompile = hook; plantMats.push(mat);
+    const dmat = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: tex, alphaTest: .5, side: THREE.DoubleSide }); dmat.onBeforeCompile = hook;
+    const g = new THREE.PlaneGeometry(1, 1); g.translate(0, .5, 0);
+    const yaw = new THREE.InstancedBufferAttribute(new Float32Array(K), 1), step = new THREE.InstancedBufferAttribute(new Float32Array(K), 1); yaw.setUsage(THREE.DynamicDrawUsage); step.setUsage(THREE.DynamicDrawUsage);
+    g.setAttribute('iYaw', yaw); g.setAttribute('iStep', step);
+    const im = new THREE.InstancedMesh(g, mat, K); im.customDepthMaterial = dmat; im.castShadow = true; im.frustumCulled = false; im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(im);
+    // the pictures are a little taller than the person (hair and margin): scale them to 1.55 to 1.8 m people
+    sets.push({ im, yaw, step, sc: 1 }); }
+  for (const p of PEDS) { p.set = sets[p.i % M]; p.slot = Math.floor(p.i / M); p.hgt = .96 + Math.random() * .08; p.wd = Math.random() * 9; }
+  for (const m of Object.values(PEDS.mesh)) m.visible = false;
+  PEDS.imp = sets; }
 // a place to walk: the verge of a town street near the car, clear of buildings and other roads
 function pedSpot(p, near) { for (let k = 0; k < 30; k++) { const a = S.h + (Math.random() < .7 ? (Math.random() - .5) * 2.1 : Math.random() * 6.283), d = near ? 12 + Math.random() * 120 : 110 + Math.random() * 110, x = S.x + Math.cos(a) * d, y = S.y + Math.sin(a) * d;
     const r = nearest(segs, x, y); if (!r || r.s.trunk || r.d > 60) continue; const sg = r.s, L = Math.hypot(sg.bx - sg.ax, sg.by - sg.ay); if (L < 12) continue;
@@ -1622,7 +1650,7 @@ function updatePeds(dt) { const M = PEDS.mesh; if (!M) return; pedT += dt; const
       // step back off the verge when a car comes close, then carry on
       const dx = p.x - S.x, dy = p.y - S.y, ah = dx * fx + dy * fy, sl = Math.abs(-dx * fy + dy * fx), danger = Math.abs(S.v) > 2 && ah > -2 && ah < 12 && sl < 3.5;
       p.back = clamp(p.back + (danger ? 2.6 : -.6) * dt, 0, 2.2);
-      if (p.down > 0) p.down -= dt; else if (!danger) { p.t += p.dir * p.v * dt / L; p.ph += p.v * dt * 5.2; }
+      if (p.down > 0) p.down -= dt; else if (!danger) { p.t += p.dir * p.v * dt / L; p.ph += p.v * dt * 5.2; p.wd += p.v * dt; }
       if (p.t > 1 || p.t < 0) { p.t = clamp(p.t, 0, 1); const ex = p.t ? sg.bx : sg.ax, ey = p.t ? sg.by : sg.ay; let nx = null;
         for (const o of segs.near(ex, ey, 0)) { if (o === sg || o.trunk) continue; const e0 = Math.hypot(o.ax - ex, o.ay - ey) < 2, e1 = Math.hypot(o.bx - ex, o.by - ey) < 2; if (!e0 && !e1) continue; const ox = e0 ? o.bx - o.ax : o.ax - o.bx, oy = e0 ? o.by - o.ay : o.ay - o.by; if ((ox * ux + oy * uy) * (p.t ? 1 : -1) / Math.hypot(ox, oy) > .7) { nx = { o, e0 }; break; } }
         if (nx) { p.sg = nx.o; p.t = nx.e0 ? 0 : 1; p.dir = nx.e0 ? 1 : -1; } else p.dir = -p.dir; }
@@ -1630,12 +1658,15 @@ function updatePeds(dt) { const M = PEDS.mesh; if (!M) return; pedT += dt; const
       const nx2 = s2.ax + u2x * L2 * p.t - u2y * off * p.side, ny2 = s2.ay + u2y * L2 * p.t + u2x * off * p.side;
       if (nearBuilding(nx2, ny2, .5)) p.dir = -p.dir; else { p.x = nx2; p.y = ny2; }
       p.h = Math.atan2(u2y * p.dir, u2x * p.dir); }
+    if (PEDS.imp) { const st = p.set; if (!vis || p.down > 0) pm4.makeScale(0, 0, 0); else { const sc = p.hgt * st.sc; pq.identity(); pv3.set(p.x, H(p.x, p.y), p.y); pm4.compose(pv3, pq, ps3.set(sc, sc, sc)); ps3.set(1, 1, 1); }
+      st.im.setMatrixAt(p.slot, pm4); st.yaw.array[p.slot] = Math.PI / 2 - p.h; st.step.array[p.slot] = p.wd / 1.35 * 8; continue; }
     if (!vis) { pm4.makeScale(0, 0, 0); for (const m of [M.torso, M.head]) m.setMatrixAt(p.i, pm4); for (const m of [M.arms, M.legs]) { m.setMatrixAt(2 * p.i, pm4); m.setMatrixAt(2 * p.i + 1, pm4); } continue; }
     const gy = H(p.x, p.y) + .02, sw = Math.sin(p.ph), bob = Math.abs(Math.cos(p.ph)) * .03, lie = p.down > 0 ? Math.PI / 2 * Math.min(1, (3 - p.down) * 3) : 0;
     pe.set(lie, -p.h + Math.PI / 2, 0, 'YXZ'); pq.setFromEuler(pe); pv3.set(p.x, gy + bob, p.y); pm4.compose(pv3, pq, ps3); M.torso.setMatrixAt(p.i, pm4); M.head.setMatrixAt(p.i, pm4);
     const base = pm4.clone();
     for (const [k, sx, sy, amp, m] of [[0, -.09, .84, .5, M.legs], [1, .09, .84, -.5, M.legs], [0, -.28, 1.44, -.45, M.arms], [1, .28, 1.44, .45, M.arms]]) {
       const loc = new THREE.Matrix4().makeRotationX(sw * amp); loc.setPosition(sx, sy, 0); m.setMatrixAt(2 * p.i + k, base.clone().multiply(loc)); } }
+  if (PEDS.imp) { for (const st of PEDS.imp) { st.im.instanceMatrix.needsUpdate = true; st.yaw.needsUpdate = true; st.step.needsUpdate = true; } return; }
   for (const m of [M.torso, M.head, M.arms, M.legs]) m.instanceMatrix.needsUpdate = true; }
 
 // ---------- input ----------

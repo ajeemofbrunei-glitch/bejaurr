@@ -1,0 +1,72 @@
+{
+ "male_adult_01": {
+  "file": "male_adult_01.webp",
+  "w": 1.5706594320917129,
+  "h": 1.9358557979390025,
+  "views": 8,
+  "frames": 8
+ },
+ "male_adult_02": {
+  "file": "male_adult_02.webp",
+  "w": 1.5941792492866518,
+  "h": 1.9366801648959517,
+  "views": 8,
+  "frames": 8
+ },
+ "male_adult_03": {
+  "file": "male_adult_03.webp",
+  "w": 1.5553778326463696,
+  "h": 1.920846827737987,
+  "views": 8,
+  "frames": 8
+ },
+ "male_adult_04": {
+  "file": "male_adult_04.webp",
+  "w": 1.5695393513917926,
+  "h": 1.9816384767368436,
+  "views": 8,
+  "frames": 8
+ },
+ "male_adult_05": {
+  "file": "male_adult_05.webp",
+  "w": 1.5619926618003848,
+  "h": 1.9210347663983702,
+  "views": 8,
+  "frames": 8
+ },
+ "female_adult_01": {
+  "file": "female_adult_01.webp",
+  "w": 1.6923528069591527,
+  "h": 1.8054728381335736,
+  "views": 8,
+  "frames": 8
+ },
+ "female_adult_02": {
+  "file": "female_adult_02.webp",
+  "w": 1.7232871336698536,
+  "h": 1.7998173885792494,
+  "views": 8,
+  "frames": 8
+ },
+ "female_adult_03": {
+  "file": "female_adult_03.webp",
+  "w": 1.6718582923650736,
+  "h": 1.8013106337562204,
+  "views": 8,
+  "frames": 8
+ },
+ "female_adult_04": {
+  "file": "female_adult_04.webp",
+  "w": 1.6948900701713576,
+  "h": 1.815085087157786,
+  "views": 8,
+  "frames": 8
+ },
+ "female_adult_05": {
+  "file": "female_adult_05.webp",
+  "w": 1.6717280860948556,
+  "h": 1.8059530333057046,
+  "views": 8,
+  "frames": 8
+ }
+}
