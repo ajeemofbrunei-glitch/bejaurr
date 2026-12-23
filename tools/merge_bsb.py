@@ -36,8 +36,13 @@ def addcells(cl, l):
         for k in range(n + 1):
             x, y = ax + (bx - ax) * k / n, ay + (by - ay) * k / n
             cl.setdefault((l[0], int(x // 20), int(y // 20)), []).append((x, y))
+def near1(cl, code, x, y, r):
+    i, j = int(x // 20), int(y // 20)
+    return any((px - x) ** 2 + (py - y) ** 2 < r * r for a in range(i - 1, i + 2) for b in range(j - 1, j + 2) for px, py in cl.get((code, a, b), ()))
 def covered(cl, l, r=3, share=.9):
     q = P(l); n = c = 0
+    # a line that runs on past the old one (an old piece cut at the old edge) is not a repeat
+    if not (near1(cl, l[0], *q[0], r * 3) and near1(cl, l[0], *q[-1], r * 3)): return False
     for (ax, ay), (bx, by) in zip(q, q[1:]):
         m = max(1, int(math.hypot(bx - ax, by - ay) / 5))
         for k in range(m + 1):
