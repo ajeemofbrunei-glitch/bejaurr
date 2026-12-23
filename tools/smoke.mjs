@@ -1,7 +1,7 @@
 // Load the game in headless Chrome and report page errors, for a few start points
 import { chromium } from 'playwright';
 const base = 'http://127.0.0.1:8000/index.html';
-const runs = (process.env.RUNS || 'at=-11760,2860,0.3|at=7880,-3040,0.2|at=7830,-3000,0.9').split('|');
+const runs = (process.env.RUNS || 'at=-3000,2625,-0.31&rtbmin=1').split('|');
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 for (const q of runs) {
   const page = await browser.newPage({ viewport: q.includes('square') ? { width: 960, height: 900 } : { width: 412, height: 915 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
@@ -20,6 +20,7 @@ for (const q of runs) {
   await page.evaluate(() => { const b = document.getElementById('go'); if (b) b.click(); });
   if (q.includes('spin')) { await page.waitForTimeout(4000); await page.mouse.move(395, 500); await page.mouse.down(); for (let k = 1; k <= 12; k++) await page.mouse.move(395 - k * 32, 500); await page.mouse.up(); }
   if (q.includes('radio')) await page.evaluate(() => document.getElementById('qRadio').click());
+  if (q.includes('rtbmin')) { await page.evaluate(() => { document.getElementById('bRadio').click(); const b = document.querySelector('#rlItems [data-st="0"]'); if (b) b.click(); }); await page.waitForTimeout(2500); await page.screenshot({ path: 'shot-rtb-open.png' }); await page.evaluate(() => document.getElementById('rtbMin').click()); await page.waitForTimeout(800); }
   if (q.includes('auto')) { await page.evaluate(() => document.getElementById('bAuto').click()); await page.waitForTimeout(20000); }
   await page.waitForTimeout(8000);
   if (q.includes('home')) { await page.screenshot({ path: 'shot-home-hud.png' }); await page.evaluate(() => document.getElementById('bHome').click()); await page.waitForTimeout(1500); }
