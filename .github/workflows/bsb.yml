@@ -1,0 +1,40 @@
+name: Extend the map east to Bandar Seri Begawan
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [smoke]
+    paths:
+      - tools/fetch_bsb.py
+      - tools/merge_bsb.py
+      - .github/workflows/bsb.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: assets
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Read OpenStreetMap from Jerudong to Bandar
+        run: python -u tools/fetch_bsb.py /tmp/data-bsb.raw.js && ls -la /tmp/data-bsb.raw.js
+      - name: Add it to the map
+        # start again from the map before the first extension (be2f05b), so a rerun replaces the east part rather than adding it twice
+        run: git fetch -q --depth=1 origin be2f05bc0d53f6968ba91456eb3175de0e79d171 2>/dev/null || git fetch -q --unshallow; git show be2f05bc0d53f6968ba91456eb3175de0e79d171:data-bn.js > data-bn.js && python tools/merge_bsb.py data-bn.js /tmp/data-bsb.raw.js && ls -la data-bn.js
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data-bn.js
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -m "Extend the map east to Bandar Seri Begawan (OpenStreetMap, ODbL)"
+          for i in 1 2 3; do git pull --rebase && git push && break; sleep 5; done
