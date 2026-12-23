@@ -1,7 +1,7 @@
 // Load the game in headless Chrome and report page errors, for a few start points
 import { chromium } from 'playwright';
 const base = 'http://127.0.0.1:8000/index.html';
-const runs = (process.env.RUNS || 'at=-9925,1760,0&camera=orbit|at=-9930,1745,1.57&camera=orbit').split('|');
+const runs = (process.env.RUNS || 'at=-9925,1760,0&pednear=1|at=-9925,1760,0&pednear=1&camera=orbit|at=907,-1179,1.24&pednear=1&time=night').split('|');
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 for (const q of runs) {
   const page = await browser.newPage({ viewport: q.includes('square') ? { width: 960, height: 900 } : { width: 412, height: 915 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
@@ -23,6 +23,7 @@ for (const q of runs) {
   if (q.includes('radio')) await page.evaluate(() => document.getElementById('qRadio').click());
   if (q.includes('rtbmin')) { await page.evaluate(() => { document.getElementById('bRadio').click(); const b = document.querySelector('#rlItems [data-st="0"]'); if (b) b.click(); }); await page.waitForTimeout(2500); await page.screenshot({ path: 'shot-rtb-open.png' }); await page.evaluate(() => document.getElementById('rtbMin').click()); await page.waitForTimeout(800); }
   if (q.includes('auto')) { await page.evaluate(() => document.getElementById('bAuto').click()); if (q.includes('seq')) { for (let k = 1; k <= 8; k++) { await page.waitForTimeout(6000); const st = await page.evaluate(() => window.__apDbg ? window.__apDbg() : null); console.log('SEQ', k, JSON.stringify(st)); await page.screenshot({ path: 'shot-seq' + k + '.png' }); } } else await page.waitForTimeout(20000); }
+  if (q.includes('pednear')) { await page.waitForTimeout(3000); await page.evaluate(() => window.__pedNear && window.__pedNear()); }
   await page.waitForTimeout(8000);
   if (q.includes('home')) { await page.screenshot({ path: 'shot-home-hud.png' }); await page.evaluate(() => document.getElementById('bHome').click()); await page.waitForTimeout(1500); }
   const info = await page.evaluate(() => ({ title: document.title, rname: (document.getElementById('rname') || {}).textContent, kmh: (document.getElementById('kmh') || {}).textContent, pv: window.__pv && window.__pv() }));
