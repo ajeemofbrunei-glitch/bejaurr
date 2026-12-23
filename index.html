@@ -162,6 +162,7 @@ body.nohud #map{display:none}
 #rchip{background:var(--acc);color:#1d1400;font-weight:800;border-radius:7px;padding:1px 7px;font-size:14px;flex:none}
 #rname{font-size:19px;font-weight:700;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #rnext{font-size:14px;opacity:.85;white-space:nowrap}
+#mcdL{margin-top:8px}#mcdL>span{font-size:12px;opacity:.75;text-transform:uppercase;letter-spacing:.04em}#mcdB{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}#mcdB button{padding:7px 10px;border-radius:10px;background:rgba(219,0,7,.55);border:1px solid rgba(255,199,44,.6);font-size:13px;font-weight:700;color:#fff}#mcdB button[aria-pressed=true]{background:#db0007;border-color:#ffc72c}#mcdB button:disabled{opacity:.4}
 #rcaret{opacity:.8}
 #card{display:none;border-radius:16px;padding:10px 14px;border:1px solid rgba(255,255,255,.14)}
 #card.show{display:block}
@@ -254,6 +255,7 @@ body.ingarage .hud,body.ingarage #lookB,body.ingarage #rtbCard,body.ingarage #ra
     <div class="cl"><span>Next</span><b id="sNext">–</b><em id="sNextD"></em></div>
     <div class="cg"><div><span>Trip</span><b id="sTrip">0.0 km</b></div><div><span>Avg</span><b id="sAvg">0 km/h</b></div><div><span>Max</span><b id="sMax">0 km/h</b></div><div><span>Hits</span><b id="sHits">0</b></div></div>
     <div class="cl ct"><b id="sTime">Day</b><b id="sClock">12:00</b><b id="sWx">Clear</b></div>
+    <div id="mcdL"><span>Drive to a McDonald's</span><div id="mcdB"></div></div>
     <span id="trip" hidden></span>
   </div>
   <div id="qs" class="glass">
@@ -486,6 +488,20 @@ for (const b of boxes) { const R = Math.ceil((Math.hypot(b.w, b.d) / 2 + 30) / 4
       if (keepU >= keepW && remU >= 3.6) { const near = su * u - m, far = -b.hw, half = (near - far) / 2, mid = su * (near + far) / 2; b.hw = half; b.w = half * 2; b.x += mid * b.c; b.y += mid * b.s; }
       else { const near = sw * w - m, far = -b.hd, half = (near - far) / 2, mid = sw * (near + far) / 2; b.hd = half; b.d = half * 2; b.x -= mid * b.s; b.y += mid * b.c; } } } }
 { const kept = boxes.filter(b => !b.drop); window.BEJ_BDROP = boxes.length - kept.length; boxes.length = 0; boxes.push(...kept); bgrid.m.clear(); for (const b of boxes) { const r = Math.hypot(b.w, b.d) / 2; bgrid.add(b, b.x - r, b.y - r, b.x + r, b.y + r); } }
+// the McDonald's restaurants (positions from a map search, Dec 2026): use the map's building there, or put up one of our own
+const MCD = [['mcdKB', "McDonald's KB", -9919, 1741], ['mcdSeria', "McDonald's Seria DT", 864, -1097], ['mcdJer', "McDonald's Jerudong Park", 57303, -36833],
+  ['mcdGadong', "McDonald's Gadong", 66450, -33367], ['mcdAirport', "McDonald's Airport Mall", 69010, -37066], ['mcdLambak', "McDonald's Lambak DT", 70351, -39817], ['mcdTilong', "McDonald's Sg. Tilong", 72991, -39499]];
+const MCDB = [];
+for (const [k, name, x, y] of MCD) { if (x < WB.x0 || x > WB.x1 - 300 || y < WB.y0 || y > WB.y1) continue;
+  let b = null; for (const o of bgrid.near(x, y, 1)) if (Math.hypot(o.x - x, o.y - y) < 15 && o.w * o.d < 900 && (!b || Math.hypot(o.x - x, o.y - y) < Math.hypot(b.x - x, b.y - y))) b = o;
+  if (!b) { const r = nearest(segs, x, y), a = r ? Math.atan2(r.s.by - r.s.ay, r.s.bx - r.s.ax) : 0, hw = 11, hd = 8; let bx = x, by = y;
+    if (r) { const dx = x - r.px, dy = y - r.py, d = Math.hypot(dx, dy) || 1, need = r.s.w / 2 + 5 + hd; if (d < need) { bx = r.px + dx / d * need; by = r.py + dy / d * need; } }
+    b = { x: bx, y: by, hw, hd, w: hw * 2, d: hd * 2, a, c: Math.cos(a), s: Math.sin(a) };
+    // keep it clear of the buildings around it
+    for (const o of [...bgrid.near(bx, by, 1)]) if (inBox(o, bx, by, hw + 2)) o.drop2 = true;
+    boxes.push(b); const rr = Math.hypot(b.w, b.d) / 2; bgrid.add(b, bx - rr, by - rr, bx + rr, by + rr); }
+  b.mcd = name; MCDB.push(b); }
+{ const kept = boxes.filter(b => !b.drop2); if (kept.length < boxes.length) { boxes.length = 0; boxes.push(...kept); bgrid.m.clear(); for (const b of boxes) { const r = Math.hypot(b.w, b.d) / 2; bgrid.add(b, b.x - r, b.y - r, b.x + r, b.y + r); } } }
 const nearBuilding = (x, y, pad) => { for (const b of bgrid.near(x, y)) if (inBox(b, x, y, pad)) return true; return false; };
 const onWater = (x, y) => { if (y < coastY(x) + 8) return true; for (const P of waterPolys) if (inPoly(x, y, P)) return true; const r = nearest(wsegs, x, y); return !!(r && r.d < 12); };
 const clearSpot = (x, y, road, bpad) => { if (onWater(x, y)) return false; const r = nearest(segs, x, y); if (r && r.d < r.s.w / 2 + road) return false; return !nearBuilding(x, y, bpad); };
@@ -802,7 +818,7 @@ const domes = [], pillars = [];
   const porchMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .7 });
   const flatG = new THREE.BoxGeometry(1, 1, 1); flatG.translate(0, .5, 0);
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), zero = new THREE.Matrix4().makeScale(0, 0, 0), V = (x, y, z) => new THREE.Vector3(x, y, z);
-  const groups = new Map(); for (const b of boxes) { const key = Math.floor(b.x / 1500) + ',' + Math.floor(b.y / 1500); if (!groups.has(key)) groups.set(key, []); groups.get(key).push(b); }
+  const groups = new Map(); for (const b of boxes) { if (b.mcd) continue; const key = Math.floor(b.x / 1500) + ',' + Math.floor(b.y / 1500); if (!groups.has(key)) groups.set(key, []); groups.get(key).push(b); }
   seed = 31;
   for (const [key, list] of groups) {
     const n = list.length, face = new Float32Array(n * 4), wg = new THREE.BufferGeometry(); for (const k in wallG.attributes) wg.setAttribute(k, wallG.attributes[k]); wg.setIndex(wallG.index); wg.setAttribute('iFace', new THREE.InstancedBufferAttribute(face, 4));
@@ -1578,7 +1594,7 @@ function updateTraffic(dt) {
 
 // ---------- people walking on the roadsides in town: simple figures of our own, kept near the car ----------
 const PEDS = [];
-{ const N = MOBILE ? 36 : 60, pm = new THREE.MeshStandardMaterial({ roughness: .85, envMapIntensity: .4 });
+{ const N = MOBILE ? 48 : 80, pm = new THREE.MeshStandardMaterial({ roughness: .85, envMapIntensity: .4 });
   const torsoG = new THREE.BoxGeometry(.44, .62, .26); torsoG.translate(0, 1.16, 0);
   const headG = mergeGeos([[new THREE.SphereGeometry(.13, 10, 8), M4(0, 1.62, 0), new THREE.Color(1, 1, 1)]]);
   const armG = new THREE.BoxGeometry(.11, .58, .13); armG.translate(0, -.27, 0);
@@ -1595,7 +1611,7 @@ const PEDS = [];
 function pedSpot(p, near) { for (let k = 0; k < 30; k++) { const a = S.h + (Math.random() < .7 ? (Math.random() - .5) * 2.1 : Math.random() * 6.283), d = near ? 12 + Math.random() * 120 : 110 + Math.random() * 110, x = S.x + Math.cos(a) * d, y = S.y + Math.sin(a) * d;
     const r = nearest(segs, x, y); if (!r || r.s.trunk || r.d > 60) continue; const sg = r.s, L = Math.hypot(sg.bx - sg.ax, sg.by - sg.ay); if (L < 12) continue;
     const side = Math.random() < .5 ? 1 : -1, off = sg.w / 2 + 1.4 + Math.random() * .8, t = Math.random(), ux = (sg.bx - sg.ax) / L, uy = (sg.by - sg.ay) / L, px = sg.ax + ux * L * t - uy * off * side, py = sg.ay + uy * L * t + ux * off * side;
-    if (!townAt(px, py) || nearBuilding(px, py, .8) || onOtherRoad(px, py, sg.wid, .6) || onWater(px, py)) continue;
+    if (!(townAt(px, py) || nearBuilding(px, py, 30)) || nearBuilding(px, py, .8) || onOtherRoad(px, py, sg.wid, .6) || onWater(px, py)) continue;
     Object.assign(p, { on: true, sg, t, dir: Math.random() < .5 ? 1 : -1, off, side, back: 0, down: 0, x: px, y: py }); return true; } p.on = false; return false; }
 let pedT = 0; const pm4 = new THREE.Matrix4(), pq = new THREE.Quaternion(), pe = new THREE.Euler(), pv3 = new THREE.Vector3(), ps3 = new THREE.Vector3(1, 1, 1);
 function updatePeds(dt) { const M = PEDS.mesh; if (!M) return; pedT += dt; const fx = Math.cos(S.h), fy = Math.sin(S.h);
@@ -1686,6 +1702,35 @@ const ROUTES = [
 PLACES.seriaHw = { name: 'Seria', x: 1400, y: 1100, trunk: true };
 PLACES.jerHw = { name: 'Jerudong', x: 54530, y: -35470, trunk: true };
 PLACES.jerPark = { name: 'Jerudong Park', x: 57440, y: -36668 }; // Simpang 591 by the Jerudong Park Playground (OpenStreetMap)
+// the 7 McDonald's restaurants in Brunei (positions from a map search, Dec 2026); the ones east of Jerudong wait until the map reaches them
+for (const [k, name, x, y] of MCD) PLACES[k] = { name, x, y, mcd: true, inMap: x > WB.x0 && x < WB.x1 - 300 && y > WB.y0 && y < WB.y1 };
+$('mcdB').innerHTML = MCD.map(([k, n]) => `<button data-mcd="${k}"${PLACES[k].inMap ? '' : ' disabled title="Not on the map yet"'}>${n.replace("McDonald's ", '')}</button>`).join('');
+function driveTo(k) { const P = PLACES[k]; if (!P || !P.inMap) return; route = { to: k, t0: performance.now(), done: false }; NAV.pts = []; NAV.t = 0; navReplan(); if (S.auto) apPlanStart();
+  for (const b of document.querySelectorAll('[data-mcd]')) b.setAttribute('aria-pressed', b.dataset.mcd === k);
+  toast('Drive to ' + P.name + ', ' + (Math.hypot(P.x - S.x, P.y - S.y) / 1000).toFixed(1) + ' km away' + (S.auto ? '' : '. Press AUTO to let the car drive there.'), 3.5); }
+$('mcdB').addEventListener('click', e => { const b = e.target.closest('[data-mcd]'); if (b && !b.disabled) driveTo(b.dataset.mcd); });
+{ const wallM = new THREE.MeshStandardMaterial({ color: L(0x5c5f63), roughness: .8 }), redM = new THREE.MeshStandardMaterial({ color: L(0xb0141c), roughness: .55 }), yelM = new THREE.MeshStandardMaterial({ color: L(0xf2b51d), roughness: .5 }),
+    glassM = new THREE.MeshStandardMaterial({ color: L(0x24323d), roughness: .08, metalness: .6, envMapIntensity: 1.2 }), roofM = new THREE.MeshStandardMaterial({ color: L(0x8a8d90), roughness: .9 }), laneM = new THREE.MeshStandardMaterial({ color: L(0x3d3f42), roughness: .95 });
+  for (const b of MCDB) { const g = new THREE.Group(), y0 = H(b.x, b.y) - .1, h = 5.2, add = (geo, m, x, y, z) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; g.add(o); return o; };
+    add(new THREE.BoxGeometry(b.w, h, b.d), wallM, 0, h / 2, 0);
+    add(new THREE.BoxGeometry(b.w + .3, 1.3, b.d + .3), redM, 0, h - .2, 0);
+    add(new THREE.BoxGeometry(b.w + .1, .25, b.d + .1), roofM, 0, h + .55, 0);
+    // glass on the side nearest the road
+    const r = nearest(segs, b.x, b.y), toR = r ? Math.atan2(r.py - b.y, r.px - b.x) - b.a : 0, onU = Math.abs(Math.cos(toR)) > Math.abs(Math.sin(toR)), sg = onU ? Math.sign(Math.cos(toR)) : Math.sign(Math.sin(toR));
+    if (onU) add(new THREE.BoxGeometry(.12, 2.6, b.d * .8), glassM, sg * (b.hw + .04), 1.6, 0); else add(new THREE.BoxGeometry(b.w * .8, 2.6, .12), glassM, 0, 1.6, sg * (b.hd + .04));
+    // a drive-thru restaurant gets its lane round the building, with a window and a canopy on the far side
+    if (/DT/.test(b.mcd)) { const lw = 3.6, lx = b.hw + 1.2 + lw / 2, lz = b.hd + 1.2 + lw / 2;
+      for (const [x, z, w, d] of [[0, -lz, 2 * lx + lw, lw], [lx, 0, lw, 2 * lz + lw], [-lx, 0, lw, 2 * lz + lw]]) add(new THREE.BoxGeometry(w, .08, d), laneM, x, .06, z);
+      add(new THREE.BoxGeometry(.12, 1.2, 2.4), glassM, b.hw + .04, 1.5, -b.hd * .35); add(new THREE.BoxGeometry(2.4, .2, 4), redM, b.hw + 1.1, 3.1, -b.hd * .35); }
+    g.position.set(b.x, y0, b.y); g.rotation.y = -b.a; scene.add(g); } }
+// a tall red sign with the restaurant's name at each one on the map
+{ const cv = (txt) => cnv(512, 160, g => { g.fillStyle = '#a3141c'; g.fillRect(0, 0, 512, 160); g.fillStyle = '#7a0f15'; g.fillRect(0, 118, 512, 42); g.fillStyle = '#fff'; g.font = 'bold 54px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText("McDonald's", 256, 58); g.fillStyle = '#fff'; g.font = 'bold 30px system-ui, sans-serif'; g.fillText(txt, 256, 139); });
+  const pole = new THREE.MeshStandardMaterial({ color: L(0x9aa0a6), roughness: .5, metalness: .6 });
+  for (const [k, name, x, y] of MCD) { if (!PLACES[k].inMap) continue; const r = nearest(segs, x, y); let sx = x, sy = y; if (r && r.d < r.s.w / 2 + 6) { const dx = x - r.px, dy = y - r.py, d = Math.hypot(dx, dy) || 1; sx = r.px + dx / d * (r.s.w / 2 + 6); sy = r.py + dy / d * (r.s.w / 2 + 6); }
+    const g0 = H(sx, sy), t = new THREE.CanvasTexture(cv(name.replace("McDonald's ", ''))); t.encoding = THREE.sRGBEncoding;
+    const board = new THREE.Mesh(new THREE.BoxGeometry(4.2, 1.3, .25), [pole, pole, pole, pole, new THREE.MeshStandardMaterial({ map: t, roughness: .6, emissive: L(0x330000) }), new THREE.MeshStandardMaterial({ map: t, roughness: .6, emissive: L(0x330000) })]);
+    board.position.set(sx, g0 + 8.2, sy); board.rotation.y = r ? Math.PI / 2 - Math.atan2(r.s.by - r.s.ay, r.s.bx - r.s.ax) : 0; scene.add(board);
+    const pl = new THREE.Mesh(new THREE.CylinderGeometry(.18, .22, 7.6, 8), pole); pl.position.set(sx, g0 + 3.8, sy); pl.castShadow = true; scene.add(pl); } }
 let route = null, routeDirty = true; document.body.classList.add('ingarage');
 $('routes').innerHTML = ROUTES.map(r => `<button data-route="${r.id}" aria-pressed="false"${r.soon ? ' disabled' : ''}><b>${r.name}</b><i>${r.sub}</i></button>`).join('');
 const pickRoute = id => { S.route = id; for (const b of document.querySelectorAll('[data-route]')) { b.setAttribute('aria-pressed', b.dataset.route === id); if (b.dataset.route === id) $('routes').scrollLeft = Math.max(0, b.offsetLeft - 16); } };
