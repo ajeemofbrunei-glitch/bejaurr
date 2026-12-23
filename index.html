@@ -1843,7 +1843,11 @@ $('mcdB').addEventListener('click', e => { const b = e.target.closest('[data-mcd
       box(W, 5.2, D, wallM, 0, 2.6, 0); box(W + .3, 1.3, D + .3, redM, 0, 5, 0); box(W + .1, .25, D + .1, roofM, 0, 5.75, 0); face(W * .8, 2.6, glassM, 0, 1.6);
       if (/DT/.test(k)) { const lw = 3.6, lz = F + 1.4 + lw / 2; box(W + 8, .08, lw, laneM, 0, .05, lz); box(lw, .08, D + 4, laneM, W / 2 + 1.4 + lw / 2, .05, 0); }
     }
-    g.position.set(b.x, y0, b.y); g.rotation.y = -b.a; scene.add(g); } }
+    g.position.set(b.x, y0, b.y); g.rotation.y = -b.a; scene.add(g);
+    // where auto drive parks: in front of the doors (at the order board for Seria's drive-thru, under the porch at the Airport Mall)
+    const sp = /Seria/.test(k) ? [-W * .12, F + 3.2] : /Airport/.test(k) ? [0, F + 4.6] : /KB/.test(k) ? [W * .25, F + 6.5] : /Jerudong/.test(k) ? [W * .3, F + 4] : /Lambak/.test(k) ? [0, F + 7] : [0, F + 6];
+    const ry = (x, z, t) => [x * Math.cos(t) + z * Math.sin(t), -x * Math.sin(t) + z * Math.cos(t)], toW = (x, z) => { const [a1, b1] = ry(x, z, f.rotation.y), [a2, b2] = ry(a1, b1, -b.a); return { x: b.x + a2, z: b.y + b2 }; }, wp = toW(sp[0], sp[1]), wb = toW(sp[0], 0);
+    const key = (MCD.find(m => m[1] === k) || [])[0]; if (key && PLACES[key]) { PLACES[key].park = { x: wp.x, y: wp.z, h: Math.atan2(wb.z - wp.z, wb.x - wp.x) }; PLACES[key].x = wp.x; PLACES[key].y = wp.z; } } }  // trips are planned to the road in front of the doors
 // a tall red sign with the restaurant's name at each one on the map
 { const cv = (txt) => cnv(512, 160, g => { g.fillStyle = '#a3141c'; g.fillRect(0, 0, 512, 160); g.fillStyle = '#7a0f15'; g.fillRect(0, 118, 512, 42); g.fillStyle = '#fff'; g.font = 'bold 54px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText("McDonald's", 256, 58); g.fillStyle = '#fff'; g.font = 'bold 30px system-ui, sans-serif'; g.fillText(txt, 256, 139); });
   const pole = new THREE.MeshStandardMaterial({ color: L(0x9aa0a6), roughness: .5, metalness: .6 });
@@ -2002,7 +2006,15 @@ function setAuto(on) {
   S.auto = on; $('bAuto').setAttribute('aria-pressed', on); $('iAuto').classList.toggle('on', on);
 }
 function apDrive(c, r, v, la) { planAt(la, apP); const h = apP.h; return apSteer(c, r, h, (k, out) => planAt(k, out), 10); }
+// the last bit of a trip to a McDonald's: leave the road and pull up in front of the restaurant
+function apPark(c, P, d) { AP.parking = true; AP.pstuck = Math.abs(S.v) < .3 && d > 2.4 ? (AP.pstuck || 0) + 1 / 60 : 0;
+  const a0 = Math.atan2(P.y - S.y, P.x - S.x) - S.h, a = Math.atan2(Math.sin(a0), Math.cos(a0));
+  if (d < 2.4 || (d < 6 && Math.abs(a) > 1.6) || AP.pstuck > 4) { if (Math.abs(S.v) < .3) { AP.parking = false; AP.pstuck = 0; route.done = true; const secs = (performance.now() - route.t0) / 1000; toast('Parked at ' + PLACES[route.to].name + ' after ' + Math.floor(secs / 60) + ' min ' + Math.round(secs % 60) + ' s', 5); setAuto(false); S.v = 0; } return { gas: 0, brake: 1, steer: 0 }; }
+  const want = Math.abs(a) > 1.3 ? Math.sign(a) * 9 : Math.atan(2 * (c.ax - c.rx) * Math.sin(a) / Math.max(4, d)), maxS = c.steer / (1 + Math.abs(S.v) / 12);
+  let vt = clamp(d * .45, 1.2, 7); if (Math.abs(a) > .8) vt = Math.min(vt, 3); const dv = vt - S.v;
+  return { gas: dv > 0 ? clamp(dv / 2, 0, 1) : 0, brake: dv < -.5 ? clamp(-dv / 4, 0, 1) : 0, steer: clamp(want / maxS, -1, 1) }; }
 function autoPilot(c, depth = 0) {
+  if (route && !route.done && PLACES[route.to] && PLACES[route.to].park && (!AP.plan || AP.leg >= AP.plan.length - 1 || AP.parking)) { const P = PLACES[route.to].park, d = Math.hypot(P.x - S.x, P.y - S.y); if (AP.parking || d < 60) return apPark(c, P, d); }
   const r = AP.r; let bs = AP.s, bd = 1e9;
   for (let q = -10; q <= 30; q += 1.5) { const s = AP.s + q * AP.dir; if (s < 0 || s > r.len) continue; posOn(r, s, apP); const d = Math.hypot(apP.x - S.x, apP.y - S.y); if (d < bd) { bd = d; bs = s; } }
   AP.s = bs;
@@ -2762,7 +2774,7 @@ function frame(now) {
     const rn = rr && rr.d < rr.s.w / 2 + 12 ? rr.s.name : 'Off road'; $('rchip').textContent = !rr || rn === 'Off road' ? '—' : rr.s.trunk ? 'HW' : /^(Simpang|Spg)/i.test(rn) ? 'SPG' : /^Lorong/i.test(rn) ? 'LRG' : 'JLN';
     $('sNow').textContent = rn; $('sTrip').textContent = (S.trip / 1000).toFixed(1) + ' km'; $('sAvg').textContent = Math.round(S.tRun > 1 ? S.trip / S.tRun * 3.6 : 0) + ' km/h'; $('sMax').textContent = Math.round(S.vmaxSeen * 3.6) + ' km/h'; $('sHits').textContent = S.hits;
     nextT -= .2; if (nextT <= 0) { nextT = 1; const nx = nextRoad(rn); $('rnext').textContent = nx ? 'next ' + fmtD(nx.d) : '';
-      if (route && !route.done) { const P = PLACES[route.to], dd = Math.hypot(P.x - S.x, P.y - S.y); $('rnext').textContent = P.name + ' ' + fmtD(dd); if (dd < 350) { route.done = true; const secs = (performance.now() - route.t0) / 1000; toast('You reached ' + P.name + ' in ' + Math.floor(secs / 60) + ' min ' + Math.round(secs % 60) + ' s', 5); } } $('sNext').textContent = nx ? nx.name : '–'; $('sNextD').textContent = nx ? fmtD(nx.d) : ''; const d = new Date(), hh = (d.getUTCHours() + 8) % 24; $('sClock').textContent = S.time ? ['12:00', '18:40', '22:00'][curTime] : String(hh).padStart(2, '0') + ':' + String(d.getUTCMinutes()).padStart(2, '0'); $('sTime').textContent = TN[curTime] + (S.time ? '' : ' · live'); $('sWx').textContent = WN[curWx] + (S.wx === 4 ? ' · changing' : S.wx ? '' : ' · live'); }
+      if (route && !route.done) { const P = PLACES[route.to], dd = Math.hypot(P.x - S.x, P.y - S.y); $('rnext').textContent = P.name + ' ' + fmtD(dd); if (P.park ? !S.auto && Math.hypot(P.park.x - S.x, P.park.y - S.y) < 30 : dd < 350) { route.done = true; const secs = (performance.now() - route.t0) / 1000; toast('You reached ' + P.name + ' in ' + Math.floor(secs / 60) + ' min ' + Math.round(secs % 60) + ' s', 5); } } $('sNext').textContent = nx ? nx.name : '–'; $('sNextD').textContent = nx ? fmtD(nx.d) : ''; const d = new Date(), hh = (d.getUTCHours() + 8) % 24; $('sClock').textContent = S.time ? ['12:00', '18:40', '22:00'][curTime] : String(hh).padStart(2, '0') + ':' + String(d.getUTCMinutes()).padStart(2, '0'); $('sTime').textContent = TN[curTime] + (S.time ? '' : ' · live'); $('sWx').textContent = WN[curWx] + (S.wx === 4 ? ' · changing' : S.wx ? '' : ' · live'); }
     $('trip').textContent = 'Trip ' + (S.trip / 1000).toFixed(1) + ' km · avg ' + Math.round(S.tRun > 1 ? S.trip / S.tRun * 3.6 : 0) + ' · max ' + Math.round(S.vmaxSeen * 3.6) + ' km/h · hits ' + S.hits;
     drawMap();
   }
