@@ -872,6 +872,7 @@ const plantTiles = [];
 let plantAt = [1e9, 1e9];
 function updatePlants(px, py) { if (Math.hypot(px - plantAt[0], py - plantAt[1]) < 80) return; plantAt = [px, py]; const far = (MOBILE ? 2100 : 2700) ** 2;
   for (const im of plantTiles) { const dx = im.userData.c[0] - px, dy = im.userData.c[1] - py; im.visible = dx * dx + dy * dy < far; } }
+window.__pv = () => { let v = 0, n = 0; for (const im of plantTiles) { const dx = im.userData.c[0] - camPos.x, dy = im.userData.c[1] - camPos.z; if (dx * dx + dy * dy < 6e5) { n++; if (im.visible) v++; } } return [plantTiles.length, n, v, Math.round(camPos.x), Math.round(camPos.z), plantAt.map(Math.round), plantTiles.filter(t => t.visible).length]; };
 const trees = [];
 seed = 5;
 { const segL = []; let tot = 0; for (const w of roads) for (let i = 1; i < w.p.length; i++) { const l = Math.hypot(w.p[i][0] - w.p[i - 1][0], w.p[i][1] - w.p[i - 1][1]); tot += l; segL.push([tot, w.p[i - 1], w.p[i]]); }
