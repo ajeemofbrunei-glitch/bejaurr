@@ -1823,6 +1823,7 @@ function apSteer(c, r, h, sample, kmax, uturn) { if (!r.oneway) AP.lt = r.w / 4;
   return { gas: dv > 0 ? clamp(dv / 2, 0, 1) : 0, brake: dv < -1 ? clamp(-dv / 6, 0, 1) : 0, steer: clamp(want / maxS, -1, 1) };
 }
 $('bAuto').onclick = () => setAuto(!S.auto);
+window.__apDbg = () => { const r = AP.r; let lat = null; if (r) { posOn(r, AP.s, apP); const h = AP.dir > 0 ? apP.h : apP.h + Math.PI; lat = (S.x - apP.x) * Math.sin(h) - (S.y - apP.y) * Math.cos(h); } return { v: Math.round(S.v * 3.6), lo: +AP.lo.toFixed(2), lt: AP.lt, lat: lat === null ? null : +lat.toFixed(2), lead: Math.round(AP.lead), ow: r && r.oneway, pos: [Math.round(S.x), Math.round(S.y)] }; };
 
 // ---------- wheel or gamepad ----------
 let padMap = null; try { padMap = JSON.parse(localStorage.getItem('bejaurr.pad') || 'null'); } catch (_) {}
@@ -2339,7 +2340,7 @@ function drawMap() {
   if (TT.on) { const cp = TT.cps[TT.i]; let x = ((cp.x - MX0) * MS - ox) * k, y = ((cp.y - MY0) * MS - oy) * k; const dx = x - W / 2, dy = y - W / 2, dd = Math.hypot(dx, dy), lim = W / 2 - 10; if (dd > lim) { x = W / 2 + dx / dd * lim; y = W / 2 + dy / dd * lim; } mctx.fillStyle = '#ffb81c'; mctx.strokeStyle = '#1b1f24'; mctx.lineWidth = 3; mctx.beginPath(); mctx.arc(x, y, 9, 0, 7); mctx.fill(); mctx.stroke(); }
   if (NAV.pts.length > 1 && document.body.classList.contains('nav')) { mctx.lineCap = mctx.lineJoin = 'round'; for (const [lw, col] of [[11, '#fff'], [7, '#1e88e5']]) { mctx.strokeStyle = col; mctx.lineWidth = lw; mctx.beginPath(); let st = false; for (let i = Math.max(0, NAV.at - 1); i < NAV.pts.length; i++) { const x = ((NAV.pts[i][0] - MX0) * MS - ox) * k, y = ((NAV.pts[i][1] - MY0) * MS - oy) * k; if (st) mctx.lineTo(x, y); else { mctx.moveTo(x, y); st = true; } if (Math.abs(x - W / 2) > W * 1.5 || Math.abs(y - W / 2) > W * 1.5) break; } mctx.stroke(); }
     const P0 = PLACES[route.to]; let x = ((P0.x - MX0) * MS - ox) * k, y = ((P0.y - MY0) * MS - oy) * k; const dx = x - W / 2, dy = y - W / 2, dd = Math.hypot(dx, dy), lim = W / 2 - 12; if (dd > lim) { x = W / 2 + dx / dd * lim; y = W / 2 + dy / dd * lim; } mctx.fillStyle = '#1e88e5'; mctx.strokeStyle = '#fff'; mctx.lineWidth = 3; mctx.beginPath(); mctx.arc(x, y, 9, 0, 7); mctx.fill(); mctx.stroke(); }
-  { const fs = Math.round(W / (bigMap ? 34 : 15)), half = span / MS / 2, put = [], names = new Map(), maxN = bigMap ? 22 : 4;
+  { const fs = Math.round(W / (bigMap ? 34 : 12)), half = span / MS / 2, put = [], names = new Map(), maxN = bigMap ? 22 : 3;
     mctx.font = '700 ' + fs + 'px system-ui, sans-serif'; mctx.textAlign = 'center'; mctx.textBaseline = 'middle'; mctx.lineJoin = 'round';
     const cand = []; for (const L of MLAB) { const dx = L.x - S.x, dy = L.y - S.y; if (Math.abs(dx) < half * .85 && Math.abs(dy) < half * .85) cand.push([dx * dx + dy * dy - (L.big ? 4e4 : 0), L]); }
     cand.sort((p, q) => p[0] - q[0]);
