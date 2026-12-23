@@ -1,7 +1,7 @@
 // Load the game in headless Chrome and report page errors, for a few start points
 import { chromium } from 'playwright';
 const base = 'http://127.0.0.1:8000/index.html';
-const runs = (process.env.RUNS || 'at=-9951,1762,-0.15|at=916,-1152,1.24|at=57358,-36811,-1.82|at=66437,-33330,-0.79|at=68958,-37024,-1.71|at=70338,-39781,2.86|at=72974,-39541,1.88').split('|');
+const runs = (process.env.RUNS || 'at=-9912,1784,-1.72|at=954,-1128,2.81|at=57374,-36860,2.89|at=66482,-33336,-2.36|at=68926,-37054,-0.14|at=70284,-39751,-0.77|at=72937,-39516,0.31').split('|');
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 for (const q of runs) {
   const page = await browser.newPage({ viewport: q.includes('square') ? { width: 960, height: 900 } : { width: 412, height: 915 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
@@ -10,7 +10,7 @@ for (const q of runs) {
   page.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') errs.push(m.type() + ': ' + m.text().slice(0, 300)); });
   const t0 = Date.now();
   await page.goto(base + '?' + q + (q.includes('time=') ? '' : '&time=day') + '&muted=1&weather=clear&car=sedan', { waitUntil: 'load', timeout: 120000 });
-  await page.waitForTimeout(12000);
+  await page.waitForTimeout(20000);
   if (q.includes('front')) {
     for (const [n, id] of [[1, 'next1'], [2, 'next2'], [3, null]]) {
       await page.screenshot({ path: 'shot-front' + n + '.png' });
