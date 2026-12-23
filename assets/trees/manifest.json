@@ -60,6 +60,18 @@
    "w": 2.363,
    "h": 0.984,
    "frames": 8
+  },
+  "jacaranda_tree": {
+   "file": "jacaranda_tree.webp",
+   "w": 24.5,
+   "h": 19.815,
+   "frames": 8
+  },
+  "tree_small_02": {
+   "file": "tree_small_02.webp",
+   "w": 5.57,
+   "h": 4.645,
+   "frames": 8
   }
  }
 }

@@ -885,7 +885,7 @@ for (const w of roads) if (w.t === 'P' && !isTrunk(w)) { for (let i = 1; i < w.p
   if (PLANTS && PLANTS.plants.island_tree_01) {
     // real tree pictures: three island trees and a smaller pachira, roughly 6 to 15 m tall
     // lush broadleaf trees (Poly Haven) where we have them, the twisted island trees only now and then
-    const wts = PLANTS.plants.tree_small_02 ? { tree_small_02: 5, jacaranda_tree: PLANTS.plants.jacaranda_tree ? 3 : 0, island_tree_01: 1 } : { island_tree_01: 1, island_tree_02: 1, island_tree_03: 1 };
+    const wts = PLANTS.plants.tree_small_02 ? { jacaranda_tree: PLANTS.plants.jacaranda_tree ? 5 : 0, tree_small_02: 3, island_tree_01: 1 } : { island_tree_01: 1, island_tree_02: 1, island_tree_03: 1 };
     const kinds = Object.keys(wts).filter(k => PLANTS.plants[k] && wts[k]), groups = kinds.map(() => []), wsum = kinds.reduce((a, k) => a + wts[k], 0);
     seed = 77; for (const t of broad) { let v = rnd() * wsum, k = 0; while (v > wts[kinds[k]] && k < kinds.length - 1) v -= wts[kinds[k++]]; groups[k].push([t[0], t[1], (kinds[k] === 'jacaranda_tree' ? 11 : kinds[k] === 'tree_small_02' ? 9 : 8) * t[3] * (.85 + rnd() * .4)]); }
     kinds.forEach((k, i) => impostor(k, groups[i]));
@@ -919,7 +919,7 @@ for (const w of roads) if (w.t === 'P' && !isTrunk(w)) { for (let i = 1; i < w.p
   if (PLANTS && typeof Image !== 'undefined') { const ids = ['jacaranda_tree', 'tree_small_02', 'island_tree_01', 'island_tree_02', 'island_tree_03', 'coconut-palm', 'banana-plant', 'bamboo-clump', 'pachira_aquatica_01'].filter(k => PLANTS.plants[k]);
     Promise.all(ids.map(k => new Promise(res => { const im = new Image(); im.onload = () => res({ k, im, fr: PLANTS.plants[k].frames }); im.onerror = () => res(null); im.src = 'assets/trees/' + PLANTS.plants[k].file; }))).then(list => { list = list.filter(Boolean); if (list.length < 3) return;
       const c = tex.image, g = c.getContext('2d'), W2 = c.width, H2 = c.height, by = k => list.filter(o => k.includes(o.k)); seed = 4242;
-      const big = PLANTS.plants.tree_small_02 ? by(['jacaranda_tree', 'tree_small_02', 'tree_small_02', 'coconut-palm']) : by(['island_tree_01', 'island_tree_02', 'pachira_aquatica_01', 'coconut-palm']), low = by(['island_tree_03', 'banana-plant', 'bamboo-clump', 'coconut-palm']);
+      const big = PLANTS.plants.tree_small_02 ? by(['jacaranda_tree', 'jacaranda_tree', 'tree_small_02', 'coconut-palm']) : by(['island_tree_01', 'island_tree_02', 'pachira_aquatica_01', 'coconut-palm']), low = by(['island_tree_03', 'banana-plant', 'bamboo-clump', 'coconut-palm']);
       const draw = (set, n, h0, h1, base, f) => { g.filter = f; for (let i = 0; i < n; i++) { const o = set[Math.floor(rnd() * set.length)], fw = o.im.width / o.fr, fh = o.im.height, hh = h0 + rnd() * (h1 - h0), ww = hh * fw / fh, x = rnd() * W2, fi = Math.floor(rnd() * o.fr), y = base + rnd() * 10;
         for (const dx of [-W2, 0, W2]) { const xx = x + dx - ww / 2; if (xx > W2 || xx + ww < 0) continue; g.drawImage(o.im, fi * fw, 0, fw, fh, xx, y - hh, ww, hh); } } };
       g.clearRect(0, 0, W2, H2); g.filter = 'none';
