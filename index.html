@@ -1635,6 +1635,7 @@ if (PEOPLE && Object.keys(PEOPLE).length) { const keys = Object.keys(PEOPLE).sor
   for (const p of PEDS) { p.set = sets[p.i % M]; p.slot = Math.floor(p.i / M); p.hgt = .96 + Math.random() * .08; p.wd = Math.random() * 9; }
   for (const m of Object.values(PEDS.mesh)) m.visible = false;
   PEDS.imp = sets; }
+window.__pv = () => { const on = PEDS.filter(p => p.on); return { imp: !!PEDS.imp, on: on.length, near: on.map(p => Math.round(Math.hypot(p.x - S.x, p.y - S.y))).sort((a, b) => a - b).slice(0, 6) }; };
 // a place to walk: the verge of a town street near the car, clear of buildings and other roads
 function pedSpot(p, near) { for (let k = 0; k < 30; k++) { const a = S.h + (Math.random() < .7 ? (Math.random() - .5) * 2.1 : Math.random() * 6.283), d = near ? 12 + Math.random() * 120 : 110 + Math.random() * 110, x = S.x + Math.cos(a) * d, y = S.y + Math.sin(a) * d;
     const r = nearest(segs, x, y); if (!r || r.s.trunk || r.d > 60) continue; const sg = r.s, L = Math.hypot(sg.bx - sg.ax, sg.by - sg.ay); if (L < 12) continue;
