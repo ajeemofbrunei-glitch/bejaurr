@@ -865,7 +865,7 @@ function impostor(id, list) {
     const im = new THREE.InstancedMesh(g, mat, part.length); let cx = 0, cy = 0, cz = 0;
     part.forEach(([x, y, hgt], i) => { const sc = hgt / info.h, z = H(x, y) - .15; m.compose(new THREE.Vector3(x, z, y), q, new THREE.Vector3(sc, sc, sc)); im.setMatrixAt(i, m); yaw[i] = rnd() * 6.283; cx += x; cy += z; cz += y; });
     const [ix, iy] = k.split(',').map(Number); cx = (ix + .5) * 700; cy /= part.length; cz = (iy + .5) * 700; g.boundingSphere = new THREE.Sphere(new THREE.Vector3(cx, cy, cz), 560);
-    im.customDepthMaterial = dmat; im.castShadow = true; im.receiveShadow = false; im.frustumCulled = !/cull=0/.test(location.search); im.userData.c = [cx, cz]; plantTiles.push(im); scene.add(im); first = first || im; }
+    im.customDepthMaterial = dmat; im.castShadow = true; im.receiveShadow = false; im.frustumCulled = !/cull=0|fr=0/.test(location.search); im.userData.c = [cx, cz]; plantTiles.push(im); scene.add(im); first = first || im; }
   return first;
 }
 const plantTiles = [];
