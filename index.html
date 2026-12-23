@@ -873,7 +873,7 @@ const domes = [], pillars = [], fences = [];
         porch = { x: b.x + lx * b.c - lz * b.s, y: b.y + lx * b.s + lz * b.c, a: side ? b.a + (u > 0 ? 0 : Math.PI) : b.a + (w > 0 ? Math.PI / 2 : -Math.PI / 2), w: pw };
         // a low front wall with a gate gap at the porch, like most Brunei homes, where there's room before the road
         const fo = (side ? b.hw : b.hd) + 5.6, flen = (side ? b.d : b.w) + 2, g0 = side ? lz : lx, sg2 = side ? Math.sign(u) || 1 : Math.sign(w) || 1;
-        for (const [t0, t1] of [[-flen / 2, g0 - 1.7], [g0 + 1.7, flen / 2]]) { if (t1 - t0 < 1) continue; const tm = (t0 + t1) / 2, fx2 = side ? sg2 * fo : tm, fz2 = side ? tm : sg2 * fo, wx = b.x + fx2 * b.c - fz2 * b.s, wy = b.y + fx2 * b.s + fz2 * b.c;
+        for (const [t0, t1] of [[-flen / 2, g0 - 1.7], [g0 + 1.7, flen / 2]]) { if (t1 - t0 < 3) continue; const tm = (t0 + t1) / 2, fx2 = side ? sg2 * fo : tm, fz2 = side ? tm : sg2 * fo, wx = b.x + fx2 * b.c - fz2 * b.s, wy = b.y + fx2 * b.s + fz2 * b.c;
           let clear = true; for (const sgm of segs.near(wx, wy, 1)) if (segDist(sgm, wx, wy).d < sgm.w / 2 + 1.2) clear = false; if (clear && !nearBuilding(wx, wy, .3)) fences.push([wx, wy, side ? b.a + Math.PI / 2 : b.a, t1 - t0]); } }
       b.h = h; kinds[i] = house || kd === 'm' ? 1 : kd === 'i' ? 2 : 0;
       q.setFromEuler(e.set(0, -b.a, 0));
@@ -1635,6 +1635,26 @@ function updateTraffic(dt) {
 
 // ---------- landmarks a local knows a road by, from the map's named places (OpenStreetMap) ----------
 const POI = (window.BEJ_POI || '').trim().split('\n').filter(Boolean).map(l => { const r = l.split('|'), [x, y] = r[2].split(',').map(Number); return { k: r[0], name: r[1], x, y }; });
+// ---------- the Ferris wheel inside Jerudong Park Playground: a white wheel on A-frame legs, seen from the highway (own model; place from OpenStreetMap and a street photo) ----------
+{ const R = 15, wx0 = 57590, wy0 = -36655; let wx = wx0, wy = wy0;
+  const ok = (x, y) => ![...segs.near(x, y, 2)].some(sg => segDist(sg, x, y).d < sg.w / 2 + 12) && !nearBuilding(x, y, 6) && !onWater(x, y);
+  if (!ok(wx, wy)) { outer: for (let d = 8; d < 160; d += 8) for (let k = 0; k < 16; k++) { const a = k / 8 * Math.PI, px = wx0 + Math.cos(a) * d, py = wy0 + Math.sin(a) * d; if (ok(px, py)) { wx = px; wy = py; break outer; } } }
+  const g = new THREE.Group(), white = new THREE.MeshStandardMaterial({ color: L(0xf2f2ee), roughness: .5, metalness: .3 }), grey = new THREE.MeshStandardMaterial({ color: L(0xb8bcc2), roughness: .6, metalness: .4 });
+  const hubY = R + 4, rot = new THREE.Group(); rot.position.y = hubY;
+  for (const z of [-1.1, 1.1]) { for (const r of [R, R - 1.2]) { const t = new THREE.Mesh(new THREE.TorusGeometry(r, .22, 6, 64), white); t.position.z = z; rot.add(t); } }
+  const N = 24, cabs = [], cols = [0xd8423a, 0xf0b429, 0x2f7fd0, 0x3aa86b];
+  for (let i = 0; i < N; i++) { const a = i / N * Math.PI * 2;
+    for (const z of [-1.1, 1.1]) { const sp = new THREE.Mesh(new THREE.CylinderGeometry(.09, .09, R, 4), white); sp.position.set(Math.cos(a) * R / 2, Math.sin(a) * R / 2, z); sp.rotation.z = a - Math.PI / 2; rot.add(sp); }
+    const cab = new THREE.Group(), body = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.6, 1.5), new THREE.MeshStandardMaterial({ color: L(cols[i % 4]), roughness: .5 })); body.position.y = -1.3; const roof = new THREE.Mesh(new THREE.ConeGeometry(1.1, .6, 4), white); roof.position.y = -.25; roof.rotation.y = Math.PI / 4;
+    cab.add(body, roof); cab.position.set(Math.cos(a) * R, Math.sin(a) * R, 0); rot.add(cab); cabs.push(cab); }
+  const hub = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, 3.2, 12), grey); hub.rotation.x = Math.PI / 2; rot.add(hub);
+  g.add(rot);
+  for (const z of [-3.4, 3.4]) for (const sx of [-1, 1]) { const dx = sx * 7.5, len = Math.hypot(dx, hubY); const leg = new THREE.Mesh(new THREE.CylinderGeometry(.35, .5, len, 8), white); leg.position.set(dx / 2, hubY / 2, z); leg.rotation.z = Math.atan2(dx, hubY); g.add(leg); }
+  const axle = new THREE.Mesh(new THREE.CylinderGeometry(.4, .4, 7.2, 8), grey); axle.rotation.x = Math.PI / 2; axle.position.y = hubY; g.add(axle);
+  const pad = new THREE.Mesh(new THREE.BoxGeometry(20, .5, 10), new THREE.MeshStandardMaterial({ color: L(0xc9c4b8), roughness: .9 })); pad.position.y = .2; g.add(pad);
+  g.position.set(wx, H(wx, wy) - .1, wy); g.rotation.y = Math.atan2(57325 - wx, -36950 - wy); // face the highway the photo was taken from
+  g.traverse(m => { if (m.isMesh) m.castShadow = true; }); scene.add(g);
+  LANDMARK.wheel = { rot, cabs }; window.BEJ_WHEEL = [Math.round(wx), Math.round(wy)]; }
 { // the Billionth Barrel Monument on Seria's beach: a raised square, five curved pipes meeting at the top under a gold crown,
   // a pumpjack on each side and an old locomotive (Wikipedia; Brunei Shell built it in 1991)
   const bb = POI.find(p => /Billionth Barrel/i.test(p.name));
@@ -2883,7 +2903,7 @@ function frame(now) {
   }
   const inCab = S.cam === 4 && !inGarage, k = camSnap || S.cam === 1 || inCab ? 1 : 1 - Math.exp(-dt * 5);
   camPos.lerp(tmp, k); camLook.lerp(tmp2, camSnap || S.cam === 1 || inCab ? 1 : 1 - Math.exp(-dt * 8)); camSnap = false;
-  camera.position.copy(camPos); if (ACC.shake > 0) camera.position.add(new THREE.Vector3((Math.random() - .5) * ACC.shake * .5, (Math.random() - .5) * ACC.shake * .4, (Math.random() - .5) * ACC.shake * .5)); camera.lookAt(camLook); updHeadGlow(); if (LANDMARK.water) LANDMARK.water.offset.y = (performance.now() / 1000 * -.9) % 1;
+  camera.position.copy(camPos); if (ACC.shake > 0) camera.position.add(new THREE.Vector3((Math.random() - .5) * ACC.shake * .5, (Math.random() - .5) * ACC.shake * .4, (Math.random() - .5) * ACC.shake * .5)); camera.lookAt(camLook); updHeadGlow(); if (LANDMARK.water) LANDMARK.water.offset.y = (performance.now() / 1000 * -.9) % 1; if (LANDMARK.wheel) { const wa = performance.now() / 1000 * .05; LANDMARK.wheel.rot.rotation.z = wa; for (const c of LANDMARK.wheel.cabs) c.rotation.z = -wa; }
   camera.fov = inCab ? (camera.aspect < 1 ? 80 : 64) + Math.min(6, Math.abs(S.v) * .12) : (camera.aspect < 1 ? 74 : 60) + Math.min(14, Math.abs(S.v) * .3); camera.near = inCab ? .05 : .4; camera.updateProjectionMatrix(); document.body.classList.toggle('incab', inCab);
   player.body.visible = !((S.cam === 1 || S.cam === 4) && !inGarage); player.wheels.forEach(w => { w.visible = !inCab; }); carFill.visible = !inCab;
   // world follows the camera
