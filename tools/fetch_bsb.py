@@ -16,6 +16,8 @@ ROUTE = [(114.84, 4.95), (114.88, 4.925), (114.916, 4.907), (114.94, 4.94), (114
 # and the Muara–Tutong Highway along the coast, from where the old map stops to Gadong
 HWY = [(114.85, 4.962), (114.887, 4.977), (114.92, 4.983), (114.955, 4.986), (114.976, 4.962)]
 STEP, NEAR = 0.02, 0.03
+# and the middle of Bandar Seri Begawan with the river and Kampong Ayer
+BANDAR = (114.92, 4.865, 114.975, 4.905)
 
 def dseg(px, py, a, b):
     (ax, ay), (bx, by) = a, b; dx, dy = bx - ax, by - ay; L2 = dx * dx + dy * dy
@@ -27,12 +29,12 @@ while lon < 115.0:
     lat = 4.87
     while lat < 4.99:
         c = (lon + STEP / 2, lat + STEP / 2)
-        if min(dseg(c[0], c[1], ROUTE[i], ROUTE[i + 1]) for i in range(len(ROUTE) - 1)) < NEAR or min(dseg(c[0], c[1], HWY[i], HWY[i + 1]) for i in range(len(HWY) - 1)) < .016: tiles.append((lon, lat))
+        if (BANDAR[0] <= c[0] <= BANDAR[2] and BANDAR[1] <= c[1] <= BANDAR[3]) or min(dseg(c[0], c[1], ROUTE[i], ROUTE[i + 1]) for i in range(len(ROUTE) - 1)) < NEAR or min(dseg(c[0], c[1], HWY[i], HWY[i + 1]) for i in range(len(HWY) - 1)) < .016: tiles.append((lon, lat))
         lat += STEP
     lon += STEP
 print('tiles', len(tiles))
 
-nodes, wys = {}, {}
+nodes, wys, wrels = {}, {}, set()
 for k, (w, s) in enumerate(tiles):
     url = f'https://api.openstreetmap.org/api/0.6/map?bbox={w:.4f},{s:.4f},{w + STEP:.4f},{s + STEP:.4f}'
     for attempt in range(5):
@@ -45,6 +47,9 @@ for k, (w, s) in enumerate(tiles):
     else: raise SystemExit('OSM API did not answer')
     for nd in root.iter('node'): nodes[nd.get('id')] = (float(nd.get('lat')), float(nd.get('lon')))
     for wy in root.iter('way'): wys[wy.get('id')] = ([x.get('ref') for x in wy.iter('nd')], {t.get('k'): t.get('v') for t in wy.iter('tag')})
+    for rl in root.iter('relation'):
+        t = {x.get('k'): x.get('v') for x in rl.iter('tag')}
+        if t.get('type') == 'multipolygon' and (t.get('natural') == 'water' or t.get('waterway') == 'riverbank' or t.get('water') == 'river'): wrels.add(rl.get('id'))
     print('tile', k, len(nodes), len(wys), flush=True); time.sleep(1.5)
 
 HW = re.compile(r'^(motorway|trunk|primary|secondary|tertiary|residential|unclassified|living_street)(_link)?$')
@@ -114,6 +119,62 @@ for wid, (refs, t) in wys.items():
     nm = (t.get('name:en') or t.get('name') or '').replace('|', ' ').replace('`', "'").strip()
     trunk = '1' if t.get('highway', '').replace('_link', '') in ('motorway', 'trunk') else ''
     ways.append(f"{c}|{s}|{nm}|{trunk}" if c in 'PSTR' and (nm or trunk) else f"{c}|{s}")
+# big water areas mapped as multipolygons (the Brunei River through Bandar): read each whole, join its outer ways into rings, cut to the map's box
+BOX = (xy(4.99, 114.82)[0], xy(4.99, 114.82)[1], xy(4.84, 115.03)[0], xy(4.84, 115.03)[1])  # x0, y0 (north), x1, y1 (south)
+def clip(poly):
+    def cut(pts, inside, inter):
+        out = []
+        for i in range(len(pts)):
+            a, b = pts[i - 1], pts[i]
+            if inside(b):
+                if not inside(a): out.append(inter(a, b))
+                out.append(b)
+            elif inside(a): out.append(inter(a, b))
+        return out
+    def ix(a, b, X): t = (X - a[0]) / (b[0] - a[0]); return (X, a[1] + (b[1] - a[1]) * t)
+    def iy(a, b, Y): t = (Y - a[1]) / (b[1] - a[1]); return (a[0] + (b[0] - a[0]) * t, Y)
+    x0, y0, x1, y1 = BOX
+    for inside, inter in ((lambda p: p[0] >= x0, lambda a, b: ix(a, b, x0)), (lambda p: p[0] <= x1, lambda a, b: ix(a, b, x1)), (lambda p: p[1] >= y0, lambda a, b: iy(a, b, y0)), (lambda p: p[1] <= y1, lambda a, b: iy(a, b, y1))):
+        if not poly: break
+        poly = cut(poly, inside, inter)
+    return poly
+nring = 0
+for rid in sorted(wrels):
+    try:
+        req = urllib.request.Request(f'https://api.openstreetmap.org/api/0.6/relation/{rid}/full', headers={'User-Agent': 'bejaurr-build/1.0'})
+        with urllib.request.urlopen(req, timeout=300) as r: root = ET.parse(r).getroot()
+    except Exception as ex: print('relation failed', rid, ex); continue
+    nd = {n.get('id'): (float(n.get('lat')), float(n.get('lon'))) for n in root.iter('node')}
+    wd = {w.get('id'): [x.get('ref') for x in w.iter('nd')] for w in root.iter('way')}
+    rel = next((x for x in root.iter('relation') if x.get('id') == rid), None)
+    if rel is None: print('relation missing', rid); continue
+    parts = [[xy(*nd[r]) for r in wd[m.get('ref')] if r in nd] for m in rel.iter('member') if m.get('type') == 'way' and m.get('role') in ('outer', '') and m.get('ref') in wd]
+    parts = [p for p in parts if len(p) >= 2]
+    rings, opened = [], []
+    while parts:
+        cur = parts.pop(0)
+        while cur[0] != cur[-1]:
+            for i, p in enumerate(parts):
+                if p[0] == cur[-1]: cur += p[1:]
+                elif p[-1] == cur[-1]: cur += p[::-1][1:]
+                elif p[-1] == cur[0]: cur = p + cur[1:]
+                elif p[0] == cur[0]: cur = p[::-1] + cur[1:]
+                else: continue
+                parts.pop(i); break
+            else: break
+        if cur[0] == cur[-1] and len(cur) > 3: rings.append(cur)
+        else: opened.append((len(cur), round(math.dist(cur[0], cur[-1]))))
+    print('relation', rid, {x.get('k'): x.get('v') for x in rel.iter('tag')}.get('name', ''), 'members', len(list(rel.iter('member'))), 'ways got', len(wd), 'rings', len(rings), 'left open', opened[:6], flush=True)
+    for r in rings:
+        c = clip(r[:-1])
+        print('  ring', len(r), 'clipped', len(c))
+        if len(c) < 3: continue
+        h = len(c) // 2; c = rdp(c[:h + 1], 4)[:-1] + rdp(c[h:] + [c[0]], 4)  # each half on its own, or a closed ring shrinks to one point
+        if len(c) < 4: continue
+        if c[0] != c[-1]: c.append(c[0])
+        ways.append('W|' + ' '.join(f"{round(x)},{round(y)}" for x, y in c)); nring += 1
+    time.sleep(1.5)
+print('water relations', len(wrels), 'rings', nring)
 with open(OUT, 'w') as f:
     f.write('// Jerudong to Bandar Seri Begawan, Brunei. Map data (c) OpenStreetMap contributors, ODbL 1.0, https://www.openstreetmap.org/copyright\n')
     f.write('window.SERIA_WAYS = `' + '\n'.join(ways) + '`;\n')

@@ -4,7 +4,7 @@ Map data (c) OpenStreetMap contributors, ODbL 1.0."""
 import re, math, sys
 BN, BSB = sys.argv[1:3]
 EDGE = 61900  # the old map stops at about x 62000 (lon 114.88)
-SPOTS = [(66450, -33367), (69010, -37066), (70351, -39817), (72991, -39499)]
+SPOTS = [(66450, -33367), (69010, -37066), (70351, -39817), (72991, -39499), (69100, -31300), (69300, -30500), (68400, -30700)]  # the four east McDonald's, central Bandar, Kampong Ayer
 def load(f):
     s = open(f).read()
     return s, re.search(r'SERIA_WAYS = `(.*?)`', s, re.S).group(1).strip().split('\n'), re.search(r'SERIA_BLD = "(.*?)"', s).group(1).split()
