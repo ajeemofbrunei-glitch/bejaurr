@@ -445,6 +445,23 @@ const OVER = [];
 for (const w of roads) { if (isTrunk(w) || !(w.t === 'R' || (w.t === 'T' && !w.name))) continue; const e0 = w.p[0], e1 = w.p[w.p.length - 1];
   for (let i = 1; i < w.p.length; i++) { const [ax, ay] = w.p[i - 1], [bx, by] = w.p[i]; for (const sg of segs.near((ax + bx) / 2, (ay + by) / 2, 2)) { if (!sg.trunk) continue; const h = segHit(ax, ay, bx, by, sg.ax, sg.ay, sg.bx, sg.by);
     if (h && Math.hypot(h[0] - e0[0], h[1] - e0[1]) > 30 && Math.hypot(h[0] - e1[0], h[1] - e1[1]) > 30) (w.cut || (w.cut = [])).push(h); } } }
+// a road that crosses a dual-carriageway highway flat in the map (passing right through, or two roads meeting there from
+// opposite sides): on Brunei's highways these are bridges, so the road passes under and the highway runs on unbroken
+const XCUT = [];
+{ const tk = new Map(), key = (x, y) => Math.round(x / 3) + ',' + Math.round(y / 3);
+  for (const w of roads) if (isTrunk(w)) w.p.forEach((q, k) => { for (const dx of [-1, 0, 1]) for (const dy of [-1, 0, 1]) { const kk = (Math.round(q[0] / 3) + dx) + ',' + (Math.round(q[1] / 3) + dy); if (!tk.has(kk)) tk.set(kk, { w, k }); } });
+  const sideOf = (T, k, x, y) => { const a = T.w.p[Math.max(0, T.k - 1)], b = T.w.p[Math.min(T.w.p.length - 1, T.k + 1)]; return Math.sign((b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0])); };
+  // only where the highway is a dual carriageway: the other carriageway runs alongside, 8 to 40 m away
+  const dual = (T, x, y) => { const a = T.w.p[Math.max(0, T.k - 1)], b = T.w.p[Math.min(T.w.p.length - 1, T.k + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+    for (const sg of segs.near(x, y, 1)) { if (!sg.trunk || sg.wid === T.w) continue; const sl = Math.hypot(sg.bx - sg.ax, sg.by - sg.ay) || 1; if (Math.abs(((sg.bx - sg.ax) * (b[0] - a[0]) + (sg.by - sg.ay) * (b[1] - a[1])) / sl / l) < .85) continue; const d = segDist(sg, x, y).d; if (d > 8 && d < 40) return true; } return false; };
+  const ends = new Map();
+  for (const w of roads) { if (isTrunk(w) || w.ring) continue; const n = w.p.length;
+    w.p.forEach((q, k) => { const T = tk.get(key(q[0], q[1])); if (!T || !dual(T, q[0], q[1])) return;
+      if (k > 0 && k < n - 1) { const s1 = sideOf(T, k, w.p[k - 1][0], w.p[k - 1][1]), s2 = sideOf(T, k, w.p[k + 1][0], w.p[k + 1][1]); if (s1 && s2 && s1 !== s2) { (w.cut || (w.cut = [])).push([q[0], q[1]]); XCUT.push([q[0], q[1]]); } }
+      else { const nb = k ? w.p[k - 1] : w.p[1], sd = sideOf(T, k, nb[0], nb[1]), kk = key(q[0], q[1]); let a = ends.get(kk); if (!a) ends.set(kk, a = []); a.push({ w, q, sd }); } }); }
+  for (const a of ends.values()) if (a.some(o => o.sd > 0) && a.some(o => o.sd < 0)) for (const o of a) { (o.w.cut || (o.w.cut = [])).push([o.q[0], o.q[1]]); XCUT.push([o.q[0], o.q[1]]); } }
+window.BEJ_XCUT = XCUT.length;
+const nearXcut = (x, y, r = 14) => { for (const c of XCUT) if (Math.abs(c[0] - x) < r && Math.abs(c[1] - y) < r && Math.hypot(c[0] - x, c[1] - y) < r) return true; return false; };
 const liftOf = (w, x, y) => { if (!w.lift) return 0; let v = 0; for (const o of w.lift) { const d = Math.hypot(x - o.x, y - o.y) - o.half - 6; v = Math.max(v, d <= 0 ? 6.8 : d < 120 ? 3.4 + 3.4 * Math.cos(Math.PI * d / 120) : 0); } return v; };
 const cutNear = (w, x, y) => { if (!w.cut) return false; for (const c of w.cut) if (Math.hypot(x - c[0], y - c[1]) < 26) return true; return false; };
 // a lifted or cut part of a road doesn't count as 'on the road' for the rails, barrier and paint of the road it crosses
@@ -1511,6 +1528,16 @@ const tp = { x: 0, y: 0, h: 0 }, eTmp = new THREE.Euler();
 // places a car can appear, every 60 m along every route, so traffic can be kept near the player anywhere on the map
 const spawnGrid = new Grid(400);
 { const q = { x: 0, y: 0, h: 0 }; for (const r of routes) for (let s = 30; s < r.len - 30; s += 60) { posOn(r, s, q); spawnGrid.add({ r, s, x: q.x, y: q.y }, q.x, q.y, q.x, q.y); } }
+// where a road ends, which roads carry on from that spot (for traffic to drive on instead of stopping or turning round)
+const endGrid = new Grid(30);
+{ const q = { x: 0, y: 0, h: 0 }; for (const r of routes) for (const end of [0, 1]) { posOn(r, end ? r.len : 0, q); endGrid.add({ r, end, x: q.x, y: q.y, h: q.h }, q.x, q.y, q.x, q.y); } }
+function carryOn(c) { const r = c.r, atEnd = c.dir > 0 ? 1 : 0; posOn(r, atEnd ? r.len : 0, tp); const hx = c.dir > 0 ? tp.h : tp.h + Math.PI, ex = tp.x, ey = tp.y; let best = null;
+  for (const o of endGrid.near(ex, ey, 1)) { if (o.r === r || Math.hypot(o.x - ex, o.y - ey) > 14) continue;
+    // leaving that road from this end: forward from its start, or backward from its end (two-way roads only)
+    const dir = o.end ? -1 : 1; if (dir < 0 && o.r.oneway) continue; const oh = dir > 0 ? o.h : o.h + Math.PI, dh = Math.abs(Math.atan2(Math.sin(oh - hx), Math.cos(oh - hx)));
+    if (dh > 1.2) continue; const sc = dh + (o.r.oneway === r.oneway ? 0 : .3) + Math.random() * .25; if (!best || sc < best.sc) best = { o, dir, sc }; }
+  if (!best) return false; const over = Math.abs(c.dir > 0 ? c.s - r.len : c.s);
+  c.r = best.o.r; c.dir = best.dir; c.s = best.dir > 0 ? Math.min(over, c.r.len) : Math.max(0, c.r.len - over); if (c.r.oneway !== r.oneway) c.lane = laneFor(c.r, false); return true; }
 const laneFor = (r, fast) => r.oneway ? (fast ? -2.275 : 1.375) : r.w / 4;
 function respawnCar(c, nearMin = 380) {
   let best = null, tries = 0;
@@ -1536,14 +1563,15 @@ function updateTraffic(dt) {
     c.v += clamp(target - c.v, -9 * dt, 3 * dt);
     c.s += c.v * dt * c.dir;
     if (c.s > r.len || c.s < 0) {
-      if (r.oneway) { if (!respawnCar(c, 250)) { c.s = r.len; c.v = 0; } continue; }
+      if (carryOn(c)) { if (c.r.oneway && c.lane === undefined) c.lane = laneFor(c.r, false); }
+      else if (r.oneway) { if (!respawnCar(c, 250)) { c.s = r.len; c.v = 0; } continue; }
       else { c.dir = -c.dir; c.s = clamp(c.s, 0, r.len); c.hs = null; }
     }
-    posOn(r, c.s, tp);
+    posOn(c.r, c.s, tp);
     const h = c.dir > 0 ? tp.h : tp.h + Math.PI, lane = c.lane;
     if (c.hs === null) c.hs = h; let dh = Math.atan2(Math.sin(h - c.hs), Math.cos(h - c.hs)); c.hs += dh * Math.min(1, dt * 4);
     c.x = tp.x + Math.sin(h) * lane; c.y = tp.y - Math.cos(h) * lane; c.h = c.hs;
-    const far = Math.hypot(c.x - camera.position.x, c.y - camera.position.z) > (MOBILE ? 650 : 1100); c.car.grp.visible = !far;
+    const far = Math.hypot(c.x - camera.position.x, c.y - camera.position.z) > (MOBILE ? 650 : 1100); c.under = !c.r.oneway && XCUT.length > 0 && nearXcut(c.x, c.y, 16); c.car.grp.visible = !far && !c.under;
     if (!far) { c.car.grp.position.set(c.x, H(c.x, c.y) + liftHere(c.x, c.y, c.h) + .1, c.y); const sl = c.car.spec.L / 2, fx2 = Math.cos(c.h), fy2 = Math.sin(c.h); c.car.grp.quaternion.setFromEuler(eTmp.set(0, -c.h, Math.atan2(H(c.x + fx2 * sl, c.y + fy2 * sl) - H(c.x - fx2 * sl, c.y - fy2 * sl), c.car.spec.L), 'YZX')); for (const w of c.car.wheels) w.children[0].rotation.z -= c.v * dt / c.car.spec.r; }
   }
 }
@@ -1680,7 +1708,8 @@ function navBuild() {
   aroutes.forEach((r, i) => { const ss = [...cuts[i]].sort((a, b) => a - b), list = []; for (const sv of ss) { if (list.length && sv - N[list[list.length - 1]].s < .5) continue; const n = N.length; N.push({ i, s: sv }); A.push([]); list.push(n); id.set(i + ':' + Math.round(sv * 2), n); } NAVG.byRoute.push(list);
     for (let k = 1; k < list.length; k++) { const a = list[k - 1], b = list[k], d = (N[b].s - N[a].s) * Math.pow(27.8 / (r.speed || 13.9), 1.6); A[a].push([b, d, 1]); if (!r.oneway) A[b].push([a, d, -1]); } });
   const nodeAt = o => { const list = NAVG.byRoute[o.i]; let best = list[0], bd = 1e9; for (const n of list) { const d = Math.abs(N[n].s - o.s); if (d < bd) { bd = d; best = n; } } return best; };
-  for (const a of joins) { const ns = [...new Set(a.map(nodeAt))]; for (const x of ns) for (const y of ns) if (x !== y && N[x].i !== N[y].i) A[x].push([y, 25, 0]); }
+  const pq = { x: 0, y: 0, h: 0 }, under = (x, y) => { const rx = aroutes[N[x].i], ry = aroutes[N[y].i]; if (rx.oneway === ry.oneway) return false; posOn(rx, N[x].s, pq); if (!nearXcut(pq.x, pq.y, 12)) return false; const h1 = pq.h; posOn(ry, N[y].s, pq); return Math.abs(Math.sin(pq.h - h1)) > .7; };
+  for (const a of joins) { const ns = [...new Set(a.map(nodeAt))]; for (const x of ns) for (const y of ns) if (x !== y && N[x].i !== N[y].i && !under(x, y)) A[x].push([y, 25, 0]); }
 }
 // plan legs from (r, s, dir allowed) to place k: [{ r, s0, s1, dir }]
 function navPlan(r0, s0, k) {
@@ -1789,7 +1818,7 @@ function apSteer(c, r, h, sample, kmax, uturn) { if (!r.oneway) AP.lt = r.w / 4;
   // emergency braking steps in below 1.6 s to impact, and a lane change on a dual carriageway is committed and finished, never left halfway
   const LL = 1.375, LR = -2.275, lanesTwo = r.oneway, laneNow = AP.lo, changing = Math.abs(AP.lo - AP.lt) > .25;
   let lead = null, block = null, tgtBusy = false, leftClear = true, rightClear = true;
-  for (const t of traffic) { if (!t.car.grp.visible && Math.hypot(t.x - S.x, t.y - S.y) > 400) continue; const dx = t.x - S.x, dy = t.y - S.y, ah = dx * fx + dy * fy;
+  for (const t of traffic) { if (t.under || (!t.car.grp.visible && Math.hypot(t.x - S.x, t.y - S.y) > 400)) continue; const dx = t.x - S.x, dy = t.y - S.y, ah = dx * fx + dy * fy;
     if (ah < -45 || ah > 170) continue;
     // emergency braking looks along the car's own path, whatever lane the other car is in (a car crossing or entering a roundabout)
     { const sl = dx * fy - dy * fx; if (ah > 0 && ah < 22 && Math.abs(sl) < 2.3) { const lim = Math.max(0, (ah - 8.5) * .6); if (lim < vt) { vt = lim; block = t; } } }
@@ -1811,7 +1840,7 @@ function apSteer(c, r, h, sample, kmax, uturn) { if (!r.oneway) AP.lt = r.w / 4;
   if (lanesTwo) { const inLeft = AP.lt > 0, now = performance.now() / 1000;
     if (changing) { if ((AP.lt > 0 ? !leftClear : !rightClear) && Math.abs(AP.lo - AP.lt) > 1.2) AP.lt = AP.lt > 0 ? LR : LL; }
     else if (now - (AP.lcAt || 0) > 3) {
-      if (inLeft && lead && lead.ah < 85 && lead.v < want0 - 2.5 && rightClear) { AP.lt = LR; AP.lcAt = now; }
+      if (inLeft && lead && lead.ah < 110 && lead.v < want0 - 1.2 && rightClear) { AP.lt = LR; AP.lcAt = now; }
       else if (!inLeft && leftClear && (!lead || lead.ah > 60 || lead.v > want0 - 1)) { AP.lt = LL; AP.lcAt = now; } } }
   AP.sig = changing ? (AP.lt > AP.lo ? 'L' : 'R') : '';
   AP.lead = lead ? lead.ah : 0;
@@ -2437,7 +2466,7 @@ function physics(dt) {
       const rdx = rl.bx - rl.ax, rdy = rl.by - rl.ay, rlen = Math.hypot(rdx, rdy) || 1, f = Math.abs(Math.sin(Math.atan2(rdy, rdx) - S.h));
       if (f > .3 && Math.abs(S.v) > 4) hit(Math.abs(S.v) * f, 'the guardrail'); else if (Math.abs(S.v) > 3) bump();
       S.v *= 1 - Math.min(.85, f * .9) * (f > .3 ? 1 : .08); const ra = Math.atan2(rdy, rdx), rh = Math.cos(ra - S.h) >= 0 ? ra : ra + Math.PI; S.h += Math.atan2(Math.sin(rh - S.h), Math.cos(rh - S.h)) * Math.min(.5, f); cruiseOff(); } }
-  for (const t of traffic) { const dx = nx - t.x, dy = ny - t.y, d = Math.hypot(dx, dy), m = (c.L + t.car.spec.L) / 2 * .55; if (d < m && d > .01) { nx += dx / d * (m - d); ny += dy / d * (m - d); const rvx = S.v * Math.cos(S.h) - t.v * Math.cos(t.h || 0), rvy = S.v * Math.sin(S.h) - t.v * Math.sin(t.h || 0), vr = Math.max(0, -(rvx * dx + rvy * dy) / d) * (S.v * (Math.cos(S.h) * -dx + Math.sin(S.h) * -dy) / d > 2 ? 1 : 0); if (vr > 8.5) { t.crashed = true; t.slowT = 25; for (const o of traffic) if (Math.hypot(o.x - t.x, o.y - t.y) < 150 && o !== t) o.slowT = 18; } hit(Math.max(vr, 3), 'another car'); S.v *= vr > 8.5 ? .1 : .45; t.v = 0; if (t.wait <= 0) t.wait = 2; t.stuck = (t.stuck || 0) + dt; if (t.stuck > 2.5) { t.stuck = 0; respawnCar(t, 300); } cruiseOff(); } }
+  for (const t of traffic) { if (t.under) continue; const dx = nx - t.x, dy = ny - t.y, d = Math.hypot(dx, dy), m = (c.L + t.car.spec.L) / 2 * .55; if (d < m && d > .01) { nx += dx / d * (m - d); ny += dy / d * (m - d); const rvx = S.v * Math.cos(S.h) - t.v * Math.cos(t.h || 0), rvy = S.v * Math.sin(S.h) - t.v * Math.sin(t.h || 0), vr = Math.max(0, -(rvx * dx + rvy * dy) / d) * (S.v * (Math.cos(S.h) * -dx + Math.sin(S.h) * -dy) / d > 2 ? 1 : 0); if (vr > 8.5) { t.crashed = true; t.slowT = 25; for (const o of traffic) if (Math.hypot(o.x - t.x, o.y - t.y) < 150 && o !== t) o.slowT = 18; } hit(Math.max(vr, 3), 'another car'); S.v *= vr > 8.5 ? .1 : .45; t.v = 0; if (t.wait <= 0) t.wait = 2; t.stuck = (t.stuck || 0) + dt; if (t.stuck > 2.5) { t.stuck = 0; respawnCar(t, 300); } cruiseOff(); } }
   const cy = coastY(nx) + 4; if (ny < cy) { ny = cy; S.v *= .9; }
   nx = clamp(nx, WB.x0 + 50, WB.x1 - 50); ny = Math.min(WB.y1 - 50, ny);
   S.trip += Math.hypot(nx - S.x, ny - S.y); S.x = nx; S.y = ny;
