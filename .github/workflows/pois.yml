@@ -1,0 +1,36 @@
+name: Read named landmarks
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - tools/fetch_pois.py
+      - .github/workflows/pois.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: assets
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Read named landmarks from Overpass
+        run: python -u tools/fetch_pois.py /tmp/data-poi.js && ls -la /tmp/data-poi.js && cp /tmp/data-poi.js data-poi.js
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data-poi.js
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -m "Named landmarks (OpenStreetMap, ODbL)"
+          for i in 1 2 3; do git pull --rebase && git push && break; sleep 5; done
