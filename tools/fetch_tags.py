@@ -7,8 +7,8 @@ LON0, LAT0 = 114.3175, 4.605
 KX = 111320 * math.cos(math.radians(LAT0)); KY = 110574
 OUT = sys.argv[1] if len(sys.argv) > 1 else 'data-tags.js'
 def xy(lat, lon): return (round((lon - LON0) * KX), round(-(lat - LAT0) * KY))
-# the map runs from Kuala Belait (west) to Jerudong (east)
-W, E, S, N = 114.17, 114.88, 4.55, 4.96
+# the map runs from Kuala Belait (west) to Bandar Seri Begawan and Sungai Tilong (east)
+W, E, S, N = 114.17, 115.03, 4.55, 5.0
 EPS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter']
 def q(body):
     data = urllib.parse.urlencode({'data': '[out:json][timeout:170];' + body}).encode()
@@ -29,7 +29,7 @@ for k in 'mosque religious church temple chapel'.split(): KIND[k] = 'm'
 for k in 'public government civic hospital clinic fire_station police'.split(): KIND[k] = 'g'
 for k in 'roof carport canopy'.split(): KIND[k] = 'r'
 blds, cnt = [], collections.Counter()
-lons = [W + (E - W) * i / 6 for i in range(7)]
+lons = [W + (E - W) * i / 9 for i in range(10)]
 for a, b in zip(lons, lons[1:]):
     els = q(f'way["building"]({S},{a},{N},{b});out center tags;')
     for e in els:
@@ -79,9 +79,17 @@ for e in els:
     c = {'motorway': 'P', 'trunk': 'P', 'primary': 'P', 'secondary': 'S', 'tertiary': 'T'}.get(h, 'R')
     rings.append(c + '|' + ' '.join('%d,%d' % xy(p['lat'], p['lon']) for p in g))
 print('rings', len(rings))
+# traffic lights: each signal node, and where it stops traffic (the road it stands on)
+sigs = []
+for a, b in zip(lons, lons[1:]):
+    for e in q(f'node["highway"="traffic_signals"]({S},{a},{N},{b});out;'):
+        x, y = xy(e['lat'], e['lon']); sigs.append(f'{x},{y}')
+    time.sleep(2)
+print('traffic signals', len(sigs))
 with open(OUT, 'w') as f:
-    f.write('// Extra OpenStreetMap tags for Bejaurr: building kinds and levels, road bridges and tunnels, housing, shop and industry areas.\n// Map data (c) OpenStreetMap contributors, ODbL 1.0, https://www.openstreetmap.org/copyright\n')
+    f.write('// Extra OpenStreetMap tags for Bejaurr: building kinds and levels, road bridges and tunnels, housing, shop and industry areas, traffic lights.\n// Map data (c) OpenStreetMap contributors, ODbL 1.0, https://www.openstreetmap.org/copyright\n')
     f.write('window.BEJ_BTAG = "' + ' '.join(blds) + '";\n')
     f.write('window.BEJ_BRIDGE = `' + '\n'.join(roads) + '`;\n')
     f.write('window.BEJ_AREA = `' + '\n'.join(areas) + '`;\n')
     f.write('window.BEJ_RING = `' + '\n'.join(rings) + '`;\n')
+    f.write('window.BEJ_SIG = "' + ' '.join(sigs) + '";\n')

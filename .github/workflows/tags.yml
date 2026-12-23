@@ -1,0 +1,36 @@
+name: Read map tags (buildings, bridges, traffic lights)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - tools/fetch_tags.py
+      - .github/workflows/tags.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: assets
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Read OpenStreetMap tags from Overpass
+        run: python -u tools/fetch_tags.py /tmp/data-tags.js && ls -la /tmp/data-tags.js && cp /tmp/data-tags.js data-tags.js
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data-tags.js
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -m "Map tags to Bandar: buildings, bridges, traffic lights (OpenStreetMap, ODbL)"
+          for i in 1 2 3; do git pull --rebase && git push && break; sleep 5; done
