@@ -865,12 +865,12 @@ function impostor(id, list) {
     const im = new THREE.InstancedMesh(g, mat, part.length); let cx = 0, cy = 0, cz = 0;
     part.forEach(([x, y, hgt], i) => { const sc = hgt / info.h, z = H(x, y) - .15; m.compose(new THREE.Vector3(x, z, y), q, new THREE.Vector3(sc, sc, sc)); im.setMatrixAt(i, m); yaw[i] = rnd() * 6.283; cx += x; cy += z; cz += y; });
     const [ix, iy] = k.split(',').map(Number); cx = (ix + .5) * 700; cy /= part.length; cz = (iy + .5) * 700; g.boundingSphere = new THREE.Sphere(new THREE.Vector3(cx, cy, cz), 560);
-    im.customDepthMaterial = dmat; im.castShadow = true; im.receiveShadow = false; im.frustumCulled = true; im.userData.c = [cx, cz]; plantTiles.push(im); scene.add(im); first = first || im; }
+    im.customDepthMaterial = dmat; im.castShadow = true; im.receiveShadow = false; im.frustumCulled = !/nf=1/.test(location.search); im.userData.c = [cx, cz]; plantTiles.push(im); scene.add(im); first = first || im; }
   return first;
 }
 const plantTiles = [];
 let plantAt = [1e9, 1e9];
-function updatePlants(px, py) { if (Math.hypot(px - plantAt[0], py - plantAt[1]) < 80) return; plantAt = [px, py]; const far = (MOBILE ? 2100 : 2700) ** 2;
+function updatePlants(px, py) { if (/nd=1/.test(location.search)) return; if (Math.hypot(px - plantAt[0], py - plantAt[1]) < 80) return; plantAt = [px, py]; const far = (MOBILE ? 2100 : 2700) ** 2;
   for (const im of plantTiles) { const dx = im.userData.c[0] - px, dy = im.userData.c[1] - py; im.visible = dx * dx + dy * dy < far; } }
 window.__pv = () => { let v = 0, n = 0; for (const im of plantTiles) { const dx = im.userData.c[0] - camPos.x, dy = im.userData.c[1] - camPos.z; if (dx * dx + dy * dy < 6e5) { n++; if (im.visible) v++; } } return [plantTiles.length, n, v, Math.round(camPos.x), Math.round(camPos.z), plantAt.map(Math.round), plantTiles.filter(t => t.visible).length]; };
 const trees = [];
