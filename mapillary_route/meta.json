@@ -1,0 +1,1055 @@
+[
+ {
+  "file": "r000_000.jpg",
+  "pt": 0,
+  "id": "138889958218745",
+  "creator": "cycloscope",
+  "captured_at": 1452712715000,
+  "compass": 359,
+  "lonlat": [
+   114.20664625,
+   4.5593607500258
+  ],
+  "page": "https://www.mapillary.com/app/?pKey=138889958218745"
+ },
+ {
+  "file": "r000_001.jpg",
+  "pt": 0,
+  "id": "266149695236943",
+  "creator": "cycloscope",
+  "captured_at": 1452712662000,
+  "compass": 359,
+  "lonlat": [
+   114.207703,
+   4.55981778946
+  ],
+  "page": "https://www.mapillary.com/app/?pKey=266149695236943"
+ },
+ {
+  "file": "r001_002.jpg",
+  "pt": 1,
+  "id": "4140704909329876",
+  "creator": "kaartcam",
+  "captured_at": 1503829497000,
+  "compass": 47.715414131338,
+  "lonlat": [
+   114.2255220562,
+   4.5706693176
+  ],
+  "page": "https://www.mapillary.com/app/?pKey=4140704909329876"
+ },
+ {
+  "file": "r001_003.jpg",
+  "pt": 1,
+  "id": "166513748733328",
+  "creator": "kaartcam",
+  "captured_at": 1503829485000,
+  "compass": 13.140591957189,
+  "lonlat": [
+   114.2247813474,
+   4.5701389946
+  ],
+  "page": "https://www.mapillary.com/app/?pKey=166513748733328"
+ },
+ {
+  "file": "r002_004.jpg",
+  "pt": 2,
+  "id": "301027064988944",
+  "creator": "kaartcam",
+  "captured_at": 1503829516000,
+  "compass": 318.02819355038,
+  "lonlat": [
+   114.2280191928,
+   4.5730436593
+  ],
+  "page": "https://www.mapillary.com/app/?pKey=301027064988944"
+ },
+ {
+  "file": "r002_005.jpg",
+  "pt": 2,
+  "id": "4080264398728595",
+  "creator": "kaartcam",
+  "captured_at": 1503829516000,
+  "compass": 122.87593383441,
+  "lonlat": [
+   114.2280668858,
+   4.5729950443
+  ],
+  "page": "https://www.mapillary.com/app/?pKey=4080264398728595"
+ },
+ {
+  "file": "r003_006.jpg",
+  "pt": 3,
+  "id": "506929274051926",
+  "creator": "kaartcam",
+  "captured_at": 1503829632000,
+  "compass": 70.369905513499,
+  "lonlat": [
+   114.2552539241,
+   4.5801634155
+  ],
+  "page": "https://www.mapillary.com/app/?pKey=506929274051926"
+ },
+ {
+  "file": "r003_007.jpg",
+  "pt": 3,
+  "id": "509741123532327",
+  "creator": "kaartcam",
+  "captured_at": 1503829630000,
+  "compass": 181.84083132994,
+  "lonlat": [
+   114.2547412869,
+   4.5802099351
+  ],
+  "page": "https://www.mapillary.com/app/?pKey=509741123532327"
+ },
+ {
+  "file": "r014_008.jpg",
+  "pt": 14,
+  "id": "301487234889905",
+  "creator": "raito",
+  "captured_at": 1526202949648,
+  "compass": 66.094250345697,
+  "lonlat": [
+   114.4684490149,
+   4.6517772201923
+  ],
+  "page": "https://www.mapillary.com/app/?pKey=301487234889905"
+ },
+ {
+  "file": "r014_009.jpg",
+  "pt": 14,
+  "id": "2806092313054705",
+  "creator": "raito",
+  "captured_at": 1526202948591,
+  "compass": 64.510783885178,
+  "lonlat": [
+   114.4681936234,
+   4.6516640244
+  ],
+  "page": "https://www.mapillary.com/app/?pKey=2806092313054705"
+ },
+ {
+  "file": "r015_010.jpg",
+  "pt": 15,
+  "id": "235042508419431",
+  "creator": "raito",
+  "captured_at": 1526203085660,
+  "compass": 100.38784463611,
+  "lonlat": [
+   114.48926241232,
+   4.6514133761616
+  ],
+  "page": "https://www.mapillary.com/app/?pKey=235042508419431"
+ },
+ {
+  "file": "r015_011.jpg",
+  "pt": 15,
+  "id": "785175275529298",
+  "creator": "raito",
+  "captured_at": 1526203084593,
+  "compass": 100.53572913785,
+  "lonlat": [
+   114.48898023333,
+   4.6514741
+  ],
+  "page": "https://www.mapillary.com/app/?pKey=785175275529298"
+ },
+ {
+  "file": "r016_012.jpg",
+  "pt": 16,
+  "id": "2633278453631545",
+  "creator": "raito",
+  "captured_at": 1526203207591,
+  "compass": 20.645803494824,
+  "lonlat": [
+   114.5174936,
+   4.6581148
+  ],
+  "page": "https://www.mapillary.com/app/?pKey=2633278453631545"
+ },
+ {
+  "file": "r016_013.jpg",
+  "pt": 16,
+  "id": "939325136881596",
+  "creator": "raito",
+  "captured_at": 1526203206572,
+  "compass": 21.840680400921,
+  "lonlat": [
+   114.51742742209,
+   4.6579495607362
+  ],
+  "page": "https://www.mapillary.com/app/?pKey=939325136881596"
+ },
+ {
+  "file": "r023_014.jpg",
+  "pt": 23,
+  "id": "216166919893534",
+  "creator": "raito",
+  "captured_at": 1526203621928,
+  "compass": 25.698961158613,
+  "lonlat": [
+   114.58272689677,
+   4.7363737709678
+  ],
+  "page": "https://www.mapillary.com/app/?pKey=216166919893534"
+ },
+ {
+  "file": "r023_015.jpg",
+  "pt": 23,
+  "id": "487946499056219",
+  "creator": "raito",
+  "captured_at": 1526203620897,
+  "compass": 25.553987270139,
+  "lonlat": [
+   114.5825514955,
+   4.7362831900901
+  ],
+  "page": "https://www.mapillary.com/app/?pKey=487946499056219"
+ },
+ {
+  "file": "r025_016.jpg",
+  "pt": 25,
+  "id": "1905157882966940",
+  "creator": "cycloscope",
+  "captured_at": 1452690064000,
+  "compass": 257.59575691588,
+  "lonlat": [
+   114.6254735,
+   4.7511371666667
+  ],
+  "page": "https://www.mapillary.com/app/?pKey=1905157882966940"
+ },
+ {
+  "file": "r026_017.jpg",
+  "pt": 26,
+  "id": "2899682873609564",
+  "creator": "raito",
+  "captured_at": 1549907608000,
+  "compass": 343.7611046348,
+  "lonlat": [
+   114.62919138889,
+   4.7526697222222
+  ],
+  "page": "https://www.mapillary.com/app/?pKey=2899682873609564"
+ },
+ {
+  "file": "r026_018.jpg",
+  "pt": 26,
+  "id": "4122665374457070",
+  "creator": "raito",
+  "captured_at": 1549907607000,
+  "compass": 344.08902100595,
+  "lonlat": [
+   114.62898805556,
+   4.7526113888889
+  ],
+  "page": "https://www.mapillary.com/app/?pKey=4122665374457070"
+ },
+ {
+  "file": "r027_019.jpg",
+  "pt": 27,
+  "id": "280735770423665",
+  "creator": "raito",
+  "captured_at": 1549907703000,
+  "compass": 328.77938283916,
+  "lonlat": [
+   114.64594638889,
+   4.7631630555556
+  ],
+  "page": "https://www.mapillary.com/app/?pKey=280735770423665"
+ },
+ {
+  "file": "r027_020.jpg",
+  "pt": 27,
+  "id": "267079395107904",
+  "creator": "raito",
+  "captured_at": 1549907702000,
+  "compass": 328.87329397546,
+  "lonlat": [
+   114.64576305556,
+   4.7630530555556
+  ],
+  "page": "https://www.mapillary.com/app/?pKey=267079395107904"
+ },
+ {
+  "file": "r028_021.jpg",
+  "pt": 28,
+  "id": "322052459270879",
+  "creator": "raito",
+  "captured_at": 1549907950000,
+  "compass": 276.47571374286,
+  "lonlat": [
+   114.64890305556,
+   4.8022797222222
+  ],
+  "page": "https://www.mapillary.com/app/?pKey=322052459270879"
+ },
+ {
+  "file": "r028_022.jpg",
+  "pt": 28,
+  "id": "502608770864402",
+  "creator": "raito",
+  "captured_at": 1549907948000,
+  "compass": 276.1936033619,
+  "lonlat": [
+   114.64890138889,
+   4.8021447222222
+  ],
+  "page": "https://www.mapillary.com/app/?pKey=502608770864402"
+ },
+ {
+  "file": "r029_023.jpg",
+  "pt": 29,
+  "id": "298789855157228",
+  "creator": "raito",
+  "captured_at": 1549907786000,
+  "compass": 254.69050000611,
+  "lonlat": [
+   114.65437638889,
+   4.7767130555556
+  ],
+  "page": "https://www.mapillary.com/app/?pKey=298789855157228"
+ },
+ {
+  "file": "r029_024.jpg",
+  "pt": 29,
+  "id": "150313110440073",
+  "creator": "raito",
+  "captured_at": 1549907785000,
+  "compass": 254.93836236639,
+  "lonlat": [
+   114.65441972222,
+   4.7765263888889
+  ],
+  "page": "https://www.mapillary.com/app/?pKey=150313110440073"
+ },
+ {
+  "file": "r031_025.jpg",
+  "pt": 31,
+  "id": "1466541710346765",
+  "creator": "raito",
+  "captured_at": 1549908195000,
+  "compass": 27.619146958114,
+  "lonlat": [
+   114.66762138889,
+   4.8208447222222
+  ],
+  "page": "https://www.mapillary.com/app/?pKey=1466541710346765"
+ },
+ {
+  "file": "r031_026.jpg",
+  "pt": 31,
+  "id": "858796994704298",
+  "creator": "raito",
+  "captured_at": 1549908194000,
+  "compass": 28.667408124584,
+  "lonlat": [
+   114.66752138889,
+   4.8208980555556
+  ],
+  "page": "https://www.mapillary.com/app/?pKey=858796994704298"
+ },
+ {
+  "file": "r032_027.jpg",
+  "pt": 32,
+  "id": "460952311632419",
+  "creator": "raito",
+  "captured_at": 1489333347000,
+  "compass": 18.527905752537,
+  "lonlat": [
+   114.67600305556,
+   4.8191780555555
+  ],
+  "page": "https://www.mapillary.com/app/?pKey=460952311632419"
+ },
+ {
+  "file": "r032_028.jpg",
+  "pt": 32,
+  "id": "950606639099874",
+  "creator": "raito",
+  "captured_at": 1489333346000,
+  "compass": 16.470383384529,
+  "lonlat": [
+   114.67591638889,
+   4.8190980555556
+  ],
+  "page": "https://www.mapillary.com/app/?pKey=950606639099874"
+ },
+ {
+  "file": "r034_029.jpg",
+  "pt": 34,
+  "id": "807387636878305",
+  "creator": "raito",
+  "captured_at": 1549908483000,
+  "compass": 358.18734175873,
+  "lonlat": [
+   114.72231638889,
+   4.8307363888889
+  ],
+  "page": "https://www.mapillary.com/app/?pKey=807387636878305"
+ },
+ {
+  "file": "r034_030.jpg",
+  "pt": 34,
+  "id": "539946614050884",
+  "creator": "raito",
+  "captured_at": 1549908482000,
+  "compass": 358.12094851402,
+  "lonlat": [
+   114.722115,
+   4.8307297222222
+  ],
+  "page": "https://www.mapillary.com/app/?pKey=539946614050884"
+ },
+ {
+  "file": "r043_031.jpg",
+  "pt": 43,
+  "id": "314250990264565",
+  "creator": "raito",
+  "captured_at": 1511623141000,
+  "compass": 118.58291645288,
+  "lonlat": [
+   114.83412638889,
+   4.9391663888889
+  ],
+  "page": "https://www.mapillary.com/app/?pKey=314250990264565"
+ },
+ {
+  "file": "r043_032.jpg",
+  "pt": 43,
+  "id": "501662141275226",
+  "creator": "raito",
+  "captured_at": 1511623139000,
+  "compass": 119.29995156583,
+  "lonlat": [
+   114.83405305556,
+   4.9394380555556
+  ],
+  "page": "https://www.mapillary.com/app/?pKey=501662141275226"
+ },
+ {
+  "file": "r044_033.jpg",
+  "pt": 44,
+  "id": "891031334810180",
+  "creator": "raito",
+  "captured_at": 1545093244667,
+  "compass": 252.47665090328,
+  "lonlat": [
+   114.83644709748,
+   4.9000117909366
+  ],
+  "page": "https://www.mapillary.com/app/?pKey=891031334810180"
+ },
+ {
+  "file": "r044_034.jpg",
+  "pt": 44,
+  "id": "307606084212797",
+  "creator": "raito",
+  "captured_at": 1545093243824,
+  "compass": 252.47220009801,
+  "lonlat": [
+   114.83650125648,
+   4.8998556731827
+  ],
+  "page": "https://www.mapillary.com/app/?pKey=307606084212797"
+ },
+ {
+  "file": "r045_035.jpg",
+  "pt": 45,
+  "id": "2670612866573160",
+  "creator": "raito",
+  "captured_at": 1573394500311,
+  "compass": 155.76814928314,
+  "lonlat": [
+   114.83821049124,
+   4.9264794701794
+  ],
+  "page": "https://www.mapillary.com/app/?pKey=2670612866573160"
+ },
+ {
+  "file": "r045_036.jpg",
+  "pt": 45,
+  "id": "2907875206144899",
+  "creator": "raito",
+  "captured_at": 1573125376062,
+  "compass": 283.84167311221,
+  "lonlat": [
+   114.83814997222,
+   4.926955
+  ],
+  "page": "https://www.mapillary.com/app/?pKey=2907875206144899"
+ },
+ {
+  "file": "r046_037.jpg",
+  "pt": 46,
+  "id": "354272846222308",
+  "creator": "raito",
+  "captured_at": 1553440692000,
+  "compass": 324.64403917412,
+  "lonlat": [
+   114.83938805556,
+   4.886
+  ],
+  "page": "https://www.mapillary.com/app/?pKey=354272846222308"
+ },
+ {
+  "file": "r046_038.jpg",
+  "pt": 46,
+  "id": "1164749994022376",
+  "creator": "raito",
+  "captured_at": 1489326707000,
+  "compass": 195.54901644097,
+  "lonlat": [
+   114.839475,
+   4.8857813888889
+  ],
+  "page": "https://www.mapillary.com/app/?pKey=1164749994022376"
+ },
+ {
+  "file": "r047_039.jpg",
+  "pt": 47,
+  "id": "1357800524575507",
+  "creator": "raito",
+  "captured_at": 1560938888000,
+  "compass": 0,
+  "lonlat": [
+   114.84669972219,
+   4.8651713888611
+  ],
+  "page": "https://www.mapillary.com/app/?pKey=1357800524575507"
+ },
+ {
+  "file": "r047_040.jpg",
+  "pt": 47,
+  "id": "1014122912453194",
+  "creator": "raito",
+  "captured_at": 1560938887000,
+  "compass": 0,
+  "lonlat": [
+   114.84675138889,
+   4.8653080555278
+  ],
+  "page": "https://www.mapillary.com/app/?pKey=1014122912453194"
+ },
+ {
+  "file": "r048_041.jpg",
+  "pt": 48,
+  "id": "265480521942877",
+  "creator": "raito",
+  "captured_at": 1560938855000,
+  "compass": 232.55281082875,
+  "lonlat": [
+   114.84798638886,
+   4.8688580555556
+  ],
+  "page": "https://www.mapillary.com/app/?pKey=265480521942877"
+ },
+ {
+  "file": "r048_042.jpg",
+  "pt": 48,
+  "id": "190052669644849",
+  "creator": "raito",
+  "captured_at": 1560938852000,
+  "compass": 0,
+  "lonlat": [
+   114.84824138886,
+   4.8689130555556
+  ],
+  "page": "https://www.mapillary.com/app/?pKey=190052669644849"
+ },
+ {
+  "file": "r054_043.jpg",
+  "pt": 54,
+  "id": "220253236195662",
+  "creator": "raito",
+  "captured_at": 1532272279000,
+  "compass": 292.74852990576,
+  "lonlat": [
+   114.88408472222,
+   4.932775
+  ],
+  "page": "https://www.mapillary.com/app/?pKey=220253236195662"
+ },
+ {
+  "file": "r054_044.jpg",
+  "pt": 54,
+  "id": "467809031113767",
+  "creator": "raito",
+  "captured_at": 1532272197000,
+  "compass": 127.82085910278,
+  "lonlat": [
+   114.88457138889,
+   4.93242
+  ],
+  "page": "https://www.mapillary.com/app/?pKey=467809031113767"
+ },
+ {
+  "file": "r056_045.jpg",
+  "pt": 56,
+  "id": "318314343021951",
+  "creator": "kaartcam",
+  "captured_at": 1503552427000,
+  "compass": 332.1138915785,
+  "lonlat": [
+   114.8906102311,
+   4.9790564273
+  ],
+  "page": "https://www.mapillary.com/app/?pKey=318314343021951"
+ },
+ {
+  "file": "r056_046.jpg",
+  "pt": 56,
+  "id": "1406291876372975",
+  "creator": "kaartcam",
+  "captured_at": 1503552424000,
+  "compass": 58.099043249292,
+  "lonlat": [
+   114.8899648245,
+   4.9786955025
+  ],
+  "page": "https://www.mapillary.com/app/?pKey=1406291876372975"
+ },
+ {
+  "file": "r058_047.jpg",
+  "pt": 58,
+  "id": "314766773501731",
+  "creator": "raito",
+  "captured_at": 1532272380000,
+  "compass": 31.54815179802,
+  "lonlat": [
+   114.89308138889,
+   4.9330380555556
+  ],
+  "page": "https://www.mapillary.com/app/?pKey=314766773501731"
+ },
+ {
+  "file": "r058_048.jpg",
+  "pt": 58,
+  "id": "622084812525012",
+  "creator": "raito",
+  "captured_at": 1532272379000,
+  "compass": 32.177052756784,
+  "lonlat": [
+   114.89292305556,
+   4.9329980555556
+  ],
+  "page": "https://www.mapillary.com/app/?pKey=622084812525012"
+ },
+ {
+  "file": "r059_049.jpg",
+  "pt": 59,
+  "id": "514887242968504",
+  "creator": "kaartcam",
+  "captured_at": 1503552439000,
+  "compass": 338.57205710783,
+  "lonlat": [
+   114.8934537917,
+   4.9804324005
+  ],
+  "page": "https://www.mapillary.com/app/?pKey=514887242968504"
+ },
+ {
+  "file": "r059_050.jpg",
+  "pt": 59,
+  "id": "2935499546773288",
+  "creator": "kaartcam",
+  "captured_at": 1503552439000,
+  "compass": 69.774883421758,
+  "lonlat": [
+   114.893490253,
+   4.9804365914
+  ],
+  "page": "https://www.mapillary.com/app/?pKey=2935499546773288"
+ },
+ {
+  "file": "r060_051.jpg",
+  "pt": 60,
+  "id": "853622165566026",
+  "creator": "raito",
+  "captured_at": 1532272402000,
+  "compass": 9.4382528601012,
+  "lonlat": [
+   114.89627305556,
+   4.9344897222222
+  ],
+  "page": "https://www.mapillary.com/app/?pKey=853622165566026"
+ },
+ {
+  "file": "r060_052.jpg",
+  "pt": 60,
+  "id": "160326829365302",
+  "creator": "kaartcam",
+  "captured_at": 1503541389000,
+  "compass": 55.120638016422,
+  "lonlat": [
+   114.8962614778,
+   4.9344714917
+  ],
+  "page": "https://www.mapillary.com/app/?pKey=160326829365302"
+ },
+ {
+  "file": "r061_053.jpg",
+  "pt": 61,
+  "id": "511644643300776",
+  "creator": "kaartcam",
+  "captured_at": 1503552535000,
+  "compass": 163.94589240484,
+  "lonlat": [
+   114.9169931095,
+   4.9879237264
+  ],
+  "page": "https://www.mapillary.com/app/?pKey=511644643300776"
+ },
+ {
+  "file": "r061_054.jpg",
+  "pt": 61,
+  "id": "225650638898584",
+  "creator": "kaartcam",
+  "captured_at": 1503552535000,
+  "compass": 68.269580333525,
+  "lonlat": [
+   114.9170226138,
+   4.9879167695
+  ],
+  "page": "https://www.mapillary.com/app/?pKey=225650638898584"
+ },
+ {
+  "file": "r062_055.jpg",
+  "pt": 62,
+  "id": "169887821685616",
+  "creator": "raito",
+  "captured_at": 1532273766000,
+  "compass": 160.27475578063,
+  "lonlat": [
+   114.917475,
+   4.9492647222222
+  ],
+  "page": "https://www.mapillary.com/app/?pKey=169887821685616"
+ },
+ {
+  "file": "r062_056.jpg",
+  "pt": 62,
+  "id": "166374505394337",
+  "creator": "raito",
+  "captured_at": 1532273765000,
+  "compass": 160.7808457056,
+  "lonlat": [
+   114.91753638889,
+   4.949415
+  ],
+  "page": "https://www.mapillary.com/app/?pKey=166374505394337"
+ },
+ {
+  "file": "r063_057.jpg",
+  "pt": 63,
+  "id": "302874817972881",
+  "creator": "kaartcam",
+  "captured_at": 1503462047000,
+  "compass": 293.82614866447,
+  "lonlat": [
+   114.9197470676,
+   4.9107987341
+  ],
+  "page": "https://www.mapillary.com/app/?pKey=302874817972881"
+ },
+ {
+  "file": "r063_058.jpg",
+  "pt": 63,
+  "id": "136720298498010",
+  "creator": "kaartcam",
+  "captured_at": 1503462045000,
+  "compass": 45.149571267977,
+  "lonlat": [
+   114.9197650049,
+   4.9107253086
+  ],
+  "page": "https://www.mapillary.com/app/?pKey=136720298498010"
+ },
+ {
+  "file": "r064_059.jpg",
+  "pt": 64,
+  "id": "1428977674109224",
+  "creator": "raito",
+  "captured_at": 1532613732000,
+  "compass": 176.64906968152,
+  "lonlat": [
+   114.92097138886,
+   4.8970613888611
+  ],
+  "page": "https://www.mapillary.com/app/?pKey=1428977674109224"
+ },
+ {
+  "file": "r064_060.jpg",
+  "pt": 64,
+  "id": "329401308520794",
+  "creator": "kaartcam",
+  "captured_at": 1503457114000,
+  "compass": 302.01096372028,
+  "lonlat": [
+   114.9206133373,
+   4.8968893848
+  ],
+  "page": "https://www.mapillary.com/app/?pKey=329401308520794"
+ },
+ {
+  "file": "r066_061.jpg",
+  "pt": 66,
+  "id": "2992250864434510",
+  "creator": "kaartcam",
+  "captured_at": 1503467121000,
+  "compass": 307.68241449748,
+  "lonlat": [
+   114.939310262,
+   4.9472079612
+  ],
+  "page": "https://www.mapillary.com/app/?pKey=2992250864434510"
+ },
+ {
+  "file": "r066_062.jpg",
+  "pt": 66,
+  "id": "158466492884119",
+  "creator": "kaartcam",
+  "captured_at": 1503467121000,
+  "compass": 123.79823604929,
+  "lonlat": [
+   114.9393002037,
+   4.9471787922
+  ],
+  "page": "https://www.mapillary.com/app/?pKey=158466492884119"
+ },
+ {
+  "file": "r067_063.jpg",
+  "pt": 67,
+  "id": "2637215459757907",
+  "creator": "kaartcam",
+  "captured_at": 1503559816000,
+  "compass": 42.509622131912,
+  "lonlat": [
+   114.9479266908,
+   4.9554224778
+  ],
+  "page": "https://www.mapillary.com/app/?pKey=2637215459757907"
+ },
+ {
+  "file": "r067_064.jpg",
+  "pt": 67,
+  "id": "216844663262420",
+  "creator": "kaartcam",
+  "captured_at": 1503559816000,
+  "compass": 310.96334370731,
+  "lonlat": [
+   114.9479325581,
+   4.9554371461
+  ],
+  "page": "https://www.mapillary.com/app/?pKey=216844663262420"
+ },
+ {
+  "file": "r068_065.jpg",
+  "pt": 68,
+  "id": "2589558001345159",
+  "creator": "kaartcam",
+  "captured_at": 1503561302000,
+  "compass": 358.2930578308,
+  "lonlat": [
+   114.9557423964,
+   4.9866240285
+  ],
+  "page": "https://www.mapillary.com/app/?pKey=2589558001345159"
+ },
+ {
+  "file": "r068_066.jpg",
+  "pt": 68,
+  "id": "192648592709226",
+  "creator": "kaartcam",
+  "captured_at": 1503561302000,
+  "compass": 123.53043836733,
+  "lonlat": [
+   114.955721274,
+   4.9865775928
+  ],
+  "page": "https://www.mapillary.com/app/?pKey=192648592709226"
+ },
+ {
+  "file": "r069_067.jpg",
+  "pt": 69,
+  "id": "217889083132687",
+  "creator": "raito",
+  "captured_at": 1533220278000,
+  "compass": 79.87593820077,
+  "lonlat": [
+   114.95983305556,
+   4.9526330555556
+  ],
+  "page": "https://www.mapillary.com/app/?pKey=217889083132687"
+ },
+ {
+  "file": "r069_068.jpg",
+  "pt": 69,
+  "id": "1347941342241750",
+  "creator": "raito",
+  "captured_at": 1533220277000,
+  "compass": 64.109080869571,
+  "lonlat": [
+   114.95972638889,
+   4.9526980555556
+  ],
+  "page": "https://www.mapillary.com/app/?pKey=1347941342241750"
+ },
+ {
+  "file": "r070_069.jpg",
+  "pt": 70,
+  "id": "1384960191854465",
+  "creator": "kaartcam",
+  "captured_at": 1503564291000,
+  "compass": 12.770143075672,
+  "lonlat": [
+   114.9611948244,
+   4.9844308197
+  ],
+  "page": "https://www.mapillary.com/app/?pKey=1384960191854465"
+ },
+ {
+  "file": "r070_070.jpg",
+  "pt": 70,
+  "id": "176587054350373",
+  "creator": "kaartcam",
+  "captured_at": 1503564289000,
+  "compass": 350.72153894783,
+  "lonlat": [
+   114.9610984325,
+   4.9844178278
+  ],
+  "page": "https://www.mapillary.com/app/?pKey=176587054350373"
+ },
+ {
+  "file": "r071_071.jpg",
+  "pt": 71,
+  "id": "1174850992936907",
+  "creator": "raito",
+  "captured_at": 1560937611000,
+  "compass": 71.223309730239,
+  "lonlat": [
+   114.92715138886,
+   4.9046513888889
+  ],
+  "page": "https://www.mapillary.com/app/?pKey=1174850992936907"
+ },
+ {
+  "file": "r071_072.jpg",
+  "pt": 71,
+  "id": "1455479571472016",
+  "creator": "raito",
+  "captured_at": 1560937605000,
+  "compass": 71.342982909525,
+  "lonlat": [
+   114.92702472222,
+   4.9049447222222
+  ],
+  "page": "https://www.mapillary.com/app/?pKey=1455479571472016"
+ },
+ {
+  "file": "r072_073.jpg",
+  "pt": 72,
+  "id": "1156423204770903",
+  "creator": "kaartcam",
+  "captured_at": 1503453331000,
+  "compass": 284.37952961766,
+  "lonlat": [
+   114.9400353804,
+   4.8894467577
+  ],
+  "page": "https://www.mapillary.com/app/?pKey=1156423204770903"
+ },
+ {
+  "file": "r072_074.jpg",
+  "pt": 72,
+  "id": "262229232313789",
+  "creator": "kaartcam",
+  "captured_at": 1503453331000,
+  "compass": 105.69941061636,
+  "lonlat": [
+   114.9400917068,
+   4.8894268088
+  ],
+  "page": "https://www.mapillary.com/app/?pKey=262229232313789"
+ },
+ {
+  "file": "r073_075.jpg",
+  "pt": 73,
+  "id": "984616769011777",
+  "creator": "raito",
+  "captured_at": 1511453548000,
+  "compass": 176.90788967254,
+  "lonlat": [
+   114.94688972222,
+   4.9104063888889
+  ],
+  "page": "https://www.mapillary.com/app/?pKey=984616769011777"
+ },
+ {
+  "file": "r073_076.jpg",
+  "pt": 73,
+  "id": "134982205243881",
+  "creator": "raito",
+  "captured_at": 1511453547000,
+  "compass": 176.96391859894,
+  "lonlat": [
+   114.946995,
+   4.9105180555555
+  ],
+  "page": "https://www.mapillary.com/app/?pKey=134982205243881"
+ },
+ {
+  "file": "r074_077.jpg",
+  "pt": 74,
+  "id": "2831220880540057",
+  "creator": "kaartcam",
+  "captured_at": 1503378610000,
+  "compass": 165.26299331644,
+  "lonlat": [
+   114.9591383245,
+   4.9293331336
+  ],
+  "page": "https://www.mapillary.com/app/?pKey=2831220880540057"
+ },
+ {
+  "file": "r074_078.jpg",
+  "pt": 74,
+  "id": "166331355419189",
+  "creator": "kaartcam",
+  "captured_at": 1503378609000,
+  "compass": 266.20381618577,
+  "lonlat": [
+   114.9592259154,
+   4.9293714389
+  ],
+  "page": "https://www.mapillary.com/app/?pKey=166331355419189"
+ },
+ {
+  "file": "r076_079.jpg",
+  "pt": 76,
+  "id": "300402194955247",
+  "creator": "raito",
+  "captured_at": 1582207415000,
+  "compass": 331.56608274209,
+  "lonlat": [
+   114.911105,
+   4.86926
+  ],
+  "page": "https://www.mapillary.com/app/?pKey=300402194955247"
+ },
+ {
+  "file": "r076_080.jpg",
+  "pt": 76,
+  "id": "311186383790001",
+  "creator": "raito",
+  "captured_at": 1582207414000,
+  "compass": 331.64502525427,
+  "lonlat": [
+   114.91097638889,
+   4.8691913888889
+  ],
+  "page": "https://www.mapillary.com/app/?pKey=311186383790001"
+ }
+]
