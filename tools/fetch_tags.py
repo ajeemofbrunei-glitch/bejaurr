@@ -67,8 +67,19 @@ for e in els:
     pts = [xy(p['lat'], p['lon']) for p in g]
     areas.append(k + '|' + ' '.join('%d,%d' % p for p in pts))
 print('areas', len(areas), collections.Counter(a[0] for a in areas))
+# roundabouts and other closed road loops: the main map lost them when its lines were simplified
+rings = []
+els = q(f'way["highway"~"^(motorway|trunk|primary|secondary|tertiary|residential|unclassified|living_street)(_link)?$"]["junction"~"^(roundabout|circular)$"]({S},{W},{N},{E});out geom tags;')
+for e in els:
+    g = e.get('geometry') or []
+    if len(g) < 3: continue
+    h = e['tags'].get('highway', '').replace('_link', '')
+    c = {'motorway': 'P', 'trunk': 'P', 'primary': 'P', 'secondary': 'S', 'tertiary': 'T'}.get(h, 'R')
+    rings.append(c + '|' + ' '.join('%d,%d' % xy(p['lat'], p['lon']) for p in g))
+print('rings', len(rings))
 with open(OUT, 'w') as f:
     f.write('// Extra OpenStreetMap tags for Bejaurr: building kinds and levels, road bridges and tunnels, housing, shop and industry areas.\n// Map data (c) OpenStreetMap contributors, ODbL 1.0, https://www.openstreetmap.org/copyright\n')
     f.write('window.BEJ_BTAG = "' + ' '.join(blds) + '";\n')
     f.write('window.BEJ_BRIDGE = `' + '\n'.join(roads) + '`;\n')
     f.write('window.BEJ_AREA = `' + '\n'.join(areas) + '`;\n')
+    f.write('window.BEJ_RING = `' + '\n'.join(rings) + '`;\n')
