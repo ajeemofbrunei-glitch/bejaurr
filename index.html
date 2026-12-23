@@ -865,12 +865,12 @@ function impostor(id, list) {
     const im = new THREE.InstancedMesh(g, mat, part.length); let cx = 0, cy = 0, cz = 0;
     part.forEach(([x, y, hgt], i) => { const sc = hgt / info.h, z = H(x, y) - .15; m.compose(new THREE.Vector3(x, z, y), q, new THREE.Vector3(sc, sc, sc)); im.setMatrixAt(i, m); yaw[i] = rnd() * 6.283; cx += x; cy += z; cz += y; });
     const [ix, iy] = k.split(',').map(Number); cx = (ix + .5) * 700; cy /= part.length; cz = (iy + .5) * 700; g.boundingSphere = new THREE.Sphere(new THREE.Vector3(cx, cy, cz), 560);
-    im.customDepthMaterial = dmat; im.castShadow = true; im.receiveShadow = false; im.frustumCulled = !/cull=0|fr=0/.test(location.search); im.userData.c = [cx, cz]; plantTiles.push(im); scene.add(im); first = first || im; }
+    im.customDepthMaterial = dmat; im.castShadow = true; im.receiveShadow = false; im.frustumCulled = true; im.userData.c = [cx, cz]; plantTiles.push(im); scene.add(im); first = first || im; }
   return first;
 }
 const plantTiles = [];
 let plantAt = [1e9, 1e9];
-function updatePlants(px, py) { if (/cull=0/.test(location.search)) return; if (Math.hypot(px - plantAt[0], py - plantAt[1]) < 80) return; plantAt = [px, py]; const far = (MOBILE ? 2100 : 2700) ** 2;
+function updatePlants(px, py) { if (Math.hypot(px - plantAt[0], py - plantAt[1]) < 80) return; plantAt = [px, py]; const far = (MOBILE ? 2100 : 2700) ** 2;
   for (const im of plantTiles) { const dx = im.userData.c[0] - px, dy = im.userData.c[1] - py; im.visible = dx * dx + dy * dy < far; } }
 const trees = [];
 seed = 5;
@@ -2452,7 +2452,7 @@ function frame(now) {
   sunSprite.position.set(camPos.x + sd[0] * 4000, sd[1] * 4000, camPos.z + sd[2] * 4000);
   for (const j of jacks) j.beam.rotation.z = Math.sin(t * j.sp + j.ph) * .26;
   for (const c of clouds.children) { const u = c.userData; if (u.bx === undefined) { u.bx = c.position.x; u.bz = c.position.z; } c.position.x = S.x + ((u.bx + t * 3 - S.x) % 10000 + 15000) % 10000 - 5000; c.position.z = S.y + ((u.bz - S.y) % 9000 + 13500) % 9000 - 4500; }
-  updateGrass(S.x, S.y); updatePlants(S.x, S.y);
+  updateGrass(S.x, S.y); updatePlants(camPos.x, camPos.z);
   if (rain.visible) updateRain(dt, camPos.x, camPos.z, fx * S.v, fy * S.v);
   // engine sound: a simple automatic gearbox drives the pitch
   const v = Math.abs(S.v), gs = c.vmax / 5.5, gear = S.v < -.3 ? 0 : Math.min(6, 1 + Math.floor(v / gs)), manualNow = S.manual && !S.auto, rpm = manualNow ? manualRpm(c, IN.gas || 0) : gear ? 900 + ((v - (gear - 1) * gs) / gs) * 4800 + (gear > 1 ? 1200 : 0) : 900 + v * 300;
