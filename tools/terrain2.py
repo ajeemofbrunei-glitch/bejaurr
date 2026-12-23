@@ -13,7 +13,7 @@ LON0, LAT0 = 114.3175, 4.605
 KX = 111320 * math.cos(math.radians(LAT0)); KY = 110574
 STEP, T = 30, 32
 X0, Y0 = -17280, -43200
-NX, NY = 84 * T, 52 * T          # 2688 x 1664 cells
+NX, NY = 98 * T, 52 * T          # 3136 x 1664 cells: Kuala Belait to Bandar and Sungai Tilong
 Z = 13
 
 src = open(DATA).read()
