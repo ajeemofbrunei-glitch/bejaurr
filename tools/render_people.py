@@ -21,6 +21,23 @@ if hi:
         if o not in hi: bpy.data.objects.remove(o, do_unlink=True)
     meshes = hi
 print('meshes', [o.name for o in meshes])
+# the files point at textures on the machine they were made on: find each by name in the avatar's own folder
+import os, glob
+root = os.path.dirname(os.path.dirname(os.path.abspath(av)))
+files = {os.path.splitext(os.path.basename(f))[0].lower(): f for f in glob.glob(root + '/**/*.*', recursive=True) if f.lower().endswith(('.tga', '.png', '.jpg', '.jpeg', '.dds'))}
+for im in bpy.data.images:
+    base = os.path.splitext(os.path.basename(im.filepath.replace('\\', '/')))[0].lower()
+    if base in files: im.filepath = files[base]; im.reload(); print('texture', base)
+    else: print('texture missing', im.filepath)
+# hair cards: let the opacity picture cut them out
+for m in bpy.data.materials:
+    if not m.use_nodes: continue
+    nt = m.node_tree; bsdf = next((n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED'), None)
+    if not bsdf: continue
+    bsdf.inputs['Roughness'].default_value = .7
+    for n in nt.nodes:
+        if n.type == 'TEX_IMAGE' and n.image and 'opacity' in n.image.name.lower() and 'color' in n.image.name.lower():
+            nt.links.new(n.outputs['Alpha'], bsdf.inputs['Alpha']); m.blend_method = 'HASHED'
 before = set(sc.objects)
 bpy.ops.import_scene.fbx(filepath=anim)
 new = [o for o in sc.objects if o not in before]
@@ -38,7 +55,7 @@ def pts():
         me = o.evaluated_get(dg).to_mesh(); co = np.empty(len(me.vertices) * 3, np.float32); me.vertices.foreach_get('co', co); co = co.reshape(-1, 3)
         M = np.array(o.matrix_world, np.float32); P.append(co @ M[:3, :3].T + M[:3, 3]); o.evaluated_get(dg).to_mesh_clear()
     return np.concatenate(P)
-def fr(f): return f0 + (f1 - f0) * f / frames
+def fr(f): return f0 + 1 + (f1 - f0 - 1) * f / frames  # the first frame of these files is the bind pose
 # which way does it walk? turn it to walk toward -Y
 sc.frame_set(int(fr(0))); a = pts(); sc.frame_set(int(f1)); b = pts()
 d = np.median(b[:, :2], 0) - np.median(a[:, :2], 0)
