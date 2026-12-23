@@ -869,8 +869,8 @@ function impostor(id, list) {
   return first;
 }
 const plantTiles = [];
-let plantTick = 0;
-function updatePlants(px, py) { if ((plantTick++ & 15) && plantTick > 2) return; const far = (MOBILE ? 2100 : 2700) ** 2;
+let plantAt = [1e9, 1e9];
+function updatePlants(px, py) { if (Math.hypot(px - plantAt[0], py - plantAt[1]) < 80) return; plantAt = [px, py]; const far = (MOBILE ? 2100 : 2700) ** 2;
   for (const im of plantTiles) { const dx = im.userData.c[0] - px, dy = im.userData.c[1] - py; im.visible = dx * dx + dy * dy < far; } }
 const trees = [];
 seed = 5;
