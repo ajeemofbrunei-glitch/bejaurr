@@ -169,7 +169,7 @@ for rid in sorted(wrels):
         c = clip(r[:-1])
         print('  ring', len(r), 'clipped', len(c))
         if len(c) < 3: continue
-        c = rdp(c + [c[0]], 4)
+        h = len(c) // 2; c = rdp(c[:h + 1], 4)[:-1] + rdp(c[h:] + [c[0]], 4)  # each half on its own, or a closed ring shrinks to one point
         if len(c) < 4: continue
         if c[0] != c[-1]: c.append(c[0])
         ways.append('W|' + ' '.join(f"{round(x)},{round(y)}" for x, y in c)); nring += 1
