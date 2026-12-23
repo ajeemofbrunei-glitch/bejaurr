@@ -354,6 +354,7 @@ body.ingarage .hud,body.ingarage #lookB,body.ingarage #rtbCard,body.ingarage #ra
 
 <script src="data-bn.js"></script>
 <script src="data-tags.js"></script>
+<script src="data-poi.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 addEventListener('error', e => { document.documentElement.dataset.err = (e.message || 'error') + ' @' + (e.lineno || 0); });
@@ -453,6 +454,9 @@ for (const w of roads) { if (isTrunk(w) || !(w.t === 'R' || (w.t === 'T' && !w.n
     if (h && Math.hypot(h[0] - e0[0], h[1] - e0[1]) > 30 && Math.hypot(h[0] - e1[0], h[1] - e1[1]) > 30) (w.cut || (w.cut = [])).push(h); } } }
 // a road that crosses a dual-carriageway highway flat in the map (passing right through, or two roads meeting there from
 // opposite sides): on Brunei's highways these are bridges, so the road passes under and the highway runs on unbroken
+// traffic lights from the map (OpenStreetMap highway=traffic_signals)
+const SIGN0 = (window.BEJ_SIG || '').split(' ').filter(Boolean).map(t => t.split(',').map(Number));
+const nearSig = (x, y, r) => SIGN0.some(q => Math.abs(q[0] - x) < r && Math.abs(q[1] - y) < r);
 const XCUT = [];
 { const tk = new Map(), key = (x, y) => Math.round(x / 3) + ',' + Math.round(y / 3);
   for (const w of roads) if (isTrunk(w)) w.p.forEach((q, k) => { for (const dx of [-1, 0, 1]) for (const dy of [-1, 0, 1]) { const kk = (Math.round(q[0] / 3) + dx) + ',' + (Math.round(q[1] / 3) + dy); if (!tk.has(kk)) tk.set(kk, { w, k }); } });
@@ -462,7 +466,7 @@ const XCUT = [];
     for (const sg of segs.near(x, y, 1)) { if (!sg.trunk || sg.wid === T.w) continue; const sl = Math.hypot(sg.bx - sg.ax, sg.by - sg.ay) || 1; if (Math.abs(((sg.bx - sg.ax) * (b[0] - a[0]) + (sg.by - sg.ay) * (b[1] - a[1])) / sl / l) < .85) continue; const d = segDist(sg, x, y).d; if (d > 8 && d < 40) return true; } return false; };
   const ends = new Map();
   for (const w of roads) { if (isTrunk(w) || w.ring) continue; const n = w.p.length;
-    w.p.forEach((q, k) => { const T = tk.get(key(q[0], q[1])); if (!T || !dual(T, q[0], q[1])) return;
+    w.p.forEach((q, k) => { const T = tk.get(key(q[0], q[1])); if (!T || !dual(T, q[0], q[1]) || nearSig(q[0], q[1], 60)) return;
       if (k > 0 && k < n - 1) { const s1 = sideOf(T, k, w.p[k - 1][0], w.p[k - 1][1]), s2 = sideOf(T, k, w.p[k + 1][0], w.p[k + 1][1]); if (s1 && s2 && s1 !== s2) { (w.cut || (w.cut = [])).push([q[0], q[1]]); XCUT.push([q[0], q[1]]); } }
       else { const nb = k ? w.p[k - 1] : w.p[1], sd = sideOf(T, k, nb[0], nb[1]), kk = key(q[0], q[1]); let a = ends.get(kk); if (!a) ends.set(kk, a = []); a.push({ w, q, sd }); } }); }
   for (const a of ends.values()) if (a.some(o => o.sd > 0) && a.some(o => o.sd < 0)) for (const o of a) { (o.w.cut || (o.w.cut = [])).push([o.q[0], o.q[1]]); XCUT.push([o.q[0], o.q[1]]); } }
@@ -810,7 +814,7 @@ const kindOf = b => { let best = null, bd = Math.max(b.hw, b.hd) + 3; for (const
   return { k: area < 230 || (area < 450 && inRes(b.x, b.y)) ? 'h' : 'y', lv }; };
 const HOUSE_WALL = [0xf4e3b5, 0xdcebcf, 0xd2e2ef, 0xf2d6c6, 0xf8f4ea, 0xe8dbee, 0xf6e6a6, 0xd8ebe3, 0xf0efe8, 0xe9f0c8];
 const HOUSE_ROOF = [0xa63d2c, 0x2f5f8f, 0x3d6e3f, 0x7a3b2e, 0x8a8f96, 0xb24a2c, 0x1f4f6e, 0x5d4637];
-const domes = [], pillars = [];
+const domes = [], pillars = [], fences = [];
 {
   const wallG = new THREE.BoxGeometry(1, 1, 1); wallG.translate(0, .5, 0);
   // a hipped roof: a ridge along local x, sloping ends; built in a 1 x 1 x 1 box, stretched to each house
@@ -848,18 +852,22 @@ const domes = [], pillars = [];
       // a house that faces a road within 25 m gets a car porch on that side
       if (house && rd && rd.d < Math.max(b.hw, b.hd) + 25 && area > 50) { const dx = rd.px - b.x, dy = rd.py - b.y, u = dx * b.c + dy * b.s, w = -dx * b.s + dy * b.c, side = Math.abs(u) / b.hw > Math.abs(w) / b.hd;
         const len = side ? b.d : b.w, pw = Math.min(len * .55, 6), off = (side ? b.hw : b.hd) + 1.6, lx = side ? Math.sign(u) * off : (rnd() - .5) * (len - pw) * .5, lz = side ? (rnd() - .5) * (len - pw) * .5 : Math.sign(w) * off;
-        porch = { x: b.x + lx * b.c - lz * b.s, y: b.y + lx * b.s + lz * b.c, a: side ? b.a + (u > 0 ? 0 : Math.PI) : b.a + (w > 0 ? Math.PI / 2 : -Math.PI / 2), w: pw }; }
+        porch = { x: b.x + lx * b.c - lz * b.s, y: b.y + lx * b.s + lz * b.c, a: side ? b.a + (u > 0 ? 0 : Math.PI) : b.a + (w > 0 ? Math.PI / 2 : -Math.PI / 2), w: pw };
+        // a low front wall with a gate gap at the porch, like most Brunei homes, where there's room before the road
+        const fo = (side ? b.hw : b.hd) + 5.6, flen = (side ? b.d : b.w) + 2, g0 = side ? lz : lx, sg2 = side ? Math.sign(u) || 1 : Math.sign(w) || 1;
+        for (const [t0, t1] of [[-flen / 2, g0 - 1.7], [g0 + 1.7, flen / 2]]) { if (t1 - t0 < 1) continue; const tm = (t0 + t1) / 2, fx2 = side ? sg2 * fo : tm, fz2 = side ? tm : sg2 * fo, wx = b.x + fx2 * b.c - fz2 * b.s, wy = b.y + fx2 * b.s + fz2 * b.c;
+          let clear = true; for (const sgm of segs.near(wx, wy, 1)) if (segDist(sgm, wx, wy).d < sgm.w / 2 + 1.2) clear = false; if (clear && !nearBuilding(wx, wy, .3)) fences.push([wx, wy, side ? b.a + Math.PI / 2 : b.a, t1 - t0]); } }
       b.h = h; kinds[i] = house || kd === 'm' ? 1 : kd === 'i' ? 2 : 0;
       q.setFromEuler(e.set(0, -b.a, 0));
       const hb = Math.min(H(b.x - b.hw, b.y - b.hd), H(b.x + b.hw, b.y + b.hd), H(b.x, b.y)), top = H(b.x, b.y) + h;
       const wc = house ? HOUSE_WALL[Math.floor(rnd() * HOUSE_WALL.length)] : kd === 'i' ? [0xc9ced3, 0xb9c4cc, 0xd8d4c8][Math.floor(rnd() * 3)] : kd === 'm' ? 0xf7f5ef : WALL[Math.floor(rnd() * WALL.length)];
       if (kd === 'r') { m.compose(V(b.x, top - .5, b.y), q, V(b.w * .98, .5, b.d * .98)); walls.setMatrixAt(i, m); walls.setColorAt(i, L(0xf2f2f0)); for (const [sx, sz] of [[-.4, -.4], [.4, -.4], [.4, .4], [-.4, .4]]) pillars.push([b.x + sx * b.w * b.c - sz * b.d * b.s, b.y + sx * b.w * b.s + sz * b.d * b.c, hb, top - .5]); }
       else { m.compose(V(b.x, hb - 1.2, b.y), q, V(b.w, top - hb + 1.2, b.d)); walls.setMatrixAt(i, m); walls.setColorAt(i, L(wc)); }
-      if (big || kd === 'r' || kd === 'm' || kd === 'a' && area > 600) { if (kd !== 'r') { m.compose(V(b.x, top, b.y), q, V(b.w * .98, .45, b.d * .98)); flats.setMatrixAt(i, m); } else flats.setMatrixAt(i, zero); roofs.setMatrixAt(i, zero); flats.setColorAt(i, L(0x9aa0a6)); roofs.setColorAt(i, L(0x9aa0a6));
+      if (big || kd === 'r' || kd === 'm' || (!house && kd !== 'g' && kd !== 'i')) { if (kd !== 'r') { m.compose(V(b.x, top, b.y), q, V(b.w * .98, .45, b.d * .98)); flats.setMatrixAt(i, m); } else flats.setMatrixAt(i, zero); roofs.setMatrixAt(i, zero); flats.setColorAt(i, L(0x9aa0a6)); roofs.setColorAt(i, L(0x9aa0a6));
         if (kd === 'm') domes.push([b.x, b.y, top + .45, Math.min(b.w, b.d) * .34]); }
       else { // the hipped roof runs along the longer side, with eaves; houses get a steeper roof
-        const lw = b.w >= b.d, rq = lw ? q : new THREE.Quaternion().setFromEuler(new THREE.Euler(0, -b.a - Math.PI / 2, 0)), L1 = (lw ? b.w : b.d) + (house ? 1.3 : .9), L2 = (lw ? b.d : b.w) + (house ? 1.3 : .9);
-        m.compose(V(b.x, top - .05, b.y), rq, V(L1, Math.min(b.w, b.d) * (house ? .3 : .24), L2)); roofs.setMatrixAt(i, m); flats.setMatrixAt(i, zero); const rc = L(house ? HOUSE_ROOF[Math.floor(rnd() * HOUSE_ROOF.length)] : ROOF[Math.floor(rnd() * ROOF.length)]); roofs.setColorAt(i, rc); flats.setColorAt(i, rc); }
+        const lw = b.w >= b.d, rq = lw ? q : new THREE.Quaternion().setFromEuler(new THREE.Euler(0, -b.a - Math.PI / 2, 0)), L1 = (lw ? b.w : b.d) + (house ? 1.8 : .9), L2 = (lw ? b.d : b.w) + (house ? 1.8 : .9);
+        m.compose(V(b.x, top - .05, b.y), rq, V(L1, Math.min(b.w, b.d) * (house ? .42 : .24), L2)); roofs.setMatrixAt(i, m); flats.setMatrixAt(i, zero); const rc = L(house ? HOUSE_ROOF[Math.floor(rnd() * HOUSE_ROOF.length)] : ROOF[Math.floor(rnd() * ROOF.length)]); roofs.setColorAt(i, rc); flats.setColorAt(i, rc); }
       if (porch) { const pq = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, -porch.a, 0)); m.compose(V(porch.x, H(porch.x, porch.y), porch.y), pq, V(3.2, 1, porch.w)); porches.setMatrixAt(i, m); porches.setColorAt(i, L(0xe9e6df)); }
       else { porches.setMatrixAt(i, zero); porches.setColorAt(i, L(0xffffff)); }
     });
@@ -867,6 +875,9 @@ const domes = [], pillars = [];
     for (const im of ims) { im.frustumCulled = false; im.castShadow = true; im.receiveShadow = true; im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; scene.add(im); }
     bldChunks.push({ x: cx, y: cy, ims });
   }
+  // the house front walls: white or cream, about 1.2 m high, with a coping
+  if (fences.length) { const g = new THREE.BoxGeometry(1, 1, .16); g.translate(0, .5, 0); const im = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ roughness: .85 }), fences.length), cq = new THREE.Quaternion(), FC = [0xf2efe6, 0xe9e2cf, 0xf6f6f2, 0xdfe6e9];
+    fences.forEach(([x, y, a, l], i) => { cq.setFromEuler(new THREE.Euler(0, -a, 0)); m.compose(V(x, H(x, y) - .1, y), cq, V(l, 1, 1)); im.setMatrixAt(i, m); im.setColorAt(i, L(FC[i % 4])); }); im.frustumCulled = false; im.castShadow = true; im.receiveShadow = true; scene.add(im); window.BEJ_FENCES = fences.length; }
   // mosques get a gold dome; petrol-station canopies stand on four pillars
   if (domes.length) { const g = new THREE.SphereGeometry(1, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), im = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ color: L(0xd9a92e), metalness: .85, roughness: .28 }), domes.length);
     domes.forEach(([x, y, h, r], i) => { m.compose(V(x, h, y), new THREE.Quaternion(), V(r, r * 1.15, r)); im.setMatrixAt(i, m); }); im.frustumCulled = false; im.castShadow = true; scene.add(im); }
@@ -1058,7 +1069,7 @@ const lampGlowMat = new THREE.MeshBasicMaterial({ map: glowTex, transparent: tru
   const spots = [];
   // twin-arm lamps on the median, one arm over each carriageway
   for (const run of MED) { let acc = 30; for (let i = 1; i < run.length; i++) { acc += Math.hypot(run[i][0] - run[i - 1][0], run[i][1] - run[i - 1][1]); if (acc < 60) continue; acc = 0; const [x, y, ox, oy] = run[i], a = Math.atan2(oy, ox); spots.push([x, y, a], [x, y, a + Math.PI]); } }
-  for (const w of roads) if ((w.t === 'P' || w.t === 'S') && !w.ring) { const hw = isTrunk(w), gap = hw ? 60 : 40; let acc = 0, side = 1; for (let i = 1; i < w.p.length; i++) { const [ax, ay] = w.p[i - 1], [bx, by] = w.p[i], len = Math.hypot(bx - ax, by - ay), ux = (bx - ax) / len, uy = (by - ay) / len; for (let s = gap - acc; s < len; s += gap) { side = hw ? 1 : -side; const off = RW[w.t] / 2 + 1.3, x = ax + ux * s - uy * off * side, y = ay + uy * s + ux * off * side; if (!onWater(x, y) && !nearBuilding(x, y, 1) && offRoad(x, y, .5) && !(hw && nearMedian(x, y, 16)) && !inIsland(x, y)) spots.push([x, y, Math.atan2(ux * side, -uy * side)]); } acc = (acc + len) % gap; } }
+  for (const w of roads) if ((w.t === 'P' || w.t === 'S') && !w.ring) { const hw = isTrunk(w), gap = hw ? 60 : 40; let acc = 0, side = 1; for (let i = 1; i < w.p.length; i++) { const [ax, ay] = w.p[i - 1], [bx, by] = w.p[i], len = Math.hypot(bx - ax, by - ay), ux = (bx - ax) / len, uy = (by - ay) / len; for (let s = gap - acc; s < len; s += gap) { side = hw ? 1 : -side; const off = RW[w.t] / 2 + 1.3, x = ax + ux * s - uy * off * side, y = ay + uy * s + ux * off * side; if (!onWater(x, y) && !nearBuilding(x, y, 1) && offRoad(x, y, 1.8) && !(hw && nearMedian(x, y, 16)) && !inIsland(x, y)) spots.push([x, y, Math.atan2(ux * side, -uy * side)]); } acc = (acc + len) % gap; } }
   for (const [x, y] of spots) poleGrid.add({ x, y }, x, y, x, y);
   const steel = new THREE.MeshStandardMaterial({ color: L(0x8d9297), roughness: .5, metalness: .6 });
   const pole = new THREE.InstancedMesh((() => { const g = new THREE.CylinderGeometry(.09, .14, 8.5, 6); g.translate(0, 4.25, 0); return g; })(), steel, spots.length);
@@ -1580,6 +1591,10 @@ function updateTraffic(dt) {
     for (const o of traffic) { if (o === c || o.r !== r || o.dir !== c.dir || Math.abs(o.lane - c.lane) > 1) continue; const ds = (o.s - c.s) * c.dir; if (ds > 0 && ds < 60) target = Math.min(target, Math.max(0, o.v + (ds - 10 - c.v * .9) * .5)); }
     const px = S.x - c.x, py = S.y - c.y, ahead = px * fx + py * fy, side = Math.abs(-px * fy + py * fx);
     if (ahead > 0 && ahead < 30 && side < 2.6) target = Math.min(target, Math.max(0, (ahead - 7) * .8));
+    // give way to the player's car when our paths would cross in the next 2.5 s
+    { const mvx = Math.cos(c.h) * c.v, mvy = Math.sin(c.h) * c.v, pvx = Math.cos(S.h) * S.v, pvy = Math.sin(S.h) * S.v, rx = S.x - c.x, ry = S.y - c.y, rvx = pvx - mvx, rvy = pvy - mvy, rv2 = rvx * rvx + rvy * rvy;
+      if (rx * rx + ry * ry < 1800 && rv2 > .5) { const tc = -(rx * rvx + ry * rvy) / rv2; if (tc > 0 && tc < 2.5 && Math.hypot(rx + rvx * tc, ry + rvy * tc) < 3.2 && rx * fx + ry * fy > -1) target = Math.min(target, Math.max(0, c.v - 9 * (2.6 - tc))); } }
+    { const sd = sigStop(c.x, c.y, c.h, 70); if (sd < 70 && (sd > c.v * c.v / 8 - 1 || c.v < 4)) target = Math.min(target, Math.max(0, sd * .5)); }
     if (c.wait > 0) { c.wait -= dt; target = 0; }
     if (c.slowT > 0) { c.slowT -= dt; target = Math.min(target, c.crashed ? 0 : 8); }
     c.v += clamp(target - c.v, -9 * dt, 3 * dt);
@@ -1597,6 +1612,93 @@ function updateTraffic(dt) {
     if (!far) { c.car.grp.position.set(c.x, H(c.x, c.y) + liftHere(c.x, c.y, c.h) + .1, c.y); const sl = c.car.spec.L / 2, fx2 = Math.cos(c.h), fy2 = Math.sin(c.h); c.car.grp.quaternion.setFromEuler(eTmp.set(0, -c.h, Math.atan2(H(c.x + fx2 * sl, c.y + fy2 * sl) - H(c.x - fx2 * sl, c.y - fy2 * sl), c.car.spec.L), 'YZX')); for (const w of c.car.wheels) w.children[0].rotation.z -= c.v * dt / c.car.spec.r; }
   }
 }
+
+// ---------- landmarks a local knows a road by, from the map's named places (OpenStreetMap) ----------
+const POI = (window.BEJ_POI || '').trim().split('\n').filter(Boolean).map(l => { const r = l.split('|'), [x, y] = r[2].split(',').map(Number); return { k: r[0], name: r[1], x, y }; });
+{ // the Billionth Barrel Monument on Seria's beach: a raised square, five curved pipes meeting at the top under a gold crown,
+  // a pumpjack on each side and an old locomotive (Wikipedia; Brunei Shell built it in 1991)
+  const bb = POI.find(p => /Billionth Barrel/i.test(p.name));
+  if (bb) { const g = new THREE.Group(), y0 = H(bb.x, bb.y); g.position.set(bb.x, y0, bb.y); scene.add(g);
+    const stone = new THREE.MeshStandardMaterial({ color: L(0xd8d2c4), roughness: .8 }), pipe = new THREE.MeshStandardMaterial({ color: L(0xe9e6df), roughness: .35, metalness: .3 }), gold = new THREE.MeshStandardMaterial({ color: L(0xd9a92e), metalness: .9, roughness: .25 });
+    const add = (o, x, y, z) => { o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; g.add(o); return o; };
+    add(new THREE.Mesh(new THREE.BoxGeometry(16, .9, 16), stone), 0, .45, 0); add(new THREE.Mesh(new THREE.BoxGeometry(6, .5, 9), stone), 0, .25, 12);
+    for (let k = 0; k < 5; k++) { const a = k / 5 * Math.PI * 2, r = 6.2, bx = Math.cos(a) * r, bz = Math.sin(a) * r;
+      const c = new THREE.CatmullRomCurve3([new THREE.Vector3(bx, .9, bz), new THREE.Vector3(bx * .95, 5, bz * .95), new THREE.Vector3(bx * .55, 10, bz * .55), new THREE.Vector3(0, 13.2, 0)]);
+      add(new THREE.Mesh(new THREE.TubeGeometry(c, 24, .38, 10), pipe), 0, 0, 0); }
+    add(new THREE.Mesh(new THREE.CylinderGeometry(.9, 1.2, .8, 16), gold), 0, 13.5, 0); add(new THREE.Mesh(new THREE.SphereGeometry(.85, 16, 10), gold), 0, 14.4, 0);
+    const steel = new THREE.MeshStandardMaterial({ color: L(0x3d4650), roughness: .6, metalness: .5 }), paint = new THREE.MeshStandardMaterial({ color: L(0xd9a21b), roughness: .45 });
+    for (const sd of [-1, 1]) { const j = new THREE.Group(); j.position.set(sd * 15, .1, 0); g.add(j); const b = (w, h, d, m, x, y, z) => add(new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m), 0, 0, 0).position.set(x, y, z);
+      const o1 = new THREE.Mesh(new THREE.BoxGeometry(7, .4, 2.2), steel); o1.position.set(0, .2, 0); j.add(o1); const o2 = new THREE.Mesh(new THREE.BoxGeometry(.3, 4.4, .3), steel); o2.position.set(0, 2.2, 0); j.add(o2);
+      const o3 = new THREE.Mesh(new THREE.BoxGeometry(6.4, .45, .45), paint); o3.position.set(.5, 4.4, 0); j.add(o3); const o4 = new THREE.Mesh(new THREE.BoxGeometry(.6, 1.8, .5), paint); o4.position.set(3.7, 3.8, 0); j.add(o4); }
+    const loco = new THREE.Group(); loco.position.set(0, .9, -12); loco.rotation.y = Math.PI / 2; g.add(loco); const black = new THREE.MeshStandardMaterial({ color: L(0x1d1d1f), roughness: .5 }), red = new THREE.MeshStandardMaterial({ color: L(0x9c1e1e), roughness: .5 });
+    for (const [w, h, d, m, x, y] of [[4.5, 1.6, 1.6, black, 0, 1.3], [1.6, 2.4, 1.8, black, -2.6, 1.7], [6.6, .3, 1.9, red, -.4, .45], [.5, .9, .5, black, 1.8, 2.5]]) { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, 0); o.castShadow = true; loco.add(o); }
+    for (const x of [-2.6, -.8, 1, 2.2]) for (const z of [-.95, .95]) { const wh = new THREE.Mesh(new THREE.CylinderGeometry(.55, .55, .2, 14), red); wh.rotation.x = Math.PI / 2; wh.position.set(x, .5, z); loco.add(wh); } } }
+// mosques get a minaret beside the dome (white shaft, gold cap)
+{ const ms = POI.filter(p => p.k === 'mosque'); if (ms.length) { const g = new THREE.CylinderGeometry(.9, 1.1, 22, 10); g.translate(0, 11, 0); const cap = new THREE.ConeGeometry(1.3, 3.4, 10); cap.translate(0, 23.7, 0);
+    const im = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ color: L(0xf4f1ea), roughness: .7 }), ms.length), ic = new THREE.InstancedMesh(cap, new THREE.MeshStandardMaterial({ color: L(0xd9a92e), metalness: .85, roughness: .3 }), ms.length), mm = new THREE.Matrix4();
+    ms.forEach((p, i) => { let x = p.x + 9, y = p.y; for (const [dx, dy] of [[9, 0], [-9, 0], [0, 9], [0, -9], [12, 12]]) { const ok = ![...segs.near(p.x + dx, p.y + dy, 1)].some(sg => segDist(sg, p.x + dx, p.y + dy).d < sg.w / 2 + 2); if (ok) { x = p.x + dx; y = p.y + dy; break; } }
+      mm.makeTranslation(x, H(x, y) - .2, y); im.setMatrixAt(i, mm); ic.setMatrixAt(i, mm); }); for (const o of [im, ic]) { o.castShadow = true; o.frustumCulled = false; scene.add(o); } } }
+// a name board at the roadside for each named place near a road: brown for sights and parks, green for mosques, blue for the rest.
+// Boards are drawn only near the car, so a long map stays light on phones.
+const NB = [];
+{ const COLB = { sight: '#6b3d1f', park: '#6b3d1f', mosque: '#14633a', school: '#14457a', hospital: '#14457a', public: '#14457a', market: '#14457a', mall: '#14457a', fuel: '#14457a', bus: '#14457a', bank: '#14457a', worship: '#14457a', tower: '#14457a' };
+  const seen = [];
+  for (const p of POI) { if (!COLB[p.k] || p.name.length > 46) continue; const r = nearest(segs, p.x, p.y, 2); if (!r || r.d > 80 || r.s.trunk) continue;
+    if (seen.some(q => Math.hypot(q[0] - p.x, q[1] - p.y) < 60)) continue; seen.push([p.x, p.y]);
+    const dx = p.x - r.px, dy = p.y - r.py, d = Math.hypot(dx, dy) || 1, off = r.s.w / 2 + 2.2; let x = r.px + dx / d * off, y = r.py + dy / d * off;
+    if ([...segs.near(x, y, 1)].some(sg => segDist(sg, x, y).d < sg.w / 2 + 1.2) || nearBuilding(x, y, .5)) continue;
+    NB.push({ x, y, a: Math.atan2(r.s.by - r.s.ay, r.s.bx - r.s.ax), name: p.name, col: COLB[p.k], g: null }); }
+  window.BEJ_NB = NB.length; }
+const nbPost = new THREE.BoxGeometry(.12, 2.6, .12), nbBoard = new THREE.BoxGeometry(3.6, .9, .1), nbPostM = new THREE.MeshStandardMaterial({ color: L(0x8c9196), metalness: .5, roughness: .5 });
+let nbT = 0;
+function updateBoards(dt) { nbT -= dt; if (nbT > 0 || !NB.length) return; nbT = .7; const cx = camera.position.x, cy = camera.position.z;
+  for (const b of NB) { const d = Math.hypot(b.x - cx, b.y - cy);
+    if (d < 380 && !b.g) { const g = new THREE.Group(); g.position.set(b.x, H(b.x, b.y), b.y); g.rotation.y = Math.PI / 2 - b.a;
+      const t = new THREE.CanvasTexture(cnv(1024, 256, (c, w, h) => { c.fillStyle = b.col; c.fillRect(0, 0, w, h); c.strokeStyle = '#fff'; c.lineWidth = 10; c.strokeRect(12, 12, w - 24, h - 24); c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; let fs = 104; do { c.font = `600 ${fs}px system-ui, sans-serif`; fs -= 6; } while (c.measureText(b.name).width > w - 70 && fs > 40); c.fillText(b.name, w / 2, h / 2 + 4); }));
+      t.encoding = THREE.sRGBEncoding; const m = new THREE.MeshStandardMaterial({ map: t, roughness: .6 }), side = new THREE.MeshStandardMaterial({ color: L(0x8c9196) });
+      const board = new THREE.Mesh(nbBoard, [side, side, side, side, m, m]); board.position.y = 2.6; g.add(board); for (const x of [-1.4, 1.4]) { const p = new THREE.Mesh(nbPost, nbPostM); p.position.set(x, 1.3, -.08); g.add(p); }
+      scene.add(g); b.g = g; b.m = m; }
+    else if (d > 520 && b.g) { scene.remove(b.g); b.m.map.dispose(); b.m.dispose(); b.g = null; } } }
+
+// ---------- traffic lights: every junction the map marks with signals gets lights on poles at its corners,
+// a two-way cycle (one road green while the crossing road waits), and cars and auto drive stop at the line on red
+const JCT = [], jGrid = new Grid(120);
+{ for (const [x, y] of SIGN0) { let j = JCT.find(o => Math.hypot(o.x - x, o.y - y) < 45); if (!j) JCT.push(j = { x, y, n: 0 }); j.x = (j.x * j.n + x) / (j.n + 1); j.y = (j.y * j.n + y) / (j.n + 1); j.n++; }
+  const lampG = new THREE.SphereGeometry(.16, 10, 8), headG = new THREE.BoxGeometry(.42, 1.25, .32), poleG = new THREE.CylinderGeometry(.09, .11, 5.4, 8), armG = new THREE.BoxGeometry(.08, .08, 1);
+  const poleM = new THREE.MeshStandardMaterial({ color: L(0x3a3d40), roughness: .6, metalness: .5 }), headM = new THREE.MeshStandardMaterial({ color: L(0x151515), roughness: .5 });
+  const COL = [0xff2a1a, 0xffb000, 0x22ff66];
+  JCT.forEach((j, ji) => {
+    // the roads through the junction, and the two directions they run in
+    const segsN = [...segs.near(j.x, j.y, 1)].filter(sg => segDist(sg, j.x, j.y).d < 30 && !ghost(sg, j.x, j.y)); if (!segsN.length) { j.dead = true; return; }
+    const ang = sg => { const a = Math.atan2(sg.by - sg.ay, sg.bx - sg.ax); return ((a % Math.PI) + Math.PI) % Math.PI; }, dA = (a, b) => { const d = Math.abs(a - b) % Math.PI; return Math.min(d, Math.PI - d); };
+    const main = segsN.reduce((a, b) => Math.hypot(b.bx - b.ax, b.by - b.ay) * b.w > Math.hypot(a.bx - a.ax, a.by - a.ay) * a.w ? b : a);
+    j.axA = ang(main); j.two = segsN.some(sg => dA(ang(sg), j.axA) > .6); j.off = (ji * 17.3) % 46; j.wid = Math.max(...segsN.map(sg => sg.w)); j.stop = Math.max(10, j.wid * 1.2);
+    j.mats = [0, 1].map(() => COL.map(c => new THREE.MeshStandardMaterial({ color: L(0x222222), emissive: L(c), emissiveIntensity: 0, roughness: .3 })));
+    const g = new THREE.Group(); g.position.set(j.x, 0, j.y); scene.add(g); j.g = g;
+    // a pole at the near-side corner of each way in, facing the traffic coming in
+    const dirs = j.two ? [j.axA, j.axA + Math.PI, j.axA + Math.PI / 2, j.axA - Math.PI / 2] : [j.axA, j.axA + Math.PI];
+    dirs.forEach((a, k) => { const grp = k < 2 ? 0 : 1, inx = -Math.cos(a), iny = -Math.sin(a);  // traffic coming in moves along (cos a, sin a); it arrives from -that side
+      let px = j.x + inx * j.stop, py = j.y + iny * j.stop, rx = Math.sin(a), ry = -Math.cos(a); // the driver's left (traffic keeps left in Brunei)
+      let off = j.wid / 2 + 1.6, ok = false; for (let t = 0; t < 8 && !ok; t++, off += 1.2) { const x = px + rx * off, y = py + ry * off; ok = ![...segs.near(x, y, 1)].some(sg => segDist(sg, x, y).d < sg.w / 2 + .8) && !nearBuilding(x, y, .5); if (ok) { px = x; py = y; } }
+      if (!ok) return; const gy = H(px, py);
+      const pole = new THREE.Mesh(poleG, poleM); pole.position.set(px - j.x, gy + 2.7, py - j.y); g.add(pole);
+      const head = new THREE.Group(); head.position.set(px - j.x, gy + 4.6, py - j.y); head.rotation.y = Math.atan2(-Math.cos(a), -Math.sin(a)); g.add(head);
+      const hb = new THREE.Mesh(headG, headM); head.add(hb); [0, 1, 2].forEach(c => { const l = new THREE.Mesh(lampG, j.mats[grp][c]); l.position.set(0, .38 - c * .38, .17); head.add(l); }); });
+    jGrid.add(j, j.x, j.y, j.x, j.y); });
+  window.BEJ_JCT = JCT.filter(j => !j.dead).length; }
+// light for a junction and a heading: 'g', 'y' or 'r'. Each road gets 18 s green, 3 s amber, then 2 s all red.
+const sigT0 = performance.now() / 1000;
+function sigLight(j, h, t) { const a = ((h % Math.PI) + Math.PI) % Math.PI, d = Math.abs(a - j.axA) % Math.PI, grp = j.two && Math.min(d, Math.PI - d) > Math.PI / 4 ? 1 : 0;
+  const T = (t + j.off) % 46, ph = j.two ? (grp ? (T + 23) % 46 : T) : T; return ph < 18 ? 'g' : ph < 21 ? 'y' : j.two ? 'r' : ph < 34 ? 'r' : 'g'; }
+// how far ahead to stop for a red light, or Infinity
+function sigStop(x, y, h, maxd) { if (!JCT.length) return Infinity; const t = performance.now() / 1000 - sigT0, fx = Math.cos(h), fy = Math.sin(h); let best = Infinity;
+  for (const j of jGrid.near(x, y, 1)) { if (j.dead) continue; const dx = j.x - x, dy = j.y - y, ah = dx * fx + dy * fy, lat = Math.abs(-dx * fy + dy * fx); if (ah < 0 || ah > maxd || lat > j.wid + 6) continue;
+    const d = ah - j.stop; if (d < -1) continue; const Lc = sigLight(j, h, t); if (Lc === 'g') continue; best = Math.min(best, Math.max(0, d)); }
+  return best; }
+let sigUp = 0;
+function updateSignals(dt) { sigUp -= dt; if (sigUp > 0 || !JCT.length) return; sigUp = .2; const t = performance.now() / 1000 - sigT0;
+  for (const j of JCT) { if (j.dead) continue; const near = Math.hypot(j.x - camera.position.x, j.y - camera.position.z) < 700; j.g.visible = near; if (!near) continue;
+    for (let grp = 0; grp < 2; grp++) { const Lc = sigLight(j, j.axA + grp * Math.PI / 2, t), k = Lc === 'r' ? 0 : Lc === 'y' ? 1 : 2; j.mats[grp].forEach((m, c) => { m.emissiveIntensity = c === k ? 2.2 : 0; m.color.setHex(c === k ? 0x444444 : 0x1a1a1a); }); } } }
 
 // ---------- people walking on the roadsides in town: simple figures of our own, kept near the car ----------
 const PEDS = [];
@@ -1643,12 +1745,18 @@ if (PEOPLE && Object.keys(PEOPLE).length) { const keys = Object.keys(PEOPLE).sor
   PEDS.imp = sets; }
 window.__pedNear = () => { for (const p of PEDS.slice(0, 10)) pedSpot(p, true, 22); };
 window.__pv = () => { const on = PEDS.filter(p => p.on); return { imp: !!PEDS.imp, on: on.length, near: on.map(p => Math.round(Math.hypot(p.x - S.x, p.y - S.y))).sort((a, b) => a - b).slice(0, 6) }; };
-// a place to walk: the verge of a town street near the car, clear of buildings and other roads
-function pedSpot(p, near, dmax) { for (let k = 0; k < (dmax ? 200 : 30); k++) { const a = S.h + (Math.random() < .7 ? (Math.random() - .5) * 2.1 : Math.random() * 6.283), d = dmax ? 6 + Math.random() * dmax : near ? 12 + Math.random() * 120 : 110 + Math.random() * 110, x = S.x + Math.cos(a) * d, y = S.y + Math.sin(a) * d;
-    const r = nearest(segs, x, y); if (!r || r.s.trunk || r.d > 60) continue; const sg = r.s, L = Math.hypot(sg.bx - sg.ax, sg.by - sg.ay); if (L < 12) continue;
-    const side = Math.random() < .5 ? 1 : -1, off = sg.w / 2 + 1.4 + Math.random() * .8, t = Math.random(), ux = (sg.bx - sg.ax) / L, uy = (sg.by - sg.ay) / L, px = sg.ax + ux * L * t - uy * off * side, py = sg.ay + uy * L * t + ux * off * side;
-    if (!(townAt(px, py) || nearBuilding(px, py, 30)) || nearBuilding(px, py, .8) || onOtherRoad(px, py, sg.wid, .6) || onWater(px, py)) continue;
-    Object.assign(p, { on: true, sg, t, dir: Math.random() < .5 ? 1 : -1, off, side, back: 0, down: 0, x: px, y: py }); return true; } p.on = false; return false; }
+// a place to walk: along the front of a building or house near the car, a little out from its wall and clear of every road
+function pedSpot(p, near, dmax) { for (let k = 0; k < (dmax ? 200 : 40); k++) { const a = S.h + (Math.random() < .7 ? (Math.random() - .5) * 2.1 : Math.random() * 6.283), d = dmax ? 6 + Math.random() * dmax : near ? 12 + Math.random() * 120 : 110 + Math.random() * 110, x = S.x + Math.cos(a) * d, y = S.y + Math.sin(a) * d;
+    const cand = [...bgrid.near(x, y, 1)].filter(b => !b.mcd || Math.random() < .5); if (!cand.length) continue; const b = cand[Math.floor(Math.random() * cand.length)];
+    const r = nearest(segs, b.x, b.y); if (!r || r.d > 70) continue; const dx = r.px - b.x, dy = r.py - b.y;
+    // the side of the building that faces the road
+    const ux = b.c, uy = b.s, vx = -b.s, vy = b.c, du = dx * ux + dy * uy, dv = dx * vx + dy * vy;
+    const alongU = Math.abs(du) > Math.abs(dv), sg = Math.sign(alongU ? du : dv) || 1, nx = alongU ? ux * sg : vx * sg, ny = alongU ? uy * sg : vy * sg, out = (alongU ? b.hw : b.hd) + 1.3, half = alongU ? b.hd : b.hw;
+    if (half < 3) continue; const tx = alongU ? vx : ux, ty = alongU ? vy : uy;
+    const ax = b.x + nx * out - tx * half, ay = b.y + ny * out - ty * half, bx = b.x + nx * out + tx * half, by = b.y + ny * out + ty * half;
+    let ok = true; for (let q = 0; q <= 6 && ok; q++) { const px = ax + (bx - ax) * q / 6, py = ay + (by - ay) * q / 6; if (onWater(px, py)) ok = false; for (const sgm of segs.near(px, py, 1)) if (segDist(sgm, px, py).d < sgm.w / 2 + 1) { ok = false; break; } for (const o of bgrid.near(px, py)) if (o !== b && inBox(o, px, py, .4)) ok = false; }
+    if (!ok) continue; const t = Math.random();
+    Object.assign(p, { on: true, sg: { ax, ay, bx, by, bld: true }, t, dir: Math.random() < .5 ? 1 : -1, off: 0, side: 1, back: 0, down: 0, x: ax + (bx - ax) * t, y: ay + (by - ay) * t, wait: 0 }); return true; } p.on = false; return false; }
 let pedT = 0; const pm4 = new THREE.Matrix4(), pq = new THREE.Quaternion(), pe = new THREE.Euler(), pv3 = new THREE.Vector3(), ps3 = new THREE.Vector3(1, 1, 1);
 function updatePeds(dt) { const M = PEDS.mesh; if (!M) return; pedT += dt; const fx = Math.cos(S.h), fy = Math.sin(S.h);
   for (const p of PEDS) {
@@ -1659,10 +1767,11 @@ function updatePeds(dt) { const M = PEDS.mesh; if (!M) return; pedT += dt; const
       const dx = p.x - S.x, dy = p.y - S.y, ah = dx * fx + dy * fy, sl = Math.abs(-dx * fy + dy * fx), danger = Math.abs(S.v) > 2 && ah > -2 && ah < 12 && sl < 3.5;
       p.back = clamp(p.back + (danger ? 2.6 : -.6) * dt, 0, 2.2);
       if (p.down > 0) p.down -= dt; else if (!danger) { p.t += p.dir * p.v * dt / L; p.ph += p.v * dt * 5.2; p.wd += p.v * dt; }
-      if (p.t > 1 || p.t < 0) { p.t = clamp(p.t, 0, 1); const ex = p.t ? sg.bx : sg.ax, ey = p.t ? sg.by : sg.ay; let nx = null;
+      if (p.sg.bld && (p.t > 1 || p.t < 0)) { p.t = clamp(p.t, 0, 1); p.dir = -p.dir; }
+      else if (p.t > 1 || p.t < 0) { p.t = clamp(p.t, 0, 1); const ex = p.t ? sg.bx : sg.ax, ey = p.t ? sg.by : sg.ay; let nx = null;
         for (const o of segs.near(ex, ey, 0)) { if (o === sg || o.trunk) continue; const e0 = Math.hypot(o.ax - ex, o.ay - ey) < 2, e1 = Math.hypot(o.bx - ex, o.by - ey) < 2; if (!e0 && !e1) continue; const ox = e0 ? o.bx - o.ax : o.ax - o.bx, oy = e0 ? o.by - o.ay : o.ay - o.by; if ((ox * ux + oy * uy) * (p.t ? 1 : -1) / Math.hypot(ox, oy) > .7) { nx = { o, e0 }; break; } }
         if (nx) { p.sg = nx.o; p.t = nx.e0 ? 0 : 1; p.dir = nx.e0 ? 1 : -1; } else p.dir = -p.dir; }
-      const s2 = p.sg, L2 = Math.hypot(s2.bx - s2.ax, s2.by - s2.ay), u2x = (s2.bx - s2.ax) / L2, u2y = (s2.by - s2.ay) / L2, off = p.off + p.back;
+      const s2 = p.sg, L2 = Math.hypot(s2.bx - s2.ax, s2.by - s2.ay), u2x = (s2.bx - s2.ax) / L2, u2y = (s2.by - s2.ay) / L2, off = s2.bld ? 0 : p.off + p.back;
       const nx2 = s2.ax + u2x * L2 * p.t - u2y * off * p.side, ny2 = s2.ay + u2y * L2 * p.t + u2x * off * p.side;
       if (nearBuilding(nx2, ny2, .5)) p.dir = -p.dir; else { p.x = nx2; p.y = ny2; }
       p.h = Math.atan2(u2y * p.dir, u2x * p.dir); }
@@ -2055,6 +2164,12 @@ function apSteer(c, r, h, sample, kmax, uturn) { if (!r.oneway) AP.lt = r.w / 4;
       if (Math.abs(lat - LR) < 1.7 && busy) rightClear = false;
       if (Math.abs(lat - LL) < 1.7 && ah > -12 - closing * 3 && ah < 55) leftClear = false; } }
   for (const p of PEDS) { if (!p.on) continue; const dx = p.x - S.x, dy = p.y - S.y, ah = dx * fx + dy * fy, sl = dx * fy - dy * fx; if (ah > 0 && ah < 30 && Math.abs(sl) < 2.1) vt = Math.min(vt, Math.max(0, (ah - 6) * .55)); }
+  // crossing paths: brake for any car (whatever road it's on) that will come within 3 m of us in the next 2.5 s
+  { const mvx = Math.cos(S.h) * S.v, mvy = Math.sin(S.h) * S.v;
+    for (const o of traffic) { if (o.under) continue; const px = o.x - S.x, py = o.y - S.y; if (px * px + py * py > 1800) continue; const ovx = Math.cos(o.h) * o.v, ovy = Math.sin(o.h) * o.v, rvx = ovx - mvx, rvy = ovy - mvy, rv2 = rvx * rvx + rvy * rvy; if (rv2 < .5) continue;
+      const tc = -(px * rvx + py * rvy) / rv2; if (tc < 0 || tc > 2.5) continue; const mx = px + rvx * tc, my = py + rvy * tc; if (Math.hypot(mx, my) < 3.2 && px * Math.cos(S.h) + py * Math.sin(S.h) > -1) vt = Math.min(vt, Math.max(0, S.v - 9 * (2.6 - tc))); } }
+  // red light ahead: stop at the line (on amber, only if there's room to stop)
+  { const sd = sigStop(S.x, S.y, S.h, 90); if (sd < 90 && (sd > S.v * S.v / 8 - 1 || S.v < 4)) vt = Math.min(vt, Math.max(0, sd * .45)); }
   const want0 = vt;
   if (lead) { const gap = lead.ah - 4.8, rel = S.v - lead.v, desired = 6 + Math.max(0, S.v) * 1.8;
     // adaptive cruise: ease toward the lead car's speed, closing or opening the gap gently
@@ -2725,7 +2840,7 @@ function frame(now) {
   const live = running && !inGarage && !S.paused;
   if (live) { road = physics(dt); updateTrial(dt); }
   bumpT = Math.max(0, bumpT - dt); hitT = Math.max(0, hitT - dt); updAccident(dt, t); windU.value = t; if (hillsMesh) { hillsMesh.position.set(S.x, 0, S.y); const sl = (coastY(S.x + 1500) - coastY(S.x - 1500)) / 3000; hillsMesh.rotation.y = Math.atan2(-sl, 1); } groundFollow(S.x, S.y); bldT -= dt; if (bldT <= 0) { bldT = .5; chunkVis(); for (const ch of bldChunks) { const v = Math.hypot(ch.x - S.x, ch.y - S.y) < 3800; for (const im of ch.ims) im.visible = v; } } { const tw = curWx > 1 ? 1 : 0; if (t < 2) roadU.uWet.value = tw; roadU.uWet.value += (tw - roadU.uWet.value) * Math.min(1, dt / (tw ? 25 : 150)); roadMat.envMapIntensity = .7 + roadU.uWet.value * 1.1; }
-  if (!S.paused) { updateTraffic(running ? dt : dt * .6); updatePeds(running ? dt : dt * .6); }
+  if (!S.paused) { updateTraffic(running ? dt : dt * .6); updatePeds(running ? dt : dt * .6); updateSignals(dt); updateBoards(dt); }
   const c = CARS[S.car];
   const HL = (x, y) => H(x, y) + liftHere(x, y, S.h), hc = HL(S.x, S.y), fxp = Math.cos(S.h), fyp = Math.sin(S.h), hl = c.L / 2, hw2 = c.W / 2; player.grp.position.set(S.x, hc + .1, S.y); player.grp.quaternion.setFromEuler(eTmp.set(Math.atan2(HL(S.x - fyp * hw2, S.y + fxp * hw2) - HL(S.x + fyp * hw2, S.y - fxp * hw2), c.W) * -1, -S.h, Math.atan2(HL(S.x + fxp * hl, S.y + fyp * hl) - HL(S.x - fxp * hl, S.y - fyp * hl), c.L), 'YZX'));
   const IN = S.in || { gas: 0, brake: 0 };
