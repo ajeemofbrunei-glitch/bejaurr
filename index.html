@@ -695,6 +695,12 @@ const townAt = (x, y) => { let n = 0; for (const b of bgrid.near(x, y, 1)) if (M
   kerbMat.onBeforeCompile = sh => { sh.vertexShader = 'varying vec3 vKW;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vKW = (modelMatrix * vec4(transformed, 1.)).xyz;'); sh.fragmentShader = 'varying vec3 vKW;\n' + sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n  float kc = mod(floor(vKW.x * .9) + floor(vKW.z * .9), 2.);\n  diffuseColor.rgb *= mix(vec3(.82, .82, .8), vec3(.05, .055, .06), kc);'); };
   for (const w of roads) if (!isTrunk(w) && w.t !== 'R') { const pts = densify(w.p, 6); let run = []; const flush = () => { if (run.length > 1) ribbon(run, RW[w.t] + .9, (x, z) => H(x, z) + RY[w.t] - .02 + (w.lift ? liftOf(w, x, z) : 0), P, I, false); run = []; }; for (let i = 0; i < pts.length; i++) { if (townAt(pts[i][0], pts[i][1])) run.push(pts[i]); else { if (run.length) run.push(pts[i]); flush(); } } flush(); }
   if (P.length) meshFrom(P, I, kerbMat); }
+// the red brick footpaths beside town streets (street photos of Seria, Kuala Belait and Tutong): 1.8 m each side, outside the kerb
+{ const P = [], I = [], brickT = new THREE.CanvasTexture(cnv(256, 256, (g, w, h) => { g.fillStyle = '#7d3a2c'; g.fillRect(0, 0, w, h); for (let j = 0; j < 16; j++) for (let i = 0; i < 8; i++) { const o = j % 2 ? 16 : 0; g.fillStyle = ['#9a4a36', '#8c4231', '#a3553f', '#93473a'][(i * 3 + j * 5) % 4]; g.fillRect(i * 32 + o - 16 + 1, j * 16 + 1, 30, 14); } }));
+  brickT.wrapS = brickT.wrapT = THREE.RepeatWrapping; brickT.encoding = THREE.sRGBEncoding; brickT.anisotropy = ANISO;
+  const brickM = new THREE.MeshStandardMaterial({ map: brickT, roughness: .9 }); brickM.onBeforeCompile = sh => { sh.vertexShader = 'varying vec2 vBW;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vBW = (modelMatrix * vec4(transformed, 1.)).xz;'); sh.fragmentShader = 'varying vec2 vBW;\n' + sh.fragmentShader.replace('#include <map_fragment>', 'vec4 texelColor = texture2D(map, vBW / 4.); texelColor = mapTexelToLinear(texelColor); diffuseColor *= texelColor;'); };
+  for (const w of roads) if (!isTrunk(w) && w.t !== 'R') { const pts = densify(w.p, 6); let run = []; const flush = () => { if (run.length > 1) ribbon(run, RW[w.t] + 4.5, (x, z) => H(x, z) + RY[w.t] - .035 + (w.lift ? liftOf(w, x, z) : 0), P, I, false); run = []; }; for (let i = 0; i < pts.length; i++) { if (townAt(pts[i][0], pts[i][1]) && !cutNear(w, pts[i][0], pts[i][1])) run.push(pts[i]); else { if (run.length) run.push(pts[i]); flush(); } } flush(); }
+  if (P.length) meshFrom(P, I, brickM); }
 // a strip of bare earth and gravel along the edge of roads outside town, where the grass is worn away
 { const P = [], I = [], earthMat = new THREE.MeshStandardMaterial({ color: L(0x8f7a5c), roughness: 1, map: noiseTex(6, 3) });
   for (const w of roads) if (w.t !== 'R' && !w.ring) { const pts = densify(w.p, 6); let run = []; const flush = () => { if (run.length > 1) ribbon(run, RW[w.t] + 2.4, (x, z) => H(x, z) + RY[w.t] - .045 + (w.lift ? liftOf(w, x, z) : 0), P, I, false); run = []; }; for (const q of pts) { if (townAt(q[0], q[1]) || cutNear(w, q[0], q[1]) || onOtherRoad(q[0], q[1], w, 2.5)) flush(); else run.push(q); } flush(); }
@@ -860,14 +866,15 @@ const domes = [], pillars = [], fences = [];
       b.h = h; kinds[i] = house || kd === 'm' ? 1 : kd === 'i' ? 2 : 0;
       q.setFromEuler(e.set(0, -b.a, 0));
       const hb = Math.min(H(b.x - b.hw, b.y - b.hd), H(b.x + b.hw, b.y + b.hd), H(b.x, b.y)), top = H(b.x, b.y) + h;
-      const wc = house ? HOUSE_WALL[Math.floor(rnd() * HOUSE_WALL.length)] : kd === 'i' ? [0xc9ced3, 0xb9c4cc, 0xd8d4c8][Math.floor(rnd() * 3)] : kd === 'm' ? 0xf7f5ef : WALL[Math.floor(rnd() * WALL.length)];
+      const seriaHouse = house && b.x > -7500 && b.x < 9500 && b.y > -3500 && b.y < 3500; // the oil company houses of Seria and Panaga: white walls, dark brown or charcoal roofs (street photos)
+      const wc = seriaHouse ? [0xf4f2ec, 0xf0ede4, 0xf7f6f2, 0xece7da][Math.floor(rnd() * 4)] : house ? HOUSE_WALL[Math.floor(rnd() * HOUSE_WALL.length)] : kd === 'i' ? [0xc9ced3, 0xb9c4cc, 0xd8d4c8][Math.floor(rnd() * 3)] : kd === 'm' ? 0xf7f5ef : WALL[Math.floor(rnd() * WALL.length)];
       if (kd === 'r') { m.compose(V(b.x, top - .5, b.y), q, V(b.w * .98, .5, b.d * .98)); walls.setMatrixAt(i, m); walls.setColorAt(i, L(0xf2f2f0)); for (const [sx, sz] of [[-.4, -.4], [.4, -.4], [.4, .4], [-.4, .4]]) pillars.push([b.x + sx * b.w * b.c - sz * b.d * b.s, b.y + sx * b.w * b.s + sz * b.d * b.c, hb, top - .5]); }
       else { m.compose(V(b.x, hb - 1.2, b.y), q, V(b.w, top - hb + 1.2, b.d)); walls.setMatrixAt(i, m); walls.setColorAt(i, L(wc)); }
       if (big || kd === 'r' || kd === 'm' || (!house && kd !== 'g' && kd !== 'i')) { if (kd !== 'r') { m.compose(V(b.x, top, b.y), q, V(b.w * .98, .45, b.d * .98)); flats.setMatrixAt(i, m); } else flats.setMatrixAt(i, zero); roofs.setMatrixAt(i, zero); flats.setColorAt(i, L(0x9aa0a6)); roofs.setColorAt(i, L(0x9aa0a6));
         if (kd === 'm') domes.push([b.x, b.y, top + .45, Math.min(b.w, b.d) * .34]); }
       else { // the hipped roof runs along the longer side, with eaves; houses get a steeper roof
         const lw = b.w >= b.d, rq = lw ? q : new THREE.Quaternion().setFromEuler(new THREE.Euler(0, -b.a - Math.PI / 2, 0)), L1 = (lw ? b.w : b.d) + (house ? 1.8 : .9), L2 = (lw ? b.d : b.w) + (house ? 1.8 : .9);
-        m.compose(V(b.x, top - .05, b.y), rq, V(L1, Math.min(b.w, b.d) * (house ? .42 : .24), L2)); roofs.setMatrixAt(i, m); flats.setMatrixAt(i, zero); const rc = L(house ? HOUSE_ROOF[Math.floor(rnd() * HOUSE_ROOF.length)] : ROOF[Math.floor(rnd() * ROOF.length)]); roofs.setColorAt(i, rc); flats.setColorAt(i, rc); }
+        m.compose(V(b.x, top - .05, b.y), rq, V(L1, Math.min(b.w, b.d) * (house ? .42 : .24), L2)); roofs.setMatrixAt(i, m); flats.setMatrixAt(i, zero); const rc = L(seriaHouse ? [0x3b2e28, 0x2e2f33, 0x4a3a30, 0x3a3f45][Math.floor(rnd() * 4)] : house ? HOUSE_ROOF[Math.floor(rnd() * HOUSE_ROOF.length)] : ROOF[Math.floor(rnd() * ROOF.length)]); roofs.setColorAt(i, rc); flats.setColorAt(i, rc); }
       if (porch) { const pq = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, -porch.a, 0)); m.compose(V(porch.x, H(porch.x, porch.y), porch.y), pq, V(3.2, 1, porch.w)); porches.setMatrixAt(i, m); porches.setColorAt(i, L(0xe9e6df)); }
       else { porches.setMatrixAt(i, zero); porches.setColorAt(i, L(0xffffff)); }
     });
@@ -1591,6 +1598,9 @@ function updateTraffic(dt) {
     for (const o of traffic) { if (o === c || o.r !== r || o.dir !== c.dir || Math.abs(o.lane - c.lane) > 1) continue; const ds = (o.s - c.s) * c.dir; if (ds > 0 && ds < 60) target = Math.min(target, Math.max(0, o.v + (ds - 10 - c.v * .9) * .5)); }
     const px = S.x - c.x, py = S.y - c.y, ahead = px * fx + py * fy, side = Math.abs(-px * fy + py * fx);
     if (ahead > 0 && ahead < 30 && side < 2.6) target = Math.min(target, Math.max(0, (ahead - 7) * .8));
+    // give way to the player's car when our paths would cross in the next 2.5 s
+    { const mvx = Math.cos(c.h) * c.v, mvy = Math.sin(c.h) * c.v, pvx = Math.cos(S.h) * S.v, pvy = Math.sin(S.h) * S.v, rx = S.x - c.x, ry = S.y - c.y, rvx = pvx - mvx, rvy = pvy - mvy, rv2 = rvx * rvx + rvy * rvy;
+      if (rx * rx + ry * ry < 1800 && rv2 > .5) { const tc = -(rx * rvx + ry * rvy) / rv2; if (tc > 0 && tc < 2.5 && Math.hypot(rx + rvx * tc, ry + rvy * tc) < 3.2 && rx * fx + ry * fy > -1) target = Math.min(target, Math.max(0, c.v - 9 * (2.6 - tc))); } }
     { const sd = sigStop(c.x, c.y, c.h, 70); if (sd < 70 && (sd > c.v * c.v / 8 - 1 || c.v < 4)) target = Math.min(target, Math.max(0, sd * .5)); }
     if (c.wait > 0) { c.wait -= dt; target = 0; }
     if (c.slowT > 0) { c.slowT -= dt; target = Math.min(target, c.crashed ? 0 : 8); }
@@ -2161,6 +2171,10 @@ function apSteer(c, r, h, sample, kmax, uturn) { if (!r.oneway) AP.lt = r.w / 4;
       if (Math.abs(lat - LR) < 1.7 && busy) rightClear = false;
       if (Math.abs(lat - LL) < 1.7 && ah > -12 - closing * 3 && ah < 55) leftClear = false; } }
   for (const p of PEDS) { if (!p.on) continue; const dx = p.x - S.x, dy = p.y - S.y, ah = dx * fx + dy * fy, sl = dx * fy - dy * fx; if (ah > 0 && ah < 30 && Math.abs(sl) < 2.1) vt = Math.min(vt, Math.max(0, (ah - 6) * .55)); }
+  // crossing paths: brake for any car (whatever road it's on) that will come within 3 m of us in the next 2.5 s
+  { const mvx = Math.cos(S.h) * S.v, mvy = Math.sin(S.h) * S.v;
+    for (const o of traffic) { if (o.under) continue; const px = o.x - S.x, py = o.y - S.y; if (px * px + py * py > 1800) continue; const ovx = Math.cos(o.h) * o.v, ovy = Math.sin(o.h) * o.v, rvx = ovx - mvx, rvy = ovy - mvy, rv2 = rvx * rvx + rvy * rvy; if (rv2 < .5) continue;
+      const tc = -(px * rvx + py * rvy) / rv2; if (tc < 0 || tc > 2.5) continue; const mx = px + rvx * tc, my = py + rvy * tc; if (Math.hypot(mx, my) < 3.2 && px * Math.cos(S.h) + py * Math.sin(S.h) > -1) vt = Math.min(vt, Math.max(0, S.v - 9 * (2.6 - tc))); } }
   // red light ahead: stop at the line (on amber, only if there's room to stop)
   { const sd = sigStop(S.x, S.y, S.h, 90); if (sd < 90 && (sd > S.v * S.v / 8 - 1 || S.v < 4)) vt = Math.min(vt, Math.max(0, sd * .45)); }
   const want0 = vt;
