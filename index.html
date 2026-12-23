@@ -1748,17 +1748,99 @@ function driveTo(k) { const P = PLACES[k]; if (!P || !P.inMap) return; route = {
 $('mcdB').addEventListener('click', e => { const b = e.target.closest('[data-mcd]'); if (b && !b.disabled) driveTo(b.dataset.mcd); });
 { const wallM = new THREE.MeshStandardMaterial({ color: L(0x5c5f63), roughness: .8 }), redM = new THREE.MeshStandardMaterial({ color: L(0xb0141c), roughness: .55 }), yelM = new THREE.MeshStandardMaterial({ color: L(0xf2b51d), roughness: .5 }),
     glassM = new THREE.MeshStandardMaterial({ color: L(0x24323d), roughness: .08, metalness: .6, envMapIntensity: 1.2 }), roofM = new THREE.MeshStandardMaterial({ color: L(0x8a8d90), roughness: .9 }), laneM = new THREE.MeshStandardMaterial({ color: L(0x3d3f42), roughness: .95 });
-  for (const b of MCDB) { const g = new THREE.Group(), y0 = H(b.x, b.y) - .1, h = 5.2, add = (geo, m, x, y, z) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; g.add(o); return o; };
-    add(new THREE.BoxGeometry(b.w, h, b.d), wallM, 0, h / 2, 0);
-    add(new THREE.BoxGeometry(b.w + .3, 1.3, b.d + .3), redM, 0, h - .2, 0);
-    add(new THREE.BoxGeometry(b.w + .1, .25, b.d + .1), roofM, 0, h + .55, 0);
-    // glass on the side nearest the road
+  // each restaurant is built to match the photos you sent: its own shape, colours, name signs (English and Jawi) and windows.
+  // The red panels are kept plain: no logos are copied.
+  const M = (c, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ color: L(c), roughness: .8 }, o));
+  const darkM = M(0x2e3236), paleM = M(0xd8d4cb), whiteM = M(0xeeeeea), blackM = M(0x141516, { roughness: .5 }), brownM = M(0x7a6a5c), frameM = M(0x1c1d1f, { roughness: .4, metalness: .5 });
+  const tex = (w, h, draw, rx = 1, ry = 1) => { const t = new THREE.CanvasTexture(cnv(w, h, draw)); t.encoding = THREE.sRGBEncoding; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = ANISO; return t; };
+  const lit = (t, k = .9) => new THREE.MeshStandardMaterial({ map: t, emissive: L(0xffffff), emissiveMap: t, emissiveIntensity: k, roughness: .6 });
+  const woodT = (c1, c2, vert) => cnv(256, 256, (g, w, h) => { g.fillStyle = c1; g.fillRect(0, 0, w, h); g.fillStyle = c2; for (let i = 0; i < 16; i++) vert ? g.fillRect(i * 16, 0, 3, h) : g.fillRect(0, i * 16, w, 3); });
+  const woodM = (c1, c2, vert, rx, ry) => { const t = new THREE.CanvasTexture(woodT(c1, c2, vert)); t.encoding = THREE.sRGBEncoding; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); return new THREE.MeshStandardMaterial({ map: t, roughness: .75 }); };
+  // a sign of white words on a dark band; ar = true for the Jawi name
+  const signT = (txt, bg, ar, col = '#fff') => tex(1024, 160, (g, w, h) => { g.fillStyle = bg; g.fillRect(0, 0, w, h); g.fillStyle = col; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = (ar ? '600 92px "Noto Naskh Arabic", "Noto Sans Arabic", serif' : 'bold 104px system-ui, sans-serif'); if (ar) g.direction = 'rtl'; g.fillText(txt, w / 2, h / 2 + 4); });
+  // glass, some of it lit warm from inside
+  const glassT = (cols, rows, frame, warm) => tex(512, 256, (g, w, h) => { g.fillStyle = frame; g.fillRect(0, 0, w, h); const cw = w / cols, rh = h / rows; for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) { const on = warm && ((i * 7 + j * 3) % 5) > 0; g.fillStyle = on ? (j % 2 ? '#f0c27a' : '#e8b468') : '#2a3640'; g.fillRect(i * cw + 5, j * rh + 5, cw - 10, rh - 10); if (on) { g.fillStyle = 'rgba(60,40,20,.35)'; g.fillRect(i * cw + 5, j * rh + rh * .62, cw - 10, rh * .38 - 5); } } });
+  const archT = n => tex(1024, 512, (g, w, h) => { g.fillStyle = '#ecebe6'; g.fillRect(0, 0, w, h); const cw = w / n; for (let i = 0; i < n; i++) { const x = i * cw + cw * .18, aw = cw * .64, top = h * .12; g.fillStyle = (i % 3) ? '#26313a' : '#c99a5a'; g.beginPath(); g.moveTo(x, h); g.lineTo(x, top + aw / 2); g.arc(x + aw / 2, top + aw / 2, aw / 2, Math.PI, 0); g.lineTo(x + aw, h); g.fill(); g.fillStyle = 'rgba(255,255,255,.18)'; for (let k = 1; k < 5; k++) g.fillRect(x, top + aw / 2 + k * (h - top - aw / 2) / 5, aw, 3); } });
+  const kerbT = tex(256, 32, (g, w, h) => { for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? '#141414' : '#f2c21b'; g.fillRect(i * 32, 0, 32, h); } }, 6, 1);
+  const JAWI = 'ميک دونلد\'س';
+  for (const b of MCDB) { const g = new THREE.Group(), y0 = H(b.x, b.y) - .1;
+    // turn a frame so its +z faces the road; build in it with width W (along the road) and depth D
     const r = nearest(segs, b.x, b.y), toR = r ? Math.atan2(r.py - b.y, r.px - b.x) - b.a : 0, onU = Math.abs(Math.cos(toR)) > Math.abs(Math.sin(toR)), sg = onU ? Math.sign(Math.cos(toR)) : Math.sign(Math.sin(toR));
-    if (onU) add(new THREE.BoxGeometry(.12, 2.6, b.d * .8), glassM, sg * (b.hw + .04), 1.6, 0); else add(new THREE.BoxGeometry(b.w * .8, 2.6, .12), glassM, 0, 1.6, sg * (b.hd + .04));
-    // a drive-thru restaurant gets its lane round the building, with a window and a canopy on the far side
-    if (/DT/.test(b.mcd)) { const lw = 3.6, lx = b.hw + 1.2 + lw / 2, lz = b.hd + 1.2 + lw / 2;
-      for (const [x, z, w, d] of [[0, -lz, 2 * lx + lw, lw], [lx, 0, lw, 2 * lz + lw], [-lx, 0, lw, 2 * lz + lw]]) add(new THREE.BoxGeometry(w, .08, d), laneM, x, .06, z);
-      add(new THREE.BoxGeometry(.12, 1.2, 2.4), glassM, b.hw + .04, 1.5, -b.hd * .35); add(new THREE.BoxGeometry(2.4, .2, 4), redM, b.hw + 1.1, 3.1, -b.hd * .35); }
+    const f = new THREE.Group(); f.rotation.y = onU ? sg * Math.PI / 2 : (sg > 0 ? 0 : Math.PI); g.add(f);
+    const W = onU ? b.d : b.w, D = onU ? b.w : b.d, F = D / 2;
+    const box = (w, h, d, m, x, y, z) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; f.add(o); return o; };
+    const face = (w, h, m, x, y, z = F + .07) => { const o = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); o.position.set(x, y, z); f.add(o); return o; };
+    const kerb = (w, x, z) => box(w, .22, .3, new THREE.MeshStandardMaterial({ map: kerbT, roughness: .7 }), x, .11, z);
+    const k = b.mcd;
+    if (/Seria/.test(k)) {
+      // Seria Drive-Thru: dark grey two-storey box with a light roof edge, a tall red panel, lit upper window, wood slats below, side canopy and two order points
+      box(W, 7.4, D, darkM, 0, 3.7, 0); box(W + 1.4, .4, D + 1.4, paleM, 0, 7.6, 0);
+      box(W * .62, 1.3, .2, blackM, W * .14, 6.5, F + .12); face(W * .3, .9, lit(signT("McDonald's", '#141516')), -W * .0 + W * .02, 6.5, F + .23); face(W * .26, .9, lit(signT(JAWI, '#141516', true)), W * .3, 6.5, F + .23);
+      box(2.3, 8.8, 1.1, redM, -W * .3, 4.4, F + .2);
+      face(W * .32, 1.7, lit(glassT(3, 1, '#1d1e20', true), .7), W * .12, 4.6);
+      face(W * .7, 2.8, woodM('#6b4a33', '#3f2a1d', true, 4, 1), W * .08, 1.5);
+      box(5, .3, D * .6, paleM, -W / 2 - 2.5, 3.2, 0); for (const z of [-D * .25, D * .25]) box(.22, 3.2, .22, frameM, -W / 2 - 4.8, 1.6, z);
+      const lw = 3.6, lz = F + 1.4 + lw / 2; box(W + 10, .08, lw, laneM, 0, .05, lz); box(lw, .08, D + 4, laneM, W / 2 + 1.4 + lw / 2, .05, 0); kerb(W + 10, 0, lz + lw / 2 + .2);
+      for (const x of [-W * .12, W * .2]) { box(.16, 3.2, .16, frameM, x - 1.9, 1.6, lz + lw / 2); box(.16, 3.2, .16, frameM, x + 1.9, 1.6, lz + lw / 2); box(4, .35, .16, frameM, x, 3.2, lz + lw / 2); face(1.4, .26, lit(signT('Order Here', '#1c1d1f')), x, 3.2, lz + lw / 2 + .09);
+        box(1.1, 1.9, .3, frameM, x + 1.2, 1.2, lz + lw / 2 + .5); face(.95, 1.7, lit(glassT(2, 4, '#202124', true), .9), x + 1.2, 1.25, lz + lw / 2 + .66); }
+    } else if (/KB/.test(k)) {
+      // Kuala Belait: white block with a wing on big square columns, two black name bands (Jawi above, English below), red panel and a wide lit dining floor, ramp in front
+      box(W, 11.5, D, whiteM, 0, 5.75, 0); box(W * .42, 7, 6, whiteM, -W * .29, 8, F + 3); for (const x of [-W * .46, -W * .12]) box(1.1, 4.5, 1.1, whiteM, x, 2.25, F + 5.4);
+      box(W * .42, .9, .15, blackM, -W * .29, 5, F + 6.05);
+      face(W * .5, 1.2, lit(signT(JAWI, '#141516', true)), W * .2, 10.2); face(W * .4, 1.1, lit(signT("McDonald's", '#141516')), W * .25, 7.9);
+      box(2.4, 5, .5, redM, -W * .02, 6, F + .25); face(W * .42, 2.6, lit(glassT(6, 1, '#d9d9d6', true), .8), W * .25, 5.7); box(W * .42, .7, .3, redM, W * .25, 3.9, F + .15);
+      face(W * .8, 3, woodM('#8b6a4a', '#5b4430', true, 5, 1), W * .05, 1.6); for (const [x, y] of [[-W * .4, 9.5], [-W * .25, 9.5], [W * .42, 9.5]]) face(1.3, 1.5, M(0x2b5fa8, { roughness: .2, metalness: .4 }), x, y, F + (x < -W * .2 ? 6.08 : .08));
+      box(W + 4, 1, 2.5, whiteM, 0, .5, F + 1.6); box(W + 4, .06, .06, frameM, 0, 1.95, F + 2.8); for (let x = -W / 2 - 2; x <= W / 2 + 2; x += 2) box(.06, 1, .06, frameM, x, 1.45, F + 2.8);
+    } else if (/Jerudong/.test(k)) {
+      // Jerudong: long two-storey; glazed ground floor, pale ledge, orange wood upper floor with a row of windows, red end panel and entrance canopy, red lane and zebra crossing in front
+      box(W, 7, D, brownM, 0, 3.5, 0); face(W * .9, 3, lit(glassT(8, 1, '#3a3532', true), .6), 0, 1.6);
+      box(W + 1.2, .35, D + 1.2, paleM, 0, 3.4, 0); box(W + .6, .35, D + .6, paleM, 0, 7.1, 0);
+      face(W * .7, 3, woodM('#c46a2a', '#8a4318', false, 1, 6), W * .1, 5.25); face(W * .55, 1.3, lit(glassT(7, 1, '#7a4a26', true), .6), W * .08, 5.1, F + .09);
+      face(W * .26, .75, lit(signT("McDonald's", '#c46a2a')), -W * .1, 6.35, F + .1); box(2.8, 4.2, .4, redM, W * .4, 5.2, F + .2); box(4.5, .3, 2.6, redM, W * .32, 3.05, F + 1.3);
+      const lz = F + 4; box(W + 6, .06, 3.6, M(0xa33a32), 0, .04, lz); face(4, 3.4, tex(256, 256, (gg, w, h) => { gg.fillStyle = '#a33a32'; gg.fillRect(0, 0, w, h); gg.fillStyle = '#f4f4f4'; for (let i = 0; i < 6; i++) gg.fillRect(i * 44 + 8, 0, 24, h); }), -W * .3, .09, lz).rotation.x = -Math.PI / 2;
+      kerb(W + 6, 0, lz - 2); kerb(W + 6, 0, lz + 2);
+    } else if (/Tilong/.test(k)) {
+      // Sungai Tilong: three-storey grey; dark ground floor under a white canopy, white frame with dark glass and yellow slats, black Jawi band, red panel, rows of white-framed windows above
+      box(W, 11, D, M(0x8f9296), 0, 5.5, 0); box(W + .4, .3, D + .4, M(0x9fa2a5), 0, 11.1, 0);
+      face(W * .95, 3, M(0x1c1e21, { roughness: .5 }), 0, 1.55); box(W + 1, .35, 2.6, whiteM, 0, 3.4, F + 1.2);
+      box(W * .62, 3.4, .5, whiteM, -W * .1, 5.4, F + .25); face(W * .34, 2.6, glassM, -W * .22, 5.3, F + .52); face(W * .2, 2.6, woodM('#e0a93a', '#a8741c', true, 3, 1), W * .08, 5.3, F + .52);
+      box(W * .6, 1.1, .2, blackM, -W * .1, 7.6, F + .1); face(W * .34, .85, lit(signT(JAWI, '#141516', true)), -W * .18, 7.6, F + .21);
+      box(2.2, 4.6, .4, redM, W * .3, 6.6, F + .2); face(1.9, .45, lit(signT(JAWI, '#b0141c', true)), W * .3, 8.5, F + .41);
+      face(W * .7, 2, tex(512, 128, (gg, w, h) => { gg.fillStyle = '#8f9296'; gg.fillRect(0, 0, w, h); for (let i = 0; i < 8; i++) { gg.fillStyle = '#f4f4f2'; gg.fillRect(i * 64 + 6, 8, 52, h - 16); gg.fillStyle = '#4a5560'; gg.fillRect(i * 64 + 11, 13, 42, h - 26); } }), -W * .05, 9.6);
+      face(W * .16, 4, tex(64, 256, (gg, w, h) => { gg.fillStyle = '#1e2124'; gg.fillRect(0, 0, w, h); gg.fillStyle = '#3a3f44'; for (let i = 0; i < 32; i++) gg.fillRect(0, i * 8, w, 3); }), W * .42, 7.5);
+    } else if (/Gadong/.test(k)) {
+      // Gadong: the ground floor of a tall white block; a row of round-topped arches with dark glass above, a dark band with the Jawi name, lit shopfront
+      box(W, 15, D, whiteM, 0, 7.5, 0); face(W * .96, 10, new THREE.MeshStandardMaterial({ map: archT(8), roughness: .5 }), 0, 9.7);
+      box(W, 1.3, .3, blackM, 0, 4.1, F + .15); face(W * .5, 1, lit(signT('ريستوران ' + JAWI, '#141516', true)), W * .12, 4.1, F + .31); box(1.3, 1.1, .4, redM, -W * .3, 4.1, F + .3);
+      face(W * .96, 3.2, lit(glassT(7, 1, '#151617', true), .7), 0, 1.7); box(W + 3, .05, 3, M(0xb06a3a), 0, .03, F + 1.5); kerb(W + 3, 0, F + 3.1);
+    } else if (/Airport/.test(k)) {
+      // Airport Mall: a three-storey pale panelled mall with green glass bands; a grey porch on square columns over the entrance,
+      // and the McDonald's shopfront right inside it (black name band, glass doors under a red panel, framed window)
+      const panT = tex(256, 256, (gg, w, h) => { gg.fillStyle = '#ddd6cb'; gg.fillRect(0, 0, w, h); gg.strokeStyle = '#b9b2a6'; gg.lineWidth = 3; for (let i = 0; i <= 4; i++) { gg.beginPath(); gg.moveTo(i * 64, 0); gg.lineTo(i * 64, h); gg.moveTo(0, i * 64); gg.lineTo(w, i * 64); gg.stroke(); } }, W / 6, 3);
+      box(W, 14, D, new THREE.MeshStandardMaterial({ map: panT, roughness: .8 }), 0, 7, 0);
+      const greenT = tex(256, 128, (gg, w, h) => { gg.fillStyle = '#5f9c8e'; gg.fillRect(0, 0, w, h); gg.fillStyle = 'rgba(255,255,255,.25)'; for (let i = 0; i < 16; i++) gg.fillRect(0, i * 8, w, 2); });
+      for (const sd of [-1, 1]) { face(W * .3, 3.6, new THREE.MeshStandardMaterial({ map: greenT, roughness: .15, metalness: .3 }), sd * W * .3, 10.6); face(W * .3, 3, glassM, sd * W * .3, 6.4); face(W * .3, 3.4, lit(glassT(4, 1, '#cfd2d2', true), .4), sd * W * .3, 1.9); }
+      face(W * .3, .7, signT('THE AIRPORT MALL', '#ddd6cb', false, '#3b3b3b'), 0, 10.4, F + .08);
+      const pw = W * .34; box(pw, 1.4, 7, M(0x8c9196), 0, 5.6, F + 3.5); for (const x of [-pw / 2 + .6, pw / 2 - .6]) box(1.2, 4.9, 1.2, M(0x8c9196), x, 2.45, F + 6.4);
+      // the shopfront, facing out of the entrance under the porch
+      box(pw * .9, .9, .2, blackM, 0, 4.2, F + .12); face(pw * .5, .7, lit(signT("McDonald's", '#141516'), 1.1), -pw * .16, 4.2, F + .23); face(pw * .3, .55, lit(signT(JAWI, '#141516', true), 1.1), pw * .3, 4.2, F + .23);
+      face(pw * .5, 3.1, lit(glassT(4, 1, '#c9ccce', true), .7), -pw * .2, 1.7); box(pw * .4, .35, .15, redM, -pw * .2, 3.4, F + .1); face(pw * .32, 1.7, lit(glassT(3, 1, '#ffffff', true), .7), pw * .28, 1.9);
+      box(W + 6, .9, .4, M(0xa7a49c), 0, .45, F + 9); box(W + 6, .07, .07, whiteM, 0, 1.9, F + 9); for (let x = -W / 2 - 3; x <= W / 2 + 3; x += 2.2) box(.08, 1, .08, whiteM, x, 1.4, F + 9);
+    } else if (/Lambak/.test(k)) {
+      // Lambak DT: a two-storey glazed middle block (olive walls, thick white edges, wood slats behind the glass), low striped wings either side, a tall red tower
+      const mw = W * .5; box(mw, 7.2, D, M(0x7d8a3a), 0, 3.6, 0); box(mw + 1.4, .55, D + 1.4, whiteM, 0, 7.3, 0); box(mw + 1.8, .45, D + 1.8, whiteM, 0, 3.5, 0);
+      face(mw * .9, 2.6, lit(tex(512, 128, (gg, w, h) => { gg.fillStyle = '#26282a'; gg.fillRect(0, 0, w, h); for (let i = 0; i < 4; i++) { gg.fillStyle = '#e9c48a'; gg.fillRect(i * 128 + 6, 6, 116, h - 12); gg.fillStyle = '#b88a52'; if (i % 2) for (let j = 0; j < 12; j++) gg.fillRect(i * 128 + 20, 10 + j * 9, 88, 4); } }), .6), 0, 5.3, F + .08);
+      face(mw * .9, 2.8, lit(glassT(5, 1, '#202224', true), .6), 0, 1.6, F + .08);
+      const stripe = new THREE.MeshStandardMaterial({ map: tex(64, 256, (gg, w, h) => { for (let i = 0; i < 16; i++) { gg.fillStyle = ['#3a3d40', '#6b2a2a', '#4a4d50', '#7a3030'][i % 4]; gg.fillRect(0, i * 16, w, 16); } }), roughness: .8 });
+      for (const sd of [-1, 1]) { const ww = (W - mw) / 2; box(ww, 4.4, D * .8, stripe, sd * (mw / 2 + ww / 2), 2.2, -D * .1); box(ww + .6, .35, D * .8 + .6, whiteM, sd * (mw / 2 + ww / 2), 2.75, -D * .1 + .1); }
+      const ww = (W - mw) / 2; face(ww * .8, .8, lit(signT(JAWI, '#4a3a3a', true)), -(mw / 2 + ww / 2), 3.6, F - D * .1 + .1); box(ww * .4, .5, .15, redM, -(mw / 2 + ww / 2), 2.2, F - D * .1 + .1);
+      face(ww * .8, .7, lit(signT("McDonald's", '#4a3a3a')), mw / 2 + ww / 2, 3.6, F - D * .1 + .1);
+      box(2.4, 10.5, 1.4, redM, mw / 2 - 1, 5.25, F - .3);
+    } else {
+      // no photo yet: the plain version
+      box(W, 5.2, D, wallM, 0, 2.6, 0); box(W + .3, 1.3, D + .3, redM, 0, 5, 0); box(W + .1, .25, D + .1, roofM, 0, 5.75, 0); face(W * .8, 2.6, glassM, 0, 1.6);
+      if (/DT/.test(k)) { const lw = 3.6, lz = F + 1.4 + lw / 2; box(W + 8, .08, lw, laneM, 0, .05, lz); box(lw, .08, D + 4, laneM, W / 2 + 1.4 + lw / 2, .05, 0); }
+    }
     g.position.set(b.x, y0, b.y); g.rotation.y = -b.a; scene.add(g); } }
 // a tall red sign with the restaurant's name at each one on the map
 { const cv = (txt) => cnv(512, 160, g => { g.fillStyle = '#a3141c'; g.fillRect(0, 0, 512, 160); g.fillStyle = '#7a0f15'; g.fillRect(0, 118, 512, 42); g.fillStyle = '#fff'; g.font = 'bold 54px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText("McDonald's", 256, 58); g.fillStyle = '#fff'; g.font = 'bold 30px system-ui, sans-serif'; g.fillText(txt, 256, 139); });
