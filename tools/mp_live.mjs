@@ -1,4 +1,4 @@
-// live check 26 Dec
+// live check 26 Dec, morning
 // Two players on the live game against the live server, then both test cars are forgotten so their names are free again
 import { chromium } from 'playwright';
 const base = 'https://ajeemofbrunei-glitch.github.io/bejaurr/index.html?muted=1&weather=clear&time=day&v=' + Date.now();
@@ -54,3 +54,12 @@ await A.page.setViewportSize({ width: 1000, height: 460 }); await A.page.waitFor
 await B.page.evaluate(() => { document.getElementById('garage').dataset.step = '1'; document.body.classList.add('ingarage'); }); await B.page.waitForTimeout(2000); await B.page.screenshot({ path: 'shot-live-loading.png', timeout: 90000 });
 for (const P of [A, B]) { const r = await P.page.evaluate(async () => { const s = window.__mp.st(); const res = await fetch('https://bejaurr-online.ajeemofbrunei-9eb.workers.dev/account/delete', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code: s.code }) }); return res.status + ' ' + (await res.text()).slice(0, 80); }); console.log('forgot test car:', r); await P.browser.close(); }
 console.log(ok ? 'LIVE TEST PASSED' : 'LIVE TEST FAILED');
+// a Temburong trip on auto drive, and the other cars' lights at night, on the live game
+{ const L = 'https://ajeemofbrunei-glitch.github.io/bejaurr/index.html?muted=1&weather=clear&v=' + Date.now();
+  const br = await chromium.launch(ARGS), pg = await br.newPage({ viewport: { width: 412, height: 915 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true }); const errs = []; pg.on('pageerror', e => errs.push(e.message));
+  await pg.goto(L + '&time=day&route=bridge-bangar&drive=1&auto=1', { waitUntil: 'load', timeout: 120000 });
+  for (let t = 0; t < 10; t++) { await pg.waitForTimeout(15000); console.log('trip', t * 15, 's:', await pg.evaluate(() => [document.getElementById('rname').textContent, document.getElementById('kmh') && document.getElementById('kmh').textContent].join(' | '))); if (t === 5) await pg.screenshot({ path: 'shot-live-trip.png' }); }
+  console.log('trip errors', errs.slice(0, 4)); await br.close();
+  const br2 = await chromium.launch(ARGS), pg2 = await br2.newPage({ viewport: { width: 412, height: 915 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+  await pg2.goto(L + '&time=night&drive=1&auto=1&camera=high', { waitUntil: 'load', timeout: 120000 }); await pg2.waitForTimeout(45000); await pg2.screenshot({ path: 'shot-live-night1.png' }); await pg2.waitForTimeout(20000); await pg2.screenshot({ path: 'shot-live-night2.png' }); await br2.close(); }
+
