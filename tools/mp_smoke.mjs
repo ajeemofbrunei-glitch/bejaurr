@@ -82,6 +82,16 @@ console.log('B friends list:', await B.page.evaluate(() => document.getElementBy
 await B.page.evaluate(() => { const j = document.querySelector('#frList [data-join]'); if (j) j.click(); }); await B.page.waitForTimeout(12000);
 console.log('A sees B after Join:', await A.page.evaluate(() => [...window.__mp.R.values()].map(r => r.name + ' at ' + r.car.grp.position.toArray().map(v => Math.round(v)).join(',')).join('; ')));
 await Promise.all([A.page.screenshot({ path: 'shot-mp-join1.png', timeout: 90000 }), B.page.screenshot({ path: 'shot-mp-join2.png', timeout: 90000 })]);
+// every car with every paint on player 1's own phone, then player 2 should see the car and paint player 1 picked
+const carList = await A.page.evaluate(() => [...document.querySelectorAll('#cars [data-car]')].map(b => +b.dataset.car));
+for (const k of carList) { await A.page.evaluate(k => document.querySelector('#cars [data-car="' + k + '"]').click(), k);
+  for (let t = 0; t < 30; t++) { if (await A.page.evaluate(() => window.__me().loaded)) break; await A.page.waitForTimeout(1000); }
+  const res = []; for (const c of [0, 2, 4, 6]) { await A.page.evaluate(c => document.querySelector('#cols [data-col="' + c + '"]').click(), c); await A.page.waitForTimeout(300); const me = await A.page.evaluate(() => window.__me()); res.push(c + ':' + JSON.stringify(me.paint)); }
+  console.log('paint', k, await A.page.evaluate(() => window.__me().name), res.join(' ')); }
+const pick = await A.page.evaluate(() => { const b = [...document.querySelectorAll('#cars [data-car]')].find(b => /Lowrider/.test(b.textContent)) || document.querySelector('#cars [data-car]'); b.click(); document.querySelector('#cols [data-col="4"]').click(); return window.__me(); });
+console.log('A picked', JSON.stringify(pick));
+for (let t = 0; t < 40; t++) { await B.page.waitForTimeout(1500); const seen = await B.page.evaluate(() => [...window.__mp.R.values()].map(r => ({ name: r.name, k: r.k, col: r.col, model: r.model, paint: window.__paintOf(r.car.grp) }))); if (t % 5 === 0 || seen.some(r => r.k === pick.car && r.model)) console.log('B sees', JSON.stringify(seen)); if (seen.some(r => r.k === pick.car && r.model)) break; }
+await B.page.waitForTimeout(2000); await B.page.screenshot({ path: 'shot-mp-remote-car.png', timeout: 90000 });
 await B.browser.close();
 await A.page.waitForTimeout(13000); console.log('A after player 2 left', JSON.stringify(await info(A)));
 await A.browser.close();

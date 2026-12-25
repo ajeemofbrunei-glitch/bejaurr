@@ -424,7 +424,7 @@ const vnoise = (x, y) => { const i = Math.floor(x), j = Math.floor(y), fx = x - 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 // ---------- map data ----------
-const WAYS = window.SERIA_WAYS.trim().split('\n').map(l => { const r = l.split('|'); return { t: r[0], p: r[1].trim().split(' ').map(s => s.split(',').map(Number)), name: r[2] || '', trunk: r[3] === '1' }; });
+const WAYS = window.SERIA_WAYS.trim().split('\n').map(l => { const r = l.split('|'); return { t: r[0], p: r[1].trim().split(' ').map(s => s.split(',').map(Number)), name: r[2] || '', trunk: r[3] === '1', bridge: r[4] === 'b' }; });
 const NAMED = WAYS.some(w => w.name || w.trunk);
 const BLD = window.SERIA_BLD.split(' ').map(s => s.split(',').map(Number));
 const RW = { P: 11, S: 9, T: 8, R: 6 };
@@ -500,6 +500,11 @@ const OVER = [];
     }
   }
 }
+// the Temburong Bridge: every long bridge way (over 3 km) becomes a deck over the bay, drawn and driven like the flyovers
+const SEABR = [];
+for (const w of roads) { if (!w.bridge) continue; let len = 0; for (let i = 1; i < w.p.length; i++) len += Math.hypot(w.p[i][0] - w.p[i - 1][0], w.p[i][1] - w.p[i - 1][1]); if (len < 3000) continue;
+  w.sea = { a: w.p[0], b: w.p[w.p.length - 1], len }; const o = { x: w.p[0][0], y: w.p[0][1], half: 0, w, sea: true }; (w.lift || (w.lift = [])).push(o); OVER.push(o); SEABR.push(w); }
+window.BEJ_SEABR = SEABR.length;
 // small roads mapped as crossing the highway with no junction: they pass under it, so they stop at its edge too
 for (const w of roads) { if (isTrunk(w) || !(w.t === 'R' || (w.t === 'T' && !w.name))) continue; const e0 = w.p[0], e1 = w.p[w.p.length - 1];
   for (let i = 1; i < w.p.length; i++) { const [ax, ay] = w.p[i - 1], [bx, by] = w.p[i]; for (const sg of segs.near((ax + bx) / 2, (ay + by) / 2, 2)) { if (!sg.trunk) continue; const h = segHit(ax, ay, bx, by, sg.ax, sg.ay, sg.bx, sg.by);
@@ -524,7 +529,7 @@ const XCUT = [];
   for (const a of ends.values()) if (a.some(o => o.sd > 0) && a.some(o => o.sd < 0)) for (const o of a) { (o.w.cut || (o.w.cut = [])).push([o.q[0], o.q[1]]); XCUT.push([o.q[0], o.q[1]]); } }
 window.BEJ_XCUT = XCUT.length;
 const nearXcut = (x, y, r = 14) => { for (const c of XCUT) if (Math.abs(c[0] - x) < r && Math.abs(c[1] - y) < r && Math.hypot(c[0] - x, c[1] - y) < r) return true; return false; };
-const liftOf = (w, x, y) => { if (!w.lift) return 0; let v = 0; for (const o of w.lift) { const d = Math.hypot(x - o.x, y - o.y) - o.half - 6; v = Math.max(v, d <= 0 ? 6.8 : d < 120 ? 3.4 + 3.4 * Math.cos(Math.PI * d / 120) : 0); } return v; };
+const liftOf = (w, x, y) => { if (w.sea) { const S0 = w.sea, d = Math.min(Math.hypot(x - S0.a[0], y - S0.a[1]), Math.hypot(x - S0.b[0], y - S0.b[1])), k = Math.min(1, d / 600); return 12 * k * k * (3 - 2 * k); } if (!w.lift) return 0; let v = 0; for (const o of w.lift) { const d = Math.hypot(x - o.x, y - o.y) - o.half - 6; v = Math.max(v, d <= 0 ? 6.8 : d < 120 ? 3.4 + 3.4 * Math.cos(Math.PI * d / 120) : 0); } return v; };
 const cutNear = (w, x, y) => { if (!w.cut) return false; for (const c of w.cut) if (Math.hypot(x - c[0], y - c[1]) < 26) return true; return false; };
 // a lifted or cut part of a road doesn't count as 'on the road' for the rails, barrier and paint of the road it crosses
 const ghost = (sg, x, y) => (sg.wid.lift && liftOf(sg.wid, x, y) > 1.5) || (sg.wid.cut && cutNear(sg.wid, x, y));
@@ -841,6 +846,34 @@ if (OVER.length) {
     piers.forEach(([x, y, g0, b, a], i) => { q.setFromEuler(e.set(0, -a, 0)); m.compose(new THREE.Vector3(x, g0 - .3, y), q, new THREE.Vector3(5.5, b - g0 + .3, .9)); im.setMatrixAt(i, m); }); im.castShadow = true; im.frustumCulled = false; scene.add(im); }
 }
 
+// ---------- the Temburong Bridge's towers: white pointed arches over both carriageways, a slot window, a gold crescent on top ----------
+if (SEABR.length) {
+  const near = (w, x, y) => { let best = null; const pts = densify(w.p, 20); for (let i = 1; i < pts.length; i++) { const d = Math.hypot(pts[i][0] - x, pts[i][1] - y); if (!best || d < best.d) best = { d, x: pts[i][0], y: pts[i][1], a: Math.atan2(pts[i][1] - pts[i - 1][1], pts[i][0] - pts[i - 1][0]) }; } return best; };
+  const A = SEABR[0], C0 = near(A, 84807, -31038); // the bridge's listed middle, 4.8857 N 115.0818 E
+  const other = SEABR.length > 1;
+  const white = new THREE.MeshStandardMaterial({ color: L(0xeef1f3), roughness: .6 }), gold = new THREE.MeshStandardMaterial({ color: L(0xd9a63a), metalness: .8, roughness: .3, emissive: 0x3a2a08 });
+  const cab = [];
+  for (const dir of [-1, 1]) {
+    const T = near(A, C0.x + Math.cos(C0.a) * 140 * dir, C0.y + Math.sin(C0.a) * 140 * dir);
+    let mx = T.x, my = T.y; if (other) { const ow = SEABR.find(w => w !== A && near(w, T.x, T.y).d < 80); if (ow) { const q = near(ow, T.x, T.y); mx = (T.x + q.x) / 2; my = (T.y + q.y) / 2; } }
+    const nx = -Math.sin(T.a), ny = Math.cos(T.a), half = 24, top = 86, deck = 12, g = new THREE.Group(); g.position.set(mx, 0, my); g.rotation.y = -Math.atan2(ny, nx); scene.add(g);
+    for (const sd of [-1, 1]) { // one leg: a tapered box leaning in to the top
+      const len = Math.hypot(half, top), leg = new THREE.Mesh(new THREE.BoxGeometry(4.2, len, 3.2), white); leg.position.set(sd * half / 2, top / 2, 0); leg.rotation.z = sd * Math.atan2(half, top); leg.castShadow = true; g.add(leg); }
+    const cap = new THREE.Mesh(new THREE.BoxGeometry(5, 14, 3.6), white); cap.position.set(0, top + 4, 0); g.add(cap);
+    const slot = new THREE.Mesh(new THREE.BoxGeometry(.9, 8, 3.7), new THREE.MeshBasicMaterial({ color: 0x1a2a36 })); slot.position.set(0, top + 3, 0); g.add(slot);
+    const beam = new THREE.Mesh(new THREE.BoxGeometry(half * 1.6, 2.2, 3.4), white); beam.position.set(0, deck - 1.6, 0); g.add(beam);
+    const moon = new THREE.Mesh(new THREE.TorusGeometry(2.2, .45, 6, 14, Math.PI * 1.3), gold); moon.position.set(0, top + 13.5, 0); moon.rotation.z = Math.PI * .85; g.add(moon);
+    const star = new THREE.Mesh(new THREE.SphereGeometry(.55, 8, 6), gold); star.position.set(.2, top + 15.6, 0); g.add(star);
+    // cables: a fan from the upper tower down to both edges of the deck, both ways along the bridge
+    for (let k = 1; k <= 9; k++) for (const along of [-1, 1]) for (const sd of [-1, 1]) {
+      const ax = mx, ay = my, hz = top - 4 - k * 3.2, d = 18 + k * 13, ex = mx + Math.cos(T.a) * d * along + nx * sd * 13, ey = my + Math.sin(T.a) * d * along + ny * sd * 13;
+      cab.push(ax, hz, ay, ex, deck + 1, ey); } }
+  if (cab.length) { const cg = new THREE.BufferGeometry(); cg.setAttribute('position', new THREE.Float32BufferAttribute(cab, 3)); const cl = new THREE.LineSegments(cg, new THREE.LineBasicMaterial({ color: L(0xe6ebee) })); cl.frustumCulled = false; scene.add(cl); }
+  // lamps along the deck, so the bridge reads at night
+  const lamps = []; for (const w of SEABR) { let acc = 0; for (let i = 1; i < w.p.length; i++) { const [ax, ay] = w.p[i - 1], [bx, by] = w.p[i], l = Math.hypot(bx - ax, by - ay); for (let t = (60 - acc % 60); t < l; t += 60) lamps.push([ax + (bx - ax) * t / l, ay + (by - ay) * t / l]); acc += l; } }
+  if (lamps.length) { const g = new THREE.CylinderGeometry(.08, .1, 7, 5); g.translate(0, 3.5, 0); const im = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ color: L(0x9aa1a6), metalness: .5 }), lamps.length), m = new THREE.Matrix4();
+    lamps.forEach(([x, y], i) => { m.makeTranslation(x, H(x, y) + liftOf(SEABR[0], x, y) + .3, y); im.setMatrixAt(i, m); }); im.frustumCulled = false; scene.add(im); }
+}
 $('lfill').style.width = '40%'; $('load').textContent = 'Building the towns…'; await new Promise(r => setTimeout(r, 0));
 // ---------- buildings ----------
 const mergeGeos = parts => { let n = 0; const gs = parts.map(([g, m]) => { const c = (g.index ? g.toNonIndexed() : g.clone()); if (m) c.applyMatrix4(m); n += c.attributes.position.count; return c; }); const P = new Float32Array(n * 3), N = new Float32Array(n * 3), C = new Float32Array(n * 3); let o = 0; gs.forEach((g, k) => { P.set(g.attributes.position.array, o * 3); N.set(g.attributes.normal.array, o * 3); const col = parts[k][2]; if (col) for (let i = 0; i < g.attributes.position.count; i++) C.set([col.r, col.g, col.b], (o + i) * 3); else C.fill(1, o * 3, (o + g.attributes.position.count) * 3); o += g.attributes.position.count; g.dispose(); }); const out = new THREE.BufferGeometry(); out.setAttribute('position', new THREE.BufferAttribute(P, 3)); out.setAttribute('normal', new THREE.BufferAttribute(N, 3)); out.setAttribute('color', new THREE.BufferAttribute(C, 3)); return out; };
@@ -1164,7 +1197,7 @@ const offRoad = (x, y, m) => { for (const sg of segs.near(x, y, 1)) if (segDist(
 // the carriageways are mapped as two lines usually 10 to 16 m apart, so the strip between them is narrow
 const MED = [], medGrid = new Grid(40), railGrid = new Grid(40);
 {
-  for (const w of roads) { if (!isTrunk(w) || w.p[w.p.length - 1][0] <= w.p[0][0]) continue; const pts = densify(w.p, 4); let run = [];
+  for (const w of roads) { if (!isTrunk(w) || w.sea || w.p[w.p.length - 1][0] <= w.p[0][0]) continue; const pts = densify(w.p, 4); let run = [];
     const flush = () => { if (run.length > 4) MED.push(run); run = []; };
     for (let i = 0; i < pts.length; i++) { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, ux = (b[0] - a[0]) / l, uy = (b[1] - a[1]) / l, [x, y] = pts[i];
       let best = null; for (const sg of segs.near(x, y, 1)) { if (!sg.trunk || sg.wid === w) continue; const sl = Math.hypot(sg.bx - sg.ax, sg.by - sg.ay) || 1; if (((sg.bx - sg.ax) * ux + (sg.by - sg.ay) * uy) / sl > -.85) continue; const q = segDist(sg, x, y); if (q.d > 11.4 && q.d < 30 && (!best || q.d < best.d)) best = q; }
@@ -1194,7 +1227,7 @@ const lampGlowMat = new THREE.MeshBasicMaterial({ map: glowTex, transparent: tru
   const spots = [];
   // twin-arm lamps on the median, one arm over each carriageway
   for (const run of MED) { let acc = 30; for (let i = 1; i < run.length; i++) { acc += Math.hypot(run[i][0] - run[i - 1][0], run[i][1] - run[i - 1][1]); if (acc < 60) continue; acc = 0; const [x, y, ox, oy] = run[i], a = Math.atan2(oy, ox); spots.push([x, y, a], [x, y, a + Math.PI]); } }
-  for (const w of roads) if ((w.t === 'P' || w.t === 'S') && !w.ring) { const hw = isTrunk(w), gap = hw ? 60 : 40; let acc = 0, side = 1; for (let i = 1; i < w.p.length; i++) { const [ax, ay] = w.p[i - 1], [bx, by] = w.p[i], len = Math.hypot(bx - ax, by - ay), ux = (bx - ax) / len, uy = (by - ay) / len; for (let s = gap - acc; s < len; s += gap) { side = hw ? 1 : -side; const off = RW[w.t] / 2 + 1.3, x = ax + ux * s - uy * off * side, y = ay + uy * s + ux * off * side; if (!onWater(x, y) && !nearBuilding(x, y, 1) && offRoad(x, y, 1.8) && !(hw && nearMedian(x, y, 16)) && !inIsland(x, y)) spots.push([x, y, Math.atan2(ux * side, -uy * side)]); } acc = (acc + len) % gap; } }
+  for (const w of roads) if ((w.t === 'P' || w.t === 'S') && !w.ring && !w.sea) { const hw = isTrunk(w), gap = hw ? 60 : 40; let acc = 0, side = 1; for (let i = 1; i < w.p.length; i++) { const [ax, ay] = w.p[i - 1], [bx, by] = w.p[i], len = Math.hypot(bx - ax, by - ay), ux = (bx - ax) / len, uy = (by - ay) / len; for (let s = gap - acc; s < len; s += gap) { side = hw ? 1 : -side; const off = RW[w.t] / 2 + 1.3, x = ax + ux * s - uy * off * side, y = ay + uy * s + ux * off * side; if (!onWater(x, y) && !nearBuilding(x, y, 1) && offRoad(x, y, 1.8) && !(hw && nearMedian(x, y, 16)) && !inIsland(x, y)) spots.push([x, y, Math.atan2(ux * side, -uy * side)]); } acc = (acc + len) % gap; } }
   for (const [x, y] of spots) poleGrid.add({ x, y }, x, y, x, y);
   const steel = new THREE.MeshStandardMaterial({ color: L(0x8d9297), roughness: .5, metalness: .6 });
   const pole = new THREE.InstancedMesh((() => { const g = new THREE.CylinderGeometry(.09, .14, 8.5, 6); g.translate(0, 4.25, 0); return g; })(), steel, spots.length);
@@ -1305,7 +1338,7 @@ const LANDMARK = { water: null, arch: null, base: null };
   const P = [], I = [], posts = [], okp = [];
   // a rail stops where another road crosses or joins: side roads keep a gap, slip roads and other carriageways must not be crossed
   const railOk = (x, y, w) => { for (const sg of segs.near(x, y, 1)) { if (sg.wid === w || ghost(sg, x, y)) continue; const q = segDist(sg, x, y); if (q.d < sg.w / 2 + (sg.trunk ? .6 : 6)) return false; } return true; };
-  for (const w of roads) if (isTrunk(w)) {
+  for (const w of roads) if (isTrunk(w) && !w.sea) {
     const pts = densify(w.p, 4);
     for (const side of [1, -1]) {
       const off = (RW.P / 2 + 1.1) * side, base = P.length / 3;
@@ -1433,13 +1466,15 @@ CARS.push(Object.assign({}, CARS[5], { name: 'Coupe', model: 'Coupe Body', sub: 
 const X = (base, o) => Object.assign({}, CARS[base], { model: null }, o);
 CARS.push(X(6, { name: "Stinger '96", sub: 'Mid-90s European sports coupe', extra: 'assets/cars2/stinger96.glb', axis: 'x', front: 1, len: 4.4, wheelRe: /WheelStock/, paintRe: /Boxer96_Body/, hideRe: /Carbadges|Numberplates/, acc: 6.8, vmax: 64, steer: .64 }),
   X(6, { name: "Phoenix '93", sub: 'Retro 90s American coupe', extra: 'assets/cars2/phoenix93.glb', axis: 'x', front: -1, len: 4.75, wheelRe: /^Wheel_/, paintRe: /Body_Phoenix93/, acc: 6.6, vmax: 62, steer: .6 }),
-  X(5, { name: 'Muscle Classic', sub: 'Simple 70s-style muscle car', extra: 'assets/cars2/muscle.glb', axis: 'z', front: 1, len: 4.85, autoWheels: true, acc: 6.9, vmax: 60, steer: .52 }),
-  X(4, { name: "Cruiser '53", sub: 'Big 50s chrome sedan', extra: 'assets/cars2/cruiser53.glb', axis: 'z', front: 1, len: 5.6, acc: 4.3, vmax: 48, steer: .46 }),
-  X(4, { name: "Lowrider '64", sub: '60s cruiser, low and long', extra: 'assets/cars2/lowrider64.glb', axis: 'z', front: 1, len: 5.4, autoWheels: true, acc: 4.6, vmax: 50, steer: .48 }),
-  X(8, { name: 'Box 4x4', sub: 'Square, tough off-roader', extra: 'assets/cars2/box4x4.glb', axis: 'z', front: 1, len: 4.85, autoWheels: true, acc: 5, vmax: 50, steer: .5 }));
+  X(5, { name: 'Muscle Classic', sub: 'Simple 70s-style muscle car', extra: 'assets/cars2/muscle.glb', axis: 'z', front: 1, len: 4.85, autoWheels: true, paintRe: /^Material$/, acc: 6.9, vmax: 60, steer: .52 }),
+  X(4, { name: "Cruiser '53", sub: 'Big 50s chrome sedan', extra: 'assets/cars2/cruiser53.glb', axis: 'z', front: 1, len: 5.6, paintRe: /^Body$/, acc: 4.3, vmax: 48, steer: .46 }),
+  X(4, { name: "Lowrider '64", sub: '60s cruiser, low and long', extra: 'assets/cars2/lowrider64.glb', axis: 'z', front: 1, len: 5.4, autoWheels: true, paintRe: /^\.(001|006|010)$/, acc: 4.6, vmax: 50, steer: .48 }),
+  X(8, { name: 'Box 4x4', sub: 'Square, tough off-roader', extra: 'assets/cars2/box4x4.glb', axis: 'z', front: 1, len: 4.85, autoWheels: true, paintRe: /^Material\.001$/, acc: 5, vmax: 50, steer: .5 }));
 const PAINT = [0xc8202a, 0xf2f2ee, 0xa9b0b7, 0x1f2328, 0x2456a6, 0x7fb8c9, 0xf2c230, 0x1f6f50];
 const PAINT_NAMES = ['Red', 'Pearl white', 'Silver', 'Black', 'Blue', 'Mint', 'Yellow', 'Green'];
-const paintMats = PAINT.map(c => new THREE.MeshPhysicalMaterial({ color: L(c), metalness: .55, roughness: .32, clearcoat: 1, clearcoatRoughness: .08, envMapIntensity: 1.2 }));
+const paintMats = PAINT.map((c, i) => { const m = new THREE.MeshPhysicalMaterial({ color: L(c), metalness: .55, roughness: .32, clearcoat: 1, clearcoatRoughness: .08, envMapIntensity: 1.2 }); m.userData.paint = i; return m; });
+// for tests: which paint a car wears, and how much of it
+window.__paintOf = grp => { const out = {}; grp.traverse(o => { if (o.isMesh && o.material && o.material.userData && o.material.userData.paint !== undefined) out[o.material.userData.paint] = (out[o.material.userData.paint] || 0) + (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; }); return out; };
 const glassMat = new THREE.MeshStandardMaterial({ color: L(0x0e1820), metalness: .9, roughness: .06, envMapIntensity: 1.4 });
 const trimMat = new THREE.MeshStandardMaterial({ color: L(0x1a1c1f), roughness: .7, metalness: .1, side: THREE.DoubleSide });
 const chromeMat = new THREE.MeshStandardMaterial({ color: L(0xd6dadf), metalness: 1, roughness: .2 });
@@ -1508,11 +1543,17 @@ await (async () => {
   } catch (_) {}
 })();
 const modelPaint = new Map();
-const paintFor = (base, col) => { const key = base.uuid + col; let m = modelPaint.get(key); if (!m) { m = new THREE.MeshPhysicalMaterial({ color: L(PAINT[col]), map: base.map, roughnessMap: base.roughnessMap, metalness: .15, roughness: .5, clearcoat: 1, clearcoatRoughness: .06, envMapIntensity: 1.1 }); modelPaint.set(key, m); } return m; };
+// a body texture that already has a colour (dark red, green) would darken every paint: turn it into a light grey mask first
+const greyMaps = new Map(), greyMap = (t) => { if (!t || !t.image) return t; let g = greyMaps.get(t.uuid); if (g) return g; try { const im = t.image, w = Math.min(1024, im.width || 0), h = Math.min(1024, im.height || 0); if (!w || !h) return t;
+    const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const x = cv.getContext('2d'); x.drawImage(im, 0, 0, w, h); const d = x.getImageData(0, 0, w, h), a = d.data, hist = new Uint32Array(256);
+    for (let i = 0; i < a.length; i += 4) hist[(a[i] * .3 + a[i + 1] * .59 + a[i + 2] * .11) | 0]++; let n = 0, top = 255; for (let v = 255; v >= 0; v--) { n += hist[v]; if (n > a.length / 4 * .1) { top = Math.max(24, v); break; } }
+    const k = 235 / top; for (let i = 0; i < a.length; i += 4) { const v = Math.min(255, (a[i] * .3 + a[i + 1] * .59 + a[i + 2] * .11) * k); a[i] = a[i + 1] = a[i + 2] = v; } x.putImageData(d, 0, 0);
+    g = new THREE.CanvasTexture(cv); g.flipY = t.flipY; g.wrapS = t.wrapS; g.wrapT = t.wrapT; g.encoding = t.encoding; g.anisotropy = 4; } catch (_) { g = t; } greyMaps.set(t.uuid, g); return g; };
+const paintFor = (base, col, grey) => { const key = base.uuid + col; let m = modelPaint.get(key); if (!m) { m = new THREE.MeshPhysicalMaterial({ color: L(PAINT[col]), map: grey ? greyMap(base.map) : base.map, roughnessMap: base.roughnessMap, metalness: .15, roughness: .5, clearcoat: 1, clearcoatRoughness: .06, envMapIntensity: 1.1 }); m.userData.paint = col; modelPaint.set(key, m); } return m; };
 function buildModelCar(k, col, hero) {
   const md = MODELS[k], c = CARS[k], grp = new THREE.Group(), body = new THREE.Group(); grp.add(body);
   for (const p of md.body) { const isGlass = /glass/i.test(p.name), isBody = /^body/i.test(p.name); let om = p.mat; if (/optic/i.test(p.name) && hero) { om = p.mat.clone(); om.emissive = new THREE.Color(1, .95, .85); om.emissiveIntensity = 0; opticsMats.length = 0; opticsMats.push(om); }
-    const m = new THREE.Mesh(p.g, isGlass && !md.own ? glassMat : isBody ? paintFor(p.mat, col) : om); m.castShadow = !!hero && !isGlass; body.add(m); }
+    const m = new THREE.Mesh(p.g, isGlass && !md.own ? glassMat : isBody ? paintFor(p.mat, col, md.own) : om); m.castShadow = !!hero && !isGlass; body.add(m); }
   const wheels = [];
   const ws = md.wheels.slice().sort((a, b) => b.c[0] - a.c[0] || a.c[2] - b.c[2]);
   for (const w of ws) { const piv = new THREE.Group(); piv.position.set(w.c[0], w.c[1], w.c[2]); const spin = new THREE.Group(); for (const p of w.parts) { const m = new THREE.Mesh(p.g, p.mat); m.castShadow = !!hero; spin.add(m); } piv.add(spin); grp.add(piv); wheels.push(piv); }
@@ -1523,6 +1564,7 @@ function buildModelCar(k, col, hero) {
 // ---------- the player's car ----------
 const S = { lights: 0, tilt: false, x: 0, y: 0, h: 0, v: 0, steer: 0, cam: 0, car: 0, col: 0, time: 0, wx: 0, cruise: 0, trip: 0, tRun: 0, vmaxSeen: 0, snd: true, auto: false, hits: 0, dmg: 0, manual: false, gm: 1, wipe: 0, gfx: 0, gfxSet: false, paused: false };
 let player = null;
+window.__me = () => ({ car: S.car, name: CARS[S.car].name, col: S.col, loaded: !CARS[S.car].extra || !!MODELS[S.car], paint: player ? window.__paintOf(player.grp) : null });
 const carFill = new THREE.PointLight(L(0xdfe6ff), 0, 11, 1.2); // soft light over your own car at night, so a dark car stays visible
 const headLight = new THREE.SpotLight(L(0xfff2d8), 0, 110, .55, .5, 1.2); headLight.visible = false;
 const headTarget = new THREE.Object3D();
@@ -2105,6 +2147,7 @@ const ROUTES = [
   { id: 'tengah', g: 'town', name: 'Seria', sub: 'Jalan Tengah, the main street' },
   { id: 'tutong', g: 'town', name: 'Tutong', sub: 'Drive around Pekan Tutong', from: 'tutong' },
   { id: 'bsbtown', g: 'town', name: 'Bandar Seri Begawan', sub: 'The capital, by the river and the mosques', from: 'bandar' },
+  { id: 'bangartown', g: 'town', name: 'Bangar', sub: 'Pekan Bangar in Temburong, past the bridge', from: 'bangar' , soon: !SEABR.length },
   { id: 'kb-seria', g: 'trip', pair: 'seria-kb', name: 'Kuala Belait → Seria', sub: 'About 14 km on the highway', from: 'kb', to: 'seria' },
   { id: 'seria-kb', g: 'trip', pair: 'kb-seria', name: 'Seria → Kuala Belait', sub: 'About 14 km on the highway', from: 'seriaHw', to: 'kb' },
   { id: 'seria-jer', g: 'trip', pair: 'jer-seria', name: 'Seria → Jerudong Park', sub: 'On the highways through Tutong', from: 'seriaHw', to: 'jerPark' },
@@ -2112,9 +2155,12 @@ const ROUTES = [
   { id: 'kb-jer', g: 'trip', pair: 'jer-kb', name: 'Kuala Belait → Jerudong Park', sub: 'Through Seria and Tutong to the park', from: 'kb', to: 'jerPark' },
   { id: 'jer-kb', g: 'trip', pair: 'kb-jer', name: 'Jerudong Park → Kuala Belait', sub: 'Through Tutong and Seria to KB', from: 'jerPark', to: 'kb' },
   { id: 'kb-bsb', g: 'trip', pair: 'bsb-kb', name: 'Kuala Belait → Bandar', sub: 'The whole map, end to end', from: 'kb', to: 'bandar' },
-  { id: 'bsb-kb', g: 'trip', pair: 'kb-bsb', name: 'Bandar → Kuala Belait', sub: 'The whole map, end to end', from: 'bandar', to: 'kb' }];
+  { id: 'bsb-kb', g: 'trip', pair: 'kb-bsb', name: 'Bandar → Kuala Belait', sub: 'The whole map, end to end', from: 'bandar', to: 'kb' },
+  { id: 'bsb-bangar', g: 'trip', pair: 'bangar-bsb', name: 'Bandar → Bangar', sub: 'Over the Temburong Bridge, 26 km across the bay', from: 'bandar', to: 'bangar', soon: !SEABR.length },
+  { id: 'bangar-bsb', g: 'trip', pair: 'bsb-bangar', name: 'Bangar → Bandar', sub: 'Over the Temburong Bridge, 26 km across the bay', from: 'bangar', to: 'bandar', soon: !SEABR.length }];
 PLACES.kbTown = { name: 'Kuala Belait', x: -13700, y: 2150 };
 PLACES.bandar = { name: 'Bandar Seri Begawan', x: 69350, y: -31350 };
+PLACES.bangar = { name: 'Bangar', x: 83720, y: -11500 }; // Pekan Bangar, Temburong
 PLACES.seriaHw = { name: 'Seria', x: 1400, y: 1100, trunk: true };
 PLACES.jerHw = { name: 'Jerudong', x: 54530, y: -35470, trunk: true };
 PLACES.jerPark = { name: 'Jerudong Park', x: 57440, y: -36668 }; // Simpang 591 by the Jerudong Park Playground (OpenStreetMap)
