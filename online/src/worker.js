@@ -48,6 +48,8 @@ export class Lobby extends DurableObject {
 
 const isFriend = (A, B) => !!((A.fr && B.name && A.fr.includes(B.name.toLowerCase())) || (B.fr && A.name && B.fr.includes(A.name.toLowerCase()))); // friendship is two-way
 // a room: players' sockets, each player's latest position, and who hears whom
+// a room's voice clips may use about this many of the 100,000 free requests a day (two rooms: under a third in all)
+const VOICE_BUDGET = 15000;
 export class Room extends DurableObject {
   constructor(ctx, env) { super(ctx, env); this.players = new Map(); this.room = null; this.nextId = 1;
     for (const ws of ctx.getWebSockets()) { const a = ws.deserializeAttachment(); if (a) { this.players.set(a.id, { ...a, ws, lim: makeLimiter(), hear: [], hearT: 0 }); this.nextId = Math.max(this.nextId, a.id + 1); this.room = a.room; } } }
@@ -91,8 +93,13 @@ export class Room extends DurableObject {
       const d = m.d; if (!d || typeof d !== 'object' || JSON.stringify(d).length > 12000) return;
       if (!P.cv || now - P.cv.t > 15000) { const r = await this.env.ACCOUNTS.get(this.env.ACCOUNTS.idFromName('accounts')).convoySay(P.aid); P.cv = r ? { t: now, name: r.name, to: r.to } : { t: now, to: [] }; }
       const want = String(m.to || '').toLowerCase(), to = (P.cv.to || []).filter(n => m.to === '*' || n.toLowerCase() === want); if (!to.length) return;
-      const rooms = await this.env.LOBBY.get(this.env.LOBBY.idFromName('lobby')).roomsOf(to), msg = { t: 'vm', from: P.cv.name, d };
-      for (const [room, names] of Object.entries(rooms)) { if (room === this.room) this.deliver(names, msg); else this.env.ROOM.get(this.env.ROOM.idFromName(room)).deliver(names, msg).catch(() => {}); }
+      // voice clips (the backup path when phones can't link directly) keep to a daily share of the free allowance, so driving and chat never run out
+      const clip = typeof d.a === 'string', day = new Date(now).toISOString().slice(0, 10);
+      if (clip) { if (this.vDay !== day) { this.vDay = day; this.vCost = 0; } if (this.vCost > VOICE_BUDGET) { if (!P.vCapT || now - P.vCapT > 60000) { P.vCapT = now; ws.send(JSON.stringify({ t: 'e', why: 'voicecap' })); } return; } this.vCost += .05; }
+      let rooms; if (clip && m.to === '*' && P.vr && now - P.vr.t < 15000) rooms = P.vr.rooms;
+      else { rooms = await this.env.LOBBY.get(this.env.LOBBY.idFromName('lobby')).roomsOf(to); if (clip) { this.vCost += 1; if (m.to === '*') P.vr = { t: now, rooms }; } }
+      const msg = { t: 'vm', from: P.cv.name, d };
+      for (const [room, names] of Object.entries(rooms)) { if (room === this.room) this.deliver(names, msg); else { if (clip) this.vCost += 1; this.env.ROOM.get(this.env.ROOM.idFromName(room)).deliver(names, msg).catch(() => {}); } }
       return; }
     if (m.t === 'p' && P.name) { const p = { x: +m.x, y: +m.y, h: +m.h, v: +m.v }, b = believable(P.p, p, now); if (!b) return;
       const firstP = !P.p; P.p = { ...p, t: now, jump: b === 'jump' ? now : (P.p && P.p.jump) || 0 };

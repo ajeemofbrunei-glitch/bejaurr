@@ -56,6 +56,11 @@ await B.page.screenshot({ path: 'shot-mp-voice-panel.png', timeout: 90000 });
 for (const P of [A, B]) await P.page.evaluate(() => window.__mp.FR.close());
 let vok = false; for (let t = 0; t < 12; t++) { await A.page.waitForTimeout(3000); const a = await A.page.evaluate(() => window.__mp.VOICE.state()), b = await B.page.evaluate(() => window.__mp.VOICE.state()); console.log('voice', t * 3, 's A:', JSON.stringify(a), '|| B:', JSON.stringify(b)); if (a.peers.some(p => p.st === 'connected') && b.peers.some(p => p.st === 'connected')) { vok = true; break; } }
 console.log('voice connected:', vok);
+// the backup path: player 1's voice goes through the server in clips, as when phones can't link directly
+await A.page.evaluate(() => window.__mp.VOICE.relay(true)); await B.page.evaluate(() => window.__mp.VOICE.relay(true));
+await A.page.evaluate(() => window.__mp.VOICE.talk(true)); await A.page.waitForTimeout(5000); await A.page.evaluate(() => window.__mp.VOICE.talk(false)); await B.page.waitForTimeout(4000);
+console.log('relay clips: A sent', JSON.stringify(await A.page.evaluate(() => window.__mp.VOICE.relayStats())), 'B got', JSON.stringify(await B.page.evaluate(() => window.__mp.VOICE.relayStats())));
+await A.page.evaluate(() => window.__mp.VOICE.relay(false)); await B.page.evaluate(() => window.__mp.VOICE.relay(false));
 const bName = await B.page.evaluate(() => window.__mp.st().name), aName = await A.page.evaluate(() => window.__mp.st().name);
 const rx0 = await B.page.evaluate(n => window.__mp.VOICE.stats(n), aName);
 await A.page.evaluate(() => window.__mp.VOICE.talk(true)); await B.page.waitForTimeout(4000);
@@ -85,9 +90,10 @@ await Promise.all([A.page.screenshot({ path: 'shot-mp-join1.png', timeout: 90000
 // every car with every paint on player 1's own phone, then player 2 should see the car and paint player 1 picked
 const carList = await A.page.evaluate(() => [...document.querySelectorAll('#cars [data-car]')].map(b => +b.dataset.car));
 for (const k of carList) { await A.page.evaluate(k => document.querySelector('#cars [data-car="' + k + '"]').click(), k);
-  for (let t = 0; t < 30; t++) { if (await A.page.evaluate(() => window.__me().loaded)) break; await A.page.waitForTimeout(1000); }
+  for (let t = 0; t < 60; t++) { if (await A.page.evaluate(() => window.__me().loaded)) break; await A.page.waitForTimeout(1000); }
   const res = []; for (const c of [0, 2, 4, 6]) { await A.page.evaluate(c => document.querySelector('#cols [data-col="' + c + '"]').click(), c); await A.page.waitForTimeout(300); const me = await A.page.evaluate(() => window.__me()); res.push(c + ':' + JSON.stringify(me.paint)); }
   console.log('paint', k, await A.page.evaluate(() => window.__me().name), res.join(' ')); }
+console.log('A errors after the cars', A.errs.slice(-6));
 const pick = await A.page.evaluate(() => { const b = [...document.querySelectorAll('#cars [data-car]')].find(b => /Lowrider/.test(b.textContent)) || document.querySelector('#cars [data-car]'); b.click(); document.querySelector('#cols [data-col="4"]').click(); return window.__me(); });
 console.log('A picked', JSON.stringify(pick));
 for (let t = 0; t < 40; t++) { await B.page.waitForTimeout(1500); const seen = await B.page.evaluate(() => [...window.__mp.R.values()].map(r => ({ name: r.name, k: r.k, col: r.col, model: r.model, paint: window.__paintOf(r.car.grp) }))); if (t % 5 === 0 || seen.some(r => r.k === pick.car && r.model)) console.log('B sees', JSON.stringify(seen)); if (seen.some(r => r.k === pick.car && r.model)) break; }

@@ -1610,7 +1610,7 @@ function ensureExtra(k) {
       Object.assign(c, { L: Lm, W: Wm, r: wheels.length ? rr : .33, ax: fr.length ? fr[0].c[0] : Lm * .3, rx: re.length ? re[0].c[0] : -Lm * .3, ly: Hm * .45, glass: [[1, Hm * .72], [-.5, Hm]] });
       MODELS[k] = { body, wheels, height: Hm, own: true };
       if (S.car === k) setPlayerCar();
-    } catch (e) { toast('Could not load the ' + c.name); }
+    } catch (e) { console.error('extra car ' + c.name + ': ' + (e && (e.message || e))); toast('Could not load the ' + c.name); }
   })();
 }
 // number plates: the player's own text, white on black like Brunei plates, on the front and back bumpers
@@ -3315,6 +3315,7 @@ const MP = (() => {
     else if (m.t === 'c' || m.t === 'cs' || m.t === 'gm') CHAT.got(m);
     else if (m.t === 'vm') VOICE.got(m);
     else if (m.t === 'e' && m.why === 'noconvoy') toast('You\'re not in a convoy now.', 2.5);
+    else if (m.t === 'e' && m.why === 'voicecap') toast('Voice through the game server is used up for today. Direct voice still works where the network allows.', 4);
     else if (m.t === 'p') { const r = R.get(m.id); if (!r) return; if (performance.now() - r.seen > 2000) r.buf.length = 0; r.buf.push({ t: performance.now(), x: m.x, y: m.y, h: m.h, v: m.v }); if (r.buf.length > 20) r.buf.shift(); r.seen = performance.now(); r.sig = m.s || 0; }
     else if (m.t === 'l') { removeOne(m.id); CHAT.left(m.id); }
     else if (m.t === 'e' && m.why === 'name') { msg('That name can\'t be used online. Try another one.'); stop(); }
@@ -3367,6 +3368,22 @@ const MP = (() => {
   const VOICE = (() => {
     const ICE = [{ urls: ['stun:stun.cloudflare.com:3478', 'stun:stun.l.google.com:19302'] }], peers = new Map(), talkers = new Map();
     let mic = null, on = false, talking = false, chkT = 0;
+    // backup path: when phones can't link directly (often on mobile data), the voice goes through the game server in short clips
+    let rec = null, seq = 0, force = false, relayRx = 0, relayTx = 0, toldRelay = false; const asm = new Map(), playQ = new Map();
+    const linked = n => { const p = peers.get(n); return !!(p && p.pc.connectionState === 'connected'); };
+    const needRelay = () => { if (force) return true; const mem = members() || [], online = new Set(FR.online()); return mem.some(n => online.has(n) && !linked(n)); };
+    const recType = () => window.MediaRecorder && ['audio/webm;codecs=opus', 'audio/ogg;codecs=opus', 'audio/mp4'].find(t => MediaRecorder.isTypeSupported(t));
+    function sendClip(b, mt) { const fr = new FileReader(); fr.onload = () => { const all = String(fr.result).split(',')[1] || '', id = ++seq, n = Math.ceil(all.length / 9000);
+        for (let k = 0; k < n; k++) sig('*', { a: all.slice(k * 9000, (k + 1) * 9000), i: id, p: k, n, m: mt }); relayTx++; }; fr.readAsDataURL(b); }
+    function recClip() { const mt = recType(); if (!talking || !mic || !mt) return; let r; try { r = new MediaRecorder(new MediaStream(mic.getAudioTracks()), { mimeType: mt, audioBitsPerSecond: 24000 }); } catch (_) { return; }
+      const parts = []; r.ondataavailable = e => { if (e.data && e.data.size) parts.push(e.data); }; r.onstop = () => { const b = new Blob(parts, { type: mt }); if (b.size > 300) sendClip(b, mt); };
+      rec = r; r.start(); setTimeout(() => { if (r.state !== 'inactive') try { r.stop(); } catch (_) {} if (rec === r) { rec = null; if (talking && needRelay()) recClip(); } }, 1500); }
+    function playNext(n) { const q = playQ.get(n); if (!q || q.busy || !q.list.length) return; q.busy = true; const url = URL.createObjectURL(q.list.shift()), a = new Audio(url); a.playsInline = true;
+      const done = () => { URL.revokeObjectURL(url); q.busy = false; playNext(n); }; a.onended = done; a.onerror = done; a.play().catch(done); talkers.set(n, performance.now()); who(); }
+    function gotClip(n, d) { if (linked(n) && !force) return; const key = n + ':' + d.i; let c = asm.get(key); if (!c) { c = { parts: [], got: 0, t: performance.now() }; asm.set(key, c); }
+      if (typeof d.a !== 'string' || !(d.n > 0 && d.n < 12) || c.parts[d.p] !== undefined) return; c.parts[d.p] = d.a; c.got++; if (c.got < d.n) return; asm.delete(key);
+      for (const [k2, c2] of asm) if (performance.now() - c2.t > 15000) asm.delete(k2);
+      try { const bin = atob(c.parts.join('')), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); if (!playQ.has(n)) playQ.set(n, { list: [], busy: false }); const q = playQ.get(n); if (q.list.length > 8) q.list.shift(); q.list.push(new Blob([u], { type: String(d.m || 'audio/webm').slice(0, 40) })); relayRx++; playNext(n); } catch (_) {} }
     const members = () => { const cv = FR.convoy(); return cv ? cv.members.filter(m => !m.waiting && m.name !== st.name).map(m => m.name) : null; };
     const sig = (to, d) => { if (ws && ws.readyState === 1) ws.send(JSON.stringify({ t: 'v', to, d })); };
     const polite = n => String(st.name).toLowerCase() > String(n).toLowerCase();
@@ -3380,14 +3397,16 @@ const MP = (() => {
       return p; }
     async function got(m) { if (!on || !m.from || m.from === st.name) return; const n = m.from, d = m.d || {}, mem = members();
       if (!mem || !mem.includes(n)) return;
-      if ('k' in d) { if (d.k) talkers.set(n, performance.now()); else talkers.delete(n); who(); return; }
+      if ('a' in d) { gotClip(n, d); return; }
+      if ('k' in d) { if (d.k) talkers.set(n, performance.now()); else if (!(playQ.get(n) && playQ.get(n).busy)) talkers.delete(n); who(); return; }
       if (d.hi) { if (!polite(n)) { drop(n); peer(n); } return; } // they just turned voice on: the starting side makes a fresh link
       const p = peer(n), pc = p.pc;
       try { if (d.s) { const clash = d.s.type === 'offer' && (p.mk || pc.signalingState !== 'stable'); p.ign = !polite(n) && clash; if (p.ign) return;
           await pc.setRemoteDescription(d.s); if (d.s.type === 'offer') { await pc.setLocalDescription(); await full(pc); sig(n, { s: pc.localDescription }); } }
         else if (d.c) { try { await pc.addIceCandidate(d.c); } catch (e) { if (!p.ign) throw e; } } } catch (_) {} }
     function who() { const names = [...talkers.keys()]; $('talkWho').hidden = !names.length; $('talkWho').textContent = names.length ? names.join(', ') + (names.length > 1 ? ' are' : ' is') + ' talking' : ''; }
-    function talk(v) { if (!on || !mic || talking === v) return; talking = v; for (const t of mic.getAudioTracks()) t.enabled = v; $('talk').classList.toggle('on', v); sig('*', { k: v ? 1 : 0 }); }
+    function talk(v) { if (!on || !mic || talking === v) return; talking = v; for (const t of mic.getAudioTracks()) t.enabled = v; $('talk').classList.toggle('on', v); sig('*', { k: v ? 1 : 0 });
+      if (v && needRelay()) { if (!toldRelay && !force) { toldRelay = true; toast('Voice is going through the game server, so it comes a second late.', 3.5); } recClip(); } else if (!v && rec) { const r = rec; rec = null; setTimeout(() => { if (r.state !== 'inactive') try { r.stop(); } catch (_) {} }, 250); } }
     async function start() { if (on) return true; if (!navigator.mediaDevices || !window.RTCPeerConnection) { toast('Voice doesn\'t work in this browser.', 3); return false; }
       try { mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); }
       catch (_) { toast('Voice needs the microphone. Allow it for this site in your browser settings.', 4); return false; }
@@ -3400,14 +3419,14 @@ const MP = (() => {
       const online = new Set(FR.online()); for (const n of mem) if (online.has(n) && !peers.has(n) && polite(n) === false) peer(n); // one side starts each link; the other answers
       for (const p of [...peers.values()]) { const st2 = p.pc.connectionState; if (st2 === 'connected') { p.tries = 0; p.told = false; continue; }
         if (!polite(p.n) && now - p.made > 12000 && p.tries < 4) { const t = p.tries + 1; drop(p.n); peer(p.n, t); continue; } // no answer yet: try a fresh link a few times
-        if (!p.told && (st2 === 'failed' || p.tries >= 2 || now - p.made > 30000)) { p.told = true; toast('Voice can\'t reach ' + p.n + ' on this network right now.', 4); } } }
+        if (!p.told && (st2 === 'failed' || p.tries >= 2 || now - p.made > 30000)) { p.told = true; if (!recType()) toast('Voice can\'t reach ' + p.n + ' on this network right now.', 4); } } }
     $('talk').addEventListener('pointerdown', e => { e.preventDefault(); try { $('talk').setPointerCapture(e.pointerId); } catch (_) {} talk(true); });
     for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) $('talk').addEventListener(ev, () => talk(false));
     $('talk').addEventListener('contextmenu', e => e.preventDefault());
     addEventListener('keydown', e => { if (e.code === 'KeyV' && !e.repeat && !(e.target && /INPUT|TEXTAREA/.test(e.target.tagName))) talk(true); });
     addEventListener('keyup', e => { if (e.code === 'KeyV') talk(false); });
     addEventListener('visibilitychange', () => { if (document.hidden) talk(false); });
-    return { got, tick, start, stop, talk, on: () => on, state: () => ({ on, talking, peers: [...peers.values()].map(p => ({ n: p.n, st: p.pc.connectionState, sg: p.pc.signalingState, ice: p.pc.iceConnectionState, rx: !!(p.audio && p.audio.srcObject) })), who: $('talkWho').textContent }), stats: async n => { const p = peers.get(n); if (!p) return 0; let b = 0; (await p.pc.getStats()).forEach(r => { if (r.type === 'inbound-rtp' && r.kind === 'audio') b += r.bytesReceived || 0; }); return b; } };
+    return { got, tick, start, stop, talk, on: () => on, relay: v => { force = !!v; }, relayStats: () => ({ tx: relayTx, rx: relayRx }), state: () => ({ on, talking, peers: [...peers.values()].map(p => ({ n: p.n, st: p.pc.connectionState, sg: p.pc.signalingState, ice: p.pc.iceConnectionState, rx: !!(p.audio && p.audio.srcObject) })), who: $('talkWho').textContent }), stats: async n => { const p = peers.get(n); if (!p) return 0; let b = 0; (await p.pc.getStats()).forEach(r => { if (r.type === 'inbound-rtp' && r.kind === 'audio') b += r.bytesReceived || 0; }); return b; } };
   })();
   const FR = (() => {
     let data = { friends: [], incoming: [], outgoing: [], convoy: null, invites: [] }, busy = false, lastT = 0, wasOn = new Set(), first = true;
