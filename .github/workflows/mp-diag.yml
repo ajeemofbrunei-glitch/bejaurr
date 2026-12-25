@@ -1,0 +1,15 @@
+name: Online server check
+on:
+  push:
+    branches: [smoke]
+    paths: ['.github/workflows/mp-diag.yml']
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          U=https://bejaurr-online.ajeemofbrunei-9eb.workers.dev
+          echo "== health"; curl -si -m 20 $U/health | head -20
+          echo "== root"; curl -si -m 20 $U/ | head -15
+          echo "== options"; curl -si -m 20 -X OPTIONS -H "Origin: https://ajeemofbrunei-glitch.github.io" -H "Access-Control-Request-Method: POST" -H "Access-Control-Request-Headers: content-type" $U/account/open | head -15
+          echo "== open bad code"; curl -si -m 20 -X POST -H "Origin: https://ajeemofbrunei-glitch.github.io" -H "content-type: application/json" -d '{"code":"AAAA-AAAAAAAAAAAA"}' $U/account/open | head -15
