@@ -3219,13 +3219,13 @@ const MP = (() => {
     const members = () => { const cv = FR.convoy(); return cv ? cv.members.filter(m => !m.waiting && m.name !== st.name).map(m => m.name) : null; };
     const sig = (to, d) => { if (ws && ws.readyState === 1) ws.send(JSON.stringify({ t: 'v', to, d })); };
     const polite = n => String(st.name).toLowerCase() > String(n).toLowerCase();
+    const full = pc => pc.iceGatheringState === 'complete' ? Promise.resolve() : new Promise(r => { const t = setTimeout(r, 3000); pc.addEventListener('icegatheringstatechange', () => { if (pc.iceGatheringState === 'complete') { clearTimeout(t); r(); } }); });
     function drop(n) { const p = peers.get(n); if (!p) return; try { p.pc.close(); } catch (_) {} if (p.audio) { p.audio.srcObject = null; } peers.delete(n); talkers.delete(n); }
     function peer(n, tries = 0) { let p = peers.get(n); if (p) return p;
       const pc = new RTCPeerConnection({ iceServers: ICE }); p = { pc, n, mk: false, ign: false, made: performance.now(), told: false, tries }; peers.set(n, p);
       if (mic) for (const t of mic.getAudioTracks()) pc.addTrack(t, mic);
-      pc.onicecandidate = e => { if (e.candidate) sig(n, { c: e.candidate }); };
       pc.ontrack = e => { if (!p.audio) { p.audio = new Audio(); p.audio.autoplay = true; p.audio.playsInline = true; } p.audio.srcObject = e.streams[0] || new MediaStream([e.track]); p.audio.play().catch(() => {}); };
-      pc.onnegotiationneeded = async () => { try { p.mk = true; await pc.setLocalDescription(); sig(n, { s: pc.localDescription }); } catch (_) {} finally { p.mk = false; } };
+      pc.onnegotiationneeded = async () => { try { p.mk = true; await pc.setLocalDescription(); await full(pc); sig(n, { s: pc.localDescription }); } catch (_) {} finally { p.mk = false; } };
       return p; }
     async function got(m) { if (!on || !m.from || m.from === st.name) return; const n = m.from, d = m.d || {}, mem = members();
       if (!mem || !mem.includes(n)) return;
@@ -3233,7 +3233,7 @@ const MP = (() => {
       if (d.hi) { if (!polite(n)) { drop(n); peer(n); } return; } // they just turned voice on: the starting side makes a fresh link
       const p = peer(n), pc = p.pc;
       try { if (d.s) { const clash = d.s.type === 'offer' && (p.mk || pc.signalingState !== 'stable'); p.ign = !polite(n) && clash; if (p.ign) return;
-          await pc.setRemoteDescription(d.s); if (d.s.type === 'offer') { await pc.setLocalDescription(); sig(n, { s: pc.localDescription }); } }
+          await pc.setRemoteDescription(d.s); if (d.s.type === 'offer') { await pc.setLocalDescription(); await full(pc); sig(n, { s: pc.localDescription }); } }
         else if (d.c) { try { await pc.addIceCandidate(d.c); } catch (e) { if (!p.ign) throw e; } } } catch (_) {} }
     function who() { const names = [...talkers.keys()]; $('talkWho').hidden = !names.length; $('talkWho').textContent = names.length ? names.join(', ') + (names.length > 1 ? ' are' : ' is') + ' talking' : ''; }
     function talk(v) { if (!on || !mic || talking === v) return; talking = v; for (const t of mic.getAudioTracks()) t.enabled = v; $('talk').classList.toggle('on', v); sig('*', { k: v ? 1 : 0 }); }
@@ -3256,7 +3256,7 @@ const MP = (() => {
     addEventListener('keydown', e => { if (e.code === 'KeyV' && !e.repeat && !(e.target && /INPUT|TEXTAREA/.test(e.target.tagName))) talk(true); });
     addEventListener('keyup', e => { if (e.code === 'KeyV') talk(false); });
     addEventListener('visibilitychange', () => { if (document.hidden) talk(false); });
-    return { got, tick, start, stop, talk, on: () => on, state: () => ({ on, talking, peers: [...peers.values()].map(p => ({ n: p.n, st: p.pc.connectionState, rx: !!(p.audio && p.audio.srcObject) })), who: $('talkWho').textContent }), stats: async n => { const p = peers.get(n); if (!p) return 0; let b = 0; (await p.pc.getStats()).forEach(r => { if (r.type === 'inbound-rtp' && r.kind === 'audio') b += r.bytesReceived || 0; }); return b; } };
+    return { got, tick, start, stop, talk, on: () => on, state: () => ({ on, talking, peers: [...peers.values()].map(p => ({ n: p.n, st: p.pc.connectionState, sg: p.pc.signalingState, ice: p.pc.iceConnectionState, rx: !!(p.audio && p.audio.srcObject) })), who: $('talkWho').textContent }), stats: async n => { const p = peers.get(n); if (!p) return 0; let b = 0; (await p.pc.getStats()).forEach(r => { if (r.type === 'inbound-rtp' && r.kind === 'audio') b += r.bytesReceived || 0; }); return b; } };
   })();
   const FR = (() => {
     let data = { friends: [], incoming: [], outgoing: [], convoy: null, invites: [] }, busy = false, lastT = 0, wasOn = new Set(), first = true;

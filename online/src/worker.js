@@ -64,7 +64,7 @@ export class Room extends DurableObject {
   tellLobby() { this.env.LOBBY.get(this.env.LOBBY.idFromName('lobby')).report(this.room, this.players.size).catch(() => {}); }
   async webSocketMessage(ws, msg) {
     const a = ws.deserializeAttachment(), P = this.players.get(a && a.id); if (!P) { ws.close(1008, 'unknown'); return; }
-    if (typeof msg !== 'string' || msg.length > 300) return;
+    if (typeof msg !== 'string' || (msg.length > 300 && !(msg.length <= 12000 && msg.startsWith('{"t":"v"')))) return; // walkie-talkie set-up notes are longer
     const ok = allow(P.lim); if (ok === 'kick') { if (this.env.DEV === '1') console.log('kick', P.id); ws.close(1008, 'too many messages'); return; } if (ok === 'drop') return;
     let m; try { m = JSON.parse(msg); } catch (_) { return; }
     const now = Date.now();
