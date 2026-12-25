@@ -1,6 +1,6 @@
 // Bejaurr online server for Cloudflare Workers: a lobby that hands out rooms by map zone, rooms that pass car positions on, and player accounts.
 import { DurableObject } from 'cloudflare:workers';
-import { zoneOf, ROOM_MAX, cleanName, cleanCar, cleanChat, cleanGroup, makeLimiter, allow, believable, nearest, newCode, splitCode, hashSecret } from './core.js';
+import { zoneOf, ROOM_MAX, cleanName, cleanCar, cleanChat, makeLimiter, allow, believable, nearest, newCode, splitCode, hashSecret } from './core.js';
 const ORIGINS = ['https://ajeemofbrunei-glitch.github.io'];
 const cors = (req, env) => { const o = req.headers.get('Origin') || ''; const ok = ORIGINS.includes(o) || (env.DEV === '1'); return { 'Access-Control-Allow-Origin': ok ? o || '*' : ORIGINS[0], 'Access-Control-Allow-Methods': 'POST, GET, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Vary': 'Origin' }; };
 const json = (req, env, o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { 'Content-Type': 'application/json', ...cors(req, env) } });
@@ -20,6 +20,7 @@ export default {
       if (Number(req.headers.get('Content-Length') || 0) > 400) return json(req, env, { error: 'too big' }, 413);
       let body; try { body = await req.json(); } catch (_) { return json(req, env, { error: 'bad request' }, 400); }
       const r = await env.ACCOUNTS.get(env.ACCOUNTS.idFromName('accounts')).handle(u.pathname.slice(9), body);
+      if (r.friends) { const on = await env.LOBBY.get(env.LOBBY.idFromName('lobby')).presence(r.friends.map(f => f.name)); r.friends = r.friends.map((f, i) => ({ ...f, ...(on[i] || {}) })); }
       return json(req, env, r, r.error ? 400 : 200);
     }
     if (u.pathname === '/health') return json(req, env, { ok: true });
@@ -29,14 +30,20 @@ export default {
 
 // the lobby keeps how many players each room has, and fills the emptiest room of the player's zone first
 export class Lobby extends DurableObject {
-  constructor(ctx, env) { super(ctx, env); this.counts = new Map(); }
+  constructor(ctx, env) { super(ctx, env); this.counts = new Map(); this.sql = ctx.storage.sql; this.sql.exec('CREATE TABLE IF NOT EXISTS pres (k TEXT PRIMARY KEY, x REAL, y REAL, h REAL, t INTEGER, room TEXT)'); } // kept on disk: the lobby can be unloaded between reports
   async pick(zone) {
     let best = null; for (let k = 0; k < 50; k++) { const name = 'z' + zone + '-' + k, n = this.counts.get(name) || 0; if (n < ROOM_MAX) { best = name; break; } }
     this.counts.set(best, (this.counts.get(best) || 0) + 1); return best; // counted now so a burst of joins spreads out; the room corrects it
   }
   async report(room, n) { if (n > 0) this.counts.set(room, n); else this.counts.delete(room); }
+  // who is driving where, reported by each room every 20 s, so friends can see each other online
+  async seen(room, list) { const now = Date.now();
+    for (const p of list) this.sql.exec('INSERT OR REPLACE INTO pres VALUES (?, ?, ?, ?, ?, ?)', p.name.toLowerCase(), Math.round(p.x), Math.round(p.y), Math.round(p.h * 100) / 100, now, room);
+    this.sql.exec('DELETE FROM pres WHERE (room = ? AND t < ?) OR t < ?', room, now, now - 60000); } // drivers who left this room, or went quiet
+  async presence(names) { const now = Date.now(); return names.map(n => { const v = [...this.sql.exec('SELECT * FROM pres WHERE k = ?', String(n).toLowerCase())][0]; return v && now - v.t < 45000 ? { online: true, x: v.x, y: v.y, h: v.h } : { online: false }; }); }
 }
 
+const isFriend = (A, B) => !!((A.fr && B.name && A.fr.includes(B.name.toLowerCase())) || (B.fr && A.name && B.fr.includes(A.name.toLowerCase()))); // friendship is two-way
 // a room: players' sockets, each player's latest position, and who hears whom
 export class Room extends DurableObject {
   constructor(ctx, env) { super(ctx, env); this.players = new Map(); this.room = null; this.nextId = 1;
@@ -52,6 +59,7 @@ export class Room extends DurableObject {
     this.tellLobby();
     return new Response(null, { status: 101, webSocket: client });
   }
+  tellWhere() { const list = [...this.players.values()].filter(o => o.name && o.p).map(o => ({ name: o.name, x: o.p.x, y: o.p.y, h: o.p.h })); this.env.LOBBY.get(this.env.LOBBY.idFromName('lobby')).seen(this.room, list).catch(() => {}); }
   tellLobby() { this.env.LOBBY.get(this.env.LOBBY.idFromName('lobby')).report(this.room, this.players.size).catch(() => {}); }
   async webSocketMessage(ws, msg) {
     const a = ws.deserializeAttachment(), P = this.players.get(a && a.id); if (!P) { ws.close(1008, 'unknown'); return; }
@@ -59,18 +67,20 @@ export class Room extends DurableObject {
     const ok = allow(P.lim); if (ok === 'kick') { if (this.env.DEV === '1') console.log('kick', P.id); ws.close(1008, 'too many messages'); return; } if (ok === 'drop') return;
     let m; try { m = JSON.parse(msg); } catch (_) { return; }
     const now = Date.now();
-    if (m.t === 'hi') { const name = cleanName(m.name); if (!name) { ws.send(JSON.stringify({ t: 'e', why: 'name' })); return; }
-      Object.assign(P, { name, grp: cleanGroup(m.grp), ...cleanCar(m.car, m.col) }); ws.serializeAttachment({ id: P.id, room: this.room, name: P.name, car: P.car, col: P.col, grp: P.grp });
-      // a player never learns another's friends code, only whether it matches theirs
-      for (const o of this.players.values()) { if (o === P || !o.name) continue; const friend = !!P.grp && P.grp === o.grp;
+    if (m.t === 'hi') { // the private code proves who is driving; the name shown is the account's own
+      const acc = await this.env.ACCOUNTS.get(this.env.ACCOUNTS.idFromName('accounts')).who(m.code); if (!acc) { ws.send(JSON.stringify({ t: 'e', why: 'code' })); return; }
+      if (!this.players.has(P.id)) return;
+      Object.assign(P, { name: acc.name, fr: acc.friends, ...cleanCar(m.car, m.col) }); ws.serializeAttachment({ id: P.id, room: this.room, name: P.name, car: P.car, col: P.col, fr: P.fr });
+      for (const o of this.players.values()) { if (o === P || !o.name) continue; const friend = isFriend(P, o);
         try { o.ws.send(JSON.stringify({ t: 'j', id: P.id, name: P.name, car: P.car, col: P.col, friend })); } catch (_) {}
         ws.send(JSON.stringify({ t: 'j', id: o.id, name: o.name, car: o.car, col: o.col, friend })); }
       return; }
     if (m.t === 'c' && P.name) { if (now - (P.chatT || 0) < 700) return; const to = this.players.get(m.to), text = cleanChat(m.text);
-      if (!to || to === P || !to.name || !text || !P.grp || P.grp !== to.grp) return; P.chatT = now;
+      if (!to || to === P || !to.name || !text || !isFriend(P, to)) return; P.chatT = now;
       try { to.ws.send(JSON.stringify({ t: 'c', from: P.id, name: P.name, text })); } catch (_) {} ws.send(JSON.stringify({ t: 'cs', to: to.id, text })); return; }
     if (m.t === 'p' && P.name) { const p = { x: +m.x, y: +m.y, h: +m.h, v: +m.v }, b = believable(P.p, p, now); if (!b) return;
-      P.p = { ...p, t: now, jump: b === 'jump' ? now : (P.p && P.p.jump) || 0 };
+      const firstP = !P.p; P.p = { ...p, t: now, jump: b === 'jump' ? now : (P.p && P.p.jump) || 0 };
+      if (firstP || now - (this.repT || 0) > 20000) { this.repT = now; this.tellWhere(); } // a new driver shows as online at once
       const out = JSON.stringify({ t: 'p', id: P.id, x: Math.round(p.x * 10) / 10, y: Math.round(p.y * 10) / 10, h: Math.round(p.h * 1000) / 1000, v: Math.round(p.v * 10) / 10 });
       for (const o of this.players.values()) { if (o === P || !o.p) continue; if (now - o.hearT > 2000) { o.hear = nearest(o, [...this.players.values()]); o.hearT = now; } if (o.hear.includes(P.id)) try { o.ws.send(out); } catch (_) {} }
     }
@@ -78,12 +88,17 @@ export class Room extends DurableObject {
   sendTo(P, pick, obj) { const s = JSON.stringify(obj); for (const o of this.players.values()) if (o !== P) try { o.ws.send(s); } catch (_) {} }
   async webSocketClose(ws) { this.drop(ws); }
   async webSocketError(ws) { this.drop(ws); }
-  drop(ws) { const a = ws.deserializeAttachment(); if (this.env.DEV === '1') console.log('room', this.room, 'drop', JSON.stringify(a)); if (!a || !this.players.has(a.id)) return; this.players.delete(a.id); this.sendTo(null, null, { t: 'l', id: a.id }); this.tellLobby(); }
+  drop(ws) { const a = ws.deserializeAttachment(); if (this.env.DEV === '1') console.log('room', this.room, 'drop', JSON.stringify(a)); if (!a || !this.players.has(a.id)) return; this.players.delete(a.id); this.sendTo(null, null, { t: 'l', id: a.id }); this.tellLobby(); this.tellWhere(); }
 }
 
 // accounts: a name and a car, opened anywhere with the private code; only a salted hash of the code's secret part is kept
 export class Accounts extends DurableObject {
-  constructor(ctx, env) { super(ctx, env); this.sql = ctx.storage.sql; this.sql.exec('CREATE TABLE IF NOT EXISTS acc (id TEXT PRIMARY KEY, salt TEXT, hash TEXT, name TEXT UNIQUE COLLATE NOCASE, car INTEGER, col INTEGER, made INTEGER, seen INTEGER)'); this.made = []; }
+  constructor(ctx, env) { super(ctx, env); this.sql = ctx.storage.sql; this.sql.exec('CREATE TABLE IF NOT EXISTS acc (id TEXT PRIMARY KEY, salt TEXT, hash TEXT, name TEXT UNIQUE COLLATE NOCASE, car INTEGER, col INTEGER, made INTEGER, seen INTEGER)');
+    // friends: one row per pair, a asked b; ok = 1 once b accepted
+    this.sql.exec('CREATE TABLE IF NOT EXISTS fr (a TEXT, b TEXT, ok INTEGER, made INTEGER, PRIMARY KEY (a, b))'); this.made = []; }
+  async check(code) { const k = splitCode(code); if (!k) return null; const row = [...this.sql.exec('SELECT * FROM acc WHERE id = ?', k.id)][0]; return row && row.hash === await hashSecret(crypto.subtle, row.salt, k.secret) ? row : null; }
+  friendNames(id) { return [...this.sql.exec('SELECT acc.name AS name FROM fr JOIN acc ON acc.id = (CASE WHEN fr.a = ? THEN fr.b ELSE fr.a END) WHERE (fr.a = ? OR fr.b = ?) AND fr.ok = 1', id, id, id)].map(r => r.name); }
+  async who(code) { const row = await this.check(code); return row ? { name: row.name, friends: this.friendNames(row.id).map(n => n.toLowerCase()) } : null; }
   async handle(op, b) {
     const subtle = crypto.subtle, now = Date.now();
     if (op === 'new') { const name = cleanName(b.name); if (!name) return { error: 'name' };
@@ -95,11 +110,29 @@ export class Accounts extends DurableObject {
         this.sql.exec('INSERT INTO acc VALUES (?, ?, ?, ?, ?, ?, ?, ?)', id, salt, await hashSecret(subtle, salt, secret), name, c.car, c.col, now, now);
         return { code, name, ...c }; }
       return { error: 'busy' }; }
-    const k = splitCode(b.code); if (!k) return { error: 'code' };
-    const row = [...this.sql.exec('SELECT * FROM acc WHERE id = ?', k.id)][0]; if (!row || row.hash !== await hashSecret(subtle, row.salt, k.secret)) return { error: 'code' };
+    const row = await this.check(b.code); if (!row) return { error: 'code' }; const k = { id: row.id };
+    if (op.startsWith('friend')) return this.friendOp(op, row, b, now);
     if (op === 'open') { this.sql.exec('UPDATE acc SET seen = ? WHERE id = ?', now, k.id); return { name: row.name, car: row.car, col: row.col }; }
     if (op === 'save') { const c = cleanCar(b.car, b.col); this.sql.exec('UPDATE acc SET car = ?, col = ?, seen = ? WHERE id = ?', c.car, c.col, now, k.id); return { ok: true, ...c }; }
-    if (op === 'delete') { this.sql.exec('DELETE FROM acc WHERE id = ?', k.id); return { ok: true }; }
+    if (op === 'delete') { this.sql.exec('DELETE FROM acc WHERE id = ?', k.id); this.sql.exec('DELETE FROM fr WHERE a = ? OR b = ?', k.id, k.id); return { ok: true }; }
+    return { error: 'op' };
+  }
+  friendOp(op, me, b, now) {
+    const list = () => ({ friends: this.friendNames(me.id).map(name => ({ name })),
+      incoming: [...this.sql.exec('SELECT acc.name AS name FROM fr JOIN acc ON acc.id = fr.a WHERE fr.b = ? AND fr.ok = 0', me.id)].map(r => r.name),
+      outgoing: [...this.sql.exec('SELECT acc.name AS name FROM fr JOIN acc ON acc.id = fr.b WHERE fr.a = ? AND fr.ok = 0', me.id)].map(r => r.name) });
+    if (op === 'friends') return list();
+    const them = [...this.sql.exec('SELECT id, name FROM acc WHERE name = ?', String(b.name || '').trim())][0];
+    if (!them) return { error: 'noplayer' }; if (them.id === me.id) return { error: 'self' };
+    const ab = [...this.sql.exec('SELECT * FROM fr WHERE a = ? AND b = ?', me.id, them.id)][0], ba = [...this.sql.exec('SELECT * FROM fr WHERE a = ? AND b = ?', them.id, me.id)][0];
+    if (op === 'friendAdd') {
+      if (ba) { this.sql.exec('UPDATE fr SET ok = 1 WHERE a = ? AND b = ?', them.id, me.id); return list(); } // they asked first: now friends
+      if (!ab) { const n = [...this.sql.exec('SELECT COUNT(*) AS n FROM fr WHERE a = ? OR b = ?', me.id, me.id)][0].n, recent = [...this.sql.exec('SELECT COUNT(*) AS n FROM fr WHERE a = ? AND ok = 0 AND made > ?', me.id, now - 3600e3)][0].n;
+        if (n >= 60) return { error: 'full' }; if (recent >= 20) return { error: 'busy' };
+        this.sql.exec('INSERT INTO fr VALUES (?, ?, 0, ?)', me.id, them.id, now); }
+      return list(); }
+    if (op === 'friendAccept') { if (ba) this.sql.exec('UPDATE fr SET ok = 1 WHERE a = ? AND b = ?', them.id, me.id); return list(); }
+    if (op === 'friendRemove') { this.sql.exec('DELETE FROM fr WHERE (a = ? AND b = ?) OR (a = ? AND b = ?)', me.id, them.id, them.id, me.id); return list(); }
     return { error: 'op' };
   }
 }
