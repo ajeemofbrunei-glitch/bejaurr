@@ -1,7 +1,7 @@
 // Two players on the live game against the live server, then both test cars are forgotten so their names are free again
 import { chromium } from 'playwright';
 const base = 'https://ajeemofbrunei-glitch.github.io/bejaurr/index.html?muted=1&weather=clear&time=day&v=' + Date.now();
-const ARGS = { args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows'] };
+const ARGS = { args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows'] };
 const open = async (name, at, car) => { const browser = await chromium.launch(ARGS), page = await browser.newPage({ viewport: { width: 412, height: 915 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
   const errs = []; page.on('pageerror', e => errs.push(e.message)); page.on('dialog', d => d.accept());
   await page.goto(base + '&at=' + at + '&car=' + car, { waitUntil: 'load', timeout: 120000 });
@@ -40,6 +40,12 @@ await A.page.evaluate(() => { window.__mp.FR.close(); window.__mp.CHAT.open('g')
 await B.page.evaluate(() => window.__mp.FR.close()); await B.page.waitForTimeout(6000);
 console.log('B convoy pop-up:', await B.page.evaluate(() => { const t = document.getElementById('chatToast'); return t.hidden ? '(none)' : t.textContent; }));
 console.log('B sees signal:', await B.page.evaluate(() => [...window.__mp.R.values()].map(r => r.name + ' sig ' + r.sig).join(', ')));
+for (const P of [A, B]) { await P.page.evaluate(() => { window.__mp.CHAT.close(); window.__mp.FR.open('cv'); }); await P.page.waitForTimeout(1500); await P.page.evaluate(() => document.querySelector('[data-cvvoice]').click()); await P.page.waitForTimeout(1500); await P.page.evaluate(() => window.__mp.FR.close()); }
+let vok = false; for (let t = 0; t < 10; t++) { await A.page.waitForTimeout(3000); const a = await A.page.evaluate(() => window.__mp.VOICE.state()), b = await B.page.evaluate(() => window.__mp.VOICE.state()); if (a.peers.some(p => p.st === 'connected') && b.peers.some(p => p.st === 'connected')) { vok = true; break; } if (t % 3 === 0) console.log('voice', JSON.stringify(a), JSON.stringify(b)); }
+const aN = await A.page.evaluate(() => window.__mp.st().name); const r0 = await B.page.evaluate(n => window.__mp.VOICE.stats(n), aN);
+await A.page.evaluate(() => window.__mp.VOICE.talk(true)); await B.page.waitForTimeout(4000); const r1 = await B.page.evaluate(n => window.__mp.VOICE.stats(n), aN);
+console.log('voice live: connected', vok, '| bytes', r0, '->', r1, '| banner:', await B.page.evaluate(() => document.getElementById('talkWho').textContent));
+await A.page.evaluate(() => window.__mp.VOICE.talk(false));
 await A.page.evaluate(() => { window.__mp.CHAT.close(); document.getElementById('sigL').click(); window.__mp.FR.open('cv'); }); await A.page.waitForTimeout(1500);
 await A.page.evaluate(() => { window.confirm = () => true; document.querySelector('[data-cvleave]').click(); }); await A.page.waitForTimeout(3000);
 console.log('A after leave:', await A.page.evaluate(() => document.getElementById('frCv').innerText.slice(0, 60).replace(/\n/g, ' | ')));
