@@ -13,7 +13,9 @@ const open = async (name, at, car) => { const browser = await chromium.launch(AR
 const info = async P => P.page.evaluate(() => ({ st: window.__mp.st(), online: !!(window.__mp.ws && window.__mp.ws.readyState === 1), others: [...window.__mp.R.values()].map(r => ({ name: r.name, vis: r.car.grp.visible, at: r.car.grp.position.toArray().map(v => Math.round(v)) })), badge: (document.getElementById('onlBadge') || {}).textContent, log: window.__mp.LOG.slice(-12), pos: [Math.round(window.__S ? 0 : 0)], msg: document.getElementById('onlMsg').textContent }));
 const A = await open('Ajeem', '1418,1148,2.786', 'sedan'), B = await open('Hadi', '1394.5,1156.7,2.786', 'hatchback');
 await B.page.evaluate(() => document.getElementById('go').click()); await A.page.evaluate(() => document.getElementById('go').click());
-await A.page.waitForTimeout(15000);
+// the test machine draws three games in software, so wait until each player sees the other (up to 4 minutes)
+for (let t = 0; t < 48; t++) { await A.page.waitForTimeout(5000); const a = await info(A), b = await info(B); if (t % 4 === 0) console.log('wait', t * 5, 's', a.badge, '|', b.badge); if (a.others.some(o => o.vis) && b.others.some(o => o.vis)) { console.log('both see each other after', t * 5, 's'); break; } }
+await A.page.waitForTimeout(4000);
 const ia = await info(A), ib = await info(B); console.log('A', JSON.stringify(ia)); console.log('B', JSON.stringify(ib)); console.log('A errors', A.errs.slice(0, 5)); console.log('B errors', B.errs.slice(0, 5));
 await A.page.screenshot({ path: 'shot-mp-player1.png', timeout: 90000 }); await B.page.screenshot({ path: 'shot-mp-player2.png', timeout: 90000 });
 await B.browser.close();
