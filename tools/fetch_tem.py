@@ -12,7 +12,8 @@ LON0, LAT0 = 114.3175, 4.605
 KX = 111320 * math.cos(math.radians(LAT0)); KY = 110574
 OUT = sys.argv[1] if len(sys.argv) > 1 else 'data-tem.raw.js'
 # rough line (lon, lat): Mentiri, along the bridge (its middle is at 4.8857 N 115.0818 E), Labu, down to Bangar town
-PATH = [(115.00, 4.97), (115.04, 4.935), (115.0818, 4.8857), (115.12, 4.86), (115.16, 4.83), (115.12, 4.77), (115.08, 4.73), (115.065, 4.705)]
+# the bridge lands at Labu near 4.7587 N 115.1705 E, and Jalan Labu runs west from there to Bangar
+PATH = [(115.00, 4.97), (115.04, 4.935), (115.0818, 4.8857), (115.12, 4.83), (115.1705, 4.7587), (115.16, 4.745), (115.12, 4.725), (115.08, 4.71), (115.065, 4.705)]
 STEP, NEAR = 0.02, 0.045
 BANGAR = (115.04, 4.685, 115.10, 4.74)
 def dseg(px, py, a, b):
