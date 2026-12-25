@@ -40,6 +40,7 @@ export class Lobby extends DurableObject {
   async seen(room, list) { const now = Date.now();
     for (const p of list) this.sql.exec('INSERT OR REPLACE INTO pres VALUES (?, ?, ?, ?, ?, ?)', p.name.toLowerCase(), Math.round(p.x), Math.round(p.y), Math.round(p.h * 100) / 100, now, room);
     this.sql.exec('DELETE FROM pres WHERE (room = ? AND t < ?) OR t < ?', room, now, now - 60000); } // drivers who left this room, or went quiet
+  async roomsOf(names) { const out = {}, now = Date.now(); for (const n of names) { const v = [...this.sql.exec('SELECT room, t FROM pres WHERE k = ?', String(n).toLowerCase())][0]; if (v && now - v.t < 60000) (out[v.room] = out[v.room] || []).push(n); } return out; }
   async presence(names) { const now = Date.now(); return names.map(n => { const v = [...this.sql.exec('SELECT * FROM pres WHERE k = ?', String(n).toLowerCase())][0]; return v && now - v.t < 45000 ? { online: true, x: v.x, y: v.y, h: v.h } : { online: false }; }); }
 }
 
@@ -70,7 +71,7 @@ export class Room extends DurableObject {
     if (m.t === 'hi') { // the private code proves who is driving; the name shown is the account's own
       const acc = await this.env.ACCOUNTS.get(this.env.ACCOUNTS.idFromName('accounts')).who(m.code); if (!acc) { ws.send(JSON.stringify({ t: 'e', why: 'code' })); return; }
       if (!this.players.has(P.id)) return;
-      Object.assign(P, { name: acc.name, fr: acc.friends, ...cleanCar(m.car, m.col) }); ws.serializeAttachment({ id: P.id, room: this.room, name: P.name, car: P.car, col: P.col, fr: P.fr });
+      Object.assign(P, { name: acc.name, fr: acc.friends, aid: acc.id, ...cleanCar(m.car, m.col) }); ws.serializeAttachment({ id: P.id, room: this.room, name: P.name, car: P.car, col: P.col, fr: P.fr, aid: P.aid });
       for (const o of this.players.values()) { if (o === P || !o.name) continue; const friend = isFriend(P, o);
         try { o.ws.send(JSON.stringify({ t: 'j', id: P.id, name: P.name, car: P.car, col: P.col, friend })); } catch (_) {}
         ws.send(JSON.stringify({ t: 'j', id: o.id, name: o.name, car: o.car, col: o.col, friend })); }
@@ -78,13 +79,19 @@ export class Room extends DurableObject {
     if (m.t === 'c' && P.name) { if (now - (P.chatT || 0) < 700) return; const to = this.players.get(m.to), text = cleanChat(m.text);
       if (!to || to === P || !to.name || !text || !isFriend(P, to)) return; P.chatT = now;
       try { to.ws.send(JSON.stringify({ t: 'c', from: P.id, name: P.name, text })); } catch (_) {} ws.send(JSON.stringify({ t: 'cs', to: to.id, text })); return; }
+    if (m.t === 'g' && P.name) { if (now - (P.chatT || 0) < 700) return; const text = cleanChat(m.text); if (!text) return; P.chatT = now;
+      const r = await this.env.ACCOUNTS.get(this.env.ACCOUNTS.idFromName('accounts')).convoySay(P.aid); if (!r) { ws.send(JSON.stringify({ t: 'e', why: 'noconvoy' })); return; }
+      const rooms = await this.env.LOBBY.get(this.env.LOBBY.idFromName('lobby')).roomsOf(r.to), msg = { t: 'gm', name: r.name, text };
+      for (const [room, names] of Object.entries(rooms)) { if (room === this.room) this.deliver(names, msg); else this.env.ROOM.get(this.env.ROOM.idFromName(room)).deliver(names, msg).catch(() => {}); }
+      return; }
     if (m.t === 'p' && P.name) { const p = { x: +m.x, y: +m.y, h: +m.h, v: +m.v }, b = believable(P.p, p, now); if (!b) return;
       const firstP = !P.p; P.p = { ...p, t: now, jump: b === 'jump' ? now : (P.p && P.p.jump) || 0 };
       if (firstP || now - (this.repT || 0) > 20000) { this.repT = now; this.tellWhere(); } // a new driver shows as online at once
-      const out = JSON.stringify({ t: 'p', id: P.id, x: Math.round(p.x * 10) / 10, y: Math.round(p.y * 10) / 10, h: Math.round(p.h * 1000) / 1000, v: Math.round(p.v * 10) / 10 });
+      const out = JSON.stringify({ t: 'p', id: P.id, x: Math.round(p.x * 10) / 10, y: Math.round(p.y * 10) / 10, h: Math.round(p.h * 1000) / 1000, v: Math.round(p.v * 10) / 10, ...(m.s === 1 || m.s === -1 || m.s === 2 ? { s: m.s } : {}) }); // s: turn signal, -1 left, 1 right, 2 hazard
       for (const o of this.players.values()) { if (o === P || !o.p) continue; if (now - o.hearT > 2000) { o.hear = nearest(o, [...this.players.values()]); o.hearT = now; } if (o.hear.includes(P.id)) try { o.ws.send(out); } catch (_) {} }
     }
   }
+  async deliver(names, msg) { const want = names.map(n => n.toLowerCase()), s = JSON.stringify(msg); for (const o of this.players.values()) if (o.name && want.includes(o.name.toLowerCase())) try { o.ws.send(s); } catch (_) {} }
   sendTo(P, pick, obj) { const s = JSON.stringify(obj); for (const o of this.players.values()) if (o !== P) try { o.ws.send(s); } catch (_) {} }
   async webSocketClose(ws) { this.drop(ws); }
   async webSocketError(ws) { this.drop(ws); }
@@ -95,10 +102,20 @@ export class Room extends DurableObject {
 export class Accounts extends DurableObject {
   constructor(ctx, env) { super(ctx, env); this.sql = ctx.storage.sql; this.sql.exec('CREATE TABLE IF NOT EXISTS acc (id TEXT PRIMARY KEY, salt TEXT, hash TEXT, name TEXT UNIQUE COLLATE NOCASE, car INTEGER, col INTEGER, made INTEGER, seen INTEGER)');
     // friends: one row per pair, a asked b; ok = 1 once b accepted
-    this.sql.exec('CREATE TABLE IF NOT EXISTS fr (a TEXT, b TEXT, ok INTEGER, made INTEGER, PRIMARY KEY (a, b))'); this.made = []; }
+    this.sql.exec('CREATE TABLE IF NOT EXISTS fr (a TEXT, b TEXT, ok INTEGER, made INTEGER, PRIMARY KEY (a, b))');
+    // convoys: a group of up to 8 friends with one shared chat; in = 1 once a player accepted the invite
+    this.sql.exec('CREATE TABLE IF NOT EXISTS cv (id TEXT PRIMARY KEY, leader TEXT, made INTEGER)'); this.sql.exec('CREATE TABLE IF NOT EXISTS cvm (cv TEXT, acc TEXT, inv TEXT, joined INTEGER, PRIMARY KEY (cv, acc))'); this.made = []; }
+  convoyOf(id) { const r = [...this.sql.exec('SELECT cv FROM cvm WHERE acc = ? AND joined = 1', id)][0]; return r ? r.cv : null; }
+  convoyInfo(id) { const cid = this.convoyOf(id);
+    const invites = [...this.sql.exec('SELECT cvm.cv AS id, acc.name AS by FROM cvm JOIN acc ON acc.id = cvm.inv WHERE cvm.acc = ? AND cvm.joined = 0', id)];
+    if (!cid) return { convoy: null, invites };
+    const c = [...this.sql.exec('SELECT * FROM cv WHERE id = ?', cid)][0], members = [...this.sql.exec('SELECT acc.name AS name, cvm.joined AS joined, cvm.acc AS aid FROM cvm JOIN acc ON acc.id = cvm.acc WHERE cvm.cv = ?', cid)];
+    return { convoy: { id: cid, members: members.map(m => ({ name: m.name, leader: m.aid === c.leader, waiting: !m.joined })) }, invites }; }
+  async convoySay(aid) { const row = [...this.sql.exec('SELECT id, name FROM acc WHERE id = ?', String(aid))][0]; if (!row) return null; const cid = this.convoyOf(row.id); if (!cid) return null;
+    return { name: row.name, to: [...this.sql.exec('SELECT acc.name AS name FROM cvm JOIN acc ON acc.id = cvm.acc WHERE cvm.cv = ? AND cvm.joined = 1', cid)].map(r => r.name) }; }
   async check(code) { const k = splitCode(code); if (!k) return null; const row = [...this.sql.exec('SELECT * FROM acc WHERE id = ?', k.id)][0]; return row && row.hash === await hashSecret(crypto.subtle, row.salt, k.secret) ? row : null; }
   friendNames(id) { return [...this.sql.exec('SELECT acc.name AS name FROM fr JOIN acc ON acc.id = (CASE WHEN fr.a = ? THEN fr.b ELSE fr.a END) WHERE (fr.a = ? OR fr.b = ?) AND fr.ok = 1', id, id, id)].map(r => r.name); }
-  async who(code) { const row = await this.check(code); return row ? { name: row.name, friends: this.friendNames(row.id).map(n => n.toLowerCase()) } : null; }
+  async who(code) { const row = await this.check(code); return row ? { id: row.id, name: row.name, friends: this.friendNames(row.id).map(n => n.toLowerCase()) } : null; }
   async handle(op, b) {
     const subtle = crypto.subtle, now = Date.now();
     if (op === 'new') { const name = cleanName(b.name); if (!name) return { error: 'name' };
@@ -112,15 +129,16 @@ export class Accounts extends DurableObject {
       return { error: 'busy' }; }
     const row = await this.check(b.code); if (!row) return { error: 'code' }; const k = { id: row.id };
     if (op.startsWith('friend')) return this.friendOp(op, row, b, now);
+    if (op.startsWith('convoy')) return this.convoyOp(op, row, b, now);
     if (op === 'open') { this.sql.exec('UPDATE acc SET seen = ? WHERE id = ?', now, k.id); return { name: row.name, car: row.car, col: row.col }; }
     if (op === 'save') { const c = cleanCar(b.car, b.col); this.sql.exec('UPDATE acc SET car = ?, col = ?, seen = ? WHERE id = ?', c.car, c.col, now, k.id); return { ok: true, ...c }; }
-    if (op === 'delete') { this.sql.exec('DELETE FROM acc WHERE id = ?', k.id); this.sql.exec('DELETE FROM fr WHERE a = ? OR b = ?', k.id, k.id); return { ok: true }; }
+    if (op === 'delete') { this.leave(k.id); this.sql.exec('DELETE FROM acc WHERE id = ?', k.id); this.sql.exec('DELETE FROM fr WHERE a = ? OR b = ?', k.id, k.id); this.sql.exec('DELETE FROM cvm WHERE acc = ?', k.id); return { ok: true }; }
     return { error: 'op' };
   }
   friendOp(op, me, b, now) {
     const list = () => ({ friends: this.friendNames(me.id).map(name => ({ name })),
       incoming: [...this.sql.exec('SELECT acc.name AS name FROM fr JOIN acc ON acc.id = fr.a WHERE fr.b = ? AND fr.ok = 0', me.id)].map(r => r.name),
-      outgoing: [...this.sql.exec('SELECT acc.name AS name FROM fr JOIN acc ON acc.id = fr.b WHERE fr.a = ? AND fr.ok = 0', me.id)].map(r => r.name) });
+      outgoing: [...this.sql.exec('SELECT acc.name AS name FROM fr JOIN acc ON acc.id = fr.b WHERE fr.a = ? AND fr.ok = 0', me.id)].map(r => r.name), ...this.convoyInfo(me.id) });
     if (op === 'friends') return list();
     const them = [...this.sql.exec('SELECT id, name FROM acc WHERE name = ?', String(b.name || '').trim())][0];
     if (!them) return { error: 'noplayer' }; if (them.id === me.id) return { error: 'self' };
@@ -133,6 +151,25 @@ export class Accounts extends DurableObject {
       return list(); }
     if (op === 'friendAccept') { if (ba) this.sql.exec('UPDATE fr SET ok = 1 WHERE a = ? AND b = ?', them.id, me.id); return list(); }
     if (op === 'friendRemove') { this.sql.exec('DELETE FROM fr WHERE (a = ? AND b = ?) OR (a = ? AND b = ?)', me.id, them.id, them.id, me.id); return list(); }
+    return { error: 'op' };
+  }
+  leave(id) { const cid = this.convoyOf(id); if (!cid) return; this.sql.exec('DELETE FROM cvm WHERE cv = ? AND acc = ?', cid, id);
+    const left = [...this.sql.exec('SELECT acc FROM cvm WHERE cv = ? AND joined = 1', cid)];
+    if (!left.length) { this.sql.exec('DELETE FROM cvm WHERE cv = ?', cid); this.sql.exec('DELETE FROM cv WHERE id = ?', cid); } // the last one out ends the convoy
+    else if ([...this.sql.exec('SELECT 1 FROM cv WHERE id = ? AND leader = ?', cid, id)].length) this.sql.exec('UPDATE cv SET leader = ? WHERE id = ?', left[0].acc, cid); }
+  convoyOp(op, me, b, now) {
+    const list = () => this.friendOp('friends', me, b, now);
+    if (op === 'convoyStart') { if (this.convoyOf(me.id)) return list(); const cid = [...crypto.getRandomValues(new Uint8Array(8))].map(x => x.toString(16).padStart(2, '0')).join('');
+      this.sql.exec('INSERT INTO cv VALUES (?, ?, ?)', cid, me.id, now); this.sql.exec('DELETE FROM cvm WHERE acc = ? AND joined = 0', me.id); this.sql.exec('INSERT INTO cvm VALUES (?, ?, ?, 1)', cid, me.id, me.id); return list(); }
+    if (op === 'convoyLeave') { this.leave(me.id); return list(); }
+    if (op === 'convoyInvite') { const cid = this.convoyOf(me.id); if (!cid) return { error: 'noconvoy' };
+      const them = [...this.sql.exec('SELECT id FROM acc WHERE name = ?', String(b.name || ''))][0]; if (!them || !this.friendNames(me.id).some(n => n.toLowerCase() === String(b.name).toLowerCase())) return { error: 'notfriend' };
+      if ([...this.sql.exec('SELECT COUNT(*) AS n FROM cvm WHERE cv = ?', cid)][0].n >= 8) return { error: 'full' };
+      this.sql.exec('INSERT OR IGNORE INTO cvm VALUES (?, ?, ?, 0)', cid, them.id, me.id); return list(); }
+    if (op === 'convoyAccept') { const inv = [...this.sql.exec('SELECT * FROM cvm WHERE cv = ? AND acc = ? AND joined = 0', String(b.id || ''), me.id)][0]; if (!inv) return list();
+      if ([...this.sql.exec('SELECT COUNT(*) AS n FROM cvm WHERE cv = ? AND joined = 1', inv.cv)][0].n >= 8) return { error: 'full' };
+      this.leave(me.id); this.sql.exec('UPDATE cvm SET joined = 1 WHERE cv = ? AND acc = ?', inv.cv, me.id); this.sql.exec('DELETE FROM cvm WHERE acc = ? AND joined = 0', me.id); return list(); }
+    if (op === 'convoyDecline') { this.sql.exec('DELETE FROM cvm WHERE cv = ? AND acc = ? AND joined = 0', String(b.id || ''), me.id); return list(); }
     return { error: 'op' };
   }
 }
