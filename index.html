@@ -2347,7 +2347,8 @@ const NEWS = [
     'New trip: Temburong Bridge → Bangar, starting just before the bridge at Mentiri.',
     'Big map: drag to look around, pinch or scroll to zoom, tap to close.',
     'Names button in the quick menu hides the name bubbles on your screen. Friends still see your name.',
-    'Other cars turn their head and tail lights on at night and in heavy rain.'] },
+    'Other cars turn their head and tail lights on at night and in heavy rain.',
+    'Trips to and from Bandar are closed for a while: Bandar is being rebuilt in more detail. You can still drive there freely.'] },
   { v: '2026-12-26a', date: '26 Dec 2026', title: 'Over the bridge to Temburong', items: [
     'Temburong: drive the Temburong Bridge across the bay to Bangar. Try Bandar → Bangar in Highway trips, or the Bangar town drive.',
     'Every car now takes every colour, and friends see the car and colour you pick.',
@@ -2394,6 +2395,10 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.se
   $('updGo').onclick = async () => { $('updGo').textContent = 'Updating…'; try { await fetch(location.pathname, { cache: 'reload' }); } catch (_) {} location.reload(); };
   $('updX').onclick = () => { $('updBar').hidden = true; };
   check(); setInterval(check, 180000); document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); }); }
+// Bandar is being rebuilt: its routes stay listed but can't be picked until the new Bandar is ready. Set to false to open them again.
+const BANDAR_CLOSED = true;
+if (BANDAR_CLOSED) for (const r of ROUTES) if (r.from === 'bandar' || r.to === 'bandar') { r.soon = true; r.sub = 'Bandar is being rebuilt. Back soon.'; }
+if (BANDAR_CLOSED && ROUTES.some(r => r.id === S.route && r.soon)) S.route = 'free';
 const RG = { go: '', town: 'Town drives', trip: 'Highway trips' }, rcard = r => `<button data-route="${r.id}" aria-pressed="false"${r.soon ? ' disabled' : ''}><b>${r.name}</b><i>${r.sub}</i></button>`;
 const drawRoutes = sel => { let h = '', g0 = null; for (const r of ROUTES) { if (r.g === 'trip' && ROUTES.indexOf(ROUTES.find(q => q.id === r.pair)) < ROUTES.indexOf(r) ) continue;
     const show = r.g === 'trip' && sel === r.pair ? ROUTES.find(q => q.id === r.pair) : r;
@@ -3660,7 +3665,7 @@ const boot = async d => {
   await SKY.ready;
   if (d && typeof d.x === 'number') { Object.assign(S, { x: d.x, y: d.y, h: d.h, cam: (d.cam | 0) % 5, car: clamp(d.car | 0, 0, CARS.length - 1), col: clamp(d.col | 0, 0, PAINT.length - 1), time: (d.time | 0) % 4, wx: (d.wx | 0) % 5, trip: +d.trip || 0 }); camLabel(); }
   else goPlace('seria'); // first visit: start on a road, not on the grass at the map's origin
-  if (d && d.route) { S.route = d.route; pickRoute(S.route); }
+  if (d && d.route && !ROUTES.some(r => r.id === d.route && r.soon)) { S.route = d.route; pickRoute(S.route); } // a route that's closed for now goes back to Carry on
   if (d && d.lights) { S.lights = d.lights % 3; $('bLights').innerHTML = 'Headlights: <b>' + LIGHTS[S.lights] + '</b>'; }
   if (d && d.manual) setManual(true); if (d && d.wipe) { S.wipe = d.wipe % 3; $('bWipe').innerHTML = 'Wipers: <b>' + WIPE[S.wipe] + '</b>'; } if (d && d.gfx >= 0 && d.gfx !== undefined) { S.gfx = d.gfx; S.gfxSet = true; }
   setGfx(S.gfx); setPlayerCar(); applyAtmos(); fetchWeather(); loadPhotoTextures().then(loadStrada); loadFacades(); camSnap = true; t0 = last = performance.now(); requestAnimationFrame(frame); $('go').disabled = false; stageAt(100, 'Ready'); $('next1').disabled = false; setTimeout(applyQuery, 0);
