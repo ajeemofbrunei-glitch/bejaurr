@@ -70,6 +70,12 @@ await Promise.all([A.page.screenshot({ path: 'shot-mp-voice1.png', timeout: 9000
 await A.page.evaluate(() => window.__mp.VOICE.talk(false));
 await A.page.evaluate(() => { document.getElementById('sigH').click(); }); await A.page.waitForTimeout(600); await A.page.screenshot({ path: 'shot-mp-hazard.png', timeout: 90000 }); await A.page.evaluate(() => document.getElementById('sigH').click()); await B.page.waitForTimeout(2500);
 console.log('after release banner:', await B.page.evaluate(() => document.getElementById('talkWho').hidden ? '(none)' : document.getElementById('talkWho').textContent), '| B talk button shown:', await B.page.evaluate(() => !document.getElementById('talk').hidden), bName);
+// the Names button: player 2 hides the name bubbles on their screen, then shows them again
+await B.page.evaluate(() => { document.getElementById('bQs').click(); }); await B.page.waitForTimeout(600); await B.page.evaluate(() => document.getElementById('qNames').click()); await B.page.waitForTimeout(800);
+console.log('names hidden: B labels visible', await B.page.evaluate(() => [...window.__mp.R.values()].map(r => r.car.nameLb && r.car.nameLb.visible).join(',')), '| button', await B.page.evaluate(() => document.getElementById('qNamesT').textContent));
+await B.page.screenshot({ path: 'shot-mp-names-off.png', timeout: 90000 });
+await B.page.evaluate(() => { document.getElementById('qNames').click(); document.getElementById('bQs').click(); }); await B.page.waitForTimeout(800);
+console.log('names shown again:', await B.page.evaluate(() => [...window.__mp.R.values()].map(r => r.car.nameLb && r.car.nameLb.visible).join(',')));
 const near = P => P.page.evaluate(() => [...window.__mp.R.values()].filter(r => r.near).map(r => r.name).join(',') + ' | ' + document.getElementById('onlBadge').textContent);
 console.log('just before pictures: A sees', await near(A), '; B sees', await near(B));
 await Promise.all([A.page.screenshot({ path: 'shot-mp-player1.png', timeout: 90000 }), B.page.screenshot({ path: 'shot-mp-player2.png', timeout: 90000 })]);

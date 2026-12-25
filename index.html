@@ -260,6 +260,7 @@ body.nohud #map{display:none}
 #rtbCard.min{width:auto;max-width:60vw;left:auto;right:10px;transform:none;top:calc(max(10px,env(safe-area-inset-top)) + 64px);border-radius:22px;cursor:pointer}#rtbCard.min #rtbHead{padding:7px 14px}#rtbCard.min #rtbHead span,#rtbCard.min #rtbX,#rtbCard.min #rtbMin{display:none}#rtbCard.min #rtbName::before{content:'\266A  '}#rtbCard.min #rtbFrame{position:absolute;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none}
 body.incab #gauge{display:none!important}
 body.ingarage .hud,body.ingarage #lp,body.ingarage #lookB,body.ingarage #rtbCard,body.ingarage #radioList,body.ingarage #gauge{display:none!important}
+#qNames .slash{display:none}#qNames[aria-pressed="false"] .slash{display:inline}
 </style>
 </head>
 <body class="ingarage">
@@ -302,6 +303,7 @@ body.ingarage .hud,body.ingarage #lp,body.ingarage #lookB,body.ingarage #rtbCard
     <button id="qWipe" aria-label="Wipers"><svg viewBox="0 0 24 24"><path d="M3 18a9 9 0 0 1 18 0" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 18 6 9" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><i>Wipers</i></button>
     <button id="qLights" aria-label="Headlights"><svg viewBox="0 0 24 24"><path d="M13 6c4 0 7 2.7 7 6s-3 6-7 6z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 8h7M3 12h7M3 16h7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><i>Lights</i></button>
     <button id="qRadio" aria-label="Radio"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 8 17 3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="15.5" cy="14" r="2.4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6 13h4M6 16h4" stroke="currentColor" stroke-width="2"/></svg><i>Radio</i></button>
+    <button id="qNames" aria-label="Name bubbles" aria-pressed="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 15l2 4 2-4M7 9.5h10" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/><path class="slash" d="M4 21 20 3" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><i id="qNamesT">Names</i></button>
     <button id="qCruise" aria-label="Cruise speed"><svg viewBox="0 0 24 24"><path d="M4 17a8 8 0 1 1 16 0" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 17l4-6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><i>Cruise</i></button>
     <button id="bMenu" aria-expanded="false" aria-controls="sheet" aria-label="All settings"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="16" cy="7" r="2.3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="10" cy="17" r="2.3" fill="none" stroke="currentColor" stroke-width="2"/></svg><i>Settings</i></button>
     <button id="qFull" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><i>Full</i></button>
@@ -2125,6 +2127,10 @@ $('bQs').onclick = () => { if (!togglePanel('qs', 'bQs')) { $('cruiseBox').class
 $('roadBar').onclick = () => { const on = togglePanel('card', 'roadBar'); $('rcaret').innerHTML = on ? '&#9652;' : '&#9662;'; };
 $('qCruise').onclick = () => togglePanel('cruiseBox');
 $('cruR').addEventListener('input', () => { $('cruV').textContent = $('cruR').value + ' km/h'; if (S.cruise) S.cruise = +$('cruR').value / 3.6; });
+// name bubbles over the cars can be hidden on your own screen (others still see your name)
+const NAMES = { on: (() => { try { return localStorage.getItem('bejaurr.names') !== '0'; } catch (_) { return true; } })() };
+const setNames = v => { NAMES.on = v; try { localStorage.setItem('bejaurr.names', v ? '1' : '0'); } catch (_) {} $('qNames').setAttribute('aria-pressed', String(v)); $('qNamesT').textContent = v ? 'Names' : 'No names'; };
+setNames(NAMES.on); $('qNames').onclick = () => { setNames(!NAMES.on); toast(NAMES.on ? 'Name bubbles shown' : 'Name bubbles hidden on your screen. Others still see your name.', 2.5); };
 $('qWipe').onclick = () => cycleWipe(); $('qRadio').onclick = () => radioList(); $('qFull').onclick = () => toggleFull(); $('qHud').onclick = () => toggleHud();
 $('rtbX').onclick = () => { tune(-1); };
 // the player can shrink to a small bar at the top while it keeps playing; tap the bar to open it again
@@ -3327,7 +3333,7 @@ const MP = (() => {
     g.fillStyle = friend ? '#0f5f33' : '#1d3b5c'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(name, cx, y0 + h / 2 + 2, 280); const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding;
     const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false, sizeAttenuation: false, fog: false, toneMapped: false })); sp.scale.set(.2, .075, 1); sp.center.set(.5, 0); return sp; }; // same size on screen near or far, tail at the bottom
   // another player's car: the same model they drive (a downloaded one is fetched, and swapped in when it arrives), their name bubble and blinkers
-  const makeRemote = (k, col, name, friend, plate) => { const car = buildCar(k, col, false); addPlates(car, plate); const lb = label(name, friend); lb.position.set(0, 2.3, 0); car.grp.add(lb); const sp0 = car.spec || CARS[k];
+  const makeRemote = (k, col, name, friend, plate) => { const car = buildCar(k, col, false); addPlates(car, plate); const lb = label(name, friend); lb.position.set(0, 2.3, 0); car.grp.add(lb); car.nameLb = lb; const sp0 = car.spec || CARS[k];
     car.blink = [0, 1, 2, 3].map(i => { const b = new THREE.Sprite(hazMat); b.scale.set(.9, .9, .9); b.position.set((i < 2 ? 1 : -1) * (sp0.L / 2 - .05), sp0.ly || .8, (i % 2 ? 1 : -1) * (sp0.W / 2 - .1)); b.visible = false; car.grp.add(b); return b; }); car.grp.visible = false; scene.add(car.grp); return car; };
   const removeOne = id => { const r = R.get(id); if (r) { scene.remove(r.car.grp); R.delete(id); } };
   const clearAll = () => { for (const id of [...R.keys()]) removeOne(id); };
@@ -3521,7 +3527,7 @@ const MP = (() => {
   })();
   // your own name bubble over your own car (not in the driver's seat or bonnet views, where it would sit in front of the camera)
   let own = null, ownName = '';
-  const ownBubble = () => { const show = wanted && !!st.name && !!player && !inGarage && S.cam !== 1 && S.cam !== 4;
+  const ownBubble = () => { const show = NAMES.on && wanted && !!st.name && !!player && !inGarage && S.cam !== 1 && S.cam !== 4; for (const r of R.values()) if (r.car.nameLb) r.car.nameLb.visible = NAMES.on;
     if (own && (own.name !== st.name || own.parent !== (player && player.grp))) { if (own.parent) own.parent.remove(own); own.material.map.dispose(); own.material.dispose(); own = null; }
     if (show && !own) { own = label(st.name); own.name = st.name; own.position.set(0, 2.3, 0); player.grp.add(own); }
     if (own) own.visible = show; };
