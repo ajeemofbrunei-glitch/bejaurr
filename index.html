@@ -3061,7 +3061,7 @@ const MP = (() => {
   const showCode = () => { $('onlCode').innerHTML = st.code ? 'Your private code: <b>' + st.code + '</b><br>Keep it to open your car on another phone. Don\'t share it. <button type="button" id="onlForget">Forget my online car</button>' : ''; const f = $('onlForget'); if (f) f.onclick = forget; };
   const label = name => { const c = document.createElement('canvas'); c.width = 256; c.height = 64; const g = c.getContext('2d'); g.fillStyle = 'rgba(12,22,32,.72)'; g.beginPath(); g.moveTo(16, 6); g.arcTo(250, 6, 250, 58, 14); g.arcTo(250, 58, 6, 58, 14); g.arcTo(6, 58, 6, 6, 14); g.arcTo(6, 6, 250, 6, 14); g.fill();
     g.fillStyle = '#fff'; g.font = '600 30px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(name, 128, 33); const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding;
-    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false })); sp.scale.set(3.6, .9, 1); return sp; };
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false, sizeAttenuation: false, fog: false, toneMapped: false })); sp.scale.set(.2, .05, 1); return sp; }; // same size on screen near or far, so the name stays readable
   const removeOne = id => { const r = R.get(id); if (r) { scene.remove(r.car.grp); R.delete(id); } };
   const clearAll = () => { for (const id of [...R.keys()]) removeOne(id); };
   function connect() { if (!BASE || !st.name || ws) return; zone = zoneOf(S.x); let w; try { w = new WebSocket(BASE.replace(/^http/, 'ws') + '/ws?x=' + Math.round(S.x)); } catch (_) { retryAt = performance.now() + retry * 1000; return; } ws = w; log('connect zone ' + zone);
