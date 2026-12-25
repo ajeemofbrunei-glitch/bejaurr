@@ -84,6 +84,14 @@ export class Room extends DurableObject {
       const rooms = await this.env.LOBBY.get(this.env.LOBBY.idFromName('lobby')).roomsOf(r.to), msg = { t: 'gm', name: r.name, text };
       for (const [room, names] of Object.entries(rooms)) { if (room === this.room) this.deliver(names, msg); else this.env.ROOM.get(this.env.ROOM.idFromName(room)).deliver(names, msg).catch(() => {}); }
       return; }
+    if (m.t === 'v' && P.name) { // walkie-talkie set-up notes, passed only between members of one convoy
+      P.vq = (P.vq || []).filter(t => now - t < 10000); if (P.vq.length >= 150) return; P.vq.push(now);
+      const d = m.d; if (!d || typeof d !== 'object' || JSON.stringify(d).length > 12000) return;
+      if (!P.cv || now - P.cv.t > 15000) { const r = await this.env.ACCOUNTS.get(this.env.ACCOUNTS.idFromName('accounts')).convoySay(P.aid); P.cv = r ? { t: now, name: r.name, to: r.to } : { t: now, to: [] }; }
+      const want = String(m.to || '').toLowerCase(), to = (P.cv.to || []).filter(n => m.to === '*' || n.toLowerCase() === want); if (!to.length) return;
+      const rooms = await this.env.LOBBY.get(this.env.LOBBY.idFromName('lobby')).roomsOf(to), msg = { t: 'vm', from: P.cv.name, d };
+      for (const [room, names] of Object.entries(rooms)) { if (room === this.room) this.deliver(names, msg); else this.env.ROOM.get(this.env.ROOM.idFromName(room)).deliver(names, msg).catch(() => {}); }
+      return; }
     if (m.t === 'p' && P.name) { const p = { x: +m.x, y: +m.y, h: +m.h, v: +m.v }, b = believable(P.p, p, now); if (!b) return;
       const firstP = !P.p; P.p = { ...p, t: now, jump: b === 'jump' ? now : (P.p && P.p.jump) || 0 };
       if (firstP || now - (this.repT || 0) > 20000) { this.repT = now; this.tellWhere(); } // a new driver shows as online at once

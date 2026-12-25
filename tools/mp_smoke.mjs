@@ -2,7 +2,7 @@
 // then a third phone opens player 1's car with the code
 import { chromium } from 'playwright';
 const base = 'http://127.0.0.1:8000/index.html?mp=http://127.0.0.1:8787&muted=1&weather=clear&time=day';
-const ARGS = { args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows'] };
+const ARGS = { args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows'] };
 const open = async (name, at, car) => { const browser = await chromium.launch(ARGS), page = await browser.newPage({ viewport: { width: 412, height: 915 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
   const errs = []; page.on('pageerror', e => errs.push(e.message)); page.on('console', m => { if (m.type() === 'error') errs.push(m.text().slice(0, 200)); });
   await page.goto(base + '&at=' + at + '&car=' + car, { waitUntil: 'load', timeout: 120000 });
@@ -48,6 +48,20 @@ console.log('B sees A signal:', await B.page.evaluate(() => [...window.__mp.R.va
 await B.page.evaluate(() => document.getElementById('chatToast').click()); await B.page.waitForTimeout(1500);
 await Promise.all([A.page.screenshot({ path: 'shot-mp-signal1.png', timeout: 90000 }), B.page.screenshot({ path: 'shot-mp-signal2.png', timeout: 90000 })]);
 await B.page.evaluate(() => window.__mp.CHAT.close());
+// walkie-talkie: both turn it on, player 1 holds the button, player 2 should hear audio and see who's talking
+for (const P of [A, B]) { await P.page.evaluate(() => window.__mp.FR.open('cv')); await P.page.waitForTimeout(1500); await P.page.evaluate(() => document.querySelector('[data-cvvoice]').click()); await P.page.waitForTimeout(1500); }
+await B.page.screenshot({ path: 'shot-mp-voice-panel.png', timeout: 90000 });
+for (const P of [A, B]) await P.page.evaluate(() => window.__mp.FR.close());
+let vok = false; for (let t = 0; t < 12; t++) { await A.page.waitForTimeout(3000); const a = await A.page.evaluate(() => window.__mp.VOICE.state()), b = await B.page.evaluate(() => window.__mp.VOICE.state()); console.log('voice', t * 3, 's A:', JSON.stringify(a), '|| B:', JSON.stringify(b)); if (a.peers.some(p => p.st === 'connected') && b.peers.some(p => p.st === 'connected')) { vok = true; break; } }
+console.log('voice connected:', vok);
+const bName = await B.page.evaluate(() => window.__mp.st().name), aName = await A.page.evaluate(() => window.__mp.st().name);
+const rx0 = await B.page.evaluate(n => window.__mp.VOICE.stats(n), aName);
+await A.page.evaluate(() => window.__mp.VOICE.talk(true)); await B.page.waitForTimeout(4000);
+const rx1 = await B.page.evaluate(n => window.__mp.VOICE.stats(n), aName);
+console.log('B hears A: bytes', rx0, '->', rx1, '| banner:', await B.page.evaluate(() => document.getElementById('talkWho').hidden ? '(none)' : document.getElementById('talkWho').textContent));
+await Promise.all([A.page.screenshot({ path: 'shot-mp-voice1.png', timeout: 90000 }), B.page.screenshot({ path: 'shot-mp-voice2.png', timeout: 90000 })]);
+await A.page.evaluate(() => window.__mp.VOICE.talk(false)); await B.page.waitForTimeout(2500);
+console.log('after release banner:', await B.page.evaluate(() => document.getElementById('talkWho').hidden ? '(none)' : document.getElementById('talkWho').textContent), '| B talk button shown:', await B.page.evaluate(() => !document.getElementById('talk').hidden), bName);
 const near = P => P.page.evaluate(() => [...window.__mp.R.values()].filter(r => r.near).map(r => r.name).join(',') + ' | ' + document.getElementById('onlBadge').textContent);
 console.log('just before pictures: A sees', await near(A), '; B sees', await near(B));
 await Promise.all([A.page.screenshot({ path: 'shot-mp-player1.png', timeout: 90000 }), B.page.screenshot({ path: 'shot-mp-player2.png', timeout: 90000 })]);
