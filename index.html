@@ -3241,7 +3241,7 @@ const MP = (() => {
       wasOn = now; first = false; draw();
       if (!fromPoll && ws && data.friends.some(f => !before.has(f.name))) { const w = ws; ws = null; clearAll(); try { w.close(); } catch (_) {} retryAt = 0; } // the room learns about new friends on the next join
       return r; };
-    const call = async (op, extra) => { if (!st.code || !BASE || busy) return null; busy = true; try { return await post(op, { code: st.code, ...extra }); } catch (_) { return null; } finally { busy = false; } };
+    const call = async (op, extra) => { if (!st.code || !BASE) return null; for (let i = 0; busy && i < 40; i++) await new Promise(r => setTimeout(r, 150)); busy = true; try { return await post(op, { code: st.code, ...extra }); } catch (_) { return null; } finally { busy = false; } };
     const load = async fromPoll => { lastT = performance.now(); apply(await call('friends'), fromPoll); };
     const join = name => { const f = data.friends.find(q => q.name === name); if (!f || !f.online) return;
       const b = 25; PLACES.friend = { name, x: f.x - Math.cos(f.h) * b, y: f.y - Math.sin(f.h) * b }; PLACES.friendAhead = { name, x: f.x + Math.cos(f.h) * 200, y: f.y + Math.sin(f.h) * 200 };
