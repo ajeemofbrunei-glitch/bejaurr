@@ -53,7 +53,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 #garage{position:fixed;inset:0;z-index:5;display:flex;align-items:flex-end;justify-content:center;padding:18px max(16px,env(safe-area-inset-left)) max(18px,env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(9,36,52,0) 30%,rgba(9,36,52,.78) 58%,rgba(6,24,36,.97))}
 #garage.hide{display:none}
 #garage .step{display:none}#garage[data-step="1"] #st1,#garage[data-step="2"] #st2,#garage[data-step="3"] #st3{display:block}
-#garage[data-step="1"]{background:#061823 url(assets/ui/loading-tall.svg) center bottom/100% auto no-repeat;align-items:center}@media (min-aspect-ratio:1/1){#garage[data-step="1"]{background-image:url(assets/ui/loading-wide.svg);background-size:cover}}#garage[data-step="1"] .splash{transform:translateY(-6vh)}
+#garage[data-step="1"]{background:#061823 url(assets/ui/loading-tall.svg) center bottom/100% auto no-repeat;align-items:center}@media (min-aspect-ratio:1/1){#garage[data-step="1"]{background-image:url(assets/ui/loading-wide.svg);background-size:cover}}#garage[data-step="1"] .splash{transform:translateY(-6vh)}#garage[data-step="1"] .newsB{background:rgba(8,24,36,.9)!important;backdrop-filter:blur(4px)}@media(orientation:landscape){body.nav #navCard{max-width:calc(100% - 170px)}}
 #garage[data-step="1"] small{display:none}
 .splash{text-align:center;padding:0 8px}.splash h1{font-size:clamp(56px,16vw,96px)!important;margin-bottom:4px!important}.splash .tag{font-size:18px!important;opacity:.85;margin-bottom:34px!important}
 #lbar{height:8px;border-radius:4px;background:rgba(255,255,255,.14);overflow:hidden;max-width:420px;margin:0 auto 10px}#lfill{display:block;height:100%;width:3%;background:var(--acc);border-radius:4px;transition:width .4s}
@@ -239,6 +239,7 @@ body.nohud #map{display:none}
 #sp{bottom:max(210px,calc(env(safe-area-inset-bottom) + 200px))}
 @media(orientation:portrait){#spd{display:none}#gas{height:168px!important}}
 @media(orientation:landscape){#topR{left:auto;width:min(470px,60vw)}#topL #map{width:132px;height:132px}#lp,#rp{bottom:max(12px,env(safe-area-inset-bottom))}#topL #map{width:124px;height:124px}#topR{left:auto}.ib{width:50px}}
+@media(orientation:landscape){#lp{grid-template-columns:76px 62px 76px!important;grid-template-rows:auto!important;align-items:center!important;gap:0 10px!important}#lp .wheelB{grid-column:2!important;grid-row:1!important}#lp .sl{grid-column:1!important;grid-row:1!important}#lp .sr{grid-column:3!important;grid-row:1!important}#sig{left:max(14px,env(safe-area-inset-left));bottom:calc(max(12px,env(safe-area-inset-bottom)) + 104px);width:244px;justify-content:space-between}#sig button{width:60px}#roadBar{max-width:calc(100vw - 190px - env(safe-area-inset-left))}}
 @media(orientation:landscape){#frBtn{right:auto;left:calc(max(10px,env(safe-area-inset-left)) + 140px);top:calc(max(10px,env(safe-area-inset-top)) + 4px)}#talk{right:auto;left:calc(max(10px,env(safe-area-inset-left)) + 206px);top:calc(max(10px,env(safe-area-inset-top)) + 4px)}}
 @media(max-width:380px){.ib{width:40px;height:44px}#spdBox{min-width:70px}#spdBox b{font-size:26px}#topL #map{width:92px;height:92px}#topR{left:calc(max(10px,env(safe-area-inset-left)) + 102px)}}
 #lp{display:grid!important;grid-template-columns:70px 70px;grid-template-rows:auto auto;gap:10px 8px;align-items:end}
@@ -2266,7 +2267,8 @@ const NEWS = [
     'New car picker with your car turning in a frame, and a map that draws each road trip with its distance.',
     'An Update button when a new version is out, so there is no need to reinstall.',
     'Your own number plate: type it in the car picker and it shows front and back, for everyone to see.',
-    'Quicker loading, and Bejaurr now keeps its files on your phone after the first visit.'] },
+    'Quicker loading, and Bejaurr now keeps its files on your phone after the first visit.',
+    'A new loading page with Brunei landmarks, and pinch with two fingers to zoom in on your car.'] },
   { v: '2026-12-25', date: '25 Dec 2026', title: 'Online play and friends', items: [
     'Drive with anyone online: tick it on the road screen and pick a name. Your car opens on any phone with your private code.',
     'Friends: tap the round people button to add friends by name, see who is online and where, and Join to start right behind them.',
