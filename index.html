@@ -556,7 +556,8 @@ for (const b of boxes) { const R = Math.ceil((Math.hypot(b.w, b.d) / 2 + 30) / 4
 // the McDonald's restaurants (positions from a map search, Dec 2026): use the map's building there, or put up one of our own
 const MCD = [['mcdKB', "McDonald's KB", -9919, 1741], ['mcdSeria', "McDonald's Seria DT", 864, -1097], ['mcdJer', "McDonald's Jerudong Park", 57303, -36833],
   ['mcdGadong', "McDonald's Gadong", 66450, -33367], ['mcdAirport', "McDonald's Airport Mall", 69010, -37066], ['mcdLambak', "McDonald's Lambak DT", 70351, -39817], ['mcdTilong', "McDonald's Sg. Tilong", 72991, -39499]];
-const MCDB = [];
+const MCDB = [], MCDLOT = []; window.__lots = MCDLOT; // MCDLOT: the paved forecourt between each restaurant and its road (no grass there)
+const inMcdLot = (x, y) => { for (const L0 of MCDLOT) { const dx = x - L0.x, dy = y - L0.y, s = dx * L0.ux + dy * L0.uy, t = dx * L0.uy - dy * L0.ux; if (s > L0.s0 - 1 && s < L0.s1 + .5 && Math.abs(t) < L0.t + 1) return true; } return false; };
 for (const [k, name, x, y] of MCD) { if (x < WB.x0 || x > WB.x1 - 300 || y < WB.y0 || y > WB.y1) continue;
   let b = null; for (const o of bgrid.near(x, y, 1)) if (Math.hypot(o.x - x, o.y - y) < 15 && o.w * o.d < 900 && (!b || Math.hypot(o.x - x, o.y - y) < Math.hypot(b.x - x, b.y - y))) b = o;
   if (!b) { const r = nearest(segs, x, y), a = r ? Math.atan2(r.s.by - r.s.ay, r.s.bx - r.s.ax) : 0, lam = k === 'mcdLambak', hw = lam ? 8 : 11, hd = lam ? 17 : 8; let bx = x, by = y; // Lambak is long and low: 34 m along its front, 16 m deep
@@ -1186,7 +1187,7 @@ grass.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(grassM
 const SANDG = new Grid(200); for (const a of GAREA) if (a.k === 's') SANDG.add(a, a.bb[0], a.bb[1], a.bb[2], a.bb[3]);
 const onSand = (x, y) => { for (const a of SANDG.near(x, y, 0)) if (x > a.bb[0] && x < a.bb[2] && y > a.bb[1] && y < a.bb[3] && inPoly(x, y, a.p)) return true; return false; };
 const grassTile = (i, j) => { const k = i * 100003 + j; let t = grassTiles.get(k); if (t) return t; const out = [], col = [], m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(); let s0 = seed; seed = k;
-  for (let n = 0; n < GPER; n++) { const x = (i + rnd()) * GT, y = (j + rnd()) * GT; if (!clearSpot(x, y, .6, .6) || onSand(x, y)) continue; const rd = nearest(segs, x, y), off = rd ? rd.d - rd.s.w / 2 : 99, wild = off > 2.5 && vnoise(x / 16 + 3, y / 16) > .5, dry = vnoise(x / 34, y / 34 + 7);
+  for (let n = 0; n < GPER; n++) { const x = (i + rnd()) * GT, y = (j + rnd()) * GT; if (!clearSpot(x, y, .6, .6) || onSand(x, y) || inMcdLot(x, y)) continue; const rd = nearest(segs, x, y), off = rd ? rd.d - rd.s.w / 2 : 99, wild = off > 2.5 && vnoise(x / 16 + 3, y / 16) > .5, dry = vnoise(x / 34, y / 34 + 7);
     const sc = .7 + rnd() * .9, tall = wild ? 2.6 + rnd() * 2.6 : .8 + rnd() * .6; q.setFromEuler(e.set((rnd() - .5) * (wild ? .3 : .1), rnd() * 6.28, (rnd() - .5) * (wild ? .3 : .1))); m.compose(new THREE.Vector3(x, H(x, y), y), q, new THREE.Vector3(sc * (wild ? 1.4 : 1), sc * tall, sc * (wild ? 1.4 : 1))); out.push(...m.elements);
     const d = clamp((dry - .5) * 3, 0, 1) * (wild ? 1 : .7), g = .9 + rnd() * .2; col.push(g * (1 + .45 * d), g * (1 + .12 * d), g * (1 - .45 * d)); }
   seed = s0; t = { m: new Float32Array(out), c: new Float32Array(col) }; grassTiles.set(k, t); if (grassTiles.size > 600) grassTiles.delete(grassTiles.keys().next().value); return t; };
@@ -2181,6 +2182,7 @@ const BOARD = {}; // where the red name board stands, for the stores that have a
   // each restaurant is built to match the photos you sent: its own shape, colours, name signs (English and Jawi) and windows.
   // The red panels are kept plain: no logos are copied.
   const M = (c, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ color: L(c), roughness: .8 }, o));
+  const lotM = M(0x4b4e52, { roughness: .95, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }), lotLineM = M(0xe8e8e2, { roughness: .7 });
   const darkM = M(0x2e3236), paleM = M(0xd8d4cb), whiteM = M(0xeeeeea), blackM = M(0x141516, { roughness: .5 }), brownM = M(0x7a6a5c), frameM = M(0x1c1d1f, { roughness: .4, metalness: .5 });
   const tex = (w, h, draw, rx = 1, ry = 1) => { const t = new THREE.CanvasTexture(cnv(w, h, draw)); t.encoding = THREE.sRGBEncoding; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = ANISO; return t; };
   const lit = (t, k = .9) => new THREE.MeshStandardMaterial({ map: t, emissive: L(0xffffff), emissiveMap: t, emissiveIntensity: k, roughness: .6 });
@@ -2198,6 +2200,20 @@ const BOARD = {}; // where the red name board stands, for the stores that have a
     const r = nearest(segs, b.x, b.y), toR = r ? Math.atan2(r.py - b.y, r.px - b.x) - b.a : 0, onU = Math.abs(Math.cos(toR)) > Math.abs(Math.sin(toR)), sg = onU ? Math.sign(Math.cos(toR)) : Math.sign(Math.sin(toR));
     const f = new THREE.Group(); f.rotation.y = onU ? sg * Math.PI / 2 : (sg > 0 ? 0 : Math.PI); g.add(f);
     const W = onU ? b.d : b.w, D = onU ? b.w : b.d, F = D / 2;
+    // a paved forecourt from the front of the restaurant to the road, so you can drive in (no grass in front)
+    if (r) { const dd = Math.hypot(r.px - b.x, r.py - b.y), ux = (r.px - b.x) / (dd || 1), uy = (r.py - b.y) / (dd || 1), s1 = dd - r.s.w / 2 - .15, s0 = Math.min(F - 1, s1 - 2), tw = W / 2 + 7;
+      const px = (sv, tv) => [b.x + ux * sv + uy * tv, b.y + uy * sv - ux * tv];
+      const pave = (sa, sb, tw2) => { MCDLOT.push({ x: b.x, y: b.y, ux, uy, s0: sa, s1: sb, t: tw2 }); const P = [], I = [], ns = Math.max(2, Math.ceil((sb - sa) / 2)), nt = Math.max(2, Math.ceil(tw2));
+        for (let i = 0; i <= ns; i++) for (let j = 0; j <= nt; j++) { const [x, y] = px(sa + (sb - sa) * i / ns, -tw2 + 2 * tw2 * j / nt); P.push(x, Math.max(H(x, y), y0 + .02) + .08, y); }
+        for (let i = 0; i < ns; i++) for (let j = 0; j < nt; j++) { const q = i * (nt + 1) + j; I.push(q, q + 1, q + nt + 1, q + 1, q + nt + 2, q + nt + 1); }
+        const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); lg.setIndex(I); lg.computeVertexNormals(); if (lg.attributes.normal.getY(0) < 0) { const ix = lg.index.array; for (let k = 0; k < ix.length; k += 3) { const t0 = ix[k]; ix[k] = ix[k + 1]; ix[k + 1] = t0; } lg.computeVertexNormals(); }
+        const lot = new THREE.Mesh(lg, lotM); lot.receiveShadow = true; scene.add(lot); };
+      // a car park up to 22 m deep; where the road is further away, a driveway carries on to it
+      const sL = Math.min(s1, F + 22);
+      if (s1 - s0 > 1.5) { pave(s0, sL, tw); if (s1 > sL + .5) pave(sL - .5, s1, 3.6);
+        // parking bays painted along both ends of the forecourt
+        const lines = []; for (const side of [-1, 1]) for (let k = 0; k < 6; k++) { const tv = side * (tw - 1.2 - k * 2.6); if (Math.abs(tv) < W / 2 - 2 && Math.abs(tv) > 3) continue; const sa = sL - 1.2, sb = Math.max(s0 + .5, sL - 6.2), [ax, ay] = px(sa, tv), [bx2, by2] = px(sb, tv); lines.push([ax, ay, bx2, by2]); }
+        for (const [ax, ay, bx2, by2] of lines) { const m = new THREE.Mesh(new THREE.BoxGeometry(Math.hypot(bx2 - ax, by2 - ay), .02, .12), lotLineM), mx = (ax + bx2) / 2, my = (ay + by2) / 2; m.position.set(mx, Math.max(H(mx, my), y0 + .02) + .1, my); m.rotation.y = -Math.atan2(by2 - ay, bx2 - ax); scene.add(m); } } }
     const box = (w, h, d, m, x, y, z) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; f.add(o); return o; };
     const face = (w, h, m, x, y, z = F + .07) => { const o = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); o.position.set(x, y, z); f.add(o); return o; };
     const kerb = (w, x, z) => box(w, .22, .3, new THREE.MeshStandardMaterial({ map: kerbT, roughness: .7 }), x, .11, z);
