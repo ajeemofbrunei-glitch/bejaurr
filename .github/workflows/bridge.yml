@@ -1,6 +1,9 @@
 name: Pictures of the Temburong Bridge
 on:
-  workflow_dispatch:
+  push:
+    branches: [smoke]
+    paths: ['.github/workflows/bridge.yml']
+# run 1
 permissions:
   contents: write
 jobs:
