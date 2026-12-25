@@ -80,7 +80,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .pick{display:grid;gap:12px;position:relative}.side,.sh,#gtext,.nav{position:relative;z-index:1}
 .pv,.mapv{display:block;position:relative;border-radius:22px;height:40vh;min-height:220px}
 .pv{border:2px solid rgba(255,255,255,.22);box-shadow:0 0 0 200vmax rgba(5,20,31,.72),inset 0 -90px 60px -40px rgba(5,20,31,.85);z-index:0}
-#garage[data-step="2"]{background:none}
+#garage[data-step="2"]{background:none}#garage[data-step="3"]{background:linear-gradient(180deg,rgba(5,20,31,.55),rgba(5,20,31,.86))}
 .pvTag{position:absolute;left:12px;top:12px;padding:5px 12px;border-radius:12px;background:rgba(5,20,31,.7);border:1px solid rgba(255,255,255,.2);font-size:13px;font-weight:700}
 .pvFoot{position:absolute;left:0;right:0;bottom:10px;text-align:center}.pvFoot b{display:block;font-size:20px;font-weight:800}.pvFoot i{display:block;font-style:normal;font-size:13px;opacity:.85}
 .pvFoot #cols{justify-content:center;margin:8px 8px 0;gap:6px}.pvFoot #cols button{width:32px;height:32px}
@@ -256,7 +256,7 @@ body.nohud #map{display:none}
 #rtbCard:not(.min) #rtbHead{padding-right:80px}#rtbMin{position:absolute;top:4px;right:40px;width:30px;height:30px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;font-size:18px;line-height:28px}
 #rtbCard.min{width:auto;max-width:60vw;left:auto;right:10px;transform:none;top:calc(max(10px,env(safe-area-inset-top)) + 64px);border-radius:22px;cursor:pointer}#rtbCard.min #rtbHead{padding:7px 14px}#rtbCard.min #rtbHead span,#rtbCard.min #rtbX,#rtbCard.min #rtbMin{display:none}#rtbCard.min #rtbName::before{content:'\266A  '}#rtbCard.min #rtbFrame{position:absolute;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none}
 body.incab #gauge{display:none!important}
-body.ingarage .hud,body.ingarage #lookB,body.ingarage #rtbCard,body.ingarage #radioList,body.ingarage #gauge{display:none!important}
+body.ingarage .hud,body.ingarage #lp,body.ingarage #lookB,body.ingarage #rtbCard,body.ingarage #radioList,body.ingarage #gauge{display:none!important}
 </style>
 </head>
 <body>
@@ -2284,7 +2284,7 @@ function drawRouteMap() { const cv = $('rmap'); if (!cv || !cv.getBoundingClient
   let pts = null, cx, cy, span; if (r && r.to) { pts = RMC[r.id] || (RMC[r.id] = routePath(r)); }
   if (pts) { let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const [x, y] of pts) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } cx = (x0 + x1) / 2; cy = (y0 + y1) / 2; span = Math.max(x1 - x0, (y1 - y0) * W / (H * .66), 2500) * 1.32; }
   else { const P = !r || r.id === 'free' ? { x: S.x, y: S.y } : r.from ? PLACES[r.from] : PLACES.seriaHw; cx = P.x; cy = P.y; span = 3600; }
-  const k = W / span, oy = H * .40, X = x => W / 2 + (x - cx) * k, Y = y => oy + (y - cy) * k, vx0 = cx - span / 2, vx1 = cx + span / 2, vy0 = cy - oy / k, vy1 = cy + (H - oy) / k;
+  const k = W / span, oy = H * .43, X = x => W / 2 + (x - cx) * k, Y = y => oy + (y - cy) * k, vx0 = cx - span / 2, vx1 = cx + span / 2, vy0 = cy - oy / k, vy1 = cy + (H - oy) / k;
   g.lineCap = g.lineJoin = 'round';
   for (const pass of [0, 1, 2]) { for (const w of roads) { if (w.ring) continue; const big = isTrunk(w) ? 2 : w.t === 'P' ? 1 : 0; if ((pass === 2) !== (big === 2) || (pass === 1) !== (big === 1)) continue; if (!big && k < .02) continue;
       if (!w.bb) { let a = 1e9, b = -1e9, c = 1e9, d = -1e9; for (const [x, y] of w.p) { a = Math.min(a, x); b = Math.max(b, x); c = Math.min(c, y); d = Math.max(d, y); } w.bb = [a, b, c, d]; }
