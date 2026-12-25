@@ -505,8 +505,12 @@ const OVER = [];
 // the Temburong Bridge: every long bridge way (over 3 km) becomes a deck over the bay, drawn and driven like the flyovers
 const SEABR = [];
 for (const w of roads) { if (!w.bridge) continue; let len = 0; for (let i = 1; i < w.p.length; i++) len += Math.hypot(w.p[i][0] - w.p[i - 1][0], w.p[i][1] - w.p[i - 1][1]); if (len < 3000) continue;
-  w.sea = { a: w.p[0], b: w.p[w.p.length - 1], len }; const o = { x: w.p[0][0], y: w.p[0][1], half: 0, w, sea: true }; (w.lift || (w.lift = [])).push(o); OVER.push(o); SEABR.push(w); }
+  w.sea = { a: w.p[0], b: w.p[w.p.length - 1], len, h: 12, ramp: 600 }; const o = { x: w.p[0][0], y: w.p[0][1], half: 0, w, sea: true }; (w.lift || (w.lift = [])).push(o); OVER.push(o); SEABR.push(w); }
 window.BEJ_SEABR = SEABR.length;
+// the Sungai Kebun bridge (Raja Isteri Pengiran Anak Hajah Saleha Bridge) over the Brunei River: a raised deck like the Temburong Bridge's
+const KEBUN = [];
+for (const w of roads) { if (!/Hajah Saleha Bridge/.test(w.name || '')) continue; let len = 0; for (let i = 1; i < w.p.length; i++) len += Math.hypot(w.p[i][0] - w.p[i - 1][0], w.p[i][1] - w.p[i - 1][1]); if (len < 300) continue;
+  w.sea = { a: w.p[0], b: w.p[w.p.length - 1], len, h: 16, ramp: 230 }; const o = { x: w.p[0][0], y: w.p[0][1], half: 0, w, sea: true }; (w.lift || (w.lift = [])).push(o); OVER.push(o); KEBUN.push(w); }
 // small roads mapped as crossing the highway with no junction: they pass under it, so they stop at its edge too
 for (const w of roads) { if (isTrunk(w) || !(w.t === 'R' || (w.t === 'T' && !w.name))) continue; const e0 = w.p[0], e1 = w.p[w.p.length - 1];
   for (let i = 1; i < w.p.length; i++) { const [ax, ay] = w.p[i - 1], [bx, by] = w.p[i]; for (const sg of segs.near((ax + bx) / 2, (ay + by) / 2, 2)) { if (!sg.trunk) continue; const h = segHit(ax, ay, bx, by, sg.ax, sg.ay, sg.bx, sg.by);
@@ -531,7 +535,7 @@ const XCUT = [];
   for (const a of ends.values()) if (a.some(o => o.sd > 0) && a.some(o => o.sd < 0)) for (const o of a) { (o.w.cut || (o.w.cut = [])).push([o.q[0], o.q[1]]); XCUT.push([o.q[0], o.q[1]]); } }
 window.BEJ_XCUT = XCUT.length;
 const nearXcut = (x, y, r = 14) => { for (const c of XCUT) if (Math.abs(c[0] - x) < r && Math.abs(c[1] - y) < r && Math.hypot(c[0] - x, c[1] - y) < r) return true; return false; };
-const liftOf = (w, x, y) => { if (w.sea) { const S0 = w.sea, d = Math.min(Math.hypot(x - S0.a[0], y - S0.a[1]), Math.hypot(x - S0.b[0], y - S0.b[1])), k = Math.min(1, d / 600); return 12 * k * k * (3 - 2 * k); } if (!w.lift) return 0; let v = 0; for (const o of w.lift) { const d = Math.hypot(x - o.x, y - o.y) - o.half - 6; v = Math.max(v, d <= 0 ? 6.8 : d < 120 ? 3.4 + 3.4 * Math.cos(Math.PI * d / 120) : 0); } return v; };
+const liftOf = (w, x, y) => { if (w.sea) { const S0 = w.sea, d = Math.min(Math.hypot(x - S0.a[0], y - S0.a[1]), Math.hypot(x - S0.b[0], y - S0.b[1])), k = Math.min(1, d / (S0.ramp || 600)); return (S0.h || 12) * k * k * (3 - 2 * k); } if (!w.lift) return 0; let v = 0; for (const o of w.lift) { const d = Math.hypot(x - o.x, y - o.y) - o.half - 6; v = Math.max(v, d <= 0 ? 6.8 : d < 120 ? 3.4 + 3.4 * Math.cos(Math.PI * d / 120) : 0); } return v; };
 const cutNear = (w, x, y) => { if (!w.cut) return false; for (const c of w.cut) if (Math.hypot(x - c[0], y - c[1]) < 26) return true; return false; };
 // a lifted or cut part of a road doesn't count as 'on the road' for the rails, barrier and paint of the road it crosses
 const ghost = (sg, x, y) => (sg.wid.lift && liftOf(sg.wid, x, y) > 1.5) || (sg.wid.cut && cutNear(sg.wid, x, y));
@@ -571,7 +575,7 @@ for (const [k, name, x, y] of MCD) { if (x < WB.x0 || x > WB.x1 - 300 || y < WB.
   b.mcd = name; MCDB.push(b); }
 { const kept = boxes.filter(b => !b.drop2); if (kept.length < boxes.length) { boxes.length = 0; boxes.push(...kept); bgrid.m.clear(); for (const b of boxes) { const r = Math.hypot(b.w, b.d) / 2; bgrid.add(b, b.x - r, b.y - r, b.x + r, b.y + r); } } }
 // Bandar's two great mosques get their own models; the plain map blocks on their sites are not drawn (they still stop the car)
-const BIGM = [['omar', 68984, -31450, 60], ['jame', 67066, -32396, 70], ['supa', -3380, 503, 50], ['pandan', -9438, 2067, 45]].map(([k, x, y, r]) => { let main = null;
+const BIGM = [['omar', 68984, -31450, 60], ['jame', 67066, -32396, 70], ['supa', -3380, 503, 50], ['pandan', -9438, 2067, 45], ['regalia', 69206, -31823, 45], ['secretariat', 69265, -31584, 45], ['clock', 69346, -31551, 6]].map(([k, x, y, r]) => { let main = null;
   for (const o of bgrid.near(x, y, 2)) if (Math.hypot(o.x - x, o.y - y) < r) { o.lm = true; if (!main || o.w * o.d > main.w * main.d) main = o; }
   return { k, x: main ? main.x : x, y: main ? main.y : y, a: main ? main.a : 0, w: main ? main.w : 40, d: main ? main.d : 30 }; });
 const nearBuilding = (x, y, pad) => { for (const b of bgrid.near(x, y)) if (inBox(b, x, y, pad)) return true; return false; };
@@ -880,6 +884,33 @@ if (SEABR.length) {
       if (q && q.d < 40) lamps.push([(x + q.x) / 2, (y + q.y) / 2]); else { const nx = -(by - ay) / l, ny = (bx - ax) / l; lamps.push([x + nx * (RW.P / 2 + .8), y + ny * (RW.P / 2 + .8)]); } } acc += l; } }
   if (lamps.length) { const g = new THREE.CylinderGeometry(.08, .1, 7, 5); g.translate(0, 3.5, 0); const im = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ color: L(0x9aa1a6), metalness: .5 }), lamps.length), m = new THREE.Matrix4();
     lamps.forEach(([x, y], i) => { m.makeTranslation(x, H(x, y) + liftOf(SEABR[0], x, y) + .3, y); im.setMatrixAt(i, m); }); im.frustumCulled = false; scene.add(im); }
+}
+// ---------- the Sungai Kebun bridge's tower: one white tower of about 157 m between the carriageways, a gold dome on top
+// (the real one is said to echo a mosque dome; this is our own simple shape from photos), cables fanning out both ways ----------
+if (KEBUN.length) {
+  const near = (w, x, y) => { let best = null; const pts = densify(w.p, 5); for (let i = 1; i < pts.length; i++) { const d = Math.hypot(pts[i][0] - x, pts[i][1] - y); if (!best || d < best.d) best = { d, x: pts[i][0], y: pts[i][1], a: Math.atan2(pts[i][1] - pts[i - 1][1], pts[i][0] - pts[i - 1][0]) }; } return best; };
+  const T0 = [70178, -30030], qs = KEBUN.map(w => near(w, T0[0], T0[1])), mx = qs.reduce((a, q) => a + q.x, 0) / qs.length, my = qs.reduce((a, q) => a + q.y, 0) / qs.length, a = qs[0].a, ux = Math.cos(a), uy = Math.sin(a), nx = -uy, ny = ux;
+  const white = new THREE.MeshStandardMaterial({ color: L(0xf1f2f0), roughness: .55 }), gold = new THREE.MeshStandardMaterial({ color: L(0xd8a63c), metalness: .85, roughness: .28, emissive: 0x3a2a08 }), dark = new THREE.MeshBasicMaterial({ color: 0x1a2630 });
+  const g = new THREE.Group(); g.position.set(mx, 0, my); g.rotation.y = -a; scene.add(g);
+  const deckY = liftOf(KEBUN[0], mx, my) + Math.max(0, H(mx, my)), TOP = 146;
+  // the shaft tapers as it rises; a slot window runs up the upper part; a gold band and the domed top
+  const shaft = new THREE.CylinderGeometry(1, 1, 1, 4, 1); shaft.rotateY(Math.PI / 4);
+  const seg = (y0, y1, w0, w1) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(w1, w0, y1 - y0, 4, 1), white); m.rotation.y = Math.PI / 4; m.position.y = (y0 + y1) / 2; m.castShadow = true; g.add(m); };
+  // slim where it passes between the two carriageways, flaring out under the dome
+  seg(-4, 40, 2.4, 2.25); seg(40, 100, 2.25, 2.05); seg(100, TOP - 12, 2.05, 1.9); seg(TOP - 12, TOP, 1.9, 4.3);
+  for (const sd of [-1, 1]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(.5, 30, .2), dark); sl.position.set(0, 108, sd * 1.42); g.add(sl); }
+  const band = new THREE.Mesh(new THREE.CylinderGeometry(4.3, 4.3, 2.2, 16), gold); band.position.y = TOP + 1; g.add(band);
+  const drum = new THREE.Mesh(new THREE.CylinderGeometry(4.1, 4.1, 4.2, 20), white); drum.position.y = TOP + 4.2; g.add(drum);
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(4.35, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), gold); dome.position.y = TOP + 6.3; dome.scale.y = 1.15; g.add(dome);
+  const tip = new THREE.Mesh(new THREE.CylinderGeometry(.15, .35, 4, 6), gold); tip.position.y = TOP + 13; g.add(tip);
+  const beam = new THREE.Mesh(new THREE.BoxGeometry(5, 2.4, 30), white); beam.position.y = deckY - 1.8; g.add(beam);
+  // cables: from the upper shaft to both edges of the deck, a longer fan over the main span (west) and a shorter one back east
+  const cab = [];
+  for (const [dir, span] of [[-1, 290], [1, 190]]) for (let k = 1; k <= 11; k++) for (const sd of [-1, 1]) {
+    const d = 22 + (span - 22) * k / 11, ex = mx + ux * d * dir + nx * sd * 9, ey = my + uy * d * dir + ny * sd * 9, ez = liftOf(KEBUN[0], ex, ey) + Math.max(0, H(ex, ey)) + 1;
+    cab.push(mx + nx * sd * 1.2, TOP - 16 - k * 4.5, my + ny * sd * 1.2, ex, ez, ey); }
+  const cg = new THREE.BufferGeometry(); cg.setAttribute('position', new THREE.Float32BufferAttribute(cab, 3)); const cl = new THREE.LineSegments(cg, new THREE.LineBasicMaterial({ color: L(0xe6ebee) })); cl.frustumCulled = false; scene.add(cl);
+  window.BEJ_KEBUN = { x: mx, y: my, a };
 }
 $('lfill').style.width = '40%'; $('load').textContent = 'Building the towns…'; await new Promise(r => setTimeout(r, 0));
 // ---------- buildings ----------
@@ -1815,13 +1846,37 @@ const POI = (window.BEJ_POI || '').trim().split('\n').filter(Boolean).map(l => {
 { const white = new THREE.MeshStandardMaterial({ color: L(0xf5f3ec), roughness: .55 }), gold = new THREE.MeshStandardMaterial({ color: L(0xe0b030), roughness: .3, metalness: .75 }),
     blue = new THREE.MeshStandardMaterial({ color: L(0x2f5d8a), roughness: .5 }), dark = new THREE.MeshStandardMaterial({ color: L(0x2a2f36), roughness: .6 }), water = new THREE.MeshStandardMaterial({ color: L(0x3d7f8f), roughness: .08, metalness: .25 });
   const box = (g, w, h, d, x, y, z, m) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y + h / 2, z); g.add(o); return o; };
+  const M2c = new Map(), M2 = c => { let mm = M2c.get(c); if (!mm) { mm = new THREE.MeshStandardMaterial({ color: L(c), roughness: .7 }); M2c.set(c, mm); } return mm; };
   const onion = (g, r, x, y, z, m = gold) => { const pts = []; for (let i = 0; i <= 16; i++) { const t = i / 16, a = t * Math.PI; pts.push(new THREE.Vector2(Math.max(.001, r * Math.sin(a) * (1 + .18 * Math.sin(a)) * (1 - t * t * .55)), r * 1.45 * t)); }
     const o = new THREE.Mesh(new THREE.LatheGeometry(pts, 20), m); o.position.set(x, y, z); g.add(o); const tip = new THREE.Mesh(new THREE.ConeGeometry(r * .06, r * .7, 8), m); tip.position.set(x, y + r * 1.45 + r * .3, z); g.add(tip); return o; };
   const cyl = (g, r, h, x, y, z, m, n = 16) => { const o = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, n), m); o.position.set(x, y + h / 2, z); g.add(o); return o; };
   const minaret = (g, x, z, h, r) => { cyl(g, r, h, x, 0, z, white, 12); for (const f of [.45, .78]) cyl(g, r * 1.45, .8, x, h * f, z, white, 12); cyl(g, r * .8, 3, x, h, z, white, 12); onion(g, r * 1.1, x, h + 3, z); };
   const clearAt = (x, y, pad) => ![...segs.near(x, y, 2)].some(sg => segDist(sg, x, y).d < sg.w / 2 + pad);
   for (const m of BIGM) { const g = new THREE.Group(); const L2 = Math.max(m.w, m.d), S2 = Math.min(m.w, m.d), along = m.w >= m.d ? m.a : m.a + Math.PI / 2;
-    if (m.k === 'supa') { // Supa Save Seria on Jalan Tengah, after the photo sent in: a long white store with grey panels, glass front, taller entrance block, porch, car park, flags and a phone mast
+    // Bandar town centre, own simple models from open photos and descriptions (places from OpenStreetMap): each faces its nearest road
+    const faceRoad = () => { const r = nearest(segs, m.x, m.y, 3); m.face = r ? Math.atan2(r.px - m.x, r.py - m.y) : 0; };
+    const roofPrism = (len, wid, h, mat) => { const sh = new THREE.Shape([new THREE.Vector2(-wid / 2, 0), new THREE.Vector2(wid / 2, 0), new THREE.Vector2(0, h)]); const gg = new THREE.ExtrudeGeometry(sh, { depth: len, bevelEnabled: false }); gg.translate(0, 0, -len / 2); gg.rotateY(Math.PI / 2); return new THREE.Mesh(gg, mat); };
+    if (m.k === 'regalia') { // Royal Regalia Museum: a white crescent-shaped hall round a rotunda with a gold dome and a white umbrella-shaped spire
+      faceRoad(); const band = new THREE.MeshStandardMaterial({ color: L(0x5b4a3a), roughness: .6 }), glassM = new THREE.MeshStandardMaterial({ color: L(0x22313c), roughness: .1, metalness: .6 });
+      const R = 30, n = 14; for (let i = 0; i < n; i++) { const a = Math.PI + (i + .5) / n * Math.PI, x = Math.cos(a) * R, z = Math.sin(a) * R - 4, seg = new THREE.Group(); box(seg, 7.4, 13, 12, 0, 0, 0, white); box(seg, 7.5, 1.6, 12.2, 0, 5.4, 0, band); box(seg, 7.6, .8, 12.4, 0, 12.4, 0, band); seg.position.set(x, 0, z); seg.rotation.y = -a + Math.PI / 2; g.add(seg); }
+      cyl(g, 14, 16, 0, 0, -4, white, 32); cyl(g, 14.4, 1.4, 0, 15.2, -4, gold, 32);
+      const dome = new THREE.Mesh(new THREE.SphereGeometry(13.6, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2), gold); dome.position.set(0, 16.6, -4); dome.scale.y = .72; g.add(dome);
+      const sp = new THREE.Mesh(new THREE.ConeGeometry(1.4, 13.5, 12), white); sp.position.set(0, 16.6 + 9.8 + 6.75, -4); g.add(sp);
+      for (const [r2, y2] of [[3.2, 28], [2.5, 31], [1.8, 34]]) { const u = new THREE.Mesh(new THREE.CylinderGeometry(r2 * .3, r2, .9, 16), white); u.position.set(0, y2, -4); g.add(u); }
+      const atr = new THREE.Mesh(new THREE.CylinderGeometry(10, 10, 9, 24, 1, false, -Math.PI / 2, Math.PI), glassM); atr.position.set(0, 4.5, 9); g.add(atr);
+      box(g, 30, .5, 10, 0, 0, 18, M2(0xd9d6cf));
+    } else if (m.k === 'secretariat') { // the Secretariat Building: white, E-shaped, brick-red roofs, a colonnaded front verandah and three pylon entrances
+      faceRoad(); const red = new THREE.MeshStandardMaterial({ color: L(0xa8452f), roughness: .75 }), brick = new THREE.MeshStandardMaterial({ color: L(0xc79a6f), roughness: .8 });
+      box(g, 84, 11, 14, 0, 0, 0, white); const r0 = roofPrism(86, 16, 4, red); r0.position.set(0, 11, 0); g.add(r0);
+      for (const x of [-35, 0, 35]) { box(g, 13, 11, 28, x, 0, -21, white); const rw = roofPrism(30, 15, 4, red); rw.rotation.y = Math.PI / 2; rw.position.set(x, 11, -21); g.add(rw); }
+      for (let i = 0; i < 17; i++) cyl(g, .45, 8, -40 + i * 5, 0, 9.5, white, 10); box(g, 84, .7, 4.4, 0, 8, 9.5, white);
+      for (const [x, w2, h2] of [[-24, 7, 14], [0, 9, 15.5], [24, 7, 14]]) { box(g, w2, h2, 5, x, 0, 9.6, brick); box(g, w2 * .45, 4.5, .3, x, 0, 12.2, M2(0x3a2e24)); }
+    } else if (m.k === 'clock') { // the clock tower at Jalan Sultan and Jalan Elizabeth: a white square tower with a clock on each side
+      box(g, 5, 1.2, 5, 0, 0, 0, M2(0xcfcac0)); box(g, 3.2, 17, 3.2, 0, 1.2, 0, white); box(g, 3.6, .6, 3.6, 0, 13, 0, M2(0xa8452f));
+      const faceT = new THREE.CanvasTexture(cnv(128, 128, (c2, w2) => { c2.fillStyle = '#f6f3ea'; c2.beginPath(); c2.arc(64, 64, 60, 0, 7); c2.fill(); c2.strokeStyle = '#1a1a1a'; c2.lineWidth = 6; c2.stroke(); for (let k = 0; k < 12; k++) { const a = k / 12 * 6.283; c2.fillStyle = '#1a1a1a'; c2.fillRect(64 + Math.cos(a) * 48 - 3, 64 + Math.sin(a) * 48 - 3, 6, 6); } c2.lineCap = 'round'; c2.lineWidth = 7; c2.beginPath(); c2.moveTo(64, 64); c2.lineTo(64, 28); c2.stroke(); c2.lineWidth = 5; c2.beginPath(); c2.moveTo(64, 64); c2.lineTo(92, 64); c2.stroke(); }));
+      const fm = new THREE.MeshStandardMaterial({ map: faceT, transparent: true, roughness: .5 }); for (let k = 0; k < 4; k++) { const f = new THREE.Mesh(new THREE.CircleGeometry(1.25, 24), fm), a = k * Math.PI / 2; f.position.set(Math.sin(a) * 1.62, 15.6, Math.cos(a) * 1.62); f.rotation.y = a; g.add(f); }
+      const roofC = new THREE.Mesh(new THREE.ConeGeometry(2.7, 3.4, 4), M2(0xa8452f)); roofC.rotation.y = Math.PI / 4; roofC.position.y = 18.2 + 1.7; g.add(roofC);
+    } else if (m.k === 'supa') { // Supa Save Seria on Jalan Tengah, after the photo sent in: a long white store with grey panels, glass front, taller entrance block, porch, car park, flags and a phone mast
       const r = nearest(segs, m.x, m.y, 3), th = r ? Math.atan2(r.px - m.x, r.py - m.y) : 0; // local +z looks at the road
       window.BEJ_SUPA = r ? [th, Math.round(r.px), Math.round(r.py), r.s.name, Math.round(r.d)] : null;
       const W = 70, D = 40, zb = -20, fz = zb + D / 2; // building from z -40 to 0; car park in front
@@ -1900,7 +1955,7 @@ const POI = (window.BEJ_POI || '').trim().split('\n').filter(Boolean).map(l => {
       cyl(g, Q * .2, 6, 0, 14.5, 0, white, 24); onion(g, Q * .22, 0, 20.5, 0);
       for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2 + Math.PI / 8, rr = Q * .3; cyl(g, 3.2, 3, Math.cos(a) * rr, 14.5, Math.sin(a) * rr, white, 12); onion(g, 3.4, Math.cos(a) * rr, 17.5, Math.sin(a) * rr); }
       for (const sx of [-1, 1]) for (const sz of [-1, 1]) { onion(g, 2.6, sx * (HW / 2 - 3) * .6, 14.5, sz * (HD / 2 - 3)); onion(g, 2.6, sx * (HW / 2 - 3), 14.5, sz * (HD / 2 - 3) * .6); minaret(g, sx * (HW / 2 + 3), sz * (HD / 2 + 3), 46, 2); } }
-    g.position.set(m.x, H(m.x, m.y) - .2, m.y); g.rotation.y = -along; g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); scene.add(g); }
+    g.position.set(m.x, H(m.x, m.y) - .2, m.y); g.rotation.y = m.face !== undefined ? m.face : -along; g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); scene.add(g); }
   window.BEJ_BIGM = BIGM.map(m => m.k + '@' + Math.round(m.x) + ',' + Math.round(m.y)); }
 // ---------- the Ferris wheel inside Jerudong Park Playground: a white wheel on A-frame legs, seen from the highway (own model; place from OpenStreetMap and a street photo) ----------
 { const R = 15, wx0 = 57590, wy0 = -36655; let wx = wx0, wy = wy0;
