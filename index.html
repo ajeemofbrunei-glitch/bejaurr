@@ -83,7 +83,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 #garage[data-step="2"]{background:none}
 .pvTag{position:absolute;left:12px;top:12px;padding:5px 12px;border-radius:12px;background:rgba(5,20,31,.7);border:1px solid rgba(255,255,255,.2);font-size:13px;font-weight:700}
 .pvFoot{position:absolute;left:0;right:0;bottom:10px;text-align:center}.pvFoot b{display:block;font-size:20px;font-weight:800}.pvFoot i{display:block;font-style:normal;font-size:13px;opacity:.85}
-.pvFoot #cols{justify-content:center;margin:8px 0 0}
+.pvFoot #cols{justify-content:center;margin:8px 8px 0;gap:6px}.pvFoot #cols button{width:32px;height:32px}
 .side .lh{font-size:12px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;opacity:.7;margin:2px 2px 6px}
 #garage[data-step="2"] #cars{flex-direction:column;overflow:visible}#garage[data-step="2"] #cars button{width:100%;display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:center}
 #cars .sw{grid-row:1/4;width:30px;height:30px;border-radius:50%;border:2px solid rgba(255,255,255,.5)}
@@ -2282,7 +2282,7 @@ function drawRouteMap() { const cv = $('rmap'); if (!cv || !cv.getBoundingClient
   const r = ROUTES.find(q => q.id === S.route), dpr = Math.min(2, devicePixelRatio || 1), W = Math.round(box.width * dpr), H = Math.round(box.height * dpr); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
   const g = cv.getContext('2d'); g.fillStyle = '#0d2433'; g.fillRect(0, 0, W, H);
   let pts = null, cx, cy, span; if (r && r.to) { pts = RMC[r.id] || (RMC[r.id] = routePath(r)); }
-  if (pts) { let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const [x, y] of pts) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } cx = (x0 + x1) / 2; cy = (y0 + y1) / 2; span = Math.max(x1 - x0, (y1 - y0) * W / (H * .72), 2500) * 1.18; }
+  if (pts) { let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const [x, y] of pts) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } cx = (x0 + x1) / 2; cy = (y0 + y1) / 2; span = Math.max(x1 - x0, (y1 - y0) * W / (H * .66), 2500) * 1.32; }
   else { const P = !r || r.id === 'free' ? { x: S.x, y: S.y } : r.from ? PLACES[r.from] : PLACES.seriaHw; cx = P.x; cy = P.y; span = 3600; }
   const k = W / span, oy = H * .40, X = x => W / 2 + (x - cx) * k, Y = y => oy + (y - cy) * k, vx0 = cx - span / 2, vx1 = cx + span / 2, vy0 = cy - oy / k, vy1 = cy + (H - oy) / k;
   g.lineCap = g.lineJoin = 'round';
