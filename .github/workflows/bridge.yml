@@ -3,7 +3,7 @@ on:
   push:
     branches: [smoke]
     paths: ['.github/workflows/bridge.yml']
-# run 1
+# run 2
 permissions:
   contents: write
 jobs:
@@ -21,4 +21,4 @@ jobs:
         run: |
           mkdir -p shots && for f in shot-*.png; do python3 -c "from PIL import Image; Image.open('$f').convert('RGB').save('shots/'+'$f'.replace('.png','.jpg'), quality=82)" 2>/dev/null || cp "$f" shots/; done
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add shots && git commit -m "Temburong Bridge pictures" && git push || true
+          git add shots && git commit -m "Temburong Bridge pictures" && for i in 1 2 3 4; do git pull -q --rebase && git push && break; sleep 7; done || true
