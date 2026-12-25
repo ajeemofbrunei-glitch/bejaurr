@@ -64,7 +64,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .back{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.12);font-size:28px;line-height:1}
 #garage .nav{display:flex;gap:10px;align-items:center;margin-top:6px}
 #onl{margin:4px 0 10px;font-size:14px}.frOpen{display:flex;align-items:center;gap:8px;justify-content:center;padding:9px 12px;border-radius:12px;border:0;background:#16884a;color:#fff;font:inherit;font-weight:700}.frOpen[hidden]{display:none}.frOpen svg{width:22px;height:22px}.frOpen i,#frBtn i,.frTabs i{font-style:normal;min-width:18px;padding:0 5px;border-radius:9px;background:#ffb81c;color:#1d2a36;font-size:12px;line-height:18px;font-weight:800}.frOpen i:empty,#frBtn i:empty,.frTabs i:empty{display:none}
-#talk{position:fixed;right:12px;top:206px;z-index:25;width:56px;height:56px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:rgba(16,38,60,.82);color:#fff;display:grid;place-items:center;align-content:center;gap:0;box-shadow:0 4px 14px rgba(0,0,0,.35);touch-action:none;user-select:none;-webkit-user-select:none;padding:0}#talk svg{width:24px;height:24px}#talk span{font-size:9px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}#talk.on{background:#e8442e;border-color:#fff;transform:scale(1.08)}#talk[hidden],#talkWho[hidden]{display:none}#talkWho{position:fixed;left:50%;transform:translateX(-50%);top:calc(64px + env(safe-area-inset-top));z-index:26;padding:6px 14px;border-radius:14px;background:#e8442e;color:#fff;font-weight:800;font-size:14px;box-shadow:0 4px 14px rgba(0,0,0,.35);pointer-events:none}
+#talk{position:fixed;right:12px;top:206px;z-index:25;width:56px;height:56px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:rgba(16,38,60,.82);color:#fff;display:grid;place-items:center;align-content:center;gap:0;box-shadow:0 4px 14px rgba(0,0,0,.35);touch-action:none;user-select:none;-webkit-user-select:none;padding:0}#talk svg{width:24px;height:24px}#talk span{font-size:9px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}#talk.on{background:#e8442e;border-color:#fff;transform:scale(1.08)}#talk[hidden],#talkWho[hidden]{display:none}#talkWho{position:fixed;left:50%;transform:translateX(-50%);top:calc(122px + env(safe-area-inset-top));z-index:26;padding:6px 14px;border-radius:14px;background:#e8442e;color:#fff;font-weight:800;font-size:14px;box-shadow:0 4px 14px rgba(0,0,0,.35);pointer-events:none}
 #frBtn{position:fixed;right:12px;top:138px;z-index:25;width:56px;height:56px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:rgba(16,38,60,.82);color:#fff;display:grid;place-items:center;box-shadow:0 4px 14px rgba(0,0,0,.35);pointer-events:auto}#frBtn[hidden],body.ingarage #frBtn{display:none}#frBtn svg{width:30px;height:30px}#frBtn i{position:absolute;top:-2px;right:-2px}
 #updBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));z-index:70;display:flex;align-items:center;gap:10px;padding:10px 10px 10px 16px;border-radius:16px;background:#ffb81c;color:#1d2a36;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.4);max-width:92vw}#updBar[hidden]{display:none}#updBar button{border:0;border-radius:12px;padding:8px 14px;background:#1d2a36;color:#fff;font:inherit;font-weight:800}#updBar #updX{background:transparent;color:#1d2a36;padding:8px}
 #newsSheet,#frSheet{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:12px}#frSheet[hidden],#newsSheet[hidden]{display:none}#newsX{margin-left:auto;width:40px;height:40px;border-radius:50%;border:0;background:rgba(0,0,0,.3);color:#fff;font-size:18px}.newsB{position:relative;display:flex;align-items:center;gap:10px;margin:14px auto 0;width:min(320px,90%);padding:10px 14px;border-radius:16px;border:1px solid rgba(255,255,255,.18);background:rgba(10,24,38,.55);color:#fff;font:inherit;text-align:start}.newsB span:first-of-type{flex:1;min-width:0}.newsB b{display:block}.newsB em{display:block;font-style:normal;font-size:13px;opacity:.8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#newsDot{position:absolute;top:-4px;right:-4px;width:14px;height:14px;border-radius:50%;background:#ffb81c;border:2px solid #fff}#newsDot[hidden]{display:none}.news{margin-bottom:14px}.news h3{margin:0 0 4px;font-size:16px;color:#ffd166}.news small{display:block;opacity:.7;margin-bottom:6px}.news ul{margin:0;padding-left:18px}.news li{margin:4px 0;font-size:14px;line-height:1.35}.frCard{width:min(720px,100%);max-height:min(560px,92vh);display:flex;flex-direction:column;border-radius:22px;background:linear-gradient(180deg,#24435f,#142738);color:#fff;box-shadow:0 10px 40px rgba(0,0,0,.5);overflow:hidden;border:2px solid rgba(255,255,255,.12)}
@@ -75,8 +75,22 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .fr{display:flex;gap:10px;align-items:center;padding:10px;border-radius:16px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.08)}.fr .av{width:42px;height:42px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:800;font-size:18px;background:#2d5878;border:3px solid rgba(255,255,255,.15)}.fr .av.on{border-color:#3ee08a}.fr span{flex:1;min-width:0}.fr b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fr i{display:block;font-style:normal;font-size:13px;opacity:.8}.fr i.on{color:#7dffad;opacity:1}
 .fr button{padding:8px 12px;border-radius:12px;border:0;background:rgba(255,255,255,.14);color:#fff;font:inherit;font-size:14px;font-weight:700}.fr button.go{background:#2fae86}.fr button.x{padding:8px 10px;background:transparent;opacity:.7}.frEmpty{padding:18px;text-align:center;opacity:.75}
 #frAdd{display:flex;gap:8px}#frAdd input{flex:1;min-width:0;padding:11px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.3);color:#fff;font-size:16px}#frAdd button{padding:10px 16px;border-radius:12px;border:0;background:#2fae86;color:#fff;font:inherit;font-weight:700}#frAddMsg:empty{display:none}.frBig{width:100%;padding:12px;border-radius:14px;border:0;background:#2fae86;color:#fff;font:inherit;font-weight:800;font-size:15px;margin-bottom:8px}.frBig.ghost{background:rgba(255,255,255,.14)}.frRow{display:flex;gap:8px}.frRow .frBig{flex:1}.frMine{opacity:.75}#chat{position:fixed;left:10px;right:10px;top:118px;max-width:420px;margin:0 auto;z-index:30;padding:8px;border-radius:16px;display:flex;flex-direction:column;gap:6px;pointer-events:auto}#chat[hidden],#chatToast[hidden]{display:none}#chatHead{display:flex;gap:8px;align-items:center}#chatHead b{flex:1;color:#fff}#chatHead button,#chatQuick button,#chatRow button{border:0;border-radius:12px;padding:6px 10px;background:rgba(255,255,255,.16);color:#fff;font:inherit;font-size:13px}#chatLog{max-height:30vh;overflow-y:auto;display:flex;flex-direction:column;gap:4px}#chatLog div{max-width:80%;padding:6px 10px;border-radius:14px;font-size:14px;overflow-wrap:anywhere}#chatLog .them b{color:#16884a}#chatLog .them{align-self:flex-start;background:#fff;color:#1d3b5c}#chatLog .me{align-self:flex-end;background:#16884a;color:#fff}#chatQuick{display:flex;gap:6px;overflow-x:auto}#chatQuick button{white-space:nowrap}#chatRow{display:flex;gap:6px}#chatRow input{flex:1;min-width:0;padding:8px 10px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.3);color:#fff;font-size:16px}#chatRow button{background:#16884a}#chatToast{position:fixed;left:50%;transform:translateX(-50%);top:118px;z-index:31;max-width:86vw;padding:8px 14px;border-radius:16px;background:#fff;color:#1d3b5c;font-size:14px;box-shadow:0 4px 14px rgba(0,0,0,.35);pointer-events:auto}#onl label{display:flex;gap:8px;align-items:center}#onlBox{display:grid;gap:6px;margin-top:6px}#onlBox input{padding:9px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.25);color:#fff}#onlBox button{padding:7px 10px;border-radius:10px;background:rgba(255,255,255,.14);color:#fff;margin-top:4px}#onlCode{font-size:13px}#onlCode b{font-family:monospace;font-size:15px;letter-spacing:.06em}#onlMsg{color:#ffcf6e;font-size:13px}#onlBadge{position:fixed;left:12px;top:calc(env(safe-area-inset-top) + 150px);z-index:5;font:600 12px system-ui;color:#fff;background:rgba(10,20,30,.55);padding:4px 8px;border-radius:9px;display:none}body:not(.ingarage) #onlBadge.on{display:block}
-#st3 #routes{flex-direction:column;overflow:visible;max-height:52vh;overflow-y:auto}#st3 #routes button{width:100%}#routes .rgh{margin:8px 2px 0;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.7}#routes .rtrip{display:flex;gap:6px;align-items:stretch}#routes .rtrip>button[data-route]{flex:1;min-width:0}#st3 #routes .rflip{width:52px;flex:none;border-radius:14px;font-size:22px;background:rgba(255,255,255,.12);border:2px solid transparent;color:#fff}
-#garage .in{max-width:760px;width:100%}
+#st3 #routes{flex-direction:column;overflow:visible;max-height:none}#st3 #routes button{width:100%}#routes .rgh{margin:8px 2px 0;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.7}#routes .rtrip{display:flex;gap:6px;align-items:stretch}#routes .rtrip>button[data-route]{flex:1;min-width:0}#st3 #routes .rflip{width:52px;flex:none;border-radius:14px;font-size:22px;background:rgba(255,255,255,.12);border:2px solid transparent;color:#fff}
+#garage .in{max-width:760px;width:100%;margin-top:auto}
+.pick{display:grid;gap:12px;position:relative}.side,.sh,#gtext,.nav{position:relative;z-index:1}
+.pv,.mapv{display:block;position:relative;border-radius:22px;height:40vh;min-height:220px}
+.pv{border:2px solid rgba(255,255,255,.22);box-shadow:0 0 0 200vmax rgba(5,20,31,.72),inset 0 -90px 60px -40px rgba(5,20,31,.85);z-index:0}
+#garage[data-step="2"]{background:none}
+.pvTag{position:absolute;left:12px;top:12px;padding:5px 12px;border-radius:12px;background:rgba(5,20,31,.7);border:1px solid rgba(255,255,255,.2);font-size:13px;font-weight:700}
+.pvFoot{position:absolute;left:0;right:0;bottom:10px;text-align:center}.pvFoot b{display:block;font-size:20px;font-weight:800}.pvFoot i{display:block;font-style:normal;font-size:13px;opacity:.85}
+.pvFoot #cols{justify-content:center;margin:8px 0 0}
+.side .lh{font-size:12px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;opacity:.7;margin:2px 2px 6px}
+#garage[data-step="2"] #cars{flex-direction:column;overflow:visible}#garage[data-step="2"] #cars button{width:100%;display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:center}
+#cars .sw{grid-row:1/4;width:30px;height:30px;border-radius:50%;border:2px solid rgba(255,255,255,.5)}
+.mapv{background:#0d2433;border:2px solid rgba(255,255,255,.18);overflow:hidden}.mapv canvas{width:100%;height:100%;display:block}
+.mapCap{position:absolute;left:12px;right:12px;bottom:10px;padding:8px 12px;border-radius:14px;background:rgba(5,20,31,.78)}.mapCap b{display:block;font-size:16px}.mapCap i{display:block;font-style:normal;font-size:13px;opacity:.85}
+.mapKey{position:absolute;right:12px;top:10px;font-size:12px;padding:4px 10px;border-radius:10px;background:rgba(5,20,31,.7);display:flex;gap:6px;align-items:center}.mapKey span{width:10px;height:10px;border-radius:50%;display:inline-block}.kA{background:#2fd27c}.kB{background:#ff5a4e}
+@media (min-aspect-ratio:1/1){#garage[data-step="2"] .in,#garage[data-step="3"] .in{max-width:1180px}.pick{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:start}.pv,.mapv{position:sticky;top:0;height:min(68vh,560px)}.side{max-height:none}}#garage{overflow-y:auto;-webkit-overflow-scrolling:touch;align-items:flex-start}#garage[data-step="1"] .in{margin-top:0}
 #garage h1{font-size:clamp(36px,8vw,56px);line-height:1.02;margin:0 0 6px;font-weight:800}
 #garage h1 em{font-style:normal;color:var(--acc)}
 #garage p{margin:0 0 12px;font-size:16px;opacity:.92}
@@ -353,19 +367,21 @@ body.ingarage .hud,body.ingarage #lookB,body.ingarage #rtbCard,body.ingarage #ra
     <div class="step" id="st2">
     <div class="sh"><span class="stepno">Step 1 of 2</span><h2>Choose your car</h2></div>
     <p id="gtext">Pick a car and a road, then drive real Brunei roads from Kuala Belait through Seria and Tutong to Jerudong, laid out from OpenStreetMap data. Brunei drives on the left.</p>
-    <div id="cars" role="group" aria-label="Car"></div>
-    <div id="cols" role="group" aria-label="Colour"></div>
+    <div class="pick"><div class="pv" id="pv"><span class="pvTag" id="pvTag"></span><div class="pvFoot"><b id="pvName"></b><i id="pvSpec"></i><div id="cols" role="group" aria-label="Colour"></div></div></div>
+    <div class="side"><div class="lh">Cars</div><div id="cars" role="group" aria-label="Car"></div></div></div>
     <div class="nav"><button id="next2" class="big">Next: choose a road</button></div>
     </div>
     <div class="step" id="st3">
     <div class="sh"><button id="back3" class="back" aria-label="Back to cars">&#8249;</button><span class="stepno">Step 2 of 2</span><h2 id="routesH">Choose your road</h2></div>
-    <div id="routes" role="group" aria-labelledby="routesH"></div>
+    <div class="pick"><div class="mapv" id="mapv"><canvas id="rmap" width="600" height="600"></canvas><div class="mapCap"><b id="rmName"></b><i id="rmSub"></i></div><div class="mapKey"><span class="kA"></span>Start <span class="kB"></span>Finish</div></div>
+    <div class="side"><div id="routes" role="group" aria-labelledby="routesH"></div>
     <div id="onl"><label><input type="checkbox" id="onlOn"> Drive with anyone online</label>
       <div id="onlBox" hidden><input id="onlName" maxlength="16" autocomplete="nickname" placeholder="Your name on the road (3 to 16 letters)">
         <div id="onlCode"></div>
         <details id="onlHave"><summary>Have a code from another phone?</summary><input id="onlIn" maxlength="17" autocomplete="off" placeholder="ABCD-EFGHJKLMNPQR"><button id="onlOpen" type="button">Open my car</button></details>
         <button id="frOpen" class="frOpen" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2.8 19.5c.6-3.4 3.2-5.3 6.2-5.3s5.6 1.9 6.2 5.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="16.6" cy="8.6" r="2.7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M17.4 13.9c2.1.3 3.6 1.9 4 4.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Friends</span><i id="frOpenN"></i></button>
         <small>Other players see your name and your car. Friends you add can see when you're online, join you on the road and tap your green name bubble to chat. Messages aren't saved. Never give anyone your private code: it opens your own car on another phone.</small><span id="onlMsg" role="status"></span></div></div>
+    </div></div>
     <div class="nav"><button id="go" class="big" disabled>Start driving</button></div>
     </div>
     <small>Phone: hold GAS and BRAKE on the right, steer on the left, drag the screen to look around. Roads, coast, rivers and building outlines © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors (ODbL). 3D by three.js (MIT). Cars from the Generic passenger car pack by Comrade1280 (CC BY 4.0); heights, trees and pumpjacks are invented.</small>
@@ -2254,7 +2270,37 @@ const drawRoutes = sel => { let h = '', g0 = null; for (const r of ROUTES) { if 
     h += r.g === 'trip' ? `<div class="rtrip">${rcard(show)}<button type="button" class="rflip" data-flip="${show.id}" aria-label="Flip the direction">&#8644;</button></div>` : rcard(show); }
   $('routes').innerHTML = h; };
 drawRoutes(S.route);
-const pickRoute = id => { S.route = id; for (const b of document.querySelectorAll('[data-route]')) { b.setAttribute('aria-pressed', b.dataset.route === id); if (b.dataset.route === id) $('routes').scrollLeft = Math.max(0, b.offsetLeft - 16); } };
+
+// route picker map: the chosen drive drawn on the roads, start and finish marked
+const RMC = {};
+function routePath(r) { if (!r || !r.to) return null; const A = r.from ? PLACES[r.from] : PLACES.seria, B = PLACES[r.to]; if (!A || !B) return null;
+  let best = null, bd = 1e9; for (const rr of aroutes) for (let q = 0; q < rr.pts.length; q++) { const d = Math.hypot(rr.pts[q][0] - A.x, rr.pts[q][1] - A.y); if (d < bd) { bd = d; best = { r: rr, s: rr.cum[q] }; } }
+  let plan = null; if (best) { const sd = AP.dir; for (const dir of [1, -1]) { AP.dir = dir; try { plan = navPlan(best.r, best.s, r.to); } catch (_) { plan = null; } if (plan) break; } AP.dir = sd; }
+  if (!plan) return [[A.x, A.y], [B.x, B.y]];
+  const pts = [[A.x, A.y]], q = { x: 0, y: 0, h: 0 }; for (const L of plan) { const n = Math.max(1, Math.ceil(Math.abs(L.s1 - L.s0) / 50)); for (let k = 0; k <= n; k++) { posOn(L.r, L.s0 + (L.s1 - L.s0) * k / n, q); pts.push([q.x, q.y]); } } pts.push([B.x, B.y]); return pts; }
+function drawRouteMap() { const cv = $('rmap'); if (!cv || !cv.getBoundingClientRect || !cv.getContext) return; const box = cv.getBoundingClientRect(); if (box.width < 10 || box.height < 10) return;
+  const r = ROUTES.find(q => q.id === S.route), dpr = Math.min(2, devicePixelRatio || 1), W = Math.round(box.width * dpr), H = Math.round(box.height * dpr); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+  const g = cv.getContext('2d'); g.fillStyle = '#0d2433'; g.fillRect(0, 0, W, H);
+  let pts = null, cx, cy, span; if (r && r.to) { pts = RMC[r.id] || (RMC[r.id] = routePath(r)); }
+  if (pts) { let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const [x, y] of pts) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } cx = (x0 + x1) / 2; cy = (y0 + y1) / 2; span = Math.max(x1 - x0, (y1 - y0) * W / (H * .72), 2500) * 1.18; }
+  else { const P = !r || r.id === 'free' ? { x: S.x, y: S.y } : r.from ? PLACES[r.from] : PLACES.seriaHw; cx = P.x; cy = P.y; span = 3600; }
+  const k = W / span, oy = H * .40, X = x => W / 2 + (x - cx) * k, Y = y => oy + (y - cy) * k, vx0 = cx - span / 2, vx1 = cx + span / 2, vy0 = cy - oy / k, vy1 = cy + (H - oy) / k;
+  g.lineCap = g.lineJoin = 'round';
+  for (const pass of [0, 1, 2]) { for (const w of roads) { if (w.ring) continue; const big = isTrunk(w) ? 2 : w.t === 'P' ? 1 : 0; if ((pass === 2) !== (big === 2) || (pass === 1) !== (big === 1)) continue; if (!big && k < .02) continue;
+      if (!w.bb) { let a = 1e9, b = -1e9, c = 1e9, d = -1e9; for (const [x, y] of w.p) { a = Math.min(a, x); b = Math.max(b, x); c = Math.min(c, y); d = Math.max(d, y); } w.bb = [a, b, c, d]; }
+      const bb = w.bb; if (bb[1] < vx0 || bb[0] > vx1 || bb[3] < vy0 || bb[2] > vy1) continue;
+      g.strokeStyle = big === 2 ? '#7d97ab' : big ? '#56718a' : '#2f4b5e'; g.lineWidth = (big === 2 ? 3 : big ? 2 : 1.1) * dpr; g.beginPath(); w.p.forEach(([x, y], i) => i ? g.lineTo(X(x), Y(y)) : g.moveTo(X(x), Y(y))); g.stroke(); } }
+  g.font = `600 ${11 * dpr}px system-ui,sans-serif`; g.textAlign = 'center'; g.fillStyle = 'rgba(255,255,255,.55)';
+  for (const P of [PLACES.kb, PLACES.seria, PLACES.lumut, PLACES.tutong, PLACES.jer, PLACES.bandar]) { const x = X(P.x), y = Y(P.y); if (x > 20 && x < W - 20 && y > 16 && y < H * .78) g.fillText(P.name, x, y - 8 * dpr); }
+  const dot = (x, y, col) => { g.beginPath(); g.arc(x, y, 7 * dpr, 0, 7); g.fillStyle = col; g.fill(); g.lineWidth = 3 * dpr; g.strokeStyle = '#fff'; g.stroke(); };
+  if (pts) { g.strokeStyle = 'rgba(255,184,28,.35)'; g.lineWidth = 10 * dpr; g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(X(x), Y(y)) : g.moveTo(X(x), Y(y))); g.stroke(); g.strokeStyle = '#ffb81c'; g.lineWidth = 4.5 * dpr; g.stroke();
+    dot(X(pts[0][0]), Y(pts[0][1]), '#2fd27c'); const e = pts[pts.length - 1]; dot(X(e[0]), Y(e[1]), '#ff5a4e'); }
+  else { dot(W / 2, oy, '#2fd27c'); }
+  $('mapv').querySelector('.mapKey').style.display = pts ? '' : 'none';
+  let km = 0; if (pts) for (let i = 1; i < pts.length; i++) km += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+  $('rmName').textContent = r ? r.name : ''; $('rmSub').textContent = !r ? '' : pts ? 'About ' + Math.round(km / 1000) + ' km of driving · ' + r.sub : r.sub; }
+addEventListener('resize', () => { if ($('garage').dataset.step === '3') drawRouteMap(); });
+const pickRoute = id => { S.route = id; requestAnimationFrame(drawRouteMap); for (const b of document.querySelectorAll('[data-route]')) { b.setAttribute('aria-pressed', b.dataset.route === id); if (b.dataset.route === id) $('routes').scrollLeft = Math.max(0, b.offsetLeft - 16); } };
 $('routes').addEventListener('click', e => { const f = e.target.closest('[data-flip]'); if (f) { const r = ROUTES.find(q => q.id === f.dataset.flip); drawRoutes(r.pair); pickRoute(r.pair); routeDirty = true; return; } const b = e.target.closest('[data-route]'); if (b && !b.disabled) { pickRoute(b.dataset.route); routeDirty = true; } });
 pickRoute(S.route || 'free');
 // put the car on the road nearest a place, pointing toward another place
@@ -2872,13 +2918,14 @@ addEventListener('pagehide', saveNow);
 
 // garage: car and colour choice
 const est0to100 = c => { let v = 0, t = 0; const cd = (.4 * c.acc - .25) / (c.vmax * c.vmax); while (v < 27.8 && t < 40) { v += (c.acc * (1 - .6 * v / c.vmax) - cd * v * v - .25) * .02; t += .02; } return t; };
-$('cars').innerHTML = CARS.map((c, i) => `<button data-car="${i}" aria-pressed="false"><b>${c.name}</b><i>${c.sub}</i><span>Top ${Math.round(c.vmax * 3.6)} km/h · 0–100 in ${est0to100(c).toFixed(1)} s</span></button>`).join('');
+$('cars').innerHTML = CARS.map((c, i) => `<button data-car="${i}" aria-pressed="false"><span class="sw"></span><b>${c.name}</b><i>${c.sub}</i><span>Top ${Math.round(c.vmax * 3.6)} km/h · 0–100 in ${est0to100(c).toFixed(1)} s</span></button>`).join('');
 $('cols').innerHTML = PAINT.map((c, i) => `<button data-col="${i}" aria-pressed="false" aria-label="${PAINT_NAMES[i]}" style="background:#${c.toString(16).padStart(6, '0')}"></button>`).join('');
 $('cars').addEventListener('click', e => { const b = e.target.closest('[data-car]'); if (b) { S.car = +b.dataset.car; setPlayerCar(); MP.carChanged(); } });
 $('cols').addEventListener('click', e => { const b = e.target.closest('[data-col]'); if (b) { S.col = +b.dataset.col; setPlayerCar(); MP.carChanged(); } });
-function refreshGarage() { for (const b of document.querySelectorAll('[data-car]')) b.setAttribute('aria-pressed', +b.dataset.car === S.car); for (const b of document.querySelectorAll('[data-col]')) b.setAttribute('aria-pressed', +b.dataset.col === S.col); }
+function refreshGarage() { const hex = '#' + PAINT[S.col].toString(16).padStart(6, '0'), c = CARS[S.car]; for (const b of document.querySelectorAll('[data-car]')) { b.setAttribute('aria-pressed', +b.dataset.car === S.car); const sw = b.querySelector('.sw'); if (sw) sw.style.background = +b.dataset.car === S.car ? hex : 'rgba(255,255,255,.12)'; }
+  if (c) { $('pvName').textContent = c.name + ' · ' + PAINT_NAMES[S.col]; $('pvSpec').textContent = 'Top ' + Math.round(c.vmax * 3.6) + ' km/h · 0–100 in ' + est0to100(c).toFixed(1) + ' s'; $('pvTag').textContent = c.sub; } for (const b of document.querySelectorAll('[data-col]')) b.setAttribute('aria-pressed', +b.dataset.col === S.col); }
 let inGarage = true;
-const frontStep = n => { $('garage').dataset.step = n; };
+const frontStep = n => { $('garage').dataset.step = n; if (+n === 3) requestAnimationFrame(drawRouteMap); };
 $('next1').onclick = () => frontStep(2); $('next2').onclick = () => frontStep(3); $('back3').onclick = () => frontStep(2);
 const stageAt = (pct, text) => { $('lfill').style.width = pct + '%'; if (text) $('load').textContent = text; };
 $('bCar').onclick = () => { closeSheet(); frontStep(2); inGarage = true; document.body.classList.add('ingarage'); S.v = 0; cruiseOff(); $('go').textContent = 'Back to driving'; $('gtext').textContent = 'Choose a car and a colour.'; $('garage').classList.remove('hide'); };
@@ -3120,6 +3167,12 @@ function physics(dt) {
 let perfN = 0, perfS = 0;
 let camSnap = true, last = performance.now(), hudT = 0, running = false, t0 = 0, orbitA = 0;
 const camPos = new THREE.Vector3(), camLook = new THREE.Vector3(), tmp = new THREE.Vector3(), tmp2 = new THREE.Vector3();
+let pvOff = false; // the car step shows the turning car inside its frame: shift the picture so the car sits in the frame's middle
+function garageFrame() { const on = inGarage && $('garage').dataset.step === '2', W = innerWidth, H = innerHeight;
+  if (!on) { if (pvOff) { camera.clearViewOffset(); pvOff = false; } return 1; }
+  const el = $('pv'); if (!el.getBoundingClientRect) return 1; const r = el.getBoundingClientRect(); if (r.width < 10) return 1;
+  camera.setViewOffset(W, H, W / 2 - (r.left + r.width / 2), H / 2 - (r.top + r.height / 2 - r.height * .08), W, H); pvOff = true;
+  return clamp(H / r.height * .62, .9, 2.6); }
 function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); if (composer) { composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(w, h); } camera.aspect = w / h; camera.updateProjectionMatrix(); }
 addEventListener('resize', resize); resize();
 
@@ -3368,7 +3421,8 @@ function frame(now) {
   if (player.tail) player.tail.material.emissiveIntensity = IN.brake > .1 || K.hand ? 2.5 : (curTime === 2 || curWx > 1 ? .9 : .25);
   // camera
   const fx = Math.cos(S.h), fy = Math.sin(S.h);
-  if (inGarage) { orbitA += dt * .25; const d = c.L * 1.55 + 3; tmp.set(S.x + Math.cos(orbitA) * d, hc + 2.1, S.y + Math.sin(orbitA) * d); tmp2.set(S.x, hc + .8, S.y); }
+  const gk = garageFrame();
+  if (inGarage) { orbitA += dt * .25; const d = (c.L * 1.55 + 3) * gk; tmp.set(S.x + Math.cos(orbitA) * d, hc + 2.1, S.y + Math.sin(orbitA) * d); tmp2.set(S.x, hc + .8, S.y); }
   else {
     if (dragId === null && now / 1000 - lastDrag > (S.cam === 3 ? 3 : 2.5) && (S.cam !== 3 || Math.abs(S.v) > .5)) { look *= Math.pow(.02, dt); lookP *= Math.pow(.05, dt); }
     lookK += (lookKey - lookK) * Math.min(1, dt * 9);
