@@ -2,6 +2,7 @@
 export const ZONES = [[-1e9, 12000], [12000, 34000], [34000, 56000], [56000, 1e9]]; // Kuala Belait and Seria, Seria to Tutong, Tutong to Jerudong, Jerudong and Bandar
 export const ROOM_MAX = 24, SEND_MAX = 12, NEAR_M = 2500;
 export const zoneOf = x => Math.max(0, ZONES.findIndex(([a, b]) => x >= a && x < b));
+const BADW = 'fuck|shit|bitch|cunt|dick|pussy|nigg|babi|pukima|puki|bodoh|sial|lanchau|pantat|kontol|anjing';
 const BAD = /(fuck|shit|bitch|cunt|dick|pussy|nigg|babi|pukima|puki|bodoh|sial|lanchau|pantat|kontol|anjing)/i;
 export function cleanName(n) {
   n = String(n || '').replace(/\s+/g, ' ').trim();
@@ -35,3 +36,8 @@ const ABC = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
 export function newCode(rand) { const b = rand(16); let s = ''; for (let i = 0; i < 16; i++) s += ABC[b[i] % 32]; return s.slice(0, 4) + '-' + s.slice(4); }
 export function splitCode(c) { const m = /^([2-9A-HJ-NP-Z]{4})-([2-9A-HJ-NP-Z]{12})$/.exec(String(c || '').toUpperCase().trim()); return m ? { id: m[1], secret: m[2] } : null; }
 export async function hashSecret(subtle, salt, secret) { const d = await subtle.digest('SHA-256', new TextEncoder().encode(salt + ':' + secret)); return [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, '0')).join(''); }
+// chat: one line of up to 120 characters, rude words hidden with stars
+const BADG = new RegExp(BADW, 'gi');
+export function cleanChat(t) { t = String(t || '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120); return t ? t.replace(BADG, m => '*'.repeat(m.length)) : null; }
+// friends code: players who typed the same code can chat; others only see each other's cars and names
+export const cleanGroup = g => { g = String(g || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12); return g.length >= 4 ? g : ''; };

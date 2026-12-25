@@ -63,8 +63,8 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .stepno{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--acc);font-weight:700}
 .back{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.12);font-size:28px;line-height:1}
 #garage .nav{display:flex;gap:10px;align-items:center;margin-top:6px}
-#onl{margin:4px 0 10px;font-size:14px}#onl label{display:flex;gap:8px;align-items:center}#onlBox{display:grid;gap:6px;margin-top:6px}#onlBox input{padding:9px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.25);color:#fff}#onlBox button{padding:7px 10px;border-radius:10px;background:rgba(255,255,255,.14);color:#fff;margin-top:4px}#onlCode{font-size:13px}#onlCode b{font-family:monospace;font-size:15px;letter-spacing:.06em}#onlMsg{color:#ffcf6e;font-size:13px}#onlBadge{position:fixed;left:12px;top:calc(env(safe-area-inset-top) + 150px);z-index:5;font:600 12px system-ui;color:#fff;background:rgba(10,20,30,.55);padding:4px 8px;border-radius:9px;display:none}body:not(.ingarage) #onlBadge.on{display:block}
-#st3 #routes{flex-direction:column;overflow:visible;max-height:46vh;overflow-y:auto}#st3 #routes button{width:100%}
+#onl{margin:4px 0 10px;font-size:14px}#onlGrp{text-transform:uppercase}#chat{position:fixed;left:10px;right:10px;top:118px;max-width:420px;margin:0 auto;z-index:30;padding:8px;border-radius:16px;display:flex;flex-direction:column;gap:6px;pointer-events:auto}#chat[hidden],#chatToast[hidden]{display:none}#chatHead{display:flex;gap:8px;align-items:center}#chatHead b{flex:1;color:#fff}#chatHead button,#chatQuick button,#chatRow button{border:0;border-radius:12px;padding:6px 10px;background:rgba(255,255,255,.16);color:#fff;font:inherit;font-size:13px}#chatLog{max-height:30vh;overflow-y:auto;display:flex;flex-direction:column;gap:4px}#chatLog div{max-width:80%;padding:6px 10px;border-radius:14px;font-size:14px;overflow-wrap:anywhere}#chatLog .them{align-self:flex-start;background:#fff;color:#1d3b5c}#chatLog .me{align-self:flex-end;background:#16884a;color:#fff}#chatQuick{display:flex;gap:6px;overflow-x:auto}#chatQuick button{white-space:nowrap}#chatRow{display:flex;gap:6px}#chatRow input{flex:1;min-width:0;padding:8px 10px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.3);color:#fff;font-size:16px}#chatRow button{background:#16884a}#chatToast{position:fixed;left:50%;transform:translateX(-50%);top:118px;z-index:31;max-width:86vw;padding:8px 14px;border-radius:16px;background:#fff;color:#1d3b5c;font-size:14px;box-shadow:0 4px 14px rgba(0,0,0,.35);pointer-events:auto}#onl label{display:flex;gap:8px;align-items:center}#onlBox{display:grid;gap:6px;margin-top:6px}#onlBox input{padding:9px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.25);color:#fff}#onlBox button{padding:7px 10px;border-radius:10px;background:rgba(255,255,255,.14);color:#fff;margin-top:4px}#onlCode{font-size:13px}#onlCode b{font-family:monospace;font-size:15px;letter-spacing:.06em}#onlMsg{color:#ffcf6e;font-size:13px}#onlBadge{position:fixed;left:12px;top:calc(env(safe-area-inset-top) + 150px);z-index:5;font:600 12px system-ui;color:#fff;background:rgba(10,20,30,.55);padding:4px 8px;border-radius:9px;display:none}body:not(.ingarage) #onlBadge.on{display:block}
+#st3 #routes{flex-direction:column;overflow:visible;max-height:52vh;overflow-y:auto}#st3 #routes button{width:100%}#routes .rgh{margin:8px 2px 0;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.7}#routes .rtrip{display:flex;gap:6px;align-items:stretch}#routes .rtrip>button[data-route]{flex:1;min-width:0}#st3 #routes .rflip{width:52px;flex:none;border-radius:14px;font-size:22px;background:rgba(255,255,255,.12);border:2px solid transparent;color:#fff}
 #garage .in{max-width:760px;width:100%}
 #garage h1{font-size:clamp(36px,8vw,56px);line-height:1.02;margin:0 0 6px;font-weight:800}
 #garage h1 em{font-style:normal;color:var(--acc)}
@@ -235,6 +235,7 @@ body.ingarage .hud,body.ingarage #lookB,body.ingarage #rtbCard,body.ingarage #ra
 </style>
 </head>
 <body>
+<div id="chatToast" hidden></div><div id="chat" class="glass" hidden><div id="chatHead"><b id="chatWho"></b><button id="chatBlock" type="button">Block</button><button id="chatX" type="button" aria-label="Close chat">&#10005;</button></div><div id="chatLog"></div><div id="chatQuick"><button type="button">Hi!</button><button type="button">Follow me</button><button type="button">Wait for me</button><button type="button">Nice car</button><button type="button">Jom ke McD</button></div><div id="chatRow"><input id="chatIn" maxlength="120" autocomplete="off" enterkeyhint="send" placeholder="Message"><button id="chatSend" type="button">Send</button></div></div>
 <canvas id="c"></canvas>
 
 <div id="radioList" class="glass" role="dialog" aria-label="Radio stations"><div id="rlHead"><b>Radio</b><button id="rlX" aria-label="Close station list">&#10005;</button></div><div id="rlItems"></div></div>
@@ -340,7 +341,8 @@ body.ingarage .hud,body.ingarage #lookB,body.ingarage #rtbCard,body.ingarage #ra
       <div id="onlBox" hidden><input id="onlName" maxlength="16" autocomplete="nickname" placeholder="Your name on the road (3 to 16 letters)">
         <div id="onlCode"></div>
         <details id="onlHave"><summary>Have a code from another phone?</summary><input id="onlIn" maxlength="17" autocomplete="off" placeholder="ABCD-EFGHJKLMNPQR"><button id="onlOpen" type="button">Open my car</button></details>
-        <small>Other players see your name and your car only. There is no chat.</small><span id="onlMsg" role="status"></span></div></div>
+        <input id="onlGrp" maxlength="12" autocomplete="off" placeholder="Friends code: one word you all type, e.g. KAWAN">
+        <small>Other players see your name and your car. Friends who type the same friends code can tap your name bubble to chat. Messages aren't saved. Your private code is different: it's only for opening your own car on another phone, so never give it to friends.</small><span id="onlMsg" role="status"></span></div></div>
     <div class="nav"><button id="go" class="big" disabled>Start driving</button></div>
     </div>
     <small>Phone: hold GAS and BRAKE on the right, steer on the left, drag the screen to look around. Roads, coast, rivers and building outlines © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors (ODbL). 3D by three.js (MIT). Cars from the Generic passenger car pack by Comrade1280 (CC BY 4.0); heights, trees and pumpjacks are invented.</small>
@@ -2031,15 +2033,23 @@ function goPlace(k) {
   toast('You are in ' + P.name, 2.5);
 }
 // roads to pick on the front page
+// the road choices, in groups: carry on, town drives (west to east), and highway trips that flip direction with ⇄
 const ROUTES = [
-  { id: 'free', name: 'Carry on', sub: 'Start where you stopped last time' },
-  { id: 'tengah', name: 'Jalan Tengah', sub: 'Seria town, the main street' },
-  { id: 'seria-kb', name: 'Seria → Kuala Belait', sub: 'About 14 km west on the highway', from: 'seriaHw', to: 'kb' },
-  { id: 'kb-seria', name: 'Kuala Belait → Seria', sub: 'About 14 km east on the highway', from: 'kb', to: 'seria' },
-  { id: 'jer-kb', name: 'Jerudong Park → Kuala Belait', sub: 'Start at the park, west through Tutong and Seria', from: 'jerPark', to: 'kb' },
-  { id: 'kb-jer', name: 'Kuala Belait → Jerudong Park', sub: 'East through Seria and Tutong to the park', from: 'kb', to: 'jerPark' },
-  { id: 'seria-jer', name: 'Seria → Jerudong Park', sub: 'East on the highways to the park', from: 'seriaHw', to: 'jerPark' },
-  { id: 'tutong', name: 'Tutong town', sub: 'Drive around Pekan Tutong', from: 'tutong' }];
+  { id: 'free', g: 'go', name: 'Carry on', sub: 'Start where you stopped last time' },
+  { id: 'kbtown', g: 'town', name: 'Kuala Belait', sub: 'Drive around KB town', from: 'kbTown' },
+  { id: 'tengah', g: 'town', name: 'Seria', sub: 'Jalan Tengah, the main street' },
+  { id: 'tutong', g: 'town', name: 'Tutong', sub: 'Drive around Pekan Tutong', from: 'tutong' },
+  { id: 'bsbtown', g: 'town', name: 'Bandar Seri Begawan', sub: 'The capital, by the river and the mosques', from: 'bandar' },
+  { id: 'kb-seria', g: 'trip', pair: 'seria-kb', name: 'Kuala Belait → Seria', sub: 'About 14 km on the highway', from: 'kb', to: 'seria' },
+  { id: 'seria-kb', g: 'trip', pair: 'kb-seria', name: 'Seria → Kuala Belait', sub: 'About 14 km on the highway', from: 'seriaHw', to: 'kb' },
+  { id: 'seria-jer', g: 'trip', pair: 'jer-seria', name: 'Seria → Jerudong Park', sub: 'On the highways through Tutong', from: 'seriaHw', to: 'jerPark' },
+  { id: 'jer-seria', g: 'trip', pair: 'seria-jer', name: 'Jerudong Park → Seria', sub: 'On the highways through Tutong', from: 'jerPark', to: 'seria' },
+  { id: 'kb-jer', g: 'trip', pair: 'jer-kb', name: 'Kuala Belait → Jerudong Park', sub: 'Through Seria and Tutong to the park', from: 'kb', to: 'jerPark' },
+  { id: 'jer-kb', g: 'trip', pair: 'kb-jer', name: 'Jerudong Park → Kuala Belait', sub: 'Through Tutong and Seria to KB', from: 'jerPark', to: 'kb' },
+  { id: 'kb-bsb', g: 'trip', pair: 'bsb-kb', name: 'Kuala Belait → Bandar', sub: 'The whole map, end to end', from: 'kb', to: 'bandar' },
+  { id: 'bsb-kb', g: 'trip', pair: 'kb-bsb', name: 'Bandar → Kuala Belait', sub: 'The whole map, end to end', from: 'bandar', to: 'kb' }];
+PLACES.kbTown = { name: 'Kuala Belait', x: -13700, y: 2150 };
+PLACES.bandar = { name: 'Bandar Seri Begawan', x: 69350, y: -31350 };
 PLACES.seriaHw = { name: 'Seria', x: 1400, y: 1100, trunk: true };
 PLACES.jerHw = { name: 'Jerudong', x: 54530, y: -35470, trunk: true };
 PLACES.jerPark = { name: 'Jerudong Park', x: 57440, y: -36668 }; // Simpang 591 by the Jerudong Park Playground (OpenStreetMap)
@@ -2183,9 +2193,15 @@ const BOARD = {}; // where the red name board stands, for the stores that have a
     board.position.set(sx, g0 + 8.2, sy); board.rotation.y = bo ? bo.a : r ? Math.PI / 2 - Math.atan2(r.s.by - r.s.ay, r.s.bx - r.s.ax) : 0; scene.add(board);
     const pl = new THREE.Mesh(new THREE.CylinderGeometry(.18, .22, 7.6, 8), pole); pl.position.set(sx, g0 + 3.8, sy); pl.castShadow = true; scene.add(pl); } }
 let route = null, routeDirty = true; document.body.classList.add('ingarage');
-$('routes').innerHTML = ROUTES.map(r => `<button data-route="${r.id}" aria-pressed="false"${r.soon ? ' disabled' : ''}><b>${r.name}</b><i>${r.sub}</i></button>`).join('');
+const RG = { go: '', town: 'Town drives', trip: 'Highway trips' }, rcard = r => `<button data-route="${r.id}" aria-pressed="false"${r.soon ? ' disabled' : ''}><b>${r.name}</b><i>${r.sub}</i></button>`;
+const drawRoutes = sel => { let h = '', g0 = null; for (const r of ROUTES) { if (r.g === 'trip' && ROUTES.indexOf(ROUTES.find(q => q.id === r.pair)) < ROUTES.indexOf(r) ) continue;
+    const show = r.g === 'trip' && sel === r.pair ? ROUTES.find(q => q.id === r.pair) : r;
+    if (r.g !== g0) { g0 = r.g; if (RG[g0]) h += `<h3 class="rgh">${RG[g0]}</h3>`; }
+    h += r.g === 'trip' ? `<div class="rtrip">${rcard(show)}<button type="button" class="rflip" data-flip="${show.id}" aria-label="Flip the direction">&#8644;</button></div>` : rcard(show); }
+  $('routes').innerHTML = h; };
+drawRoutes(S.route);
 const pickRoute = id => { S.route = id; for (const b of document.querySelectorAll('[data-route]')) { b.setAttribute('aria-pressed', b.dataset.route === id); if (b.dataset.route === id) $('routes').scrollLeft = Math.max(0, b.offsetLeft - 16); } };
-$('routes').addEventListener('click', e => { const b = e.target.closest('[data-route]'); if (b && !b.disabled) { pickRoute(b.dataset.route); routeDirty = true; } });
+$('routes').addEventListener('click', e => { const f = e.target.closest('[data-flip]'); if (f) { const r = ROUTES.find(q => q.id === f.dataset.flip); drawRoutes(r.pair); pickRoute(r.pair); routeDirty = true; return; } const b = e.target.closest('[data-route]'); if (b && !b.disabled) { pickRoute(b.dataset.route); routeDirty = true; } });
 pickRoute(S.route || 'free');
 // put the car on the road nearest a place, pointing toward another place
 function placeOn(k, toward) {
@@ -3064,35 +3080,65 @@ const MP = (() => {
   const msg = t => { $('onlMsg').textContent = t || ''; };
   const showCode = () => { $('onlCode').innerHTML = st.code ? 'Your private code: <b>' + st.code + '</b><br>Keep it to open your car on another phone. Don\'t share it. <button type="button" id="onlForget">Forget my online car</button>' : ''; const f = $('onlForget'); if (f) f.onclick = forget; };
   // each name sits in a round white speech bubble with a little tail pointing down at the car
-  const label = name => { const c = document.createElement('canvas'); c.width = 320; c.height = 120; const g = c.getContext('2d');
+  const label = (name, friend) => { const c = document.createElement('canvas'); c.width = 320; c.height = 120; const g = c.getContext('2d');
     g.font = '800 40px "Arial Rounded MT Bold", "Nunito", system-ui, sans-serif'; const tw = Math.min(280, g.measureText(name).width), w = tw + 44, x0 = (320 - w) / 2, y0 = 8, h = 76, r = 34, cx = 160;
     g.beginPath(); g.moveTo(x0 + r, y0); g.arcTo(x0 + w, y0, x0 + w, y0 + h, r); g.arcTo(x0 + w, y0 + h, x0, y0 + h, r); g.lineTo(cx + 13, y0 + h); g.lineTo(cx, y0 + h + 22); g.lineTo(cx - 13, y0 + h); g.arcTo(x0, y0 + h, x0, y0, r); g.arcTo(x0, y0, x0 + w, y0, r); g.closePath();
-    g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = 8; g.shadowOffsetY = 3; g.fillStyle = '#fff'; g.fill(); g.shadowColor = 'transparent'; g.lineWidth = 4; g.strokeStyle = '#1d3b5c'; g.stroke();
-    g.fillStyle = '#1d3b5c'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(name, cx, y0 + h / 2 + 2, 280); const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding;
+    g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = 8; g.shadowOffsetY = 3; g.fillStyle = friend ? '#e8fff0' : '#fff'; g.fill(); g.shadowColor = 'transparent'; g.lineWidth = friend ? 5 : 4; g.strokeStyle = friend ? '#16884a' : '#1d3b5c'; g.stroke();
+    g.fillStyle = friend ? '#0f5f33' : '#1d3b5c'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(name, cx, y0 + h / 2 + 2, 280); const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding;
     const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false, sizeAttenuation: false, fog: false, toneMapped: false })); sp.scale.set(.2, .075, 1); sp.center.set(.5, 0); return sp; }; // same size on screen near or far, tail at the bottom
   const removeOne = id => { const r = R.get(id); if (r) { scene.remove(r.car.grp); R.delete(id); } };
   const clearAll = () => { for (const id of [...R.keys()]) removeOne(id); };
   function connect() { if (!BASE || !st.name || ws) return; zone = zoneOf(S.x); let w; try { w = new WebSocket(BASE.replace(/^http/, 'ws') + '/ws?x=' + Math.round(S.x)); } catch (_) { retryAt = performance.now() + retry * 1000; return; } ws = w; log('connect zone ' + zone);
     w.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch (_) { return; } if (m.t !== 'p') log('got ' + m.t + (m.room ? ' ' + m.room : '') + (m.name ? ' ' + m.name : '')); on(m); };
     w.onclose = e => { log('closed ' + e.code + ' ' + (e.reason || '')); if (ws !== w) return; ws = null; clearAll(); if (wanted) { retryAt = performance.now() + retry * 1000; retry = Math.min(60, retry * 2); } setBadge(); }; w.onerror = () => {}; }
-  function hi() { if (ws && ws.readyState === 1) ws.send(JSON.stringify({ t: 'hi', name: st.name, car: S.car, col: S.col })); }
+  function hi() { if (ws && ws.readyState === 1) ws.send(JSON.stringify({ t: 'hi', name: st.name, car: S.car, col: S.col, grp: st.grp || '' })); }
   function on(m) {
     if (m.t === 'w') { retry = 2; hi(); setBadge(); }
-    else if (m.t === 'j') { removeOne(m.id); const car = buildCar(m.car % CARS.length, m.col % PAINT.length, false), lb = label(m.name); lb.position.set(0, 2.3, 0); car.grp.add(lb); car.grp.visible = false; scene.add(car.grp); R.set(m.id, { name: m.name, car, buf: [], seen: performance.now() }); }
+    else if (m.t === 'j') { removeOne(m.id); const car = buildCar(m.car % CARS.length, m.col % PAINT.length, false), lb = label(m.name, m.friend); lb.position.set(0, 2.3, 0); car.grp.add(lb); car.grp.visible = false; scene.add(car.grp); R.set(m.id, { name: m.name, car, buf: [], seen: performance.now(), friend: !!m.friend }); }
+    else if (m.t === 'c' || m.t === 'cs') CHAT.got(m);
     else if (m.t === 'p') { const r = R.get(m.id); if (!r) return; if (performance.now() - r.seen > 2000) r.buf.length = 0; r.buf.push({ t: performance.now(), x: m.x, y: m.y, h: m.h, v: m.v }); if (r.buf.length > 20) r.buf.shift(); r.seen = performance.now(); }
-    else if (m.t === 'l') removeOne(m.id);
+    else if (m.t === 'l') { removeOne(m.id); CHAT.left(m.id); }
     else if (m.t === 'e' && m.why === 'name') { msg('That name can\'t be used online. Try another one.'); stop(); } }
   function stop() { wanted = false; const w = ws; ws = null; if (w) try { w.close(); } catch (_) {} clearAll(); setBadge(); }
   async function forget() { if (!st.code) return; if (!confirm('Forget your online car? Your code will stop working.')) return; try { await post('delete', { code: st.code }); } catch (_) {} st = {}; keep(); stop(); $('onlOn').checked = false; $('onlBox').hidden = true; showCode(); msg('Your online car is forgotten.'); }
   async function start() { // called when driving starts
     if (!$('onlOn').checked) { stop(); return; } if (!BASE) { msg('Online play isn\'t switched on yet.'); return; }
     const name = $('onlName').value.replace(/\s+/g, ' ').trim(); if (!/^[A-Za-z0-9 _.-]{3,16}$/.test(name)) { msg('Pick a name of 3 to 16 letters or numbers.'); return; }
-    if (!st.code || st.name !== name) { try { const r = await post('new', { name, car: S.car, col: S.col }); if (r.error) { msg(r.error === 'taken' ? 'Someone already uses that name. Try another one.' : r.error === 'name' ? 'That name can\'t be used online. Try another one.' : 'The server is busy. Try again in a while.'); return; } st = { name: r.name, code: r.code }; keep(); showCode(); } catch (_) { msg('The server can\'t be reached right now. You can still drive alone.'); return; } }
+    if (!st.code || st.name !== name) { try { const r = await post('new', { name, car: S.car, col: S.col }); if (r.error) { msg(r.error === 'taken' ? 'Someone already uses that name. Try another one.' : r.error === 'name' ? 'That name can\'t be used online. Try another one.' : 'The server is busy. Try again in a while.'); return; } st = { name: r.name, code: r.code, grp: st.grp || '' }; keep(); showCode(); } catch (_) { msg('The server can\'t be reached right now. You can still drive alone.'); return; } }
     wanted = true; retryAt = 0; setBadge(); }
   async function openCode() { const c = $('onlIn').value.toUpperCase().trim(); if (!BASE) { msg('Online play isn\'t switched on yet.'); return; }
-    try { const r = await post('open', { code: c }); if (r.error) { msg('That code doesn\'t open a car. Check it and try again.'); return; } st = { name: r.name, code: c }; keep(); $('onlName').value = r.name; S.car = r.car % CARS.length; S.col = r.col % PAINT.length; setPlayerCar(); showCode(); msg('Your car is here: ' + CARS[S.car].name + '.'); }
+    try { const r = await post('open', { code: c }); if (r.error) { msg('That code doesn\'t open a car. Check it and try again.'); return; } st = { name: r.name, code: c, grp: st.grp || '' }; keep(); $('onlName').value = r.name; S.car = r.car % CARS.length; S.col = r.col % PAINT.length; setPlayerCar(); showCode(); msg('Your car is here: ' + CARS[S.car].name + '.'); }
     catch (_) { msg('The server can\'t be reached right now.'); } }
   function carChanged() { if (!st.code || !BASE) return; clearTimeout(saveT); saveT = setTimeout(() => { post('save', { code: st.code, car: S.car, col: S.col }).catch(() => {}); hi(); }, 1500); }
+  // chat with friends: tap a friend's green name bubble, a small box opens; nothing is saved
+  const CHAT = (() => {
+    const box = $('chat'), log = $('chatLog'), inp = $('chatIn'), toast = $('chatToast'), conv = new Map(); let with_ = null, toastT = 0;
+    const blocked = (() => { try { return JSON.parse(localStorage.getItem('bejaurr.block') || '[]'); } catch (_) { return []; } })();
+    const isBlocked = n => blocked.includes(String(n).toLowerCase());
+    const line = (text, me) => { const d = document.createElement('div'); d.className = me ? 'me' : 'them'; d.textContent = text; return d; };
+    const draw = () => { if (with_ === null) return; const r = R.get(with_), c = conv.get(with_) || []; $('chatWho').textContent = r ? r.name : 'Player left'; log.replaceChildren(...c.slice(-30).map(x => line(x.text, x.me))); log.scrollTop = 1e6; inp.disabled = !r; };
+    const showToast = (t, id) => { toast.textContent = t; toast.dataset.id = id === null ? '' : id; toast.hidden = false; const at = toastT = performance.now(); setTimeout(() => { if (toastT === at) toast.hidden = true; }, 6000); };
+    const open = id => { const r = R.get(id); if (!r) return; if (!r.friend) { showToast(r.name + ' has another friends code, so you can\'t chat.', null); return; } with_ = id; box.hidden = false; toast.hidden = true; draw(); };
+    const close = () => { with_ = null; box.hidden = true; inp.blur(); };
+    const send = t => { t = String(t || '').trim().slice(0, 120); if (!t || with_ === null || !ws || ws.readyState !== 1) return; ws.send(JSON.stringify({ t: 'c', to: with_, text: t })); inp.value = ''; };
+    const got = m => { if (m.t === 'c') { if (isBlocked(m.name)) return; const c = conv.get(m.from) || []; c.push({ text: m.text, me: false }); conv.set(m.from, c); if (with_ === m.from) draw(); else showToast(m.name + ': ' + m.text, m.from); }
+      else { const c = conv.get(m.to) || []; c.push({ text: m.text, me: true }); conv.set(m.to, c); if (with_ === m.to) draw(); } };
+    const left = id => { if (with_ === id) draw(); };
+    $('chatX').onclick = close; $('chatSend').onclick = () => send(inp.value);
+    inp.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); send(inp.value); } }); inp.addEventListener('keyup', e => e.stopPropagation());
+    for (const b of document.querySelectorAll('#chatQuick button')) b.onclick = () => send(b.textContent);
+    $('chatBlock').onclick = () => { const r = R.get(with_); if (!r || !confirm('Block ' + r.name + '? You won\'t see their messages any more.')) return; blocked.push(r.name.toLowerCase()); try { localStorage.setItem('bejaurr.block', JSON.stringify(blocked)); } catch (_) {} conv.delete(with_); close(); };
+    toast.onclick = () => { const id = toast.dataset.id; if (id !== '') open(+id); };
+    // a short tap on the road picks the nearest friend's car or bubble under the finger
+    const v3 = new THREE.Vector3(); let downAt = null;
+    canvas.addEventListener('pointerdown', e => { downAt = { x: e.clientX, y: e.clientY, t: performance.now() }; });
+    canvas.addEventListener('pointerup', e => { const d = downAt; downAt = null; if (!d || performance.now() - d.t > 400 || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 12 || !R.size) return;
+      const rc = canvas.getBoundingClientRect(); let best = null, bd = 56;
+      for (const [id, r] of R) { if (!r.near) continue; for (const up of [2.6, .8]) { r.car.grp.getWorldPosition(v3); v3.y += up; v3.project(camera); if (v3.z > 1) continue;
+        const sx = rc.left + (v3.x + 1) / 2 * rc.width, sy = rc.top + (1 - v3.y) / 2 * rc.height, dd = Math.hypot(sx - e.clientX, sy - e.clientY); if (dd < bd) { bd = dd; best = id; } } }
+      if (best !== null) open(best); });
+    return { got, left, close, open };
+  })();
   // your own name bubble over your own car (not in the driver's seat or bonnet views, where it would sit in front of the camera)
   let own = null, ownName = '';
   const ownBubble = () => { const show = wanted && !!st.name && !!player && !inGarage && S.cam !== 1 && S.cam !== 4;
@@ -3112,11 +3158,12 @@ const MP = (() => {
       g.position.set(x, H(x, y) + liftHere(x, y, h) + .1, y); g.quaternion.setFromEuler(eTmp.set(0, -h, 0, 'YZX')); for (const w of r.car.wheels) w.children[0].rotation.z -= c.v * dt / r.car.spec.r; }
     if (now - badgeT > 1000) { badgeT = now; setBadge(); } }
   // the front page panel
-  if (st.name) $('onlName').value = st.name; showCode();
+  if (st.name) $('onlName').value = st.name; if (st.grp) $('onlGrp').value = st.grp; showCode();
+  $('onlGrp').onchange = () => { const g = $('onlGrp').value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12); $('onlGrp').value = g; st.grp = g.length >= 4 ? g : ''; keep(); if (ws) { const w = ws; ws = null; clearAll(); try { w.close(); } catch (_) {} retryAt = 0; } };
   $('onl').hidden = !BASE; $('onlOn').checked = !!st.on && !!BASE; $('onlBox').hidden = !$('onlOn').checked;
   $('onlOn').onchange = () => { $('onlBox').hidden = !$('onlOn').checked; st.on = $('onlOn').checked; keep(); msg(BASE ? '' : 'Online play isn\'t switched on yet.'); };
   $('onlOpen').onclick = openCode;
-  window.__mp = { R, LOG, get ws() { return ws; }, st: () => st };
+  window.__mp = { R, LOG, CHAT, get ws() { return ws; }, st: () => st };
   return { start, update, carChanged, stop };
 })();
 function frame(now) {
