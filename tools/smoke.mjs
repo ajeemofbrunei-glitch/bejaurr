@@ -10,7 +10,7 @@ for (const q of runs) {
   page.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') errs.push(m.type() + ': ' + m.text().slice(0, 300)); });
   const t0 = Date.now();
   await page.goto(base + '?' + q + (q.includes('time=') ? '' : '&time=day') + '&muted=1&weather=clear&car=sedan', { waitUntil: 'load', timeout: 120000 });
-  await page.waitForTimeout(20000);
+  await page.waitForTimeout(q.includes('slow') ? 50000 : 20000);
   if (q.includes('front')) {
     for (const [n, id] of [[1, 'next1'], [2, 'next2'], [3, null]]) {
       await page.screenshot({ path: 'shot-front' + n + '.png' });
