@@ -90,6 +90,7 @@ const r = await C.page.evaluate(async code => { const c = document.getElementByI
 console.log('C opened with code', JSON.stringify(r)); await C.page.screenshot({ path: 'shot-mp-code.png', timeout: 90000 }); await C.browser.close();
 // the car and route pickers, on a phone held upright and on a wide screen
 { const P = await open('', '1418,1148,2.786', 'hatchback');
+  for (const [w, h, tag] of [[412, 915, 'tall'], [1000, 460, 'wide']]) { await P.page.setViewportSize({ width: w, height: h }); await P.page.evaluate(() => { document.getElementById('garage').dataset.step = '1'; }); await P.page.waitForTimeout(1500); await P.page.screenshot({ path: `shot-mp-loading-${tag}.png`, timeout: 90000 }); }
   for (const [w, h, tag] of [[412, 915, 'tall'], [920, 1000, 'unfolded']]) { await P.page.setViewportSize({ width: w, height: h });
     await P.page.evaluate(() => { if (!document.body.classList.contains('ingarage')) document.getElementById('bCar').click(); else document.getElementById('garage').dataset.step = '2'; }); await P.page.waitForTimeout(4000); await P.page.screenshot({ path: `shot-mp-pick-car-${tag}.png`, timeout: 90000 });
     await P.page.evaluate(() => { document.getElementById('next2').click(); const b = document.querySelector('[data-route="kb-jer"]'); if (b) b.click(); }); await P.page.waitForTimeout(6000); await P.page.screenshot({ path: `shot-mp-pick-route-${tag}.png`, timeout: 90000 }); }
