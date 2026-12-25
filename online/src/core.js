@@ -1,0 +1,37 @@
+// Bejaurr online: the parts that do not depend on Cloudflare, so a plain Node test server can run the same rules.
+export const ZONES = [[-1e9, 12000], [12000, 34000], [34000, 56000], [56000, 1e9]]; // Kuala Belait and Seria, Seria to Tutong, Tutong to Jerudong, Jerudong and Bandar
+export const ROOM_MAX = 24, SEND_MAX = 12, NEAR_M = 2500;
+export const zoneOf = x => Math.max(0, ZONES.findIndex(([a, b]) => x >= a && x < b));
+const BAD = /(fuck|shit|bitch|cunt|dick|pussy|nigg|babi|pukima|puki|bodoh|sial|lanchau|pantat|kontol|anjing)/i;
+export function cleanName(n) {
+  n = String(n || '').replace(/\s+/g, ' ').trim();
+  if (!/^[A-Za-z0-9 _.-]{3,16}$/.test(n)) return null;
+  if (BAD.test(n.replace(/[^A-Za-z]/g, ''))) return null;
+  return n;
+}
+export const cleanCar = (k, col) => ({ car: Number.isInteger(k) && k >= 0 && k < 64 ? k : 0, col: Number.isInteger(col) && col >= 0 && col < 64 ? col : 0 });
+// one player's messages: a bucket of 20 a second; a player who floods far past it is dropped
+export function makeLimiter() { return { tokens: 20, last: Date.now(), over: 0 }; }
+export function allow(L) {
+  const now = Date.now(); L.tokens = Math.min(20, L.tokens + (now - L.last) / 1000 * 20); L.last = now;
+  if (L.tokens >= 1) { L.tokens -= 1; L.over = Math.max(0, L.over - .05); return 'ok'; }
+  L.over += 1; return L.over > 60 ? 'kick' : 'drop';
+}
+// a move is believed if it is no faster than about 300 km/h since the last one; bigger jumps (a teleport to a place) only every 3 s
+export function believable(prev, p, now) {
+  if (![p.x, p.y, p.h, p.v].every(Number.isFinite) || Math.abs(p.x) > 2e5 || Math.abs(p.y) > 2e5 || Math.abs(p.v) > 90) return false;
+  if (!prev) return true;
+  const dt = Math.max(.05, (now - prev.t) / 1000), d = Math.hypot(p.x - prev.x, p.y - prev.y);
+  if (d <= 85 * dt + 5) return true;
+  return now - (prev.jump || 0) > 3000 ? 'jump' : false;
+}
+// the cars each player hears about: the 12 nearest within 2.5 km, worked out again every 2 s
+export function nearest(me, others) {
+  return others.filter(o => o.id !== me.id && o.p && Math.hypot(o.p.x - me.p.x, o.p.y - me.p.y) < NEAR_M)
+    .sort((a, b) => Math.hypot(a.p.x - me.p.x, a.p.y - me.p.y) - Math.hypot(b.p.x - me.p.x, b.p.y - me.p.y)).slice(0, SEND_MAX).map(o => o.id);
+}
+// private codes: AAAA-BBBBBBBBBBBB. The first part finds the account, the second is checked against a salted hash
+const ABC = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+export function newCode(rand) { const b = rand(16); let s = ''; for (let i = 0; i < 16; i++) s += ABC[b[i] % 32]; return s.slice(0, 4) + '-' + s.slice(4); }
+export function splitCode(c) { const m = /^([2-9A-HJ-NP-Z]{4})-([2-9A-HJ-NP-Z]{12})$/.exec(String(c || '').toUpperCase().trim()); return m ? { id: m[1], secret: m[2] } : null; }
+export async function hashSecret(subtle, salt, secret) { const d = await subtle.digest('SHA-256', new TextEncoder().encode(salt + ':' + secret)); return [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, '0')).join(''); }
