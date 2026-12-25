@@ -870,7 +870,11 @@ if (SEABR.length) {
       cab.push(ax, hz, ay, ex, deck + 1, ey); } }
   if (cab.length) { const cg = new THREE.BufferGeometry(); cg.setAttribute('position', new THREE.Float32BufferAttribute(cab, 3)); const cl = new THREE.LineSegments(cg, new THREE.LineBasicMaterial({ color: L(0xe6ebee) })); cl.frustumCulled = false; scene.add(cl); }
   // lamps along the deck, so the bridge reads at night
-  const lamps = []; for (const w of SEABR) { let acc = 0; for (let i = 1; i < w.p.length; i++) { const [ax, ay] = w.p[i - 1], [bx, by] = w.p[i], l = Math.hypot(bx - ax, by - ay); for (let t = (60 - acc % 60); t < l; t += 60) lamps.push([ax + (bx - ax) * t / l, ay + (by - ay) * t / l]); acc += l; } }
+  // lamps stand on the median between the two carriageways (or by the edge where there is only one)
+  const lamps = [], A0 = SEABR[0], B0 = SEABR.find(w => w !== A0), bPts = B0 ? densify(B0.p, 10) : null;
+  { let acc = 0; const w = A0; for (let i = 1; i < w.p.length; i++) { const [ax, ay] = w.p[i - 1], [bx, by] = w.p[i], l = Math.hypot(bx - ax, by - ay); for (let t = (60 - acc % 60); t < l; t += 60) { const x = ax + (bx - ax) * t / l, y = ay + (by - ay) * t / l;
+      let q = null; if (bPts) for (const p of bPts) { const d = Math.hypot(p[0] - x, p[1] - y); if (!q || d < q.d) q = { d, x: p[0], y: p[1] }; }
+      if (q && q.d < 40) lamps.push([(x + q.x) / 2, (y + q.y) / 2]); else { const nx = -(by - ay) / l, ny = (bx - ax) / l; lamps.push([x + nx * (RW.P / 2 + .8), y + ny * (RW.P / 2 + .8)]); } } acc += l; } }
   if (lamps.length) { const g = new THREE.CylinderGeometry(.08, .1, 7, 5); g.translate(0, 3.5, 0); const im = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ color: L(0x9aa1a6), metalness: .5 }), lamps.length), m = new THREE.Matrix4();
     lamps.forEach(([x, y], i) => { m.makeTranslation(x, H(x, y) + liftOf(SEABR[0], x, y) + .3, y); im.setMatrixAt(i, m); }); im.frustumCulled = false; scene.add(im); }
 }
