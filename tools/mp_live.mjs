@@ -1,4 +1,4 @@
-// live check 26 Dec, morning
+// live check 26 Dec, Bandar trips closed
 // Two players on the live game against the live server, then both test cars are forgotten so their names are free again
 import { chromium } from 'playwright';
 const base = 'https://ajeemofbrunei-glitch.github.io/bejaurr/index.html?muted=1&weather=clear&time=day&v=' + Date.now();
@@ -59,7 +59,11 @@ console.log(ok ? 'LIVE TEST PASSED' : 'LIVE TEST FAILED');
   const br = await chromium.launch(ARGS), pg = await br.newPage({ viewport: { width: 412, height: 915 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true }); const errs = []; pg.on('pageerror', e => errs.push(e.message));
   await pg.goto(L + '&time=day&route=bridge-bangar&drive=1&auto=1', { waitUntil: 'load', timeout: 120000 });
   for (let t = 0; t < 10; t++) { await pg.waitForTimeout(15000); console.log('trip', t * 15, 's:', await pg.evaluate(() => [document.getElementById('rname').textContent, document.getElementById('kmh') && document.getElementById('kmh').textContent].join(' | '))); if (t === 5) await pg.screenshot({ path: 'shot-live-trip.png' }); }
-  console.log('trip errors', errs.slice(0, 4)); await br.close();
+  console.log('trip errors', errs.slice(0, 4));
+  console.log('routes:', await pg.evaluate(() => [...document.querySelectorAll('[data-route]')].map(b => b.dataset.route + (b.disabled ? ' OFF (' + b.querySelector('i').textContent + ')' : ' on')).join(' | ')));
+  await br.close();
+  // a closed trip asked for in the address doesn't start
+  { const b3 = await chromium.launch(ARGS), p3 = await b3.newPage({ viewport: { width: 412, height: 915 } }); await p3.goto(L + '&time=day&route=bsb-kb&drive=1', { waitUntil: 'load', timeout: 120000 }); await p3.waitForTimeout(30000); console.log('closed trip asked for:', await p3.evaluate(() => document.getElementById('rname').textContent + ' | nav ' + document.body.classList.contains('nav'))); await b3.close(); }
   const br2 = await chromium.launch(ARGS), pg2 = await br2.newPage({ viewport: { width: 412, height: 915 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
   await pg2.goto(L + '&time=night&drive=1&auto=1&camera=high', { waitUntil: 'load', timeout: 120000 }); await pg2.waitForTimeout(45000); await pg2.screenshot({ path: 'shot-live-night1.png' }); await pg2.waitForTimeout(20000); await pg2.screenshot({ path: 'shot-live-night2.png' }); await br2.close(); }
 
