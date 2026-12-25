@@ -3051,7 +3051,7 @@ const basePR = () => Math.min(window.devicePixelRatio || 1, S.gfx ? 1 : (MOBILE 
 function adaptRes(dt) { if (inGarage || S.paused) { ADR.acc = ADR.n = 0; return; } ADR.acc += dt; ADR.n++; if (ADR.acc < 2) return; const fps = ADR.n / ADR.acc; ADR.acc = ADR.n = 0; let sc = ADR.scale; if (fps < 40) sc = Math.max(.55, sc - .1); else if (fps > 55) sc = Math.min(1, sc + .05); if (Math.abs(sc - ADR.scale) > .01) { ADR.scale = sc; renderer.setPixelRatio(Math.max(.6, basePR() * sc)); resize(); } }
 // ---------- online: your car on any phone, and anyone online on the road ----------
 // cars pass through each other; if the server can't be reached the game carries on alone and tries again later
-const ONLINE_URL = ''; // the server's https address, set when it goes live
+const ONLINE_URL = 'https://bejaurr-online.ajeemofbrunei-9eb.workers.dev'; // Bejaurr's online server on Cloudflare
 const MP = (() => {
   const dev = new URLSearchParams(location.search).get('mp'), BASE = dev && /^(ws|http):\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(dev) ? dev.replace(/^ws/, 'http') : ONLINE_URL;
   const ZB = [12000, 34000, 56000], zoneOf = x => ZB.filter(b => x >= b).length;
