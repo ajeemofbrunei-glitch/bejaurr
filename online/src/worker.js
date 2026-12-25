@@ -64,7 +64,7 @@ export class Room extends DurableObject {
   tellLobby() { this.env.LOBBY.get(this.env.LOBBY.idFromName('lobby')).report(this.room, this.players.size).catch(() => {}); }
   async webSocketMessage(ws, msg) {
     const a = ws.deserializeAttachment(), P = this.players.get(a && a.id); if (!P) { ws.close(1008, 'unknown'); return; }
-    if (typeof msg !== 'string' || msg.length > 300) return;
+    if (typeof msg !== 'string' || (msg.length > 300 && !(msg.length <= 12000 && msg.startsWith('{"t":"v"')))) return; // walkie-talkie set-up notes are longer
     const ok = allow(P.lim); if (ok === 'kick') { if (this.env.DEV === '1') console.log('kick', P.id); ws.close(1008, 'too many messages'); return; } if (ok === 'drop') return;
     let m; try { m = JSON.parse(msg); } catch (_) { return; }
     const now = Date.now();
@@ -82,6 +82,14 @@ export class Room extends DurableObject {
     if (m.t === 'g' && P.name) { if (now - (P.chatT || 0) < 700) return; const text = cleanChat(m.text); if (!text) return; P.chatT = now;
       const r = await this.env.ACCOUNTS.get(this.env.ACCOUNTS.idFromName('accounts')).convoySay(P.aid); if (!r) { ws.send(JSON.stringify({ t: 'e', why: 'noconvoy' })); return; }
       const rooms = await this.env.LOBBY.get(this.env.LOBBY.idFromName('lobby')).roomsOf(r.to), msg = { t: 'gm', name: r.name, text };
+      for (const [room, names] of Object.entries(rooms)) { if (room === this.room) this.deliver(names, msg); else this.env.ROOM.get(this.env.ROOM.idFromName(room)).deliver(names, msg).catch(() => {}); }
+      return; }
+    if (m.t === 'v' && P.name) { // walkie-talkie set-up notes, passed only between members of one convoy
+      P.vq = (P.vq || []).filter(t => now - t < 10000); if (P.vq.length >= 150) return; P.vq.push(now);
+      const d = m.d; if (!d || typeof d !== 'object' || JSON.stringify(d).length > 12000) return;
+      if (!P.cv || now - P.cv.t > 15000) { const r = await this.env.ACCOUNTS.get(this.env.ACCOUNTS.idFromName('accounts')).convoySay(P.aid); P.cv = r ? { t: now, name: r.name, to: r.to } : { t: now, to: [] }; }
+      const want = String(m.to || '').toLowerCase(), to = (P.cv.to || []).filter(n => m.to === '*' || n.toLowerCase() === want); if (!to.length) return;
+      const rooms = await this.env.LOBBY.get(this.env.LOBBY.idFromName('lobby')).roomsOf(to), msg = { t: 'vm', from: P.cv.name, d };
       for (const [room, names] of Object.entries(rooms)) { if (room === this.room) this.deliver(names, msg); else this.env.ROOM.get(this.env.ROOM.idFromName(room)).deliver(names, msg).catch(() => {}); }
       return; }
     if (m.t === 'p' && P.name) { const p = { x: +m.x, y: +m.y, h: +m.h, v: +m.v }, b = believable(P.p, p, now); if (!b) return;
