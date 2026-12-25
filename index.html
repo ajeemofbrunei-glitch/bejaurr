@@ -64,7 +64,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .back{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.12);font-size:28px;line-height:1}
 #garage .nav{display:flex;gap:10px;align-items:center;margin-top:6px}
 #onl{margin:4px 0 10px;font-size:14px}#onlGrp{text-transform:uppercase}#chat{position:fixed;left:10px;right:10px;top:118px;max-width:420px;margin:0 auto;z-index:30;padding:8px;border-radius:16px;display:flex;flex-direction:column;gap:6px;pointer-events:auto}#chat[hidden],#chatToast[hidden]{display:none}#chatHead{display:flex;gap:8px;align-items:center}#chatHead b{flex:1;color:#fff}#chatHead button,#chatQuick button,#chatRow button{border:0;border-radius:12px;padding:6px 10px;background:rgba(255,255,255,.16);color:#fff;font:inherit;font-size:13px}#chatLog{max-height:30vh;overflow-y:auto;display:flex;flex-direction:column;gap:4px}#chatLog div{max-width:80%;padding:6px 10px;border-radius:14px;font-size:14px;overflow-wrap:anywhere}#chatLog .them{align-self:flex-start;background:#fff;color:#1d3b5c}#chatLog .me{align-self:flex-end;background:#16884a;color:#fff}#chatQuick{display:flex;gap:6px;overflow-x:auto}#chatQuick button{white-space:nowrap}#chatRow{display:flex;gap:6px}#chatRow input{flex:1;min-width:0;padding:8px 10px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.3);color:#fff;font-size:16px}#chatRow button{background:#16884a}#chatToast{position:fixed;left:50%;transform:translateX(-50%);top:118px;z-index:31;max-width:86vw;padding:8px 14px;border-radius:16px;background:#fff;color:#1d3b5c;font-size:14px;box-shadow:0 4px 14px rgba(0,0,0,.35);pointer-events:auto}#onl label{display:flex;gap:8px;align-items:center}#onlBox{display:grid;gap:6px;margin-top:6px}#onlBox input{padding:9px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.25);color:#fff}#onlBox button{padding:7px 10px;border-radius:10px;background:rgba(255,255,255,.14);color:#fff;margin-top:4px}#onlCode{font-size:13px}#onlCode b{font-family:monospace;font-size:15px;letter-spacing:.06em}#onlMsg{color:#ffcf6e;font-size:13px}#onlBadge{position:fixed;left:12px;top:calc(env(safe-area-inset-top) + 150px);z-index:5;font:600 12px system-ui;color:#fff;background:rgba(10,20,30,.55);padding:4px 8px;border-radius:9px;display:none}body:not(.ingarage) #onlBadge.on{display:block}
-#st3 #routes{flex-direction:column;overflow:visible;max-height:46vh;overflow-y:auto}#st3 #routes button{width:100%}
+#st3 #routes{flex-direction:column;overflow:visible;max-height:52vh;overflow-y:auto}#st3 #routes button{width:100%}#routes .rgh{margin:8px 2px 0;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.7}#routes .rtrip{display:flex;gap:6px;align-items:stretch}#routes .rtrip>button[data-route]{flex:1;min-width:0}#st3 #routes .rflip{width:52px;flex:none;border-radius:14px;font-size:22px;background:rgba(255,255,255,.12);border:2px solid transparent;color:#fff}
 #garage .in{max-width:760px;width:100%}
 #garage h1{font-size:clamp(36px,8vw,56px);line-height:1.02;margin:0 0 6px;font-weight:800}
 #garage h1 em{font-style:normal;color:var(--acc)}
@@ -341,8 +341,8 @@ body.ingarage .hud,body.ingarage #lookB,body.ingarage #rtbCard,body.ingarage #ra
       <div id="onlBox" hidden><input id="onlName" maxlength="16" autocomplete="nickname" placeholder="Your name on the road (3 to 16 letters)">
         <div id="onlCode"></div>
         <details id="onlHave"><summary>Have a code from another phone?</summary><input id="onlIn" maxlength="17" autocomplete="off" placeholder="ABCD-EFGHJKLMNPQR"><button id="onlOpen" type="button">Open my car</button></details>
-        <input id="onlGrp" maxlength="12" autocomplete="off" placeholder="Friends code for chat (optional, 4 to 12 letters)">
-        <small>Other players see your name and your car. Friends who type the same friends code can tap your name bubble to chat with you. Messages aren't saved.</small><span id="onlMsg" role="status"></span></div></div>
+        <input id="onlGrp" maxlength="12" autocomplete="off" placeholder="Friends code: one word you all type, e.g. KAWAN">
+        <small>Other players see your name and your car. Friends who type the same friends code can tap your name bubble to chat. Messages aren't saved. Your private code is different: it's only for opening your own car on another phone, so never give it to friends.</small><span id="onlMsg" role="status"></span></div></div>
     <div class="nav"><button id="go" class="big" disabled>Start driving</button></div>
     </div>
     <small>Phone: hold GAS and BRAKE on the right, steer on the left, drag the screen to look around. Roads, coast, rivers and building outlines © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors (ODbL). 3D by three.js (MIT). Cars from the Generic passenger car pack by Comrade1280 (CC BY 4.0); heights, trees and pumpjacks are invented.</small>
@@ -2033,15 +2033,23 @@ function goPlace(k) {
   toast('You are in ' + P.name, 2.5);
 }
 // roads to pick on the front page
+// the road choices, in groups: carry on, town drives (west to east), and highway trips that flip direction with ⇄
 const ROUTES = [
-  { id: 'free', name: 'Carry on', sub: 'Start where you stopped last time' },
-  { id: 'tengah', name: 'Jalan Tengah', sub: 'Seria town, the main street' },
-  { id: 'seria-kb', name: 'Seria → Kuala Belait', sub: 'About 14 km west on the highway', from: 'seriaHw', to: 'kb' },
-  { id: 'kb-seria', name: 'Kuala Belait → Seria', sub: 'About 14 km east on the highway', from: 'kb', to: 'seria' },
-  { id: 'jer-kb', name: 'Jerudong Park → Kuala Belait', sub: 'Start at the park, west through Tutong and Seria', from: 'jerPark', to: 'kb' },
-  { id: 'kb-jer', name: 'Kuala Belait → Jerudong Park', sub: 'East through Seria and Tutong to the park', from: 'kb', to: 'jerPark' },
-  { id: 'seria-jer', name: 'Seria → Jerudong Park', sub: 'East on the highways to the park', from: 'seriaHw', to: 'jerPark' },
-  { id: 'tutong', name: 'Tutong town', sub: 'Drive around Pekan Tutong', from: 'tutong' }];
+  { id: 'free', g: 'go', name: 'Carry on', sub: 'Start where you stopped last time' },
+  { id: 'kbtown', g: 'town', name: 'Kuala Belait', sub: 'Drive around KB town', from: 'kbTown' },
+  { id: 'tengah', g: 'town', name: 'Seria', sub: 'Jalan Tengah, the main street' },
+  { id: 'tutong', g: 'town', name: 'Tutong', sub: 'Drive around Pekan Tutong', from: 'tutong' },
+  { id: 'bsbtown', g: 'town', name: 'Bandar Seri Begawan', sub: 'The capital, by the river and the mosques', from: 'bandar' },
+  { id: 'kb-seria', g: 'trip', pair: 'seria-kb', name: 'Kuala Belait → Seria', sub: 'About 14 km on the highway', from: 'kb', to: 'seria' },
+  { id: 'seria-kb', g: 'trip', pair: 'kb-seria', name: 'Seria → Kuala Belait', sub: 'About 14 km on the highway', from: 'seriaHw', to: 'kb' },
+  { id: 'seria-jer', g: 'trip', pair: 'jer-seria', name: 'Seria → Jerudong Park', sub: 'On the highways through Tutong', from: 'seriaHw', to: 'jerPark' },
+  { id: 'jer-seria', g: 'trip', pair: 'seria-jer', name: 'Jerudong Park → Seria', sub: 'On the highways through Tutong', from: 'jerPark', to: 'seria' },
+  { id: 'kb-jer', g: 'trip', pair: 'jer-kb', name: 'Kuala Belait → Jerudong Park', sub: 'Through Seria and Tutong to the park', from: 'kb', to: 'jerPark' },
+  { id: 'jer-kb', g: 'trip', pair: 'kb-jer', name: 'Jerudong Park → Kuala Belait', sub: 'Through Tutong and Seria to KB', from: 'jerPark', to: 'kb' },
+  { id: 'kb-bsb', g: 'trip', pair: 'bsb-kb', name: 'Kuala Belait → Bandar', sub: 'The whole map, end to end', from: 'kb', to: 'bandar' },
+  { id: 'bsb-kb', g: 'trip', pair: 'kb-bsb', name: 'Bandar → Kuala Belait', sub: 'The whole map, end to end', from: 'bandar', to: 'kb' }];
+PLACES.kbTown = { name: 'Kuala Belait', x: -13700, y: 2150 };
+PLACES.bandar = { name: 'Bandar Seri Begawan', x: 69350, y: -31350 };
 PLACES.seriaHw = { name: 'Seria', x: 1400, y: 1100, trunk: true };
 PLACES.jerHw = { name: 'Jerudong', x: 54530, y: -35470, trunk: true };
 PLACES.jerPark = { name: 'Jerudong Park', x: 57440, y: -36668 }; // Simpang 591 by the Jerudong Park Playground (OpenStreetMap)
@@ -2185,9 +2193,15 @@ const BOARD = {}; // where the red name board stands, for the stores that have a
     board.position.set(sx, g0 + 8.2, sy); board.rotation.y = bo ? bo.a : r ? Math.PI / 2 - Math.atan2(r.s.by - r.s.ay, r.s.bx - r.s.ax) : 0; scene.add(board);
     const pl = new THREE.Mesh(new THREE.CylinderGeometry(.18, .22, 7.6, 8), pole); pl.position.set(sx, g0 + 3.8, sy); pl.castShadow = true; scene.add(pl); } }
 let route = null, routeDirty = true; document.body.classList.add('ingarage');
-$('routes').innerHTML = ROUTES.map(r => `<button data-route="${r.id}" aria-pressed="false"${r.soon ? ' disabled' : ''}><b>${r.name}</b><i>${r.sub}</i></button>`).join('');
+const RG = { go: '', town: 'Town drives', trip: 'Highway trips' }, rcard = r => `<button data-route="${r.id}" aria-pressed="false"${r.soon ? ' disabled' : ''}><b>${r.name}</b><i>${r.sub}</i></button>`;
+const drawRoutes = sel => { let h = '', g0 = null; for (const r of ROUTES) { if (r.g === 'trip' && ROUTES.indexOf(ROUTES.find(q => q.id === r.pair)) < ROUTES.indexOf(r) ) continue;
+    const show = r.g === 'trip' && sel === r.pair ? ROUTES.find(q => q.id === r.pair) : r;
+    if (r.g !== g0) { g0 = r.g; if (RG[g0]) h += `<h3 class="rgh">${RG[g0]}</h3>`; }
+    h += r.g === 'trip' ? `<div class="rtrip">${rcard(show)}<button type="button" class="rflip" data-flip="${show.id}" aria-label="Flip the direction">&#8644;</button></div>` : rcard(show); }
+  $('routes').innerHTML = h; };
+drawRoutes(S.route);
 const pickRoute = id => { S.route = id; for (const b of document.querySelectorAll('[data-route]')) { b.setAttribute('aria-pressed', b.dataset.route === id); if (b.dataset.route === id) $('routes').scrollLeft = Math.max(0, b.offsetLeft - 16); } };
-$('routes').addEventListener('click', e => { const b = e.target.closest('[data-route]'); if (b && !b.disabled) { pickRoute(b.dataset.route); routeDirty = true; } });
+$('routes').addEventListener('click', e => { const f = e.target.closest('[data-flip]'); if (f) { const r = ROUTES.find(q => q.id === f.dataset.flip); drawRoutes(r.pair); pickRoute(r.pair); routeDirty = true; return; } const b = e.target.closest('[data-route]'); if (b && !b.disabled) { pickRoute(b.dataset.route); routeDirty = true; } });
 pickRoute(S.route || 'free');
 // put the car on the road nearest a place, pointing toward another place
 function placeOn(k, toward) {

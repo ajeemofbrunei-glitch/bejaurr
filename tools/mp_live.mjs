@@ -7,15 +7,20 @@ const open = async (name, at, car) => { const browser = await chromium.launch(AR
   await page.goto(base + '&at=' + at + '&car=' + car, { waitUntil: 'load', timeout: 120000 });
   await page.waitForFunction(() => window.__mp, null, { timeout: 120000 }); await page.waitForTimeout(3000);
   const shown = await page.evaluate(() => !document.getElementById('onl').hidden);
-  await page.evaluate(n => { const c = document.getElementById('onlOn'); c.checked = true; c.dispatchEvent(new Event('change')); document.getElementById('onlName').value = n; }, name);
+  await page.evaluate(n => { const c = document.getElementById('onlOn'); c.checked = true; c.dispatchEvent(new Event('change')); document.getElementById('onlName').value = n; const g = document.getElementById('onlGrp'); g.value = 'kawantest'; g.dispatchEvent(new Event('change')); }, name);
   return { browser, page, errs, shown }; };
 const near = P => P.page.evaluate(() => [...window.__mp.R.values()].filter(r => r.near).map(r => r.name).join(',') + ' | ' + document.getElementById('onlBadge').textContent + ' | ' + window.__mp.LOG.slice(-4).join('; '));
 const tag = String(Date.now() % 10000);
 const A = await open('Test A' + tag, '1418,1148,2.786', 'sedan'), B = await open('Test B' + tag, '1413.1,1153.1,2.786', 'hatchback');
 console.log('online panel shown on the front page:', A.shown, B.shown);
+await A.page.evaluate(() => { document.getElementById('garage').dataset.step = '3'; }); await A.page.waitForTimeout(800); await A.page.screenshot({ path: 'shot-live-routes.png', timeout: 90000 });
 await B.page.evaluate(() => document.getElementById('go').click()); await A.page.evaluate(() => document.getElementById('go').click());
 let ok = false; for (let t = 0; t < 48; t++) { await A.page.waitForTimeout(5000); const a = await near(A), b = await near(B); if (t % 4 === 0) console.log('wait', t * 5, 's A:', a, '|| B:', b); if (a.startsWith('Test B') && b.startsWith('Test A')) { ok = true; console.log('both see each other after', t * 5, 's'); break; } }
 await A.page.waitForTimeout(3000);
+await A.page.evaluate(() => { const [id] = [...window.__mp.R.keys()]; window.__mp.CHAT.open(id); document.querySelector('#chatQuick button').click(); });
+await B.page.waitForTimeout(4000); console.log('B pop-up:', await B.page.evaluate(() => { const t = document.getElementById('chatToast'); return t.hidden ? '(none)' : t.textContent; }));
+await B.page.evaluate(() => { document.getElementById('chatToast').click(); const i = document.getElementById('chatIn'); i.value = 'Jom ke McD Seria!'; document.getElementById('chatSend').click(); });
+await A.page.waitForTimeout(4000); console.log('A chat:', await A.page.evaluate(() => [...document.querySelectorAll('#chatLog div')].map(d => d.className + ':' + d.textContent).join(' / ')));
 console.log('A sees', await near(A)); console.log('B sees', await near(B)); console.log('errors', A.errs.slice(0, 4), B.errs.slice(0, 4));
 await Promise.all([A.page.screenshot({ path: 'shot-live-player1.png', timeout: 90000 }), B.page.screenshot({ path: 'shot-live-player2.png', timeout: 90000 })]);
 for (const P of [A, B]) { const r = await P.page.evaluate(async () => { const s = window.__mp.st(); const res = await fetch('https://bejaurr-online.ajeemofbrunei-9eb.workers.dev/account/delete', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code: s.code }) }); return res.status + ' ' + (await res.text()).slice(0, 80); }); console.log('forgot test car:', r); await P.browser.close(); }
