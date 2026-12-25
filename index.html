@@ -3063,9 +3063,13 @@ const MP = (() => {
   const post = (op, b) => fetch(BASE + '/account/' + op, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }).then(r => r.json());
   const msg = t => { $('onlMsg').textContent = t || ''; };
   const showCode = () => { $('onlCode').innerHTML = st.code ? 'Your private code: <b>' + st.code + '</b><br>Keep it to open your car on another phone. Don\'t share it. <button type="button" id="onlForget">Forget my online car</button>' : ''; const f = $('onlForget'); if (f) f.onclick = forget; };
-  const label = name => { const c = document.createElement('canvas'); c.width = 256; c.height = 64; const g = c.getContext('2d'); g.fillStyle = 'rgba(12,22,32,.72)'; g.beginPath(); g.moveTo(16, 6); g.arcTo(250, 6, 250, 58, 14); g.arcTo(250, 58, 6, 58, 14); g.arcTo(6, 58, 6, 6, 14); g.arcTo(6, 6, 250, 6, 14); g.fill();
-    g.fillStyle = '#fff'; g.font = '600 30px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(name, 128, 33); const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding;
-    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false, sizeAttenuation: false, fog: false, toneMapped: false })); sp.scale.set(.2, .05, 1); return sp; }; // same size on screen near or far, so the name stays readable
+  // each name sits in a round white speech bubble with a little tail pointing down at the car
+  const label = name => { const c = document.createElement('canvas'); c.width = 320; c.height = 120; const g = c.getContext('2d');
+    g.font = '800 40px "Arial Rounded MT Bold", "Nunito", system-ui, sans-serif'; const tw = Math.min(280, g.measureText(name).width), w = tw + 44, x0 = (320 - w) / 2, y0 = 8, h = 76, r = 34, cx = 160;
+    g.beginPath(); g.moveTo(x0 + r, y0); g.arcTo(x0 + w, y0, x0 + w, y0 + h, r); g.arcTo(x0 + w, y0 + h, x0, y0 + h, r); g.lineTo(cx + 13, y0 + h); g.lineTo(cx, y0 + h + 22); g.lineTo(cx - 13, y0 + h); g.arcTo(x0, y0 + h, x0, y0, r); g.arcTo(x0, y0, x0 + w, y0, r); g.closePath();
+    g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = 8; g.shadowOffsetY = 3; g.fillStyle = '#fff'; g.fill(); g.shadowColor = 'transparent'; g.lineWidth = 4; g.strokeStyle = '#1d3b5c'; g.stroke();
+    g.fillStyle = '#1d3b5c'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(name, cx, y0 + h / 2 + 2, 280); const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding;
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false, sizeAttenuation: false, fog: false, toneMapped: false })); sp.scale.set(.2, .075, 1); sp.center.set(.5, 0); return sp; }; // same size on screen near or far, tail at the bottom
   const removeOne = id => { const r = R.get(id); if (r) { scene.remove(r.car.grp); R.delete(id); } };
   const clearAll = () => { for (const id of [...R.keys()]) removeOne(id); };
   function connect() { if (!BASE || !st.name || ws) return; zone = zoneOf(S.x); let w; try { w = new WebSocket(BASE.replace(/^http/, 'ws') + '/ws?x=' + Math.round(S.x)); } catch (_) { retryAt = performance.now() + retry * 1000; return; } ws = w; log('connect zone ' + zone);
@@ -3074,7 +3078,7 @@ const MP = (() => {
   function hi() { if (ws && ws.readyState === 1) ws.send(JSON.stringify({ t: 'hi', name: st.name, car: S.car, col: S.col })); }
   function on(m) {
     if (m.t === 'w') { retry = 2; hi(); setBadge(); }
-    else if (m.t === 'j') { removeOne(m.id); const car = buildCar(m.car % CARS.length, m.col % PAINT.length, false), lb = label(m.name); lb.position.set(0, 2.8, 0); car.grp.add(lb); car.grp.visible = false; scene.add(car.grp); R.set(m.id, { name: m.name, car, buf: [], seen: performance.now() }); }
+    else if (m.t === 'j') { removeOne(m.id); const car = buildCar(m.car % CARS.length, m.col % PAINT.length, false), lb = label(m.name); lb.position.set(0, 2.3, 0); car.grp.add(lb); car.grp.visible = false; scene.add(car.grp); R.set(m.id, { name: m.name, car, buf: [], seen: performance.now() }); }
     else if (m.t === 'p') { const r = R.get(m.id); if (!r) return; if (performance.now() - r.seen > 2000) r.buf.length = 0; r.buf.push({ t: performance.now(), x: m.x, y: m.y, h: m.h, v: m.v }); if (r.buf.length > 20) r.buf.shift(); r.seen = performance.now(); }
     else if (m.t === 'l') removeOne(m.id);
     else if (m.t === 'e' && m.why === 'name') { msg('That name can\'t be used online. Try another one.'); stop(); } }
