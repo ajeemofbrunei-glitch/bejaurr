@@ -12,6 +12,7 @@ const open = async (name, at, car) => { const browser = await chromium.launch(AR
   return { browser, page, errs }; };
 const info = async P => P.page.evaluate(() => ({ st: window.__mp.st(), online: !!(window.__mp.ws && window.__mp.ws.readyState === 1), others: [...window.__mp.R.values()].map(r => ({ name: r.name, vis: r.car.grp.visible, at: r.car.grp.position.toArray().map(v => Math.round(v)) })), badge: (document.getElementById('onlBadge') || {}).textContent, log: window.__mp.LOG.slice(-12), pos: [Math.round(window.__S ? 0 : 0)], msg: document.getElementById('onlMsg').textContent }));
 const A = await open('Ajeem', '1418,1148,2.786', 'sedan'), B = await open('Hadi', '1413.1,1153.1,2.786', 'hatchback');
+await A.page.evaluate(() => { const i = document.getElementById('plIn'); i.value = 'ajm 75'; i.dispatchEvent(new Event('input')); }); await A.page.waitForTimeout(800);
 await A.page.evaluate(() => { document.getElementById('garage').dataset.step = '1'; }); await A.page.waitForTimeout(800); await A.page.screenshot({ path: 'shot-mp-news1.png', timeout: 90000 });
 await A.page.evaluate(() => document.getElementById('newsB').click()); await A.page.waitForTimeout(800); await A.page.screenshot({ path: 'shot-mp-news2.png', timeout: 90000 });
 await A.page.evaluate(() => { document.getElementById('newsX').click(); document.getElementById('garage').dataset.step = '3'; });
@@ -44,6 +45,7 @@ await B.page.screenshot({ path: 'shot-mp-convoy.png', timeout: 90000 }); await B
 await A.page.evaluate(() => { window.__mp.FR.close(); window.__mp.CHAT.open('g'); const i = document.getElementById('chatIn'); i.value = 'Convoy jalan ke KB!'; document.getElementById('chatSend').click(); document.getElementById('sigR').click(); });
 await B.page.waitForTimeout(5000);
 console.log('B convoy pop-up:', await B.page.evaluate(() => { const t = document.getElementById('chatToast'); return t.hidden ? '(none)' : t.textContent; }));
+console.log('B sees A plate:', await B.page.evaluate(() => [...window.__mp.R.values()].map(r => r.name + ' plate ' + r.plate + ' meshes ' + (r.car.plates || []).length).join(', ')));
 console.log('B sees A signal:', await B.page.evaluate(() => [...window.__mp.R.values()].map(r => r.name + ' sig ' + r.sig).join(', ')));
 await B.page.evaluate(() => document.getElementById('chatToast').click()); await B.page.waitForTimeout(1500);
 await Promise.all([A.page.screenshot({ path: 'shot-mp-signal1.png', timeout: 90000 }), B.page.screenshot({ path: 'shot-mp-signal2.png', timeout: 90000 })]);
@@ -91,4 +93,5 @@ console.log('C opened with code', JSON.stringify(r)); await C.page.screenshot({ 
   for (const [w, h, tag] of [[412, 915, 'tall'], [1100, 820, 'wide']]) { await P.page.setViewportSize({ width: w, height: h });
     await P.page.evaluate(() => { if (!document.body.classList.contains('ingarage')) document.getElementById('bCar').click(); else document.getElementById('garage').dataset.step = '2'; }); await P.page.waitForTimeout(4000); await P.page.screenshot({ path: `shot-mp-pick-car-${tag}.png`, timeout: 90000 });
     await P.page.evaluate(() => { document.getElementById('next2').click(); const b = document.querySelector('[data-route="kb-jer"]'); if (b) b.click(); }); await P.page.waitForTimeout(6000); await P.page.screenshot({ path: `shot-mp-pick-route-${tag}.png`, timeout: 90000 }); }
+  await P.page.setViewportSize({ width: 412, height: 915 }); await P.page.evaluate(() => { document.getElementById('garage').dataset.step = '2'; const i = document.getElementById('plIn'); i.value = 'BJR 1'; i.dispatchEvent(new Event('input')); }); await P.page.waitForTimeout(2500); await P.page.screenshot({ path: 'shot-mp-plate-picker.png', timeout: 90000 });
   console.log('picker errors', P.errs.slice(0, 4)); await P.browser.close(); }

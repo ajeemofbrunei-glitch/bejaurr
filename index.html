@@ -84,6 +84,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .pvTag{position:absolute;left:12px;top:12px;padding:5px 12px;border-radius:12px;background:rgba(5,20,31,.7);border:1px solid rgba(255,255,255,.2);font-size:13px;font-weight:700}
 .pvFoot{position:absolute;left:0;right:0;bottom:10px;text-align:center}.pvFoot b{display:block;font-size:20px;font-weight:800}.pvFoot i{display:block;font-style:normal;font-size:13px;opacity:.85}
 .pvFoot #cols{justify-content:center;margin:8px 8px 0;gap:6px}.pvFoot #cols button{width:32px;height:32px}
+.plRow{display:flex;gap:10px;align-items:center;margin-bottom:10px}.plRow input{flex:1;min-width:0;padding:11px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.35);color:#fff;font:inherit;font-size:17px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}.plPrev{flex:none;min-width:116px;padding:6px 12px;border-radius:6px;background:#0b0b0d;border:2px solid #e8e8e8;color:#f4f4f4;font-weight:800;font-size:20px;letter-spacing:.06em;text-align:center;white-space:pre}.plPrev.empty{opacity:.35}
 .side .lh{font-size:12px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;opacity:.7;margin:2px 2px 6px}
 #garage[data-step="2"] #cars{flex-direction:column;overflow:visible}#garage[data-step="2"] #cars button{width:100%;display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:center}
 #cars .sw{grid-row:1/4;width:30px;height:30px;border-radius:50%;border:2px solid rgba(255,255,255,.5)}
@@ -259,7 +260,7 @@ body.incab #gauge{display:none!important}
 body.ingarage .hud,body.ingarage #lp,body.ingarage #lookB,body.ingarage #rtbCard,body.ingarage #radioList,body.ingarage #gauge{display:none!important}
 </style>
 </head>
-<body>
+<body class="ingarage">
 <div id="updBar" hidden><span>A new version of Bejaurr is ready</span><button id="updGo" type="button">Update</button><button id="updX" type="button" aria-label="Later">&#10005;</button></div>
 <div id="newsSheet" hidden><div class="frCard"><div class="frTop"><span class="frIco"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.4 5 5.6.8-4 3.9 1 5.5L12 15.6 7 18.2l1-5.5-4-3.9 5.6-.8z" fill="currentColor"/></svg></span><b>What's new</b><button id="newsX" type="button" aria-label="Close what's new">&#10005;</button></div><div class="frPanes" id="newsList"></div></div></div>
 <button id="talk" class="hud" type="button" hidden aria-label="Hold to talk"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Hold</span></button><div id="talkWho" class="hud" hidden></div>
@@ -368,7 +369,7 @@ body.ingarage .hud,body.ingarage #lp,body.ingarage #lookB,body.ingarage #rtbCard
     <div class="sh"><span class="stepno">Step 1 of 2</span><h2>Choose your car</h2></div>
     <p id="gtext">Pick a car and a road, then drive real Brunei roads from Kuala Belait through Seria, Tutong and Jerudong to Bandar, laid out from OpenStreetMap data. Brunei drives on the left.</p>
     <div class="pick"><div class="pv" id="pv"><span class="pvTag" id="pvTag"></span><div class="pvFoot"><b id="pvName"></b><i id="pvSpec"></i><div id="cols" role="group" aria-label="Colour"></div></div></div>
-    <div class="side"><div class="lh">Cars</div><div id="cars" role="group" aria-label="Car"></div></div></div>
+    <div class="side"><div class="lh">Number plate</div><label class="plRow"><input id="plIn" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="e.g. BJR 1"><span class="plPrev" id="plPrev">BJR 1</span></label><div class="lh">Cars</div><div id="cars" role="group" aria-label="Car"></div></div></div>
     <div class="nav"><button id="next2" class="big">Next: choose a road</button></div>
     </div>
     <div class="step" id="st3">
@@ -1568,7 +1569,21 @@ function ensureExtra(k) {
     } catch (e) { toast('Could not load the ' + c.name); }
   })();
 }
-function setPlayerCar() { ensureExtra(S.car); if (player) scene.remove(player.grp); player = buildCar(S.car, S.col, true); player.grp.add(headLight, headTarget, carFill, ...headGlows); headGlows.forEach((g, i) => g.position.set(CARS[S.car].L / 2 + .12, CARS[S.car].ly, (i ? 1 : -1) * (CARS[S.car].W / 2 - .32))); carFill.position.set(-1.2, 3.6, 0); headLight.position.set(CARS[S.car].L / 2, CARS[S.car].ly, 0); headTarget.position.set(25, -1, 0); headLight.target = headTarget; scene.add(player.grp); refreshGarage(); }
+// number plates: the player's own text, white on black like Brunei plates, on the front and back bumpers
+const PLATE = { t: (() => { try { return localStorage.getItem('bejaurr.plate') || ''; } catch (_) { return ''; } })(), tex: new Map() };
+const cleanPlate = v => String(v || '').toUpperCase().replace(/[^A-Z0-9 ]/g, '').replace(/\s+/g, ' ').replace(/^ /, '').slice(0, 8);
+function plateMat(t) { let m = PLATE.tex.get(t); if (m) return m; const c = document.createElement('canvas'); c.width = 256; c.height = 64; const g = c.getContext('2d');
+  g.fillStyle = '#0b0b0d'; g.fillRect(0, 0, 256, 64); g.strokeStyle = '#e8e8e8'; g.lineWidth = 3; g.strokeRect(5, 5, 246, 54);
+  g.fillStyle = '#f4f4f4'; g.textAlign = 'center'; g.textBaseline = 'middle'; let fs = 44; g.font = `800 ${fs}px Barlow, system-ui, sans-serif`; while (g.measureText(t).width > 228 && fs > 20) { fs -= 2; g.font = `800 ${fs}px Barlow, system-ui, sans-serif`; } g.fillText(t, 128, 34);
+  const tx = new THREE.CanvasTexture(c); tx.anisotropy = 4; m = new THREE.MeshBasicMaterial({ map: tx, color: 0xd6d6d6, side: THREE.DoubleSide }); PLATE.tex.set(t, m); if (PLATE.tex.size > 40) PLATE.tex.delete(PLATE.tex.keys().next().value); return m; }
+const plateGeo = new THREE.PlaneGeometry(.46, .115);
+function addPlates(car, t) { if (!car) return; if (car.plates) for (const p of car.plates) car.grp.remove(p); car.plates = []; t = cleanPlate(t).trim(); if (!t) return;
+  if (!car.plateAt) { const g = car.grp, p0 = g.position.clone(), q0 = g.quaternion.clone(); g.position.set(0, 0, 0); g.quaternion.identity(); g.updateMatrixWorld(true); // measure the body where it was built
+    const bb = new THREE.Box3().setFromObject(car.body || g), c = car.spec || {}, y0 = isFinite(bb.min.y) ? bb.min.y : 0, hy = isFinite(bb.max.y) ? bb.max.y - y0 : 1.4;
+    car.plateAt = { fx: isFinite(bb.max.x) ? bb.max.x : (c.L || 4) / 2, rx: isFinite(bb.min.x) ? bb.min.x : -(c.L || 4) / 2, y: y0 + Math.max(.3, Math.min(.62, hy * .3)) }; g.position.copy(p0); g.quaternion.copy(q0); g.updateMatrixWorld(true); }
+  const { fx, rx, y } = car.plateAt, mat = plateMat(t);
+  for (const [x, ry] of [[fx + .015, Math.PI / 2], [rx - .015, -Math.PI / 2]]) { const m = new THREE.Mesh(plateGeo, mat); m.position.set(x, y, 0); m.rotation.y = ry; car.grp.add(m); car.plates.push(m); } }
+function setPlayerCar() { ensureExtra(S.car); if (player) scene.remove(player.grp); player = buildCar(S.car, S.col, true); addPlates(player, PLATE.t); player.grp.add(headLight, headTarget, carFill, ...headGlows); headGlows.forEach((g, i) => g.position.set(CARS[S.car].L / 2 + .12, CARS[S.car].ly, (i ? 1 : -1) * (CARS[S.car].W / 2 - .32))); carFill.position.set(-1.2, 3.6, 0); headLight.position.set(CARS[S.car].L / 2, CARS[S.car].ly, 0); headTarget.position.set(25, -1, 0); headLight.target = headTarget; scene.add(player.grp); refreshGarage(); }
 const startAt = () => { const a = [144, -771], b = [-260, -635]; const h = Math.atan2(b[1] - a[1], b[0] - a[0]); S.h = h; S.x = a[0] + (b[0] - a[0]) * .2 + Math.sin(h) * 1.9; S.y = a[1] + (b[1] - a[1]) * .2 - Math.cos(h) * 1.9; S.v = 0; S.steer = 0; };
 startAt();
 
@@ -2929,6 +2944,9 @@ const est0to100 = c => { let v = 0, t = 0; const cd = (.4 * c.acc - .25) / (c.vm
 $('cars').innerHTML = CARS.map((c, i) => `<button data-car="${i}" aria-pressed="false"><span class="sw"></span><b>${c.name}</b><i>${c.sub}</i><span>Top ${Math.round(c.vmax * 3.6)} km/h · 0–100 in ${est0to100(c).toFixed(1)} s</span></button>`).join('');
 $('cols').innerHTML = PAINT.map((c, i) => `<button data-col="${i}" aria-pressed="false" aria-label="${PAINT_NAMES[i]}" style="background:#${c.toString(16).padStart(6, '0')}"></button>`).join('');
 $('cars').addEventListener('click', e => { const b = e.target.closest('[data-car]'); if (b) { S.car = +b.dataset.car; setPlayerCar(); MP.carChanged(); } });
+{ const pi = $('plIn'), show = () => { const t = PLATE.t.trim(); $('plPrev').textContent = t || 'No plate'; $('plPrev').classList.toggle('empty', !t); };
+  pi.value = PLATE.t; show(); let pt = 0;
+  pi.addEventListener('input', () => { const v = cleanPlate(pi.value); if (v !== pi.value) pi.value = v; PLATE.t = v; try { localStorage.setItem('bejaurr.plate', v.trim()); } catch (_) {} show(); clearTimeout(pt); pt = setTimeout(() => { addPlates(player, PLATE.t); MP.carChanged(); }, 350); }); }
 $('cols').addEventListener('click', e => { const b = e.target.closest('[data-col]'); if (b) { S.col = +b.dataset.col; setPlayerCar(); MP.carChanged(); } });
 function refreshGarage() { const hex = '#' + PAINT[S.col].toString(16).padStart(6, '0'), c = CARS[S.car]; for (const b of document.querySelectorAll('[data-car]')) { b.setAttribute('aria-pressed', +b.dataset.car === S.car); const sw = b.querySelector('.sw'); if (sw) sw.style.background = +b.dataset.car === S.car ? hex : 'rgba(255,255,255,.12)'; }
   if (c) { $('pvName').textContent = c.name + ' · ' + PAINT_NAMES[S.col]; $('pvSpec').textContent = 'Top ' + Math.round(c.vmax * 3.6) + ' km/h · 0–100 in ' + est0to100(c).toFixed(1) + ' s'; $('pvTag').textContent = c.sub; } for (const b of document.querySelectorAll('[data-col]')) b.setAttribute('aria-pressed', +b.dataset.col === S.col); }
@@ -3211,17 +3229,17 @@ const MP = (() => {
     g.fillStyle = friend ? '#0f5f33' : '#1d3b5c'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(name, cx, y0 + h / 2 + 2, 280); const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding;
     const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false, sizeAttenuation: false, fog: false, toneMapped: false })); sp.scale.set(.2, .075, 1); sp.center.set(.5, 0); return sp; }; // same size on screen near or far, tail at the bottom
   // another player's car: the same model they drive (a downloaded one is fetched, and swapped in when it arrives), their name bubble and blinkers
-  const makeRemote = (k, col, name, friend) => { const car = buildCar(k, col, false), lb = label(name, friend); lb.position.set(0, 2.3, 0); car.grp.add(lb); const sp0 = car.spec || CARS[k];
+  const makeRemote = (k, col, name, friend, plate) => { const car = buildCar(k, col, false); addPlates(car, plate); const lb = label(name, friend); lb.position.set(0, 2.3, 0); car.grp.add(lb); const sp0 = car.spec || CARS[k];
     car.blink = [0, 1, 2, 3].map(i => { const b = new THREE.Sprite(hazMat); b.scale.set(.9, .9, .9); b.position.set((i < 2 ? 1 : -1) * (sp0.L / 2 - .05), sp0.ly || .8, (i % 2 ? 1 : -1) * (sp0.W / 2 - .1)); b.visible = false; car.grp.add(b); return b; }); car.grp.visible = false; scene.add(car.grp); return car; };
   const removeOne = id => { const r = R.get(id); if (r) { scene.remove(r.car.grp); R.delete(id); } };
   const clearAll = () => { for (const id of [...R.keys()]) removeOne(id); };
   function connect() { if (!BASE || !st.name || ws) return; zone = zoneOf(S.x); let w; try { w = new WebSocket(BASE.replace(/^http/, 'ws') + '/ws?x=' + Math.round(S.x)); } catch (_) { retryAt = performance.now() + retry * 1000; return; } ws = w; log('connect zone ' + zone);
     w.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch (_) { return; } if (m.t !== 'p') log('got ' + m.t + (m.room ? ' ' + m.room : '') + (m.name ? ' ' + m.name : '')); on(m); };
     w.onclose = e => { log('closed ' + e.code + ' ' + (e.reason || '')); if (ws !== w) return; ws = null; clearAll(); if (wanted) { retryAt = performance.now() + retry * 1000; retry = Math.min(60, retry * 2); } setBadge(); }; w.onerror = () => {}; }
-  function hi() { if (ws && ws.readyState === 1) ws.send(JSON.stringify({ t: 'hi', code: st.code, car: S.car, col: S.col })); }
+  function hi() { if (ws && ws.readyState === 1) ws.send(JSON.stringify({ t: 'hi', code: st.code, car: S.car, col: S.col, plate: PLATE.t.trim() })); }
   function on(m) {
     if (m.t === 'w') { retry = 2; hi(); setBadge(); }
-    else if (m.t === 'j') { removeOne(m.id); const k = m.car % CARS.length; ensureExtra(k); R.set(m.id, { name: m.name, k, col: m.col % PAINT.length, car: makeRemote(k, m.col % PAINT.length, m.name, m.friend), buf: [], seen: performance.now(), friend: !!m.friend, model: !!MODELS[k] }); }
+    else if (m.t === 'j') { removeOne(m.id); const k = m.car % CARS.length; ensureExtra(k); R.set(m.id, { name: m.name, k, col: m.col % PAINT.length, car: makeRemote(k, m.col % PAINT.length, m.name, m.friend, m.plate), plate: m.plate || '', buf: [], seen: performance.now(), friend: !!m.friend, model: !!MODELS[k] }); }
     else if (m.t === 'c' || m.t === 'cs' || m.t === 'gm') CHAT.got(m);
     else if (m.t === 'vm') VOICE.got(m);
     else if (m.t === 'e' && m.why === 'noconvoy') toast('You\'re not in a convoy now.', 2.5);
@@ -3395,7 +3413,7 @@ const MP = (() => {
     if (ws && ws.readyState === 1) { if (running && now - sendT > 100) { sendT = now; ws.send(JSON.stringify({ t: 'p', x: Math.round(S.x * 10) / 10, y: Math.round(S.y * 10) / 10, h: Math.round(S.h * 1000) / 1000, v: Math.round(S.v * 10) / 10, s: ACC.hazard ? 2 : SIG.s })); }
       const z = zoneOf(S.x); if (z !== zone && Math.abs(S.x - ZB[Math.min(z, zone)]) > 800) { const w = ws; ws = null; clearAll(); try { w.close(); } catch (_) {} retryAt = 0; } }
     const tr = now - 150;
-    for (const [id, r] of R) { if (!r.model && MODELS[r.k]) { r.model = true; scene.remove(r.car.grp); r.car = makeRemote(r.k, r.col, r.name, r.friend); } const g = r.car.grp; if (now - r.seen > 10000) { g.visible = false; r.near = false; continue; } const b = r.buf; if (!b.length) { g.visible = false; r.near = false; continue; }
+    for (const [id, r] of R) { if (!r.model && MODELS[r.k]) { r.model = true; scene.remove(r.car.grp); r.car = makeRemote(r.k, r.col, r.name, r.friend, r.plate); } const g = r.car.grp; if (now - r.seen > 10000) { g.visible = false; r.near = false; continue; } const b = r.buf; if (!b.length) { g.visible = false; r.near = false; continue; }
       let a = b[0], c = b[b.length - 1]; for (let i = 1; i < b.length; i++) if (b[i].t >= tr) { a = b[i - 1]; c = b[i]; break; }
       let x, y, h; if (tr >= c.t) { const e = Math.min(.5, (tr - c.t) / 1000); x = c.x + Math.cos(c.h) * c.v * e; y = c.y + Math.sin(c.h) * c.v * e; h = c.h; }
       else { const k = clamp((tr - a.t) / ((c.t - a.t) || 1), 0, 1); x = a.x + (c.x - a.x) * k; y = a.y + (c.y - a.y) * k; let dh = c.h - a.h; dh = Math.atan2(Math.sin(dh), Math.cos(dh)); h = a.h + dh * k; }
