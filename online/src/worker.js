@@ -1,6 +1,8 @@
 // Bejaurr online server for Cloudflare Workers: a lobby that hands out rooms by map zone, rooms that pass car positions on, and player accounts.
 import { DurableObject } from 'cloudflare:workers';
 import { zoneOf, ROOM_MAX, cleanName, cleanCar, cleanChat, makeLimiter, allow, believable, nearest, newCode, splitCode, hashSecret } from './core.js';
+// number plates: up to 8 capital letters, numbers and spaces; one with a rude word is left off
+const cleanPlate = v => { const t = String(v || '').toUpperCase().replace(/[^A-Z0-9 ]/g, '').replace(/\s+/g, ' ').trim().slice(0, 8); return t && !cleanChat(t.toLowerCase()).includes('*') ? t : ''; };
 const ORIGINS = ['https://ajeemofbrunei-glitch.github.io'];
 const cors = (req, env) => { const o = req.headers.get('Origin') || ''; const ok = ORIGINS.includes(o) || (env.DEV === '1'); return { 'Access-Control-Allow-Origin': ok ? o || '*' : ORIGINS[0], 'Access-Control-Allow-Methods': 'POST, GET, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Vary': 'Origin' }; };
 const json = (req, env, o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { 'Content-Type': 'application/json', ...cors(req, env) } });
@@ -71,10 +73,10 @@ export class Room extends DurableObject {
     if (m.t === 'hi') { // the private code proves who is driving; the name shown is the account's own
       const acc = await this.env.ACCOUNTS.get(this.env.ACCOUNTS.idFromName('accounts')).who(m.code); if (!acc) { ws.send(JSON.stringify({ t: 'e', why: 'code' })); return; }
       if (!this.players.has(P.id)) return;
-      Object.assign(P, { name: acc.name, fr: acc.friends, aid: acc.id, ...cleanCar(m.car, m.col) }); ws.serializeAttachment({ id: P.id, room: this.room, name: P.name, car: P.car, col: P.col, fr: P.fr, aid: P.aid });
+      Object.assign(P, { name: acc.name, fr: acc.friends, aid: acc.id, ...cleanCar(m.car, m.col), plate: cleanPlate(m.plate) }); ws.serializeAttachment({ id: P.id, room: this.room, name: P.name, car: P.car, col: P.col, fr: P.fr, aid: P.aid, plate: P.plate });
       for (const o of this.players.values()) { if (o === P || !o.name) continue; const friend = isFriend(P, o);
-        try { o.ws.send(JSON.stringify({ t: 'j', id: P.id, name: P.name, car: P.car, col: P.col, friend })); } catch (_) {}
-        ws.send(JSON.stringify({ t: 'j', id: o.id, name: o.name, car: o.car, col: o.col, friend })); }
+        try { o.ws.send(JSON.stringify({ t: 'j', id: P.id, name: P.name, car: P.car, col: P.col, plate: P.plate || '', friend })); } catch (_) {}
+        ws.send(JSON.stringify({ t: 'j', id: o.id, name: o.name, car: o.car, col: o.col, plate: o.plate || '', friend })); }
       return; }
     if (m.t === 'c' && P.name) { if (now - (P.chatT || 0) < 700) return; const to = this.players.get(m.to), text = cleanChat(m.text);
       if (!to || to === P || !to.name || !text || !isFriend(P, to)) return; P.chatT = now;
