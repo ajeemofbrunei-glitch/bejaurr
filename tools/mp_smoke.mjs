@@ -11,13 +11,21 @@ const open = async (name, at, car) => { const browser = await chromium.launch(AR
   if (name) await page.evaluate(n => { const c = document.getElementById('onlOn'); c.checked = true; c.dispatchEvent(new Event('change')); document.getElementById('onlName').value = n; }, name);
   return { browser, page, errs }; };
 const info = async P => P.page.evaluate(() => ({ st: window.__mp.st(), online: !!(window.__mp.ws && window.__mp.ws.readyState === 1), others: [...window.__mp.R.values()].map(r => ({ name: r.name, vis: r.car.grp.visible, at: r.car.grp.position.toArray().map(v => Math.round(v)) })), badge: (document.getElementById('onlBadge') || {}).textContent, log: window.__mp.LOG.slice(-12), pos: [Math.round(window.__S ? 0 : 0)], msg: document.getElementById('onlMsg').textContent }));
-const A = await open('Ajeem', '1418,1148,2.786', 'sedan'), B = await open('Hadi', '1394.5,1156.7,2.786', 'hatchback');
+const A = await open('Ajeem', '1418,1148,2.786', 'sedan'), B = await open('Hadi', '1413.1,1153.1,2.786', 'hatchback');
 await B.page.evaluate(() => document.getElementById('go').click()); await A.page.evaluate(() => document.getElementById('go').click());
 // the test machine draws three games in software, so wait until each player sees the other (up to 4 minutes)
 for (let t = 0; t < 48; t++) { await A.page.waitForTimeout(5000); const a = await info(A), b = await info(B); if (t % 4 === 0) console.log('wait', t * 5, 's', a.badge, '|', b.badge); if (a.others.some(o => o.vis) && b.others.some(o => o.vis)) { console.log('both see each other after', t * 5, 's'); break; } }
 await A.page.waitForTimeout(4000);
 const ia = await info(A), ib = await info(B); console.log('A', JSON.stringify(ia)); console.log('B', JSON.stringify(ib)); console.log('A errors', A.errs.slice(0, 5)); console.log('B errors', B.errs.slice(0, 5));
-await A.page.screenshot({ path: 'shot-mp-player1.png', timeout: 90000 }); await B.page.screenshot({ path: 'shot-mp-player2.png', timeout: 90000 });
+const near = P => P.page.evaluate(() => [...window.__mp.R.values()].filter(r => r.near).map(r => r.name).join(',') + ' | ' + document.getElementById('onlBadge').textContent);
+console.log('just before pictures: A sees', await near(A), '; B sees', await near(B));
+await Promise.all([A.page.screenshot({ path: 'shot-mp-player1.png', timeout: 90000 }), B.page.screenshot({ path: 'shot-mp-player2.png', timeout: 90000 })]);
+await A.page.waitForTimeout(8000); console.log('after pictures: A sees', await near(A), '; B sees', await near(B));
+// a player who goes quiet for over 10 s (phone busy, app switched) is hidden, then shown again when they come back
+await A.page.evaluate(() => { window.__mp.ws.__send = window.__mp.ws.send; window.__mp.ws.send = () => {}; }); await A.page.waitForTimeout(14000);
+console.log('A quiet for 14 s: B sees', await near(B));
+await A.page.evaluate(() => { window.__mp.ws.send = window.__mp.ws.__send; }); await A.page.waitForTimeout(8000);
+console.log('A back: B sees', await near(B));
 await B.browser.close();
 await A.page.waitForTimeout(13000); console.log('A after player 2 left', JSON.stringify(await info(A)));
 await A.browser.close();
