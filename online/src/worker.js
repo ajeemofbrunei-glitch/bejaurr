@@ -30,17 +30,17 @@ export default {
 
 // the lobby keeps how many players each room has, and fills the emptiest room of the player's zone first
 export class Lobby extends DurableObject {
-  constructor(ctx, env) { super(ctx, env); this.counts = new Map(); this.pres = new Map(); }
+  constructor(ctx, env) { super(ctx, env); this.counts = new Map(); this.sql = ctx.storage.sql; this.sql.exec('CREATE TABLE IF NOT EXISTS pres (k TEXT PRIMARY KEY, x REAL, y REAL, h REAL, t INTEGER, room TEXT)'); } // kept on disk: the lobby can be unloaded between reports
   async pick(zone) {
     let best = null; for (let k = 0; k < 50; k++) { const name = 'z' + zone + '-' + k, n = this.counts.get(name) || 0; if (n < ROOM_MAX) { best = name; break; } }
     this.counts.set(best, (this.counts.get(best) || 0) + 1); return best; // counted now so a burst of joins spreads out; the room corrects it
   }
   async report(room, n) { if (n > 0) this.counts.set(room, n); else this.counts.delete(room); }
   // who is driving where, reported by each room every 20 s, so friends can see each other online
-  async seen(room, list) { const now = Date.now(), here = new Set();
-    for (const p of list) { const k = p.name.toLowerCase(); here.add(k); this.pres.set(k, { x: Math.round(p.x), y: Math.round(p.y), h: Math.round(p.h * 100) / 100, t: now, room }); }
-    for (const [k, v] of this.pres) if ((v.room === room && !here.has(k)) || now - v.t > 60000) this.pres.delete(k); }
-  async presence(names) { const now = Date.now(); return names.map(n => { const v = this.pres.get(String(n).toLowerCase()); return v && now - v.t < 45000 ? { online: true, x: v.x, y: v.y, h: v.h } : { online: false }; }); }
+  async seen(room, list) { const now = Date.now();
+    for (const p of list) this.sql.exec('INSERT OR REPLACE INTO pres VALUES (?, ?, ?, ?, ?, ?)', p.name.toLowerCase(), Math.round(p.x), Math.round(p.y), Math.round(p.h * 100) / 100, now, room);
+    this.sql.exec('DELETE FROM pres WHERE (room = ? AND t < ?) OR t < ?', room, now, now - 60000); } // drivers who left this room, or went quiet
+  async presence(names) { const now = Date.now(); return names.map(n => { const v = [...this.sql.exec('SELECT * FROM pres WHERE k = ?', String(n).toLowerCase())][0]; return v && now - v.t < 45000 ? { online: true, x: v.x, y: v.y, h: v.h } : { online: false }; }); }
 }
 
 const isFriend = (A, B) => !!((A.fr && B.name && A.fr.includes(B.name.toLowerCase())) || (B.fr && A.name && B.fr.includes(A.name.toLowerCase()))); // friendship is two-way
