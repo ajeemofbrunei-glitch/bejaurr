@@ -2326,6 +2326,12 @@ const BOARD = {}; // where the red name board stands, for the stores that have a
 let route = null, routeDirty = true; document.body.classList.add('ingarage');
 // what's new: newest first; a dot shows on the front page until the latest one has been read
 const NEWS = [
+  { v: '2026-12-26a', date: '26 Dec 2026', title: 'Over the bridge to Temburong', items: [
+    'Temburong: drive the Temburong Bridge across the bay to Bangar. Try Bandar → Bangar in Highway trips, or the Bangar town drive.',
+    'Every car now takes every colour, and friends see the car and colour you pick.',
+    'McDonald\'s: a paved car park and driveway in front of each restaurant.',
+    'Landscape: the steering wheel sits between the arrows, with each signal over its button. The engine is louder.',
+    'Walkie-talkie: when phones can\'t link directly, the voice now goes through the game server, a second late.'] },
   { v: '2026-12-25b', date: '25 Dec 2026, evening', title: 'Convoys, walkie-talkie and a new picker', items: [
     'Convoys: start one in Friends, invite up to 8 friends and share one chat anywhere on the map.',
     'Walkie-talkie: turn it on in the convoy, then hold the mic button to talk while you drive.',
@@ -3595,8 +3601,8 @@ function frame(now) {
   if (hudT <= 0) {
     hudT = .2; navUpdate(.2); $('kmh').textContent = Math.round(v * 3.6); $('gear').textContent = manualNow ? (S.gm < 0 ? 'R' : S.gm === 0 ? 'N' : String(S.gm)) : S.v < -.3 ? 'R' : v < .3 ? 'N' : 'D' + gear;
     $('iWipe').classList.toggle('on', S.wipe === 1 || (S.wipe === 0 && curWx > 1));
-    const rr = road || nearest(segs, S.x, S.y); $('rname').textContent = rr && rr.d < rr.s.w / 2 + 12 ? rr.s.name : 'Off road';
-    const rn = rr && rr.d < rr.s.w / 2 + 12 ? rr.s.name : 'Off road'; $('rchip').textContent = !rr || rn === 'Off road' ? '—' : rr.s.trunk ? 'HW' : /^(Simpang|Spg)/i.test(rn) ? 'SPG' : /^Lorong/i.test(rn) ? 'LRG' : 'JLN';
+    const rr = road || nearest(segs, S.x, S.y), lotHere = !(rr && rr.d < rr.s.w / 2 + 2) && inMcdLot(S.x, S.y) ? MCDB.reduce((a, b) => Math.hypot(b.x - S.x, b.y - S.y) < Math.hypot(a.x - S.x, a.y - S.y) ? b : a, MCDB[0]) : null;
+    const rn = lotHere ? lotHere.mcd + ' car park' : rr && rr.d < rr.s.w / 2 + 12 ? rr.s.name : 'Off road'; $('rname').textContent = rn; $('rchip').textContent = lotHere ? 'P' : !rr || rn === 'Off road' ? '—' : rr.s.trunk ? 'HW' : /^(Simpang|Spg)/i.test(rn) ? 'SPG' : /^Lorong/i.test(rn) ? 'LRG' : 'JLN';
     $('sNow').textContent = rn; $('sTrip').textContent = (S.trip / 1000).toFixed(1) + ' km'; $('sAvg').textContent = Math.round(S.tRun > 1 ? S.trip / S.tRun * 3.6 : 0) + ' km/h'; $('sMax').textContent = Math.round(S.vmaxSeen * 3.6) + ' km/h'; $('sHits').textContent = S.hits;
     nextT -= .2; if (nextT <= 0) { nextT = 1; const nx = nextRoad(rn); $('rnext').textContent = nx ? 'next ' + fmtD(nx.d) : '';
       if (route && !route.done) { const P = PLACES[route.to], dd = Math.hypot(P.x - S.x, P.y - S.y); $('rnext').textContent = P.name + ' ' + fmtD(dd); if (P.park ? !S.auto && Math.hypot(P.park.x - S.x, P.park.y - S.y) < 30 : dd < 350) { route.done = true; const secs = (performance.now() - route.t0) / 1000; toast('You reached ' + P.name + ' in ' + Math.floor(secs / 60) + ' min ' + Math.round(secs % 60) + ' s', 5); } } $('sNext').textContent = nx ? nx.name : '–'; $('sNextD').textContent = nx ? fmtD(nx.d) : ''; const d = new Date(), hh = (d.getUTCHours() + 8) % 24; $('sClock').textContent = S.time ? ['12:00', '18:40', '22:00'][curTime] : String(hh).padStart(2, '0') + ':' + String(d.getUTCMinutes()).padStart(2, '0'); $('sTime').textContent = TN[curTime] + (S.time ? '' : ' · live'); $('sWx').textContent = WN[curWx] + (S.wx === 4 ? ' · changing' : S.wx ? '' : ' · live'); }
