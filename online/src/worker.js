@@ -1,6 +1,6 @@
 // Bejaurr online server for Cloudflare Workers: a lobby that hands out rooms by map zone, rooms that pass car positions on, and player accounts.
 import { DurableObject } from 'cloudflare:workers';
-import { zoneOf, ROOM_MAX, cleanName, cleanCar, makeLimiter, allow, believable, nearest, newCode, splitCode, hashSecret } from './core.js';
+import { zoneOf, ROOM_MAX, cleanName, cleanCar, cleanChat, cleanGroup, makeLimiter, allow, believable, nearest, newCode, splitCode, hashSecret } from './core.js';
 const ORIGINS = ['https://ajeemofbrunei-glitch.github.io'];
 const cors = (req, env) => { const o = req.headers.get('Origin') || ''; const ok = ORIGINS.includes(o) || (env.DEV === '1'); return { 'Access-Control-Allow-Origin': ok ? o || '*' : ORIGINS[0], 'Access-Control-Allow-Methods': 'POST, GET, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Vary': 'Origin' }; };
 const json = (req, env, o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { 'Content-Type': 'application/json', ...cors(req, env) } });
@@ -60,10 +60,15 @@ export class Room extends DurableObject {
     let m; try { m = JSON.parse(msg); } catch (_) { return; }
     const now = Date.now();
     if (m.t === 'hi') { const name = cleanName(m.name); if (!name) { ws.send(JSON.stringify({ t: 'e', why: 'name' })); return; }
-      Object.assign(P, { name, ...cleanCar(m.car, m.col) }); ws.serializeAttachment({ id: P.id, room: this.room, name: P.name, car: P.car, col: P.col });
-      this.sendTo(P, others => others, { t: 'j', id: P.id, name: P.name, car: P.car, col: P.col });
-      for (const o of this.players.values()) if (o !== P && o.name) ws.send(JSON.stringify({ t: 'j', id: o.id, name: o.name, car: o.car, col: o.col }));
+      Object.assign(P, { name, grp: cleanGroup(m.grp), ...cleanCar(m.car, m.col) }); ws.serializeAttachment({ id: P.id, room: this.room, name: P.name, car: P.car, col: P.col, grp: P.grp });
+      // a player never learns another's friends code, only whether it matches theirs
+      for (const o of this.players.values()) { if (o === P || !o.name) continue; const friend = !!P.grp && P.grp === o.grp;
+        try { o.ws.send(JSON.stringify({ t: 'j', id: P.id, name: P.name, car: P.car, col: P.col, friend })); } catch (_) {}
+        ws.send(JSON.stringify({ t: 'j', id: o.id, name: o.name, car: o.car, col: o.col, friend })); }
       return; }
+    if (m.t === 'c' && P.name) { if (now - (P.chatT || 0) < 700) return; const to = this.players.get(m.to), text = cleanChat(m.text);
+      if (!to || to === P || !to.name || !text || !P.grp || P.grp !== to.grp) return; P.chatT = now;
+      try { to.ws.send(JSON.stringify({ t: 'c', from: P.id, name: P.name, text })); } catch (_) {} ws.send(JSON.stringify({ t: 'cs', to: to.id, text })); return; }
     if (m.t === 'p' && P.name) { const p = { x: +m.x, y: +m.y, h: +m.h, v: +m.v }, b = believable(P.p, p, now); if (!b) return;
       P.p = { ...p, t: now, jump: b === 'jump' ? now : (P.p && P.p.jump) || 0 };
       const out = JSON.stringify({ t: 'p', id: P.id, x: Math.round(p.x * 10) / 10, y: Math.round(p.y * 10) / 10, h: Math.round(p.h * 1000) / 1000, v: Math.round(p.v * 10) / 10 });
