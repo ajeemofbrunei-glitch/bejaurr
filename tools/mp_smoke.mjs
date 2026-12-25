@@ -21,8 +21,8 @@ const ia = await info(A), ib = await info(B); console.log('A', JSON.stringify(ia
 await A.page.evaluate(() => { document.getElementById('frName').value = 'hadi'; document.getElementById('frAddB').click(); }); await A.page.waitForTimeout(3000);
 console.log('A after adding:', await A.page.evaluate(() => document.getElementById('onlMsg').textContent));
 await B.page.evaluate(() => window.__mp.FR.load()); await B.page.waitForTimeout(3000);
-console.log('B request:', await B.page.evaluate(() => document.getElementById('frList').innerText.replace(/\n/g, ' | ')));
-await B.page.evaluate(() => document.querySelector('#frList [data-acc]').click()); await B.page.waitForTimeout(12000);
+console.log('B request:', await B.page.evaluate(() => document.getElementById('frReqList').innerText.replace(/\n/g, ' | ')));
+await B.page.evaluate(() => document.querySelector('#frReqList [data-acc]').click()); await B.page.waitForTimeout(12000);
 console.log('A bubbles:', await A.page.evaluate(() => [...window.__mp.R.values()].map(r => r.name + (r.friend ? ' (friend)' : '')).join(', ')));
 await A.page.evaluate(() => { const [id] = [...window.__mp.R.keys()]; window.__mp.CHAT.open(id); document.querySelector('#chatQuick button').click(); });
 await B.page.waitForTimeout(4000); console.log('B pop-up:', await B.page.evaluate(() => { const t = document.getElementById('chatToast'); return t.hidden ? '(none)' : t.textContent; }));
@@ -38,8 +38,9 @@ await A.page.evaluate(() => { window.__mp.ws.__send = window.__mp.ws.send; windo
 console.log('A quiet for 14 s: B sees', await near(B));
 await A.page.evaluate(() => { window.__mp.ws.send = window.__mp.ws.__send; }); await A.page.waitForTimeout(8000);
 console.log('A back: B sees', await near(B));
-await B.page.evaluate(() => { window.__mp.CHAT.close(); document.getElementById('bCar').click(); document.getElementById('garage').dataset.step = '3'; window.__mp.FR.load(); }); await B.page.waitForTimeout(5000);
-await B.page.evaluate(() => document.getElementById('frBox').scrollIntoView()); await B.page.screenshot({ path: 'shot-mp-friends.png', timeout: 90000 });
+await B.page.evaluate(() => { window.__mp.CHAT.close(); window.__mp.FR.open('list'); }); await B.page.waitForTimeout(5000);
+await B.page.screenshot({ path: 'shot-mp-friends.png', timeout: 90000 });
+await A.page.evaluate(() => window.__mp.FR.open('add')); await A.page.waitForTimeout(1500); await A.page.screenshot({ path: 'shot-mp-friends-add.png', timeout: 90000 }); await A.page.evaluate(() => window.__mp.FR.close());
 console.log('B friends list:', await B.page.evaluate(() => document.getElementById('frList').innerText.replace(/\n/g, ' | ')));
 // drive player 1 away first, so joining really moves player 2
 await B.page.evaluate(() => { const j = document.querySelector('#frList [data-join]'); if (j) j.click(); }); await B.page.waitForTimeout(12000);
