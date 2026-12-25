@@ -58,6 +58,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .splash{text-align:center;padding:0 8px}.splash h1{font-size:clamp(56px,16vw,96px)!important;margin-bottom:4px!important}.splash .tag{font-size:18px!important;opacity:.85;margin-bottom:34px!important}
 #lbar{height:8px;border-radius:4px;background:rgba(255,255,255,.14);overflow:hidden;max-width:420px;margin:0 auto 10px}#lfill{display:block;height:100%;width:3%;background:var(--acc);border-radius:4px;transition:width .4s}
 .splash #load{display:block;margin:0 0 26px!important;font-size:15px}
+#modes{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:min(92vw,520px);margin:8px auto 0}.mode{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:16px 16px 14px;border-radius:18px;background:rgba(8,26,38,.82);border:2px solid rgba(255,255,255,.16);color:#fff;min-height:104px;position:relative}.mode b{font-size:20px;font-weight:800}.mode i{font-style:normal;font-size:13px;opacity:.82;line-height:1.3}.mode.last{border-color:var(--acc);box-shadow:0 6px 24px rgba(255,184,28,.28)}.mode.last::after{content:'Last time';position:absolute;top:-10px;right:12px;background:var(--acc);color:#1d1400;font-size:11px;font-weight:800;padding:2px 8px;border-radius:9px}.mode:disabled{opacity:.4}#onl>label{display:none}
 .big{background:var(--acc);color:#1d1400;font-weight:800;font-size:20px;height:56px;padding:0 30px;border-radius:16px;box-shadow:0 6px 24px rgba(255,184,28,.35)}.big:disabled{opacity:.35;box-shadow:none}
 #garage .sh{display:flex;align-items:center;gap:10px;margin-bottom:6px;flex-wrap:wrap}#garage .sh h2{margin:0;font-size:26px;font-weight:800;width:100%}
 .stepno{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--acc);font-weight:700}
@@ -366,7 +367,8 @@ body.ingarage .hud,body.ingarage #lp,body.ingarage #lookB,body.ingarage #rtbCard
     <div class="step" id="st1">
       <div class="splash"><h1>Bejaurr<em>.</em></h1><p class="tag">Real Brunei roads, jangan ambil abis</p>
       <div id="lbar"><i id="lfill"></i></div><span id="load">Loading the 3D engine…</span>
-      <button id="next1" class="big" disabled>Start</button>
+      <button id="next1" class="big" disabled hidden>Start</button>
+      <div id="modes" role="group" aria-label="How do you want to drive?"><button id="mFree" class="mode" disabled><b>Free roam</b><i>Drive alone with normal traffic</i></button><button id="mOnl" class="mode" disabled><b>Online</b><i>Drive with friends and other players</i></button></div>
       <button id="newsB" class="newsB" type="button"><i id="newsDot" hidden></i><span><b>What's new</b><em id="newsLine"></em></span><span aria-hidden="true">&#8250;</span></button></div>
     </div>
     <div class="step" id="st2">
@@ -2443,6 +2445,10 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.se
   $('updGo').onclick = async () => { $('updGo').textContent = 'Updating…'; try { await fetch(location.pathname, { cache: 'reload' }); } catch (_) {} location.reload(); };
   $('updX').onclick = () => { $('updBar').hidden = true; };
   check(); setInterval(check, 180000); document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); }); }
+// Bandar is being rebuilt: its routes stay listed but can't be picked until the new Bandar is ready. Set to false to open them again.
+const BANDAR_CLOSED = false;
+if (BANDAR_CLOSED) for (const r of ROUTES) if (r.from === 'bandar' || r.to === 'bandar') { r.soon = true; r.sub = 'Bandar is being rebuilt. Back soon.'; }
+if (BANDAR_CLOSED && ROUTES.some(r => r.id === S.route && r.soon)) S.route = 'free';
 const RG = { go: '', town: 'Town drives', trip: 'Highway trips' }, rcard = r => `<button data-route="${r.id}" aria-pressed="false"${r.soon ? ' disabled' : ''}><b>${r.name}</b><i>${r.sub}</i></button>`;
 const drawRoutes = sel => { let h = '', g0 = null; for (const r of ROUTES) { if (r.g === 'trip' && ROUTES.indexOf(ROUTES.find(q => q.id === r.pair)) < ROUTES.indexOf(r) ) continue;
     const show = r.g === 'trip' && sel === r.pair ? ROUTES.find(q => q.id === r.pair) : r;
@@ -2775,7 +2781,7 @@ function togglePause(force) {
   if (actx) { if (S.paused) actx.suspend().catch(() => {}); else actx.resume().catch(() => {}); }
   if (radioEl) { if (S.paused) radioEl.pause(); else if (radioI >= 0 && S.snd) radioEl.play().catch(() => {}); }
 }
-$('bHome').onclick = () => { if (S.paused) togglePause(false); if (S.auto) setAuto(false); $('bCar').onclick(); frontStep(1); $('next1').disabled = false; };
+$('bHome').onclick = () => { if (S.paused) togglePause(false); if (S.auto) setAuto(false); $('bCar').onclick(); frontStep(1); $('next1').disabled = false; modesReady(); };
 $('bPause').onclick = () => togglePause(true); $('pResume').onclick = () => togglePause(false);
 $('pCar').onclick = () => { togglePause(false); $('bCar').onclick(); };
 $('pTrial').onclick = () => { togglePause(false); startTrial(); };
@@ -3111,6 +3117,11 @@ function refreshGarage() { const hex = '#' + PAINT[S.col].toString(16).padStart(
   if (c) { $('pvName').textContent = c.name + ' · ' + PAINT_NAMES[S.col]; $('pvSpec').textContent = 'Top ' + Math.round(c.vmax * 3.6) + ' km/h · 0–100 in ' + est0to100(c).toFixed(1) + ' s'; $('pvTag').textContent = c.sub; } for (const b of document.querySelectorAll('[data-col]')) b.setAttribute('aria-pressed', +b.dataset.col === S.col); }
 let inGarage = true;
 const frontStep = n => { $('garage').dataset.step = n; if (+n === 3) requestAnimationFrame(drawRouteMap); };
+// Free roam drives alone (not shown online to anyone); Online asks for a name the first time and shows friends and other players
+const MODE = { last: (() => { try { return localStorage.getItem('bejaurr.mode') || ''; } catch (_) { return ''; } })() };
+const modesReady = () => { $('mFree').disabled = false; $('mOnl').disabled = !window.BEJ_ONLINE_OK; if (!window.BEJ_ONLINE_OK) $('mOnl').querySelector && ($('mOnl').lastElementChild.textContent = 'Not available right now'); $('mFree').classList.toggle('last', MODE.last === 'free'); $('mOnl').classList.toggle('last', MODE.last === 'online' && !!window.BEJ_ONLINE_OK); };
+const pickMode = m => { MODE.last = m; try { localStorage.setItem('bejaurr.mode', m); } catch (_) {} const on = m === 'online', c = $('onlOn'); if (c.checked !== on) { c.checked = on; c.onchange && c.onchange(); } $('onl').hidden = !on || !window.BEJ_ONLINE_OK; $('routesH').textContent = on ? 'Choose your road, then your name' : 'Choose your road'; frontStep(2); };
+$('mFree').onclick = () => pickMode('free'); $('mOnl').onclick = () => pickMode('online');
 $('next1').onclick = () => frontStep(2); $('next2').onclick = () => frontStep(3); $('back3').onclick = () => frontStep(2);
 const stageAt = (pct, text) => { $('lfill').style.width = pct + '%'; if (text) $('load').textContent = text; };
 $('bCar').onclick = () => { closeSheet(); frontStep(2); inGarage = true; document.body.classList.add('ingarage'); S.v = 0; cruiseOff(); $('go').textContent = 'Back to driving'; $('gtext').textContent = 'Choose a car and a colour.'; $('garage').classList.remove('hide'); };
@@ -3625,7 +3636,7 @@ const MP = (() => {
     if (now - badgeT > 1000) { badgeT = now; setBadge(); } }
   // the front page panel
   if (st.name) $('onlName').value = st.name; showCode(); FR.draw(); FR.load();
-  $('onl').hidden = !BASE; $('onlOn').checked = !!st.on && !!BASE; $('onlBox').hidden = !$('onlOn').checked;
+  window.BEJ_ONLINE_OK = !!BASE; $('onl').hidden = !BASE || !st.on; $('onlOn').checked = !!st.on && !!BASE; $('onlBox').hidden = !$('onlOn').checked;
   $('onlOn').onchange = () => { $('onlBox').hidden = !$('onlOn').checked; st.on = $('onlOn').checked; keep(); msg(BASE ? '' : 'Online play isn\'t switched on yet.'); };
   $('onlOpen').onclick = openCode;
   window.__mp = { R, LOG, CHAT, FR, VOICE, get ws() { return ws; }, st: () => st, friendDots: () => FR.dots() };
@@ -3712,7 +3723,7 @@ const boot = async d => {
   if (d && d.route) { S.route = d.route; pickRoute(S.route); }
   if (d && d.lights) { S.lights = d.lights % 3; $('bLights').innerHTML = 'Headlights: <b>' + LIGHTS[S.lights] + '</b>'; }
   if (d && d.manual) setManual(true); if (d && d.wipe) { S.wipe = d.wipe % 3; $('bWipe').innerHTML = 'Wipers: <b>' + WIPE[S.wipe] + '</b>'; } if (d && d.gfx >= 0 && d.gfx !== undefined) { S.gfx = d.gfx; S.gfxSet = true; }
-  setGfx(S.gfx); setPlayerCar(); applyAtmos(); fetchWeather(); loadPhotoTextures().then(loadStrada); loadFacades(); camSnap = true; t0 = last = performance.now(); requestAnimationFrame(frame); $('go').disabled = false; stageAt(100, 'Ready'); $('next1').disabled = false; setTimeout(applyQuery, 0);
+  setGfx(S.gfx); setPlayerCar(); applyAtmos(); fetchWeather(); loadPhotoTextures().then(loadStrada); loadFacades(); camSnap = true; t0 = last = performance.now(); requestAnimationFrame(frame); $('go').disabled = false; stageAt(100, 'Ready'); $('next1').disabled = false; modesReady(); setTimeout(applyQuery, 0);
 };
 if (hot && hot.ready) hot.ready(boot); else boot(hot && hot.data || {});
 
