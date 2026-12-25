@@ -3173,7 +3173,7 @@ const MP = (() => {
       for (const n of data.outgoing) h += `<div class="fr">${av(n)}<span><b>${esc(n)}</b><i>waiting for them to accept</i></span><button data-rem="${esc(n)}">Cancel</button></div>`;
       $('frReqList').innerHTML = h || '<div class="frEmpty">No requests right now.</div>'; };
     const tab = t => { for (const b of document.querySelectorAll('.frTabs button')) b.classList.toggle('on', b.dataset.tab === t); for (const p of document.querySelectorAll('.frPane')) p.hidden = p.dataset.pane !== t; };
-    const openSheet = t => { $('frSheet').hidden = false; tab(t || (data.incoming.length ? 'req' : 'list')); load(true); };
+    const openSheet = t => { CHAT.close(); $('frSheet').hidden = false; tab(t || (data.incoming.length ? 'req' : 'list')); load(true); };
     const closeSheet = () => { $('frSheet').hidden = true; $('frName').blur(); };
     const apply = (r, fromPoll) => { if (!r || r.error) return r; const before = new Set(data.friends.map(f => f.name)); data = r;
       // a friend who just came online, while you drive
