@@ -1,0 +1,1 @@
+{ "name": "bejaurr-online", "private": true, "type": "module", "scripts": { "dev": "wrangler dev --var DEV:1 --port 8787", "deploy": "wrangler deploy" }, "devDependencies": { "wrangler": "4.177.0" } }
