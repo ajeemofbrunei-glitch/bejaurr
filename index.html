@@ -124,7 +124,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 #ind{display:flex;flex-direction:column;gap:4px;margin-bottom:8px;align-items:flex-start}
 #ind i{font-style:normal;font-size:12px;font-weight:800;border-radius:6px;padding:0 6px;display:none;color:#1d1400}
 #ind i.on{display:block}
-#iAuto{background:#7fe08a}#iSigL,#iSigR{background:#3ee08a}#sig{position:fixed;left:12px;bottom:max(200px,22vh);display:flex;gap:8px;z-index:6;pointer-events:auto}#sig button{width:46px;height:40px;border-radius:12px;border:2px solid rgba(255,255,255,.3);background:rgba(16,38,60,.78);color:#ffb81c;font-size:18px;line-height:1}#sig button.on{background:#ffb81c;color:#1d2a36;border-color:#fff}body.ingarage #sig{display:none}#iWipe{background:#9fd3ff}#iDmg{background:#ff9c8a}#iMan{background:#fff}
+#iAuto{background:#7fe08a}#iSigL,#iSigR{background:#3ee08a}#sig{position:fixed;left:12px;bottom:max(200px,22vh);display:flex;gap:8px;z-index:6;pointer-events:auto}#sig button{width:46px;height:40px;border-radius:12px;border:2px solid rgba(255,255,255,.3);background:rgba(16,38,60,.78);color:#ffb81c;font-size:18px;line-height:1}#sig button.on{background:#ffb81c;color:#1d2a36;border-color:#fff}#sig #sigH{color:#ff4d3d;display:grid;place-items:center}#sig #sigH svg{width:24px;height:24px}#sig #sigH.on{background:#e8442e;color:#fff;border-color:#fff}body.ingarage #sig{display:none}#iWipe{background:#9fd3ff}#iDmg{background:#ff9c8a}#iMan{background:#fff}
 #sheet{max-height:calc(100vh - 90px);overflow-y:auto}
 #tt{top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);border-radius:12px;padding:6px 14px;text-align:center;display:none;pointer-events:none}
 #tt.on{display:block}
@@ -329,7 +329,7 @@ body.ingarage .hud,body.ingarage #lp,body.ingarage #lookB,body.ingarage #rtbCard
 
 <div class="hud" id="tt"><b id="ttTime">0:00</b><span id="ttInfo">Checkpoint 1 of 5</span> <span id="ttArrow">&#9650;</span></div>
 <canvas id="wipe"></canvas>
-<div class="hud" id="sig"><button id="sigL" type="button" aria-label="Left signal">&#9664;</button><button id="sigH" type="button" aria-label="Hazard lights">&#9650;</button><button id="sigR" type="button" aria-label="Right signal">&#9654;</button></div>
+<div class="hud" id="sig"><button id="sigL" type="button" aria-label="Left signal">&#9664;</button><button id="sigH" type="button" aria-label="Hazard lights"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6 22.4 20.6H1.6Z" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/><path d="M12 9.4 16.6 17.4H7.4Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button><button id="sigR" type="button" aria-label="Right signal">&#9654;</button></div>
 <canvas class="hud" id="gauge" width="320" height="320" aria-label="Speed and revs"></canvas>
 <div class="hud" id="spd"><canvas id="dial" width="240" height="240" aria-hidden="true"></canvas><div id="ind"><i id="iSigL">&#9664;</i><i id="iSigR">&#9654;</i><i id="iAuto">AUTO</i><i id="iMan">MANUAL</i><i id="iWipe">WIPERS</i><i id="iDmg">DAMAGE</i><i id="iCru">CRUISE</i><i id="iLight">LIGHTS</i></div></div>
 <div class="hud glass" id="keys">W A S D drive · Space handbrake · , . signals · / hazard · G auto drive · K cruise · C camera · Q E L look · R repair · I wipers · B N radio · Z X gears · H panel · F full screen · Esc pause</div>
