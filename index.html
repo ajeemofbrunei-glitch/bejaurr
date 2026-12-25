@@ -15,7 +15,7 @@
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#0d3b52;color:var(--ink);font:16px/1.4 "Barlow Semi Condensed",system-ui,sans-serif}
 body{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}#pv{touch-action:pan-y}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .hud{position:fixed;z-index:2;pointer-events:none}
@@ -53,7 +53,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 #garage{position:fixed;inset:0;z-index:5;display:flex;align-items:flex-end;justify-content:center;padding:18px max(16px,env(safe-area-inset-left)) max(18px,env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(9,36,52,0) 30%,rgba(9,36,52,.78) 58%,rgba(6,24,36,.97))}
 #garage.hide{display:none}
 #garage .step{display:none}#garage[data-step="1"] #st1,#garage[data-step="2"] #st2,#garage[data-step="3"] #st3{display:block}
-#garage[data-step="1"]{background:radial-gradient(120% 80% at 50% 30%,#14506e 0,#0b2a3c 55%,#061823 100%);align-items:center}
+#garage[data-step="1"]{background:#061823 url(assets/ui/loading-tall.svg) center bottom/100% auto no-repeat;align-items:center}@media (min-aspect-ratio:1/1){#garage[data-step="1"]{background-image:url(assets/ui/loading-wide.svg);background-size:cover}}#garage[data-step="1"] .splash{transform:translateY(-6vh)}#garage[data-step="1"] .newsB{background:rgba(8,24,36,.9)!important;backdrop-filter:blur(4px)}@media(orientation:landscape){body.nav #navCard{max-width:calc(100% - 170px)}}
 #garage[data-step="1"] small{display:none}
 .splash{text-align:center;padding:0 8px}.splash h1{font-size:clamp(56px,16vw,96px)!important;margin-bottom:4px!important}.splash .tag{font-size:18px!important;opacity:.85;margin-bottom:34px!important}
 #lbar{height:8px;border-radius:4px;background:rgba(255,255,255,.14);overflow:hidden;max-width:420px;margin:0 auto 10px}#lfill{display:block;height:100%;width:3%;background:var(--acc);border-radius:4px;transition:width .4s}
@@ -239,6 +239,7 @@ body.nohud #map{display:none}
 #sp{bottom:max(210px,calc(env(safe-area-inset-bottom) + 200px))}
 @media(orientation:portrait){#spd{display:none}#gas{height:168px!important}}
 @media(orientation:landscape){#topR{left:auto;width:min(470px,60vw)}#topL #map{width:132px;height:132px}#lp,#rp{bottom:max(12px,env(safe-area-inset-bottom))}#topL #map{width:124px;height:124px}#topR{left:auto}.ib{width:50px}}
+@media(orientation:landscape){#frBtn{right:auto;left:calc(max(10px,env(safe-area-inset-left)) + 140px);top:calc(max(10px,env(safe-area-inset-top)) + 4px)}#talk{right:auto;left:calc(max(10px,env(safe-area-inset-left)) + 206px);top:calc(max(10px,env(safe-area-inset-top)) + 4px)}}
 @media(max-width:380px){.ib{width:40px;height:44px}#spdBox{min-width:70px}#spdBox b{font-size:26px}#topL #map{width:92px;height:92px}#topR{left:calc(max(10px,env(safe-area-inset-left)) + 102px)}}
 #lp{display:grid!important;grid-template-columns:70px 70px;grid-template-rows:auto auto;gap:10px 8px;align-items:end}
 #lp .wheelB{grid-column:1/3;grid-row:1;justify-self:center;width:62px!important;height:62px!important}
@@ -360,7 +361,7 @@ body.ingarage .hud,body.ingarage #lp,body.ingarage #lookB,body.ingarage #rtbCard
 <div id="garage" data-step="1">
   <div class="in">
     <div class="step" id="st1">
-      <div class="splash"><h1>Bejaurr<em>.</em></h1><p class="tag">Real Brunei roads, Kuala Belait to Bandar</p>
+      <div class="splash"><h1>Bejaurr<em>.</em></h1><p class="tag">Real Brunei roads, jangan ambil abis</p>
       <div id="lbar"><i id="lfill"></i></div><span id="load">Loading the 3D engine…</span>
       <button id="next1" class="big" disabled>Start</button>
       <button id="newsB" class="newsB" type="button"><i id="newsDot" hidden></i><span><b>What's new</b><em id="newsLine"></em></span><span aria-hidden="true">&#8250;</span></button></div>
@@ -2049,7 +2050,16 @@ for (const b of document.querySelectorAll('[data-k]')) {
 }
 // drag on the scene to look around; the view swings back behind the car
 let look = 0, lookP = 0, dragId = null, dragX = 0, dragY = 0, lastDrag = -9;
-canvas.addEventListener('pointerdown', e => { dragId = e.pointerId; dragX = e.clientX; dragY = e.clientY; try { canvas.setPointerCapture(e.pointerId); } catch (_) {} });
+// two fingers pinch to bring the camera closer to the car or further away; the mouse wheel does the same
+const ZOOM = { k: 1, pts: new Map(), d0: 0, k0: 1 };
+const pinchDist = () => { const [a, b] = [...ZOOM.pts.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
+const zoomOK = () => inGarage || S.cam === 0 || S.cam === 3 || S.cam === 2;
+for (const el of [canvas, $('pv')]) { if (!el) continue;
+  el.addEventListener('pointerdown', e => { ZOOM.pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (ZOOM.pts.size === 2) { ZOOM.d0 = pinchDist(); ZOOM.k0 = ZOOM.k; dragId = null; } }, true);
+  el.addEventListener('pointermove', e => { const p = ZOOM.pts.get(e.pointerId); if (!p) return; p.x = e.clientX; p.y = e.clientY; if (ZOOM.pts.size === 2 && ZOOM.d0 > 20 && zoomOK()) { ZOOM.k = clamp(ZOOM.k0 * ZOOM.d0 / pinchDist(), .28, 1.8); e.stopImmediatePropagation(); } }, true);
+  for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture', 'pointerleave']) el.addEventListener(ev, e => { ZOOM.pts.delete(e.pointerId); }, true);
+  el.addEventListener('wheel', e => { if (!zoomOK()) return; e.preventDefault(); ZOOM.k = clamp(ZOOM.k * Math.exp(e.deltaY * .0012), .28, 1.8); }, { passive: false }); }
+canvas.addEventListener('pointerdown', e => { if (ZOOM.pts.size > 1) return; dragId = e.pointerId; dragX = e.clientX; dragY = e.clientY; try { canvas.setPointerCapture(e.pointerId); } catch (_) {} });
 canvas.addEventListener('pointermove', e => { if (e.pointerId !== dragId) return; look -= (e.clientX - dragX) * .008; lookP = clamp(lookP + (e.clientY - dragY) * .004, -.3, .9); dragX = e.clientX; dragY = e.clientY; lastDrag = performance.now() / 1000; });
 for (const ev of ['pointerup', 'pointercancel']) canvas.addEventListener(ev, e => { if (e.pointerId === dragId) dragId = null; });
 
@@ -2256,7 +2266,8 @@ const NEWS = [
     'New car picker with your car turning in a frame, and a map that draws each road trip with its distance.',
     'An Update button when a new version is out, so there is no need to reinstall.',
     'Your own number plate: type it in the car picker and it shows front and back, for everyone to see.',
-    'Quicker loading, and Bejaurr now keeps its files on your phone after the first visit.'] },
+    'Quicker loading, and Bejaurr now keeps its files on your phone after the first visit.',
+    'A new loading page with Brunei landmarks, and pinch with two fingers to zoom in on your car.'] },
   { v: '2026-12-25', date: '25 Dec 2026', title: 'Online play and friends', items: [
     'Drive with anyone online: tick it on the road screen and pick a name. Your car opens on any phone with your private code.',
     'Friends: tap the round people button to add friends by name, see who is online and where, and Join to start right behind them.',
@@ -3452,17 +3463,17 @@ function frame(now) {
   // camera
   const fx = Math.cos(S.h), fy = Math.sin(S.h);
   const gk = garageFrame();
-  if (inGarage) { orbitA += dt * .25; const d = (c.L * 1.55 + 3) * gk; tmp.set(S.x + Math.cos(orbitA) * d, hc + 2.1, S.y + Math.sin(orbitA) * d); tmp2.set(S.x, hc + .8, S.y); }
+  if (inGarage) { orbitA += dt * .25; const d = (c.L * 1.55 + 3) * gk * ZOOM.k; tmp.set(S.x + Math.cos(orbitA) * d, hc + 2.1, S.y + Math.sin(orbitA) * d); tmp2.set(S.x, hc + .8, S.y); }
   else {
     if (dragId === null && now / 1000 - lastDrag > (S.cam === 3 ? 3 : 2.5) && (S.cam !== 3 || Math.abs(S.v) > .5)) { look *= Math.pow(.02, dt); lookP *= Math.pow(.05, dt); }
     lookK += (lookKey - lookK) * Math.min(1, dt * 9);
     if (S.cam === 3 && dragId === null && now / 1000 - lastDrag > 3 && Math.abs(S.v) < .5) look += dt * .12;
     const ca = S.h + look + lookK, cx = Math.cos(ca), cz = Math.sin(ca);
-    if (S.cam === 0) { const d = 7 + c.L, ht = 2.4 + c.W * .9 + lookP * 8; tmp.set(S.x - cx * d, hc + ht, S.y - cz * d); tmp.y = Math.max(tmp.y, H(tmp.x, tmp.z) + 1.5); tmp2.set(S.x + fx * 5, hc + 1.3, S.y + fy * 5); }
+    if (S.cam === 0) { const d = (7 + c.L) * ZOOM.k, ht = (2.4 + c.W * .9) * (.35 + .65 * ZOOM.k) + lookP * 8; tmp.set(S.x - cx * d, hc + ht, S.y - cz * d); tmp.y = Math.max(tmp.y, H(tmp.x, tmp.z) + 1.5); tmp2.set(S.x + fx * 5, hc + 1.3, S.y + fy * 5); }
     else if (S.cam === 1) { const hy = hc + Math.max(...c.glass.map(p => p[1])) - .2; tmp.set(S.x + fx * (c.glass[0][0] - .6), hy, S.y + fy * (c.glass[0][0] - .6)); tmp2.set(tmp.x + cx * 20, hy - .6 + lookP * 6, tmp.z + cz * 20); }
     else if (S.cam === 4) { buildCockpit(); player.grp.updateMatrixWorld(); const pr = camera.aspect < 1, a = look + lookK + (pr ? -.1 : -.07); player.grp.localToWorld(tmp.copy(CK.eye)); player.grp.localToWorld(tmp2.set(CK.eye.x + Math.cos(a) * 20, CK.eye.y - (pr ? 3 : 1.6) + lookP * 6, CK.eye.z + Math.sin(a) * 20)); }
-    else if (S.cam === 2) { tmp.set(S.x - cx * 34, hc + 62, S.y - cz * 34); tmp2.set(S.x + fx * 8, hc, S.y + fy * 8); }
-    else { const d = 9 + c.L * 1.2, ht = 2.2 + lookP * 12; tmp.set(S.x - cx * d, hc + ht, S.y - cz * d); tmp.y = Math.max(tmp.y, H(tmp.x, tmp.z) + 1.2); tmp2.set(S.x, hc + 1, S.y); }
+    else if (S.cam === 2) { tmp.set(S.x - cx * 34 * ZOOM.k, hc + 62 * ZOOM.k, S.y - cz * 34 * ZOOM.k); tmp2.set(S.x + fx * 8, hc, S.y + fy * 8); }
+    else { const d = (9 + c.L * 1.2) * ZOOM.k, ht = 2.2 * (.4 + .6 * ZOOM.k) + lookP * 12; tmp.set(S.x - cx * d, hc + ht, S.y - cz * d); tmp.y = Math.max(tmp.y, H(tmp.x, tmp.z) + 1.2); tmp2.set(S.x, hc + 1, S.y); }
   }
   const inCab = S.cam === 4 && !inGarage, k = camSnap || S.cam === 1 || inCab ? 1 : 1 - Math.exp(-dt * 5);
   camPos.lerp(tmp, k); camLook.lerp(tmp2, camSnap || S.cam === 1 || inCab ? 1 : 1 - Math.exp(-dt * 8)); camSnap = false;
