@@ -2319,7 +2319,7 @@ function drawRouteMap() { const cv = $('rmap'); if (!cv || !cv.getBoundingClient
   else { dot(W / 2, oy, '#2fd27c'); }
   // town names on top, lifted clear of the dots and the line, with a dark edge so they read over the route
   g.font = `700 ${12 * dpr}px system-ui,sans-serif`; g.textAlign = 'center'; g.textBaseline = 'bottom'; g.lineWidth = 4 * dpr; g.strokeStyle = 'rgba(13,36,51,.95)'; g.fillStyle = 'rgba(255,255,255,.85)';
-  for (const P of [PLACES.kb, PLACES.seria, PLACES.lumut, PLACES.tutong, PLACES.jer, PLACES.bandar]) { const x = X(P.x), y = Y(P.y) - 16 * dpr, tw = g.measureText(P.name).width / 2, xx = clamp(x, tw + 6 * dpr, W - tw - 6 * dpr); if (x > -40 && x < W + 40 && y > 18 * dpr && y < H * .8) { g.strokeText(P.name, xx, y); g.fillText(P.name, xx, y); } }
+  for (const P of [PLACES.kb, PLACES.seria, PLACES.lumut, PLACES.tutong, PLACES.jer, PLACES.bandar]) { const x = X(P.x), y = Y(P.y) - 16 * dpr, tw = g.measureText(P.name).width / 2, xx = clamp(x, tw + 6 * dpr, W - tw - 6 * dpr); if (x > 4 * dpr && x < W - 4 * dpr && y > 18 * dpr && y < H * .8) { g.strokeText(P.name, xx, y); g.fillText(P.name, xx, y); } }
   g.textBaseline = 'alphabetic';
   $('mapv').querySelector('.mapKey').style.display = pts ? '' : 'none';
   let km = 0; if (pts) for (let i = 1; i < pts.length; i++) km += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
