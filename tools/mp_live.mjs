@@ -29,5 +29,19 @@ await A.page.waitForTimeout(4000); console.log('A chat:', await A.page.evaluate(
 console.log('A sees', await near(A)); console.log('B sees', await near(B)); console.log('errors', A.errs.slice(0, 4), B.errs.slice(0, 4));
 await Promise.all([A.page.screenshot({ path: 'shot-live-player1.png', timeout: 90000 }), B.page.screenshot({ path: 'shot-live-player2.png', timeout: 90000 })]);
 await B.page.evaluate(() => window.__mp.FR.load()); await B.page.waitForTimeout(4000); console.log('B friends:', await B.page.evaluate(() => document.getElementById('frList').innerText.replace(/\n/g, ' | ')));
+await A.page.evaluate(() => window.__mp.CHAT.close()); await B.page.evaluate(() => window.__mp.CHAT.close());
+await A.page.evaluate(() => window.__mp.FR.open('cv')); await A.page.waitForTimeout(2000);
+await A.page.evaluate(() => document.querySelector('[data-cvstart]').click()); await A.page.waitForTimeout(4000);
+await A.page.evaluate(() => document.querySelector('[data-cvinv]').click()); await A.page.waitForTimeout(4000);
+await B.page.evaluate(() => window.__mp.FR.open('cv')); await B.page.waitForTimeout(4000);
+await B.page.evaluate(() => document.querySelector('[data-cvacc]').click()); await B.page.waitForTimeout(4000);
+console.log('B convoy:', await B.page.evaluate(() => document.getElementById('frCv').innerText.replace(/\n/g, ' | ')));
+await A.page.evaluate(() => { window.__mp.FR.close(); window.__mp.CHAT.open('g'); document.getElementById('chatIn').value = 'Convoy test'; document.getElementById('chatSend').click(); document.getElementById('sigL').click(); });
+await B.page.evaluate(() => window.__mp.FR.close()); await B.page.waitForTimeout(6000);
+console.log('B convoy pop-up:', await B.page.evaluate(() => { const t = document.getElementById('chatToast'); return t.hidden ? '(none)' : t.textContent; }));
+console.log('B sees signal:', await B.page.evaluate(() => [...window.__mp.R.values()].map(r => r.name + ' sig ' + r.sig).join(', ')));
+await A.page.evaluate(() => { window.__mp.CHAT.close(); document.getElementById('sigL').click(); window.__mp.FR.open('cv'); }); await A.page.waitForTimeout(1500);
+await A.page.evaluate(() => { window.confirm = () => true; document.querySelector('[data-cvleave]').click(); }); await A.page.waitForTimeout(3000);
+console.log('A after leave:', await A.page.evaluate(() => document.getElementById('frCv').innerText.slice(0, 60).replace(/\n/g, ' | ')));
 for (const P of [A, B]) { const r = await P.page.evaluate(async () => { const s = window.__mp.st(); const res = await fetch('https://bejaurr-online.ajeemofbrunei-9eb.workers.dev/account/delete', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code: s.code }) }); return res.status + ' ' + (await res.text()).slice(0, 80); }); console.log('forgot test car:', r); await P.browser.close(); }
 console.log(ok ? 'LIVE TEST PASSED' : 'LIVE TEST FAILED');
