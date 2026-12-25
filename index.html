@@ -3093,7 +3093,13 @@ const MP = (() => {
     try { const r = await post('open', { code: c }); if (r.error) { msg('That code doesn\'t open a car. Check it and try again.'); return; } st = { name: r.name, code: c }; keep(); $('onlName').value = r.name; S.car = r.car % CARS.length; S.col = r.col % PAINT.length; setPlayerCar(); showCode(); msg('Your car is here: ' + CARS[S.car].name + '.'); }
     catch (_) { msg('The server can\'t be reached right now.'); } }
   function carChanged() { if (!st.code || !BASE) return; clearTimeout(saveT); saveT = setTimeout(() => { post('save', { code: st.code, car: S.car, col: S.col }).catch(() => {}); hi(); }, 1500); }
-  function update(dt) { if (!wanted) return; const now = performance.now();
+  // your own name bubble over your own car (not in the driver's seat or bonnet views, where it would sit in front of the camera)
+  let own = null, ownName = '';
+  const ownBubble = () => { const show = wanted && !!st.name && !!player && !inGarage && S.cam !== 1 && S.cam !== 4;
+    if (own && (own.name !== st.name || own.parent !== (player && player.grp))) { if (own.parent) own.parent.remove(own); own.material.map.dispose(); own.material.dispose(); own = null; }
+    if (show && !own) { own = label(st.name); own.name = st.name; own.position.set(0, 2.3, 0); player.grp.add(own); }
+    if (own) own.visible = show; };
+  function update(dt) { ownBubble(); if (!wanted) return; const now = performance.now();
     if (!ws && now > retryAt) connect();
     if (ws && ws.readyState === 1) { if (running && now - sendT > 100) { sendT = now; ws.send(JSON.stringify({ t: 'p', x: Math.round(S.x * 10) / 10, y: Math.round(S.y * 10) / 10, h: Math.round(S.h * 1000) / 1000, v: Math.round(S.v * 10) / 10 })); }
       const z = zoneOf(S.x); if (z !== zone && Math.abs(S.x - ZB[Math.min(z, zone)]) > 800) { const w = ws; ws = null; clearAll(); try { w.close(); } catch (_) {} retryAt = 0; } }
