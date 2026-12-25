@@ -157,7 +157,7 @@ body.manual #sp{display:flex}
 body.nohud #hudBtn{display:block}
 body.nohud .hud:not(.pad){display:none!important}
 body.nohud #map{display:none}
-#map{pointer-events:auto;cursor:pointer}body.bigmap #topL{z-index:8}body.bigmap #map{position:fixed;z-index:7;left:50%;top:50%;transform:translate(-50%,-50%);width:min(88vw,80vh)!important;height:min(88vw,80vh)!important;border-radius:22px}
+#map{pointer-events:auto;cursor:pointer}body.bigmap #map{touch-action:none;cursor:grab}body.bigmap #topL{z-index:8}body.bigmap #map{position:fixed;z-index:7;left:50%;top:50%;transform:translate(-50%,-50%);width:min(88vw,80vh)!important;height:min(88vw,80vh)!important;border-radius:22px}
 @media(max-width:600px){#dial{width:96px;height:96px}#sp{bottom:max(210px,calc(env(safe-area-inset-bottom) + 200px))}
 #map{width:104px;height:104px}#spd b{font-size:46px}#spd{bottom:max(150px,calc(env(safe-area-inset-bottom) + 140px))}.pad button{width:72px;height:72px}#gas{height:110px;width:78px}#road b{font-size:17px}}
 @media(hover:hover) and (pointer:fine){.pad{display:none}}
@@ -1733,6 +1733,13 @@ const SIGNS = { mats: [], list: [], tex: [] };
 }
 
 const traffic = [];
+// other cars' head and tail lights: glows that come on at night and in heavy rain
+const CARLIGHTS = { on: false, head: new THREE.SpriteMaterial({ map: glowTex, color: 0xfff1d8, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }),
+  tail: new THREE.SpriteMaterial({ map: glowTex, color: 0xff2a1a, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }) };
+const addCarLamps = (car, k) => { const c = car.spec || CARS[k] || CARS[0], hf = (c.L || c.len || 4.4) / 2, hw = (c.W || 1.8) / 2, y = c.ly || .75; car.lamps = [];
+  for (const z of [-1, 1]) { const h = new THREE.Sprite(CARLIGHTS.head); h.scale.set(1.3, 1.3, 1); h.position.set(hf + .08, y, z * (hw - .32)); const t = new THREE.Sprite(CARLIGHTS.tail); t.scale.set(.8, .8, 1); t.position.set(-hf - .06, y + .05, z * (hw - .3)); car.grp.add(h, t); car.lamps.push(h, t); }
+  for (const l of car.lamps) l.visible = CARLIGHTS.on; return car; };
+const setCarLights = on => { CARLIGHTS.on = on; for (const c of traffic) if (c.car.lamps) for (const l of c.car.lamps) l.visible = on; if (window.__mp) for (const r of window.__mp.R.values()) if (r.car.lamps) for (const l of r.car.lamps) l.visible = on; };
 {
   seed = 909; const total = routes.reduce((a, r) => a + r.len, 0), N = MOBILE ? 24 : 34, weights = [.14, .14, .12, .14, .16, .03, .04, .12, .05, .06];
   const pickCar = () => { let v = rnd(); for (let i = 0; i < weights.length; i++) { if ((v -= weights[i]) < 0) return i; } return 0; };
@@ -1741,7 +1748,7 @@ const traffic = [];
     let r, s;
     if (i < 8 && main) { r = main; const p0 = { x: 0, y: 0 }; let best = 0, bd = 1e9; for (let q = 0; q < r.len; q += 20) { posOn(r, q, p0); const d = Math.hypot(p0.x - S.x, p0.y - S.y); if (d < bd) { bd = d; best = q; } } s = clamp(best + (i - 3.5) * 90 + 25, 0, r.len); }
     else { let v = rnd() * total; r = routes[0]; for (const q of routes) { if ((v -= q.len) < 0) { r = q; break; } } s = rnd() * r.len; }
-    const car = buildCar(pickCar(), Math.floor(rnd() * PAINT.length), false); scene.add(car.grp);
+    const ck = pickCar(), car = addCarLamps(buildCar(ck, Math.floor(rnd() * PAINT.length), false), ck); scene.add(car.grp);
     traffic.push({ r, s, dir: r.oneway ? 1 : (rnd() < .5 ? 1 : -1), v: r.speed * .8, vt: r.speed * (.85 + rnd() * .3), car, x: 0, y: 0, h: 0, hs: null, wait: 0 });
   }
 }
@@ -2129,7 +2136,7 @@ $('qCruise').onclick = () => togglePanel('cruiseBox');
 $('cruR').addEventListener('input', () => { $('cruV').textContent = $('cruR').value + ' km/h'; if (S.cruise) S.cruise = +$('cruR').value / 3.6; });
 // name bubbles over the cars can be hidden on your own screen (others still see your name)
 const NAMES = { on: (() => { try { return localStorage.getItem('bejaurr.names') !== '0'; } catch (_) { return true; } })() };
-const setNames = v => { NAMES.on = v; try { localStorage.setItem('bejaurr.names', v ? '1' : '0'); } catch (_) {} $('qNames').setAttribute('aria-pressed', String(v)); $('qNamesT').textContent = v ? 'Names' : 'No names'; };
+const setNames = v => { NAMES.on = v; try { localStorage.setItem('bejaurr.names', v ? '1' : '0'); } catch (_) {} $('qNames').setAttribute('aria-pressed', String(v)); $('qNamesT').textContent = v ? 'Names' : 'No names'; if (window.__mp) for (const r of window.__mp.R.values()) if (r.car.nameLb) r.car.nameLb.visible = v; };
 setNames(NAMES.on); $('qNames').onclick = () => { setNames(!NAMES.on); toast(NAMES.on ? 'Name bubbles shown' : 'Name bubbles hidden on your screen. Others still see your name.', 2.5); };
 $('qWipe').onclick = () => cycleWipe(); $('qRadio').onclick = () => radioList(); $('qFull').onclick = () => toggleFull(); $('qHud').onclick = () => toggleHud();
 $('rtbX').onclick = () => { tune(-1); };
@@ -2167,11 +2174,14 @@ const ROUTES = [
   { id: 'jer-kb', g: 'trip', pair: 'kb-jer', name: 'Jerudong Park → Kuala Belait', sub: 'Through Tutong and Seria to KB', from: 'jerPark', to: 'kb' },
   { id: 'kb-bsb', g: 'trip', pair: 'bsb-kb', name: 'Kuala Belait → Bandar', sub: 'The whole map, end to end', from: 'kb', to: 'bandar' },
   { id: 'bsb-kb', g: 'trip', pair: 'kb-bsb', name: 'Bandar → Kuala Belait', sub: 'The whole map, end to end', from: 'bandar', to: 'kb' },
+  { id: 'bridge-bangar', g: 'trip', pair: 'bangar-bridge', name: 'Temburong Bridge → Bangar', sub: 'Start just before the bridge at Mentiri', from: 'mentiri', to: 'bangar', soon: !SEABR.length },
+  { id: 'bangar-bridge', g: 'trip', pair: 'bridge-bangar', name: 'Bangar → Temburong Bridge', sub: 'Over the bridge to Mentiri', from: 'bangar', to: 'mentiri', soon: !SEABR.length },
   { id: 'bsb-bangar', g: 'trip', pair: 'bangar-bsb', name: 'Bandar → Bangar', sub: 'Over the Temburong Bridge, 26 km across the bay', from: 'bandar', to: 'bangar', soon: !SEABR.length },
   { id: 'bangar-bsb', g: 'trip', pair: 'bsb-bangar', name: 'Bangar → Bandar', sub: 'Over the Temburong Bridge, 26 km across the bay', from: 'bangar', to: 'bandar', soon: !SEABR.length }];
 PLACES.kbTown = { name: 'Kuala Belait', x: -13700, y: 2150 };
 PLACES.bandar = { name: 'Bandar Seri Begawan', x: 69350, y: -31350 };
 PLACES.bangar = { name: 'Bangar', x: 83720, y: -11500 }; // Pekan Bangar, Temburong
+PLACES.mentiri = { name: 'the Temburong Bridge at Mentiri', x: 77089, y: -35296 }; // the road onto the bridge, just before it leaves the shore
 PLACES.seriaHw = { name: 'Seria', x: 1400, y: 1100, trunk: true };
 PLACES.jerHw = { name: 'Jerudong', x: 54530, y: -35470, trunk: true };
 PLACES.jerPark = { name: 'Jerudong Park', x: 57440, y: -36668 }; // Simpang 591 by the Jerudong Park Playground (OpenStreetMap)
@@ -2487,10 +2497,10 @@ function navBuild() {
   for (const a of joins) { const ns = [...new Set(a.map(nodeAt))]; for (const x of ns) for (const y of ns) if (x !== y && N[x].i !== N[y].i && !under(x, y)) A[x].push([y, 25, 0]); }
 }
 // plan legs from (r, s, dir allowed) to place k: [{ r, s0, s1, dir }]
-function navPlan(r0, s0, k) {
+function navPlan(r0, s0, k, big) {
   navBuild(); const P = PLACES[k], N = NAVG.nodes, A = NAVG.adj, i0 = aroutes.indexOf(r0); if (i0 < 0 || !P) return null;
   // goal: the nearest point of any auto road to the place
-  let gi = -1, gs = 0, gd = 1e9; aroutes.forEach((r, i) => { for (let q = 0; q < r.pts.length; q++) { const d = Math.hypot(r.pts[q][0] - P.x, r.pts[q][1] - P.y); if (d < gd) { gd = d; gi = i; gs = r.cum[q]; } } });
+  let gi = -1, gs = 0, gd = 1e9; aroutes.forEach((r, i) => { if (big && r.len < 150) return; for (let q = 0; q < r.pts.length; q++) { const d = Math.hypot(r.pts[q][0] - P.x, r.pts[q][1] - P.y); if (d < gd) { gd = d; gi = i; gs = r.cum[q]; } } });
   if (gi < 0 || gd > 600) return null;
   const n = N.length, D = new Float64Array(n + 1).fill(Infinity), prev = new Int32Array(n + 1).fill(-1), pdir = new Int8Array(n + 1), H = [];
   const push = (d, v) => { H.push([d, v]); let c = H.length - 1; while (c > 0) { const p = (c - 1) >> 1; if (H[p][0] <= H[c][0]) break; [H[p], H[c]] = [H[c], H[p]]; c = p; } };
@@ -2503,7 +2513,7 @@ function navPlan(r0, s0, k) {
   while (H.length) { const [c, v] = pop(); if (c > D[v] || c >= best) continue; const nv = N[v];
     if (nv.i === gi && (gs >= nv.s || !aroutes[gi].oneway)) { const t = c + Math.abs(gs - nv.s); if (t < best) { best = t; bestNode = v; bestDir = gs >= nv.s ? 1 : -1; } }
     for (const [w, d, dir] of A[v]) { const nc = c + d + (dir === 0 ? 0 : 0); if (nc < D[w]) { D[w] = nc; prev[w] = v; pdir[w] = dir; push(nc, w); } } }
-  if (bestNode < 0) return null;
+  if (bestNode < 0) return big ? null : navPlan(r0, s0, k, true); // the nearest street may be a short piece cut off from the rest: aim for a longer road nearby
   // walk back to legs
   const chain = []; for (let v = bestNode; v !== START && v >= 0; v = prev[v]) chain.push(v); chain.reverse();
   const legs = []; let cur = { r: r0, s0, s1: s0, dir: 0 };
@@ -3070,6 +3080,7 @@ function applyAtmos() {
   wallMat.emissive.copy(night ? L(0xffd49a) : new THREE.Color(0, 0, 0));
   const lightsOn = S.lights === 1 || (!S.lights && (night || w > 1)); headMat.emissiveIntensity = lightsOn ? 2.2 : .4; headLight.visible = lightsOn; for (const g of headGlows) g.visible = lightsOn; headLight.intensity = night ? 3.2 : 1.5; carFill.intensity = night ? 1.6 : t === 1 ? .5 : 0; $('iLight').classList.toggle('on', lightsOn); $('qLights').setAttribute('aria-pressed', lightsOn);
   for (const m of opticsMats) m.emissiveIntensity = lightsOn ? 1.6 : 0;
+  setCarLights(night || w > 1);
 
   seaMat.color.copy(L(night ? 0x0b2533 : grey ? 0x3d6474 : 0x1e6f8f));
   envGround.material.color.copy(L(night ? 0x0a120c : 0x5a6152));
@@ -3156,10 +3167,23 @@ const MLAB = []; { const seen = new Map();
       while (acc <= l) { const t = acc / l; MLAB.push({ x: ax + (bx - ax) * t, y: ay + (by - ay) * t, a: Math.atan2(by - ay, bx - ax), n, big: w.t === 'P' }); acc += 240; } acc -= l; } } }
 // tap the small map to open a big one with more streets named; tap again to close
 let bigMap = false;
-$('map').addEventListener('click', () => { bigMap = !bigMap; document.body.classList.toggle('bigmap', bigMap); const c = $('map'); c.width = c.height = bigMap ? 720 : 264; });
+// on the big map: drag to look around, pinch or scroll to zoom; a tap closes it again
+const MV = { dx: 0, dy: 0, z: 1, pts: new Map(), moved: false, d0: 0, z0: 1 };
+$('map').addEventListener('click', () => { if (MV.moved) { MV.moved = false; return; } bigMap = !bigMap; MV.dx = MV.dy = 0; MV.z = 1; document.body.classList.toggle('bigmap', bigMap); const c = $('map'); c.width = c.height = bigMap ? 720 : 264; });
+{ const cv = $('map'), mpp = () => (1700 * MV.z) / (cv.getBoundingClientRect ? cv.getBoundingClientRect().width || 1 : 1); // metres per screen pixel
+  cv.addEventListener('pointerdown', e => { if (!bigMap) return; MV.pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); MV.moved = false; if (MV.pts.size === 2) { const [a, b] = [...MV.pts.values()]; MV.d0 = Math.hypot(a.x - b.x, a.y - b.y); MV.z0 = MV.z; } try { cv.setPointerCapture(e.pointerId); } catch (_) {} });
+  cv.addEventListener('pointermove', e => { if (!bigMap || !MV.pts.has(e.pointerId)) return; const p = MV.pts.get(e.pointerId), ddx = e.clientX - p.x, ddy = e.clientY - p.y;
+    if (MV.pts.size === 1) { if (Math.abs(ddx) + Math.abs(ddy) > 2) { if (!MV.moved && Math.hypot(ddx, ddy) < 6) return; MV.moved = true; const m = mpp(); MV.dx -= ddx * m; MV.dy -= ddy * m; } }
+    p.x = e.clientX; p.y = e.clientY;
+    if (MV.pts.size === 2) { const [a, b] = [...MV.pts.values()], d = Math.hypot(a.x - b.x, a.y - b.y); if (MV.d0 > 0) { MV.z = clamp(MV.z0 * MV.d0 / d, .5, 2.4); MV.moved = true; } }
+    MV.dx = clamp(MV.dx, -6000, 6000); MV.dy = clamp(MV.dy, -6000, 6000); });
+  const up = e => { MV.pts.delete(e.pointerId); if (MV.pts.size < 2) MV.d0 = 0; };
+  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+  cv.addEventListener('wheel', e => { if (!bigMap) return; e.preventDefault(); MV.z = clamp(MV.z * (e.deltaY > 0 ? 1.15 : 1 / 1.15), .5, 2.4); }, { passive: false }); }
 function drawMap() {
-  if (Math.abs(S.x - MX0 - MSPAN / 2) > 1000 || Math.abs(S.y - MY0 - MSPAN / 2) > 1000) drawMapTile(Math.round(S.x / 250) * 250, Math.round(S.y / 250) * 250);
-  const c = mctx.canvas, W = c.width, span = (bigMap ? 1700 : 560) * MS, k = W / span, ox = (S.x - MX0) * MS - span / 2, oy = (S.y - MY0) * MS - span / 2;
+  const VX = S.x + (bigMap ? MV.dx : 0), VY = S.y + (bigMap ? MV.dy : 0), spanM = bigMap ? 1700 * MV.z : 560, lim0 = Math.max(150, (MSPAN - spanM) / 2 - 60);
+  if (Math.abs(VX - MX0 - MSPAN / 2) > lim0 || Math.abs(VY - MY0 - MSPAN / 2) > lim0) drawMapTile(Math.round(VX / 250) * 250, Math.round(VY / 250) * 250);
+  const c = mctx.canvas, W = c.width, span = spanM * MS, k = W / span, ox = (VX - MX0) * MS - span / 2, oy = (VY - MY0) * MS - span / 2;
   mctx.clearRect(0, 0, W, W); mctx.drawImage(mapImg, ox, oy, span, span, 0, 0, W, W);
   if (window.__mp) for (const f of window.__mp.friendDots()) { let x = ((f.x - MX0) * MS - ox) * k, y = ((f.y - MY0) * MS - oy) * k; const dx = x - W / 2, dy = y - W / 2, dd = Math.hypot(dx, dy), lim = W / 2 - 9; if (dd > lim) { x = W / 2 + dx / dd * lim; y = W / 2 + dy / dd * lim; } mctx.fillStyle = f.cv ? '#ff9f1c' : '#16c060'; mctx.strokeStyle = '#fff'; mctx.lineWidth = 2.5; mctx.beginPath(); mctx.arc(x, y, 6.5, 0, 7); mctx.fill(); mctx.stroke(); } // friends: green dots, on the edge when far
   mctx.fillStyle = '#1b1f24'; for (const t of traffic) { const x = ((t.x - MX0) * MS - ox) * k, y = ((t.y - MY0) * MS - oy) * k; if (x > 0 && y > 0 && x < W && y < W) { mctx.beginPath(); mctx.arc(x, y, 4, 0, 7); mctx.fill(); } }
@@ -3168,7 +3192,7 @@ function drawMap() {
     const P0 = PLACES[route.to]; let x = ((P0.x - MX0) * MS - ox) * k, y = ((P0.y - MY0) * MS - oy) * k; const dx = x - W / 2, dy = y - W / 2, dd = Math.hypot(dx, dy), lim = W / 2 - 12; if (dd > lim) { x = W / 2 + dx / dd * lim; y = W / 2 + dy / dd * lim; } mctx.fillStyle = '#1e88e5'; mctx.strokeStyle = '#fff'; mctx.lineWidth = 3; mctx.beginPath(); mctx.arc(x, y, 9, 0, 7); mctx.fill(); mctx.stroke(); }
   { const fs = Math.round(W / (bigMap ? 34 : 12)), half = span / MS / 2, put = [], names = new Map(), maxN = bigMap ? 22 : 3;
     mctx.font = '700 ' + fs + 'px system-ui, sans-serif'; mctx.textAlign = 'center'; mctx.textBaseline = 'middle'; mctx.lineJoin = 'round';
-    const cand = []; for (const L of MLAB) { const dx = L.x - S.x, dy = L.y - S.y; if (Math.abs(dx) < half * .85 && Math.abs(dy) < half * .85) cand.push([dx * dx + dy * dy - (L.big ? 4e4 : 0), L]); }
+    const cand = []; for (const L of MLAB) { const dx = L.x - VX, dy = L.y - VY; if (Math.abs(dx) < half * .85 && Math.abs(dy) < half * .85) cand.push([dx * dx + dy * dy - (L.big ? 4e4 : 0), L]); }
     cand.sort((p, q) => p[0] - q[0]);
     for (const [, L] of cand) { if (put.length >= maxN) break; const x = ((L.x - MX0) * MS - ox) * k, y = ((L.y - MY0) * MS - oy) * k;
       if (Math.hypot(x - W / 2, y - W / 2) > W * .44) continue;
@@ -3178,7 +3202,7 @@ function drawMap() {
       let a = L.a; if (a > Math.PI / 2) a -= Math.PI; if (a < -Math.PI / 2) a += Math.PI;
       mctx.save(); mctx.translate(x, y); mctx.rotate(a); mctx.lineWidth = fs * .32; mctx.strokeStyle = 'rgba(255,255,255,.95)'; mctx.strokeText(L.n, 0, 0); mctx.fillStyle = '#20262d'; mctx.fillText(L.n, 0, 0); mctx.restore();
       put.push([x, y, rr]); (names.get(L.n) || names.set(L.n, []).get(L.n)).push([x, y]); } }
-  mctx.save(); mctx.translate(W / 2, W / 2); mctx.rotate(S.h); mctx.fillStyle = '#e8262f'; mctx.strokeStyle = '#fff'; mctx.lineWidth = 3;
+  mctx.save(); mctx.translate(((S.x - MX0) * MS - ox) * k, ((S.y - MY0) * MS - oy) * k); mctx.rotate(S.h); mctx.fillStyle = '#e8262f'; mctx.strokeStyle = '#fff'; mctx.lineWidth = 3;
   mctx.beginPath(); mctx.moveTo(16, 0); mctx.lineTo(-10, 10); mctx.lineTo(-5, 0); mctx.lineTo(-10, -10); mctx.closePath(); mctx.fill(); mctx.stroke(); mctx.restore();
 }
 
@@ -3333,7 +3357,7 @@ const MP = (() => {
     g.fillStyle = friend ? '#0f5f33' : '#1d3b5c'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(name, cx, y0 + h / 2 + 2, 280); const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding;
     const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false, sizeAttenuation: false, fog: false, toneMapped: false })); sp.scale.set(.2, .075, 1); sp.center.set(.5, 0); return sp; }; // same size on screen near or far, tail at the bottom
   // another player's car: the same model they drive (a downloaded one is fetched, and swapped in when it arrives), their name bubble and blinkers
-  const makeRemote = (k, col, name, friend, plate) => { const car = buildCar(k, col, false); addPlates(car, plate); const lb = label(name, friend); lb.position.set(0, 2.3, 0); car.grp.add(lb); car.nameLb = lb; const sp0 = car.spec || CARS[k];
+  const makeRemote = (k, col, name, friend, plate) => { const car = addCarLamps(buildCar(k, col, false), k); addPlates(car, plate); const lb = label(name, friend); lb.position.set(0, 2.3, 0); car.grp.add(lb); car.nameLb = lb; const sp0 = car.spec || CARS[k];
     car.blink = [0, 1, 2, 3].map(i => { const b = new THREE.Sprite(hazMat); b.scale.set(.9, .9, .9); b.position.set((i < 2 ? 1 : -1) * (sp0.L / 2 - .05), sp0.ly || .8, (i % 2 ? 1 : -1) * (sp0.W / 2 - .1)); b.visible = false; car.grp.add(b); return b; }); car.grp.visible = false; scene.add(car.grp); return car; };
   const removeOne = id => { const r = R.get(id); if (r) { scene.remove(r.car.grp); R.delete(id); } };
   const clearAll = () => { for (const id of [...R.keys()]) removeOne(id); };
