@@ -3220,8 +3220,8 @@ const MP = (() => {
     const sig = (to, d) => { if (ws && ws.readyState === 1) ws.send(JSON.stringify({ t: 'v', to, d })); };
     const polite = n => String(st.name).toLowerCase() > String(n).toLowerCase();
     function drop(n) { const p = peers.get(n); if (!p) return; try { p.pc.close(); } catch (_) {} if (p.audio) { p.audio.srcObject = null; } peers.delete(n); talkers.delete(n); }
-    function peer(n) { let p = peers.get(n); if (p) return p;
-      const pc = new RTCPeerConnection({ iceServers: ICE }); p = { pc, n, mk: false, ign: false, made: performance.now(), told: false }; peers.set(n, p);
+    function peer(n, tries = 0) { let p = peers.get(n); if (p) return p;
+      const pc = new RTCPeerConnection({ iceServers: ICE }); p = { pc, n, mk: false, ign: false, made: performance.now(), told: false, tries }; peers.set(n, p);
       if (mic) for (const t of mic.getAudioTracks()) pc.addTrack(t, mic);
       pc.onicecandidate = e => { if (e.candidate) sig(n, { c: e.candidate }); };
       pc.ontrack = e => { if (!p.audio) { p.audio = new Audio(); p.audio.autoplay = true; p.audio.playsInline = true; } p.audio.srcObject = e.streams[0] || new MediaStream([e.track]); p.audio.play().catch(() => {}); };
@@ -3230,6 +3230,7 @@ const MP = (() => {
     async function got(m) { if (!on || !m.from || m.from === st.name) return; const n = m.from, d = m.d || {}, mem = members();
       if (!mem || !mem.includes(n)) return;
       if ('k' in d) { if (d.k) talkers.set(n, performance.now()); else talkers.delete(n); who(); return; }
+      if (d.hi) { if (!polite(n)) { drop(n); peer(n); } return; } // they just turned voice on: the starting side makes a fresh link
       const p = peer(n), pc = p.pc;
       try { if (d.s) { const clash = d.s.type === 'offer' && (p.mk || pc.signalingState !== 'stable'); p.ign = !polite(n) && clash; if (p.ign) return;
           await pc.setRemoteDescription(d.s); if (d.s.type === 'offer') { await pc.setLocalDescription(); sig(n, { s: pc.localDescription }); } }
@@ -3239,15 +3240,16 @@ const MP = (() => {
     async function start() { if (on) return true; if (!navigator.mediaDevices || !window.RTCPeerConnection) { toast('Voice doesn\'t work in this browser.', 3); return false; }
       try { mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); }
       catch (_) { toast('Voice needs the microphone. Allow it for this site in your browser settings.', 4); return false; }
-      for (const t of mic.getAudioTracks()) t.enabled = false; on = true; chkT = 0; tick(); return true; }
+      for (const t of mic.getAudioTracks()) t.enabled = false; on = true; chkT = 0; tick(); sig('*', { hi: 1 }); return true; }
     function stop() { talk(false); on = false; for (const n of [...peers.keys()]) drop(n); if (mic) mic.getTracks().forEach(t => t.stop()); mic = null; talkers.clear(); who(); $('talk').hidden = true; }
     function tick() { const now = performance.now(); $('talk').hidden = !on || inGarage || !(ws && ws.readyState === 1);
       for (const [n, t] of talkers) if (now - t > 30000) { talkers.delete(n); who(); }
       if (!on || now - chkT < 2000) return; chkT = now; const mem = members(); if (!mem) { stop(); toast('Voice is off: you\'re not in a convoy now.', 3); FR.draw(); return; }
       for (const n of [...peers.keys()]) if (!mem.includes(n)) drop(n);
       const online = new Set(FR.online()); for (const n of mem) if (online.has(n) && !peers.has(n) && polite(n) === false) peer(n); // one side starts each link; the other answers
-      for (const p of peers.values()) { const st2 = p.pc.connectionState; if (st2 === 'connected') p.told = false;
-        if (!p.told && (st2 === 'failed' || (st2 !== 'connected' && now - p.made > 25000))) { p.told = true; toast('Voice can\'t reach ' + p.n + ' on this network right now.', 4); } } }
+      for (const p of [...peers.values()]) { const st2 = p.pc.connectionState; if (st2 === 'connected') { p.tries = 0; p.told = false; continue; }
+        if (!polite(p.n) && now - p.made > 12000 && p.tries < 4) { const t = p.tries + 1; drop(p.n); peer(p.n, t); continue; } // no answer yet: try a fresh link a few times
+        if (!p.told && (st2 === 'failed' || p.tries >= 2 || now - p.made > 30000)) { p.told = true; toast('Voice can\'t reach ' + p.n + ' on this network right now.', 4); } } }
     $('talk').addEventListener('pointerdown', e => { e.preventDefault(); try { $('talk').setPointerCapture(e.pointerId); } catch (_) {} talk(true); });
     for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) $('talk').addEventListener(ev, () => talk(false));
     $('talk').addEventListener('contextmenu', e => e.preventDefault());
