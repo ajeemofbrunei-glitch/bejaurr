@@ -17,13 +17,18 @@ await B.page.evaluate(() => document.getElementById('go').click()); await A.page
 for (let t = 0; t < 48; t++) { await A.page.waitForTimeout(5000); const a = await info(A), b = await info(B); if (t % 4 === 0) console.log('wait', t * 5, 's', a.badge, '|', b.badge); if (a.others.some(o => o.vis) && b.others.some(o => o.vis)) { console.log('both see each other after', t * 5, 's'); break; } }
 await A.page.waitForTimeout(4000);
 const ia = await info(A), ib = await info(B); console.log('A', JSON.stringify(ia)); console.log('B', JSON.stringify(ib)); console.log('A errors', A.errs.slice(0, 5)); console.log('B errors', B.errs.slice(0, 5));
-// friends chat: player 1 taps a quick line to player 2, player 2 sees it pop up, opens the chat and types back
+// friends: player 1 adds player 2 by name, player 2 accepts, then they chat
+await A.page.evaluate(() => { document.getElementById('frName').value = 'hadi'; document.getElementById('frAddB').click(); }); await A.page.waitForTimeout(3000);
+console.log('A after adding:', await A.page.evaluate(() => document.getElementById('onlMsg').textContent));
+await B.page.evaluate(() => window.__mp.FR.load()); await B.page.waitForTimeout(3000);
+console.log('B request:', await B.page.evaluate(() => document.getElementById('frList').innerText.replace(/\n/g, ' | ')));
+await B.page.evaluate(() => document.querySelector('#frList [data-acc]').click()); await B.page.waitForTimeout(12000);
+console.log('A bubbles:', await A.page.evaluate(() => [...window.__mp.R.values()].map(r => r.name + (r.friend ? ' (friend)' : '')).join(', ')));
 await A.page.evaluate(() => { const [id] = [...window.__mp.R.keys()]; window.__mp.CHAT.open(id); document.querySelector('#chatQuick button').click(); });
 await B.page.waitForTimeout(4000); console.log('B pop-up:', await B.page.evaluate(() => { const t = document.getElementById('chatToast'); return t.hidden ? '(none)' : t.textContent; }));
-await B.page.evaluate(() => { document.getElementById('chatToast').click(); const i = document.getElementById('chatIn'); i.value = 'Jom ke McD Seria, bodoh!'; document.getElementById('chatSend').click(); });
+await B.page.evaluate(() => { document.getElementById('chatToast').click(); const i = document.getElementById('chatIn'); i.value = 'Jom convoy ke KB!'; document.getElementById('chatSend').click(); });
 await A.page.waitForTimeout(4000);
 console.log('A chat:', await A.page.evaluate(() => [...document.querySelectorAll('#chatLog div')].map(d => d.className + ':' + d.textContent).join(' / ')));
-console.log('B chat:', await B.page.evaluate(() => [...document.querySelectorAll('#chatLog div')].map(d => d.className + ':' + d.textContent).join(' / ')));
 const near = P => P.page.evaluate(() => [...window.__mp.R.values()].filter(r => r.near).map(r => r.name).join(',') + ' | ' + document.getElementById('onlBadge').textContent);
 console.log('just before pictures: A sees', await near(A), '; B sees', await near(B));
 await Promise.all([A.page.screenshot({ path: 'shot-mp-player1.png', timeout: 90000 }), B.page.screenshot({ path: 'shot-mp-player2.png', timeout: 90000 })]);
@@ -33,6 +38,13 @@ await A.page.evaluate(() => { window.__mp.ws.__send = window.__mp.ws.send; windo
 console.log('A quiet for 14 s: B sees', await near(B));
 await A.page.evaluate(() => { window.__mp.ws.send = window.__mp.ws.__send; }); await A.page.waitForTimeout(8000);
 console.log('A back: B sees', await near(B));
+await B.page.evaluate(() => { window.__mp.CHAT.close(); document.getElementById('bCar').click(); document.getElementById('garage').dataset.step = '3'; window.__mp.FR.load(); }); await B.page.waitForTimeout(5000);
+await B.page.evaluate(() => document.getElementById('frBox').scrollIntoView()); await B.page.screenshot({ path: 'shot-mp-friends.png', timeout: 90000 });
+console.log('B friends list:', await B.page.evaluate(() => document.getElementById('frList').innerText.replace(/\n/g, ' | ')));
+// drive player 1 away first, so joining really moves player 2
+await B.page.evaluate(() => { const j = document.querySelector('#frList [data-join]'); if (j) j.click(); }); await B.page.waitForTimeout(12000);
+console.log('A sees B after Join:', await A.page.evaluate(() => [...window.__mp.R.values()].map(r => r.name + ' at ' + r.car.grp.position.toArray().map(v => Math.round(v)).join(',')).join('; ')));
+await Promise.all([A.page.screenshot({ path: 'shot-mp-join1.png', timeout: 90000 }), B.page.screenshot({ path: 'shot-mp-join2.png', timeout: 90000 })]);
 await B.browser.close();
 await A.page.waitForTimeout(13000); console.log('A after player 2 left', JSON.stringify(await info(A)));
 await A.browser.close();
