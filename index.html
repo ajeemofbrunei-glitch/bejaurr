@@ -239,7 +239,7 @@ body.nohud #map{display:none}
 #sp{bottom:max(210px,calc(env(safe-area-inset-bottom) + 200px))}
 @media(orientation:portrait){#spd{display:none}#gas{height:168px!important}}
 @media(orientation:landscape){#topR{left:auto;width:min(470px,60vw)}#topL #map{width:132px;height:132px}#lp,#rp{bottom:max(12px,env(safe-area-inset-bottom))}#topL #map{width:124px;height:124px}#topR{left:auto}.ib{width:50px}}
-@media(orientation:landscape){#lp{grid-template-columns:76px 62px 76px!important;grid-template-rows:auto!important;align-items:center!important;gap:0 10px!important}#lp .wheelB{grid-column:2!important;grid-row:1!important}#lp .sl{grid-column:1!important;grid-row:1!important}#lp .sr{grid-column:3!important;grid-row:1!important}#sig{left:max(14px,env(safe-area-inset-left));bottom:calc(max(12px,env(safe-area-inset-bottom)) + 104px);width:244px;justify-content:space-between}#sig button{width:60px}#roadBar{max-width:calc(100vw - 190px - env(safe-area-inset-left))}}
+@media(orientation:landscape){#lp{grid-template-columns:76px 62px 76px!important;grid-template-rows:auto!important;align-items:center!important;gap:0 10px!important}#lp .wheelB{grid-column:2!important;grid-row:1!important}#lp .sl{grid-column:1!important;grid-row:1!important}#lp .sr{grid-column:3!important;grid-row:1!important}#sig.lined{left:0;width:0;height:40px}#sig.lined button{position:absolute;top:0}#roadBar{max-width:calc(100vw - 190px - env(safe-area-inset-left))}}
 @media(orientation:landscape){#frBtn{right:auto;left:calc(max(10px,env(safe-area-inset-left)) + 140px);top:calc(max(10px,env(safe-area-inset-top)) + 4px)}#talk{right:auto;left:calc(max(10px,env(safe-area-inset-left)) + 206px);top:calc(max(10px,env(safe-area-inset-top)) + 4px)}}
 @media(max-width:380px){.ib{width:40px;height:44px}#spdBox{min-width:70px}#spdBox b{font-size:26px}#topL #map{width:92px;height:92px}#topR{left:calc(max(10px,env(safe-area-inset-left)) + 102px)}}
 #lp{display:grid!important;grid-template-columns:70px 70px;grid-template-rows:auto auto;gap:10px 8px;align-items:end}
@@ -3125,6 +3125,13 @@ const hazards = [0, 1, 2, 3].map(() => { const sp = new THREE.Sprite(hazMat); sp
 // turn signals: left, right or hazard; a signal cancels itself once the turn is done, like a real stalk
 const SIG = { s: 0, turned: 0, straight: 0 };
 function setSig(v) { SIG.s = SIG.s === v ? 0 : v; SIG.turned = 0; SIG.straight = 0; $('sigL').classList.toggle('on', SIG.s === -1); $('sigR').classList.toggle('on', SIG.s === 1); $('sigH').classList.toggle('on', SIG.s === 2); }
+// in landscape each signal sits right over its pad button: left over the left arrow, hazard over the wheel, right over the right arrow
+function lineSig() { const sg = $('sig'), land = innerWidth > innerHeight, pairs = [['sigL', '#lp .sl'], ['sigH', '#lp .wheelB'], ['sigR', '#lp .sr']];
+  if (!land) { sg.classList.remove('lined'); sg.style.bottom = ''; for (const [id] of pairs) { const b = $(id); b.style.left = b.style.width = ''; } return; }
+  let top = 1e9; const rs = pairs.map(([id, q]) => { const t = document.querySelector(q), r = t && t.getBoundingClientRect(); if (r && r.width) top = Math.min(top, r.top); return r; });
+  if (!rs.every(r => r && r.width)) return; sg.classList.add('lined'); sg.style.bottom = (innerHeight - top + 10) + 'px';
+  pairs.forEach(([id], i) => { const b = $(id), w = Math.min(rs[i].width, 72); b.style.width = w + 'px'; b.style.left = (rs[i].left + rs[i].width / 2 - w / 2) + 'px'; }); }
+addEventListener('resize', () => setTimeout(lineSig, 60)); addEventListener('orientationchange', () => setTimeout(lineSig, 300)); setInterval(() => { if (!inGarage) lineSig(); }, 2000);
 $('sigL').onclick = () => setSig(-1); $('sigR').onclick = () => setSig(1); $('sigH').onclick = () => setSig(2);
 addEventListener('keydown', e => { if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return; if (e.code === 'Comma') setSig(-1); else if (e.code === 'Period') setSig(1); else if (e.code === 'Slash') setSig(2); });
 const sigOn = (side, t) => { const s = SIG.s === 2 || ACC.hazard ? 2 : SIG.s; return (s === 2 || s === side) && (t % .8) < .42; };
@@ -3550,7 +3557,7 @@ function applyQuery() {
 }
 function placeGauge() { const g = $('gauge'), r = $('gas').getBoundingClientRect(); if (!r.height) return; const room = r.top - 70, sz = Math.max(110, Math.min(150, room)); g.style.width = g.style.height = sz + 'px'; g.style.bottom = Math.round(innerHeight - r.top + 8) + 'px'; }
 addEventListener('resize', () => setTimeout(placeGauge, 60));
-$('go').onclick = () => { setTimeout(placeGauge, 30); MP.start(); if (routeDirty) startRoute(S.route); routeDirty = false; document.body.classList.remove('ingarage'); $('garage').classList.add('hide'); inGarage = false; running = true; camSnap = true; startAudio(); if (actx && actx.state === 'suspended') actx.resume().catch(() => {}); };
+$('go').onclick = () => { setTimeout(placeGauge, 30); setTimeout(lineSig, 80); MP.start(); if (routeDirty) startRoute(S.route); routeDirty = false; document.body.classList.remove('ingarage'); $('garage').classList.add('hide'); inGarage = false; running = true; camSnap = true; startAudio(); if (actx && actx.state === 'suspended') actx.resume().catch(() => {}); };
 })();
 </script>
 </body>
