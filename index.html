@@ -65,7 +65,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 #garage .nav{display:flex;gap:10px;align-items:center;margin-top:6px}
 #onl{margin:4px 0 10px;font-size:14px}.frOpen{display:flex;align-items:center;gap:8px;justify-content:center;padding:9px 12px;border-radius:12px;border:0;background:#16884a;color:#fff;font:inherit;font-weight:700}.frOpen[hidden]{display:none}.frOpen svg{width:22px;height:22px}.frOpen i,#frBtn i,.frTabs i{font-style:normal;min-width:18px;padding:0 5px;border-radius:9px;background:#ffb81c;color:#1d2a36;font-size:12px;line-height:18px;font-weight:800}.frOpen i:empty,#frBtn i:empty,.frTabs i:empty{display:none}
 #frBtn{position:fixed;right:12px;top:138px;z-index:25;width:56px;height:56px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:rgba(16,38,60,.82);color:#fff;display:grid;place-items:center;box-shadow:0 4px 14px rgba(0,0,0,.35);pointer-events:auto}#frBtn[hidden],body.ingarage #frBtn{display:none}#frBtn svg{width:30px;height:30px}#frBtn i{position:absolute;top:-2px;right:-2px}
-#frSheet{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:12px}#frSheet[hidden]{display:none}.frCard{width:min(720px,100%);max-height:min(560px,92vh);display:flex;flex-direction:column;border-radius:22px;background:linear-gradient(180deg,#24435f,#142738);color:#fff;box-shadow:0 10px 40px rgba(0,0,0,.5);overflow:hidden;border:2px solid rgba(255,255,255,.12)}
+#newsSheet,#frSheet{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:12px}#frSheet[hidden],#newsSheet[hidden]{display:none}#newsX{margin-left:auto;width:40px;height:40px;border-radius:50%;border:0;background:rgba(0,0,0,.3);color:#fff;font-size:18px}.newsB{position:relative;display:flex;align-items:center;gap:10px;margin:14px auto 0;width:min(320px,90%);padding:10px 14px;border-radius:16px;border:1px solid rgba(255,255,255,.18);background:rgba(10,24,38,.55);color:#fff;font:inherit;text-align:start}.newsB span:first-of-type{flex:1;min-width:0}.newsB b{display:block}.newsB em{display:block;font-style:normal;font-size:13px;opacity:.8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#newsDot{position:absolute;top:-4px;right:-4px;width:14px;height:14px;border-radius:50%;background:#ffb81c;border:2px solid #fff}#newsDot[hidden]{display:none}.news{margin-bottom:14px}.news h3{margin:0 0 4px;font-size:16px;color:#ffd166}.news small{display:block;opacity:.7;margin-bottom:6px}.news ul{margin:0;padding-left:18px}.news li{margin:4px 0;font-size:14px;line-height:1.35}.frCard{width:min(720px,100%);max-height:min(560px,92vh);display:flex;flex-direction:column;border-radius:22px;background:linear-gradient(180deg,#24435f,#142738);color:#fff;box-shadow:0 10px 40px rgba(0,0,0,.5);overflow:hidden;border:2px solid rgba(255,255,255,.12)}
 .frTop{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid rgba(255,255,255,.1)}.frIco{width:40px;height:40px;border-radius:50%;background:#ffb81c;color:#1d2a36;display:grid;place-items:center}.frIco svg{width:24px;height:24px}.frTop b{font-size:22px;color:#ffd166}.frPill{padding:3px 10px;border-radius:12px;background:rgba(0,0,0,.3);font-size:13px;font-weight:700}#frClose{margin-left:auto;width:40px;height:40px;border-radius:50%;border:0;background:rgba(0,0,0,.3);color:#fff;font-size:18px}
 .frBody{display:flex;flex-direction:column;min-height:0;flex:1}.frTabs{display:flex;gap:6px;padding:10px 12px 0}.frTabs button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:9px 6px;border-radius:14px;border:0;background:rgba(255,255,255,.07);color:#fff;font:inherit;font-weight:700;font-size:14px}.frTabs button.on{background:#2fae86}.frTabs svg{width:20px;height:20px}
 @media (min-width:640px){.frBody{flex-direction:row}.frTabs{flex-direction:column;width:190px;padding:12px;border-right:1px solid rgba(255,255,255,.1)}.frTabs button{flex:none;justify-content:flex-start;padding:12px}}
@@ -244,6 +244,7 @@ body.ingarage .hud,body.ingarage #lookB,body.ingarage #rtbCard,body.ingarage #ra
 </style>
 </head>
 <body>
+<div id="newsSheet" hidden><div class="frCard"><div class="frTop"><span class="frIco"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.4 5 5.6.8-4 3.9 1 5.5L12 15.6 7 18.2l1-5.5-4-3.9 5.6-.8z" fill="currentColor"/></svg></span><b>What's new</b><button id="newsX" type="button" aria-label="Close what's new">&#10005;</button></div><div class="frPanes" id="newsList"></div></div></div>
 <button id="frBtn" class="hud" type="button" hidden aria-label="Friends"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2.8 19.5c.6-3.4 3.2-5.3 6.2-5.3s5.6 1.9 6.2 5.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="16.6" cy="8.6" r="2.7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M17.4 13.9c2.1.3 3.6 1.9 4 4.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><i id="frBtnN"></i></button>
 <div id="frSheet" hidden><div class="frCard"><div class="frTop"><span class="frIco"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2.8 19.5c.6-3.4 3.2-5.3 6.2-5.3s5.6 1.9 6.2 5.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="16.6" cy="8.6" r="2.7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M17.4 13.9c2.1.3 3.6 1.9 4 4.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><b>Friends</b><span id="frCount" class="frPill">0 / 60</span><button id="frClose" type="button" aria-label="Close friends">&#10005;</button></div>
 <div class="frBody"><div class="frTabs" role="tablist"><button type="button" data-tab="list" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2.8 19.5c.6-3.4 3.2-5.3 6.2-5.3s5.6 1.9 6.2 5.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="16.6" cy="8.6" r="2.7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M17.4 13.9c2.1.3 3.6 1.9 4 4.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Friends</span></button><button type="button" data-tab="add"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="8" r="3.4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.8 19.5c.6-3.4 3.2-5.3 6.2-5.3 1.4 0 2.7.4 3.7 1.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M18 13v6M15 16h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Add</span></button><button type="button" data-tab="req"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="m4 7 8 6 8-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>Requests</span><i id="frReqN"></i></button></div>
@@ -340,7 +341,8 @@ body.ingarage .hud,body.ingarage #lookB,body.ingarage #rtbCard,body.ingarage #ra
     <div class="step" id="st1">
       <div class="splash"><h1>Bejaurr<em>.</em></h1><p class="tag">Real Brunei roads, Kuala Belait to Bandar</p>
       <div id="lbar"><i id="lfill"></i></div><span id="load">Loading the 3D engine…</span>
-      <button id="next1" class="big" disabled>Start</button></div>
+      <button id="next1" class="big" disabled>Start</button>
+      <button id="newsB" class="newsB" type="button"><i id="newsDot" hidden></i><span><b>What's new</b><em id="newsLine"></em></span><span aria-hidden="true">&#8250;</span></button></div>
     </div>
     <div class="step" id="st2">
     <div class="sh"><span class="stepno">Step 1 of 2</span><h2>Choose your car</h2></div>
@@ -2208,6 +2210,31 @@ const BOARD = {}; // where the red name board stands, for the stores that have a
     board.position.set(sx, g0 + 8.2, sy); board.rotation.y = bo ? bo.a : r ? Math.PI / 2 - Math.atan2(r.s.by - r.s.ay, r.s.bx - r.s.ax) : 0; scene.add(board);
     const pl = new THREE.Mesh(new THREE.CylinderGeometry(.18, .22, 7.6, 8), pole); pl.position.set(sx, g0 + 3.8, sy); pl.castShadow = true; scene.add(pl); } }
 let route = null, routeDirty = true; document.body.classList.add('ingarage');
+// what's new: newest first; a dot shows on the front page until the latest one has been read
+const NEWS = [
+  { v: '2026-12-25', date: '25 Dec 2026', title: 'Online play and friends', items: [
+    'Drive with anyone online: tick it on the road screen and pick a name. Your car opens on any phone with your private code.',
+    'Friends: tap the round people button to add friends by name, see who is online and where, and Join to start right behind them.',
+    'Chat with friends: tap a friend\'s green name bubble.',
+    'Name bubbles over every car, yours too.',
+    'Road choices in groups, with new Kuala Belait and Bandar town drives and the whole Kuala Belait ⇄ Bandar trip.',
+    'Clearer name boards at the Seria, Jerudong and Lambak McDonald\'s.'] },
+  { v: '2026-12-23', date: '23 Dec 2026', title: 'Bandar and all 7 McDonald\'s', items: [
+    'The map now reaches Bandar: both great mosques, Kampong Ayer on stilts and shophouse five-foot ways.',
+    'All 7 McDonald\'s in Brunei, and auto drive parks at each one.',
+    'Jerudong Park\'s big wheel, Supa Save Seria, Masjid Kampong Pandan and Kompleks 333.',
+    'Ground colours from satellite photos, traffic lights, houses and people walking.'] },
+  { v: '2026-12-22', date: '22 Dec 2026', title: 'Better driving', items: [
+    'Driver\'s seat view, a route line on the map and a next-turn card.',
+    'Green highway signs in Jawi and English, with exits.',
+    'Auto drive keeps its lane and slows for cars ahead.',
+    'RTB radio stations, crashes and real-looking trees.'] }];
+{ const seen = () => { try { return localStorage.getItem('bejaurr.newsSeen'); } catch (_) { return null; } };
+  const esc = t => String(t).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
+  $('newsLine').textContent = NEWS[0].date + ': ' + NEWS[0].title; $('newsDot').hidden = seen() === NEWS[0].v;
+  $('newsList').innerHTML = NEWS.map(n => `<div class="news"><h3>${esc(n.title)}</h3><small>${esc(n.date)}</small><ul>${n.items.map(i => `<li>${esc(i)}</li>`).join('')}</ul></div>`).join('');
+  $('newsB').onclick = () => { $('newsSheet').hidden = false; $('newsDot').hidden = true; try { localStorage.setItem('bejaurr.newsSeen', NEWS[0].v); } catch (_) {} };
+  $('newsX').onclick = () => { $('newsSheet').hidden = true; }; $('newsSheet').addEventListener('click', e => { if (e.target === $('newsSheet')) $('newsSheet').hidden = true; }); }
 const RG = { go: '', town: 'Town drives', trip: 'Highway trips' }, rcard = r => `<button data-route="${r.id}" aria-pressed="false"${r.soon ? ' disabled' : ''}><b>${r.name}</b><i>${r.sub}</i></button>`;
 const drawRoutes = sel => { let h = '', g0 = null; for (const r of ROUTES) { if (r.g === 'trip' && ROUTES.indexOf(ROUTES.find(q => q.id === r.pair)) < ROUTES.indexOf(r) ) continue;
     const show = r.g === 'trip' && sel === r.pair ? ROUTES.find(q => q.id === r.pair) : r;
