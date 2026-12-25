@@ -56,7 +56,7 @@ export class Room extends DurableObject {
   async webSocketMessage(ws, msg) {
     const a = ws.deserializeAttachment(), P = this.players.get(a && a.id); if (!P) { ws.close(1008, 'unknown'); return; }
     if (typeof msg !== 'string' || msg.length > 300) return;
-    const ok = allow(P.lim); if (ok === 'kick') { ws.close(1008, 'too many messages'); return; } if (ok === 'drop') return;
+    const ok = allow(P.lim); if (ok === 'kick') { if (this.env.DEV === '1') console.log('kick', P.id); ws.close(1008, 'too many messages'); return; } if (ok === 'drop') return;
     let m; try { m = JSON.parse(msg); } catch (_) { return; }
     const now = Date.now();
     if (m.t === 'hi') { const name = cleanName(m.name); if (!name) { ws.send(JSON.stringify({ t: 'e', why: 'name' })); return; }
@@ -73,7 +73,7 @@ export class Room extends DurableObject {
   sendTo(P, pick, obj) { const s = JSON.stringify(obj); for (const o of this.players.values()) if (o !== P) try { o.ws.send(s); } catch (_) {} }
   async webSocketClose(ws) { this.drop(ws); }
   async webSocketError(ws) { this.drop(ws); }
-  drop(ws) { const a = ws.deserializeAttachment(); if (!a || !this.players.has(a.id)) return; this.players.delete(a.id); this.sendTo(null, null, { t: 'l', id: a.id }); this.tellLobby(); }
+  drop(ws) { const a = ws.deserializeAttachment(); if (this.env.DEV === '1') console.log('room', this.room, 'drop', JSON.stringify(a)); if (!a || !this.players.has(a.id)) return; this.players.delete(a.id); this.sendTo(null, null, { t: 'l', id: a.id }); this.tellLobby(); }
 }
 
 // accounts: a name and a car, opened anywhere with the private code; only a salted hash of the code's secret part is kept

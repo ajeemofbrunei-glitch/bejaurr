@@ -10,7 +10,7 @@ const open = async (name, at, car) => { const browser = await chromium.launch(AR
   await page.waitForTimeout(3000);
   if (name) await page.evaluate(n => { const c = document.getElementById('onlOn'); c.checked = true; c.dispatchEvent(new Event('change')); document.getElementById('onlName').value = n; }, name);
   return { browser, page, errs }; };
-const info = async P => P.page.evaluate(() => ({ st: window.__mp.st(), online: !!(window.__mp.ws && window.__mp.ws.readyState === 1), others: [...window.__mp.R.values()].map(r => ({ name: r.name, vis: r.car.grp.visible, at: r.car.grp.position.toArray().map(v => Math.round(v)) })), badge: (document.getElementById('onlBadge') || {}).textContent, msg: document.getElementById('onlMsg').textContent }));
+const info = async P => P.page.evaluate(() => ({ st: window.__mp.st(), online: !!(window.__mp.ws && window.__mp.ws.readyState === 1), others: [...window.__mp.R.values()].map(r => ({ name: r.name, vis: r.car.grp.visible, at: r.car.grp.position.toArray().map(v => Math.round(v)) })), badge: (document.getElementById('onlBadge') || {}).textContent, log: window.__mp.LOG.slice(-12), pos: [Math.round(window.__S ? 0 : 0)], msg: document.getElementById('onlMsg').textContent }));
 const A = await open('Ajeem', '1418,1148,2.786', 'sedan'), B = await open('Hadi', '1394.5,1156.7,2.786', 'hatchback');
 await B.page.evaluate(() => document.getElementById('go').click()); await A.page.evaluate(() => document.getElementById('go').click());
 await A.page.waitForTimeout(15000);

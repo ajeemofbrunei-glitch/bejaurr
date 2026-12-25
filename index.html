@@ -3053,7 +3053,7 @@ const MP = (() => {
   const ZB = [12000, 34000, 56000], zoneOf = x => ZB.filter(b => x >= b).length;
   let st = (() => { try { return JSON.parse(localStorage.getItem('bejaurr.online') || 'null') || {}; } catch (_) { return {}; } })();
   const keep = () => { try { localStorage.setItem('bejaurr.online', JSON.stringify(st)); } catch (_) {} };
-  const R = new Map(); let ws = null, zone = -1, sendT = 0, retry = 2, retryAt = 0, wanted = false, saveT = 0;
+  const R = new Map(), LOG = []; const log = t => { LOG.push(Math.round(performance.now() / 100) / 10 + ' ' + t); if (LOG.length > 40) LOG.shift(); }; let ws = null, zone = -1, sendT = 0, retry = 2, retryAt = 0, wanted = false, saveT = 0;
   const badge = document.createElement('div'); badge.id = 'onlBadge'; document.body.appendChild(badge);
   const setBadge = () => { badge.classList.toggle('on', wanted); badge.textContent = !wanted ? '' : ws && ws.readyState === 1 ? 'Online · ' + [...R.values()].filter(r => r.car.grp.visible).length + ' nearby' : 'Offline · trying again'; };
   const post = (op, b) => fetch(BASE + '/account/' + op, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }).then(r => r.json());
@@ -3064,9 +3064,9 @@ const MP = (() => {
     const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false })); sp.scale.set(3.6, .9, 1); return sp; };
   const removeOne = id => { const r = R.get(id); if (r) { scene.remove(r.car.grp); R.delete(id); } };
   const clearAll = () => { for (const id of [...R.keys()]) removeOne(id); };
-  function connect() { if (!BASE || !st.name || ws) return; zone = zoneOf(S.x); let w; try { w = new WebSocket(BASE.replace(/^http/, 'ws') + '/ws?x=' + Math.round(S.x)); } catch (_) { retryAt = performance.now() + retry * 1000; return; } ws = w;
-    w.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch (_) { return; } on(m); };
-    w.onclose = () => { if (ws !== w) return; ws = null; clearAll(); if (wanted) { retryAt = performance.now() + retry * 1000; retry = Math.min(60, retry * 2); } setBadge(); }; w.onerror = () => {}; }
+  function connect() { if (!BASE || !st.name || ws) return; zone = zoneOf(S.x); let w; try { w = new WebSocket(BASE.replace(/^http/, 'ws') + '/ws?x=' + Math.round(S.x)); } catch (_) { retryAt = performance.now() + retry * 1000; return; } ws = w; log('connect zone ' + zone);
+    w.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch (_) { return; } if (m.t !== 'p') log('got ' + m.t + (m.room ? ' ' + m.room : '') + (m.name ? ' ' + m.name : '')); on(m); };
+    w.onclose = e => { log('closed ' + e.code + ' ' + (e.reason || '')); if (ws !== w) return; ws = null; clearAll(); if (wanted) { retryAt = performance.now() + retry * 1000; retry = Math.min(60, retry * 2); } setBadge(); }; w.onerror = () => {}; }
   function hi() { if (ws && ws.readyState === 1) ws.send(JSON.stringify({ t: 'hi', name: st.name, car: S.car, col: S.col })); }
   function on(m) {
     if (m.t === 'w') { retry = 2; hi(); setBadge(); }
@@ -3102,7 +3102,7 @@ const MP = (() => {
   $('onlOn').checked = !!st.on && !!BASE; $('onlBox').hidden = !$('onlOn').checked;
   $('onlOn').onchange = () => { $('onlBox').hidden = !$('onlOn').checked; st.on = $('onlOn').checked; keep(); msg(BASE ? '' : 'Online play isn\'t switched on yet.'); };
   $('onlOpen').onclick = openCode;
-  window.__mp = { R, get ws() { return ws; }, st: () => st };
+  window.__mp = { R, LOG, get ws() { return ws; }, st: () => st };
   return { start, update, carChanged, stop };
 })();
 function frame(now) {
