@@ -49,5 +49,7 @@ await A.page.evaluate(() => window.__mp.VOICE.talk(false));
 await A.page.evaluate(() => { window.__mp.CHAT.close(); document.getElementById('sigL').click(); window.__mp.FR.open('cv'); }); await A.page.waitForTimeout(1500);
 await A.page.evaluate(() => { window.confirm = () => true; document.querySelector('[data-cvleave]').click(); }); await A.page.waitForTimeout(3000);
 console.log('A after leave:', await A.page.evaluate(() => document.getElementById('frCv').innerText.slice(0, 60).replace(/\n/g, ' | ')));
+await A.page.setViewportSize({ width: 1000, height: 460 }); await A.page.waitForTimeout(2500); await A.page.screenshot({ path: 'shot-live-landscape.png', timeout: 90000 });
+await B.page.evaluate(() => { document.getElementById('garage').dataset.step = '1'; document.body.classList.add('ingarage'); }); await B.page.waitForTimeout(2000); await B.page.screenshot({ path: 'shot-live-loading.png', timeout: 90000 });
 for (const P of [A, B]) { const r = await P.page.evaluate(async () => { const s = window.__mp.st(); const res = await fetch('https://bejaurr-online.ajeemofbrunei-9eb.workers.dev/account/delete', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code: s.code }) }); return res.status + ' ' + (await res.text()).slice(0, 80); }); console.log('forgot test car:', r); await P.browser.close(); }
 console.log(ok ? 'LIVE TEST PASSED' : 'LIVE TEST FAILED');
