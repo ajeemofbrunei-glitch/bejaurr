@@ -1,0 +1,21 @@
+name: Pictures of the Temburong Bridge
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm i playwright@1.49.1 && npx playwright install --with-deps chromium
+      - run: (python3 -m http.server 8000 >/dev/null 2>&1 &) && sleep 2 && RUNS="at=84689,-31395,0.723|at=78166,-34940,0.637|at=84689,-31395,0.723&time=night|at=83753,-11512,1.57" node tools/smoke.mjs
+      - name: Keep the pictures on the test branch
+        run: |
+          mkdir -p shots && for f in shot-*.png; do python3 -c "from PIL import Image; Image.open('$f').convert('RGB').save('shots/'+'$f'.replace('.png','.jpg'), quality=82)" 2>/dev/null || cp "$f" shots/; done
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add shots && git commit -m "Temburong Bridge pictures" && git push || true
