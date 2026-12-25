@@ -1,0 +1,28 @@
+name: Online play test on the live game
+on:
+  push:
+    branches: [smoke]
+    paths: ['tools/mp_live.mjs', '.github/workflows/mp-live.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm i --no-save playwright@1.47.2 && npx playwright install --with-deps chromium
+      - run: curl -s https://bejaurr-online.ajeemofbrunei-9eb.workers.dev/health; echo
+      - run: sleep 90 && node tools/mp_live.mjs
+      - name: Keep the pictures
+        run: |
+          python3 -c "from PIL import Image" 2>/dev/null || pip install -q pillow
+          python3 -c "
+          from PIL import Image
+          for n in ['shot-live-player1','shot-live-player2']:
+              Image.open(n+'.png').convert('RGB').save('shots/'+n+'.jpg', quality=80)"
+          git config user.name github-actions; git config user.email github-actions@users.noreply.github.com
+          git add shots/shot-live-*.jpg; git commit -m "Live online test pictures" || true; git pull --rebase -q; git push
