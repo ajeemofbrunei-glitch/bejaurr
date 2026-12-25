@@ -53,7 +53,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 #garage{position:fixed;inset:0;z-index:5;display:flex;align-items:flex-end;justify-content:center;padding:18px max(16px,env(safe-area-inset-left)) max(18px,env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(9,36,52,0) 30%,rgba(9,36,52,.78) 58%,rgba(6,24,36,.97))}
 #garage.hide{display:none}
 #garage .step{display:none}#garage[data-step="1"] #st1,#garage[data-step="2"] #st2,#garage[data-step="3"] #st3{display:block}
-#garage[data-step="1"]{background:#061823 url(assets/ui/loading-tall.svg) center bottom/100% auto no-repeat;align-items:center}@media (min-aspect-ratio:1/1){#garage[data-step="1"]{background-image:url(assets/ui/loading-wide.svg);background-size:cover}}#garage[data-step="1"] .splash{transform:translateY(-6vh)}#garage[data-step="1"] .newsB{background:rgba(8,24,36,.9)!important;backdrop-filter:blur(4px)}@media(orientation:landscape){body.nav #navCard{max-width:calc(100% - 170px)}}
+#garage[data-step="1"]{background:#061823 url(assets/ui/loading-tall.svg) center bottom/100% auto no-repeat;align-items:center}@media (min-aspect-ratio:1/1){#garage[data-step="1"]{background-image:url(assets/ui/loading-wide.svg);background-size:cover}}#garage[data-step="1"] .splash{transform:translateY(-6vh)}#garage[data-step="1"] .newsB{background:rgba(8,24,36,.9)!important;backdrop-filter:blur(4px)}
 #garage[data-step="1"] small{display:none}
 .splash{text-align:center;padding:0 8px}.splash h1{font-size:clamp(56px,16vw,96px)!important;margin-bottom:4px!important}.splash .tag{font-size:18px!important;opacity:.85;margin-bottom:34px!important}
 #lbar{height:8px;border-radius:4px;background:rgba(255,255,255,.14);overflow:hidden;max-width:420px;margin:0 auto 10px}#lfill{display:block;height:100%;width:3%;background:var(--acc);border-radius:4px;transition:width .4s}
@@ -239,7 +239,7 @@ body.nohud #map{display:none}
 #sp{bottom:max(210px,calc(env(safe-area-inset-bottom) + 200px))}
 @media(orientation:portrait){#spd{display:none}#gas{height:168px!important}}
 @media(orientation:landscape){#topR{left:auto;width:min(470px,60vw)}#topL #map{width:132px;height:132px}#lp,#rp{bottom:max(12px,env(safe-area-inset-bottom))}#topL #map{width:124px;height:124px}#topR{left:auto}.ib{width:50px}}
-@media(orientation:landscape){#lp{grid-template-columns:76px 62px 76px!important;grid-template-rows:auto!important;align-items:center!important;gap:0 10px!important}#lp .wheelB{grid-column:2!important;grid-row:1!important}#lp .sl{grid-column:1!important;grid-row:1!important}#lp .sr{grid-column:3!important;grid-row:1!important}#sig.lined{left:0;width:0;height:40px}#sig.lined button{position:absolute;top:0}#roadBar{max-width:calc(100vw - 190px - env(safe-area-inset-left))}}
+@media(orientation:landscape){#lp{grid-template-columns:76px 62px 76px!important;grid-template-rows:auto!important;align-items:center!important;gap:0 10px!important}#lp .wheelB{grid-column:2!important;grid-row:1!important}#lp .sl{grid-column:1!important;grid-row:1!important}#lp .sr{grid-column:3!important;grid-row:1!important}#sig.lined{left:0;width:0;height:40px}#sig.lined button{position:absolute;top:0}}
 @media(orientation:landscape){#frBtn{right:auto;left:calc(max(10px,env(safe-area-inset-left)) + 140px);top:calc(max(10px,env(safe-area-inset-top)) + 4px)}#talk{right:auto;left:calc(max(10px,env(safe-area-inset-left)) + 206px);top:calc(max(10px,env(safe-area-inset-top)) + 4px)}}
 @media(max-width:380px){.ib{width:40px;height:44px}#spdBox{min-width:70px}#spdBox b{font-size:26px}#topL #map{width:92px;height:92px}#topR{left:calc(max(10px,env(safe-area-inset-left)) + 102px)}}
 #lp{display:grid!important;grid-template-columns:70px 70px;grid-template-rows:auto auto;gap:10px 8px;align-items:end}
@@ -3126,7 +3126,8 @@ const hazards = [0, 1, 2, 3].map(() => { const sp = new THREE.Sprite(hazMat); sp
 const SIG = { s: 0, turned: 0, straight: 0 };
 function setSig(v) { SIG.s = SIG.s === v ? 0 : v; SIG.turned = 0; SIG.straight = 0; $('sigL').classList.toggle('on', SIG.s === -1); $('sigR').classList.toggle('on', SIG.s === 1); $('sigH').classList.toggle('on', SIG.s === 2); }
 // in landscape each signal sits right over its pad button: left over the left arrow, hazard over the wheel, right over the right arrow
-function lineSig() { const sg = $('sig'), land = innerWidth > innerHeight, pairs = [['sigL', '#lp .sl'], ['sigH', '#lp .wheelB'], ['sigR', '#lp .sr']];
+function clearGauge() { const gz = $('gauge').getBoundingClientRect(); for (const id of ['roadBar', 'navCard']) { const el = $(id); el.style.marginRight = ''; if (!gz.width) continue; const r = el.getBoundingClientRect(); if (r.width && r.right > gz.left - 6 && r.bottom > gz.top && r.top < gz.bottom) el.style.marginRight = Math.ceil(r.right - gz.left + 10) + 'px'; } }
+function lineSig() { clearGauge(); const sg = $('sig'), land = innerWidth > innerHeight, pairs = [['sigL', '#lp .sl'], ['sigH', '#lp .wheelB'], ['sigR', '#lp .sr']];
   if (!land) { sg.classList.remove('lined'); sg.style.bottom = ''; for (const [id] of pairs) { const b = $(id); b.style.left = b.style.width = ''; } return; }
   let top = 1e9; const rs = pairs.map(([id, q]) => { const t = document.querySelector(q), r = t && t.getBoundingClientRect(); if (r && r.width) top = Math.min(top, r.top); return r; });
   if (!rs.every(r => r && r.width)) return; sg.classList.add('lined'); sg.style.bottom = (innerHeight - top + 10) + 'px';
