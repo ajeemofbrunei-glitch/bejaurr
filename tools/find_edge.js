@@ -25,15 +25,15 @@ function walk(ok, starts, ends) { const D = new Map(), P = new Map(), Q = starts
 const simple = L => { const o = [L[0]]; let i = 0; while (i < L.length - 1) { let j = Math.min(L.length - 1, i + 60); for (; j > i + 1; j--) { let sum = 0; for (let k = i; k < j; k++) sum += price(L[k], L[k + 1]); if (price(L[i], L[j]) <= sum + .3) break; } o.push(L[j]); i = j; } return o; };
 module.exports = { price, walk, simple, N };
 if (require.main === module) {
-  // Bandar: the west and north sides in one line, and the south side of its western half. The other sides run through water and forest with no roads
-  const x0 = 62970, x1 = 75842, x2 = 82388, yn = -42018, ys = -26980, y2 = -30961, W = 850, g = v => Math.round(v / 50) * 50, st = [], en = [], south = [], southEnd = [];
-  for (let x = g(x0 + 50); x <= x0 + W; x += 50) st.push([x, g(ys - 50)]); for (let y = g(yn + 50); y <= yn + W; y += 50) en.push([g(x2 - 50), y]);
-  const wn = walk((x, y) => x > x0 && x < x2 && y > yn && y < ys && (x < x0 + W || y < yn + W), st, en); console.log('west and north', wn.c.toFixed(1), wn.line.length);
+  // Bandar and Muara: the west side in one line up into the sea, and the south side of the western half. The other sides run through water and forest with no roads
+  const x0 = 62970, x1 = 75842, x2 = 93500, yn = -44600, top = -50000, ys = -26980, xm = 82350, y2 = -30961, W = 850, g = v => Math.round(v / 50) * 50, st = [], en = [], south = [], southEnd = [];
+  for (let x = g(x0 + 50); x <= x0 + W; x += 50) { st.push([x, g(ys - 50)]); en.push([x, yn]); }
+  const wn = walk((x, y) => x > x0 && x <= x0 + W && y >= yn && y < ys, st, en); console.log('west', wn.c.toFixed(1), wn.line.length);
   for (let y = g(ys - 50); y >= ys - W; y -= 50) { south.push([g(x0 + 50 + W), y]); southEnd.push([g(x1 - 50), y]); }
   const so = walk((x, y) => x > x0 + 40 && x < x1 && y < ys && y > ys - W, south, southEnd); console.log('south', so.c.toFixed(1), so.line.length);
-  const a = simple(wn.line), b = simple(so.line); const last = a[a.length - 1];
-  // close the shape: the line, down the east side, along the bottom of the eastern half, and back along the south line
-  const edge = [...a, [last[0], y2 - 50], [g(x1), y2 - 50], [g(x1), b[b.length - 1][1]], ...b.reverse()]; if (edge[0][1] !== edge[edge.length - 1][1]) edge.push([edge[edge.length - 1][0], edge[0][1]]);
+  const a = simple(wn.line), b = simple(so.line);
+  // close the shape: the line, over the sea, down the east side of Muara and of Mentiri, along the bottom of the eastern half, and back along the south line
+  const edge = [...a, [a[a.length - 1][0], top], [x2, top], [x2, -41550], [xm, -41550], [xm, y2 - 50], [g(x1), y2 - 50], [g(x1), b[b.length - 1][1]], ...b.reverse()]; if (edge[0][1] !== edge[edge.length - 1][1]) edge.push([edge[edge.length - 1][0], edge[0][1]]);
   let c = 0; for (let i = 0; i < edge.length; i++) c += price(edge[i], edge[(i + 1) % edge.length]); console.log('points', edge.length, 'price', c.toFixed(1)); A.edge = edge; A.keep = [[77568, -35375, 900]];
   AJ.note = AJ.note.replace(/ The new roads take over inside.*$/, '') + ' The new roads take over inside "edge" (game metres), except within the "keep" circles [x, y, metres] and on bridges longer than 3 km, where the game\'s own roads stay.';
   fs.writeFileSync(path.join(ROOT, 'stage3/areas.json'), JSON.stringify(AJ, null, 1).replace(/\[\s+(-?[\d.]+),\s+(-?[\d.]+)(?:,\s+(-?[\d.]+))?(?:,\s+(-?[\d.]+))?\s+\]/g, (m, ...v) => '[' + v.slice(0, 4).filter(q => q !== undefined).join(', ') + ']') + '\n');

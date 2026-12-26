@@ -16,9 +16,9 @@ LON0, LAT0, Z = 114.3175, 4.605, 13; KX = 111320 * math.cos(math.radians(LAT0));
 roads = json.loads(subprocess.run(['node', '-e', '''
 const fs = require('fs'), path = require('path'), root = process.argv[1], area = process.argv[2]; global.window = {}; const at = f => path.join(root, f), R = require(at('road-engine.js')), G = require(at('roads3-game.js')); require(at(`data-${area}-topology.js`)); require(at(`data-${area}-heights.js`));
 new Function('window', fs.readFileSync(at('data-bn.js'), 'utf8'))(window); const W = window.SERIA_WAYS.trim().split('\\n').map(l => { const r = l.split('|'); return { t: r[0], p: r[1].trim().split(' ').map(s => s.split(',').map(Number)), name: r[2] || '', trunk: r[3] === '1', bridge: /b/.test(r[4] || '') }; });
-const old = W.filter(w => 'PSTR'.includes(w.t)).map(w => w.p); const water = W.filter(w => w.t === 'W').map(w => w.p), coast = W.find(w => w.t === 'C').p; const n = R.load([window.BEJ_TOPO[area]], [window.BEJ_HEIGHTS[area]]); G.start(n, [area]).swap(W);
+const old = W.filter(w => 'PSTR'.includes(w.t)).map(w => w.p); const water = W.filter(w => w.t === 'W').map(w => w.p), coast = W.filter(w => w.t === 'C').map(w => w.p); const n = R.load([window.BEJ_TOPO[area]], [window.BEJ_HEIGHTS[area]]); G.start(n, [area]).swap(W);
 console.log(JSON.stringify({ old, now: W.filter(w => 'PSTR'.includes(w.t)).map(w => w.p), fresh: W.filter(w => w.r3).map(w => w.p), keep: G.AREAS[area].keep, water, coast }));''', ROOT, AREA], capture_output=True, text=True, check=True, env=dict(os.environ, NODE_OPTIONS='--max-old-space-size=2000')).stdout)
-P = np.array([q for p in roads['fresh'] for q in p]); i0, j0 = [int((v - o) // 960) - 4 for v, o in zip(P.min(0), (X0, Y0))]; i1, j1 = [int((v - o) // 960) + 5 for v, o in zip(P.max(0), (X0, Y0))]; j0 = max(j0, 0)
+P = np.array([q for p in roads['fresh'] for q in p]); i0, j0 = [int((v - o) // 960) - 4 for v, o in zip(P.min(0), (X0, Y0))]; i1, j1 = [int((v - o) // 960) + 5 for v, o in zip(P.max(0), (X0, Y0))]
 NX, NY = (i1 - i0) * T + 1, (j1 - j0) * T + 1; GX0, GY0 = X0 + i0 * 960, Y0 + j0 * 960; xs = GX0 + np.arange(NX) * STEP; ys = GY0 + np.arange(NY) * STEP
 lon = LON0 + xs / KX; lat = LAT0 - ys / KY; fx = (lon + 180) / 360 * (1 << Z) * 256; fy = (1 - np.arcsinh(np.tan(np.radians(lat))) / math.pi) / 2 * (1 << Z) * 256
 tx0, tx1, ty0, ty1 = int(fx.min() // 256), int(fx.max() // 256), int(fy.min() // 256), int(fy.max() // 256); mos = np.zeros(((ty1 - ty0 + 1) * 256, (tx1 - tx0 + 1) * 256), np.float32)
@@ -46,7 +46,16 @@ for p in roads['water']:
         q = np.array(p)
         if q[:, 0].max() < xs[0] or q[:, 0].min() > xs[-1] or q[:, 1].max() < ys[0] or q[:, 1].min() > ys[-1]: continue
         water |= Path(q).contains_points(pts).reshape(NY, NX)
-dw = ndimage.distance_transform_edt(~water) * STEP; c = np.array(roads['coast']); o = np.argsort(c[:, 0]); d = ys[:, None] - np.interp(xs, c[o, 0], c[o, 1])[None, :]; shore = np.clip(d / 250, 0, 1); shore = shore * shore * (3 - 2 * shore)
+dw = ndimage.distance_transform_edt(~water) * STEP; 
+# the sea's edge: the game's first coast line as before, and east of it the whole line, joined from the far east going west as index.html does it
+c = np.array(roads['coast'][0]); o = np.argsort(c[:, 0]); d = ys[:, None] - np.interp(xs, c[o, 0], c[o, 1])[None, :]
+line = max(roads['coast'], key=lambda q: q[0][0]); left = [q for q in roads['coast'] if q is not line]
+while True:
+    near = [q for q in left if q[0][0] <= line[-1][0] + 5 and math.dist(q[0], line[-1]) < 600]
+    if not near: break
+    q = min(near, key=lambda q: min(v[0] for v in q)); left.remove(q); line = line + q[1:]
+sea = np.array([[line[0][0] + 3000, line[0][1] - 800]] + line + [[line[-1][0], -70000], [line[0][0] + 3000, -70000]]); sea = Path(sea).contains_points(pts).reshape(NY, NX)
+d = np.where(xs[None, :] > c[:, 0].max(), ndimage.distance_transform_edt(~sea) * STEP, d); shore = np.clip(d / 250, 0, 1); shore = shore * shore * (3 - 2 * shore)
 def ground(lines):
     dr = ndimage.distance_transform_edt(~raster(lines)) * STEP; w = np.clip((dw - 20) / 100, 0, 1); w = w * w * (3 - 2 * w); w = np.maximum(w, 1 - np.clip((dr - 18) / 20, 0, 1)); h = ndimage.gaussian_filter((.4 * (1 - w) + BASE * w) * shore, 1.0); m = np.clip((2000 - dr) / 700, 0, 1); return h * m * m * (3 - 2 * m), dr
 cell = lambda H, t: H[(t[1] - j0) * T:(t[1] - j0 + 1) * T + 1, (t[0] - i0) * T:(t[0] - i0 + 1) * T + 1]; inside = [t for t in have if i0 <= t[0] < i1 and j0 <= t[1] < j1]
