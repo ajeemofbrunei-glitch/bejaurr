@@ -705,9 +705,9 @@ let NEARB = null; // the new buildings, or null: then every line about them is p
 { const ask = (new URLSearchParams(location.search).get('places') || '').split(','), on = Object.keys(PLACES_ON).filter(k => !ask.includes('off') && (PLACES_ON[k] || ask.includes(k) || ask.includes('all')) && PK.ok(PLACES_PACK[k]));
   if (on.length) { const js = u => new Promise((ok, no) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = () => no(new Error(u + ' did not load')); document.head.appendChild(s); });
     try { await Promise.all(['places-game.js', ...on.map(k => 'places/' + k + '.js')].map(js)); NEARB = window.BejPlaces; NEARB.names = on; } catch (e) { NEARB = null; console.warn('places stay off:', e.message); } } }
-// ---------- Brunei's immigration posts (posts-game.js, posts/<post>.js): one switch for each post, turned on only after the owner's yes ----------
-// ?posts=kl or ?posts=all tries them on this phone only, ?posts=off shows none. Their buildings are drawn by places-game.js. Sungai Tujoh needs its new road.
-const POSTS_ON = { kl: false, sub: false, tujoh: false, ujong: false, labu: false, airport_t: false, serasa: false, muara: false, putat: false, wharf: false, anduki: false }, POSTS_PACK = { kl: 'jerudong', sub: 'bandar', tujoh: 'kb', ujong: 'temburong', labu: 'temburong', airport_t: 'bandar', serasa: 'bandar', muara: 'bandar', putat: 'bandar', wharf: 'kb', anduki: 'seria' };
+// ---------- Brunei's immigration posts (posts-game.js, posts/<post>.js): one switch for each post, on since the owner's yes of 26 December 2026 ----------
+// ?posts=off shows none, for comparing. Their buildings are drawn by places-game.js. Sungai Tujoh needs its new road.
+const POSTS_ON = { kl: true, sub: true, tujoh: true, ujong: true, labu: true, airport_t: true, serasa: true, muara: true, putat: true, wharf: true, anduki: true }, POSTS_PACK = { kl: 'jerudong', sub: 'bandar', tujoh: 'kb', ujong: 'temburong', labu: 'temburong', airport_t: 'bandar', serasa: 'bandar', muara: 'bandar', putat: 'bandar', wharf: 'kb', anduki: 'seria' };
 let POSTS = null; // the posts, or null: then every line about them is passed over
 { const ask = (new URLSearchParams(location.search).get('posts') || '').split(','), on = Object.keys(POSTS_ON).filter(k => !ask.includes('off') && (POSTS_ON[k] || ask.includes(k) || ask.includes('all')) && PK.ok(POSTS_PACK[k]) && (k !== 'tujoh' || ROADS3.tujoh));
   if (on.length) { const js = u => new Promise((ok, no) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = () => no(new Error(u + ' did not load')); document.head.appendChild(s); });
@@ -2900,6 +2900,8 @@ const BOARD = {}; // where the red name board stands, for the stores that have a
 let route = null, routeDirty = true; document.body.classList.add('ingarage');
 // what's new: newest first; a dot shows on the front page until the latest one has been read
 const NEWS = [
+  { v: '2026-12-27l', date: '27 Dec 2026', title: 'Immigration posts', items: [
+    'All 12 posts now stand in the game: Kuala Lurah and its sub-post, Sungai Tujoh, Ujong Jalan, Labu, Putat, Serasa (two), Muara Port, Kuala Belait Wharf, Anduki and the airport.'] },
   { v: '2026-12-27k', date: '27 Dec 2026', title: 'Drive to Sungai Tujoh', items: [
     'The road from Kuala Belait now goes on past Rasau to the border at Sungai Tujoh.'] },
   { v: '2026-12-27j', date: '27 Dec 2026', title: 'New roads in Temburong', items: [

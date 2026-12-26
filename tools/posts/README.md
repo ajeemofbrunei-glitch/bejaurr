@@ -2,7 +2,7 @@
 
 Twelve posts in eleven files (`posts/<post>.js`; the two Serasa terminals share one). Positions: `positions.csv`.
 
-- Switch: `POSTS_ON` in `index.html`, one for each post, all off until the owner says yes. `?posts=all` or `?posts=tujoh,kl` tries them on one device, `?posts=off` shows none. After changing a switch run `node tools/files.mjs`.
+- Switch: `POSTS_ON` in `index.html`, one for each post, all on since the owner's yes (26 December 2026, 23:17 UTC). A post switched off can still be tried with `?posts=tujoh`; `?posts=off` shows none. After changing a switch run `node tools/files.mjs`.
 - Drawing: `posts-game.js` (roofs, booths, barriers, signs, flags, lamps, jetties). Buildings are drawn by `places-game.js`, unchanged.
 - Data: `around.py <data> <out> <posts>` takes the buildings round each post from the open map; `build_posts.py <data> <out> <posts>` adds the hand-made part in `plans.py`, checks that nothing stands on a road, and writes `posts/`.
 - The posts are cut to today's roads. If a road near one moves, build that post again.
