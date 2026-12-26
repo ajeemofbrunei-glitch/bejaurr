@@ -22,10 +22,10 @@
  },
  "bandar": {
   "name": "Bandar",
-  "bytes": 630182,
-  "gz": 221917,
-  "v": 1,
-  "buildings": 7636
+  "bytes": 704448,
+  "gz": 248085,
+  "v": 2,
+  "buildings": 10886
  },
  "temburong": {
   "name": "Temburong",

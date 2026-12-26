@@ -443,7 +443,9 @@ PK.keep = () => { try { const o = {}; for (const k of PK.have) o[k] = PK.ver[k] 
 PK.ok = a => a === 'seria' || PK.have.has(a);
 try { PK.info = await fetch('packs/index.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : {}); } catch (_) { PK.info = {}; }
 if (PK.have.size && window.caches) { let c = null; try { c = await caches.open(PK.cache); } catch (_) {}
-  for (const k of [...PK.have]) { try { const res = c && await c.match('packs/' + k + '.js'); if (!res) { PK.have.delete(k); continue; } new Function(await res.text())(); const P = (window.BEJ_PACK || {})[k];
+  for (const k of [...PK.have]) { try { let res = c && await c.match('packs/' + k + '.js'); const v = (PK.info[k] || {}).v || 1;
+      if (res && v > (PK.ver[k] || 1)) { try { const f = await fetch('packs/' + k + '.js?v=' + v, { cache: 'no-cache' }); if (f.ok) { const t = await f.text(); if (t.includes('BEJ_PACK')) { await c.put('packs/' + k + '.js', new Response(t, { headers: { 'content-type': 'text/javascript' } })); res = new Response(t); PK.ver[k] = v; } } } catch (_) {} } // the area has grown since it was downloaded
+      if (!res) { PK.have.delete(k); continue; } new Function(await res.text())(); const P = (window.BEJ_PACK || {})[k];
       if (!P) { PK.have.delete(k); continue; } if (P.bld) window.SERIA_BLD += ' ' + P.bld; if (P.btag) window.BEJ_BTAG = (window.BEJ_BTAG || '') + ' ' + P.btag; } catch (_) { PK.have.delete(k); } }
   PK.keep(); }
 // test pictures only: ?packs=all loads every area for this visit without saving anything
@@ -2373,6 +2375,7 @@ const ROUTES = [
   { id: 'tengah', g: 'town', name: 'Seria', sub: 'Jalan Tengah, the main street' },
   { id: 'tutong', g: 'town', name: 'Tutong', sub: 'Drive around Pekan Tutong', from: 'tutong' },
   { id: 'bsbtown', g: 'town', name: 'Bandar Seri Begawan', sub: 'The capital, by the river and the mosques', from: 'bandar' },
+  { id: 'muaratown', g: 'town', name: 'Muara and Serasa', sub: 'The port town and the beach road', from: 'muara' },
   { id: 'bangartown', g: 'town', name: 'Bangar', sub: 'Pekan Bangar in Temburong, past the bridge', from: 'bangar' , soon: !SEABR.length },
   { id: 'kb-seria', g: 'trip', pair: 'seria-kb', name: 'Kuala Belait → Seria', sub: 'About 14 km on the highway', from: 'kb', to: 'seria' },
   { id: 'seria-kb', g: 'trip', pair: 'kb-seria', name: 'Seria → Kuala Belait', sub: 'About 14 km on the highway', from: 'seriaHw', to: 'kb' },
@@ -2382,12 +2385,16 @@ const ROUTES = [
   { id: 'jer-kb', g: 'trip', pair: 'kb-jer', name: 'Jerudong Park → Kuala Belait', sub: 'Through Tutong and Seria to KB', from: 'jerPark', to: 'kb' },
   { id: 'kb-bsb', g: 'trip', pair: 'bsb-kb', name: 'Kuala Belait → Bandar', sub: 'The whole map, end to end', from: 'kb', to: 'bandar' },
   { id: 'bsb-kb', g: 'trip', pair: 'kb-bsb', name: 'Bandar → Kuala Belait', sub: 'The whole map, end to end', from: 'bandar', to: 'kb' },
+  { id: 'bsb-serasa', g: 'trip', pair: 'serasa-bsb', name: 'Bandar → Serasa', sub: 'On the highway to Muara, then the beach road', from: 'bandar', to: 'serasa' },
+  { id: 'serasa-bsb', g: 'trip', pair: 'bsb-serasa', name: 'Serasa → Bandar', sub: 'On the highway from Muara to the capital', from: 'serasa', to: 'bandar' },
   { id: 'bridge-bangar', g: 'trip', pair: 'bangar-bridge', name: 'Temburong Bridge → Bangar', sub: 'Start just before the bridge at Mentiri', from: 'mentiri', to: 'bangar', soon: !SEABR.length },
   { id: 'bangar-bridge', g: 'trip', pair: 'bridge-bangar', name: 'Bangar → Temburong Bridge', sub: 'Over the bridge to Mentiri', from: 'bangar', to: 'mentiri', soon: !SEABR.length },
   { id: 'bsb-bangar', g: 'trip', pair: 'bangar-bsb', name: 'Bandar → Bangar', sub: 'Over the Temburong Bridge, 26 km across the bay', from: 'bandar', to: 'bangar', soon: !SEABR.length },
   { id: 'bangar-bsb', g: 'trip', pair: 'bsb-bangar', name: 'Bangar → Bandar', sub: 'Over the Temburong Bridge, 26 km across the bay', from: 'bangar', to: 'bandar', soon: !SEABR.length }];
 PLACES.kbTown = { name: 'Kuala Belait', x: -13700, y: 2150 };
 PLACES.bandar = { name: 'Bandar Seri Begawan', x: 69350, y: -31350 };
+PLACES.muara = { name: 'Muara', x: 82850, y: -46340 };
+PLACES.serasa = { name: 'Serasa', x: 82154, y: -44300 }; // Jalan Serasa, near the beach
 PLACES.bangar = { name: 'Bangar', x: 83720, y: -11500 }; // Pekan Bangar, Temburong
 PLACES.mentiri = { name: 'the Temburong Bridge at Mentiri', x: 77482, y: -36060 } /* on Jalan Kota Batu just before the slip road that climbs onto the bridge */; // the road onto the bridge, just before it leaves the shore
 PLACES.seriaHw = { name: 'Seria', x: 1400, y: 1100, trunk: true };
@@ -3749,7 +3756,7 @@ function updAccident(dt, t) { ACC.t = Math.max(0, ACC.t - dt); ACC.shake = Math.
   if (S.dmg > .45 && player && (ACC.puffT -= dt) < 0) { ACC.puffT = .16 / S.dmg; const p = ACC.smoke.find(q => q.life <= 0); if (p) { const c = CARS[S.car]; p.life = 2.6; p.x = S.x + Math.cos(S.h) * c.L * .38; p.y = S.y + Math.sin(S.h) * c.L * .38; p.z = H(S.x, S.y) + 1.1; } }
   for (const p of ACC.smoke) { if (p.life <= 0) { p.sp.visible = false; continue; } p.life -= dt; p.z += dt * 1.3; const a = p.life / 2.6, sz = 1 + (1 - a) * 3.5; p.sp.visible = true; p.sp.position.set(p.x, p.z, p.y); p.sp.scale.set(sz, sz, sz); p.sp.material.opacity = a * .55 * Math.min(1, S.dmg * 1.4); } }
 // the nearest town and its district, for the info panel
-const AREA_NAMES = [['Kuala Belait, Belait', -13900, 2250], ['Seria, Belait', 144, -771], ['Lumut, Belait', 14700, -6745], ['Tutong', 37000, -22200], ['Jerudong, Brunei-Muara', 57440, -36668], ['Gadong, Brunei-Muara', 66450, -33367], ['Bandar Seri Begawan', 69200, -31300], ['Berakas, Brunei-Muara', 69010, -37066], ['Sungai Tilong, Brunei-Muara', 72991, -39499], ['Mentiri, Brunei-Muara', 77500, -40360], ['Bangar, Temburong', PLACES.bangar.x, PLACES.bangar.y]];
+const AREA_NAMES = [['Kuala Belait, Belait', -13900, 2250], ['Seria, Belait', 144, -771], ['Lumut, Belait', 14700, -6745], ['Tutong', 37000, -22200], ['Jerudong, Brunei-Muara', 57440, -36668], ['Gadong, Brunei-Muara', 66450, -33367], ['Bandar Seri Begawan', 69200, -31300], ['Berakas, Brunei-Muara', 69010, -37066], ['Sungai Tilong, Brunei-Muara', 72991, -39499], ['Mentiri, Brunei-Muara', 77500, -40360], ['Tanah Jambu, Brunei-Muara', 73900, -43300], ['Serasa, Brunei-Muara', 82170, -44600], ['Muara, Brunei-Muara', 82850, -46500], ['Bangar, Temburong', PLACES.bangar.x, PLACES.bangar.y]];
 const areaName = (x, y) => AREA_NAMES.reduce((b, t) => { const d = Math.hypot(t[1] - x, t[2] - y); return d < b.d ? { d, n: t[0] } : b; }, { d: 1e9, n: '' }).n;
 const fmtD = d => d < 950 ? Math.round(d / 50) * 50 + ' m' : (d / 1000).toFixed(1) + ' km';
 // look ahead along the road for the next road with another name

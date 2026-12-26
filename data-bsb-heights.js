@@ -1,7 +1,8 @@
-// Bejaurr Stage 3 road heights: Bandar and the Temburong Bridge. Built by tools/build_heights.py; don't edit by hand. Estimates, see the note.
+// Bejaurr Stage 3 road heights: Bandar, Muara, Serasa and the Temburong Bridge. Built by tools/build_heights.py; don't edit by hand. Estimates, see the note.
 window.BEJ_HEIGHTS = window.BEJ_HEIGHTS || {};
-window.BEJ_HEIGHTS.bsb = Object.assign({"v":1,"area":"bsb","note":"Road surface above the ground, in centimetres, at tenths of a metre along each road. OpenStreetMap has no deck heights: every height here is an estimate, except where \"given\" says otherwise.","gap":{"m":6.8,"from":"estimate","why":"Road surface to road surface where one road passes over another. It is the height the live game already uses for its raised flyovers. OpenStreetMap has no deck heights."},"least":{"m":6.0,"from":"estimate","why":"The least gap allowed anywhere: a 4.5 m clearance, which is the one signed on the Bandar underpasses in OpenStreetMap, plus 1.5 m of deck. Used only where the real road is too short to climb to the usual gap."},"deck":{"m":1.5,"from":"estimate","why":"Thickness of a deck. A clearance sign plus this is the least a gap may be."},"given":[{"ways":[286461738,781980475],"what":"Temburong Bridge, sea viaduct","from":"estimate","why":"The game's own estimate, on the live bridge since 26 December 2026."},{"ways":[286461738,781980475],"what":"Brunei Channel Bridge","from":"published clearance","why":"About 23 m clear above the sea in the published figures, plus the girder. The same as on the live bridge."},{"ways":[286461738,781980475],"what":"Eastern Channel Bridge","from":"published clearance","why":"About 33 m clear above the sea in the published figures, plus the girder. The same as on the live bridge."},{"ways":[421220165,528125334],"what":"Raja Isteri Pengiran Anak Hajah Saleha Bridge, middle","from":"estimate","why":"The game's own estimate for the Sungai Kebun bridge on the test copy."}],"underServiceRoads":[{"tunnel":528125376,"road":528125385,"why":"A service road, which isn't in the road file, passes over this tunnel on the map. There are only 37 m of road between the bridge's end and the tunnel's mouth, too short to go down 6 m, so the tunnel goes 3 m down and the service road would have to rise 3 m if it is ever drawn.","down":3.0,"from":"estimate"},{"tunnel":528125379,"road":528125385,"why":"A service road, which isn't in the road file, passes over this tunnel on the map. There are only 37 m of road between the bridge's end and the tunnel's mouth, too short to go down 6 m, so the tunnel goes 3 m down and the service road would have to rise 3 m if it is ever drawn.","down":3.0,"from":"estimate"}],"licence":"Map data © OpenStreetMap contributors, Open Database License 1.0, https://www.openstreetmap.org/copyright"}, {
-roads: `38975019|0:213 236:47 354:0 2679:0
+window.BEJ_HEIGHTS.bsb = Object.assign({"v":1,"area":"bsb","note":"Road surface above the ground, in centimetres, at tenths of a metre along each road. OpenStreetMap has no deck heights: every height here is an estimate, except where \"given\" says otherwise.","gap":{"m":6.8,"from":"estimate","why":"Road surface to road surface where one road passes over another. It is the height the live game already uses for its raised flyovers. OpenStreetMap has no deck heights."},"least":{"m":6.0,"from":"estimate","why":"The least gap allowed anywhere: a 4.5 m clearance, which is the one signed on the Bandar underpasses in OpenStreetMap, plus 1.5 m of deck. Used only where the real road is too short to climb to the usual gap."},"deck":{"m":1.5,"from":"estimate","why":"Thickness of a deck. A clearance sign plus this is the least a gap may be."},"given":[{"ways":[286461738,781980475],"what":"Temburong Bridge, sea viaduct","from":"estimate","why":"The game's own estimate, on the live bridge since 26 December 2026."},{"ways":[286461738,781980475],"what":"Brunei Channel Bridge","from":"published clearance","why":"About 23 m clear above the sea in the published figures, plus the girder. The same as on the live bridge."},{"ways":[286461738,781980475],"what":"Eastern Channel Bridge","from":"published clearance","why":"About 33 m clear above the sea in the published figures, plus the girder. The same as on the live bridge."},{"ways":[421220165,528125334],"what":"Raja Isteri Pengiran Anak Hajah Saleha Bridge, middle","from":"estimate","why":"The game's own estimate for the Sungai Kebun bridge on the test copy."},{"ways":[477677140,667573137],"what":"Pulau Muara Besar Bridge, middle","from":"estimate","why":"OpenStreetMap has no deck height for this 2.7 km bridge over the sea. 12 m, the same as the Temburong sea viaduct, is the game's own estimate."}],"underServiceRoads":[{"tunnel":528125376,"road":528125385,"why":"A service road, which isn't in the road file, passes over this tunnel on the map. There are only 37 m of road between the bridge's end and the tunnel's mouth, too short to go down 6 m, so the tunnel goes 3 m down and the service road would have to rise 3 m if it is ever drawn.","down":3.0,"from":"estimate"},{"tunnel":528125379,"road":528125385,"why":"A service road, which isn't in the road file, passes over this tunnel on the map. There are only 37 m of road between the bridge's end and the tunnel's mouth, too short to go down 6 m, so the tunnel goes 3 m down and the service road would have to rise 3 m if it is ever drawn.","down":3.0,"from":"estimate"}],"licence":"Map data © OpenStreetMap contributors, Open Database License 1.0, https://www.openstreetmap.org/copyright"}, {
+roads: `38969918|0:311 453:85 565:43 676:15 787:0 3206:0 19940:0 56732:0 58171:0 69731:0
+38975019|0:213 236:47 354:0 2679:0
 38977788|0:290 309:93 418:37 528:0 1532:0
 38978431|0:0 1599:0 1718:7 1838:62 2077:230
 38978432|0:0 2402:0 2515:32 2627:106 3307:582 3407:600
@@ -24,8 +25,8 @@ roads: `38975019|0:213 236:47 354:0 2679:0
 45897632|0:8 107:28 214:62 321:108 1343:619 1462:663 1581:691 1699:703 1812:700 1924:683 2148:628 2261:617 2373:621 2485:638 2709:697 2823:710 2937:709 3051:694 3160:666 3269:625 4278:120 4392:69 4505:31 4619:9 4733:0
 45897952|0:450 473:686 582:714 691:727 801:728 913:715 1026:687 1699:351
 45897953|0:351 533:84 626:49 718:23 810:7 929:0 3436:0 7231:0 9261:0 9375:7 9489:28 9603:64 9830:171 10525:518
-46136798|0:0 14860:0 16034:0 16136:6 16239:47 17073:548
-46136799|0:552 800:72 914:14 1028:0 2161:0 16831:0
+46136798|0:0 10322:0 14860:0 16034:0 16136:6 16239:47 17073:548
+46136799|0:552 800:72 914:14 1028:0 2161:0 5951:0 6967:0 7642:0 9595:0 10875:0 16831:0
 46620960|0:417 683:78 800:37 893:15 986:3 1116:0 1410:0 2169:0 2339:0 2817:0
 87026706|0:480 735:113 831:70 927:37 1032:12 1137:0 3513:0
 87026710|0:312 758:691 875:719 992:731 1083:730 1174:720 1266:700 1705:480
@@ -70,9 +71,27 @@ roads: `38975019|0:213 236:47 354:0 2679:0
 316484493|0:411 271:222
 316484499|0:517 151:411
 376623320|0:268 136:336 601:568 729:600
+376623389|0:183 221:75 331:37 442:12 552:0 2625:0 3507:0
+376623390|0:0 2187:0 4246:0 4354:12 4462:37 4569:75 4785:180
+376623392|0:220 286:83 381:47
+376623393|0:223 786:616 899:669 1011:707 1124:665 1685:384
+376623394|0:180 415:388
+376623397|0:384 414:183
+376623400|0:48 97:84 386:223
+376623402|0:375 310:220
+376623403|0:388 571:673 685:704 799:661 1370:375
+376623410|0:47 85:23 170:8 255:0 1860:0
+376623411|0:0 1310:0 1415:4 1520:20 1625:48
+376623460|0:0 49579:0 50637:0 57443:0 61359:0 67141:0 68989:0 69098:11 69208:36 69317:74 69768:296
 376623477|0:0 2414:0 4927:0 6154:0 14348:0 15750:0 18354:0 20073:0 20180:7 20287:27 20378:54 20469:91 21188:450
 376623485|0:0 3946:0 4049:8 4151:28 4247:58 4343:97 4774:312
 376623486|0:0 740:0 754:0 2346:0 2439:-9 2532:-28 2625:-57 2719:-96 3740:-606
+376623495|0:4 88:0
+376623500|0:16 71:0 459:0
+376623522|0:19 92:66 215:150 377:223
+376623556|0:220 82:180 165:147 266:76 378:16
+376623570|0:384 73:340 145:313 257:259 527:69 601:28 674:4
+376623595|0:0 76:22 144:58 615:388
 376623620|0:336 105:408 209:405 378:338 435:326 492:324 544:332 590:347 663:384 732:411 905:292
 376623626|0:292 345:51 460:3 805:0
 376623642|0:0 2709:0 2814:5 2915:45 3470:434
@@ -90,6 +109,7 @@ roads: `38975019|0:213 236:47 354:0 2679:0
 421220165|0:84 100:196 200:305 300:412 400:515 500:620 600:700 700:776 800:852 900:926 1000:993 1100:1061 1200:1132 1300:1195 1400:1258 1500:1324 1600:1367 1700:1408 1800:1452 1900:1475 2000:1496 2100:1517 2200:1544 2300:1568 2400:1586 2500:1569 2600:1548 2700:1526 2800:1504 2900:1482 3000:1458 3100:1435 3200:1411 3300:1385 3400:1361 3500:1343 3600:1319 3700:1293 3800:1266 3900:1238 4000:1193 4100:1141 4200:1090 4300:1037 4400:984 4500:930 4600:884 4700:841 4800:797 4900:809 5000:833 5100:846 5200:777 5300:688 5400:607 5500:546 5600:491 5700:437 5800:357 5831:323
 438154093|0:0 1314:0 1408:17 1501:63
 438154095|0:0 581:0 697:9 814:63 1269:382
+477677140|0:0 11274:0 11394:31 11513:109 13071:1200 13191:1236 13311:1224 13431:1200 13790:1200 13910:1224 14030:1236 14150:1200 15708:109 15828:31 15947:0 27310:0
 491073490|0:634 86:659
 491073491|0:0 118:0 237:10 336:31 436:63 537:107 1592:634 1697:674 1807:689 1916:685 2026:668 2136:637
 514356548|0:0 654:4
@@ -135,6 +155,7 @@ roads: `38975019|0:213 236:47 354:0 2679:0
 528616121|0:260 391:495
 528616122|0:0 2827:0 3727:0 3822:22 4227:260
 528616123|0:0 1366:0 2273:0 2336:4 2439:21 2554:54
+536847847|0:0 185:0 264:19
 542398712|0:600 531:600 960:600 1401:600
 542398713|0:600 363:600
 542398714|0:600 340:600
@@ -146,6 +167,11 @@ roads: `38975019|0:213 236:47 354:0 2679:0
 666802057|0:32 94:90 281:221 374:269 461:287 510:286 589:268 657:222
 666804884|0:320 494:666 594:710 702:720 810:691 918:623 1741:47 1832:10 1922:0 2013:0
 666804885|0:0 558:0 669:40 1069:320
+667573137|0:0 11298:0 11417:37 13078:1200 13197:1236 13315:1225 13434:1200 13790:1200 13908:1225 14027:1236 14146:1200 15807:37 15925:0 27154:0
+667590552|0:175 226:67 340:30 453:8 561:0 2432:0 12731:0
+667590553|0:296 769:680 883:710 998:725 1112:725 1231:710 1350:680 2359:175
+667590554|0:223 884:665 1001:708 1118:735 1234:747 1349:744 1464:727 1578:694 2345:311
+667590555|0:0 10405:0 11979:0 12087:7 12195:27 12307:62 12420:110 12645:223
 672351952|0:110 111:34 223:0 334:0
 673509007|0:600 160:570 466:417
 690727386|0:0 554:0 665:26 1440:491
@@ -240,6 +266,10 @@ crossings: `38982092|905|515938395|4358|600|
 313268950|2116|313513066|185|600|4.5
 313268950|2438|524813575|298|600|
 313268950|1895|525385146|218|600|
+376623393|1083|376623445|282|600|4.5
+376623393|932|524538067|574|600|4.5
+376623403|597|376623445|424|600|4.5
+376623403|748|524538067|430|600|4.5
 397968875|451|46102068|21843|600|
 397968875|315|524726242|10578|600|
 397968889|309|46102068|21980|600|
@@ -265,6 +295,14 @@ crossings: `38982092|905|515938395|4358|600|
 666804884|816|87026978|103|600|
 666804884|526|376623349|335|600|4.5
 666804884|827|522566636|101|600|4.5
+667590553|1171|167219592|125|600|
+667590553|768|667590550|414|600|
+667590553|1348|667590551|1496|600|
+667590553|1054|667590560|803|600|
+667590554|1196|167219592|235|600|
+667590554|1607|667590550|533|600|
+667590554|924|667590551|1340|600|
+667590554|1312|667590560|692|600|
 690727391|163|398705327|1560|600|
 690727391|276|524475502|11188|600|
 690727392|356|398705327|1406|600|
