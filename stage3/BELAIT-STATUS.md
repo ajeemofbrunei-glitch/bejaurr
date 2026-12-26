@@ -1,6 +1,6 @@
 # Bejaurr: Belait milestone (Kuala Belait, Seria, Lumut, Sungai Liang)
 
-27 December 2026, Brunei time. **Built and tested on the branch `belait`. NOT live.** It goes live only on the owner's own yes.
+27 December 2026, Brunei time. **LIVE since `main` ed235aa, on the owner's yes (02:13 Brunei time).** The version before it is 538a326.
 
 ## What changes in the game
 | File | What it is |
@@ -42,7 +42,7 @@ The live column was measured at commit 5679694.
 - 500 journeys between districts have not been run. They need the other districts' new roads.
 
 ## To go live, and to go back
-Merge `belait` into `main`. To go back, `git revert -m 1 <merge>`, or open the game with `?roads3=off` for the old roads everywhere.
+It is live. To go back, put the files of 538a326 back with a new commit, or open the game with `?roads3=off` for the old roads everywhere.
 
 ## Next
 Tutong, then the rest of Brunei-Muara, then Temburong. Run the check for open road ends at the edge before every release: a moved edge cut the coast highway once.
