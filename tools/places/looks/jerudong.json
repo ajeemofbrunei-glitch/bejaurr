@@ -8,7 +8,9 @@
   "w557010808": {
    "style": "shop",
    "look": "curved",
-   "note": "One of the park's round food courts: stall fronts all along the curve. What the stalls look like is a guess"
+   "note": "One of the park's round food courts: stall fronts all along the curve. What the stalls look like is a guess",
+   "name": "Jerudong Park Food Court",
+   "signText": ""
   },
   "w732845754": {
    "style": "canopy",
@@ -19,6 +21,96 @@
     "y": 1.0
    },
    "note": "The game already showed a gold dome and minaret here; kept. No photo of the real surau found yet"
+  },
+  "Overture e60570b0-aea7-4eaa-858d-7d57b57475d6": {
+   "own": 1,
+   "note": "The garden's white gate: drawn by its own model in places-park.js",
+   "style": "canopy"
+  },
+  "Overture 8c2dac7a-3361-463e-a663-1f033ff99471": {
+   "own": 1,
+   "note": "The garden's white gate: drawn by its own model in places-park.js",
+   "style": "canopy"
+  },
+  "Overture 655c943b-9a10-4cad-98d7-7b627b0a7a4f": {
+   "own": 1,
+   "note": "The garden's white gate: drawn by its own model in places-park.js",
+   "style": "canopy"
+  },
+  "6PPPWRPP+53QF": {
+   "own": 1,
+   "note": "The garden's clock tower: own model in places-park.js",
+   "style": "canopy"
+  },
+  "6PPPWRMM+683H": {
+   "own": 1,
+   "note": "Jerudong Park Amphitheatre: one great roof, open at the sides; own model in places-park.js",
+   "style": "canopy",
+   "h": 20.5,
+   "name": "Jerudong Park Amphitheatre"
+  },
+  "6PPPWRMM+4GFV": {
+   "own": 1,
+   "note": "Side wing of the amphitheatre roof; own model",
+   "style": "canopy"
+  },
+  "w732845775": {
+   "own": 1,
+   "note": "Covered walk along the playground car park: own model in places-park.js",
+   "style": "canopy",
+   "name": ""
+  },
+  "w732845774": {
+   "own": 1,
+   "note": "Covered walk along the playground car park: own model in places-park.js",
+   "style": "canopy",
+   "name": ""
+  },
+  "w732845776": {
+   "own": 1,
+   "note": "Covered walk along the playground car park: own model in places-park.js",
+   "style": "canopy",
+   "name": ""
+  },
+  "Overture e94b3d6b-b4e1-410b-bfb0-29363852b5e8": {
+   "skip": "the pool of the Musical Fountain, not a building"
+  },
+  "Overture 0353a030-f4b9-49e0-b103-4bee4e9c4843": {
+   "style": "shed",
+   "name": "Little Kingdom Petting Zoo",
+   "signText": "LITTLE KINGDOM PETTING ZOO",
+   "wall": "#e9dfc6",
+   "note": "Largest building at the place the petting zoo is marked on two web maps (about 57633,-36415). The look is a guess: no photo to hand yet"
+  },
+  "w732845750": {
+   "own": 1,
+   "style": "canopy",
+   "name": "Jerudong Park Playground main entrance",
+   "note": "The white canopy at the main entrance; own model in places-park.js"
+  },
+  "w732845777": {
+   "style": "canopy",
+   "h": 20,
+   "note": "A tall ride about 25 m high; which one was not checked, so only an open frame under a roof"
+  },
+  "w732851720": {
+   "style": "canopy",
+   "h": 26,
+   "note": "A tall ride tower about 26 m high; which one was not checked, so only an open frame under a roof"
+  },
+  "w732851709": {
+   "style": "canopy",
+   "h": 8.5,
+   "note": "A high roof over a ride"
+  },
+  "w732849712": {
+   "style": "canopy",
+   "h": 8.5,
+   "note": "A high roof over a ride"
+  },
+  "6PPPWRPP+VRCR": {
+   "style": "shed",
+   "note": "A ride hall or large attraction, 11 m high"
   }
  },
  "extra": {

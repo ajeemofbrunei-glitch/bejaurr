@@ -17,9 +17,9 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.pat
 DATA = sys.argv[1]
 LON0, LAT0 = 114.3175, 4.605
 KX = 111320 * math.cos(math.radians(LAT0)); KY = 110574
-R = 350  # metres round each store
+RAD = {'jerudong': 680, 'jpmc': 430}  # metres round each store; Jerudong reaches over the whole park, jpmc is the two hospitals by the sea and BRIDEX (no store there)
 STORE = {'kb': (-9919, 1741, 'kb'), 'seria': (864, -1097, 'seria'), 'jerudong': (57291.3, -36840.2, 'jerudong'), 'gadong': (66450, -33367, 'bandar'),
-         'airport': (69010, -37066, 'bandar'), 'lambak': (70350.2, -39812.6, 'bandar'), 'tilong': (73009.1, -39493.2, 'bandar')}
+         'airport': (69010, -37066, 'bandar'), 'lambak': (70350.2, -39812.6, 'bandar'), 'tilong': (73009.1, -39493.2, 'bandar'), 'jpmc': (57190, -38110, 'jerudong')}
 UTM = pyproj.Transformer.from_crs(4326, 32650, always_xy=True)
 def lonlat(x, y): return x / KX + LON0, -y / KY + LAT0
 def polys(g): return [p for p in getattr(g, 'geoms', [g]) if p.geom_type == 'Polygon' and p.area > .5]
@@ -99,13 +99,13 @@ def tiers(g, H):
     return out if len(out) > 1 else None
 
 def build(k):
-    X0, Y0, pack = STORE[k]; C = Point(X0, Y0); P = pickle.load(open(f'{DATA}/prep.pkl', 'rb'))[k]; svc = pickle.load(open(f'{DATA}/svc.pkl', 'rb'))[k]; G = json.loads(open(f'{DATA}/game.txt').readline().split(' EVAL ', 1)[1])[k]
+    R = RAD.get(k, 350); X0, Y0, pack = STORE[k]; C = Point(X0, Y0); P = pickle.load(open(f'{DATA}/prep.pkl', 'rb'))[k]; svc = pickle.load(open(f'{DATA}/svc.pkl', 'rb'))[k]; G = json.loads(open(f'{DATA}/game.txt').readline().split(' EVAL ', 1)[1])[k]
     z = np.load(f'{DATA}/h_{k}.npz'); H = Raster(z['A'][1].astype('float32'), float(z['e']), float(z['n']), float(z['R'])); s = np.load(f'{DATA}/s2_{k}.npz'); S2 = Raster(s['med'], float(s['e']), float(s['n']), float(s['R']), int(s['z']))
     lp = f'{ROOT}/tools/places/looks/{k}.json'; LOOK = json.load(open(lp)) if os.path.exists(lp) else {}; looks = LOOK.get('buildings', {})
     # what must stay clear: roads with their footpath, the store, its paved forecourt and its drive-thru lane
     seg = [(LineString([(a, b), (c, d)]), w, t, tr) for a, b, c, d, w, t, nm, tr in G['s'] if math.hypot(a - c, b - d) > .05]
     road = unary_union([l.buffer(w / 2 + (2.45 if t != 'R' and not tr else 1.4), cap_style=1) for l, w, t, tr in seg]); tarmac = unary_union([l.buffer(w / 2 - .25) for l, w, t, tr in seg])
-    st = [b for b in G['b'] if b[5]][0]; store = rect(st[0], st[1], st[2], st[3], st[4]); pave = [store.buffer(.35, join_style=2)]
+    st = next((b for b in G['b'] if b[5]), None); store = rect(*st[:5]) if st else Polygon(); pave = [store.buffer(.35, join_style=2)] if st else []
     for l in G['lots']: q = [(l['x'] + l['ux'] * a + l['uy'] * b, l['y'] + l['uy'] * a - l['ux'] * b) for a, b in ((l['s0'], -l['t']), (l['s1'], -l['t']), (l['s1'], l['t']), (l['s0'], l['t']))]; pave.append(Polygon(q).buffer(.6, join_style=2))
     keep = unary_union(pave); clear = unary_union([road, keep]); big = [b for b in G['b'] if b[6]]
     out, rows, used = [], [], []
@@ -116,7 +116,9 @@ def build(k):
         L = looks.get(b['rec'].split('@')[0], {}); row = dict(ref=ref, name=L.get('name') or b['name'] or '', c=g.centroid, osm=osm, b=b, L=L)
         def drop(why): row.update(used='no', why=why); rows.append(row)
         if L.get('skip'): drop(L['skip']); continue
-        if b['name'] and 'McDonald' in b['name'] or g.intersection(store).area > .6 * g.area: drop("the McDonald's itself: kept as it is in the game"); continue
+        if b['g'].centroid.distance(C) > R: continue
+        if L.get('own'): used.append(g); row.update(used='yes', kind=L.get('style', 'plain'), guess=False, h=L.get('h', b['h'][0] if b['h'] else 0), fl=L.get('floors', 1), how='2.5D height', cut=0, roof=L.get('roof'), roofs='Sentinel-2', wall=L.get('wall')); rows.append(row); continue  # drawn by its own model in places-park.js
+        if b['name'] and 'McDonald' in b['name'] or st and g.intersection(store).area > .6 * g.area: drop("the McDonald's itself: kept as it is in the game"); continue
         if any(g.distance(Point(q[0], q[1])) < 4 or g.intersects(rect(q[0], q[1], q[2], q[3], q[4])) for q in big): drop('already has its own model in the game'); continue
         if not osm and (g.area < 40 or (b['pr'] or 0) < .5 or not b['h'] or b['h'][0] < 2.5): drop('machine-made outline that the 2023 height data does not confirm, or under 40 m2'); continue
         if used and any(u.intersects(g) and u.intersection(g).area > .25 * g.area for u in used): drop('overlaps a building already placed'); continue
@@ -151,7 +153,8 @@ def build(k):
             if l < min(12, lg * .5): continue
             m = Point((a[0] + b2[0]) / 2, (a[1] + b2[1]) / 2); v = min(street, key=lambda g: g.distance(m)); dd = v.distance(m); hid = LineString([m, v.interpolate(v.project(m))]).intersection(bl).length
             if best is None or dd + hid * 3 - l * .12 < best[0]: best = (dd + hid * 3 - l * .12, m, l)
-        hs = 1.7 if o['h'] > 7 else 1.; w = min(best[2] * .8, len(nm) * hs * .62 + 1); o['L'] = dict(o['L'], sign=[dict(t=nm, at=[round(best[1].x - X0, 1), round(best[1].y - Y0, 1)], w=round(w, 1), h=hs, y=round(o['h'] - (1.05 if o['h'] > 7 else .75), 1), bg='#f2f0ea', fg='#1f2a44')])
+        if o['tiers'] and 'h' not in o['L'] and len(o['tiers']) > 1: o['sh'] = max(3.5, min(t[1] for t in o['tiers'] if t[1] is not None))  # the sign hangs on the lowest part's wall
+        hh_ = o.get('sh', o['h']); hs = 1.7 if hh_ > 7 else 1.; w = min(best[2] * .8, len(nm) * hs * .62 + 1); o['L'] = dict(o['L'], sign=[dict(t=nm, at=[round(best[1].x - X0, 1), round(best[1].y - Y0, 1)], w=round(w, 1), h=hs, y=round(hh_ - (1.05 if hh_ > 7 else .75), 1), bg='#f2f0ea', fg='#1f2a44')])
     # ---- paved ground: service roads, car parks and the yards round shops, where the satellite does not see green
     m = S2.A.astype('float32'); green = (m[1] > m[0] * 1.02) & (m[1] < 1250); M = (~green).astype('uint8'); dry = unary_union([S2.fro(shapely.geometry.shape(q)) for q, v in rasterio.features.shapes(M, mask=M > 0) if v]).buffer(5)
     lines = [(c2, g) for c1, c2, n, g in svc if c1 == 'service' and g.geom_type == 'LineString']; sv = unary_union([g.buffer(3.1 if c2 != 'driveway' else 2.2, cap_style=2, join_style=1) for c2, g in lines]) if lines else Polygon()
