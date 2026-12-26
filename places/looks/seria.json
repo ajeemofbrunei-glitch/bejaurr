@@ -1,0 +1,14 @@
+{
+ "buildings": {
+  "w509373362": {
+   "style": "mall"
+  },
+  "w497798811": {
+   "style": "mall"
+  },
+  "w497798742": {
+   "style": "plain",
+   "roofType": "hip"
+  }
+ }
+}

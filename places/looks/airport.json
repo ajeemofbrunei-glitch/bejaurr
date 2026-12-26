@@ -1,0 +1,25 @@
+{
+ "buildings": {
+  "w351425477": {
+   "style": "mall",
+   "wall": "#d3c8c0",
+   "band": "#a9a5a2",
+   "signText": "",
+   "source": "photo sent by the owner, for looking at only (airport-mall-outside.jpg)",
+   "note": "Pale stone panels and grey band from the photo; the entrance with its name is part of the store model already in the game",
+   "roof": "#b4574a"
+  },
+  "w342737208": {
+   "style": "mall"
+  },
+  "w351425481": {
+   "style": "shop"
+  },
+  "w318827587": {
+   "style": "shop"
+  },
+  "w868955902": {
+   "style": "mall"
+  }
+ }
+}
