@@ -6,7 +6,8 @@ export const AREAS = { kb: 'Kuala Belait', seria: 'Seria', tutong: 'Lumut and Tu
 export const areaOf = (x, y) => x >= 75800 && y > -35700 ? 'temburong' : x < -4200 ? 'kb' : x < 11000 ? 'seria' : x < 50000 ? 'tutong' : x < 63000 ? 'jerudong' : 'bandar';
 // the game's trips (ROUTES in index.html) and the areas each one drives through; the last one is where it ends. Add new trips here too, or they aren't counted
 export const TRIPS = {
-  kbtown: ['Kuala Belait town', ['kb']], tengah: ['Seria town', ['seria']], tutong: ['Tutong town', ['tutong']], bsbtown: ['Bandar town', ['bandar']], bangartown: ['Bangar town', ['temburong']],
+  kbtown: ['Kuala Belait town', ['kb']], tengah: ['Seria town', ['seria']], tutong: ['Tutong town', ['tutong']], bsbtown: ['Bandar town', ['bandar']], bangartown: ['Bangar town', ['temburong']], muaratown: ['Muara and Serasa', ['bandar']],
+  'bsb-serasa': ['Bandar → Serasa', ['bandar']], 'serasa-bsb': ['Serasa → Bandar', ['bandar']],
   'kb-seria': ['Kuala Belait → Seria', ['kb', 'seria']], 'seria-kb': ['Seria → Kuala Belait', ['seria', 'kb']],
   'seria-jer': ['Seria → Jerudong Park', ['seria', 'tutong', 'jerudong']], 'jer-seria': ['Jerudong Park → Seria', ['jerudong', 'tutong', 'seria']],
   'kb-jer': ['Kuala Belait → Jerudong Park', ['kb', 'seria', 'tutong', 'jerudong']], 'jer-kb': ['Jerudong Park → Kuala Belait', ['jerudong', 'tutong', 'seria', 'kb']],
