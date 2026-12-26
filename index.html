@@ -58,6 +58,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .splash{text-align:center;padding:0 8px}.splash h1{font-size:clamp(56px,16vw,96px)!important;margin-bottom:4px!important}.splash .tag{font-size:18px!important;opacity:.85;margin-bottom:34px!important}
 #lbar{height:8px;border-radius:4px;background:rgba(255,255,255,.14);overflow:hidden;max-width:420px;margin:0 auto 10px}#lfill{display:block;height:100%;width:3%;background:var(--acc);border-radius:4px;transition:width .4s}
 .splash #load{display:block;margin:0 0 26px!important;font-size:15px}
+.pkS{position:fixed;inset:0;z-index:62;background:rgba(0,0,0,.5);display:grid;place-items:center;padding:12px}.pkS[hidden]{display:none}.pkC{max-width:440px}.frTop b#pkT{font-size:18px}.pkB{padding:4px 18px 18px;overflow:auto}.pkB p{margin:8px 0;line-height:1.4}.pkm{opacity:.82;font-size:14px}.pkBar{height:10px;border-radius:6px;background:rgba(255,255,255,.15);overflow:hidden;margin:12px 0}.pkBar i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}.pkBar[hidden]{display:none}.pkMsg{font-weight:700;color:#ffd166;min-height:1em}.pkA{display:flex;flex-direction:column;gap:10px;margin-top:10px}.pkA .big{width:100%;margin:0}.pkRm{padding:12px;border-radius:14px;border:1px solid rgba(255,120,110,.6);background:transparent;color:#ffb3ab;font:inherit;font-weight:700}.pkRm[hidden],#pkGo[hidden]{display:none}.pkMgr{margin:8px 16px 0;padding:8px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.2);background:rgba(10,24,38,.55);color:#fff;font:inherit;font-size:14px;align-self:flex-start}.pmList{display:flex;flex-direction:column;gap:8px}.pmList button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:12px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.16);background:rgba(0,0,0,.25);color:#fff;font:inherit;text-align:left}.pmList i{font-style:normal;font-size:13px;opacity:.8}#routes button.locked{border-style:dashed;opacity:.78}#routes button.locked .dl{display:inline-block;color:var(--acc);font-weight:900}
 #modes{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:min(92vw,520px);margin:8px auto 0}.mode{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:16px 16px 14px;border-radius:18px;background:rgba(8,26,38,.82);border:2px solid rgba(255,255,255,.16);color:#fff;min-height:104px;position:relative}.mode b{font-size:20px;font-weight:800}.mode i{font-style:normal;font-size:13px;opacity:.82;line-height:1.3}.mode.last{border-color:var(--acc);box-shadow:0 6px 24px rgba(255,184,28,.28)}.mode.last::after{content:'Last time';position:absolute;top:-10px;right:12px;background:var(--acc);color:#1d1400;font-size:11px;font-weight:800;padding:2px 8px;border-radius:9px}.mode:disabled{opacity:.4}#onl>label{display:none}
 .big{background:var(--acc);color:#1d1400;font-weight:800;font-size:20px;height:56px;padding:0 30px;border-radius:16px;box-shadow:0 6px 24px rgba(255,184,28,.35)}.big:disabled{opacity:.35;box-shadow:none}
 #garage .sh{display:flex;align-items:center;gap:10px;margin-bottom:6px;flex-wrap:wrap}#garage .sh h2{margin:0;font-size:26px;font-weight:800;width:100%}
@@ -266,6 +267,7 @@ body.ingarage .hud,body.ingarage #lp,body.ingarage #lookB,body.ingarage #rtbCard
 </head>
 <body class="ingarage">
 <div id="updBar" hidden><span>A new version of Bejaurr is ready</span><button id="updGo" type="button">Update</button><button id="updX" type="button" aria-label="Later">&#10005;</button></div>
+<div id="pkSheet" class="pkS" hidden><div class="frCard pkC"><div class="frTop"><b id="pkT">Download</b><button type="button" aria-label="Close" style="margin-left:auto;width:40px;height:40px;border-radius:50%;border:0;background:rgba(0,0,0,.3);color:#fff;font-size:18px" id="pkX">&#10005;</button></div><div class="pkB"><p id="pkS"></p><p id="pkU" class="pkm"></p><p id="pkZ" class="pkm"></p><div id="pkBar" class="pkBar" hidden><i></i></div><p id="pkMsg" class="pkMsg" role="status"></p><div class="pkA"><button id="pkGo" class="big">Download</button><button id="pkRm" class="pkRm" hidden>Remove from this phone</button></div></div></div></div><div id="pmSheet" class="pkS" hidden><div class="frCard pkC"><div class="frTop"><b>Downloads</b><button type="button" aria-label="Close" style="margin-left:auto;width:40px;height:40px;border-radius:50%;border:0;background:rgba(0,0,0,.3);color:#fff;font-size:18px" id="pmX">&#10005;</button></div><div class="pkB"><p>Seria is in the game already. Download the other areas to open their routes.</p><div id="pmList" class="pmList"></div></div></div></div>
 <div id="newsSheet" hidden><div class="frCard"><div class="frTop"><span class="frIco"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.4 5 5.6.8-4 3.9 1 5.5L12 15.6 7 18.2l1-5.5-4-3.9 5.6-.8z" fill="currentColor"/></svg></span><b>What's new</b><button id="newsX" type="button" aria-label="Close what's new">&#10005;</button></div><div class="frPanes" id="newsList"></div></div></div>
 <button id="talk" class="hud" type="button" hidden aria-label="Hold to talk"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Hold</span></button><div id="talkWho" class="hud" hidden></div>
 <button id="frBtn" class="hud" type="button" hidden aria-label="Friends"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2.8 19.5c.6-3.4 3.2-5.3 6.2-5.3s5.6 1.9 6.2 5.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="16.6" cy="8.6" r="2.7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M17.4 13.9c2.1.3 3.6 1.9 4 4.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><i id="frBtnN"></i></button>
@@ -381,7 +383,7 @@ body.ingarage .hud,body.ingarage #lp,body.ingarage #lookB,body.ingarage #rtbCard
     <div class="step" id="st3">
     <div class="sh"><button id="back3" class="back" aria-label="Back to cars">&#8249;</button><span class="stepno">Step 2 of 2</span><h2 id="routesH">Choose your road</h2></div>
     <div class="pick"><div class="mapv" id="mapv"><canvas id="rmap" width="600" height="600"></canvas><div class="mapCap"><b id="rmName"></b><i id="rmSub"></i></div><div class="mapKey"><span class="kA"></span>Start <span class="kB"></span>Finish</div></div>
-    <div class="side"><div id="routes" role="group" aria-labelledby="routesH"></div>
+    <div class="side"><div id="routes" role="group" aria-labelledby="routesH"></div><button id="pkMgr" type="button" class="pkMgr">&#8615; Downloads</button>
     <div id="onl"><label><input type="checkbox" id="onlOn"> Drive with anyone online</label>
       <div id="onlBox" hidden><input id="onlName" maxlength="16" autocomplete="nickname" placeholder="Your name on the road (3 to 16 letters)">
         <div id="onlCode"></div>
@@ -426,6 +428,22 @@ const L = h => new THREE.Color(h).convertSRGBToLinear();
 const hash = (i, j) => { let h = Math.imul(i, 374761393) + Math.imul(j, 668265263) | 0; h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
 const vnoise = (x, y) => { const i = Math.floor(x), j = Math.floor(y), fx = x - i, fy = y - j, sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy), a = hash(i, j), b = hash(i + 1, j), c = hash(i, j + 1), d = hash(i + 1, j + 1); return a + (b - a) * sx + (c - a) * sy + (a - b - c + d) * sx * sy; };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+// ---------- downloads: every area but Seria is a pack the player downloads once (buildings and landmarks) ----------
+const PACK_NAMES = { kb: 'Kuala Belait', tutong: 'Lumut and Tutong', jerudong: 'Jerudong', bandar: 'Bandar', temburong: 'Temburong' };
+const areaOf = (x, y) => x >= 75800 && y > -35700 ? 'temburong' : x < -4200 ? 'kb' : x < 11000 ? 'seria' : x < 50000 ? 'tutong' : x < 63000 ? 'jerudong' : 'bandar';
+const PK = { have: new Set(), ver: {}, info: {}, cache: 'bejaurr-packs-v1' };
+try { const saved = JSON.parse(localStorage.getItem('bejaurr.packs') || '{}'); for (const k in saved) if (PACK_NAMES[k]) { PK.have.add(k); PK.ver[k] = saved[k]; } } catch (_) {}
+PK.keep = () => { try { const o = {}; for (const k of PK.have) o[k] = PK.ver[k] || 1; localStorage.setItem('bejaurr.packs', JSON.stringify(o)); } catch (_) {} };
+PK.ok = a => a === 'seria' || PK.have.has(a);
+try { PK.info = await fetch('packs/index.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : {}); } catch (_) { PK.info = {}; }
+if (PK.have.size && window.caches) { let c = null; try { c = await caches.open(PK.cache); } catch (_) {}
+  for (const k of [...PK.have]) { try { const res = c && await c.match('packs/' + k + '.js'); if (!res) { PK.have.delete(k); continue; } new Function(await res.text())(); const P = (window.BEJ_PACK || {})[k];
+      if (!P) { PK.have.delete(k); continue; } if (P.bld) window.SERIA_BLD += ' ' + P.bld; if (P.btag) window.BEJ_BTAG = (window.BEJ_BTAG || '') + ' ' + P.btag; } catch (_) { PK.have.delete(k); } }
+  PK.keep(); }
+// test pictures only: ?packs=all loads every area for this visit without saving anything
+if (new URLSearchParams(location.search).get('packs') === 'all') for (const k in PACK_NAMES) if (!PK.have.has(k)) { try { const t = await fetch('packs/' + k + '.js').then(r => r.ok ? r.text() : ''); if (!t) continue; new Function(t)(); const P = (window.BEJ_PACK || {})[k]; if (P) { window.SERIA_BLD += ' ' + P.bld; window.BEJ_BTAG = (window.BEJ_BTAG || '') + ' ' + P.btag; PK.have.add(k); } } catch (_) {} }
+window.BEJ_PK = PK;
 
 // ---------- map data ----------
 const WAYS = window.SERIA_WAYS.trim().split('\n').map(l => { const r = l.split('|'); return { t: r[0], p: r[1].trim().split(' ').map(s => s.split(',').map(Number)), name: r[2] || '', trunk: r[3] === '1', bridge: r[4] === 'b' }; });
@@ -577,7 +595,7 @@ for (const [k, name, x, y] of MCD) { if (x < WB.x0 || x > WB.x1 - 300 || y < WB.
   b.mcd = name; MCDB.push(b); }
 { const kept = boxes.filter(b => !b.drop2); if (kept.length < boxes.length) { boxes.length = 0; boxes.push(...kept); bgrid.m.clear(); for (const b of boxes) { const r = Math.hypot(b.w, b.d) / 2; bgrid.add(b, b.x - r, b.y - r, b.x + r, b.y + r); } } }
 // Bandar's two great mosques get their own models; the plain map blocks on their sites are not drawn (they still stop the car)
-const BIGM = [['omar', 68984, -31450, 60], ['jame', 67066, -32396, 70], ['supa', -3380, 503, 50], ['pandan', -9438, 2067, 45], ['regalia', 69206, -31823, 45], ['secretariat', 69265, -31584, 45], ['clock', 69346, -31551, 6]].map(([k, x, y, r]) => { let main = null;
+const BIGM = [['omar', 68984, -31450, 60], ['jame', 67066, -32396, 70], ['supa', -3380, 503, 50], ['pandan', -9438, 2067, 45], ['regalia', 69206, -31823, 45], ['secretariat', 69265, -31584, 45], ['clock', 69346, -31551, 6]].filter(([, x, y]) => PK.ok(areaOf(x, y))).map(([k, x, y, r]) => { let main = null;
   for (const o of bgrid.near(x, y, 2)) if (Math.hypot(o.x - x, o.y - y) < r) { o.lm = true; if (!main || o.w * o.d > main.w * main.d) main = o; }
   return { k, x: main ? main.x : x, y: main ? main.y : y, a: main ? main.a : 0, w: main ? main.w : 40, d: main ? main.d : 30 }; });
 const nearBuilding = (x, y, pad) => { for (const b of bgrid.near(x, y)) if (inBox(b, x, y, pad)) return true; return false; };
@@ -856,7 +874,7 @@ if (OVER.length) {
 }
 
 // ---------- the Temburong Bridge's towers: white pointed arches over both carriageways, a slot window, a gold crescent on top ----------
-if (SEABR.length) {
+if (SEABR.length && PK.ok('temburong')) {
   const near = (w, x, y) => { let best = null; const pts = densify(w.p, 20); for (let i = 1; i < pts.length; i++) { const d = Math.hypot(pts[i][0] - x, pts[i][1] - y); if (!best || d < best.d) best = { d, x: pts[i][0], y: pts[i][1], a: Math.atan2(pts[i][1] - pts[i - 1][1], pts[i][0] - pts[i - 1][0]) }; } return best; };
   const A = SEABR[0], C0 = near(A, 84807, -31038); // the bridge's listed middle, 4.8857 N 115.0818 E
   const other = SEABR.length > 1;
@@ -889,7 +907,7 @@ if (SEABR.length) {
 }
 // ---------- the Sungai Kebun bridge's tower: one white tower of about 157 m between the carriageways, a gold dome on top
 // (the real one is said to echo a mosque dome; this is our own simple shape from photos), cables fanning out both ways ----------
-if (KEBUN.length) {
+if (KEBUN.length && PK.ok('bandar')) {
   const near = (w, x, y) => { let best = null; const pts = densify(w.p, 5); for (let i = 1; i < pts.length; i++) { const d = Math.hypot(pts[i][0] - x, pts[i][1] - y); if (!best || d < best.d) best = { d, x: pts[i][0], y: pts[i][1], a: Math.atan2(pts[i][1] - pts[i - 1][1], pts[i][0] - pts[i - 1][0]) }; } return best; };
   const T0 = [70178, -30030], qs = KEBUN.map(w => near(w, T0[0], T0[1])), mx = qs.reduce((a, q) => a + q.x, 0) / qs.length, my = qs.reduce((a, q) => a + q.y, 0) / qs.length, a = qs[0].a, ux = Math.cos(a), uy = Math.sin(a), nx = -uy, ny = ux;
   const white = new THREE.MeshStandardMaterial({ color: L(0xf1f2f0), roughness: .55 }), gold = new THREE.MeshStandardMaterial({ color: L(0xd8a63c), metalness: .85, roughness: .28, emissive: 0x3a2a08 }), dark = new THREE.MeshBasicMaterial({ color: 0x1a2630 });
@@ -1960,7 +1978,7 @@ const POI = (window.BEJ_POI || '').trim().split('\n').filter(Boolean).map(l => {
     g.position.set(m.x, H(m.x, m.y) - .2, m.y); g.rotation.y = m.face !== undefined ? m.face : -along; g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); scene.add(g); }
   window.BEJ_BIGM = BIGM.map(m => m.k + '@' + Math.round(m.x) + ',' + Math.round(m.y)); }
 // ---------- the Ferris wheel inside Jerudong Park Playground: a white wheel on A-frame legs, seen from the highway (own model; place from OpenStreetMap and a street photo) ----------
-{ const R = 15, wx0 = 57590, wy0 = -36655; let wx = wx0, wy = wy0;
+if (PK.ok('jerudong')) { const R = 15, wx0 = 57590, wy0 = -36655; let wx = wx0, wy = wy0;
   const ok = (x, y) => ![...segs.near(x, y, 2)].some(sg => segDist(sg, x, y).d < sg.w / 2 + 12) && !nearBuilding(x, y, 6) && !onWater(x, y);
   if (!ok(wx, wy)) { outer: for (let d = 8; d < 160; d += 8) for (let k = 0; k < 16; k++) { const a = k / 8 * Math.PI, px = wx0 + Math.cos(a) * d, py = wy0 + Math.sin(a) * d; if (ok(px, py)) { wx = px; wy = py; break outer; } } }
   const g = new THREE.Group(), white = new THREE.MeshStandardMaterial({ color: L(0xf2f2ee), roughness: .5, metalness: .3 }), grey = new THREE.MeshStandardMaterial({ color: L(0xb8bcc2), roughness: .6, metalness: .4 });
@@ -2449,7 +2467,16 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.se
 const BANDAR_CLOSED = false;
 if (BANDAR_CLOSED) for (const r of ROUTES) if (r.from === 'bandar' || r.to === 'bandar') { r.soon = true; r.sub = 'Bandar is being rebuilt. Back soon.'; }
 if (BANDAR_CLOSED && ROUTES.some(r => r.id === S.route && r.soon)) S.route = 'free';
-const RG = { go: '', town: 'Town drives', trip: 'Highway trips' }, rcard = r => `<button data-route="${r.id}" aria-pressed="false"${r.soon ? ' disabled' : ''}><b>${r.name}</b><i>${r.sub}</i></button>`;
+// a route needs the downloads for the areas where it starts and ends; Seria needs none. The bridge trip starts at Mentiri but is a Temburong drive
+const PLACE_AREA = { mentiri: 'temburong' };
+const placeArea = k => PLACE_AREA[k] || (PLACES[k] ? areaOf(PLACES[k].x, PLACES[k].y) : 'seria');
+const kbSize = b => b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB';
+const packSize = a => { const i = PK.info[a]; return i ? kbSize(i.gz || i.bytes) : ''; };
+for (const r of ROUTES) { r.need = [...new Set([r.from, r.to].filter(Boolean).map(placeArea))].filter(a => PACK_NAMES[a]); r.lock = r.need.find(a => !PK.have.has(a)) || ''; }
+if (ROUTES.some(r => r.id === S.route && r.lock)) S.route = 'free';
+const RG = { go: '', town: 'Town drives', trip: 'Highway trips' }, rcard = r => r.lock && !r.soon
+  ? `<button data-route="${r.id}" data-pack="${r.lock}" class="locked" aria-pressed="false"><b>${r.name}</b><i><span class="dl">&#8615;</span> Download ${PACK_NAMES[r.lock]}${packSize(r.lock) ? ' · ' + packSize(r.lock) : ''}</i></button>`
+  : `<button data-route="${r.id}" aria-pressed="false"${r.soon ? ' disabled' : ''}><b>${r.name}</b><i>${r.sub}</i></button>`;
 const drawRoutes = sel => { let h = '', g0 = null; for (const r of ROUTES) { if (r.g === 'trip' && ROUTES.indexOf(ROUTES.find(q => q.id === r.pair)) < ROUTES.indexOf(r) ) continue;
     const show = r.g === 'trip' && sel === r.pair ? ROUTES.find(q => q.id === r.pair) : r;
     if (r.g !== g0) { g0 = r.g; if (RG[g0]) h += `<h3 class="rgh">${RG[g0]}</h3>`; }
@@ -2489,8 +2516,44 @@ function drawRouteMap() { const cv = $('rmap'); if (!cv || !cv.getBoundingClient
   $('rmName').textContent = r ? r.name : ''; $('rmSub').textContent = !r ? '' : pts ? 'About ' + Math.round(km / 1000) + ' km of driving · ' + r.sub : r.sub; }
 addEventListener('resize', () => { if ($('garage').dataset.step === '3') drawRouteMap(); });
 const pickRoute = id => { S.route = id; requestAnimationFrame(drawRouteMap); for (const b of document.querySelectorAll('[data-route]')) { b.setAttribute('aria-pressed', b.dataset.route === id); if (b.dataset.route === id) $('routes').scrollLeft = Math.max(0, b.offsetLeft - 16); } };
-$('routes').addEventListener('click', e => { const f = e.target.closest('[data-flip]'); if (f) { const r = ROUTES.find(q => q.id === f.dataset.flip); drawRoutes(r.pair); pickRoute(r.pair); routeDirty = true; return; } const b = e.target.closest('[data-route]'); if (b && !b.disabled) { pickRoute(b.dataset.route); routeDirty = true; } });
+$('routes').addEventListener('click', e => { const pk = e.target.closest('[data-pack]'); if (pk) { packSheet(pk.dataset.pack, pk.dataset.route); return; } const f = e.target.closest('[data-flip]'); if (f) { const r = ROUTES.find(q => q.id === f.dataset.flip); drawRoutes(r.pair); pickRoute(r.pair); routeDirty = true; return; } const b = e.target.closest('[data-route]'); if (b && !b.disabled) { pickRoute(b.dataset.route); routeDirty = true; } });
 pickRoute(S.route || 'free');
+// the download sheet: what a pack holds, its size, progress, and Remove for packs already downloaded
+function packSheet(area, routeId) {
+  const sh = $('pkSheet'), info = PK.info[area] || {}, have = PK.have.has(area), uses = ROUTES.filter(r => r.need && r.need.includes(area) && !r.soon).map(r => r.name);
+  $('pkT').textContent = (have ? '' : 'Download ') + PACK_NAMES[area];
+  $('pkS').textContent = have ? 'Downloaded on this phone. Its buildings and landmarks are in the game.' : 'Adds ' + (info.buildings ? info.buildings.toLocaleString() + ' buildings' : 'the buildings') + ' and the landmarks of ' + PACK_NAMES[area] + '. It downloads once, then works without a connection.';
+  $('pkU').textContent = uses.length ? 'Opens: ' + uses.slice(0, 6).join(', ') + (uses.length > 6 ? ' and ' + (uses.length - 6) + ' more' : '') : '';
+  $('pkZ').textContent = packSize(area) ? 'Size: ' + packSize(area) : '';
+  $('pkBar').hidden = true; $('pkBar').firstElementChild.style.width = '0%'; $('pkMsg').textContent = '';
+  $('pkGo').hidden = have; $('pkGo').disabled = false; $('pkRm').hidden = !have; $('pkGo').textContent = 'Download';
+  $('pkGo').onclick = () => packGet(area, routeId); $('pkRm').onclick = () => packRemove(area); sh.hidden = false; }
+$('pkX').onclick = () => { $('pkSheet').hidden = true; };
+async function packGet(area, routeId) {
+  const info = PK.info[area] || {}, bar = $('pkBar'), fill = bar.firstElementChild, msg = $('pkMsg'), go = $('pkGo');
+  go.disabled = true; go.textContent = 'Downloading…'; bar.hidden = false; msg.textContent = '';
+  const fail = t => { go.disabled = false; go.textContent = 'Try again'; bar.hidden = true; msg.textContent = t; };
+  let text = '';
+  try { const res = await fetch('packs/' + area + '.js?v=' + (info.v || 1), { cache: 'no-cache' }); if (!res.ok) throw new Error('http ' + res.status);
+    if (res.body && res.body.getReader) { const rd = res.body.getReader(), dec = new TextDecoder(); let got = 0; for (;;) { const { done, value } = await rd.read(); if (done) break; got += value.length; text += dec.decode(value, { stream: true }); fill.style.width = Math.min(99, got / (info.bytes || 1) * 100).toFixed(0) + '%'; } text += dec.decode(); }
+    else text = await res.text();
+  } catch (_) { return fail('The connection dropped, so nothing was saved. Check your signal and try again.'); }
+  if (text.indexOf('BEJ_PACK') < 0 || text.indexOf('"' + area + '"') < 0) return fail('The download came through broken, so nothing was saved. Try again.');
+  try { const c = await caches.open(PK.cache); await c.put('packs/' + area + '.js', new Response(text, { headers: { 'content-type': 'text/javascript' } })); }
+  catch (e) { return fail(e && e.name === 'QuotaExceededError' ? 'Your phone is short of space, so ' + PACK_NAMES[area] + ' could not be saved. Free up about ' + kbSize((info.bytes || 0) * 1.2) + ' and try again.' : 'This browser would not save the download. Try again, or use Chrome.'); }
+  fill.style.width = '100%'; PK.have.add(area); PK.ver[area] = info.v || 1; PK.keep();
+  if (routeId) { S.route = routeId; try { const d = JSON.parse(localStorage.getItem('bejaurr.save') || '{}'); d.route = routeId; localStorage.setItem('bejaurr.save', JSON.stringify(d)); } catch (_) {} }
+  msg.textContent = PACK_NAMES[area] + ' is ready. Restarting the game to add it…'; go.textContent = 'Ready'; setTimeout(() => location.reload(), 1200); }
+async function packRemove(area) {
+  if (!confirm('Remove ' + PACK_NAMES[area] + ' from this phone? Its routes lock again until you download it.')) return;
+  try { const c = await caches.open(PK.cache); await c.delete('packs/' + area + '.js'); } catch (_) {}
+  PK.have.delete(area); PK.keep(); $('pkMsg').textContent = 'Removed. Restarting the game…'; setTimeout(() => location.reload(), 900); }
+$('pkMgr').onclick = () => { const h = Object.keys(PACK_NAMES).map(a => `<button data-pm="${a}"><b>${PACK_NAMES[a]}</b><i>${PK.have.has(a) ? 'Downloaded · tap to remove' : 'Not downloaded' + (packSize(a) ? ' · ' + packSize(a) : '')}</i></button>`).join('');
+  $('pmList').innerHTML = h; $('pmSheet').hidden = false; };
+$('pmList').onclick = e => { const b = e.target.closest('[data-pm]'); if (b) { $('pmSheet').hidden = true; packSheet(b.dataset.pm); } };
+$('pmX').onclick = () => { $('pmSheet').hidden = true; };
+// driving into an area that isn't downloaded (free driving or joining a friend there): say why it looks empty, once per area
+{ const told = new Set(); setInterval(() => { if (!window.S || $('garage') && !$('garage').hidden) return; const a = areaOf(S.x, S.y); if (!PK.ok(a) && !told.has(a)) { told.add(a); toast(PACK_NAMES[a] + ' isn\'t downloaded, so its buildings are missing. Download it from Choose your road.', 5); } }, 3000); }
 // put the car on the road nearest a place, pointing toward another place
 function placeOn(k, toward) {
   const P = PLACES[k], T = toward && PLACES[toward]; let best = null;

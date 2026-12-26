@@ -1,0 +1,37 @@
+{
+ "kb": {
+  "name": "Kuala Belait",
+  "bytes": 208568,
+  "gz": 73610,
+  "v": 1,
+  "buildings": 5937
+ },
+ "tutong": {
+  "name": "Lumut and Tutong",
+  "bytes": 141208,
+  "gz": 52129,
+  "v": 1,
+  "buildings": 3099
+ },
+ "jerudong": {
+  "name": "Jerudong",
+  "bytes": 323924,
+  "gz": 113489,
+  "v": 1,
+  "buildings": 5034
+ },
+ "bandar": {
+  "name": "Bandar",
+  "bytes": 630182,
+  "gz": 221917,
+  "v": 1,
+  "buildings": 7636
+ },
+ "temburong": {
+  "name": "Temburong",
+  "bytes": 29866,
+  "gz": 11499,
+  "v": 1,
+  "buildings": 420
+ }
+}
