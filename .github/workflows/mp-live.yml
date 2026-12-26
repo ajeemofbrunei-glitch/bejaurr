@@ -22,7 +22,7 @@ jobs:
           python3 -c "from PIL import Image" 2>/dev/null || pip install -q pillow
           python3 -c "
           from PIL import Image
-          for n in ['shot-live-player1','shot-live-player2','shot-live-routes','shot-live-landscape','shot-live-loading','shot-live-trip','shot-live-choose','shot-live-sheet1','shot-live-sheet2']:
+          for n in ['shot-live-player1','shot-live-player2','shot-live-routes','shot-live-landscape','shot-live-loading','shot-live-trip','shot-live-choose','shot-live-sheet1','shot-live-sheet2','shot-live-trip2']:
               Image.open(n+'.png').convert('RGB').save('shots/'+n+'.jpg', quality=80)"
           git config user.name github-actions; git config user.email github-actions@users.noreply.github.com
           git add shots/shot-live-*.jpg; git commit -m "Live online test pictures" || true; git pull --rebase -q -X theirs; git push

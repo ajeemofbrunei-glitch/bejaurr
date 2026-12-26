@@ -1,4 +1,4 @@
-// live check 26 Dec, Free roam or Online, area downloads, bridge trips closed
+// live check 26 Dec, new Temburong Bridge live, bridge trips open
 // Two players on the live game against the live server, then both test cars are forgotten so their names are free again
 import { chromium } from 'playwright';
 const base = 'https://ajeemofbrunei-glitch.github.io/bejaurr/index.html?muted=1&weather=clear&time=day&v=' + Date.now();
@@ -54,11 +54,11 @@ await A.page.evaluate(() => { window.confirm = () => true; document.querySelecto
 console.log('A after leave:', await A.page.evaluate(() => document.getElementById('frCv').innerText.slice(0, 60).replace(/\n/g, ' | ')));
 await A.page.setViewportSize({ width: 1000, height: 460 }); await A.page.waitForTimeout(2500); await A.page.screenshot({ path: 'shot-live-landscape.png', timeout: 90000 });
 await B.page.evaluate(() => { document.getElementById('garage').dataset.step = '1'; document.body.classList.add('ingarage'); }); await B.page.waitForTimeout(2000); await B.page.screenshot({ path: 'shot-live-loading.png', timeout: 90000 });
-{ const before = await A.page.evaluate(() => { const s = window.__mp.st(); return JSON.stringify([s.name, s.key || s.code || s.secret || '', JSON.parse(localStorage.getItem('bejaurr.save') || '{}').car]); });
+{ const before = await A.page.evaluate(() => { const s = window.__mp.st(); return JSON.stringify([s.name, s.key || s.code || s.secret || '', (d => [d.car, d.col])(JSON.parse(localStorage.getItem('bejaurr.save') || '{}'))]); });
   await A.page.reload({ waitUntil: 'load', timeout: 120000 }); await A.page.waitForFunction(() => window.__mp && !document.getElementById('mOnl').disabled, null, { timeout: 120000 }); await A.page.waitForTimeout(2000);
-  const after = await A.page.evaluate(() => { const s = window.__mp.st(); return JSON.stringify([s.name, s.key || s.code || s.secret || '', JSON.parse(localStorage.getItem('bejaurr.save') || '{}').car]); });
+  const after = await A.page.evaluate(() => { const s = window.__mp.st(); return JSON.stringify([s.name, s.key || s.code || s.secret || '', (d => [d.car, d.col])(JSON.parse(localStorage.getItem('bejaurr.save') || '{}'))]); });
   const lastCard = await A.page.evaluate(() => (document.querySelector('.mode.last') || {}).id || '(none)');
-  console.log('after reload: name, private code and car kept', before === after, '| last choice marked', lastCard); }
+  console.log('after reload: name, private code, car and colour kept', before === after, '| car,colour', JSON.parse(after)[2], '| last choice marked', lastCard); }
 for (const P of [A, B]) { const r = await P.page.evaluate(async () => { const s = window.__mp.st(); const res = await fetch('https://bejaurr-online.ajeemofbrunei-9eb.workers.dev/account/delete', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code: s.code }) }); return res.status + ' ' + (await res.text()).slice(0, 80); }); console.log('forgot test car:', r); await P.browser.close(); }
 console.log(ok ? 'LIVE TEST PASSED' : 'LIVE TEST FAILED');
 // downloads on the live game: Seria with none, Temburong (one area), Kuala Belait to Jerudong Park (three areas), Bandar trips still closed
@@ -75,8 +75,8 @@ console.log(ok ? 'LIVE TEST PASSED' : 'LIVE TEST FAILED');
   await pg.evaluate(() => document.querySelector('#routes [data-route="kb-jer"]').click()); await pg.waitForTimeout(800); console.log('two-area sheet:', await pg.evaluate(() => document.getElementById('pkT').textContent + ' | ' + document.getElementById('pkZ').textContent)); await pg.screenshot({ path: 'shot-live-sheet2.png' });
   await pg.evaluate(() => document.getElementById('pkGo').click()); await pg.waitForTimeout(20000); await ready(); await toRoutes(); console.log('after three-area download:', await state());
   console.log('pack caches:', await pg.evaluate(async () => { const c = await caches.open('bejaurr-packs-v1'); return (await c.keys()).map(r => r.url.split('/').pop()).join(','); }));
-  for (const [rt, n] of [['tengah', 'Seria'], ['bangartown', 'Bangar town drive'], ['kb-jer', 'KB to Jerudong trip'], ['tutong', 'Tutong town drive'], ['bridge-bangar', 'closed bridge trip'], ['bsb-kb', 'closed Bandar trip']]) {
-    await pg.goto(L + '&route=' + rt + '&drive=1&auto=1', { waitUntil: 'load', timeout: 120000 }); await pg.waitForTimeout(60000);
+  for (const [rt, n] of [['tengah', 'Seria'], ['bangartown', 'Bangar town drive'], ['kb-jer', 'KB to Jerudong trip'], ['tutong', 'Tutong town drive'], ['bridge-bangar', 'Temburong Bridge trip'], ['bangar-bridge', 'Bangar to the bridge trip'], ['bsb-kb', 'closed Bandar trip']]) {
+    await pg.goto(L + '&route=' + rt + '&drive=1&auto=1', { waitUntil: 'load', timeout: 120000 }); await pg.waitForTimeout(rt.includes('bridge') ? 150000 : 60000);
     console.log(n + ':', await pg.evaluate(() => [document.getElementById('rname').textContent, document.getElementById('kmh') && document.getElementById('kmh').textContent, window.__pv && JSON.stringify(window.__pv())].join(' | ')));
-    if (rt === 'bangartown') await pg.screenshot({ path: 'shot-live-trip.png' }); }
+    if (rt === 'bridge-bangar') await pg.screenshot({ path: 'shot-live-trip.png' }); if (rt === 'bangar-bridge') await pg.screenshot({ path: 'shot-live-trip2.png' }); }
   console.log('download test errors', errs.slice(0, 6)); await br.close(); }
