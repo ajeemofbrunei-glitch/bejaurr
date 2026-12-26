@@ -22,3 +22,7 @@ Tested in a desktop browser on a cloud machine, with software graphics. **Not te
 After these tests the Airport Mall's front wing was taken away, and the Jerudong surau got its gold dome back. Four Airport Mall drives were run again and arrived.
 
 One thing looks different beside the roads: the game itself puts red footpaths and kerbs where buildings are close to a road. As the buildings moved, some footpaths near the stores begin or end in other places. The roads do not change.
+
+## Second round, 27 December 2026 (Brunei), on top of the Tutong release
+
+Jerudong Park changed: the big wheel stands across the road from McDonald's instead of 330 m away, and the two round food courts have stall fronts along their curves. Six drives to and from the Jerudong store all arrived. Memory with Jerudong on: 688 MB (the Tutong release made the whole game lighter).

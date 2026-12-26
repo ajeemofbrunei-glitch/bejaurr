@@ -4,7 +4,7 @@ None of these is copied into the game or this folder.
 
 ## Used so far, to look at only
 
-Photos the owner sent (in the handover pack, not in this repository): McDonald's Gadong row, the Airport Mall front, Kompleks 333 in Kuala Belait. They set the wall colours of the row beside McDonald's Gadong, the Airport Mall and Kompleks 333.
+Photos the owner sent (in the handover pack, not in this repository): McDonald's Gadong row, the Airport Mall front, Kompleks 333 in Kuala Belait. Also the owner's aerial photo of McDonald's Jerudong Park, and two street photos there by raito on Mapillary (CC BY-SA 4.0): https://www.mapillary.com/app/?pKey=314250990264565 and https://www.mapillary.com/app/?pKey=501662141275226. They set the place, size and white colour of the big wheel. The other owner's photos set the wall colours of the row beside McDonald's Gadong, the Airport Mall and Kompleks 333.
 
 ## Found, not compared yet
 

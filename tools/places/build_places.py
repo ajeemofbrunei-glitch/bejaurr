@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Buildings around the seven McDonald's: makes places/<store>.js and places/inventory/<store>.csv.
+"""Buildings around the seven McDonald's: makes places/<store>.js and tools/places/inventory/<store>.csv.
 
 Reads (made by the helpers beside this file, see places/README.md): outlines, names and kinds from Overture Maps, heights from Google Open
 Buildings 2.5D (2023), roof colours from a cloud-free middle value of Sentinel-2 pictures, and the game's own roads and stores as they stand.
 Nothing here changes a road or a store: an outline that reaches a road, a footpath, a store, its car park or its drive-thru lane is cut back.
-Hand-made notes for single buildings (wall colour, sign, look, source) are in places/looks/<store>.json, by OpenStreetMap number.
+Hand-made notes for single buildings (wall colour, sign, look, source) are in tools/places/looks/<store>.json, by OpenStreetMap number.
 Usage: build_places.py <data folder> <store> [<store> ...]"""
 import sys, os, json, math, csv, pickle, base64
 import numpy as np, shapely
@@ -101,7 +101,7 @@ def tiers(g, H):
 def build(k):
     X0, Y0, pack = STORE[k]; C = Point(X0, Y0); P = pickle.load(open(f'{DATA}/prep.pkl', 'rb'))[k]; svc = pickle.load(open(f'{DATA}/svc.pkl', 'rb'))[k]; G = json.loads(open(f'{DATA}/game.txt').readline().split(' EVAL ', 1)[1])[k]
     z = np.load(f'{DATA}/h_{k}.npz'); H = Raster(z['A'][1].astype('float32'), float(z['e']), float(z['n']), float(z['R'])); s = np.load(f'{DATA}/s2_{k}.npz'); S2 = Raster(s['med'], float(s['e']), float(s['n']), float(s['R']), int(s['z']))
-    lp = f'{ROOT}/places/looks/{k}.json'; LOOK = json.load(open(lp)) if os.path.exists(lp) else {}; looks = LOOK.get('buildings', {})
+    lp = f'{ROOT}/tools/places/looks/{k}.json'; LOOK = json.load(open(lp)) if os.path.exists(lp) else {}; looks = LOOK.get('buildings', {})
     # what must stay clear: roads with their footpath, the store, its paved forecourt and its drive-thru lane
     seg = [(LineString([(a, b), (c, d)]), w, t, tr) for a, b, c, d, w, t, nm, tr in G['s'] if math.hypot(a - c, b - d) > .05]
     road = unary_union([l.buffer(w / 2 + (2.45 if t != 'R' and not tr else 1.4), cap_style=1) for l, w, t, tr in seg]); tarmac = unary_union([l.buffer(w / 2 - .25) for l, w, t, tr in seg])
@@ -194,12 +194,12 @@ def build(k):
             bx = boxes_in(q); e['x'] = [len(hit), len(bx)]; B.append(e); hit += [[*d(x, y), round(w * 10), round(dd * 10), round(a * 1000)] for x, y, w, dd, a in bx]
     pav = [[ring(shapely.geometry.polygon.orient(q).exterior.coords)] + [ring(r.coords) for r in q.interiors if Polygon(r).area > 6] for q in PV]
     J = dict(c=[X0, Y0], r=R, pack=pack, b=B, hit=hit, pave=pav, bays=[v for a, b2 in by for v in d(*a) + d(*b2)]); J.update({f: LOOK[f] for f in ('extra',) if f in LOOK})
-    os.makedirs(f'{ROOT}/places/inventory', exist_ok=True)
+    os.makedirs(f'{ROOT}/tools/places/inventory', exist_ok=True)
     with open(f'{ROOT}/places/{k}.js', 'w') as f:
         f.write("// Buildings round one McDonald's, made by tools/places/build_places.py. Outlines (c) OpenStreetMap contributors, Google Open Buildings and Microsoft ML Buildings by way of Overture Maps, ODbL 1.0.\n// Heights: Google Open Buildings 2.5D Temporal (2023), ODbL 1.0. Roof colours: contains modified Copernicus Sentinel data 2024-2026.\n")
         f.write(f"(window.BEJ_PLACES = window.BEJ_PLACES || {{}}).{k} = " + json.dumps(J, separators=(',', ':'), ensure_ascii=False) + ';\n')
     rows.sort(key=lambda r: C.distance(r['c'])); KN = dict(house='house', shop='shops or offices', plain='building, use not known', school='school', flats='flats or terrace', mosque='mosque or surau', canopy='open roof', mall='shopping centre', office='offices', hotel='hotel', shed='shed or factory')
-    with open(f'{ROOT}/places/inventory/{k}.csv', 'w', newline='') as f:
+    with open(f'{ROOT}/tools/places/inventory/{k}.csv', 'w', newline='') as f:
         w = csv.writer(f); w.writerow(['no', 'name', 'kind', 'kind is', 'latitude', 'longitude', 'game x', 'game y', 'metres from store', 'outline m2', 'wall height m', 'floors', 'height source', 'outline source', 'position accuracy', 'roof colour', 'roof colour source', 'wall colour', 'reference', 'in the game', 'outline trimmed %', 'note'])
         for i, r in enumerate(rows, 1):
             lon, lat = lonlat(r['c'].x, r['c'].y); u = r['used'] == 'yes'; L = r['L']

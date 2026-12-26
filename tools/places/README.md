@@ -1,16 +1,16 @@
 # Buildings round the seven McDonald's
 
-This folder holds the buildings, yards and name signs within 350 m of each store. It holds no roads. Nothing here changes a road, a store or `data-bn.js`.
+`places/` holds the buildings, yards and name signs within 350 m of each store. It holds no roads. Nothing here changes a road, a store or `data-bn.js`.
 
 | File | What it is |
 |---|---|
-| `<store>.js` | What the game loads for one store. Made by the builder: do not edit by hand. |
+| `places/<store>.js` | What the game loads for one store. Made by the builder: do not edit by hand. |
 | `inventory/<store>.csv` | Every building found: name, kind, latitude and longitude, height, floors, where each fact comes from, and why it was left out if it was. |
 | `inventory/landmarks.csv` | Named places (shops, schools, mosques, clinics, banks) within 1 km of each store. |
 | `looks/<store>.json` | Hand notes for single buildings (wall and roof colour, sign, style, source), by OpenStreetMap number. Edit this, then run the builder. |
-| `../places-game.js` | Puts the buildings in the game. |
-| `../tools/places/build_places.py` | The builder. |
-| `../tools/places/collect/` | The scripts that fetch the source data. |
+| `places-game.js` | Puts the buildings in the game. |
+| `build_places.py` | The builder. |
+| `collect/` | The scripts that fetch the source data. |
 
 ## Switches
 
@@ -28,7 +28,7 @@ With a switch off, the game does not load that store's file.
 3. Whatever would stand on a road, footpath, store or store car park in the game is cut away. If too little is left, the building is dropped. Roads are never moved.
 4. At load, the game's old boxes within the area are taken out, so no building stands twice. Any new one that would still touch a road is left out.
 
-## Data format of `<store>.js`
+## Data format of `places/<store>.js`
 
 Lengths are in tenths of a metre from the store at `c` (x east, y south, metres in the game's own grid).
 
@@ -51,7 +51,7 @@ Lengths are in tenths of a metre from the store at `c` (x east, y south, metres 
 - Heights: Google Open Buildings 2.5D Temporal, CC BY 4.0 / ODbL 1.0, year 2023.
 - Roof colours: contains modified Copernicus Sentinel data 2024 to 2026.
 
-The files in this folder are shared under the ODbL 1.0.
+The files in `places/` and here are shared under the ODbL 1.0.
 
 ## To build again
 
