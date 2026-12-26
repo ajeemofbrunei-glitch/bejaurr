@@ -1,0 +1,20 @@
+osm_way,name,class,x,y,direction,height_above_ground_m,result,note,size
+45768613,Jalan Kota Batu,primary,77602,-36274,both ways,0.00,joined,,main
+45768613,Jalan Kota Batu,primary,76748,-35005,both ways,0.00,joined,,main
+271672846,Jalan Rasau–Sungai Tujoh,trunk,-16300,2879,both ways,0.00,ends here,the game has no road beyond the edge,main
+271672848,Jalan Kampung Teraban,tertiary,-16300,1977,both ways,0.00,ends here,the game has no road beyond the edge,main
+844329942,,unclassified,19290,39000,both ways,0.00,ends here,the game has no road beyond the edge,small
+198008062,,trunk_link,54876,-14651,one way,0.00,ends here,the game has no road beyond the edge,main
+198008063,,trunk_link,54871,-14651,one way,0.00,ends here,the game has no road beyond the edge,main
+198008064,,trunk_link,54896,-14650,one way,0.00,ends here,the game has no road beyond the edge,main
+198008812,,trunk_link,54932,-14650,one way,0.00,ends here,the game has no road beyond the edge,main
+198009372,,trunk_link,54802,-14653,one way,0.00,ends here,the game has no road beyond the edge,main
+198009874,,trunk_link,54824,-14652,one way,0.00,ends here,the game has no road beyond the edge,main
+198009875,,trunk_link,54829,-14652,one way,0.00,ends here,the game has no road beyond the edge,main
+198009973,,trunk_link,54777,-14653,one way,0.00,ends here,the game has no road beyond the edge,main
+354208593,,trunk_link,54834,-14652,one way,0.00,ends here,the game has no road beyond the edge,main
+532463973,Jalan Kampung Tedungan,tertiary,53684,-14214,both ways,0.00,ends here,the game has no road beyond the edge,main
+532463973,Jalan Kampung Tedungan,tertiary,53140,-13945,both ways,0.00,ends here,the game has no road beyond the edge,main
+532463973,Jalan Kampung Tedungan,tertiary,52887,-13820,both ways,0.00,ends here,the game has no road beyond the edge,main
+828548050,,residential,54726,-14654,both ways,0.00,ends here,the game has no road beyond the edge,small
+1268069528,Jalan Gadong-Pendam,tertiary,66169,-22273,both ways,0.00,ends here,the game has no road beyond the edge,main

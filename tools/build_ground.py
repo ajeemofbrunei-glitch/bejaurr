@@ -10,20 +10,20 @@ import numpy as np
 from PIL import Image
 from scipy import ndimage
 
-AREA = sys.argv[1]; CACHE = sys.argv[2] if len(sys.argv) > 2 else '/tmp/terrarium'; os.makedirs(CACHE, exist_ok=True); NEXT = {'tutong': ['belait']}.get(AREA, [])
+AREA = sys.argv[1]; CACHE = sys.argv[2] if len(sys.argv) > 2 else '/tmp/terrarium'; os.makedirs(CACHE, exist_ok=True); NEXT = {'tutong': ['belait'], 'brunei': ['bsb', 'tutong']}.get(AREA, [])
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'); J = json.load(open(os.path.join(ROOT, 'terrain2.json'))); raw = np.fromfile(os.path.join(ROOT, 'terrain2.bin'), '<u2').reshape(-1, 33, 33) * J['scale']
 have = {tuple(t): raw[k] for k, t in enumerate(J['tiles'])}; X0, Y0, STEP, T = J['x0'], J['y0'], J['step'], J['tile']
-orig = dict(have)
+orig = dict(have); new_have = set()
 for a in NEXT:
     t = open(os.path.join(ROOT, f'data-{a}-ground.js'), encoding='utf8').read(); g = json.loads(t[t.index('{"v"'):t.rindex(';')]); q = np.frombuffer(base64.b64decode(g['data']), np.uint8); q = q.reshape(2, -1).T.copy().view('<i2').reshape(-1, 33 * 33)
-    for t, d in zip(g['tiles'], q): have[tuple(t)] = np.cumsum(d.astype(int)).reshape(33, 33) * J['scale']
+    for t, d in zip(g['tiles'], q): new_have.add(tuple(t)); have[tuple(t)] = np.cumsum(d.astype(int)).reshape(33, 33) * g.get('scale', J['scale'])
 LON0, LAT0, Z = 114.3175, 4.605, 13; KX = 111320 * math.cos(math.radians(LAT0)); KY = 110574
 # the roads: today's outside the area, the new ones inside it, as the game will have them
 roads = json.loads(subprocess.run(['node', '-e', '''
 const fs = require('fs'), path = require('path'), root = process.argv[1], areas = process.argv[2].split(','), area = areas[0]; global.window = {}; const at = f => path.join(root, f), R = require(at('road-engine.js')), G = require(at('roads3-game.js')); for (const a of areas) { require(at(`data-${a}-topology.js`)); require(at(`data-${a}-heights.js`)); }
 new Function('window', fs.readFileSync(at('data-bn.js'), 'utf8'))(window); for (const a of areas) if (fs.existsSync(at(`data-${a}-land.js`))) new Function('window', fs.readFileSync(at(`data-${a}-land.js`), 'utf8'))(window); const W = window.SERIA_WAYS.trim().split('\\n').map(l => { const r = l.split('|'); return { t: r[0], p: r[1].trim().split(' ').map(s => s.split(',').map(Number)), name: r[2] || '', trunk: r[3] === '1', bridge: /b/.test(r[4] || '') }; });
-const old = W.filter(w => 'PSTR'.includes(w.t)).map(w => w.p); const water = W.filter(w => w.t === 'W').map(w => w.p), coast = W.filter(w => w.t === 'C').map(w => w.p); const n = R.load(areas.map(a => window.BEJ_TOPO[a]), areas.map(a => window.BEJ_HEIGHTS[a])); G.start(n, areas).swap(W);
-console.log(JSON.stringify({ old, now: W.filter(w => 'PSTR'.includes(w.t)).map(w => w.p), fresh: W.filter(w => w.r3).map(w => w.p), keep: G.AREAS[area].keep, water, coast }));''', ROOT, ','.join([AREA, *NEXT])], capture_output=True, text=True, check=True, env=dict(os.environ, NODE_OPTIONS='--max-old-space-size=2000')).stdout)
+const old = W.filter(w => 'PSTR'.includes(w.t)).map(w => w.p); const water = W.filter(w => w.t === 'W').map(w => w.p), coast = W.filter(w => w.t === 'C').map(w => w.p); const n = R.load(areas.map(a => window.BEJ_TOPO[a]), areas.map(a => window.BEJ_HEIGHTS[a])); G.start(n, areas).swap(W); const mine = new Set(R.load([window.BEJ_TOPO[area]], [window.BEJ_HEIGHTS[area]]).ways.keys()); // only this area's own roads count as fresh: the neighbours have their ground already
+console.log(JSON.stringify({ old, now: W.filter(w => 'PSTR'.includes(w.t)).map(w => w.p), fresh: W.filter(w => w.r3 && (area === 'tutong' || mine.has(w.r3.way))).map(w => w.p), keep: G.AREAS[area].keep, water, coast }));''', ROOT, ','.join([AREA, *NEXT])], capture_output=True, text=True, check=True, env=dict(os.environ, NODE_OPTIONS='--max-old-space-size=2000')).stdout)
 P = np.array([q for p in roads['fresh'] for q in p]); i0, j0 = [int((v - o) // 960) - 4 for v, o in zip(P.min(0), (X0, Y0))]; i1, j1 = [int((v - o) // 960) + 5 for v, o in zip(P.max(0), (X0, Y0))]
 NX, NY = (i1 - i0) * T + 1, (j1 - j0) * T + 1; GX0, GY0 = X0 + i0 * 960, Y0 + j0 * 960; xs = GX0 + np.arange(NX) * STEP; ys = GY0 + np.arange(NY) * STEP
 lon = LON0 + xs / KX; lat = LAT0 - ys / KY; fx = (lon + 180) / 360 * (1 << Z) * 256; fy = (1 - np.arcsinh(np.tan(np.radians(lat))) / math.pi) / 2 * (1 << Z) * 256
@@ -88,6 +88,12 @@ for n in range(40):
     if not len(b): break
     m = np.zeros((NY, NX)); m[np.round((b[:, 1] - GY0) / STEP).astype(int), np.round((b[:, 0] - GX0) / STEP).astype(int)] = 1; m = np.clip(ndimage.gaussian_filter(ndimage.maximum_filter(m, 5), 1.5) * 1.6, 0, 1); out = out * (1 - m) + ndimage.gaussian_filter(out, 2.2) * m; g = grade(out)
 print(f'after: {100 * (g[:, 2] > .15).mean():.2f}%, steepest {100 * g[:, 2].max():.0f}%')
+# next to an area that has its ground already, that ground stays: away from this area's own roads it goes over into the neighbour's within 300 m
+if AREA != 'tutong' and NEXT:
+    theirs = np.full((NY, NX), np.nan)
+    for t in inside: 
+        if t in new_have: cell(theirs, t)[:] = have[t]
+    k = np.clip((fresh - 60) / 300, 0, 1); k = np.where(np.isnan(theirs), 0, k * k * (3 - 2 * k)); out = out * (1 - k) + np.nan_to_num(theirs) * k
 # along the west and south sides this ground runs into the game's own: the difference fades away over 600 m
 edge = np.zeros((NY, NX), bool); diff = np.zeros((NY, NX))
 for tj in range(j0, j1):

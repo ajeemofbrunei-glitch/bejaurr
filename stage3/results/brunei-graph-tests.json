@@ -1,0 +1,239 @@
+{
+ "summary": {
+  "roads": 3396,
+  "points": 23911,
+  "km": 893.3,
+  "joints": 5533,
+  "junctions": 3135,
+  "links": 11388,
+  "oneWay": 564,
+  "bridges": 65,
+  "tunnels": 4,
+  "rules": 50
+ },
+ "tests": [
+  {
+   "test": "Every shared map point joins its roads",
+   "checked": 3576,
+   "wrong": 0,
+   "examples": [],
+   "note": ""
+  },
+  {
+   "test": "No road is joined where the map gives no shared point",
+   "checked": 23911,
+   "wrong": 0,
+   "examples": [],
+   "note": ""
+  },
+  {
+   "test": "Every road can be driven the way the map says, and only that way",
+   "checked": 45301,
+   "wrong": 0,
+   "examples": [],
+   "note": "| one-way roads: 564"
+  },
+  {
+   "test": "Roads that cross without a shared point stay apart at the crossing",
+   "checked": 16,
+   "wrong": 0,
+   "examples": [],
+   "note": ""
+  },
+  {
+   "test": "At each such crossing the map says which road is on top",
+   "checked": 16,
+   "wrong": 0,
+   "examples": [],
+   "note": ""
+  },
+  {
+   "test": "The live game's unjoined junctions are joined now",
+   "checked": 48,
+   "wrong": 0,
+   "examples": [],
+   "note": "| 43 sure, 5 unclear in the audit"
+  },
+  {
+   "test": "The live game's wrong joins are gone",
+   "checked": 15,
+   "wrong": 0,
+   "examples": [],
+   "note": ""
+  },
+  {
+   "test": "The live game's wrong directions are right now",
+   "checked": 126,
+   "wrong": 0,
+   "examples": [],
+   "note": "| 19 km"
+  },
+  {
+   "test": "Every public road that the live game is missing here is in the graph",
+   "checked": 2038,
+   "wrong": 0,
+   "examples": [],
+   "note": "| 532 km"
+  },
+  {
+   "test": "Two area files join at their shared points into the same graph as one file",
+   "checked": 11388,
+   "wrong": 0,
+   "examples": [],
+   "note": "| roads in each half: 3351 and 45"
+  },
+  {
+   "test": "Faults put in on purpose are all caught",
+   "checked": 36,
+   "wrong": 0,
+   "examples": [],
+   "note": ""
+  }
+ ],
+ "crossings": [
+  {
+   "a": 157197499,
+   "b": 536911176,
+   "x": 58146.14122522412,
+   "y": -38214.51103677502,
+   "la": 1,
+   "lb": 0,
+   "known": true
+  },
+  {
+   "a": 157197499,
+   "b": 536911178,
+   "x": 58159.81789893346,
+   "y": -38225.54487498497,
+   "la": 1,
+   "lb": 0,
+   "known": true
+  },
+  {
+   "a": 157197504,
+   "b": 536911176,
+   "x": 58146.425507443426,
+   "y": -38235.21195110784,
+   "la": 1,
+   "lb": 0,
+   "known": true
+  },
+  {
+   "a": 157197504,
+   "b": 536911178,
+   "x": 58160.073779236765,
+   "y": -38246.310545752975,
+   "la": 1,
+   "lb": 0,
+   "known": true
+  },
+  {
+   "a": 46099786,
+   "b": 46509077,
+   "x": 59676.47516854682,
+   "y": -39574.692216807955,
+   "la": 1,
+   "lb": 0,
+   "known": true
+  },
+  {
+   "a": 46099786,
+   "b": 46510151,
+   "x": 59664.77376696174,
+   "y": -39569.24628147905,
+   "la": 1,
+   "lb": 0,
+   "known": true
+  },
+  {
+   "a": 46099789,
+   "b": 46509077,
+   "x": 59681.273509590465,
+   "y": -39564.70648004147,
+   "la": 1,
+   "lb": 0,
+   "known": true
+  },
+  {
+   "a": 46099789,
+   "b": 46510151,
+   "x": 59669.4574828959,
+   "y": -39559.15043344679,
+   "la": 1,
+   "lb": 0,
+   "known": true
+  },
+  {
+   "a": 157197496,
+   "b": 312268792,
+   "x": 57308.853571157306,
+   "y": -37004.29410672541,
+   "la": 1,
+   "lb": 0,
+   "known": true
+  },
+  {
+   "a": 157197500,
+   "b": 312268792,
+   "x": 57313.83278526505,
+   "y": -36985.30832285115,
+   "la": 1,
+   "lb": 0,
+   "known": true
+  },
+  {
+   "a": 157197503,
+   "b": 681158325,
+   "x": 57757.103397380495,
+   "y": -37860.54496274286,
+   "la": 1,
+   "lb": 0,
+   "known": true
+  },
+  {
+   "a": 157197506,
+   "b": 681158325,
+   "x": 57747.2413004866,
+   "y": -37868.85683035912,
+   "la": 1,
+   "lb": 0,
+   "known": true
+  },
+  {
+   "a": 492596222,
+   "b": 1042595565,
+   "x": 53087.90225658896,
+   "y": -32705.124204077394,
+   "la": 0,
+   "lb": 1,
+   "known": true
+  },
+  {
+   "a": 492596222,
+   "b": 1042595567,
+   "x": 53101.44290965468,
+   "y": -32705.695807630826,
+   "la": 0,
+   "lb": 1,
+   "known": true
+  },
+  {
+   "a": 492596223,
+   "b": 1042595567,
+   "x": 53097.64639973905,
+   "y": -32695.121824458398,
+   "la": 0,
+   "lb": 1,
+   "known": true
+  },
+  {
+   "a": 492596223,
+   "b": 1042595565,
+   "x": 53084.323015382965,
+   "y": -32694.68817895186,
+   "la": 0,
+   "lb": 1,
+   "known": true
+  }
+ ]
+}
