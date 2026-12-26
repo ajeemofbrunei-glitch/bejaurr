@@ -4,12 +4,12 @@
 // What each model is based on, and what is a guess: tools/places/BANDAR-TOWN.md. Nothing here moves or changes a road.
 window.BejTown = (() => {
   const P = {}, CX = 69230, CY = -31500; // positions below are metres east and south of this point, on the padang
-  let gold = null, lit = null, mats = null;
-  P.night = on => { if (gold) gold.emissive.setHex(on ? 0x6b4a12 : 0x000000); if (lit) lit.emissiveIntensity = on ? .55 : 0; };
+  let gold = null, lit = null, lamp = null, mats = null;
+  P.night = on => { if (gold) gold.emissive.setHex(on ? 0x6b4a12 : 0x000000); if (lit) lit.emissiveIntensity = on ? .55 : 0; if (lamp) lamp.emissiveIntensity = on ? 1.1 : 0; };
 
   // open lawns and squares where no wild tree, bush or tall grass may grow: [x0, y0, x1, y1]
   const LAWN = [[-60, -40, 104, 116], [118, -314, 210, -168], [-150, 20, -76, 74], [58, 310, 340, 380], [138, -66, 152, -42], [-300, 20, -205, 90], [-10, -72, 80, -44], [-142, -72, -66, -44]];
-  const between = (x, y) => { const c = Math.cos(.977), s = Math.sin(.977), dx = x + 99, dy = y - 278.5, u = dx * c + dy * s, v = -dx * s + dy * c; return Math.abs(u) < 66 && Math.abs(v) < 18; }; // the walk between the two Yayasan blocks, on the line to the mosque
+  const between = (x, y) => { const c = Math.cos(.977), s = Math.sin(.977), dx = x + 99, dy = y - 278.5, u = dx * c + dy * s, v = -dx * s + dy * c; return Math.abs(u) < 84 && Math.abs(v) < 27; }; // the walk between the two Yayasan blocks, on the line to the mosque
   P.keep = (x, y) => { x -= CX; y -= CY; return LAWN.some(r => x > r[0] && x < r[2] && y > r[1] && y < r[3]) || between(x, y); };
   P.join = N => { const old = N.paved; N.paved = (x, y) => old(x, y) || P.keep(x, y); };
 
@@ -29,7 +29,7 @@ window.BejTown = (() => {
     // one bay of a white arcade: a pointed arch with shade behind it. Repeated along the walls that ask for it
     const archT = texOf(cnv(128, 256, (g, w, h) => { g.fillStyle = '#f0ede2'; g.fillRect(0, 0, w, h); const arch = (m, top, c) => { g.fillStyle = c; g.beginPath(); g.moveTo(m, h); g.lineTo(m, top + 70); g.quadraticCurveTo(m + 2, top + 26, w / 2, top); g.quadraticCurveTo(w - m - 2, top + 26, w - m, top + 70); g.lineTo(w - m, h); g.fill(); }; arch(12, 26, '#d8d2c0'); arch(20, 38, '#39444c'); g.fillStyle = '#5d6b73'; for (let i = 1; i < 4; i++) g.fillRect(20 + i * 22, 70, 3, h); g.fillStyle = '#cfc8b4'; g.fillRect(0, 6, w, 5); }));
     archT.wrapS = archT.wrapT = THREE.RepeatWrapping;
-    const MAT = mats = mats || { solid: std(0xffffff, { vertexColors: true, roughness: .72 }), flat: std(0xffffff, { vertexColors: true, roughness: .8, side: THREE.DoubleSide, flatShading: true }), gold: gold = std(0xd9a62e, { metalness: .8, roughness: .3, envMapIntensity: 1 }), glass: lit = std(0x4c6472, { metalness: .5, roughness: .12, envMapIntensity: 1, emissive: L(0xffd9a0), emissiveIntensity: 0 }), arch: std(0xffffff, { map: archT }), water: std(0x3d7f8f, { metalness: .2, roughness: .06, envMapIntensity: 1 }), ground: std(0xffffff, { vertexColors: true, roughness: .95, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -3 }) };
+    const MAT = mats = mats || { solid: std(0xffffff, { vertexColors: true, roughness: .72 }), flat: std(0xffffff, { vertexColors: true, roughness: .8, side: THREE.DoubleSide, flatShading: true }), gold: gold = std(0xd9a62e, { metalness: .8, roughness: .3, envMapIntensity: 1 }), glass: lit = std(0x4c6472, { metalness: .5, roughness: .12, envMapIntensity: 1, emissive: L(0xffd9a0), emissiveIntensity: 0 }), arch: std(0xffffff, { map: archT }), lamp: lamp = std(0xdfe6dc, { emissive: L(0x2fe07a), emissiveIntensity: 0 }), water: std(0x3d7f8f, { metalness: .2, roughness: .06, envMapIntensity: 1 }), ground: std(0xffffff, { vertexColors: true, roughness: .95, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -3 }) };
     const cols = new Map(), C = h => { let c = cols.get(h); if (!c) cols.set(h, c = L(h)); return c; };
     let part = {}, F = new THREE.Matrix4(), pics = []; const tm = new THREE.Matrix4(), tq = new THREE.Quaternion(), te = new THREE.Euler(), one = new THREE.Vector3(1, 1, 1);
     const at = (x, y, a = 0, z = null) => { F = new THREE.Matrix4().makeRotationY(-a); F.setPosition(CX + x, z === null ? H(CX + x, CY + y) : z, CY + y); }; // local x runs along the building, local z to its front
@@ -49,25 +49,43 @@ window.BejTown = (() => {
     // walls that follow an outline from the map (x, z pairs), with a flat roof
     const ringWall = (r, y0, y1, c, roof) => { const o = [], n = r.length; for (let i = 0; i < n; i++) { const [ax, az] = r[i], [bx, bz] = r[(i + 1) % n]; o.push(ax, y0, az, bx, y0, bz, bx, y1, bz, ax, y0, az, bx, y1, bz, ax, y1, az); } add('flat', geo(o), c); if (roof !== null) { const s = new THREE.ShapeGeometry(new THREE.Shape(r.map(([x, z]) => new THREE.Vector2(x, -z)))); add('flat', s, roof, 0, y1 - .5, 0, -QP); } };
     // pale paving in 2 m squares where there is no road and no water
-    const pave = (x0, y0, x1, y1, c, test) => { const b = part.ground || (part.ground = { p: [], n: [], c: [], u: [] }), q = C(c), S = 2; for (let x = x0; x < x1; x += S) for (let y = y0; y < y1; y += S) { const X = CX + x, Y = CY + y; if (test && !test(x + 1, y + 1) || onWater(X + 1, Y + 1) || [...segs.near(X + 1, Y + 1, 1)].some(s => segDist(s, X + 1, Y + 1).d < s.w / 2 + 1.6)) continue; for (const [u, v] of [[0, 0], [0, S], [S, S], [0, 0], [S, S], [S, 0]]) { b.p.push(X + u, H(X + u, Y + v) + .13, Y + v); b.n.push(0, 1, 0); b.c.push(q.r, q.g, q.b); } } };
+    const pave = (x0, y0, x1, y1, c, test, lift = .13) => { const b = part.ground || (part.ground = { p: [], n: [], c: [], u: [] }), q = C(c), S = 2; for (let x = x0; x < x1; x += S) for (let y = y0; y < y1; y += S) { const X = CX + x, Y = CY + y; if (test && !test(x + 1, y + 1) || onWater(X + 1, Y + 1) || [...segs.near(X + 1, Y + 1, 1)].some(s => segDist(s, X + 1, Y + 1).d < s.w / 2 + 1.6)) continue; for (const [u, v] of [[0, 0], [0, S], [S, S], [0, 0], [S, S], [S, 0]]) { b.p.push(X + u, H(X + u, Y + v) + lift, Y + v); b.n.push(0, 1, 0); b.c.push(q.r, q.g, q.b); } } };
     const WHITE = 0xe9e6dc, CREAM = 0xe6dfca, SHADE = 0xcfc8b6, BRICK = 0x9c4a34, DARK = 0x39424a;
     return { QP, TAU, std, MAT, at, add, geo, box, cyl, onion, hip, gable, arcade, arcades, pic, words, done, ringWall, pave, WHITE, CREAM, SHADE, BRICK, DARK }; };
 
   P.draw = ctx => { const t0 = performance.now(), { THREE, H, segs, segDist } = ctx, { QP, TAU, std, MAT, at, add, geo, box, cyl, onion, hip, gable, arcade, arcades, pic, words, done, ringWall, pave, WHITE, CREAM, SHADE, BRICK, DARK } = P.kit(ctx, CX, CY);
 
-    // ---- Omar 'Ali Saifuddien Mosque: 69 x 26 m on its island in the lagoon, one great gold dome 52 m high, the tall minaret behind its north-east side
-    { const a = .232; at(-247, 50, a);
-      box(76, 1.3, 38, SHADE, 0, -.3, 0); box(66, 9, 23, CREAM, 0, 1, 0); arcades(66, 7.6, 23, 0, 1.1, 0, 3.3); box(67, .8, 24, WHITE, 0, 10, 0);
-      box(40, 7.5, 21, CREAM, 0, 10, 0); arcades(40, 5.4, 21, 0, 10.9, 0, 3.3); box(41, .8, 22, WHITE, 0, 17.4, 0);
-      for (let i = -9; i <= 9; i++) for (const s of [-1, 1]) box(.5, .9, .5, WHITE, i * 2.2, 18.2, s * 10.7); // cresting along the roof edge
-      cyl(9.6, 9.9, 6, CREAM, 0, 18, 0, 32); for (let i = 0; i < 16; i++) { const q = i / 16 * TAU; box(1.5, 3.6, .3, DARK, Math.sin(q) * 9.75, 19.2, Math.cos(q) * 9.75, q); } cyl(10.4, 10, .9, WHITE, 0, 24, 0, 32); onion(10.6, 20.5, 0xffffff, 0, 24.8, 0, 'gold', 40);
-      for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const x = sx * 19, z = sz * 10; cyl(1.7, 1.8, 24, CREAM, x, 1, z, 8); cyl(2.2, 2.2, .6, WHITE, x, 20.5, z, 8); cyl(1.4, 1.4, 3, WHITE, x, 25, z, 8); onion(1.9, 3.8, 0xffffff, x, 28, z, 'gold', 12); }
-      for (const sx of [-1, 1]) for (const sz of [-1, 1]) { cyl(1.2, 1.3, 11, CREAM, sx * 32.4, 1, sz * 11, 8); onion(1.4, 2.8, 0xffffff, sx * 32.4, 12, sz * 11, 'gold', 12); }
-      // the raised entrances on the lagoon side and at the north side, where the outline steps out
-      for (const [x, z, w, d] of [[-10, 15.5, 13, 9], [0, -15, 10, 7]]) { box(w, 11, d, CREAM, x, 1, z); arcade(w * .8, 8.6, x, 1.1, z + Math.sign(z) * (d / 2 + .06), z > 0 ? 0 : Math.PI, 3.4); box(w + .8, .7, d + .8, WHITE, x, 12, z); onion(2.4, 4.6, 0xffffff, x, 12.6, z, 'gold', 16); for (let i = 0; i < 4; i++) box(w + 3, .3, .9, SHADE, x, .9 - i * .28, z + Math.sign(z) * (d / 2 + .9 + i * .8)); }
-      // the main minaret, 51 m, joined to the hall by a covered way
-      const mx = 24, mz = -28; box(3.6, 4.6, 14, CREAM, mx - 1, .6, mz + 11); box(8, 11, 8, CREAM, mx, .4, mz); arcades(8, 7, 8, mx, 1.4, mz, 2.7); box(8.8, .7, 8.8, WHITE, mx, 11.4, mz); cyl(2.7, 3.2, 25, CREAM, mx, 12, mz, 8); for (let i = 0; i < 8; i++) { const q = (i + .5) / 8 * TAU; box(.75, 19, .2, 0x8d9a94, mx + Math.sin(q) * 2.78, 14.5, mz + Math.cos(q) * 2.78, q); }
-      cyl(4.2, 3, 1.4, WHITE, mx, 36.4, mz, 8); cyl(4.3, 4.3, 1, SHADE, mx, 37.8, mz, 8); cyl(2.1, 2.3, 5, CREAM, mx, 38, mz, 8); cyl(2.9, 2.2, .7, WHITE, mx, 42.6, mz, 8); onion(2.6, 6, 0xffffff, mx, 43.2, mz, 'gold', 16); done(-247, 50); }
+    // ---- Omar 'Ali Saifuddien Mosque, after two photos from the lagoon and from the Yayasan square (tools/places/BANDAR-TOWN.md): plain white walls with tall pointed arches in groups below and long
+    // window grilles high up, slender towers that end in a lantern with a wide rim and a small gold dome, a stepped stone base, a ribbed drum, the round gold dome with its white spire, and the tall minaret
+    { at(-247, 50, .25); const W = 0xf1efe7, EDGE = 0xfaf8f1, STONE = 0xb4beb5, GR = 0x4b5458, cz = 1.7, dx = -10;
+      const cap = (x, z, y, k, n = 8) => { cyl(1.18 * k, 1.3 * k, .55 * k, EDGE, x, y, z, 8); cyl(.62 * k, .62 * k, 2.5 * k, 0, x, y + .5 * k, z, 8, 'lamp'); for (let i = 0; i < n; i++) { const q = (i + .5) / n * TAU; cyl(.12 * k, .14 * k, 2.4 * k, EDGE, x + Math.sin(q) * .98 * k, y + .5 * k, z + Math.cos(q) * .98 * k, 5); } cyl(2.15 * k, 1.2 * k, .4 * k, EDGE, x, y + 2.8 * k, z, 16); cyl(2.15 * k, 2.15 * k, .14 * k, EDGE, x, y + 3.2 * k, z, 16);
+        add('gold', new THREE.SphereGeometry(1.22 * k, 16, 8, 0, TAU, 0, QP), 0, x, y + 3.35 * k, z); cyl(.02, .1 * k, .9 * k, 0, x, y + 4.5 * k, z, 6, 'gold'); };
+      const tower = (x, z, h, k = 1) => { box(2.5 * k, h - .1, 2.5 * k, W, x, 0, z); for (const [i, j] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) box(.34 * k, h - 1.2, .34 * k, EDGE, x + i * 1.18 * k, 0, z + j * 1.18 * k); box(3 * k, 1.5, 3 * k, EDGE, x, 0, z); box(2.9 * k, .5 * k, 2.9 * k, EDGE, x, h - .5 * k, z); cap(x, z, h, k); };
+      // a block of wall with a stepped parapet
+      const block = (x0, x1, z0, z1, h) => { const w = x1 - x0, d = z1 - z0, x = (x0 + x1) / 2, z = (z0 + z1) / 2; box(w, h + 1, d, W, x, -1, z); box(w + .5, .45, d + .5, EDGE, x, h - 1.7, z); box(w + .7, .55, d + .7, EDGE, x, h - .5, z); };
+      // window grille: a pale frame with dark bars, on a wall that looks along +z or -z (s)
+      const grille = (x, y, w, z, s) => { box(w + 1.1, 2.7, .3, EDGE, x, y - .55, z + s * .1); box(w, 1.6, .2, GR, x, y, z + s * .22); const n = Math.round(w / .62); for (let i = 1; i < n; i++) box(.2, 1.6, .22, W, x - w / 2 + i * w / n, y, z + s * .28); };
+      const arches = (x, z, s, n, h, bay = 1.9) => arcade(n * bay, h, x, .5, z + s * .08, s > 0 ? 0 : Math.PI, bay);
+      box(70, 1.6, 34, SHADE, -2, -1.4, 1.7);
+      block(-31, 24, -11.5, 14.8, 16.7); block(-19, -1, -13, 16.2, 19.6); block(24, 35.6, -4.3, 6.8, 6.6); block(-33.6, -31, -6.5, 10, 12.4);
+      for (const s of [-1, 1]) { const z = s > 0 ? 14.8 : -11.5; arches(-24.6, z, s, 4, 5.4, 2); grille(-24.8, 11.2, 5.4, z, s); arches(11.5, z, s, 9, 5.4, 2); grille(12, 11.2, 17.5, z, s); }
+      arcade(7.2, 5.2, -33.7, .5, 1.7, -QP, 1.8); arcade(8, 4.2, 35.7, .5, 1.2, QP, 2); for (const z of [-7, 10.4]) box(.2, 0.01, .2, W, 24, 0, z);
+      // the porches in the middle of the two long sides, with three tall arches and a small tower at each corner
+      for (const s of [-1, 1]) { const z0 = s > 0 ? 16.2 : -18.2, z1 = s > 0 ? 23.3 : -13, zf = s > 0 ? z1 : z0; block(-15.6, -4.6, z0, z1, 12.6); arches(-10.1, zf, s, 3, 7.4, 2.9); for (const x of [-15.8, -4.4]) tower(x, zf - s * .6, 13.4, .62); for (const [x, q] of [[-15.6, -QP], [-4.6, QP]]) arcade(z1 - z0 - 2.4, 6.2, x + Math.sign(q) * .08, .5, (z0 + z1) / 2, q, 2.3); for (let i = 0; i < 4; i++) box(10, .3, 1, SHADE, -10.1, .3 - i * .3, zf + s * (.6 + i * .9)); }
+      for (const x of [-30.8, -19, -1, 23.6]) for (const z of [-11.4, 14.6]) tower(x, x < -20 || x > 20 ? z : z + (z > 0 ? 1.4 : -1.4), 22); for (const z of [-6.4, 9.8]) tower(-33.4, z, 13.2, .62); for (const z of [-4, 6.5]) tower(35.2, z, 7.6, .55);
+      // the raised roof over the prayer hall, with a row of small posts along its edge
+      box(19, 1.5, 15, W, 11.5, 16.6, 1.7); box(19.6, .4, 15.6, EDGE, 11.5, 18, 1.7); for (let i = 0; i <= 6; i++) for (const s of [-1, 1]) { box(.42, 1.3, .42, EDGE, 2.4 + i * 3.03, 18.2, 1.7 + s * 7.3); add('gold', new THREE.SphereGeometry(.3, 8, 6), 0, 2.4 + i * 3.03, 19.7, 1.7 + s * 7.3); }
+      // stepped stone base, ribbed drum, dome and spire
+      cyl(9.7, 11.8, 4.3, STONE, dx, 19.4, cz, 8); cyl(9.5, 9.9, 1, EDGE, dx, 23.6, cz, 48); cyl(9, 9.4, 1, W, dx, 24.6, cz, 48); cyl(8.7, 9, .8, EDGE, dx, 25.6, cz, 48);
+      cyl(8.05, 8.05, 6, 0xd9d2bd, dx, 26.3, cz, 48); for (let i = 0; i < 44; i++) { const q = i / 44 * TAU; box(.62, 5.6, .5, EDGE, dx + Math.sin(q) * 8.2, 26.5, cz + Math.cos(q) * 8.2, q); } cyl(8.75, 8.5, .55, EDGE, dx, 32, cz, 48); cyl(8.3, 8.6, .9, W, dx, 32.5, cz, 48);
+      const pr = []; for (let i = 0; i <= 26; i++) { const t = i / 26; pr.push(t < .24 ? new THREE.Vector2(8 + .75 * Math.sin(t / .24 * QP), 2.6 * t / .24) : new THREE.Vector2(Math.max(.02, 8.75 * Math.cos((t - .24) / .76 * QP)), 2.6 + 8.2 * Math.sin((t - .24) / .76 * QP))); } add('gold', new THREE.LatheGeometry(pr, 56), 0, dx, 33.2, cz);
+      const spire = (x, z, y, k) => { const o = [[1.45, 0], [1.75, .35], [1.75, .7], [1.35, 1.1], [.95, 2], [.6, 3.2], [.34, 4.6], [.2, 5.8], [.05, 7.6], [.01, 8.2]].map(([r, h]) => new THREE.Vector2(r * k, h * k)); add('solid', new THREE.LatheGeometry(o, 20), EDGE, x, y, z); }; spire(dx, cz, 43.8, 1);
+      // the minaret behind the hall's north-east side, 51 m, joined to it by a covered way
+      const mx = 19, mz = -28; box(3.4, 5, 15, W, mx, 0, -18.5); arcade(13, 3.8, mx + 1.78, .5, -18.5, QP, 2.2); arcade(13, 3.8, mx - 1.78, .5, -18.5, -QP, 2.2); box(7.4, 7, 7.4, W, mx, -1, mz); box(8, .5, 8, EDGE, mx, 5.8, mz); box(4.5, 35, 4.5, W, mx, 5, mz);
+      for (const [i, j] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) box(.7, 34, .7, EDGE, mx + i * 2.15, 6, mz + j * 2.15); for (const q of [0, 1, 2, 3]) { const r = q * QP; for (let y = 10; y < 37; y += 5.4) box(.7, 2, .15, GR, mx + Math.sin(r) * 2.27, y, mz + Math.cos(r) * 2.27, r); }
+      box(5.6, .7, 5.6, EDGE, mx, 39.4, mz); box(6.5, .5, 6.5, EDGE, mx, 40.1, mz); for (const [x, z, w, d] of [[0, 3.1, 6.4, .2], [0, -3.1, 6.4, .2], [3.1, 0, .2, 6.4], [-3.1, 0, .2, 6.4]]) box(w, 1, d, EDGE, mx + x, 40.6, mz + z);
+      cyl(1.5, 1.5, 3.9, 0, mx, 40.6, mz, 8, 'lamp'); for (let i = 0; i < 8; i++) { const q = (i + .5) / 8 * TAU; cyl(.26, .3, 3.9, EDGE, mx + Math.sin(q) * 2.05, 40.6, mz + Math.cos(q) * 2.05, 6); } cyl(3.1, 2.4, .6, EDGE, mx, 44.4, mz, 8);
+      { const o = []; for (let i = 0; i <= 12; i++) { const t = i / 12; o.push(new THREE.Vector2(Math.max(.02, 3.1 * Math.pow(Math.cos(t * QP), .85)), 3.6 * t)); } add('gold', new THREE.LatheGeometry(o, 8), 0, mx, 45, mz); } spire(mx, mz, 48.1, .42); done(-247, 50); }
 
     // ---- the stone barge in the lagoon (Mahligai), after a photo: tan patterned hull with a tall curved prow, two mint gabled pavilions, a tiered tower with a gold bird, and the causeway to the mosque
     { at(-275, 138.5, .232, .5); const TAN = 0xa99770, BAND = 0x4a5a50, MINT = 0xa9cfbd, BLUE = 0x2f6f9a;
@@ -109,10 +127,34 @@ window.BejTown = (() => {
       pic(30, 6, (g, w, h) => { const R = i => { const s = Math.sin(i * 91.7 + 3.1) * 43758.5; return s - Math.floor(s); }, S = 5; for (let y = 0; y < h; y += S) for (let x = 0; x < w; x += S) { const u = x / w, v = y / h, k = Math.floor(u * 7), e = u * 7 - k, hill = .55 + .12 * Math.sin(u * 19) + .05 * Math.sin(u * 43); let c = v < hill - .2 ? [222, 178, 74] : v < hill ? [201, 122, 52] : v < .8 ? [58, 128, 118] : [38, 74, 122]; const d = Math.hypot((e - .5) * 1.4, (v - .42) * 1.5); if (d < .3) c = [[178, 52, 44], [240, 224, 186], [44, 92, 142], [226, 150, 44], [88, 130, 62], [240, 224, 186], [178, 52, 44]][k]; if (d < .17) c = [[240, 224, 186], [178, 52, 44], [236, 196, 84], [66, 54, 62], [240, 224, 186], [44, 92, 142], [236, 196, 84]][k]; const j = .82 + .3 * R(x * 7 + y * 131); g.fillStyle = `rgb(${c.map(q => Math.min(255, q * j) | 0)})`; g.fillRect(x, y, S - .6, S - .6); } }, -103, 4.7, -69.2, 0, 34);
       pic(16, 1.1, words('DEWAN BAHASA DAN PUSTAKA', '#dedbd0', '#4a3a2a'), -127, 10.4, -69.18); done(-105, -75); }
 
-    // ---- the Yayasan complex: two long arcaded blocks that frame the view to the mosque, each with three taller parts under grey hipped roofs
-    { const a = .977, W = 0xe4e0d4, ROOF = 0x44494d; for (const [cx, cy, sg] of [[-66, 256, 1], [-132, 301, -1]]) { at(cx, cy, a); box(130, 15, 36, W, 0, -2, 0); arcades(130, 5.4, 36, 0, .2, 0, 4.2); for (let f = 0; f < 2; f++) for (const s of [-1, 1]) for (let i = 0; i < 30; i++) box(2.4, 2.2, .2, DARK, -61.6 + i * 4.25, 6.6 + f * 3.5, s * 18.05); box(131, .9, 37.4, 0xd0cbbd, 0, 5.6, 0); hip(128, 34, 5, ROOF, 0, 13, 0, .3);
-        for (const u of [-48, 0, 48]) { const t = u ? 19 : 22; box(36, t, 41, W, u, -2, 0); arcades(36, 5.4, 41, u, .2, 0, 4.2); box(37.4, .9, 42.4, 0xd0cbbd, u, 5.6, 0); for (let f = 0; f < 3; f++) for (const s of [-1, 1]) { for (let i = 0; i < 8; i++) box(2.4, 2.2, .2, DARK, u - 15 + i * 4.25, 6.6 + f * 3.5, s * 20.55); for (let i = 0; i < 9; i++) if (u) box(.2, 2.2, 2.4, DARK, u + Math.sign(u) * 18.05, 6.6 + f * 3.5, -17 + i * 4.25); } box(37.6, .8, 42.6, 0xd0cbbd, u, t - 2, 0); hip(39, 44, 6.5, ROOF, u, t - 1.2, 0, .25); box(8, 3, 8, W, u, t + 3.6, 0); hip(10, 10, 3, ROOF, u, t + 6.6, 0); }
-        pic(20, 1.7, words('YAYASAN COMPLEX', '#e4e0d4', '#1f3a5a'), 48, 15.2, sg > 0 ? -20.8 : 20.8, sg > 0 ? Math.PI : 0); }
+    // ---- the Yayasan complex, after a photo from its square: on each side three separate buildings joined by covered links, the middle one a floor higher. Round white columns stand in front of the shops, the
+    // brown tiled floors above lean out over them, with green glass in white frames; deep white eaves, grey tiled roofs, and on top a gabled roof whose dark gable looks at the square
+    { const a = .977, TAN = 0x92705a, TAN2 = 0x6d5040, TRIM = 0xf0ece0, TILE = 0x3a3f45, DEEP = 0x1f2226, GREEN = 0x3f7a6c;
+      // [middle u, middle v, length along the square, depth, height of the eaves, height of the ridge, rows of windows]
+      const house = ([u, v, w, d, he, hr, rows], face) => { const y0 = 7.6, W = w - 3, D = d - 3, st = (he - y0 - 1.6) / rows;
+        box(w - 9, y0 + 1.6, d - 9, 0x5a4a3e, u, -1.5, v); box(w - 8.6, 5.2, d - 8.6, 0, u, .3, v, 0, 'glass'); box(w + .4, .5, d + .4, 0xb9b4a8, u, -.35, v);
+        const col = (x, z) => { cyl(.55, .6, 6.6, TRIM, x, 0, z, 12); cyl(.66, .66, .9, 0x4a4540, x, 0, z, 12); cyl(.64, .64, .28, 0xb08a5a, x, 5.2, z, 12); cyl(.75, .6, .4, TRIM, x, 6.2, z, 12); }, nx = Math.round((w - 2) / 4.6), nz = Math.round((d - 2) / 4.6);
+        for (let i = 0; i <= nx; i++) for (const s of [-1, 1]) col(u - w / 2 + 1 + i * (w - 2) / nx, v + s * (d / 2 - 1)); for (let i = 1; i < nz; i++) for (const s of [-1, 1]) col(u + s * (w / 2 - 1), v - d / 2 + 1 + i * (d - 2) / nz);
+        // the cream awning between the columns, and the low tiled roof over the walk
+        for (const s of [-1, 1]) { box(w - 2, .7, .12, 0xd9b87a, u, 3.5, v + s * (d / 2 - 1)); box(.12, .7, d - 2, 0xd9b87a, u + s * (w / 2 - 1), 3.5, v); }
+        box(w + 1.4, .55, d + 1.4, TRIM, u, 6.6, v); box(w + 1.8, .22, d + 1.8, TRIM, u, 7, v); hip(w + 1.8, d + 1.8, 1.5, TILE, u, 7.2, v, 1 - 5 / Math.min(w, d));
+        box(W - 2.4, he - y0, D - 2.4, TAN2, u, y0, v); // the foot of the upper floors, set back
+        for (let r = 0; r < rows; r++) { const y = y0 + 1.3 + r * st, W2 = W + (r === rows - 1 ? 1.2 : 0), D2 = D + (r === rows - 1 ? 1.2 : 0); box(W2, st + (r === rows - 1 ? .3 : -.35), D2, TAN, u, y, v); box(W2 + .08, .12, D2 + .08, TAN2, u, y + .5, v);
+          const win = (x, z, q) => { const s = Math.sin(q), c = Math.cos(q); box(2.7, 2.7, .1, 0x23282b, x + s * .02, y + st * .5 - 1.2, z + c * .02, q); box(2.2, 2.2, .1, GREEN, x + s * .07, y + st * .5 - .95, z + c * .07, q); box(.1, 2.2, .1, TRIM, x + s * .1, y + st * .5 - .95, z + c * .1, q); box(2.2, .1, .1, TRIM, x + s * .1, y + st * .5 + .65, z + c * .1, q); }, kx = Math.floor((W2 - 2) / 4.3), kz = Math.floor((D2 - 2) / 4.3);
+          for (let i = 0; i < kx; i++) for (const s of [0, 1]) win(u + (i - (kx - 1) / 2) * 4.3, v + (s ? -1 : 1) * (D2 / 2 + .02), s * Math.PI); for (let i = 0; i < kz; i++) for (const s of [-1, 1]) win(u + s * (W2 / 2 + .02), v + (i - (kz - 1) / 2) * 4.3, s * QP); }
+        // eaves: a sloping white board with a carved edge under it, then the tiles
+        box(W + 4.4, .35, D + 4.4, 0xddd5c0, u, he - .5, v); box(W + 5.6, .5, D + 5.6, TRIM, u, he - .15, v); box(W + 6.2, .45, D + 6.2, TRIM, u, he + .35, v); for (const s of [-1, 1]) { for (let i = 0, n = Math.round(W + 5); i < n; i++) box(.5, .42, .12, TRIM, u - (W + 5) / 2 + (i + .5) * (W + 5) / n, he - .55, v + s * (D / 2 + 2.78)); for (let i = 0, n = Math.round(D + 5); i < n; i++) box(.12, .42, .5, TRIM, u + s * (W / 2 + 2.78), he - .55, v - (D + 5) / 2 + (i + .5) * (D + 5) / n); }
+        const rise = (hr - he) * .42, top = .42, mm = Math.min(W, D) + 6.2; hip(W + 6.2, D + 6.2, rise, TILE, u, he + .8, v, top); // the lower roof
+        const gw = W + 6.2 - mm * (1 - top), gd = D + 6.2 - mm * (1 - top), y = he + .8 + rise; box(gw - 1.5, 1, gd - 2, DEEP, u, y - .4, v); gable(gd + 2.6, gw + 2.4, hr - y - .3, TILE, u, y + .3, v, QP, DEEP);
+        // white boards along the two sides of each gable
+        const hh = hr - y - .3, hw = gw / 2 + 1.2, l = Math.hypot(hw, hh); for (const s of [-1, 1]) for (const t of [-1, 1]) { const g = new THREE.BoxGeometry(l + .3, .55, .3); g.applyMatrix4(new THREE.Matrix4().makeRotationZ(-t * Math.atan2(hh, hw))); add('solid', g, TRIM, u + t * hw / 2, y + .3 + hh / 2, v + s * (gd / 2 + 1.35)); } box(.6, .4, gd + 3, 0x4d5258, u, hr - .2, v); };
+      const link = (u, v, w, d) => { box(w + 4, 4.6, d, TAN, u, 7.4, v); box(w + 4, 1.6, d + .1, 0, u, 9, v, 0, 'glass'); box(w + 5, .5, d + 1.4, TRIM, u, 12, v); hip(w + 5, d + 1.4, 1.6, TILE, u, 12.4, v, .2); };
+      at(-66, 256, a); for (const h of [[-55.8, 2.3, 36.4, 46.8, 14.6, 26.5, 1], [-4, -4.1, 46.4, 44.3, 19.4, 37.5, 2], [49.2, -2.2, 38.6, 54.4, 14.6, 26.5, 1]]) house(h, 1); link(-32.5, -3.7, 10.2, 22); link(24.7, -5.7, 10.8, 22);
+      at(-132, 301, a); for (const h of [[-54.2, -1.7, 38.2, 46.3, 14.6, 26.5, 1], [-2.3, 7.4, 46.7, 47, 19.4, 37.5, 2], [50.5, 2.2, 38.4, 55, 14.6, 26.5, 1]]) house(h, -1); link(-30.2, 5.8, 9, 22); link(26.2, 7.3, 10.4, 24);
+      // the square between them: a woven band in brown, cream and grey down the middle, on the line to the mosque, and the dark steps at its end
+      at(-99, 278.5, a); const g0 = H(CX - 99, CY + 278.5); { const put = (u0, u1, v0, v1, c, lift) => { const b = [], n = Math.max(1, Math.ceil((u1 - u0) / 6)), p = (u, v) => { const x = -99 + u * Math.cos(a) - v * Math.sin(a), y = 278.5 + u * Math.sin(a) + v * Math.cos(a); return [u, H(CX + x, CY + y) - g0 + lift, v]; }; for (let i = 0; i < n; i++) { const s = u0 + (u1 - u0) * i / n, e = u0 + (u1 - u0) * (i + 1) / n, A = p(s, v0), B = p(e, v0), D = p(s, v1), E = p(e, v1); b.push(...A, ...D, ...B, ...B, ...D, ...E); } add('ground', geo(b), c); };
+        put(-46, 66, -3.4, 3.4, 0x9a958a, .36); const PC = [0x55352c, 0x4b4d50, 0x7d654e, 0xb5ab98]; for (let i = 0; i < 80; i++) for (let j = 0; j < 5; j++) if ((i + j) % 2 === 0) put(-45.8 + i * 1.395, -44.45 + i * 1.395, -3 + j * 1.2, -1.85 + j * 1.2, PC[(i * 3 + j * 2) % 4], .38); for (const s of [-1, 1]) for (const v of [4.6, 9.5]) put(-46, 66, s * v - .3, s * v + .3, 0x544a40, .36);
+        for (let i = 0; i < 4; i++) box(16 - i * 2.4, .3, 26 - i * 3, i % 2 ? 0x3c3d40 : 0x2f3033, -58, .05 + i * .3, 0); }
       at(0, 0); done(-100, 280); }
 
     // ---- Teng Yun Temple: red walls and pillars, a glazed roof with raised corners
@@ -129,7 +171,7 @@ window.BejTown = (() => {
 
     // ---- open ground: the fountain by the mosque road and the pale waterfront square
     { at(-117, 53); cyl(7.4, 7.6, .8, SHADE, 0, 0, 0, 16); cyl(6.8, 6.8, .1, 0, 0, .75, 0, 16, 'water'); cyl(2.4, 1.2, .5, WHITE, 0, 1.6, 0, 16); cyl(.6, .8, 1.6, WHITE, 0, 0, 0, 12); cyl(.05, .35, 2.4, 0xdfeaf0, 0, 2, 0, 8);
-      pave(58, 318, 338, 378, 0xa9a08c); pave(-148, 24, -78, 72, 0x9d978a, (x, y) => Math.hypot(x + 117, y - 53) > 7); pave(-190, 200, -10, 360, 0x9d978a, between); done(60, 200); }
+      pave(58, 318, 338, 378, 0xa9a08c); pave(-148, 24, -78, 72, 0x9d978a, (x, y) => Math.hypot(x + 117, y - 53) > 7); pave(-190, 180, 0, 380, 0x74736d, between, .32); done(60, 200); }
     P.ms = Math.round(performance.now() - t0); };
   return P;
 })();
