@@ -2,14 +2,14 @@
 """Puts the Stage 3 switch and the game's small hooks into a copy of index.html. Every change is found by the exact text it replaces, which must be there exactly once,
 so it stops with a clear message if the game has changed at that place.
 usage: python3 tools/apply_switch.py index.html [out.html] [--patch file]      (without out.html the file is changed in place)
-With the switch off (as delivered) R3 is null: no Stage 3 file is loaded and every hook takes the game's own way."""
+Bandar (bsb) is on since the owner's yes of 26 December 2026. With the switch off R3 is null: no Stage 3 file is loaded and every hook takes the game's own way."""
 import sys, difflib
 
-SWITCH = '''// ---------- Stage 3 roads: one switch for each area, all off. An area is turned on only after the owner's yes; off again brings back today's roads for that area alone ----------
-// With an area on, its new roads take the place of today's inside its edge, and routes, auto drive and traffic use them. ?roads3=bsb tries it on this phone only.
-const ROADS3 = { bsb: false, belait: false, tutong: false, brunei: false, temburong: false }, ROADS3_FILE = { bsb: ['data-bsb-topology.js', 'data-bsb-heights.js', 'data-bsb-ground.js'] };
+SWITCH = '''// ---------- Stage 3 roads: one switch for each area. An area is turned on only after the owner's yes; off again brings back today's roads for that area alone ----------
+// With an area on, its new roads take the place of today's inside its edge, and routes, auto drive and traffic use them. ?roads3=bsb tries it on this phone only, ?roads3=off shows today's roads.
+const ROADS3 = { bsb: true, belait: false, tutong: false, brunei: false, temburong: false }, ROADS3_FILE = { bsb: ['data-bsb-topology.js', 'data-bsb-heights.js', 'data-bsb-ground.js'] };
 let R3 = null; // the new roads, or null: then every Stage 3 line below is passed over
-{ const ask = (new URLSearchParams(location.search).get('roads3') || '').split(','), on = Object.keys(ROADS3).filter(k => (ROADS3[k] = ROADS3[k] || ask.includes(k)) && ROADS3_FILE[k]);
+{ const ask = (new URLSearchParams(location.search).get('roads3') || '').split(','), on = Object.keys(ROADS3).filter(k => (ROADS3[k] = !ask.includes('off') && (ROADS3[k] || ask.includes(k))) && ROADS3_FILE[k]);
   if (on.length) { const js = u => new Promise((ok, no) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = () => no(new Error(u + ' did not load')); document.head.appendChild(s); });
     try { const t = performance.now(); await Promise.all(['road-engine.js', 'roads3-game.js', ...on.flatMap(k => ROADS3_FILE[k])].map(js)); R3 = window.BejRoads3.start(window.BejRoads.load(on.map(k => window.BEJ_TOPO[k]), on.map(k => window.BEJ_HEIGHTS[k])), on).swap(WAYS); window.__roads3 = R3; window.__roads3ms = Math.round(performance.now() - t); console.log('roads3', on.join(' '), window.__roads3ms + ' ms'); }
     catch (e) { R3 = null; window.__roads3 = null; console.warn('roads3 stays off:', e.message); } } }
