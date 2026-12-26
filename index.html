@@ -894,7 +894,7 @@ const TERR = await (async () => { try {
   m.tiles.forEach(([ti, tj], k) => { const g = new Float32Array(N * N); for (let q = 0; q < N * N; q++) g[q] = raw[k * N * N + q] * m.scale; map.set(ti * 1000 + tj, { ti, tj, g, k }); });
   return Object.assign(m, { T, N, span, map });
 } catch (_) { return null; } })();
-if (R3) R3.ground(TERR, Object.values(window.BEJ_GROUND || {}));
+if (R3) R3.ground(TERR, Object.keys(ROADS3).map(k => (window.BEJ_GROUND || {})[k])); // always in the order the districts were built: each one's ground is fitted to those before it, whichever file arrives first
 const tileAt = (x, y) => TERR.map.get(Math.floor((x - TERR.x0) / TERR.span) * 1000 + Math.floor((y - TERR.y0) / TERR.span));
 const bilT = (key, x, y) => { const t = tileAt(x, y); if (!t) return 0; const g = t[key], fx = (x - TERR.x0) / TERR.step - t.ti * TERR.T, fy = (y - TERR.y0) / TERR.step - t.tj * TERR.T, n = TERR.N, i = Math.min(TERR.T - 1, fx | 0), j = Math.min(TERR.T - 1, fy | 0), tx = fx - i, ty = fy - j; const a = g[j * n + i], b = g[j * n + i + 1], c = g[(j + 1) * n + i], d = g[(j + 1) * n + i + 1]; return (a * (1 - tx) + b * tx) * (1 - ty) + (c * (1 - tx) + d * tx) * ty; };
 if (TERR) {
