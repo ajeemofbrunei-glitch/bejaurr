@@ -556,6 +556,10 @@ window.BEJ_FILES = /*files*/
 "data-temburong-heights.js":"e22cb2c66116",
 "data-temburong-land.js":"ad988e8db0f6",
 "data-temburong-topology.js":"78f0ea1c60d2",
+"data-tujoh-ground.js":"4795d37e6bf1",
+"data-tujoh-heights.js":"eea7866e80d0",
+"data-tujoh-land.js":"0697a6e2029d",
+"data-tujoh-topology.js":"e4692e9a3657",
 "data-tutong-ground.js":"8c87a047fba9",
 "data-tutong-heights.js":"ec92ec2e02f3",
 "data-tutong-land.js":"a8921f763758",
@@ -568,8 +572,8 @@ window.BEJ_FILES = /*files*/
 "places/lambak.js":"bffb83c8bcd4",
 "places/seria.js":"3339138141a4",
 "places/tilong.js":"b736fed84291",
-"road-engine.js":"c25486f3227e",
-"roads3-game.js":"e9676edc70e8",
+"road-engine.js":"64a2855da930",
+"roads3-game.js":"731f578e2f8f",
 "terrain.bin":"6515d36523fd",
 "terrain.json":"94817fbbc9ef",
 "terrain2.bin":"f56ef2177d7c",
@@ -615,6 +619,7 @@ window.BEJ_ADM = (() => {
 <script src="data-tutong-land.js?h=a8921f763758"></script>
 <script src="data-brunei-land.js?h=8446417c4c3a"></script>
 <script src="data-temburong-land.js?h=ad988e8db0f6"></script>
+<script src="data-tujoh-land.js?h=0697a6e2029d"></script>
 <script src="data-tags.js?h=1a8f274b1415"></script>
 <script src="data-poi.js?h=7f8c799dd7eb"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -675,7 +680,7 @@ const RY = { P: .13, S: .125, T: .12, R: .115 };
   WAYS.push(...kept); window.BEJ_RINGS_ADDED = kept.length; }
 // ---------- Stage 3 roads: one switch for each area. An area is turned on only after the owner's yes; off again brings back today's roads for that area alone ----------
 // With an area on, its new roads take the place of today's inside its edge, and routes, auto drive and traffic use them. ?roads3=bsb tries it on this phone only, ?roads3=off shows today's roads.
-const ROADS3 = { bsb: true, belait: true, tutong: true, brunei: true, temburong: true }, ROADS3_FILE = { bsb: ['data-bsb-topology.js', 'data-bsb-heights.js', 'data-bsb-ground.js'], belait: ['data-belait-topology.js', 'data-belait-heights.js', 'data-belait-ground.js'], tutong: ['data-tutong-topology.js', 'data-tutong-heights.js', 'data-tutong-ground.js'], brunei: ['data-brunei-topology.js', 'data-brunei-heights.js', 'data-brunei-ground.js'], temburong: ['data-temburong-topology.js', 'data-temburong-heights.js', 'data-temburong-ground.js'] };
+const ROADS3 = { bsb: true, belait: true, tutong: true, brunei: true, temburong: true, tujoh: true }, ROADS3_FILE = { bsb: ['data-bsb-topology.js', 'data-bsb-heights.js', 'data-bsb-ground.js'], belait: ['data-belait-topology.js', 'data-belait-heights.js', 'data-belait-ground.js'], tutong: ['data-tutong-topology.js', 'data-tutong-heights.js', 'data-tutong-ground.js'], brunei: ['data-brunei-topology.js', 'data-brunei-heights.js', 'data-brunei-ground.js'], temburong: ['data-temburong-topology.js', 'data-temburong-heights.js', 'data-temburong-ground.js'], tujoh: ['data-tujoh-topology.js', 'data-tujoh-heights.js', 'data-tujoh-ground.js'] };
 let R3 = null; // the new roads, or null: then every Stage 3 line below is passed over
 { const ask = (new URLSearchParams(location.search).get('roads3') || '').split(','), on = Object.keys(ROADS3).filter(k => (ROADS3[k] = !ask.includes('off') && (ROADS3[k] || ask.includes(k))) && ROADS3_FILE[k]);
   if (on.length) { const js = u => new Promise((ok, no) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = () => no(new Error(u + ' did not load')); document.head.appendChild(s); });
@@ -894,7 +899,7 @@ const TERR = await (async () => { try {
   m.tiles.forEach(([ti, tj], k) => { const g = new Float32Array(N * N); for (let q = 0; q < N * N; q++) g[q] = raw[k * N * N + q] * m.scale; map.set(ti * 1000 + tj, { ti, tj, g, k }); });
   return Object.assign(m, { T, N, span, map });
 } catch (_) { return null; } })();
-if (R3) R3.ground(TERR, Object.values(window.BEJ_GROUND || {}));
+if (R3) R3.ground(TERR, Object.entries(window.BEJ_GROUND || {}).sort((a, b) => (a[0] === 'tujoh') - (b[0] === 'tujoh')).map(q => q[1])); // Sungai Tujoh's ground is fitted to Belait's, so it goes on last, whichever file arrives first
 const tileAt = (x, y) => TERR.map.get(Math.floor((x - TERR.x0) / TERR.span) * 1000 + Math.floor((y - TERR.y0) / TERR.span));
 const bilT = (key, x, y) => { const t = tileAt(x, y); if (!t) return 0; const g = t[key], fx = (x - TERR.x0) / TERR.step - t.ti * TERR.T, fy = (y - TERR.y0) / TERR.step - t.tj * TERR.T, n = TERR.N, i = Math.min(TERR.T - 1, fx | 0), j = Math.min(TERR.T - 1, fy | 0), tx = fx - i, ty = fy - j; const a = g[j * n + i], b = g[j * n + i + 1], c = g[(j + 1) * n + i], d = g[(j + 1) * n + i + 1]; return (a * (1 - tx) + b * tx) * (1 - ty) + (c * (1 - tx) + d * tx) * ty; };
 if (TERR) {
@@ -1749,7 +1754,7 @@ const LANDMARK = { water: null, arch: null, base: null };
     const pts = densify(w.p, 4);
     for (const side of [1, -1]) {
       const off = ((w.r3 ? w.rw : RW.P) / 2 + 1.1) * side, base = P.length / 3;
-      for (let i = 0; i < pts.length; i++) { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l, x = pts[i][0] + nx * off, y = pts[i][1] + ny * off, h = H(x, y); P.push(x, h + .5, y, x, h + .82, y); const o = railOk(x, y, w) && !(w.r3 && (R3.raised(w, pts[i][0], pts[i][1]) || R3.taper(w, pts[i][0], pts[i][1]))); okp.push(o); if (o) posts.push([x, y]); }
+      for (let i = 0; i < pts.length; i++) { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l, x = pts[i][0] + nx * off, y = pts[i][1] + ny * off, h = H(x, y); P.push(x, h + .5, y, x, h + .82, y); const o = railOk(x, y, w) && !(w.r3 && (R3.raised(w, pts[i][0], pts[i][1]) || R3.taper(w, pts[i][0], pts[i][1]) || R3.forkBend(w, pts[i][0], pts[i][1]))); okp.push(o); if (o) posts.push([x, y]); }
       for (let i = 0; i < pts.length - 1; i++) { if (!okp[okp.length - pts.length + i] || !okp[okp.length - pts.length + i + 1]) continue; const q = base + i * 2; I.push(q, q + 1, q + 2, q + 1, q + 3, q + 2); const ax = P[q * 3], ay = P[q * 3 + 2], bx = P[(q + 2) * 3], by = P[(q + 2) * 3 + 2]; railGrid.add({ ax, ay, bx, by, w: 0 }, Math.min(ax, bx), Math.min(ay, by), Math.max(ax, bx), Math.max(ay, by)); }
     }
   }
@@ -2876,6 +2881,8 @@ const BOARD = {}; // where the red name board stands, for the stores that have a
 let route = null, routeDirty = true; document.body.classList.add('ingarage');
 // what's new: newest first; a dot shows on the front page until the latest one has been read
 const NEWS = [
+  { v: '2026-12-27k', date: '27 Dec 2026', title: 'Drive to Sungai Tujoh', items: [
+    'The road from Kuala Belait now goes on past Rasau to the border at Sungai Tujoh.'] },
   { v: '2026-12-27j', date: '27 Dec 2026', title: 'New roads in Temburong', items: [
     'Bangar, Puni, Labu and Batang Duri have rebuilt roads, joined to the Temburong Bridge.'] },
   { v: '2026-12-27i', date: '27 Dec 2026', title: 'New roads from Jerudong to Lumapas', items: [
