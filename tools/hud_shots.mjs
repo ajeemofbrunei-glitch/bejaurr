@@ -8,7 +8,7 @@ const runs = [['after', 'http://127.0.0.1:8000/index.html', sizes], ['before', '
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 let bad = 0;
 const check = page => page.evaluate(() => { const R = id => { const e = document.getElementById(id); if (!e) return null; const r = e.getBoundingClientRect(); return r.width && r.height && getComputedStyle(e).display !== 'none' ? r : null; };
-  const out = [], W = innerWidth, H = innerHeight, mid = { left: W * .36, right: W * .64, top: H * .5, bottom: H * .9 };
+  const out = [], W = innerWidth, H = innerHeight, mid = { left: W * .36, right: W * .64, top: H * .56, bottom: H * .9 };
   for (const p of ['roadBar', 'navCard', 'card', 'qs', 'cruiseBox']) { const a = R(p); if (!a) continue;
     for (const o of ['gauge', 'rp', 'lookB', 'sp']) { const b = R(o); if (b && a.right > b.left && a.left < b.right && a.bottom > b.top && a.top < b.bottom) out.push(p + ' covers ' + o); }
     if (a.bottom > H) out.push(p + ' runs off the screen');

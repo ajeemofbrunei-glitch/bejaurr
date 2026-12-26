@@ -193,7 +193,7 @@ body.nohud #map{display:none}
 #rnext{font-size:14px;opacity:.85;white-space:nowrap}
 #mcdL{margin-top:8px}#mcdL>span{font-size:12px;opacity:.75;text-transform:uppercase;letter-spacing:.04em}#mcdB{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}#mcdB button{padding:7px 10px;border-radius:10px;background:rgba(219,0,7,.55);border:1px solid rgba(255,199,44,.6);font-size:13px;font-weight:700;color:#fff}#mcdB button[aria-pressed=true]{background:#db0007;border-color:#ffc72c}#mcdB button:disabled{opacity:.4}
 #rcaret{opacity:.8}
-#card{display:none;border-radius:16px;padding:10px 14px;border:1px solid rgba(255,255,255,.14)}
+#card{display:none;border-radius:16px;padding:10px 14px;border:1px solid rgba(255,255,255,.14);overflow-y:auto;overscroll-behavior:contain}
 #card.show{display:block}
 #card .cl{display:flex;align-items:baseline;gap:10px;margin:2px 0}
 #card .cl span{color:var(--acc);font-size:12px;font-weight:800;text-transform:uppercase;width:38px}
@@ -3460,7 +3460,9 @@ function setSig(v) { SIG.s = SIG.s === v ? 0 : v; SIG.turned = 0; SIG.straight =
 function clearGauge() { const obs = ['gauge', 'rp', 'lookB', 'sp'].map(id => $(id) && $(id).getBoundingClientRect()).filter(r => r && r.width && r.height);
   const shortLand = innerWidth > innerHeight && innerHeight < 500, rpR = $('rp') && $('rp').getBoundingClientRect();
   for (const id of ['roadBar', 'navCard', 'card', 'qs', 'cruiseBox']) { const el = $(id); if (!el) continue; el.style.marginRight = ''; let mr = 0;
-    if (id === 'card') { el.style.maxHeight = ''; if (shortLand && rpR && rpR.height) { const t = el.getBoundingClientRect().top; el.style.maxHeight = Math.max(70, Math.floor(rpR.top - 8 - t)) + 'px'; } } // on short phones the road card scrolls, so it ends above the pedals
+    if (id === 'card') { el.style.maxHeight = ''; const c = el.getBoundingClientRect(); // the road card scrolls, so it ends above the pedals on short phones, and above the speedometer and pedals elsewhere
+      if (c.height) { let lim = innerHeight - 10; if (shortLand && rpR && rpR.height) lim = rpR.top - 8; else for (const o of obs) if (o.top > c.top && o.left < c.right && o.right > c.left) lim = Math.min(lim, o.top - 8);
+        el.style.maxHeight = Math.max(shortLand ? 70 : 90, Math.floor(lim - c.top)) + 'px'; } }
     for (let k = 0; k < 3; k++) { const r = el.getBoundingClientRect(); if (!r.width) break; let m = 0; // a narrowed panel can wrap and grow taller, so look again
       for (const o of obs) if (r.right > o.left - 6 && r.left < o.right && r.bottom > o.top - 6 && r.top < o.bottom + 6) m = Math.max(m, Math.ceil(r.right - o.left + 10));
       if (!m) break; mr += m; el.style.marginRight = mr + 'px'; } } }
