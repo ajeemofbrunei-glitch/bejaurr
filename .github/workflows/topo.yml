@@ -1,0 +1,32 @@
+name: Read Bandar road topology from OpenStreetMap
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [smoke]
+    paths:
+      - tools/fetch_topo.py
+      - .github/workflows/topo.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: assets
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Read
+        run: mkdir -p roadwork && python -u tools/fetch_topo.py roadwork/bsb-topology.json && ls -la roadwork
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add roadwork && git commit -m "Bandar road topology from OpenStreetMap (node IDs, tags, turn restrictions)" && for i in 1 2 3 4; do git pull -q --rebase -X theirs && git push && break; sleep 7; done
