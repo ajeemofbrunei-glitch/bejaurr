@@ -549,6 +549,7 @@ window.BEJ_FILES = /*files*/
 "data-bsb-ground.js":"1cd523f9784c",
 "data-bsb-heights.js":"54d397a7f351",
 "data-bsb-topology.js":"fd09bdf4d49e",
+"data-homes.js":"a3676dfe8c12",
 "data-muara-land.js":"90a59f0dc6ff",
 "data-poi.js":"30d73d6dea15",
 "data-tags.js":"1a8f274b1415",
@@ -564,6 +565,7 @@ window.BEJ_FILES = /*files*/
 "data-tutong-heights.js":"ec92ec2e02f3",
 "data-tutong-land.js":"a8921f763758",
 "data-tutong-topology.js":"23153e21c924",
+"home-search.js":"f6bdeaf76591",
 "places-game.js":"29bd28e82e1f",
 "places-town.js":"ebc03fc02c1b",
 "places/airport.js":"43ab5fb71a71",
@@ -4010,7 +4012,8 @@ const MLAB = []; { const seen = new Map();
 let bigMap = false;
 // on the big map: drag to look around, pinch or scroll to zoom; a tap closes it again
 const MV = { dx: 0, dy: 0, z: 1, pts: new Map(), moved: false, d0: 0, z0: 1 };
-$('map').addEventListener('click', () => { if (MV.moved) { MV.moved = false; return; } bigMap = !bigMap; MV.dx = MV.dy = 0; MV.z = 1; document.body.classList.toggle('bigmap', bigMap); const c = $('map'); c.width = c.height = bigMap ? 720 : 264; });
+$('map').addEventListener('click', e => { if (MV.moved) { MV.moved = false; return; } if (bigMap && window.BEJ_PICK) { const r = $('map').getBoundingClientRect(), m = 1700 * MV.z / (r.width || 1); if (window.BEJ_PICK(S.x + MV.dx + (e.clientX - r.left - r.width / 2) * m, S.y + MV.dy + (e.clientY - r.top - r.height / 2) * m)) return; } // picking a home on the big map (home-search.js)
+  bigMap = !bigMap; MV.dx = MV.dy = 0; MV.z = 1; document.body.classList.toggle('bigmap', bigMap); const c = $('map'); c.width = c.height = bigMap ? 720 : 264; });
 { const cv = $('map'), mpp = () => (1700 * MV.z) / (cv.getBoundingClientRect ? cv.getBoundingClientRect().width || 1 : 1); // metres per screen pixel
   cv.addEventListener('pointerdown', e => { if (!bigMap) return; MV.pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); MV.moved = false; if (MV.pts.size === 2) { const [a, b] = [...MV.pts.values()]; MV.d0 = Math.hypot(a.x - b.x, a.y - b.y); MV.z0 = MV.z; } try { cv.setPointerCapture(e.pointerId); } catch (_) {} });
   cv.addEventListener('pointermove', e => { if (!bigMap || !MV.pts.has(e.pointerId)) return; const p = MV.pts.get(e.pointerId), ddx = e.clientX - p.x, ddy = e.clientY - p.y;
@@ -4028,6 +4031,7 @@ function drawMap() {
   mctx.clearRect(0, 0, W, W); mctx.drawImage(mapImg, ox, oy, span, span, 0, 0, W, W);
   if (window.__mp) for (const f of window.__mp.friendDots()) { let x = ((f.x - MX0) * MS - ox) * k, y = ((f.y - MY0) * MS - oy) * k; const dx = x - W / 2, dy = y - W / 2, dd = Math.hypot(dx, dy), lim = W / 2 - 9; if (dd > lim) { x = W / 2 + dx / dd * lim; y = W / 2 + dy / dd * lim; } mctx.fillStyle = f.cv ? '#ff9f1c' : '#16c060'; mctx.strokeStyle = '#fff'; mctx.lineWidth = 2.5; mctx.beginPath(); mctx.arc(x, y, 6.5, 0, 7); mctx.fill(); mctx.stroke(); } // friends: green dots, on the edge when far
   mctx.fillStyle = '#1b1f24'; for (const t of traffic) { const x = ((t.x - MX0) * MS - ox) * k, y = ((t.y - MY0) * MS - oy) * k; if (x > 0 && y > 0 && x < W && y < W) { mctx.beginPath(); mctx.arc(x, y, 4, 0, 7); mctx.fill(); } }
+  { const hp = window.BEJ_HOMEPT && window.BEJ_HOMEPT(); if (hp) { let x = ((hp.x - MX0) * MS - ox) * k, y = ((hp.y - MY0) * MS - oy) * k; const dx = x - W / 2, dy = y - W / 2, dd = Math.hypot(dx, dy), lim = W / 2 - 9; if (dd > lim) { x = W / 2 + dx / dd * lim; y = W / 2 + dy / dd * lim; } mctx.fillStyle = '#8e44ad'; mctx.strokeStyle = '#fff'; mctx.lineWidth = 2.5; mctx.beginPath(); mctx.moveTo(x, y - 9); mctx.lineTo(x + 8, y - 1); mctx.lineTo(x + 5.5, y - 1); mctx.lineTo(x + 5.5, y + 7); mctx.lineTo(x - 5.5, y + 7); mctx.lineTo(x - 5.5, y - 1); mctx.lineTo(x - 8, y - 1); mctx.closePath(); mctx.fill(); mctx.stroke(); } } // the saved home: a purple house, on the edge when far
   if (TT.on) { const cp = TT.cps[TT.i]; let x = ((cp.x - MX0) * MS - ox) * k, y = ((cp.y - MY0) * MS - oy) * k; const dx = x - W / 2, dy = y - W / 2, dd = Math.hypot(dx, dy), lim = W / 2 - 10; if (dd > lim) { x = W / 2 + dx / dd * lim; y = W / 2 + dy / dd * lim; } mctx.fillStyle = '#ffb81c'; mctx.strokeStyle = '#1b1f24'; mctx.lineWidth = 3; mctx.beginPath(); mctx.arc(x, y, 9, 0, 7); mctx.fill(); mctx.stroke(); }
   if (NAV.pts.length > 1 && document.body.classList.contains('nav')) { mctx.lineCap = mctx.lineJoin = 'round'; for (const [lw, col] of [[11, '#fff'], [7, '#1e88e5']]) { mctx.strokeStyle = col; mctx.lineWidth = lw; mctx.beginPath(); let st = false; for (let i = Math.max(0, NAV.at - 1); i < NAV.pts.length; i++) { const x = ((NAV.pts[i][0] - MX0) * MS - ox) * k, y = ((NAV.pts[i][1] - MY0) * MS - oy) * k; if (st) mctx.lineTo(x, y); else { mctx.moveTo(x, y); st = true; } if (Math.abs(x - W / 2) > W * 1.5 || Math.abs(y - W / 2) > W * 1.5) break; } mctx.stroke(); }
     const P0 = PLACES[route.to]; let x = ((P0.x - MX0) * MS - ox) * k, y = ((P0.y - MY0) * MS - oy) * k; const dx = x - W / 2, dy = y - W / 2, dd = Math.hypot(dx, dy), lim = W / 2 - 12; if (dd > lim) { x = W / 2 + dx / dd * lim; y = W / 2 + dy / dd * lim; } mctx.fillStyle = '#1e88e5'; mctx.strokeStyle = '#fff'; mctx.lineWidth = 3; mctx.beginPath(); mctx.arc(x, y, 9, 0, 7); mctx.fill(); mctx.stroke(); }
@@ -4433,7 +4437,7 @@ const MP = (() => {
     if (own) own.visible = show; };
   function update(dt) { ownBubble(); FR.tick(); VOICE.tick(); if (!wanted) return; const now = performance.now();
     if (!ws && now > retryAt) connect();
-    if (ws && ws.readyState === 1) { if (running && now - sendT > 100) { sendT = now; ws.send(JSON.stringify({ t: 'p', x: Math.round(S.x * 10) / 10, y: Math.round(S.y * 10) / 10, h: Math.round(S.h * 1000) / 1000, v: Math.round(S.v * 10) / 10, s: ACC.hazard ? 2 : SIG.s })); }
+    if (ws && ws.readyState === 1) { if (running && now - sendT > 100 && !(window.BEJ_HIDE && window.BEJ_HIDE(S.x, S.y))) { sendT = now; ws.send(JSON.stringify({ t: 'p', x: Math.round(S.x * 10) / 10, y: Math.round(S.y * 10) / 10, h: Math.round(S.h * 1000) / 1000, v: Math.round(S.v * 10) / 10, s: ACC.hazard ? 2 : SIG.s })); }
       const z = zoneOf(S.x); if (z !== zone && Math.abs(S.x - ZB[Math.min(z, zone)]) > 800) { const w = ws; ws = null; clearAll(); try { w.close(); } catch (_) {} retryAt = 0; } }
     const tr = now - 150;
     for (const [id, r] of R) { if (!r.model && MODELS[r.k]) { r.model = true; scene.remove(r.car.grp); r.car = makeRemote(r.k, r.col, r.name, r.friend, r.plate); } const g = r.car.grp; if (now - r.seen > 10000) { g.visible = false; r.near = false; continue; } const b = r.buf; if (!b.length) { g.visible = false; r.near = false; continue; }
@@ -4556,7 +4560,10 @@ function applyQuery() {
 }
 function placeGauge() { const g = $('gauge'), r = $('gas').getBoundingClientRect(); if (!r.height) return; const room = r.top - 70, sz = Math.max(110, Math.min(150, room)); g.style.width = g.style.height = sz + 'px'; g.style.bottom = Math.round(innerHeight - r.top + 8) + 'px'; }
 addEventListener('resize', () => setTimeout(placeGauge, 60));
+// for home-search.js: what the search needs from the game
+window.BEJ_GAME = { PLACES, driveTo, toast, inMap: (x, y) => x > WB.x0 && x < WB.x1 - 300 && y > WB.y0 && y < WB.y1, showMap: (x, y) => { if (!bigMap) $('map').click(); MV.dx = x - S.x; MV.dy = y - S.y; } };
 $('go').onclick = () => { setTimeout(placeGauge, 30); setTimeout(lineSig, 80); MP.start(); if (routeDirty) startRoute(S.route); routeDirty = false; document.body.classList.remove('ingarage'); $('garage').classList.add('hide'); inGarage = false; running = true; camSnap = true; startAudio(); if (actx && actx.state === 'suspended') actx.resume().catch(() => {}); };
 })();
 </script>
+<script src="home-search.js?h=f6bdeaf76591"></script>
 </body>
