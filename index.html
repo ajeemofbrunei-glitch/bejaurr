@@ -299,7 +299,7 @@ body.ingarage .hud,body.ingarage #lp,body.ingarage #lookB,body.ingarage #rtbCard
   <button id="roadBar" class="glass" aria-expanded="false" aria-controls="card"><span id="rchip">JT</span><b id="rname">Jalan Tengah</b><span id="rnext"></span><span id="rcaret">&#9662;</span></button>
   <div id="navCard" class="glass"><canvas id="navArr" width="96" height="96"></canvas><div><b id="navDist">300 m</b><span id="navName">Turn right</span></div></div>
   <div id="card" class="glass">
-    <div class="cl"><span>Now</span><b id="sNow">Jalan Tengah</b><em>Seria, Belait</em></div>
+    <div class="cl"><span>Now</span><b id="sNow">Jalan Tengah</b><em id="sArea"></em></div>
     <div class="cl"><span>Next</span><b id="sNext">–</b><em id="sNextD"></em></div>
     <div class="cg"><div><span>Trip</span><b id="sTrip">0.0 km</b></div><div><span>Avg</span><b id="sAvg">0 km/h</b></div><div><span>Max</span><b id="sMax">0 km/h</b></div><div><span>Hits</span><b id="sHits">0</b></div></div>
     <div class="cl ct"><b id="sTime">Day</b><b id="sClock">12:00</b><b id="sWx">Clear</b></div>
@@ -2631,6 +2631,9 @@ const BOARD = {}; // where the red name board stands, for the stores that have a
 let route = null, routeDirty = true; document.body.classList.add('ingarage');
 // what's new: newest first; a dot shows on the front page until the latest one has been read
 const NEWS = [
+  { v: '2026-12-26j', date: '26 Dec 2026, night', title: 'The panel names your area', items: [
+    'The info panel now names the area you are in, not always Seria.',
+    'Fixed with the new Bandar roads: Jalan Utama Mentiri and Jalan Penghubung Tanah Jambu no longer run into a cliff where they meet.'] },
   { v: '2026-12-26h', date: '26 Dec 2026, night', title: 'Bandar is open again, with new roads', items: [
     'The roads in and around Bandar are rebuilt from the real map: junctions join up, flyovers rise and the Kiarong underpass goes under.',
     'The 5 Bandar trips are open again: the town drive, and to and from Kuala Belait and Bangar.',
@@ -3725,6 +3728,9 @@ function updAccident(dt, t) { ACC.t = Math.max(0, ACC.t - dt); ACC.shake = Math.
   if (player) { const c = CARS[S.car]; hazards.forEach((h, i) => { if (h.parent !== player.grp) player.grp.add(h); h.position.set((i < 2 ? 1 : -1) * (c.L / 2 - .05), c.ly || .8, (i % 2 ? 1 : -1) * (c.W / 2 - .1)); h.visible = sigOn(i % 2 ? 1 : -1, t); }); }
   if (S.dmg > .45 && player && (ACC.puffT -= dt) < 0) { ACC.puffT = .16 / S.dmg; const p = ACC.smoke.find(q => q.life <= 0); if (p) { const c = CARS[S.car]; p.life = 2.6; p.x = S.x + Math.cos(S.h) * c.L * .38; p.y = S.y + Math.sin(S.h) * c.L * .38; p.z = H(S.x, S.y) + 1.1; } }
   for (const p of ACC.smoke) { if (p.life <= 0) { p.sp.visible = false; continue; } p.life -= dt; p.z += dt * 1.3; const a = p.life / 2.6, sz = 1 + (1 - a) * 3.5; p.sp.visible = true; p.sp.position.set(p.x, p.z, p.y); p.sp.scale.set(sz, sz, sz); p.sp.material.opacity = a * .55 * Math.min(1, S.dmg * 1.4); } }
+// the nearest town and its district, for the info panel
+const AREA_NAMES = [['Kuala Belait, Belait', -13900, 2250], ['Seria, Belait', 144, -771], ['Lumut, Belait', 14700, -6745], ['Tutong', 37000, -22200], ['Jerudong, Brunei-Muara', 57440, -36668], ['Gadong, Brunei-Muara', 66450, -33367], ['Bandar Seri Begawan', 69200, -31300], ['Berakas, Brunei-Muara', 69010, -37066], ['Sungai Tilong, Brunei-Muara', 72991, -39499], ['Mentiri, Brunei-Muara', 77500, -40360], ['Bangar, Temburong', PLACES.bangar.x, PLACES.bangar.y]];
+const areaName = (x, y) => AREA_NAMES.reduce((b, t) => { const d = Math.hypot(t[1] - x, t[2] - y); return d < b.d ? { d, n: t[0] } : b; }, { d: 1e9, n: '' }).n;
 const fmtD = d => d < 950 ? Math.round(d / 50) * 50 + ' m' : (d / 1000).toFixed(1) + ' km';
 // look ahead along the road for the next road with another name
 function nextRoad(cur) {
@@ -4147,7 +4153,7 @@ function frame(now) {
     $('iWipe').classList.toggle('on', S.wipe === 1 || (S.wipe === 0 && curWx > 1));
     const rr = road || nearest(segs, S.x, S.y), lotHere = !(rr && rr.d < rr.s.w / 2 + 2) && inMcdLot(S.x, S.y) ? MCDB.reduce((a, b) => Math.hypot(b.x - S.x, b.y - S.y) < Math.hypot(a.x - S.x, a.y - S.y) ? b : a, MCDB[0]) : null;
     const rn = lotHere ? lotHere.mcd + ' car park' : R3 && R3.mine ? roadName(R3.mine) : rr && rr.d < rr.s.w / 2 + 12 ? rr.s.name : 'Off road'; $('rname').textContent = rn; $('rchip').textContent = lotHere ? 'P' : !rr || rn === 'Off road' ? '—' : rr.s.trunk ? 'HW' : /^(Simpang|Spg)/i.test(rn) ? 'SPG' : /^Lorong/i.test(rn) ? 'LRG' : 'JLN';
-    $('sNow').textContent = rn; $('sTrip').textContent = (S.trip / 1000).toFixed(1) + ' km'; $('sAvg').textContent = Math.round(S.tRun > 1 ? S.trip / S.tRun * 3.6 : 0) + ' km/h'; $('sMax').textContent = Math.round(S.vmaxSeen * 3.6) + ' km/h'; $('sHits').textContent = S.hits;
+    $('sNow').textContent = rn; $('sArea').textContent = areaName(S.x, S.y); $('sTrip').textContent = (S.trip / 1000).toFixed(1) + ' km'; $('sAvg').textContent = Math.round(S.tRun > 1 ? S.trip / S.tRun * 3.6 : 0) + ' km/h'; $('sMax').textContent = Math.round(S.vmaxSeen * 3.6) + ' km/h'; $('sHits').textContent = S.hits;
     nextT -= .2; if (nextT <= 0) { nextT = 1; const nx = nextRoad(rn); $('rnext').textContent = nx ? 'next ' + fmtD(nx.d) : '';
       if (route && !route.done) { const P = PLACES[route.to], dd = Math.hypot(P.x - S.x, P.y - S.y); $('rnext').textContent = P.name + ' ' + fmtD(dd); tripCheck(); }  $('sNext').textContent = nx ? nx.name : '–'; $('sNextD').textContent = nx ? fmtD(nx.d) : ''; const d = new Date(), hh = (d.getUTCHours() + 8) % 24; $('sClock').textContent = S.time ? ['12:00', '18:40', '22:00'][curTime] : String(hh).padStart(2, '0') + ':' + String(d.getUTCMinutes()).padStart(2, '0'); $('sTime').textContent = TN[curTime] + (S.time ? '' : ' · live'); $('sWx').textContent = WN[curWx] + (S.wx === 4 ? ' · changing' : S.wx ? '' : ' · live'); }
     $('trip').textContent = 'Trip ' + (S.trip / 1000).toFixed(1) + ' km · avg ' + Math.round(S.tRun > 1 ? S.trip / S.tRun * 3.6 : 0) + ' · max ' + Math.round(S.vmaxSeen * 3.6) + ' km/h · hits ' + S.hits;
