@@ -1,0 +1,13 @@
+post,district,file,game_x,game_y,latitude,longitude,radius_m,note
+Brunei International Airport,Brunei-Muara,posts/airport_t.js,68296.3,-37578.6,4.94485,114.933,290,outline and heights from the map
+Serasa Passenger Ferry,Brunei-Muara,posts/serasa.js,82976.4,-45357.5,5.0152,115.0653,190,same file as the vehicle ferry
+Serasa Vehicle Ferry,Brunei-Muara,posts/serasa.js,82976.4,-45357.5,5.0152,115.0653,190,roof by hand on the mapped yard
+Muara Deepwater Port,Brunei-Muara,posts/muara.js,83775.3,-46695.4,5.0273,115.0725,150,gate roof and booths typical
+Putat,Brunei-Muara,posts/putat.js,73899.8,-25100.3,4.832,114.9835,150,"small hut and jetty, on the owner's word"
+Kuala Lurah (Temporary Post),Brunei-Muara,posts/kl.js,55036.5,-14982.8,4.7405,114.8135,170,roof and offices from the height map
+Kuala Lurah Sub-Post,Brunei-Muara,posts/sub.js,66283.5,-22602.4,4.80941,114.91486,150,"end of Jalan Lumapas, on foot only; hut typical"
+Sungai Tujoh,Belait,posts/tujoh.js,-26286.6,2233.6,4.5848,114.0806,240,"roofs from the open map, needs its road"
+Kuala Belait Wharf,Belait,posts/wharf.js,-14108,2550,4.58194,114.19036,130,port building on Jalan Sungai
+Anduki,Belait,posts/anduki.js,6557.8,-3007.6,4.6322,114.3766,230,arrival and departure building
+Ujong Jalan Complex,Temburong,posts/ujong.js,80013.7,-9271.6,4.68885,115.0386,170,roofs and offices from the height map
+Labu,Temburong,posts/labu.js,101889.6,-20799.0,4.7931,115.23575,170,roof and offices from the height map
