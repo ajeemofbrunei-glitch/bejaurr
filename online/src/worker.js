@@ -1,11 +1,26 @@
 // Bejaurr online server for Cloudflare Workers: a lobby that hands out rooms by map zone, rooms that pass car positions on, and player accounts.
 import { DurableObject } from 'cloudflare:workers';
 import { zoneOf, ROOM_MAX, cleanName, cleanCar, cleanChat, makeLimiter, allow, believable, nearest, newCode, splitCode, hashSecret } from './core.js';
+import { areaOf, AdminStore, adminWeb, adminStub, addUse, useOf, phoneOf } from './admin.js';
+import adminPage from './admin.html';
 // number plates: up to 8 capital letters, numbers and spaces; one with a rude word is left off
 const cleanPlate = v => { const t = String(v || '').toUpperCase().replace(/[^A-Z0-9 ]/g, '').replace(/\s+/g, ' ').trim().slice(0, 8); return t && !cleanChat(t.toLowerCase()).includes('*') ? t : ''; };
 const ORIGINS = ['https://ajeemofbrunei-glitch.github.io'];
 const cors = (req, env) => { const o = req.headers.get('Origin') || ''; const ok = ORIGINS.includes(o) || (env.DEV === '1'); return { 'Access-Control-Allow-Origin': ok ? o || '*' : ORIGINS[0], 'Access-Control-Allow-Methods': 'POST, GET, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Vary': 'Origin' }; };
 const json = (req, env, o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { 'Content-Type': 'application/json', ...cors(req, env) } });
+
+// closed areas, closed trips and the notice, kept for half a minute so that games asking don't each wake the store
+let cfg = null, cfgT = 0, asks = 0;
+// the game's own counts come as plain text, so the phone needn't ask permission first (that would count as a second request)
+async function gameCounts(req, env, path) {
+  const o = req.headers.get('Origin') || ''; if (env.DEV !== '1' && !ORIGINS.includes(o)) return json(req, env, { error: 'not allowed' }, 403);
+  const n = asks; asks = 0; const adm = adminStub(env);
+  if (path === '/config') { if (!cfg || Date.now() - cfgT > 30000) { cfg = await adm.adminPoll(n); cfgT = Date.now(); } else asks = n + 1; return json(req, env, cfg); }
+  const text = await req.text(); if (text.length > 700) return json(req, env, { error: 'too big' }, 413);
+  let b; try { b = JSON.parse(text); } catch (_) { return json(req, env, { error: 'bad request' }, 400); } if (!b || typeof b !== 'object') return json(req, env, { error: 'bad request' }, 400);
+  if (path === '/hello') { cfg = await adm.adminHello(b, n); cfgT = Date.now(); return json(req, env, cfg); }
+  asks = n; await adm.adminCount(b, phoneOf(req.headers.get('User-Agent'))); return json(req, env, { ok: true });
+}
 
 export default {
   async fetch(req, env) {
@@ -25,6 +40,8 @@ export default {
       if (r.friends) { const on = await env.LOBBY.get(env.LOBBY.idFromName('lobby')).presence(r.friends.map(f => f.name)); r.friends = r.friends.map((f, i) => ({ ...f, ...(on[i] || {}) })); }
       return json(req, env, r, r.error ? 400 : 200);
     }
+    if (u.pathname === '/admin' || u.pathname.startsWith('/admin/')) { if (u.pathname === '/admin/set') cfg = null; return adminWeb(req, env, u, adminPage); }
+    if ((u.pathname === '/config' && req.method === 'GET') || ((u.pathname === '/hello' || u.pathname === '/count') && req.method === 'POST')) return gameCounts(req, env, u.pathname);
     if (u.pathname === '/health') return json(req, env, { ok: true });
     return new Response('Bejaurr online', { headers: cors(req, env) });
   }
@@ -32,18 +49,31 @@ export default {
 
 // the lobby keeps how many players each room has, and fills the emptiest room of the player's zone first
 export class Lobby extends DurableObject {
-  constructor(ctx, env) { super(ctx, env); this.counts = new Map(); this.sql = ctx.storage.sql; this.sql.exec('CREATE TABLE IF NOT EXISTS pres (k TEXT PRIMARY KEY, x REAL, y REAL, h REAL, t INTEGER, room TEXT)'); } // kept on disk: the lobby can be unloaded between reports
-  async pick(zone) {
+  constructor(ctx, env) { super(ctx, env); this.counts = new Map(); this.sql = ctx.storage.sql; this.sql.exec('CREATE TABLE IF NOT EXISTS pres (k TEXT PRIMARY KEY, x REAL, y REAL, h REAL, t INTEGER, room TEXT)'); addUse.table(this.sql); this.use = { req: 0, dob: 0, sec: 0 }; this.touched = 0; } // kept on disk: the lobby can be unloaded between reports
+  // the day's use of the free allowance: gathered here, and written with the rooms' 20-second reports. A lobby stays awake about 10 s after a call
+  note(req, dob, sec = 0) { const now = Date.now(), U = this.use; U.req += req; U.dob += dob; U.sec += sec + Math.min(10, (now - this.touched) / 1000); this.touched = now; }
+  async pick(zone) { this.note(1, 2);
     let best = null; for (let k = 0; k < 50; k++) { const name = 'z' + zone + '-' + k, n = this.counts.get(name) || 0; if (n < ROOM_MAX) { best = name; break; } }
     this.counts.set(best, (this.counts.get(best) || 0) + 1); return best; // counted now so a burst of joins spreads out; the room corrects it
   }
   async report(room, n) { if (n > 0) this.counts.set(room, n); else this.counts.delete(room); }
   // who is driving where, reported by each room every 20 s, so friends can see each other online
-  async seen(room, list) { const now = Date.now();
+  async seen(room, list, use) { const now = Date.now(); this.note(0, 1 + (use ? use.dob : 0), use ? use.sec : 0); addUse(this.sql, this.use); this.use = { req: 0, dob: 0, sec: 0 };
     for (const p of list) this.sql.exec('INSERT OR REPLACE INTO pres VALUES (?, ?, ?, ?, ?, ?)', p.name.toLowerCase(), Math.round(p.x), Math.round(p.y), Math.round(p.h * 100) / 100, now, room);
     this.sql.exec('DELETE FROM pres WHERE (room = ? AND t < ?) OR t < ?', room, now, now - 60000); } // drivers who left this room, or went quiet
   async roomsOf(names) { const out = {}, now = Date.now(); for (const n of names) { const v = [...this.sql.exec('SELECT room, t FROM pres WHERE k = ?', String(n).toLowerCase())][0]; if (v && now - v.t < 60000) (out[v.room] = out[v.room] || []).push(n); } return out; }
-  async presence(names) { const now = Date.now(); return names.map(n => { const v = [...this.sql.exec('SELECT * FROM pres WHERE k = ?', String(n).toLowerCase())][0]; return v && now - v.t < 45000 ? { online: true, x: v.x, y: v.y, h: v.h } : { online: false }; }); }
+  async presence(names) { const now = Date.now(); this.note(2, 2); return names.map(n => { const v = [...this.sql.exec('SELECT * FROM pres WHERE k = ?', String(n).toLowerCase())][0]; return v && now - v.t < 45000 ? { online: true, x: v.x, y: v.y, h: v.h } : { online: false }; }); }
+  // for the admin page: how many are driving online now and in which area (no names), and today's use
+  async adminLive() { const now = Date.now(), areas = {}; let n = 0; for (const p of this.sql.exec('SELECT x, y FROM pres WHERE t > ?', now - 60000)) { const a = areaOf(p.x, p.y); areas[a] = (areas[a] || 0) + 1; n++; } return { online: { n, areas }, use: useOf(this.sql, now) }; }
+  // the admin page's own counts and switches: only ever called on the lobby object named 'admin', which holds no players
+  get adm() { return this.admS || (this.admS = new AdminStore(this.sql)); }
+  async adminHello(b, asks) { return this.adm.hello(b, asks); }
+  async adminPoll(asks) { return this.adm.poll(asks); }
+  async adminCount(b, phone) { this.adm.count(b, phone); }
+  async adminMayTry(who) { return this.adm.mayTry(who); }
+  async adminPassed(who) { this.adm.passed(who); }
+  async adminData() { return this.adm.data(); }
+  async adminSet(b) { return this.adm.set(b); }
 }
 
 const isFriend = (A, B) => !!((A.fr && B.name && A.fr.includes(B.name.toLowerCase())) || (B.fr && A.name && B.fr.includes(A.name.toLowerCase()))); // friendship is two-way
@@ -51,7 +81,7 @@ const isFriend = (A, B) => !!((A.fr && B.name && A.fr.includes(B.name.toLowerCas
 // a room's voice clips may use about this many of the 100,000 free requests a day (two rooms: under a third in all)
 const VOICE_BUDGET = 15000;
 export class Room extends DurableObject {
-  constructor(ctx, env) { super(ctx, env); this.players = new Map(); this.room = null; this.nextId = 1;
+  constructor(ctx, env) { super(ctx, env); this.players = new Map(); this.room = null; this.nextId = 1; this.useN = 0; this.useT = Date.now(); // useN: this room's own share of the free allowance since its last report
     for (const ws of ctx.getWebSockets()) { const a = ws.deserializeAttachment(); if (a) { this.players.set(a.id, { ...a, ws, lim: makeLimiter(), hear: [], hearT: 0 }); this.nextId = Math.max(this.nextId, a.id + 1); this.room = a.room; } } }
   async fetch(req) {
     const u = new URL(req.url); this.room = u.searchParams.get('room');
@@ -64,15 +94,16 @@ export class Room extends DurableObject {
     this.tellLobby();
     return new Response(null, { status: 101, webSocket: client });
   }
-  tellWhere() { const list = [...this.players.values()].filter(o => o.name && o.p).map(o => ({ name: o.name, x: o.p.x, y: o.p.y, h: o.p.h })); this.env.LOBBY.get(this.env.LOBBY.idFromName('lobby')).seen(this.room, list).catch(() => {}); }
-  tellLobby() { this.env.LOBBY.get(this.env.LOBBY.idFromName('lobby')).report(this.room, this.players.size).catch(() => {}); }
+  tellWhere() { const list = [...this.players.values()].filter(o => o.name && o.p).map(o => ({ name: o.name, x: o.p.x, y: o.p.y, h: o.p.h })), now = Date.now(), use = { dob: Math.round(this.useN * 100) / 100, sec: Math.min(30, (now - this.useT) / 1000) }; this.useN = 0; this.useT = now; this.env.LOBBY.get(this.env.LOBBY.idFromName('lobby')).seen(this.room, list, use).catch(() => {}); }
+  tellLobby() { this.useN++; this.env.LOBBY.get(this.env.LOBBY.idFromName('lobby')).report(this.room, this.players.size).catch(() => {}); }
   async webSocketMessage(ws, msg) {
-    const a = ws.deserializeAttachment(), P = this.players.get(a && a.id); if (!P) { ws.close(1008, 'unknown'); return; }
+    const a = ws.deserializeAttachment(), P = this.players.get(a && a.id); if (!P) { ws.close(1008, 'unknown'); return; } this.useN += .05; // Cloudflare counts 20 messages as one request
     if (typeof msg !== 'string' || (msg.length > 300 && !(msg.length <= 12000 && msg.startsWith('{"t":"v"')))) return; // walkie-talkie set-up notes are longer
     const ok = allow(P.lim); if (ok === 'kick') { if (this.env.DEV === '1') console.log('kick', P.id); ws.close(1008, 'too many messages'); return; } if (ok === 'drop') return;
     let m; try { m = JSON.parse(msg); } catch (_) { return; }
     const now = Date.now();
     if (m.t === 'hi') { // the private code proves who is driving; the name shown is the account's own
+      this.useN++;
       const acc = await this.env.ACCOUNTS.get(this.env.ACCOUNTS.idFromName('accounts')).who(m.code); if (!acc) { ws.send(JSON.stringify({ t: 'e', why: 'code' })); return; }
       if (!this.players.has(P.id)) return;
       Object.assign(P, { name: acc.name, fr: acc.friends, aid: acc.id, ...cleanCar(m.car, m.col), plate: cleanPlate(m.plate) }); ws.serializeAttachment({ id: P.id, room: this.room, name: P.name, car: P.car, col: P.col, fr: P.fr, aid: P.aid, plate: P.plate });
@@ -83,7 +114,7 @@ export class Room extends DurableObject {
     if (m.t === 'c' && P.name) { if (now - (P.chatT || 0) < 700) return; const to = this.players.get(m.to), text = cleanChat(m.text);
       if (!to || to === P || !to.name || !text || !isFriend(P, to)) return; P.chatT = now;
       try { to.ws.send(JSON.stringify({ t: 'c', from: P.id, name: P.name, text })); } catch (_) {} ws.send(JSON.stringify({ t: 'cs', to: to.id, text })); return; }
-    if (m.t === 'g' && P.name) { if (now - (P.chatT || 0) < 700) return; const text = cleanChat(m.text); if (!text) return; P.chatT = now;
+    if (m.t === 'g' && P.name) { if (now - (P.chatT || 0) < 700) return; const text = cleanChat(m.text); if (!text) return; P.chatT = now; this.useN += 2;
       const r = await this.env.ACCOUNTS.get(this.env.ACCOUNTS.idFromName('accounts')).convoySay(P.aid); if (!r) { ws.send(JSON.stringify({ t: 'e', why: 'noconvoy' })); return; }
       const rooms = await this.env.LOBBY.get(this.env.LOBBY.idFromName('lobby')).roomsOf(r.to), msg = { t: 'gm', name: r.name, text };
       for (const [room, names] of Object.entries(rooms)) { if (room === this.room) this.deliver(names, msg); else this.env.ROOM.get(this.env.ROOM.idFromName(room)).deliver(names, msg).catch(() => {}); }
@@ -97,9 +128,9 @@ export class Room extends DurableObject {
       const clip = typeof d.a === 'string', day = new Date(now).toISOString().slice(0, 10);
       if (clip) { if (this.vDay !== day) { this.vDay = day; this.vCost = 0; } if (this.vCost > VOICE_BUDGET) { if (!P.vCapT || now - P.vCapT > 60000) { P.vCapT = now; ws.send(JSON.stringify({ t: 'e', why: 'voicecap' })); } return; } this.vCost += .05; }
       let rooms; if (clip && m.to === '*' && P.vr && now - P.vr.t < 15000) rooms = P.vr.rooms;
-      else { rooms = await this.env.LOBBY.get(this.env.LOBBY.idFromName('lobby')).roomsOf(to); if (clip) { this.vCost += 1; if (m.to === '*') P.vr = { t: now, rooms }; } }
+      else { rooms = await this.env.LOBBY.get(this.env.LOBBY.idFromName('lobby')).roomsOf(to); this.useN++; if (clip) { this.vCost += 1; if (m.to === '*') P.vr = { t: now, rooms }; } }
       const msg = { t: 'vm', from: P.cv.name, d };
-      for (const [room, names] of Object.entries(rooms)) { if (room === this.room) this.deliver(names, msg); else { if (clip) this.vCost += 1; this.env.ROOM.get(this.env.ROOM.idFromName(room)).deliver(names, msg).catch(() => {}); } }
+      for (const [room, names] of Object.entries(rooms)) { if (room === this.room) this.deliver(names, msg); else { this.useN++; if (clip) this.vCost += 1; this.env.ROOM.get(this.env.ROOM.idFromName(room)).deliver(names, msg).catch(() => {}); } }
       return; }
     if (m.t === 'p' && P.name) { const p = { x: +m.x, y: +m.y, h: +m.h, v: +m.v }, b = believable(P.p, p, now); if (!b) return;
       const firstP = !P.p; P.p = { ...p, t: now, jump: b === 'jump' ? now : (P.p && P.p.jump) || 0 };
