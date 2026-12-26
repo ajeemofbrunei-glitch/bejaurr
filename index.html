@@ -470,10 +470,18 @@ const RY = { P: .13, S: .125, T: .12, R: .115 };
     let n = 0, cov = 0; for (let i = 1; i < R.p.length; i++) { const [ax, ay] = R.p[i - 1], [bx, by] = R.p[i], k = Math.max(1, Math.round(Math.hypot(bx - ax, by - ay) / 3)); for (let j = 0; j < k; j++) { const x = ax + (bx - ax) * j / k, y = ay + (by - ay) * j / k; n++; if (near2.some(w => near(x, y, w.p) < 2.5)) cov++; } }
     return cov < n * .5; });
   WAYS.push(...kept); window.BEJ_RINGS_ADDED = kept.length; }
+// ---------- Stage 3 roads: one switch for each area. An area is turned on only after the owner's yes; off again brings back today's roads for that area alone ----------
+// With an area on, its new roads take the place of today's inside its edge, and routes, auto drive and traffic use them. ?roads3=bsb tries it on this phone only, ?roads3=off shows today's roads.
+const ROADS3 = { bsb: true, belait: false, tutong: false, brunei: false, temburong: false }, ROADS3_FILE = { bsb: ['data-bsb-topology.js', 'data-bsb-heights.js', 'data-bsb-ground.js'] };
+let R3 = null; // the new roads, or null: then every Stage 3 line below is passed over
+{ const ask = (new URLSearchParams(location.search).get('roads3') || '').split(','), on = Object.keys(ROADS3).filter(k => (ROADS3[k] = !ask.includes('off') && (ROADS3[k] || ask.includes(k))) && ROADS3_FILE[k]);
+  if (on.length) { const js = u => new Promise((ok, no) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = () => no(new Error(u + ' did not load')); document.head.appendChild(s); });
+    try { const t = performance.now(); await Promise.all(['road-engine.js', 'roads3-game.js', ...on.flatMap(k => ROADS3_FILE[k])].map(js)); R3 = window.BejRoads3.start(window.BejRoads.load(on.map(k => window.BEJ_TOPO[k]), on.map(k => window.BEJ_HEIGHTS[k])), on).swap(WAYS); window.__roads3 = R3; window.__roads3ms = Math.round(performance.now() - t); console.log('roads3', on.join(' '), window.__roads3ms + ' ms'); }
+    catch (e) { R3 = null; window.__roads3 = null; console.warn('roads3 stays off:', e.message); } } }
 const roads = WAYS.filter(w => (w.rw || RW[w.t]));
 const meanY = p => p.reduce((a, q) => a + q[1], 0) / p.length;
 const isTrunk = w => NAMED ? w.trunk : w.t === 'P' && Math.min(...w.p.map(q => q[1])) > -50 && Math.min(...w.p.map(q => q[0])) > 800;
-for (const w of roads) w.rw = RWL(w.t, isTrunk(w), w.lanes);
+for (const w of roads) if (!w.r3) w.rw = RWL(w.t, isTrunk(w), w.lanes);
 // the slip roads at the Kota Batu end of the Temburong Bridge (unnamed in the data; OpenStreetMap has them as one-lane, one-way trunk links on layer 2, built as flyovers):
 // one lane wide, one way in the direction the map draws them, part of the highway so traffic and auto drive use them the right way
 const BR2 = new URLSearchParams(location.search).get('bridge2') !== '0';
@@ -593,14 +601,15 @@ const XCUT = [];
       if (k > 0 && k < n - 1) { const s1 = sideOf(T, k, w.p[k - 1][0], w.p[k - 1][1]), s2 = sideOf(T, k, w.p[k + 1][0], w.p[k + 1][1]); if (s1 && s2 && s1 !== s2) { (w.cut || (w.cut = [])).push([q[0], q[1]]); XCUT.push([q[0], q[1]]); } }
       else { const nb = k ? w.p[k - 1] : w.p[1], sd = sideOf(T, k, nb[0], nb[1]), kk = key(q[0], q[1]); let a = ends.get(kk); if (!a) ends.set(kk, a = []); a.push({ w, q, sd }); } }); }
   for (const a of ends.values()) if (a.some(o => o.sd > 0) && a.some(o => o.sd < 0)) for (const o of a) { (o.w.cut || (o.w.cut = [])).push([o.q[0], o.q[1]]); XCUT.push([o.q[0], o.q[1]]); } }
+if (R3) R3.levels(OVER, XCUT, WAYS);
 window.BEJ_XCUT = XCUT.length;
 const nearXcut = (x, y, r = 14) => { for (const c of XCUT) if (Math.abs(c[0] - x) < r && Math.abs(c[1] - y) < r && Math.hypot(c[0] - x, c[1] - y) < r) return true; return false; };
-const liftOf = (w, x, y) => { if (w.navAp) { let v = navH(x, y, true); for (const e of w.apFree || []) v *= smooth01(Math.hypot(x - e[0], y - e[1]) / 160); return v; } if (w.sea) { const S0 = w.sea, d = Math.min(Math.hypot(x - S0.a[0], y - S0.a[1]), Math.hypot(x - S0.b[0], y - S0.b[1])), k = Math.min(1, d / (S0.ramp || 600)), base = (S0.h || 12) * k * k * (3 - 2 * k); return NAVB.length && SEABR.includes(w) ? Math.max(base, navH(x, y)) : base; } if (!w.lift) return 0; let v = 0; for (const o of w.lift) { const d = Math.hypot(x - o.x, y - o.y) - o.half - 6; v = Math.max(v, d <= 0 ? 6.8 : d < 120 ? 3.4 + 3.4 * Math.cos(Math.PI * d / 120) : 0); } return v; };
-const cutNear = (w, x, y) => { if (!w.cut) return false; for (const c of w.cut) if (Math.hypot(x - c[0], y - c[1]) < 26) return true; return false; };
+const liftOf = (w, x, y) => { if (w.r3) return R3.rise(w, x, y); if (w.navAp) { let v = navH(x, y, true); for (const e of w.apFree || []) v *= smooth01(Math.hypot(x - e[0], y - e[1]) / 160); return v; } if (w.sea) { const S0 = w.sea, d = Math.min(Math.hypot(x - S0.a[0], y - S0.a[1]), Math.hypot(x - S0.b[0], y - S0.b[1])), k = Math.min(1, d / (S0.ramp || 600)), base = (S0.h || 12) * k * k * (3 - 2 * k); return NAVB.length && SEABR.includes(w) ? Math.max(base, navH(x, y)) : base; } if (!w.lift) return 0; let v = 0; for (const o of w.lift) { const d = Math.hypot(x - o.x, y - o.y) - o.half - 6; v = Math.max(v, d <= 0 ? 6.8 : d < 120 ? 3.4 + 3.4 * Math.cos(Math.PI * d / 120) : 0); } return v; };
+const cutNear = (w, x, y) => { if (w.r3) return R3.raised(w, x, y); if (!w.cut) return false; for (const c of w.cut) if (Math.hypot(x - c[0], y - c[1]) < 26) return true; return false; };
 // a lifted or cut part of a road doesn't count as 'on the road' for the rails, barrier and paint of the road it crosses
-const ghost = (sg, x, y) => (sg.wid.lift && liftOf(sg.wid, x, y) > 1.5) || (sg.wid.cut && cutNear(sg.wid, x, y));
+const ghost = (sg, x, y) => (sg.wid.lift && Math.abs(liftOf(sg.wid, x, y)) > 1.5) || (sg.wid.cut && cutNear(sg.wid, x, y));
 // how high is the deck under a car at (x, y) heading h? (0 off any deck)
-const liftHere = (x, y, h) => { if (!OVER.length) return 0; const ch = Math.cos(h), sh = Math.sin(h); for (const sg of segs.near(x, y, 0)) { if (!sg.wid.lift) continue; const q = segDist(sg, x, y); if (q.d > sg.w / 2 + 1.5) continue; const sl = Math.hypot(sg.bx - sg.ax, sg.by - sg.ay) || 1; if (Math.abs(((sg.bx - sg.ax) * ch + (sg.by - sg.ay) * sh) / sl) < .7) continue; return liftOf(sg.wid, x, y); } return 0; };
+const liftHere = (x, y, h) => { if (R3) { const z = R3.level(x, y, S); if (z !== null) return z; } if (!OVER.length) return 0; const ch = Math.cos(h), sh = Math.sin(h); for (const sg of segs.near(x, y, 0)) { if (!sg.wid.lift) continue; const q = segDist(sg, x, y); if (q.d > sg.w / 2 + 1.5) continue; const sl = Math.hypot(sg.bx - sg.ax, sg.by - sg.ay) || 1; if (Math.abs(((sg.bx - sg.ax) * ch + (sg.by - sg.ay) * sh) / sl) < .7) continue; return liftOf(sg.wid, x, y); } return 0; };
 // the deck under a point, whichever way the car faces: its height above the ground, and its centre line
 const deckSeg = (x, y) => { let best = null, bl = 0; for (const sg of segs.near(x, y, 0)) { if (!sg.wid.lift || !(sg.wid.sea || sg.wid.navAp)) continue; /* the Temburong Bridge decks */ const q = segDist(sg, x, y); if (q.d > sg.w / 2 + .3) continue; const l = liftOf(sg.wid, x, y); if (l > bl) { bl = l; best = sg; } } return best; };
 const deckLift = (x, y) => { let bl = 0; for (const sg of segs.near(x, y, 0)) { if (!sg.wid.lift || !(sg.wid.sea || sg.wid.navAp)) continue; if (segDist(sg, x, y).d > sg.w / 2 + .3) continue; bl = Math.max(bl, liftOf(sg.wid, x, y)); } return bl; };
@@ -613,7 +622,7 @@ const BSET = 5;
 for (const b of boxes) { const R = Math.ceil((Math.hypot(b.w, b.d) / 2 + 30) / 40);
   for (const sg of segs.near(b.x, b.y, R)) { if (b.drop) break; const m = sg.w / 2 + BSET, L = Math.hypot(sg.bx - sg.ax, sg.by - sg.ay), n = Math.max(1, Math.ceil(L / 2));
     for (let k = 0; k <= n && !b.drop; k++) { const px = sg.ax + (sg.bx - sg.ax) * k / n, py = sg.ay + (sg.by - sg.ay) * k / n;
-      if (ghost(sg, px, py)) continue;
+      if (!sg.wid.r3 && ghost(sg, px, py)) continue;
       const dx = px - b.x, dy = py - b.y, u = dx * b.c + dy * b.s, w = -dx * b.s + dy * b.c;
       if (Math.abs(u) >= b.hw + m || Math.abs(w) >= b.hd + m) continue;
       // pull back the side facing the road point, keeping the far wall; pick the cut that leaves more building
@@ -671,6 +680,7 @@ const TERR = await (async () => { try {
   m.tiles.forEach(([ti, tj], k) => { const g = new Float32Array(N * N); for (let q = 0; q < N * N; q++) g[q] = raw[k * N * N + q] * m.scale; map.set(ti * 1000 + tj, { ti, tj, g, k }); });
   return Object.assign(m, { T, N, span, map });
 } catch (_) { return null; } })();
+if (R3) R3.ground(TERR, Object.values(window.BEJ_GROUND || {}));
 const tileAt = (x, y) => TERR.map.get(Math.floor((x - TERR.x0) / TERR.span) * 1000 + Math.floor((y - TERR.y0) / TERR.span));
 const bilT = (key, x, y) => { const t = tileAt(x, y); if (!t) return 0; const g = t[key], fx = (x - TERR.x0) / TERR.step - t.ti * TERR.T, fy = (y - TERR.y0) / TERR.step - t.tj * TERR.T, n = TERR.N, i = Math.min(TERR.T - 1, fx | 0), j = Math.min(TERR.T - 1, fy | 0), tx = fx - i, ty = fy - j; const a = g[j * n + i], b = g[j * n + i + 1], c = g[(j + 1) * n + i], d = g[(j + 1) * n + i + 1]; return (a * (1 - tx) + b * tx) * (1 - ty) + (c * (1 - tx) + d * tx) * ty; };
 if (TERR) {
@@ -869,7 +879,7 @@ roadMat.onBeforeCompile = sh => {
 const townAt = (x, y) => { let n = 0; for (const b of bgrid.near(x, y, 1)) if (Math.hypot(b.x - x, b.y - y) < 70 && ++n >= 3) return true; return false; };
 { const P = [], I = [], kerbMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .9 });
   kerbMat.onBeforeCompile = sh => { sh.vertexShader = 'varying vec3 vKW;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vKW = (modelMatrix * vec4(transformed, 1.)).xyz;'); sh.fragmentShader = 'varying vec3 vKW;\n' + sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n  float kc = mod(floor(vKW.x * .9) + floor(vKW.z * .9), 2.);\n  diffuseColor.rgb *= mix(vec3(.82, .82, .8), vec3(.05, .055, .06), kc);'); };
-  for (const w of roads) if (!isTrunk(w) && w.t !== 'R') { const pts = densify(w.p, 6); let run = []; const flush = () => { if (run.length > 1) ribbon(run, (w.rw || RW[w.t]) + .9, (x, z) => H(x, z) + RY[w.t] - .02 + (w.lift ? liftOf(w, x, z) : 0), P, I, false); run = []; }; for (let i = 0; i < pts.length; i++) { if (townAt(pts[i][0], pts[i][1])) run.push(pts[i]); else { if (run.length) run.push(pts[i]); flush(); } } flush(); }
+  for (const w of roads) if (!isTrunk(w) && w.t !== 'R') { const pts = densify(w.p, 6); let run = []; const flush = () => { if (run.length > 1) ribbon(run, (w.rw || RW[w.t]) + .9, (x, z) => H(x, z) + RY[w.t] - .02 + (w.lift ? liftOf(w, x, z) : 0), P, I, false); run = []; }; for (let i = 0; i < pts.length; i++) { if (townAt(pts[i][0], pts[i][1]) && !(w.r3 && R3.raised(w, pts[i][0], pts[i][1]))) run.push(pts[i]); else { if (run.length) run.push(pts[i]); flush(); } } flush(); }
   if (P.length) meshFrom(P, I, kerbMat); }
 // concrete power poles with overhead wires along town streets in Kuala Belait and Tutong (street photos show them there, not in Seria)
 { const poles = [], wire = [];
@@ -896,6 +906,7 @@ const townAt = (x, y) => { let n = 0; for (const b of bgrid.near(x, y, 1)) if (M
 roadMat.polygonOffset = true; roadMat.polygonOffsetFactor = -1; roadMat.polygonOffsetUnits = -2;
 const roadMatHW = new THREE.MeshStandardMaterial({ polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2, map: asphaltTex, color: new THREE.Color(1.32, 1.3, 1.26), roughness: .9, metalness: 0, envMapIntensity: .7 }); roadMatHW.onBeforeCompile = roadMat.onBeforeCompile;
 { const P = [], I = [], P2 = [], I2 = [], P3 = [], I3 = []; for (const w of roads) { const hw = isTrunk(w), nb = BRIDGE_V2 && (SEABR.includes(w) || w.navAp), yf = w.lift ? (x, z) => H(x, z) + RY[w.t] + liftOf(w, x, z) : (x, z) => H(x, z) + RY[w.t];
+    if (w.r3 && w.r3.tunnel) continue;
     if (!w.cut) { ribbon(densify(w.p, 6), (w.rw || RW[w.t]), yf, nb ? P3 : hw ? P2 : P, nb ? I3 : hw ? I2 : I, true); continue; }
     // a road that passes under a highway bridge: leave out the part that would lie on the highway
     let run = []; const pts = densify(w.p, 3), flush = () => { if (run.length > 1) ribbon(run, (w.rw || RW[w.t]), yf, P, I, false); run = []; };
@@ -905,10 +916,11 @@ const markMat = new THREE.MeshStandardMaterial({ color: L(0xe8e5da), roughness: 
 const yellowMat = new THREE.MeshStandardMaterial({ color: L(0xe3b81a), roughness: .6, envMapIntensity: .5, alphaMap: wearTex, alphaTest: .36 });
 {
   const W0 = { P: [], I: [] }, WC = { P: [], I: [] }, Y = { P: [], I: [] }; let curW = null; // WC: fresh, unworn paint on the new bridge
-  const dashes = (o, pts, off, wid, y, dash, gap) => { let carry = 0; for (let i = 1; i < pts.length; i++) { const [ax, ay] = pts[i - 1], [bx, by] = pts[i]; const len = Math.hypot(bx - ax, by - ay); if (len < .01) continue; const ux = (bx - ax) / len, uy = (by - ay) / len, nx = -uy, ny = ux; let s = carry; while (s < len) { const e = Math.min(len, s + dash); if (e > s && !(curW.ramp ? onRoadAny(ax + ux * (s + e) / 2 + nx * off, ay + uy * (s + e) / 2 + ny * off, curW, .6) : onOtherRoad(ax + ux * (s + e) / 2 + nx * off, ay + uy * (s + e) / 2 + ny * off, curW, -.3))) { let e2 = e; if (gap === 0 && !curW.ramp && off !== 0) { const sd = Math.sign(off), mx = ax + ux * (s + e) / 2 + nx * (off + sd * 1.8), my = ay + uy * (s + e) / 2 + ny * (off + sd * 1.8); for (const sg of segs.near(mx, my, 0)) if (sg.wid.ramp && sg.wid !== curW && segDist(sg, mx, my).d < sg.w / 2 + .3) { e2 = s + Math.min(3, e - s); break; } } /* where a slip road joins alongside, its edge line is broken so cars can cross it */ ribbon([[ax + ux * s + nx * off, ay + uy * s + ny * off], [ax + ux * e2 + nx * off, ay + uy * e2 + ny * off]], wid, y, o.P, o.I); } s += dash + gap; } carry = gap === 0 ? 0 : s - len; } };
+  const dashes = (o, pts, off, wid, y, dash, gap) => { let carry = 0; for (let i = 1; i < pts.length; i++) { const [ax, ay] = pts[i - 1], [bx, by] = pts[i]; const len = Math.hypot(bx - ax, by - ay); if (len < .01) continue; const ux = (bx - ax) / len, uy = (by - ay) / len, nx = -uy, ny = ux; let s = carry; while (s < len) { const e = Math.min(len, s + dash); if (e > s && !(curW.r3 ? R3.over(ax + ux * (s + e) / 2 + nx * off, ay + uy * (s + e) / 2 + ny * off, curW, segs, segDist, curW.slip ? .6 : -.3) : curW.ramp ? onRoadAny(ax + ux * (s + e) / 2 + nx * off, ay + uy * (s + e) / 2 + ny * off, curW, .6) : onOtherRoad(ax + ux * (s + e) / 2 + nx * off, ay + uy * (s + e) / 2 + ny * off, curW, -.3))) { let e2 = e; if (gap === 0 && !curW.ramp && off !== 0) { const sd = Math.sign(off), mx = ax + ux * (s + e) / 2 + nx * (off + sd * 1.8), my = ay + uy * (s + e) / 2 + ny * (off + sd * 1.8); for (const sg of segs.near(mx, my, 0)) if (sg.wid.ramp && sg.wid !== curW && segDist(sg, mx, my).d < sg.w / 2 + .3) { e2 = s + Math.min(3, e - s); break; } } /* where a slip road joins alongside, its edge line is broken so cars can cross it */ ribbon([[ax + ux * s + nx * off, ay + uy * s + ny * off], [ax + ux * e2 + nx * off, ay + uy * e2 + ny * off]], wid, y, o.P, o.I); } s += dash + gap; } carry = gap === 0 ? 0 : s - len; } };
   for (const w of roads) {
     curW = w; const W = BRIDGE_V2 && (w.sea || w.navAp) ? WC : W0; const ry = RY[w.t] + .04, y = w.lift ? (x, z) => H(x, z) + ry + liftOf(w, x, z) : (x, z) => H(x, z) + ry, h = (w.rw || RW[w.t]) / 2 - .45;
     // a highway carriageway: hard shoulder on the left, two lanes, a thin strip by the median (left is -n here)
+    if (w.r3) { R3.paint(w, (off, wid, dash, gap, to) => dashes(to || W, w.p, off, wid, y, dash, gap)); continue; }
     if (w.ramp) { dashes(W, w.p, h, .2, y, 6, 0); dashes(W, w.p, -h, .2, y, 6, 0); }
     else if (isTrunk(w)) { if (w.lanes >= 3) { dashes(W, w.p, -5, .2, y, 6, 0); dashes(W, w.p, -1.97, .16, y, 3, 7); dashes(W, w.p, 1.07, .16, y, 3, 7); } else { dashes(W, w.p, -3.2, .2, y, 6, 0); dashes(W, w.p, .45, .16, y, 3, 7); } dashes(W, w.p, 4.1, .2, y, 6, 0);
       let next = 300 + ((w.p[0][0] * 7 + w.p[0][1] * 3) % 500 + 500) % 500, run = 0;
@@ -930,7 +942,7 @@ if (OVER.length) {
   for (const w of new Set(OVER.map(o => o.w))) {
     const pts = densify(w.p, 3), hw = (w.rw || RW[w.t]) / 2 + .2, dy = (x, z) => H(x, z) + RY[w.t] + liftOf(w, x, z); let prev = null, pc = 0;
     for (let i = 0; i < pts.length; i++) { const [x, y] = pts[i], lf = liftOf(w, x, y); if (lf < .3) { prev = null; continue; }
-      const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / l, ny = (b[0] - a[0]) / l, top = dy(x, y), bot = top - Math.min(lf, 1.2);
+      const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / l, ny = (b[0] - a[0]) / l, top = dy(x, y), bot = w.r3 && !w.bridge ? top - lf - .35 : top - Math.min(lf, 1.2);
       const cur = { L: [x + nx * hw, y + ny * hw], R: [x - nx * hw, y - ny * hw], top, bot, x, y, nx, ny };
       // no tall wall between two decks that run side by side at the same height (the two carriageways): only a low centre barrier there
       for (const [k, sg] of [['L', 1], ['R', -1]]) { const ox = x + nx * sg * (hw + 2.5), oy = y + ny * sg * (hw + 2.5); let side = false; for (const o2 of segs.near(ox, oy, 0)) { if (o2.wid === w || !(o2.wid.lift || o2.wid.sea)) continue; if (segDist(o2, ox, oy).d < o2.w / 2 + .5 && Math.abs(H(ox, oy) + RY[o2.wid.t] + liftOf(o2.wid, ox, oy) - top) < 1.2) { side = true; break; } } cur[k + 'm'] = side; if (side) { let g = hw; for (let t = hw + .5; t <= hw + 2.6; t += .5) { const gx = x + nx * sg * t, gy = y + ny * sg * t; let on = false; for (const o3 of segs.near(gx, gy, 0)) if (o3.wid !== w && (o3.wid.lift || o3.wid.sea) && segDist(o3, gx, gy).d < o3.w / 2) { on = true; break; } if (on) break; g = t; } cur[k + 'g'] = g; } /* fill only the gap up to where the next deck's road starts */ { const ex = x + nx * sg * hw, ey = y + ny * sg * hw; let inside = false; for (const o2 of segs.near(ex, ey, 0)) { if (o2.wid === w || !(o2.wid.lift || o2.wid.sea)) continue; if (segDist(o2, ex, ey).d < o2.w / 2 - .4 && Math.abs(H(ex, ey) + RY[o2.wid.t] + liftOf(o2.wid, ex, ey) - top) < 1.2) { inside = true; break; } } cur[k + 'in'] = inside; } }
@@ -940,12 +952,13 @@ if (OVER.length) {
         for (const k of ['L', 'R']) { const p0 = prev[k], p1 = cur[k]; if (cur[k + 'in'] || prev[k + 'in']) continue; /* where two decks merge or overlap, no wall across the road */ if (cur[k + 'm'] && prev[k + 'm']) { quad([p0[0], prev.top - .05, p0[1]], [p0[0], prev.top + .55, p0[1]], [p1[0], cur.top - .05, p1[1]], [p1[0], cur.top + .55, p1[1]]); continue; } quad([p0[0], prev.bot, p0[1]], [p0[0], prev.top + .9, p0[1]], [p1[0], cur.bot, p1[1]], [p1[0], cur.top + .9, p1[1]]); }
         if (lf > 1.4) quad([prev.L[0], prev.bot, prev.L[1]], [prev.R[0], prev.bot, prev.R[1]], [cur.L[0], cur.bot, cur.L[1]], [cur.R[0], cur.bot, cur.R[1]]); }
       prev = cur;
-      if (lf > 3 && ++pc % 5 === 0) { let clear = true; for (const sg of segs.near(x, y, 1)) if (sg.wid !== w && segDist(sg, x, y).d < sg.w / 2 + 1.2) { clear = false; break; } if (clear) piers.push([x, y, H(x, y), bot, Math.atan2(ny, nx)]); } } }
+      if (lf > 3 && !(w.r3 && !w.bridge) && ++pc % 5 === 0) { let clear = true; for (const sg of segs.near(x, y, 1)) if (sg.wid !== w && segDist(sg, x, y).d < sg.w / 2 + 1.2) { clear = false; break; } if (clear) piers.push([x, y, H(x, y), bot, Math.atan2(ny, nx)]); } } }
   meshFrom(P, I, conc).castShadow = true; if (FP.length) meshFrom(FP, FI, new THREE.MeshStandardMaterial({ color: L(0x8a8d90), roughness: .9, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }));
   if (piers.length) { const g = new THREE.BoxGeometry(1, 1, 1); g.translate(0, .5, 0); const im = new THREE.InstancedMesh(g, conc, piers.length), m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
     piers.forEach(([x, y, g0, b, a], i) => { q.setFromEuler(e.set(0, -a, 0)); m.compose(new THREE.Vector3(x, g0 - .3, y), q, new THREE.Vector3(5.5, b - g0 + .3, .9)); im.setMatrixAt(i, m); }); im.castShadow = true; im.frustumCulled = false; scene.add(im); }
 }
 
+if (R3) R3.dig({ THREE, scene, H, RY, segs, segDist, densify, meshFrom, terrTiles, groundMat, grassTex, asphaltTex, markMat, L, span: TERR ? TERR.span : 0 });
 // ---------- the Temburong Bridge's towers: white pointed arches over both carriageways, a slot window, a gold crescent on top ----------
 if (SEABR.length && PK.ok('temburong') && !BRIDGE_V2) {
   const near = (w, x, y) => { let best = null; const pts = densify(w.p, 20); for (let i = 1; i < pts.length; i++) { const d = Math.hypot(pts[i][0] - x, pts[i][1] - y); if (!best || d < best.d) best = { d, x: pts[i][0], y: pts[i][1], a: Math.atan2(pts[i][1] - pts[i - 1][1], pts[i][0] - pts[i - 1][0]) }; } return best; };
@@ -1356,16 +1369,17 @@ const updateGrass = (x, y) => { const i0 = Math.floor(x / GT), j0 = Math.floor(y
 
 // is (x, y) clear of every road surface, by margin m? (no exceptions at corners or road ends)
 const ISLANDS = roads.filter(w => w.ring && w.p.length > 3 && Math.hypot(w.p[0][0] - w.p[w.p.length - 1][0], w.p[0][1] - w.p[w.p.length - 1][1]) < 2).map(w => { const cx = w.p.reduce((a, q) => a + q[0], 0) / w.p.length, cy = w.p.reduce((a, q) => a + q[1], 0) / w.p.length; return { cx, cy, r: Math.max(...w.p.map(q => Math.hypot(q[0] - cx, q[1] - cy))) + (w.rw || RW[w.t]) / 2 + 2 }; });
+if (R3) ISLANDS.push(...R3.islands());
 const inIsland = (x, y) => ISLANDS.some(I => Math.hypot(x - I.cx, y - I.cy) < I.r);
 const offRoad = (x, y, m) => { for (const sg of segs.near(x, y, 1)) if (segDist(sg, x, y).d < sg.w / 2 + m) return false; return true; };
 // ---------- the median between the two highway carriageways: its centre line, a steel barrier along it ----------
 // the carriageways are mapped as two lines usually 10 to 16 m apart, so the strip between them is narrow
 const MED = [], medGrid = new Grid(40), railGrid = new Grid(40);
 {
-  for (const w of roads) { if (!isTrunk(w) || w.sea || w.navAp || w.ramp || w.p[w.p.length - 1][0] <= w.p[0][0]) continue; const pts = densify(w.p, 4); let run = [];
+  for (const w of roads) { if (!isTrunk(w) || w.sea || w.navAp || w.ramp || w.slip || w.p[w.p.length - 1][0] <= w.p[0][0]) continue; const pts = densify(w.p, 4); let run = [];
     const flush = () => { if (run.length > 4) MED.push(run); run = []; };
-    for (let i = 0; i < pts.length; i++) { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, ux = (b[0] - a[0]) / l, uy = (b[1] - a[1]) / l, [x, y] = pts[i];
-      let best = null; for (const sg of segs.near(x, y, 1)) { if (!sg.trunk || sg.wid === w) continue; const sl = Math.hypot(sg.bx - sg.ax, sg.by - sg.ay) || 1; if (((sg.bx - sg.ax) * ux + (sg.by - sg.ay) * uy) / sl > -.85) continue; const q = segDist(sg, x, y); if (q.d > 11.4 && q.d < 30 && (!best || q.d < best.d)) best = q; }
+    for (let i = 0; i < pts.length; i++) { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, ux = (b[0] - a[0]) / l, uy = (b[1] - a[1]) / l, [x, y] = pts[i]; if (w.r3 && R3.raised(w, x, y)) { flush(); continue; }
+      let best = null; for (const sg of segs.near(x, y, 1)) { if (!sg.trunk || sg.wid === w || sg.wid.slip) continue; const sl = Math.hypot(sg.bx - sg.ax, sg.by - sg.ay) || 1; if (((sg.bx - sg.ax) * ux + (sg.by - sg.ay) * uy) / sl > -.85) continue; const q = segDist(sg, x, y); if (q.d > 11.4 && q.d < 30 && (!best || q.d < best.d)) best = q; }
       if (!best) { flush(); continue; }
       const mx = (x + best.px) / 2, my = (y + best.py) / 2; let ok = true;
       for (const sg of segs.near(mx, my, 1)) { if (ghost(sg, mx, my)) continue; const d = segDist(sg, mx, my).d; if (d < sg.w / 2 + (sg.trunk ? .4 : 3)) { ok = false; break; } }
@@ -1392,15 +1406,17 @@ const lampGlowMat = new THREE.MeshBasicMaterial({ map: glowTex, transparent: tru
   const spots = [];
   // twin-arm lamps on the median, one arm over each carriageway
   for (const run of MED) { let acc = 30; for (let i = 1; i < run.length; i++) { acc += Math.hypot(run[i][0] - run[i - 1][0], run[i][1] - run[i - 1][1]); if (acc < 60) continue; acc = 0; const [x, y, ox, oy] = run[i], a = Math.atan2(oy, ox); spots.push([x, y, a], [x, y, a + Math.PI]); } }
-  for (const w of roads) if ((w.t === 'P' || w.t === 'S') && !w.ring && !w.sea) { const hw = isTrunk(w), gap = hw ? 60 : 40; let acc = 0, side = 1; for (let i = 1; i < w.p.length; i++) { const [ax, ay] = w.p[i - 1], [bx, by] = w.p[i], len = Math.hypot(bx - ax, by - ay), ux = (bx - ax) / len, uy = (by - ay) / len; for (let s = gap - acc; s < len; s += gap) { side = hw ? 1 : -side; const off = (w.rw || RW[w.t]) / 2 + 1.3, x = ax + ux * s - uy * off * side, y = ay + uy * s + ux * off * side; if (!onWater(x, y) && !nearBuilding(x, y, 1) && offRoad(x, y, 1.8) && !(hw && nearMedian(x, y, 16)) && !inIsland(x, y)) spots.push([x, y, Math.atan2(ux * side, -uy * side)]); } acc = (acc + len) % gap; } }
+  for (const w of roads) if ((w.t === 'P' || w.t === 'S') && !w.ring && !w.sea) { const hw = isTrunk(w), gap = hw ? 60 : 40; let acc = 0, side = 1; for (let i = 1; i < w.p.length; i++) { const [ax, ay] = w.p[i - 1], [bx, by] = w.p[i], len = Math.hypot(bx - ax, by - ay), ux = (bx - ax) / len, uy = (by - ay) / len; for (let s = gap - acc; s < len; s += gap) { side = hw ? 1 : -side; const off = (w.rw || RW[w.t]) / 2 + 1.3, x = ax + ux * s - uy * off * side, y = ay + uy * s + ux * off * side; if (!(w.r3 && R3.raised(w, ax + ux * s, ay + uy * s)) && !onWater(x, y) && !nearBuilding(x, y, 1) && offRoad(x, y, 1.8) && !(hw && nearMedian(x, y, 16)) && !inIsland(x, y)) spots.push([x, y, Math.atan2(ux * side, -uy * side)]); } acc = (acc + len) % gap; } }
+  if (R3) R3.unlamp(spots);
   for (const [x, y] of spots) poleGrid.add({ x, y }, x, y, x, y);
+  if (R3) R3.lamps(spots);
   const steel = new THREE.MeshStandardMaterial({ color: L(0x8d9297), roughness: .5, metalness: .6 });
   const pole = new THREE.InstancedMesh((() => { const g = new THREE.CylinderGeometry(.09, .14, 8.5, 6); g.translate(0, 4.25, 0); return g; })(), steel, spots.length);
   const arm = new THREE.InstancedMesh((() => { const g = new THREE.BoxGeometry(1.8, .1, .1); g.translate(.9, 8.4, 0); return g; })(), steel, spots.length);
   const head = new THREE.InstancedMesh((() => { const g = new THREE.BoxGeometry(.7, .14, .3); g.translate(1.7, 8.3, 0); return g; })(), lampHeadMat, spots.length);
   const glow = new THREE.InstancedMesh((() => { const g = new THREE.PlaneGeometry(16, 16); g.rotateX(-Math.PI / 2); g.translate(2.6, .3, 0); return g; })(), lampGlowMat, spots.length);
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), one = new THREE.Vector3(1, 1, 1);
-  spots.forEach(([x, y, a], i) => { q.setFromEuler(e.set(0, -a, 0)); m.compose(new THREE.Vector3(x, H(x, y), y), q, one); for (const im of [pole, arm, head, glow]) im.setMatrixAt(i, m); });
+  spots.forEach(([x, y, a, z = 0], i) => { q.setFromEuler(e.set(0, -a, 0)); m.compose(new THREE.Vector3(x, H(x, y) + z, y), q, one); for (const im of [pole, arm, head, glow]) im.setMatrixAt(i, m); });
   for (const im of [pole, arm, head, glow]) { im.frustumCulled = false; scene.add(im); }
   pole.castShadow = true; glow.visible = false; scene.userData.lampGlow = glow;
 }
@@ -1492,7 +1508,7 @@ const LANDMARK = { water: null, arch: null, base: null };
 }
 
 // ---------- marker posts on rural verges (white with a red reflector) ----------
-{ const spots = []; for (const w of roads) if (w.t !== 'R') { const pts = w.p; let acc = 0; for (let i = 1; i < pts.length; i++) { const [ax, ay] = pts[i - 1], [bx, by] = pts[i], len = Math.hypot(bx - ax, by - ay); if (len < .1) continue; const ux = (bx - ax) / len, uy = (by - ay) / len; for (let s = 50 - acc; s < len; s += 50) for (const side of isTrunk(w) ? [-1] : [-1, 1]) { const off = (w.rw || RW[w.t]) / 2 + .9, x = ax + ux * s - uy * off * side, y = ay + uy * s + ux * off * side; if (!townAt(x, y) && clearSpot(x, y, .6, 1)) spots.push([x, y, Math.atan2(uy, ux)]); } acc = (acc + len) % 50; } }
+{ const spots = []; for (const w of roads) if (w.t !== 'R') { const pts = w.p; let acc = 0; for (let i = 1; i < pts.length; i++) { const [ax, ay] = pts[i - 1], [bx, by] = pts[i], len = Math.hypot(bx - ax, by - ay); if (len < .1) continue; const ux = (bx - ax) / len, uy = (by - ay) / len; for (let s = 50 - acc; s < len; s += 50) for (const side of isTrunk(w) ? [-1] : [-1, 1]) { const off = (w.rw || RW[w.t]) / 2 + .9, x = ax + ux * s - uy * off * side, y = ay + uy * s + ux * off * side; if (!(w.r3 && R3.raised(w, ax + ux * s, ay + uy * s)) && !townAt(x, y) && clearSpot(x, y, .6, 1)) spots.push([x, y, Math.atan2(uy, ux)]); } acc = (acc + len) % 50; } }
   const g = mergeGeos([[new THREE.BoxGeometry(.12, 1, .12), M4(0, .5, 0), L(0xf2f2ee)], [new THREE.BoxGeometry(.13, .16, .13), M4(0, .82, 0), L(0xd0202a)]]);
   const im = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .6 }), spots.length), m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), one = new THREE.Vector3(1, 1, 1);
   spots.forEach(([x, y, a], i) => { q.setFromEuler(e.set(0, -a, 0)); m.compose(new THREE.Vector3(x, H(x, y), y), q, one); im.setMatrixAt(i, m); }); im.frustumCulled = false; scene.add(im); }
@@ -1503,11 +1519,11 @@ const LANDMARK = { water: null, arch: null, base: null };
   const P = [], I = [], posts = [], okp = [];
   // a rail stops where another road crosses or joins: side roads keep a gap, slip roads and other carriageways must not be crossed
   const railOk = (x, y, w) => { if (onSite(x, y, 1.5)) return false; for (const sg of segs.near(x, y, 1)) { if (sg.wid === w || ghost(sg, x, y)) continue; const q = segDist(sg, x, y); if (q.d < sg.w / 2 + (sg.trunk ? .6 : 6)) return false; } return true; };
-  for (const w of roads) if (isTrunk(w) && !w.sea) {
+  for (const w of roads) if (isTrunk(w) && !w.sea && !w.slip) {
     const pts = densify(w.p, 4);
     for (const side of [1, -1]) {
-      const off = (RW.P / 2 + 1.1) * side, base = P.length / 3;
-      for (let i = 0; i < pts.length; i++) { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l, x = pts[i][0] + nx * off, y = pts[i][1] + ny * off, h = H(x, y); P.push(x, h + .5, y, x, h + .82, y); const o = railOk(x, y, w); okp.push(o); if (o) posts.push([x, y]); }
+      const off = ((w.r3 ? w.rw : RW.P) / 2 + 1.1) * side, base = P.length / 3;
+      for (let i = 0; i < pts.length; i++) { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l, x = pts[i][0] + nx * off, y = pts[i][1] + ny * off, h = H(x, y); P.push(x, h + .5, y, x, h + .82, y); const o = railOk(x, y, w) && !(w.r3 && (R3.raised(w, pts[i][0], pts[i][1]) || R3.taper(w, pts[i][0], pts[i][1]))); okp.push(o); if (o) posts.push([x, y]); }
       for (let i = 0; i < pts.length - 1; i++) { if (!okp[okp.length - pts.length + i] || !okp[okp.length - pts.length + i + 1]) continue; const q = base + i * 2; I.push(q, q + 1, q + 2, q + 1, q + 3, q + 2); const ax = P[q * 3], ay = P[q * 3 + 2], bx = P[(q + 2) * 3], by = P[(q + 2) * 3 + 2]; railGrid.add({ ax, ay, bx, by, w: 0 }, Math.min(ax, bx), Math.min(ay, by), Math.max(ax, bx), Math.max(ay, by)); }
     }
   }
@@ -1799,16 +1815,16 @@ startAt();
 // ---------- traffic (simple cars that follow the main roads, keeping left) ----------
 const routeOf = list => { const Lst = list.map(p => p.slice()); const eq = (p, q) => p[0] === q[0] && p[1] === q[1]; let merged = true; while (merged) { merged = false; outer: for (let i = 0; i < Lst.length; i++) for (let j = 0; j < Lst.length; j++) { if (i === j) continue; const a = Lst[i], b = Lst[j]; if (eq(a[a.length - 1], b[0])) { Lst[i] = a.concat(b.slice(1)); Lst.splice(j, 1); merged = true; break outer; } if (eq(a[a.length - 1], b[b.length - 1])) { Lst[i] = a.concat(b.slice(0, -1).reverse()); Lst.splice(j, 1); merged = true; break outer; } } } return Lst; };
 const plen = p => { let s = 0; for (let i = 1; i < p.length; i++) s += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); return s; };
-const routes = [];
+const routes = [], groads = R3 ? roads.filter(w => !w.r3) : roads; // the new roads have their own planner: joining roads by nearness would undo the map's own joins
 const mkRoute = (pts, oneway, w, speed) => { const cum = [0]; for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1])); routes.push({ pts, cum, len: cum[cum.length - 1], oneway, w, speed }); };
 // join highway pieces nose to tail, keeping their one-way direction
-{ const L2 = roads.filter(isTrunk).map(w => w.p.slice()), eq = (p, q) => Math.abs(p[0] - q[0]) < .6 && Math.abs(p[1] - q[1]) < .6; let m = true; while (m) { m = false; for (let i = 0; i < L2.length && !m; i++) for (let j = 0; j < L2.length; j++) if (i !== j && eq(L2[i][L2[i].length - 1], L2[j][0])) { const nx = L2[j]; const a = L2[i], hd = Math.atan2(a[a.length - 1][1] - a[a.length - 2][1], a[a.length - 1][0] - a[a.length - 2][0]), hn = Math.atan2(nx[1][1] - nx[0][1], nx[1][0] - nx[0][0]); if (Math.abs(Math.atan2(Math.sin(hn - hd), Math.cos(hn - hd))) > 1.2) continue; L2[i] = a.concat(nx.slice(1)); L2.splice(j, 1); m = true; break; } }
+{ const L2 = groads.filter(isTrunk).map(w => w.p.slice()), eq = (p, q) => Math.abs(p[0] - q[0]) < .6 && Math.abs(p[1] - q[1]) < .6; let m = true; while (m) { m = false; for (let i = 0; i < L2.length && !m; i++) for (let j = 0; j < L2.length; j++) if (i !== j && eq(L2[i][L2[i].length - 1], L2[j][0])) { const nx = L2[j]; const a = L2[i], hd = Math.atan2(a[a.length - 1][1] - a[a.length - 2][1], a[a.length - 1][0] - a[a.length - 2][0]), hn = Math.atan2(nx[1][1] - nx[0][1], nx[1][0] - nx[0][0]); if (Math.abs(Math.atan2(Math.sin(hn - hd), Math.cos(hn - hd))) > 1.2) continue; L2[i] = a.concat(nx.slice(1)); L2.splice(j, 1); m = true; break; } }
   for (const p of L2) mkRoute(p, true, RW.P, 27.8); }
-for (const p of routeOf(roads.filter(w => w.t === 'P' && !isTrunk(w)).map(w => w.p))) mkRoute(p, false, RW.P, 19.4);
-for (const p of routeOf(roads.filter(w => w.t === 'S').map(w => w.p))) if (plen(p) > 300) mkRoute(p, false, RW.S, 16.7);
-const aroutes = routes.slice(); { const n0 = routes.length; for (const p of routeOf(roads.filter(w => w.t === 'S').map(w => w.p))) if (plen(p) > 30 && plen(p) <= 300) mkRoute(p, false, RW.S, 13.9); for (const p of routeOf(roads.filter(w => w.t === 'T').map(w => w.p))) if (plen(p) > 30) mkRoute(p, false, RW.T, 13.9); for (const w of roads) if (w.t === 'R' && plen(w.p) > 12) mkRoute(w.p, false, RW.R, 11.1); aroutes.push(...routes.splice(n0)); }
-for (const p of routeOf(roads.filter(w => w.t === 'T').map(w => w.p))) if (plen(p) > 300) mkRoute(p, false, RW.T, 13.9);
-for (const w of roads) if (w.t === 'R' && plen(w.p) > 900) mkRoute(w.p, false, RW.R, 11.1);
+for (const p of routeOf(groads.filter(w => w.t === 'P' && !isTrunk(w)).map(w => w.p))) mkRoute(p, false, RW.P, 19.4);
+for (const p of routeOf(groads.filter(w => w.t === 'S').map(w => w.p))) if (plen(p) > 300) mkRoute(p, false, RW.S, 16.7);
+const aroutes = routes.slice(); { const n0 = routes.length; for (const p of routeOf(groads.filter(w => w.t === 'S').map(w => w.p))) if (plen(p) > 30 && plen(p) <= 300) mkRoute(p, false, RW.S, 13.9); for (const p of routeOf(groads.filter(w => w.t === 'T').map(w => w.p))) if (plen(p) > 30) mkRoute(p, false, RW.T, 13.9); for (const w of groads) if (w.t === 'R' && plen(w.p) > 12) mkRoute(w.p, false, RW.R, 11.1); aroutes.push(...routes.splice(n0)); }
+for (const p of routeOf(groads.filter(w => w.t === 'T').map(w => w.p))) if (plen(p) > 300) mkRoute(p, false, RW.T, 13.9);
+for (const w of groads) if (w.t === 'R' && plen(w.p) > 900) mkRoute(w.p, false, RW.R, 11.1);
 const posOn = (r, s, out) => { s = clamp(s, 0, r.len); let lo = 0, hi = r.cum.length - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (r.cum[m] <= s) lo = m; else hi = m; } const a = r.pts[lo], b = r.pts[hi], sl = r.cum[hi] - r.cum[lo] || 1, t = (s - r.cum[lo]) / sl; out.x = a[0] + (b[0] - a[0]) * t; out.y = a[1] + (b[1] - a[1]) * t; out.h = Math.atan2(b[1] - a[1], b[0] - a[0]); return out; };
 // a two-way road drawn on top of a highway carriageway (a duplicate line in the map data) would send traffic and auto drive head-on into highway cars: no cars on it
 { const onTrunk = (x, y) => { for (const sg of segs.near(x, y, 1)) if (sg.trunk && segDist(sg, x, y).d < 8) return true; return false; }, q = { x: 0, y: 0, h: 0 }, dup = r => { if (r.oneway || r.len > 3000) return false; let n = 0, on = 0; for (let t = 0; t <= r.len; t += 10) { posOn(r, t, q); n++; if (onTrunk(q.x, q.y)) on++; } return on >= n * .7; };
@@ -1893,6 +1909,7 @@ const SIGNS = { mats: [], list: [], tex: [] };
   if (document.fonts && document.fonts.load) Promise.all(['700 40px "Noto Naskh Arabic"', '700 40px "Barlow Semi Condensed"', '600 40px "Barlow Semi Condensed"'].map(f => document.fonts.load(f, 'لبوهراي Aa'))).then(() => { for (const [a, t] of SIGNS.tex) { a.draws.forEach(d => d()); t.needsUpdate = true; } }).catch(() => {});
 }
 
+if (R3) { R3.hand(routes); routes.push(...R3.lines()); }
 const traffic = [];
 // other cars' head and tail lights: glows that come on at night and in heavy rain
 const CARLIGHTS = { on: false, head: new THREE.SpriteMaterial({ map: glowTex, color: 0xfff1d8, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }),
@@ -1927,7 +1944,7 @@ function carryOn(c) { const r = c.r, atEnd = c.dir > 0 ? 1 : 0; posOn(r, atEnd ?
     if (dh > 1.2) continue; const sc = dh + (o.r.oneway === r.oneway ? 0 : .3) + Math.random() * .25; if (!best || sc < best.sc) best = { o, dir, sc }; }
   if (!best) return false; const over = Math.abs(c.dir > 0 ? c.s - r.len : c.s);
   c.r = best.o.r; c.dir = best.dir; c.s = best.dir > 0 ? Math.min(over, c.r.len) : Math.max(0, c.r.len - over); if (c.r.oneway !== r.oneway) c.lane = laneFor(c.r, false); return true; }
-const laneFor = (r, fast) => r.oneway ? (fast ? -2.275 : 1.375) : r.w / 4;
+const laneFor = (r, fast) => r.r3 ? R3.laneOf(r, fast) : r.oneway ? (fast ? -2.275 : 1.375) : r.w / 4;
 function respawnCar(c, nearMin = 380) {
   let best = null, tries = 0;
   const cands = [...spawnGrid.near(S.x, S.y, 3)];
@@ -1946,16 +1963,18 @@ function updateTraffic(dt) {
     let target = c.vt; const fx = Math.cos(c.h), fy = Math.sin(c.h);
     for (const o of traffic) { if (o === c || o.r !== r || o.dir !== c.dir || Math.abs(o.lane - c.lane) > 1) continue; const ds = (o.s - c.s) * c.dir; if (ds > 0 && ds < 60) target = Math.min(target, Math.max(0, o.v + (ds - 10 - c.v * .9) * .5)); }
     const px = S.x - c.x, py = S.y - c.y, ahead = px * fx + py * fy, side = Math.abs(-px * fy + py * fx);
-    if (ahead > 0 && ahead < 30 && side < 2.6) target = Math.min(target, Math.max(0, (ahead - 7) * .8));
+    if (!c.apart && ahead > 0 && ahead < 30 && side < 2.6) target = Math.min(target, Math.max(0, (ahead - 7) * .8));
     // give way to the player's car when our paths would cross in the next 2.5 s
     { const mvx = Math.cos(c.h) * c.v, mvy = Math.sin(c.h) * c.v, pvx = Math.cos(S.h) * S.v, pvy = Math.sin(S.h) * S.v, rx = S.x - c.x, ry = S.y - c.y, rvx = pvx - mvx, rvy = pvy - mvy, rv2 = rvx * rvx + rvy * rvy;
-      if (rx * rx + ry * ry < 1800 && rv2 > .5) { const tc = -(rx * rvx + ry * rvy) / rv2; if (tc > 0 && tc < 2.5 && Math.hypot(rx + rvx * tc, ry + rvy * tc) < 3.2 && rx * fx + ry * fy > -1) target = Math.min(target, Math.max(0, c.v - 9 * (2.6 - tc))); } }
-    { const sd = sigStop(c.x, c.y, c.h, 70); if (sd < 70 && (sd > c.v * c.v / 8 - 1 || c.v < 4)) target = Math.min(target, Math.max(0, sd * .5)); }
+      if (!c.apart && rx * rx + ry * ry < 1800 && rv2 > .5) { const tc = -(rx * rvx + ry * rvy) / rv2; if (tc > 0 && tc < 2.5 && Math.hypot(rx + rvx * tc, ry + rvy * tc) < 3.2 && rx * fx + ry * fy > -1) target = Math.min(target, Math.max(0, c.v - 9 * (2.6 - tc))); } }
+    { const sd = c.r.r3 && Math.abs(c.z3 || 0) > 2 ? 99 : sigStop(c.x, c.y, c.h, 70); if (sd < 70 && (sd > c.v * c.v / 8 - 1 || c.v < 4)) target = Math.min(target, Math.max(0, sd * .5)); }
+    if (c.r.r3) target = Math.min(target, R3.gap(c, traffic, S));
     if (c.wait > 0) { c.wait -= dt; target = 0; }
     if (c.slowT > 0) { c.slowT -= dt; target = Math.min(target, c.crashed ? 0 : 8); }
     c.v += clamp(target - c.v, -9 * dt, 3 * dt);
     c.s += c.v * dt * c.dir;
-    if (c.s > r.len || c.s < 0) {
+    if (r.r3) { if (!R3.drive(c)) { if (!respawnCar(c, 250)) { c.s = clamp(c.s, 0, c.r.len); c.v = 0; } continue; } }
+    else if (c.s > r.len || c.s < 0) {
       if (carryOn(c)) { if (c.r.oneway && c.lane === undefined) c.lane = laneFor(c.r, false); }
       else if (r.oneway) { if (!respawnCar(c, 250)) { c.s = r.len; c.v = 0; } continue; }
       else { c.dir = -c.dir; c.s = clamp(c.s, 0, r.len); c.hs = null; }
@@ -1963,9 +1982,9 @@ function updateTraffic(dt) {
     posOn(c.r, c.s, tp);
     const h = c.dir > 0 ? tp.h : tp.h + Math.PI, lane = c.lane;
     if (c.hs === null) c.hs = h; let dh = Math.atan2(Math.sin(h - c.hs), Math.cos(h - c.hs)); c.hs += dh * Math.min(1, dt * 4);
-    c.x = tp.x + Math.sin(h) * lane; c.y = tp.y - Math.cos(h) * lane; c.h = c.hs;
+    c.x = tp.x + Math.sin(h) * lane; c.y = tp.y - Math.cos(h) * lane; c.h = c.hs; if (c.r.r3) R3.ease(c, dt);
     const far = Math.hypot(c.x - camera.position.x, c.y - camera.position.z) > (MOBILE ? 650 : 1100); c.under = !c.r.oneway && XCUT.length > 0 && nearXcut(c.x, c.y, 16); c.car.grp.visible = !far && !c.under;
-    if (!far) { c.car.grp.position.set(c.x, H(c.x, c.y) + liftHere(c.x, c.y, c.h) + .1, c.y); const sl = c.car.spec.L / 2, fx2 = Math.cos(c.h), fy2 = Math.sin(c.h); c.car.grp.quaternion.setFromEuler(eTmp.set(0, -c.h, Math.atan2(H(c.x + fx2 * sl, c.y + fy2 * sl) - H(c.x - fx2 * sl, c.y - fy2 * sl), c.car.spec.L), 'YZX')); for (const w of c.car.wheels) w.children[0].rotation.z -= c.v * dt / c.car.spec.r; }
+    if (!far) { c.car.grp.position.set(c.x, H(c.x, c.y) + (c.r.r3 ? c.z3 || 0 : liftHere(c.x, c.y, c.h)) + .1, c.y); const sl = c.car.spec.L / 2, fx2 = Math.cos(c.h), fy2 = Math.sin(c.h); c.car.grp.quaternion.setFromEuler(eTmp.set(0, -c.h, Math.atan2(H(c.x + fx2 * sl, c.y + fy2 * sl) - H(c.x - fx2 * sl, c.y - fy2 * sl) + (c.r.r3 ? R3.tilt(c, sl) : 0), c.car.spec.L), 'YZX')); for (const w of c.car.wheels) w.children[0].rotation.z -= c.v * dt / c.car.spec.r; }
   }
 }
 
@@ -2311,7 +2330,7 @@ function cycleCam() { S.cam = (S.cam + 1) % 5; camLabel(); camSnap = true; }
 function cruiseOff() { if (S.cruise) { S.cruise = 0; showCruise(); } }
 function toggleCruise() { if (S.cruise) S.cruise = 0; else { const v = Math.round(Math.max(S.v * 3.6, +$('cruR').value) / 5) * 5; $('cruR').value = clamp(v, 20, 200); S.cruise = +$('cruR').value / 3.6; } showCruise(); }
 function showCruise() { $('bCru').setAttribute('aria-pressed', !!S.cruise); $('qCruise').setAttribute('aria-pressed', !!S.cruise); $('iCru').classList.toggle('on', !!S.cruise); $('cruV').textContent = $('cruR').value + ' km/h'; }
-function backToRoad() { if (S.dmg > 0 || S.hits) toast('Repaired and back on the road'); S.dmg = 0; $('iDmg').classList.remove('on'); setAuto(false); let r = null; for (let rad = 1; rad < 40 && !r; rad += 3) r = nearest(segs, S.x, S.y, rad); if (!r) return startAt(); const s = r.s; let h = Math.atan2(s.by - s.ay, s.bx - s.ax); if (Math.cos(h - S.h) < 0) h += Math.PI; S.x = r.px + Math.sin(h) * s.w / 4; S.y = r.py - Math.cos(h) * s.w / 4; S.h = h; S.v = 0; S.steer = 0; cruiseOff(); camSnap = true; closeSheet(); }
+function backToRoad() { if (S.dmg > 0 || S.hits) toast('Repaired and back on the road'); S.dmg = 0; $('iDmg').classList.remove('on'); setAuto(false); if (R3) { const q = R3.back(S); if (q) { S.x = q.x; S.y = q.y; S.h = q.h; S.v = 0; S.steer = 0; cruiseOff(); camSnap = true; closeSheet(); return; } } let r = null; for (let rad = 1; rad < 40 && !r; rad += 3) r = nearest(segs, S.x, S.y, rad); if (!r) return startAt(); const s = r.s; let h = Math.atan2(s.by - s.ay, s.bx - s.ax); if (Math.cos(h - S.h) < 0) h += Math.PI; S.x = r.px + Math.sin(h) * s.w / 4; S.y = r.py - Math.cos(h) * s.w / 4; S.h = h; S.v = 0; S.steer = 0; cruiseOff(); camSnap = true; closeSheet(); }
 $('bCam').onclick = cycleCam; $('bCru').onclick = toggleCruise; $('bRst').onclick = backToRoad;
 const closeSheet = () => { $('sheet').classList.remove('show'); $('bMenu').setAttribute('aria-expanded', 'false'); };
 const togglePanel = (id, btn) => { const on = $(id).classList.toggle('show'); if (btn) $(btn).setAttribute('aria-expanded', on); return on; };
@@ -2612,6 +2631,11 @@ const BOARD = {}; // where the red name board stands, for the stores that have a
 let route = null, routeDirty = true; document.body.classList.add('ingarage');
 // what's new: newest first; a dot shows on the front page until the latest one has been read
 const NEWS = [
+  { v: '2026-12-26h', date: '26 Dec 2026, night', title: 'Bandar is open again, with new roads', items: [
+    'The roads in and around Bandar are rebuilt from the real map: junctions join up, flyovers rise and the Kiarong underpass goes under.',
+    'The 5 Bandar trips are open again: the town drive, and to and from Kuala Belait and Bangar.',
+    'Auto drive follows the real turn rules and one-way roads in Bandar.',
+    'Flyover and underpass heights are estimates. If a road looks wrong, tell us where.'] },
   { v: '2026-12-26g', date: '26 Dec 2026, night', title: 'A clearer view of the road', items: [
     'With the phone held sideways, the road name and the next turn are now two slim lines at the top, so they no longer cover the road ahead.'] },
   { v: '2026-12-26f', date: '26 Dec 2026, evening', title: 'Temburong Bridge trips are back', items: [
@@ -2697,7 +2721,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.se
   check(); setInterval(check, 180000); document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); }); }
 // Bandar is being rebuilt: its routes stay listed but can't be picked until the new Bandar is ready. Set to false to open them again.
 const BANDAR_CLOSED = true;
-if (BANDAR_CLOSED) for (const r of ROUTES) if (r.from === 'bandar' || r.to === 'bandar') { r.soon = true; r.sub = 'Bandar is being rebuilt. Back soon.'; }
+if (BANDAR_CLOSED && !(R3 && ROADS3.bsb)) for (const r of ROUTES) if (r.from === 'bandar' || r.to === 'bandar') { r.soon = true; r.sub = 'Bandar is being rebuilt. Back soon.'; }
 // the two Temburong Bridge trips are closed while the bridge is improved; the Bangar town drive stays open. Set to false to open them again.
 const BRIDGE_CLOSED = false;
 if (BRIDGE_CLOSED) for (const r of ROUTES) if (r.id === 'bridge-bangar' || r.id === 'bangar-bridge') { r.soon = true; r.sub = 'The Temburong Bridge is being improved. Back soon.'; }
@@ -2727,6 +2751,7 @@ drawRoutes(S.route);
 const RMC = {};
 function routePath(r) { if (!r || !r.to) return null; const A = r.from ? PLACES[r.from] : PLACES.seria, B = PLACES[r.to]; if (!A || !B) return null;
   let best = null, bd = 1e9; for (const rr of aroutes) for (let q = 0; q < rr.pts.length; q++) { const d = Math.hypot(rr.pts[q][0] - A.x, rr.pts[q][1] - A.y); if (d < bd) { bd = d; best = { r: rr, s: rr.cum[q] }; } }
+  if (R3 && R3.g) { const q = R3.nearRoad(A.x, A.y, 300); if (q && q.d < bd) best = { r: q.r, s: q.s }; }
   let plan = null; if (best) { const sd = AP.dir; for (const dir of [1, -1]) { AP.dir = dir; try { plan = navPlan(best.r, best.s, r.to); } catch (_) { plan = null; } if (plan) break; } AP.dir = sd; }
   if (!plan) return [[A.x, A.y], [B.x, B.y]];
   const pts = [[A.x, A.y]], q = { x: 0, y: 0, h: 0 }; for (const L of plan) { const n = Math.max(1, Math.ceil(Math.abs(L.s1 - L.s0) / 50)); for (let k = 0; k <= n; k++) { posOn(L.r, L.s0 + (L.s1 - L.s0) * k / n, q); pts.push([q.x, q.y]); } } pts.push([B.x, B.y]); return pts; }
@@ -2801,7 +2826,7 @@ $('pmX').onclick = () => { $('pmSheet').hidden = true; };
 { const told = new Set(); setInterval(() => { if (!window.S || $('garage') && !$('garage').hidden) return; const a = areaOf(S.x, S.y); if (!PK.ok(a) && !told.has(a)) { told.add(a); toast(PACK_NAMES[a] + ' isn\'t downloaded, so its buildings are missing. Download it from Choose your road.', 5); } }, 3000); }
 // put the car on the road nearest a place, pointing toward another place
 function placeOn(k, toward) {
-  const P = PLACES[k], T = toward && PLACES[toward]; let best = null;
+  const P = PLACES[k], T = toward && PLACES[toward]; let best = null; if (R3) { const q = R3.start(P, T); if (q) { S.h = q.h; S.x = q.x; S.y = q.y; S.v = 0; S.cruise = 0; camSnap = true; bldT = 0; return; } }
   for (const w of roads) if (w.t !== 'R' && (!P.trunk || isTrunk(w))) for (let i = 1; i < w.p.length; i++) { const [ax, ay] = w.p[i - 1], [bx, by] = w.p[i], q = segDist({ ax, ay, bx, by }, P.x, P.y), l = Math.hypot(bx - ax, by - ay); if ((P.trunk || isTrunk(w)) && T && ((bx - ax) * (T.x - ax) + (by - ay) * (T.y - ay)) < 0) continue; if (l > 40 && (!best || q.d < best.d)) best = { d: q.d, ax, ay, bx, by, px: q.px, py: q.py }; }
   if (!best) return;
   let h = Math.atan2(best.by - best.ay, best.bx - best.ax);
@@ -2846,7 +2871,7 @@ const AP = { r: null, s: 0, dir: 1, lo: null, lt: 1.375, lead: 0, plan: null, le
 function apFindFrom(r0) { posOn(r0, AP.dir > 0 ? r0.len : 0, apP); const h0 = AP.dir > 0 ? apP.h : apP.h + Math.PI, x0 = apP.x, y0 = apP.y; let best = null;
   for (const r of aroutes) { if (r === r0) continue; for (let s = 0; s <= r.len; s += 6) { posOn(r, s, apQ); const d = Math.hypot(apQ.x - x0, apQ.y - y0); if (d > 45) continue; for (const dir of r.oneway ? [1] : [1, -1]) { const h = dir > 0 ? apQ.h : apQ.h + Math.PI, dh = Math.abs(Math.atan2(Math.sin(h - h0), Math.cos(h - h0))); if (dh > 1.7) continue; const sc = d + dh * 20; if (!best || sc < best.sc) best = { r, s, dir, sc }; } } }
   return best; }
-function apFind(rad = 30) { let best = null; for (const r of aroutes) for (let s = 0; s <= r.len; s += 6) { posOn(r, s, apP); const d = Math.hypot(apP.x - S.x, apP.y - S.y); if (d > rad || (best && d >= best.d)) continue; let dir = Math.cos(apP.h - S.h) >= 0 ? 1 : -1; if (r.oneway && dir < 0) continue; best = { d, r, s, dir }; } return best; }
+function apFind(rad = 30) { let best = R3 ? R3.find(S, rad) : null; for (const r of aroutes) for (let s = 0; s <= r.len; s += 6) { posOn(r, s, apP); const d = Math.hypot(apP.x - S.x, apP.y - S.y); if (d > rad || (best && d >= best.d)) continue; let dir = Math.cos(apP.h - S.h) >= 0 ? 1 : -1; if (r.oneway && dir < 0) continue; best = { d, r, s, dir }; } return best; }
 // ---------- the way to a place over the auto-drive roads: junction graph + Dijkstra, driven as legs ----------
 const NAVG = { built: false, nodes: [], adj: [], byRoute: [] };
 function navBuild() {
@@ -2870,7 +2895,7 @@ function navBuild() {
 }
 // plan legs from (r, s, dir allowed) to place k: [{ r, s0, s1, dir }]
 // a plan that doubles back on itself at a junction (two sides of a slip-road triangle) cannot be driven: plan again without that join, and keep it if it is not much longer
-function navPlan(r0, s0, k, big) { let ban = new Set(), p = navPlan0(r0, s0, k, big, ban), c0 = p && p.cost;
+function navPlan(r0, s0, k, big) { if (R3) { siteGet(k); return R3.plan(r0, s0, k); } let ban = new Set(), p = navPlan0(r0, s0, k, big, ban), c0 = p && p.cost;
   for (let t = 0; p && t < 4; t++) { const hp = p.hair; if (!hp) break; ban.add(hp); const q = navPlan0(r0, s0, k, big, ban); if (!q || q.cost > c0 * 1.25 + 400) break; p = q; }
   return p; }
 function navPlan0(r0, s0, k, big, ban) {
@@ -2902,6 +2927,7 @@ function navPlan0(r0, s0, k, big, ban) {
   const hq = { x: 0, y: 0, h: 0 }; for (let k2 = 1; k2 < out.length; k2++) { const a = out[k2 - 1], b = out[k2]; if (!b.via) continue; posOn(a.r, clamp(a.s1 - a.dir * 3, 0, a.r.len), hq); const h1 = hq.h + (a.dir < 0 ? Math.PI : 0); posOn(b.r, clamp(b.s0 + b.dir * 3, 0, b.r.len), hq); const h2 = hq.h + (b.dir < 0 ? Math.PI : 0); if (Math.cos(h2 - h1) < -.6) { out.hair = b.via; break; } }
   return out;
 }
+if (R3) R3.nav({ aroutes, NAVG, navBuild, PLACES, AP, S, H, traffic, driveTo, setAuto, get NAV() { return NAV; }, get route() { return route; } });
 // where the plan is d metres ahead of the car: point and heading on the current or a later leg
 function planAt(d, out) {
   let li = AP.leg, s = AP.s, rem = d;
@@ -2914,15 +2940,15 @@ const siteWay = {}; // the path in game metres, one point a metre; e: the first 
 function siteGet(k) { if (!SITE[k] || !PLACES[k] || !PLACES[k].inMap) return null; let w = siteWay[k]; if (w) return w.r ? w : null; const q = SITE[k]; w = siteWay[k] = { k, W: densify(q.lane, 1).map(p => siteW(q, p)), e: 0, stop: 0, x: 0, r: null, s: 0, o: null };
   const off = ([x, y]) => { const n = nearest(segs, x, y, 1); return !n || n.d > n.s.w / 2 + 2; }, n = w.W.length; while (w.e < n - 1 && !off(w.W[w.e])) w.e++; w.x = n - 1; while (w.x > 0 && !off(w.W[w.x])) w.x--;
   const [px, py] = siteW(q, q.stop); let bd = 1e9; w.W.forEach(([x, y], i) => { const d = Math.hypot(x - px, y - py); if (d < bd) { bd = d; w.stop = i; } });
-  const [gx, gy] = w.W[0], P = { x: 0, y: 0, h: 0 }; bd = 40; for (const r of aroutes) for (let i = 1; i < r.pts.length; i++) { const [ax, ay] = r.pts[i - 1], [bx, by] = r.pts[i], d = segDist({ ax, ay, bx, by }, gx, gy); if (d.d >= bd) continue; const s = r.cum[i - 1] + d.t * Math.hypot(bx - ax, by - ay); posOn(r, s, P); if (r.oneway && Math.cos(P.h - Math.atan2(w.W[6][1] - gy, w.W[6][0] - gx)) < 0) continue; bd = d.d; w.r = r; w.s = s; }
-  const out = w.W[n - 1], ho = Math.atan2(out[1] - w.W[n - 6][1], out[0] - w.W[n - 6][0]); bd = 40; for (const r of aroutes) for (let i = 1; i < r.pts.length; i++) { const [ax, ay] = r.pts[i - 1], [bx, by] = r.pts[i], d = segDist({ ax, ay, bx, by }, out[0], out[1]); if (d.d >= bd) continue; const s = r.cum[i - 1] + d.t * Math.hypot(bx - ax, by - ay); posOn(r, s, P); const dir = Math.cos(P.h - ho) >= 0 ? 1 : -1; if (r.oneway && dir < 0) continue; bd = d.d; w.o = { r, s, dir }; }
-  if (w.r) PLACES[k].gate = { x: gx, y: gy }; return w.r ? w : null; }
+  const [gx, gy] = w.W[0], P = { x: 0, y: 0, h: 0 }; bd = 40; for (const r of R3 ? aroutes.concat(R3.roadsNear(gx, gy)) : aroutes) for (let i = 1; i < r.pts.length; i++) { const [ax, ay] = r.pts[i - 1], [bx, by] = r.pts[i], d = segDist({ ax, ay, bx, by }, gx, gy); if (d.d >= bd) continue; const s = r.cum[i - 1] + d.t * Math.hypot(bx - ax, by - ay); posOn(r, s, P); if (r.oneway && Math.cos(P.h - Math.atan2(w.W[6][1] - gy, w.W[6][0] - gx)) < 0) continue; bd = d.d; w.r = r; w.s = s; }
+  const out = w.W[n - 1], ho = Math.atan2(out[1] - w.W[n - 6][1], out[0] - w.W[n - 6][0]); bd = 40; for (const r of R3 ? aroutes.concat(R3.roadsNear(out[0], out[1])) : aroutes) for (let i = 1; i < r.pts.length; i++) { const [ax, ay] = r.pts[i - 1], [bx, by] = r.pts[i], d = segDist({ ax, ay, bx, by }, out[0], out[1]); if (d.d >= bd) continue; const s = r.cum[i - 1] + d.t * Math.hypot(bx - ax, by - ay); posOn(r, s, P); const dir = Math.cos(P.h - ho) >= 0 ? 1 : -1; if (r.oneway && dir < 0) continue; bd = d.d; w.o = { r, s, dir }; }
+  if (w.r) PLACES[k].gate = { x: gx, y: gy, way: w.r.r3 && w.r.r3.w.id }; return w.r ? w : null; }
 const siteGoal = () => route && !route.done ? siteGet(route.to) : null;
 // the plan's last leg ends at the driveway itself, not at the nearest point of the map line
 function siteTrim(p) { const w = siteGoal(), L = w && p && p[p.length - 1]; if (!L || L.r !== w.r) return p; if (!L.r.oneway) L.dir = w.s >= L.s0 ? 1 : -1; else if (w.s < L.s0) return p; L.s1 = clamp(w.s + L.dir * 25, 0, L.r.len); return p; }
 const siteTurn = (x, y) => { const a = Math.atan2(y - S.y, x - S.x) - S.h; return Math.atan2(Math.sin(a), Math.cos(a)); };
 // slow down in time for the driveway
-function siteCap() { const w = siteGoal(); if (!w || AP.lane || (AP.plan && AP.r !== w.r)) return Infinity; const [x, y] = w.W[w.e], d = Math.hypot(x - S.x, y - S.y); return d > 260 || Math.abs(siteTurn(x, y)) > 1.9 ? Infinity : Math.sqrt(20 + 4.4 * Math.max(0, d - 18)); }
+function siteCap() { const w = siteGoal(); if (!w || AP.lane || (AP.plan && AP.r !== w.r && !(R3 && AP.leg > AP.plan.length - 5))) return Infinity; const [x, y] = w.W[w.e], d = Math.hypot(x - S.x, y - S.y); return d > 260 || Math.abs(siteTurn(x, y)) > 1.9 ? Infinity : Math.sqrt(20 + 4.4 * Math.max(0, d - 18)); }
 // is another car about to use the road where the path meets it?
 const siteBusy = (x, y, far) => traffic.some(t => { if (t.under) return false; const dx = x - t.x, dy = y - t.y, d = Math.hypot(dx, dy); return d < 7 || (d < far && dx * Math.cos(t.h) + dy * Math.sin(t.h) > d * .8); });
 // true when the car stands on a store's ground: auto drive then takes it out along the path
@@ -2969,7 +2995,7 @@ function navReplan() {
     if (Math.abs(a) > .6) { let bi = i, ba = Math.abs(a); for (let j = i + 1; j < pts.length - 1 && cum[j] - cum[i] < 30; j++) { const b = Math.abs(Math.atan2(Math.sin(hAt(j, 30) - hAt(j, -30)), Math.cos(hAt(j, 30) - hAt(j, -30)))); if (b > ba) { ba = b; bi = j; } }
       const aa = Math.atan2(Math.sin(hAt(bi, 30) - hAt(bi, -30)), Math.cos(hAt(bi, 30) - hAt(bi, -30))), k2 = Math.min(pts.length - 1, bi + 4), nr = nearest(segs, pts[k2][0], pts[k2][1]);
       NAV.turns.push({ i: bi, a: aa, name: nr ? nr.s.name : '' }); last = cum[bi]; i = bi; } }
-  NAV.pts = pts; NAV.cum = cum; NAV.off = 0;
+  NAV.pts = pts; NAV.cum = cum; NAV.off = 0; if (R3) R3.turns(plan, NAV);
 }
 function navUpdate(dt) {
   const on = !!(route && !route.done && running && !inGarage); document.body.classList.toggle('nav', on && NAV.pts.length > 1); if (!on) { NAV.pts = []; return; }
@@ -2980,7 +3006,7 @@ function navUpdate(dt) {
   const dist = t ? NAV.cum[t.i] - NAV.cum[bi] : NAV.cum[P.length - 1] - NAV.cum[bi];
   $('navDist').textContent = fmtD(Math.max(10, dist));
   const a = t ? t.a : 0, kind = !t ? 'flag' : Math.abs(a) > 2.4 ? 'u' : a > 1.2 ? 'right' : a < -1.2 ? 'left' : a > 0 ? 'bear right' : 'bear left';
-  $('navName').textContent = !t ? (dist < 1500 ? 'Arriving at ' : 'Continue to ') + P0.name : (kind === 'u' ? 'Make a U-turn' : kind.startsWith('bear') ? 'Keep ' + kind.slice(5) : 'Turn ' + kind) + (t.name && t.name !== 'Side road' ? ' onto ' + t.name : '');
+  $('navName').textContent = t && t.say ? t.say : !t ? (dist < 1500 ? 'Arriving at ' : 'Continue to ') + P0.name : (kind === 'u' ? 'Make a U-turn' : kind.startsWith('bear') ? 'Keep ' + kind.slice(5) : 'Turn ' + kind) + (t.name && t.name !== 'Side road' ? ' onto ' + t.name : '');
   NAV.kind = kind; NAV.a = a; NAV.text = $('navName').textContent; NAV.dist = $('navDist').textContent;
   const g = $('navArr').getContext('2d'); g.clearRect(0, 0, 96, 96); g.save(); g.translate(48, 52); g.strokeStyle = '#fff'; g.fillStyle = '#fff'; g.lineWidth = 11; g.lineCap = 'round'; g.lineJoin = 'round';
   if (kind === 'flag') { g.beginPath(); g.moveTo(-12, 34); g.lineTo(-12, -34); g.stroke(); g.beginPath(); g.moveTo(-12, -34); g.lineTo(26, -22); g.lineTo(-12, -8); g.fill(); }
@@ -2997,7 +3023,7 @@ function tripCheck() { if (!route || route.done) return; const P = PLACES[route.
   if (S.auto) { if ((near || dd < 25) && !AP.arrive) { AP.arrive = true; AP.arriveAt = performance.now(); } if (AP.arrive && (Math.abs(S.v) < .5 || (dd < 30 && Math.abs(S.v) < 2.5) || performance.now() - AP.arriveAt > 15000)) { tripDone(P); setAuto(false, true); } return; }
   if (near) tripDone(P); }
 function tripDone(P) { route.done = true; AP.arrive = false; const secs = (performance.now() - route.t0) / 1000; toast('You reached ' + P.name + ' in ' + Math.floor(secs / 60) + ' min ' + Math.round(secs % 60) + ' s', 5); }
-function apNext() { const r0 = AP.r; posOn(r0, AP.dir > 0 ? r0.len : 0, apP); const hEnd = AP.dir > 0 ? apP.h : apP.h + Math.PI; let best = null; for (const r of aroutes) { if (r === r0) continue; for (const [s, dir] of [[0, 1], [r.len, -1]]) { if (r.oneway && dir < 0) continue; posOn(r, s, apQ); const d = Math.hypot(apQ.x - apP.x, apQ.y - apP.y); if (d > 30) continue; const hq = dir > 0 ? apQ.h : apQ.h + Math.PI, dh = Math.abs(Math.atan2(Math.sin(hq - hEnd), Math.cos(hq - hEnd))), sc = d + dh * 25; if (dh < 1.7 && (!best || sc < best.sc)) best = { r, s, dir, sc }; } } return best; }
+function apNext() { const r0 = AP.r; if (R3) { const q = R3.enter(r0, AP.dir); if (q) return q; } posOn(r0, AP.dir > 0 ? r0.len : 0, apP); const hEnd = AP.dir > 0 ? apP.h : apP.h + Math.PI; let best = null; for (const r of aroutes) { if (r === r0) continue; for (const [s, dir] of [[0, 1], [r.len, -1]]) { if (r.oneway && dir < 0) continue; posOn(r, s, apQ); const d = Math.hypot(apQ.x - apP.x, apQ.y - apP.y); if (d > 30) continue; const hq = dir > 0 ? apQ.h : apQ.h + Math.PI, dh = Math.abs(Math.atan2(Math.sin(hq - hEnd), Math.cos(hq - hEnd))), sc = d + dh * 25; if (dh < 1.7 && (!best || sc < best.sc)) best = { r, s, dir, sc }; } } return best; }
 function setAuto(on, quiet) {
   AP.arrive = false; AP.lane = null; AP.lostT = 0; AP.noPlanT = 0; AP.backT = 0; AP.stuckT = 0; AP.farD = 0;
   if (on && siteLeave()) { cruiseOff(); toast('Auto drive on. Brake or steer to take over.'); }
@@ -3030,10 +3056,11 @@ function autoPilotCore(c, depth = 0) {
   if (bd > Math.max(30, (AP.farD || 0) + 8)) { let f = apFind(); if (!f && (f = apFind(120))) AP.farD = f.d; /* off its road (a car park, a verge): head back to the nearest road rather than stop */ if (f && depth < 2) { AP.r = f.r; AP.s = f.s; AP.dir = f.dir; if (route && !route.done) apPlanStart(); return autoPilotCore(c, depth + 1); }
     if (Math.abs(S.v) < .4) { toast('Auto drive stopped: no road it knows here'); setAuto(false, true); } return { gas: 0, brake: .6, steer: 0 }; }
   // on a trip with no planned way (none found yet, or lost), try again every few seconds so the directions come back
-  if (route && !route.done && !AP.plan && depth === 0 && (AP.noPlanT = (AP.noPlanT || 0) + 1 / 60) > 3) { AP.noPlanT = 0; apPlanStart(); if (AP.plan) return autoPilotCore(c, depth + 1); if (!AP.toldNoPlan) { AP.toldNoPlan = true; toast('No road route found to ' + PLACES[route.to].name + ' from here yet. Driving on to find one.', 4); } }
-  AP.capV = Infinity; const v = Math.max(0, S.v), la = 7 + v * .8; let st = AP.s + AP.dir * la, uturn = false;
+  if (route && !route.done && (!AP.plan || (AP.plan.free && !AP.arrive)) && depth === 0 && (AP.noPlanT = (AP.noPlanT || 0) + 1 / 60) > 3) { AP.noPlanT = 0; apPlanStart(); if (AP.plan) return autoPilotCore(c, depth + 1); if (!AP.toldNoPlan) { AP.toldNoPlan = true; toast('No road route found to ' + PLACES[route.to].name + ' from here yet. Driving on to find one.', 4); } }
+  AP.capV = Infinity; const v = Math.max(0, S.v), la = (r.r3 ? 5 : 7) + v * .8; let st = AP.s + AP.dir * la, uturn = false;
   if (AP.plan) { const L = AP.plan[AP.leg]; if (L.r !== r) AP.plan = null; else if ((L.s1 - AP.s) * L.dir < 3 || (posOn(r, L.s1, apQ), Math.hypot(apQ.x - S.x, apQ.y - S.y) < 5.5)) { if (AP.leg < AP.plan.length - 1 && depth < 3) { AP.leg++; const nx = AP.plan[AP.leg]; AP.r = nx.r; AP.s = nx.s0; AP.dir = nx.dir; return autoPilotCore(c, depth + 1); } AP.plan = null; } }
   if (AP.plan) return apDrive(c, r, v, la);
+  if (R3 && r.r3 && depth < 3) { const p = R3.wander(r, AP.s, AP.dir); if (p) { p.free = true; AP.plan = p; AP.leg = 0; AP.r = p[0].r; AP.s = p[0].s0; AP.dir = p[0].dir; return autoPilotCore(c, depth + 1); } }
   if (st > r.len || st < 0) { const nx = apNext(); if (nx && depth < 2 && Math.abs((AP.dir > 0 ? r.len : 0) - AP.s) < 25) { AP.r = nx.r; AP.s = nx.s; AP.dir = nx.dir; return autoPilotCore(c, depth + 1); } if (Math.abs((AP.dir > 0 ? r.len : 0) - AP.s) < 6) { if (r.oneway) { const f = apFindFrom(r); if (f && depth < 2) { AP.r = f.r; AP.s = f.s; AP.dir = f.dir; return autoPilotCore(c, depth + 1); } if (Math.abs(S.v) < .4) { toast('Auto drive stopped at the end of this road'); setAuto(false, true); } return { gas: 0, brake: .6, steer: 0 }; } AP.dir = -AP.dir; uturn = true; } st = clamp(st, 0, r.len); }
   // driving free (no planned way): slow down before the end of the street for the turn onto the next one, which the bend check cannot see
   AP.capV = Infinity; { const toEnd = AP.dir > 0 ? r.len - AP.s : AP.s; if (toEnd < 90) { if (AP.nxFor !== r || AP.nxDir !== AP.dir) { AP.nxFor = r; AP.nxDir = AP.dir; AP.nxC = apNext(); } const nq = AP.nxC; if (!nq && !r.oneway) { const vc = 3; AP.capV = Math.sqrt(vc * vc + 2 * 3.5 * Math.max(0, toEnd - 4)); } // a dead end: slow right down to turn round
@@ -3041,12 +3068,12 @@ function autoPilotCore(c, depth = 0) {
   posOn(r, st, apP); const h = AP.dir > 0 ? apP.h : apP.h + Math.PI;
   return apSteer(c, r, h, (d, out) => { posOn(r, clamp(AP.s + AP.dir * d, 0, r.len), out); if (AP.dir < 0) out.h += Math.PI; return out; }, 5, uturn);
 }
-function apSteer(c, r, h, sample, kmax, uturn) { if (!r.oneway) AP.lt = AP.arrive ? Math.max(r.w / 4, r.w / 2 - 2.1) : r.w / 4; else if (AP.lt > 2 || AP.lt < -3) AP.lt = 1.375; if (AP.lo === null) AP.lo = AP.lt; AP.lo += clamp(AP.lt - AP.lo, -1.15 / 60, 1.15 / 60) * (r.oneway ? 1 : 30); const lane = AP.lo;
+function apSteer(c, r, h, sample, kmax, uturn) { if (r.r3) R3.lane(AP, r); else if (!r.oneway) AP.lt = AP.arrive ? Math.max(r.w / 4, r.w / 2 - 2.1) : r.w / 4; else if (AP.lt > 2 || AP.lt < -3) AP.lt = 1.375; if (AP.lo === null) AP.lo = AP.lt; AP.lo += clamp(AP.lt - AP.lo, -1.15 / 60, 1.15 / 60) * (r.oneway ? 1 : 30); const lane = AP.lo;
   const tx = apP.x + Math.sin(h) * lane, ty = apP.y - Math.cos(h) * lane;
   const a0 = Math.atan2(ty - S.y, tx - S.x) - S.h, a = Math.atan2(Math.sin(a0), Math.cos(a0)), dist = Math.max(4, Math.hypot(tx - S.x, ty - S.y));
   // a target behind the car (sin near 0) would give no steer at all: turn fully toward it instead
   const want = Math.abs(a) > 1.3 ? Math.sign(a) * 9 : Math.atan(2 * (c.ax - c.rx) * Math.sin(a) / dist), maxS = c.steer / (1 + Math.abs(S.v) / (curWx > 1 ? 9 : 12));
-  const open = r.oneway ? 36.1 : r.speed >= 19 ? 22.2 : r.speed >= 16 ? 19.4 : r.speed >= 13 ? 16.7 : 12.5;
+  const open = r.r3 ? r.vopen : r.oneway ? 36.1 : r.speed >= 19 ? 22.2 : r.speed >= 16 ? 19.4 : r.speed >= 13 ? 16.7 : 12.5;
   let vt = Math.min(open, c.vmax * .92), turn = 0;
   for (let k = 1; k <= kmax * 2; k++) { sample(k * 6, apQ); const hk = apQ.h; turn = Math.max(turn, Math.abs(Math.atan2(Math.sin(hk - h), Math.cos(hk - h))) / Math.max(12, k * 6)); }
   if (turn > 1e-3) vt = Math.min(vt, Math.sqrt((r.w <= 8 ? 2.3 : 3.3) / turn)); // narrow streets: slower into tight corners so the car stays on its side
@@ -3056,7 +3083,7 @@ function apSteer(c, r, h, sample, kmax, uturn) { if (!r.oneway) AP.lt = AP.arriv
   // driver assist, the way real ADAS does it: every car is placed in a lane by where it sits across the road ahead (not by our nose),
   // adaptive cruise follows only the car in our own lane at a 1.8 s gap, cars in other lanes are ignored unless they cut in,
   // emergency braking steps in below 1.6 s to impact, and a lane change on a dual carriageway is committed and finished, never left halfway
-  const LL = 1.375, LR = -2.275, lanesTwo = r.oneway, laneNow = AP.lo, changing = Math.abs(AP.lo - AP.lt) > .25;
+  const LL = r.r3 ? r.ll : 1.375, LR = r.r3 ? r.lr : -2.275, lanesTwo = r.oneway && LL !== LR, isL = () => r.r3 ? AP.lt === LL : AP.lt > 0, laneNow = AP.lo, changing = Math.abs(AP.lo - AP.lt) > .25;
   let lead = null, block = null, tgtBusy = false, leftClear = true, rightClear = true;
   for (const t of traffic) { if (t.under || (!t.car.grp.visible && Math.hypot(t.x - S.x, t.y - S.y) > 400)) continue; const dx = t.x - S.x, dy = t.y - S.y, ah = dx * fx + dy * fy;
     if (ah < -45 || ah > 170) continue;
@@ -3072,13 +3099,13 @@ function apSteer(c, r, h, sample, kmax, uturn) { if (!r.oneway) AP.lt = AP.arriv
       const busy = ah > -12 - closing * 3 && ah < 40 + Math.max(0, S.v - (t.v || 0)) * 2;
       if (Math.abs(lat - LR) < 1.7 && busy) rightClear = false;
       if (Math.abs(lat - LL) < 1.7 && ah > -12 - closing * 3 && ah < 55) leftClear = false; } }
-  for (const p of PEDS) { if (!p.on) continue; const dx = p.x - S.x, dy = p.y - S.y, ah = dx * fx + dy * fy, sl = dx * fy - dy * fx; if (ah > 0 && ah < 30 && Math.abs(sl) < 2.1) vt = Math.min(vt, Math.max(0, (ah - 6) * .55)); }
+  for (const p of PEDS) { if (!p.on || (R3 && Math.abs(R3.z) > 1.5)) continue; const dx = p.x - S.x, dy = p.y - S.y, ah = dx * fx + dy * fy, sl = dx * fy - dy * fx; if (ah > 0 && ah < 30 && Math.abs(sl) < 2.1) vt = Math.min(vt, Math.max(0, (ah - 6) * .55)); }
   // crossing paths: brake for any car (whatever road it's on) that will come within 3 m of us in the next 2.5 s
   { const mvx = Math.cos(S.h) * S.v, mvy = Math.sin(S.h) * S.v;
     for (const o of traffic) { if (o.under) continue; const px = o.x - S.x, py = o.y - S.y; if (px * px + py * py > 1800) continue; const ovx = Math.cos(o.h) * o.v, ovy = Math.sin(o.h) * o.v, rvx = ovx - mvx, rvy = ovy - mvy, rv2 = rvx * rvx + rvy * rvy; if (rv2 < .5) continue;
       const tc = -(px * rvx + py * rvy) / rv2; if (tc < 0 || tc > 2.5) continue; const mx = px + rvx * tc, my = py + rvy * tc; if (Math.hypot(mx, my) < 3.2 && px * Math.cos(S.h) + py * Math.sin(S.h) > -1) vt = Math.min(vt, Math.max(0, S.v - 9 * (2.6 - tc))); } }
   // red light ahead: stop at the line (on amber, only if there's room to stop)
-  { const sd = sigStop(S.x, S.y, S.h, 90); if (sd < 90 && (sd > S.v * S.v / 8 - 1 || S.v < 4)) vt = Math.min(vt, Math.max(0, sd * .45)); }
+  { const sd = R3 && Math.abs(R3.z) > 2 ? 99 : sigStop(S.x, S.y, S.h, 90); if (sd < 90 && (sd > S.v * S.v / 8 - 1 || S.v < 4)) vt = Math.min(vt, Math.max(0, sd * .45)); }
   const want0 = vt;
   if (lead) { const gap = lead.ah - 4.8, rel = S.v - lead.v, desired = 6 + Math.max(0, S.v) * 1.8;
     // adaptive cruise: ease toward the lead car's speed, closing or opening the gap gently
@@ -3086,8 +3113,8 @@ function apSteer(c, r, h, sample, kmax, uturn) { if (!r.oneway) AP.lt = AP.arriv
     // emergency brake: too close, or under 1.6 s to impact
     if (gap < 3 || (rel > 0 && gap / rel < 1.6)) vt = 0;
     if (lead.ah < 24) block = lead.t; }
-  if (lanesTwo) { const inLeft = AP.lt > 0, now = performance.now() / 1000;
-    if (changing) { if ((AP.lt > 0 ? !leftClear : !rightClear) && Math.abs(AP.lo - AP.lt) > 1.2) AP.lt = AP.lt > 0 ? LR : LL; }
+  if (lanesTwo) { const inLeft = isL(), now = performance.now() / 1000;
+    if (changing) { if ((isL() ? !leftClear : !rightClear) && Math.abs(AP.lo - AP.lt) > 1.2) AP.lt = isL() ? LR : LL; }
     else if (now - (AP.lcAt || 0) > 3) {
       if (inLeft && lead && lead.ah < 110 && lead.v < want0 - 1.2 && rightClear) { AP.lt = LR; AP.lcAt = now; }
       else if (!inLeft && leftClear && (!lead || lead.ah > 60 || lead.v > want0 - 1)) { AP.lt = LL; AP.lcAt = now; } } }
@@ -3753,7 +3780,7 @@ function physics(dt) {
   // a side road whose line crosses the highway's centre rail goes under or over it (or through a gap), so that rail doesn't stop a car on it
   const sideSegs = [...segs.near(S.x, S.y, 1)].filter(sg => { if (sg.trunk) return false; const l = Math.hypot(sg.bx - sg.ax, sg.by - sg.ay) || 1; return Math.abs(((sg.bx - sg.ax) * Math.cos(S.h) + (sg.by - sg.ay) * Math.sin(S.h)) / l) > .7 && segDist(sg, S.x, S.y).d < sg.w / 2 + 1.5; });
   const crosses = (a, b) => { const o = (p, q, r) => Math.sign((q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x)); const A = { x: a.ax, y: a.ay }, B = { x: a.bx, y: a.by }, C = { x: b.ax, y: b.ay }, D = { x: b.bx, y: b.by }; return o(A, B, C) !== o(A, B, D) && o(C, D, A) !== o(C, D, B); };
-  { const RR = c.W / 2 + .2; if (liftHere(S.x, S.y, S.h) < 2) for (const rl of railGrid.near(nx, ny, 1)) { const q = segDist(rl, nx, ny); if (q.d >= RR) continue;
+  { const RR = c.W / 2 + .2; if (Math.abs(liftHere(S.x, S.y, S.h)) < 2) for (const rl of railGrid.near(nx, ny, 1)) { const q = segDist(rl, nx, ny); if (q.d >= RR) continue;
       if (sideSegs.length && [...segs.near(S.x, S.y, 1)].some(sg => sideSegs.some(o => o.wid === sg.wid) && (crosses(sg, rl) || Math.min(segDist(sg, rl.ax, rl.ay).d, segDist(sg, rl.bx, rl.by).d) < sg.w / 2 + 1))) continue;
       // which side of the rail were we on before this step? stay on that side
       const qs = segDist(rl, S.x, S.y); let ux = S.x - qs.px, uy = S.y - qs.py, ul = Math.hypot(ux, uy); if (ul < 1e-3) { ux = nx - q.px; uy = ny - q.py; ul = Math.hypot(ux, uy) || 1; }
@@ -3762,7 +3789,7 @@ function physics(dt) {
       if (f > .3 && Math.abs(S.v) > 4) hit(Math.abs(S.v) * f, 'the guardrail'); else if (Math.abs(S.v) > 3) bump();
       S.v *= 1 - Math.min(.85, f * .9) * (f > .3 ? 1 : .08); const ra = Math.atan2(rdy, rdx), rh = Math.cos(ra - S.h) >= 0 ? ra : ra + Math.PI; S.h += Math.atan2(Math.sin(rh - S.h), Math.cos(rh - S.h)) * Math.min(.5, f); cruiseOff(); } }
   for (const t of traffic) { if (t.under) continue; const dx = nx - t.x, dy = ny - t.y, d = Math.hypot(dx, dy), m = (c.L + t.car.spec.L) / 2 * .55; if (d < m && d > .01) { nx += dx / d * (m - d); ny += dy / d * (m - d); const rvx = S.v * Math.cos(S.h) - t.v * Math.cos(t.h || 0), rvy = S.v * Math.sin(S.h) - t.v * Math.sin(t.h || 0), vr = Math.max(0, -(rvx * dx + rvy * dy) / d) * (S.v * (Math.cos(S.h) * -dx + Math.sin(S.h) * -dy) / d > 2 ? 1 : 0); if (vr > 8.5) { t.crashed = true; t.slowT = 25; for (const o of traffic) if (Math.hypot(o.x - t.x, o.y - t.y) < 150 && o !== t) o.slowT = 18; } hit(Math.max(vr, 3), 'another car'); S.v *= vr > 8.5 ? .1 : .45; t.v = 0; if (t.wait <= 0) t.wait = 2; t.stuck = (t.stuck || 0) + dt; if (t.stuck > 2.5) { t.stuck = 0; respawnCar(t, 300); } cruiseOff(); } }
-  for (const p of PEDS) { if (!p.on || p.down > 0) continue; const dx = p.x - nx, dy = p.y - ny, al = dx * Math.cos(S.h) + dy * Math.sin(S.h), cr = -dx * Math.sin(S.h) + dy * Math.cos(S.h);
+  for (const p of PEDS) { if (!p.on || p.down > 0 || (R3 && Math.abs(R3.z) > 1.5)) continue; const dx = p.x - nx, dy = p.y - ny, al = dx * Math.cos(S.h) + dy * Math.sin(S.h), cr = -dx * Math.sin(S.h) + dy * Math.cos(S.h);
     if (Math.abs(al) < c.L / 2 + .3 && Math.abs(cr) < 1.15) { if (Math.abs(S.v) > 3) { const v = Math.abs(S.v); S.v *= .2; p.down = 3; accident(v, 'someone walking'); } else { p.back = 2.2; S.v *= .5; } } }
   // raised decks (the Temburong Bridge, flyovers): the side walls are solid. Driving into one is a crash and the car stays on the deck, never a drop into the sea
   { const l0 = deckLift(S.x, S.y); if (l0 > 2.5 && deckLift(nx, ny) < l0 - 2) { const g = deckSeg(S.x, S.y);
@@ -3773,6 +3800,7 @@ function physics(dt) {
   // a car that still ends up in the water (a river, or the sea beside the bridge) is wrecked and put back where it last was on the road
   { const rr = nearest(segs, nx, ny), onRd = rr && rr.d < rr.s.w / 2 + 1; if (onRd && Math.abs(S.v) > 1) { if ((S.safeT = (S.safeT || 0) + dt) > .8) { S.safeT = 0; S.safe = { x: S.x, y: S.y, h: S.h }; } }
     else if (!onRd && inWater(nx, ny)) { const v = Math.abs(S.v); S.v = 0; S.dmg = 1; if (S.safe && Math.hypot(S.safe.x - nx, S.safe.y - ny) < 400) { nx = S.safe.x; ny = S.safe.y; S.h = S.safe.h; } else { S.x = nx; S.y = ny; backToRoad(); nx = S.x; ny = S.y; S.dmg = 1; } if (S.auto) setAuto(false, true); cruiseOff(); toast('The car went into the water and is wrecked. It has been put back on the road.', 5); if (ACC.t <= 0) accident(Math.max(v, 8), 'the water'); } }
+  if (R3) { const q = R3.wall(S, nx, ny); if (q) { nx = q.x; ny = q.y; if (q.f > .25 && Math.abs(S.v) > 5) accident(Math.abs(S.v) * Math.max(q.f, .5), q.what); else if (Math.abs(S.v) > 2) bump(); S.v *= q.f > .25 ? .25 : .7; S.h += Math.atan2(Math.sin(q.a - S.h), Math.cos(q.a - S.h)) * .5; cruiseOff(); } }
   const cy = coastY(nx) + 4; if (ny < cy) { ny = cy; S.v *= .9; }
   nx = clamp(nx, WB.x0 + 50, WB.x1 - 50); ny = Math.min(WB.y1 - 50, ny);
   S.trip += Math.hypot(nx - S.x, ny - S.y); S.x = nx; S.y = ny;
@@ -4051,7 +4079,7 @@ const MP = (() => {
       else { const k = clamp((tr - a.t) / ((c.t - a.t) || 1), 0, 1); x = a.x + (c.x - a.x) * k; y = a.y + (c.y - a.y) * k; let dh = c.h - a.h; dh = Math.atan2(Math.sin(dh), Math.cos(dh)); h = a.h + dh * k; }
       g.visible = r.near = Math.hypot(x - S.x, y - S.y) < 1500; if (!g.visible) continue;
       if (r.car.blink) { const on = (now / 1000 % .8) < .42; r.car.blink.forEach((b, i) => { b.visible = on && (r.sig === 2 || r.sig === (i % 2 ? 1 : -1)); }); }
-      g.position.set(x, H(x, y) + liftHere(x, y, h) + .1, y); g.quaternion.setFromEuler(eTmp.set(0, -h, 0, 'YZX')); for (const w of r.car.wheels) w.children[0].rotation.z -= c.v * dt / r.car.spec.r; }
+      const z3 = R3 ? R3.follow(r, x, y, h) : null; g.position.set(x, H(x, y) + (z3 === null ? liftHere(x, y, h) : z3) + .1, y); g.quaternion.setFromEuler(eTmp.set(0, -h, 0, 'YZX')); for (const w of r.car.wheels) w.children[0].rotation.z -= c.v * dt / r.car.spec.r; }
     if (now - badgeT > 1000) { badgeT = now; setBadge(); } }
   // the front page panel
   if (st.name) $('onlName').value = st.name; showCode(); FR.draw(); FR.load();
@@ -4068,9 +4096,10 @@ function frame(now) {
   let road = null;
   const live = running && !inGarage && !S.paused;
   if (live) { road = physics(dt); updateTrial(dt); }
+  if (R3) R3.track(S);
   bumpT = Math.max(0, bumpT - dt); hitT = Math.max(0, hitT - dt); updAccident(dt, t); windU.value = t; if (hillsMesh) { hillsMesh.position.set(S.x, 0, S.y); const sl = (coastY(S.x + 1500) - coastY(S.x - 1500)) / 3000; hillsMesh.rotation.y = Math.atan2(-sl, 1); } groundFollow(S.x, S.y); bldT -= dt; if (bldT <= 0) { bldT = .5; chunkVis(); for (const ch of bldChunks) { const v = Math.hypot(ch.x - S.x, ch.y - S.y) < 3800; for (const im of ch.ims) im.visible = v; } } { const tw = curWx > 1 ? 1 : 0; if (t < 2) roadU.uWet.value = tw; roadU.uWet.value += (tw - roadU.uWet.value) * Math.min(1, dt / (tw ? 25 : 150)); roadMat.envMapIntensity = .7 + roadU.uWet.value * 1.1; }
   MP.update(dt);
-  if (!S.paused) { updateTraffic(running ? dt : dt * .6); updatePeds(running ? dt : dt * .6); updateSignals(dt); updateBoards(dt); }
+  if (!S.paused) { updateTraffic(running ? dt : dt * .6); if (R3) R3.mind(traffic); updatePeds(running ? dt : dt * .6); updateSignals(dt); updateBoards(dt); }
   const c = CARS[S.car];
   const HL = (x, y) => H(x, y) + liftHere(x, y, S.h), hc = HL(S.x, S.y), fxp = Math.cos(S.h), fyp = Math.sin(S.h), hl = c.L / 2, hw2 = c.W / 2; player.grp.position.set(S.x, hc + .1, S.y); player.grp.quaternion.setFromEuler(eTmp.set(Math.atan2(HL(S.x - fyp * hw2, S.y + fxp * hw2) - HL(S.x + fyp * hw2, S.y - fxp * hw2), c.W) * -1, -S.h, Math.atan2(HL(S.x + fxp * hl, S.y + fyp * hl) - HL(S.x - fxp * hl, S.y - fyp * hl), c.L), 'YZX'));
   const IN = S.in || { gas: 0, brake: 0 };
@@ -4086,11 +4115,11 @@ function frame(now) {
     lookK += (lookKey - lookK) * Math.min(1, dt * 9);
     if (S.cam === 3 && dragId === null && now / 1000 - lastDrag > 3 && Math.abs(S.v) < .5) look += dt * .12;
     const ca = S.h + look + lookK, cx = Math.cos(ca), cz = Math.sin(ca);
-    if (S.cam === 0) { const d = (7 + c.L) * ZOOM.k, ht = (2.4 + c.W * .9) * (.35 + .65 * ZOOM.k) + lookP * 8; tmp.set(S.x - cx * d, hc + ht, S.y - cz * d); tmp.y = Math.max(tmp.y, H(tmp.x, tmp.z) + 1.5); tmp2.set(S.x + fx * 5, hc + 1.3, S.y + fy * 5); }
+    if (S.cam === 0) { const d = (7 + c.L) * ZOOM.k, ht = (2.4 + c.W * .9) * (.35 + .65 * ZOOM.k) + lookP * 8; tmp.set(S.x - cx * d, hc + ht, S.y - cz * d); tmp.y = Math.max(tmp.y, H(tmp.x, tmp.z) + 1.5); if (R3) R3.view(tmp, hc, ht, 1.5, H); tmp2.set(S.x + fx * 5, hc + 1.3, S.y + fy * 5); }
     else if (S.cam === 1) { const hy = hc + Math.max(...c.glass.map(p => p[1])) - .2; tmp.set(S.x + fx * (c.glass[0][0] - .6), hy, S.y + fy * (c.glass[0][0] - .6)); tmp2.set(tmp.x + cx * 20, hy - .6 + lookP * 6, tmp.z + cz * 20); }
     else if (S.cam === 4) { buildCockpit(); player.grp.updateMatrixWorld(); const pr = camera.aspect < 1, a = look + lookK + (pr ? -.1 : -.07); player.grp.localToWorld(tmp.copy(CK.eye)); player.grp.localToWorld(tmp2.set(CK.eye.x + Math.cos(a) * 20, CK.eye.y - (pr ? 3 : 1.6) + lookP * 6, CK.eye.z + Math.sin(a) * 20)); }
     else if (S.cam === 2) { tmp.set(S.x - cx * 34 * ZOOM.k, hc + 62 * ZOOM.k, S.y - cz * 34 * ZOOM.k); tmp2.set(S.x + fx * 8, hc, S.y + fy * 8); }
-    else { const d = (9 + c.L * 1.2) * ZOOM.k, ht = 2.2 * (.4 + .6 * ZOOM.k) + lookP * 12; tmp.set(S.x - cx * d, hc + ht, S.y - cz * d); tmp.y = Math.max(tmp.y, H(tmp.x, tmp.z) + 1.2); tmp2.set(S.x, hc + 1, S.y); }
+    else { const d = (9 + c.L * 1.2) * ZOOM.k, ht = 2.2 * (.4 + .6 * ZOOM.k) + lookP * 12; tmp.set(S.x - cx * d, hc + ht, S.y - cz * d); tmp.y = Math.max(tmp.y, H(tmp.x, tmp.z) + 1.2); if (R3) R3.view(tmp, hc, ht, 1.2, H); tmp2.set(S.x, hc + 1, S.y); }
   }
   const inCab = S.cam === 4 && !inGarage, k = camSnap || S.cam === 1 || inCab ? 1 : 1 - Math.exp(-dt * 5);
   camPos.lerp(tmp, k); camLook.lerp(tmp2, camSnap || S.cam === 1 || inCab ? 1 : 1 - Math.exp(-dt * 8)); camSnap = false;
@@ -4117,7 +4146,7 @@ function frame(now) {
     hudT = .2; navUpdate(.2); $('kmh').textContent = Math.round(v * 3.6); $('gear').textContent = manualNow ? (S.gm < 0 ? 'R' : S.gm === 0 ? 'N' : String(S.gm)) : S.v < -.3 ? 'R' : v < .3 ? 'N' : 'D' + gear;
     $('iWipe').classList.toggle('on', S.wipe === 1 || (S.wipe === 0 && curWx > 1));
     const rr = road || nearest(segs, S.x, S.y), lotHere = !(rr && rr.d < rr.s.w / 2 + 2) && inMcdLot(S.x, S.y) ? MCDB.reduce((a, b) => Math.hypot(b.x - S.x, b.y - S.y) < Math.hypot(a.x - S.x, a.y - S.y) ? b : a, MCDB[0]) : null;
-    const rn = lotHere ? lotHere.mcd + ' car park' : rr && rr.d < rr.s.w / 2 + 12 ? rr.s.name : 'Off road'; $('rname').textContent = rn; $('rchip').textContent = lotHere ? 'P' : !rr || rn === 'Off road' ? '—' : rr.s.trunk ? 'HW' : /^(Simpang|Spg)/i.test(rn) ? 'SPG' : /^Lorong/i.test(rn) ? 'LRG' : 'JLN';
+    const rn = lotHere ? lotHere.mcd + ' car park' : R3 && R3.mine ? roadName(R3.mine) : rr && rr.d < rr.s.w / 2 + 12 ? rr.s.name : 'Off road'; $('rname').textContent = rn; $('rchip').textContent = lotHere ? 'P' : !rr || rn === 'Off road' ? '—' : rr.s.trunk ? 'HW' : /^(Simpang|Spg)/i.test(rn) ? 'SPG' : /^Lorong/i.test(rn) ? 'LRG' : 'JLN';
     $('sNow').textContent = rn; $('sTrip').textContent = (S.trip / 1000).toFixed(1) + ' km'; $('sAvg').textContent = Math.round(S.tRun > 1 ? S.trip / S.tRun * 3.6 : 0) + ' km/h'; $('sMax').textContent = Math.round(S.vmaxSeen * 3.6) + ' km/h'; $('sHits').textContent = S.hits;
     nextT -= .2; if (nextT <= 0) { nextT = 1; const nx = nextRoad(rn); $('rnext').textContent = nx ? 'next ' + fmtD(nx.d) : '';
       if (route && !route.done) { const P = PLACES[route.to], dd = Math.hypot(P.x - S.x, P.y - S.y); $('rnext').textContent = P.name + ' ' + fmtD(dd); tripCheck(); }  $('sNext').textContent = nx ? nx.name : '–'; $('sNextD').textContent = nx ? fmtD(nx.d) : ''; const d = new Date(), hh = (d.getUTCHours() + 8) % 24; $('sClock').textContent = S.time ? ['12:00', '18:40', '22:00'][curTime] : String(hh).padStart(2, '0') + ':' + String(d.getUTCMinutes()).padStart(2, '0'); $('sTime').textContent = TN[curTime] + (S.time ? '' : ' · live'); $('sWx').textContent = WN[curWx] + (S.wx === 4 ? ' · changing' : S.wx ? '' : ' · live'); }
