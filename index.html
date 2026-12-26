@@ -263,6 +263,10 @@ body.nohud #map{display:none}
 body.incab #gauge{display:none!important}
 body.ingarage .hud,body.ingarage #lp,body.ingarage #lookB,body.ingarage #rtbCard,body.ingarage #radioList,body.ingarage #gauge{display:none!important}
 #qNames .slash{display:none}#qNames[aria-pressed="false"] .slash{display:inline}
+/* landscape phones: the road name and the next turn are two slim lines at the top, between the map and the buttons, so nothing hides the road ahead */
+@media(orientation:landscape) and (max-height:500px) and (min-width:800px){#roadBar,#navCard{position:fixed;left:calc(max(10px,env(safe-area-inset-left)) + 268px);right:calc(max(10px,env(safe-area-inset-right)) + 282px);border-radius:12px;box-sizing:border-box}
+#roadBar{top:max(10px,env(safe-area-inset-top));height:32px;padding:0 10px;gap:7px}#rname{font-size:15px}#rchip{font-size:12px;padding:0 6px}#rnext{font-size:12px}
+#navCard{top:calc(max(10px,env(safe-area-inset-top)) + 37px);height:36px;padding:0 10px;gap:7px}#navArr{width:26px;height:26px}#navCard>div{display:flex;align-items:baseline;gap:8px;min-width:0;flex:1}#navCard b{font-size:17px;flex:none;white-space:nowrap}#navCard span{font-size:13px;min-width:0}}
 </style>
 </head>
 <body class="ingarage">
