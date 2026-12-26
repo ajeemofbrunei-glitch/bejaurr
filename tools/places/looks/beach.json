@@ -1,0 +1,53 @@
+{
+ "buildings": {
+  "w1120773070": {
+   "style": "shop",
+   "name": "Jerudong fish market, hall",
+   "signText": "",
+   "wall": "#e8e4d8"
+  },
+  "w1120773071": {
+   "style": "shop",
+   "name": "Jerudong fish market, hall",
+   "signText": "",
+   "wall": "#e8e4d8"
+  },
+  "w1120773072": {
+   "style": "shop",
+   "name": "Jerudong fish market, hall",
+   "signText": "",
+   "wall": "#e8e4d8"
+  },
+  "w1120773073": {
+   "style": "shop",
+   "name": "Jerudong fish market, hall",
+   "signText": "",
+   "wall": "#e8e4d8"
+  },
+  "w1120773074": {
+   "style": "shop",
+   "name": "Jerudong fish market, hall",
+   "signText": "",
+   "wall": "#e8e4d8"
+  },
+  "w1120773075": {
+   "style": "shop",
+   "name": "Jerudong fish market, hall",
+   "signText": "",
+   "wall": "#e8e4d8"
+  },
+  "w1120773076": {
+   "style": "shop",
+   "name": "Jerudong fish market, hall A",
+   "signText": "PASAR PANTAI JERUDONG",
+   "wall": "#e8e4d8",
+   "note": "Halls A to H on the map; the name is from map places on this spot"
+  },
+  "w1120773069": {
+   "style": "shop",
+   "name": "Jerudong fish market, hall",
+   "signText": "",
+   "wall": "#e8e4d8"
+  }
+ }
+}

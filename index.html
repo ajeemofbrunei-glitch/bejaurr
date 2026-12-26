@@ -564,15 +564,21 @@ window.BEJ_FILES = /*files*/
 "data-tutong-heights.js":"ec92ec2e02f3",
 "data-tutong-land.js":"a8921f763758",
 "data-tutong-topology.js":"23153e21c924",
+"places-coast.js":"d25f447cf3c1",
 "places-game.js":"29bd28e82e1f",
-"places-park.js":"150ba9b92642",
+"places-park.js":"3efd6c76333a",
 "places/airport.js":"43ab5fb71a71",
+"places/beach.js":"bce2075b706f",
+"places/bukit.js":"022c0692f14d",
+"places/empire.js":"e22c70761131",
 "places/gadong.js":"c582170fc270",
+"places/jerudong-coast.js":"66eb00b38cd2",
 "places/jerudong-park.js":"b727c5600541",
 "places/jerudong.js":"42ff99e37679",
 "places/jpmc.js":"0a3ee8973eb6",
 "places/kb.js":"4f5000975693",
 "places/lambak.js":"bffb83c8bcd4",
+"places/polo.js":"b526cc22c750",
 "places/seria.js":"3339138141a4",
 "places/tilong.js":"b736fed84291",
 "road-engine.js":"64a2855da930",
@@ -695,8 +701,8 @@ const PLACES_ON = { kb: false, seria: false, jerudong: false, gadong: false, air
 let NEARB = null; // the new buildings, or null: then every line about them is passed over
 { const ask = (new URLSearchParams(location.search).get('places') || '').split(','), on = Object.keys(PLACES_ON).filter(k => !ask.includes('off') && (PLACES_ON[k] || ask.includes(k) || ask.includes('all')) && PK.ok(PLACES_PACK[k]));
   if (on.length) { const js = u => new Promise((ok, no) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = () => no(new Error(u + ' did not load')); document.head.appendChild(s); });
-    const park = on.includes('jerudong'); if (park) on.push('jpmc'); // Jerudong brings the whole park: its landmarks, and the two hospitals by the sea
-    try { await Promise.all(['places-game.js', ...(park ? ['places-park.js', 'places/jerudong-park.js'] : []), ...on.map(k => 'places/' + k + '.js')].map(js)); NEARB = window.BejPlaces; NEARB.names = on; if (park) { NEARB.park = window.BejPark; NEARB.park.join(); } } catch (e) { NEARB = null; console.warn('places stay off:', e.message); } } }
+    const park = on.includes('jerudong'); if (park) on.push('jpmc', 'polo', 'beach', 'bukit', 'empire'); // Jerudong brings the whole park, the two hospitals by the sea, and the coast up to The Empire
+    try { await Promise.all(['places-game.js', ...(park ? ['places-park.js', 'places/jerudong-park.js', 'places-coast.js', 'places/jerudong-coast.js'] : []), ...on.map(k => 'places/' + k + '.js')].map(js)); NEARB = window.BejPlaces; NEARB.names = on; if (park) { NEARB.park = window.BejPark; NEARB.park.join(); window.BejCoast(NEARB.park); } } catch (e) { NEARB = null; console.warn('places stay off:', e.message); } } }
 const roads = WAYS.filter(w => (w.rw || RW[w.t]));
 const meanY = p => p.reduce((a, q) => a + q[1], 0) / p.length;
 const isTrunk = w => NAMED ? w.trunk : w.t === 'P' && Math.min(...w.p.map(q => q[1])) > -50 && Math.min(...w.p.map(q => q[0])) > 800;

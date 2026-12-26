@@ -3,20 +3,20 @@
 // Where things stand: places/jerudong-park.js, made by tools/places/build_park.py. What each model is based on, and what is a guess: tools/places/JERUDONG-PARK.md.
 // Nothing here moves or changes a road.
 window.BejPark = (() => {
-  const P = { jets: null }, D = window.BEJ_PARK || null;
+  const P = { jets: null, more: [] }, D = window.BEJ_PARK || null; // more: other places drawn with the same tools (places-coast.js)
 
   // the solid parts go in with the Jerudong buildings' boxes, before BejPlaces.swap
   P.join = () => { const J = (window.BEJ_PLACES || {}).jerudong, K = window.BEJ_PARK; if (!J || !K || P.joined) return; P.joined = true; for (const [x, y, w, d, a] of K.solid) J.hit.push([Math.round((x - J.c[0]) * 10), Math.round((y - J.c[1]) * 10), Math.round(w * 10), Math.round(d * 10), Math.round(a * 1000)]); };
 
   const inRing = (r, x, y) => { let c = false; for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) if ((r[i + 1] > y) !== (r[j + 1] > y) && x < (r[j] - r[i]) * (y - r[i + 1]) / (r[j + 1] - r[i + 1]) + r[i]) c = !c; return c; };
   let grid = null; // 3 m chequer of the ground that must stay free of wild trees and bushes: paths, pale ground, fountains, under the big roof
-  P.keep = (x, y) => { const K = window.BEJ_PARK; if (!K || x < 57100 || x > 57860 || y < -37240 || y > -35880) return false;
+  P.keep = (x, y) => { const K = window.BEJ_PARK; if (P.keep2 && P.keep2(x, y)) return true; if (!K || x < 57100 || x > 57860 || y < -37240 || y > -35880) return false;
     if (!grid) { grid = new Uint8Array(254 * 454); const rs = [...K.sand, ...K.walk], bb = rs.map(p => { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (let i = 0; i < p[0].length; i += 2) { a = Math.min(a, p[0][i]); c = Math.max(c, p[0][i]); b = Math.min(b, p[0][i + 1]); d = Math.max(d, p[0][i + 1]); } return [a - 2, b - 2, c + 2, d + 2]; });
       for (let j = 0; j < 454; j++) for (let i = 0; i < 254; i++) { const u = 57101.5 + i * 3, v = -37238.5 + j * 3; if (Math.hypot(u - K.amphi.x, v - K.amphi.y) < 60 || Math.hypot(u - K.arch.x, v - K.arch.y) < 19 || Math.hypot(u - K.fountain.x, v - K.fountain.y) < 36) { grid[j * 254 + i] = 1; continue; }
         for (let k = 0; k < rs.length; k++) { const b = bb[k]; if (u < b[0] || u > b[2] || v < b[1] || v > b[3]) continue; let odd = false; for (const r of rs[k]) if (inRing(r, u, v) || inRing(r, u + 1.6, v) || inRing(r, u, v + 1.6)) odd = !odd; if (odd) { grid[j * 254 + i] = 1; break; } } } }
     const i = Math.floor((x - 57100) / 3), j = Math.floor((y + 37240) / 3); return i >= 0 && j >= 0 && i < 254 && j < 454 && grid[j * 254 + i] === 1; };
   // tall palms by the roads and in the garden, added to the game's own list of trees: [x, y, 1 = palm, size]
-  P.trees = list => { const K = window.BEJ_PARK; if (K) for (const [x, y] of K.palms) list.push([x, y, 1, 1.25 + ((x * 7.3 + y * 3.1) % 1 + 1) % 1 * .35]); };
+  P.trees = list => { const K = window.BEJ_PARK; if (K) for (const [x, y] of K.palms) list.push([x, y, 1, 1.25 + ((x * 7.3 + y * 3.1) % 1 + 1) % 1 * .35]); if (P.trees2) P.trees2(list); };
 
   P.draw = ({ THREE, scene, H, L, texOf, cnv, chunks, poleGrid, lampHead, glowMat }) => { const K = window.BEJ_PARK; if (!K) return; const t0 = performance.now();
     const V = (x, y, z) => new THREE.Vector3(x, y, z), std = (c, o = {}) => new THREE.MeshStandardMaterial({ color: L(c), roughness: .75, envMapIntensity: .7, ...o }), QP = Math.PI / 2;
@@ -127,6 +127,7 @@ window.BejPark = (() => {
 
     // ---- ground: paths and the pale open ground of the garden and before the amphitheatre
     for (const r of K.sand) drape(r, 0xa3957a, .05); for (const r of K.walk) drape(r, 0x8f7f72, .1); done(57430, -36600);
+    for (const f of P.more) f({ THREE, scene, H, L, V, std, MAT, at, add, box, cyl, pic, words, done, drape, wallRing, plate, chunks });
     // ---- the white balustrade, and the park's black double lamps, each in squares of about 200 m
     { const F = new Map(), key = (x, y) => Math.floor(x / 220) + ',' + Math.floor(y / 220), sq = (x, y) => { const k = key(x, y); let q = F.get(k); if (!q) F.set(k, q = { r: [], b: [], p: [], l: [], g: [] }); return q; };
       for (const f of K.fence) { let acc = 0; for (let i = 2; i < f.length; i += 2) { const ax = f[i - 2], ay = f[i - 1], dx = f[i] - ax, dy = f[i + 1] - ay, l = Math.hypot(dx, dy), n = Math.max(1, Math.round(l / 3)), a = Math.atan2(dy, dx); if (l < .3) continue; for (let k = 0; k < n; k++) { const x = ax + dx * (k + .5) / n, y = ay + dy * (k + .5) / n, q = sq(x, y), h0 = H(ax + dx * k / n, ay + dy * k / n), h1 = H(ax + dx * (k + 1) / n, ay + dy * (k + 1) / n), sl = Math.atan2(h1 - h0, l / n); q.r.push([x, (h0 + h1) / 2, y, a, l / n, sl]); q.p.push([ax + dx * k / n, h0, ay + dy * k / n, a]); for (let b = 1; b < 6; b++) q.b.push([ax + dx * (k + b / 6) / n, h0 + (h1 - h0) * b / 6, ay + dy * (k + b / 6) / n, a]); } } }
