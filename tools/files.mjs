@@ -5,7 +5,7 @@
 import fs from 'fs'; import path from 'path'; import { createHash } from 'crypto'; import { execSync } from 'child_process'; import { fileURLToPath } from 'url';
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), A = '/*files*/', B = '/*end files*/';
 const SKIP = /^(sw\.js|wrangler\.toml|manifest\.webmanifest|data\.js|data-kb\.js|data-east\.raw\.js)$|LICENSE|\.(md|txt|html)$|^assets\/ui\//; // not loaded by the game, or named in the page's style where no fingerprint can go
-const list = execSync('git ls-files -co --exclude-standard', { cwd: root, encoding: 'utf8' }).split('\n').filter(f => (/^assets\//.test(f) || /^[^/]+\.(js|json|bin)$/.test(f)) && !SKIP.test(f) && fs.existsSync(path.join(root, f))).sort();
+const list = execSync('git ls-files -co --exclude-standard', { cwd: root, encoding: 'utf8' }).split('\n').filter(f => (/^(assets|places)\//.test(f) || /^[^/]+\.(js|json|bin)$/.test(f)) && !SKIP.test(f) && fs.existsSync(path.join(root, f))).sort();
 const H = {}; for (const f of list) H[f] = createHash('sha256').update(fs.readFileSync(path.join(root, f))).digest('hex').slice(0, 12);
 const page = path.join(root, 'index.html'), old = fs.readFileSync(page, 'utf8'), i = old.indexOf(A), j = old.indexOf(B); if (i < 0 || j < i) throw new Error('index.html has lost its file list markers');
 let s = old.slice(0, i) + A + '\n' + JSON.stringify(H, null, 0).replace(/","/g, '",\n"') + '\n' + old.slice(j);
