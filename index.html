@@ -470,6 +470,10 @@ const roads = WAYS.filter(w => (w.rw || RW[w.t]));
 const meanY = p => p.reduce((a, q) => a + q[1], 0) / p.length;
 const isTrunk = w => NAMED ? w.trunk : w.t === 'P' && Math.min(...w.p.map(q => q[1])) > -50 && Math.min(...w.p.map(q => q[0])) > 800;
 for (const w of roads) w.rw = RWL(w.t, isTrunk(w), w.lanes);
+// the slip roads at the Kota Batu end of the Temburong Bridge (unnamed in the data; OpenStreetMap has them as one-lane, one-way trunk links on layer 2, built as flyovers):
+// one lane wide, one way in the direction the map draws them, part of the highway so traffic and auto drive use them the right way
+const BR2 = new URLSearchParams(location.search).get('bridge2') !== '0';
+if (BR2) for (const w of roads) { if (w.t !== 'P' || w.name || w.p.length < 2) continue; if (Math.min(...w.p.map(([x, y]) => Math.hypot(x - 77568, y + 35375))) > 650) continue; w.ramp = true; w.trunk = true; w.rw = 6.5; }
 window.BEJ_LANES = (() => { const c = {}; for (const w of roads) { const k = w.t + (isTrunk(w) ? '*' : '') + ':' + (w.lanes || '-'); c[k] = (c[k] || 0) + 1; } return c; })();
 // an unnamed highway piece takes the name of the named highway it runs beside; short ones are slip roads
 const trunkName = (() => { const pts = []; for (const w of WAYS) if (w.trunk && w.name) for (const q of w.p) pts.push([q[0], q[1], w.name]); return w => { if (w._tn) return w._tn; let l = 0; for (let i = 1; i < w.p.length; i++) l += Math.hypot(w.p[i][0] - w.p[i - 1][0], w.p[i][1] - w.p[i - 1][1]); let nm = 'Slip road';
@@ -584,8 +588,8 @@ const ghost = (sg, x, y) => (sg.wid.lift && liftOf(sg.wid, x, y) > 1.5) || (sg.w
 // how high is the deck under a car at (x, y) heading h? (0 off any deck)
 const liftHere = (x, y, h) => { if (!OVER.length) return 0; const ch = Math.cos(h), sh = Math.sin(h); for (const sg of segs.near(x, y, 0)) { if (!sg.wid.lift) continue; const q = segDist(sg, x, y); if (q.d > sg.w / 2 + 1.5) continue; const sl = Math.hypot(sg.bx - sg.ax, sg.by - sg.ay) || 1; if (Math.abs(((sg.bx - sg.ax) * ch + (sg.by - sg.ay) * sh) / sl) < .7) continue; return liftOf(sg.wid, x, y); } return 0; };
 // the deck under a point, whichever way the car faces: its height above the ground, and its centre line
-const deckSeg = (x, y) => { let best = null, bl = 0; for (const sg of segs.near(x, y, 0)) { if (!sg.wid.lift) continue; const q = segDist(sg, x, y); if (q.d > sg.w / 2 + .3) continue; const l = liftOf(sg.wid, x, y); if (l > bl) { bl = l; best = sg; } } return best; };
-const deckLift = (x, y) => { let bl = 0; for (const sg of segs.near(x, y, 0)) { if (!sg.wid.lift) continue; if (segDist(sg, x, y).d > sg.w / 2 + .3) continue; bl = Math.max(bl, liftOf(sg.wid, x, y)); } return bl; };
+const deckSeg = (x, y) => { let best = null, bl = 0; for (const sg of segs.near(x, y, 0)) { if (!sg.wid.lift || !(sg.wid.sea || sg.wid.navAp)) continue; /* the Temburong Bridge decks */ const q = segDist(sg, x, y); if (q.d > sg.w / 2 + .3) continue; const l = liftOf(sg.wid, x, y); if (l > bl) { bl = l; best = sg; } } return best; };
+const deckLift = (x, y) => { let bl = 0; for (const sg of segs.near(x, y, 0)) { if (!sg.wid.lift || !(sg.wid.sea || sg.wid.navAp)) continue; if (segDist(sg, x, y).d > sg.w / 2 + .3) continue; bl = Math.max(bl, liftOf(sg.wid, x, y)); } return bl; };
 const inWater = (x, y) => { for (const P of waterPolys) if (x >= P.bb[0] && x <= P.bb[2] && y >= P.bb[1] && y <= P.bb[3] && inPoly(x, y, P)) return true; const r = nearest(wsegs, x, y); return !!(r && r.d < 6); }; // not the beach: the shore stops a car before the open sea
 const boxes = BLD.map(([x, y, w, d, a100]) => { const a = a100 / 100, c = Math.cos(a), s = Math.sin(a); const b = { x, y, hw: w / 2, hd: d / 2, a, c, s, w, d }; const r = Math.hypot(w, d) / 2; bgrid.add(b, x - r, y - r, x + r, y + r); return b; });
 const inBox = (b, x, y, pad) => { const dx = x - b.x, dy = y - b.y, u = dx * b.c + dy * b.s, v = -dx * b.s + dy * b.c; return Math.abs(u) < b.hw + pad && Math.abs(v) < b.hd + pad; };
@@ -865,12 +869,13 @@ const wearTex = (() => { const t = noiseTex(16, 3); return t; })();
 const markMat = new THREE.MeshStandardMaterial({ color: L(0xe8e5da), roughness: .6, envMapIntensity: .5, alphaMap: wearTex, alphaTest: .36 });
 const yellowMat = new THREE.MeshStandardMaterial({ color: L(0xe3b81a), roughness: .6, envMapIntensity: .5, alphaMap: wearTex, alphaTest: .36 });
 {
-  const W = { P: [], I: [] }, Y = { P: [], I: [] }; let curW = null;
+  const W0 = { P: [], I: [] }, WC = { P: [], I: [] }, Y = { P: [], I: [] }; let curW = null; // WC: fresh, unworn paint on the new bridge
   const dashes = (o, pts, off, wid, y, dash, gap) => { let carry = 0; for (let i = 1; i < pts.length; i++) { const [ax, ay] = pts[i - 1], [bx, by] = pts[i]; const len = Math.hypot(bx - ax, by - ay); if (len < .01) continue; const ux = (bx - ax) / len, uy = (by - ay) / len, nx = -uy, ny = ux; let s = carry; while (s < len) { const e = Math.min(len, s + dash); if (e > s && !onOtherRoad(ax + ux * (s + e) / 2 + nx * off, ay + uy * (s + e) / 2 + ny * off, curW, -.3)) ribbon([[ax + ux * s + nx * off, ay + uy * s + ny * off], [ax + ux * e + nx * off, ay + uy * e + ny * off]], wid, y, o.P, o.I); s += dash + gap; } carry = gap === 0 ? 0 : s - len; } };
   for (const w of roads) {
-    curW = w; const ry = RY[w.t] + .04, y = w.lift ? (x, z) => H(x, z) + ry + liftOf(w, x, z) : (x, z) => H(x, z) + ry, h = (w.rw || RW[w.t]) / 2 - .45;
+    curW = w; const W = BRIDGE_V2 && (w.sea || w.navAp) ? WC : W0; const ry = RY[w.t] + .04, y = w.lift ? (x, z) => H(x, z) + ry + liftOf(w, x, z) : (x, z) => H(x, z) + ry, h = (w.rw || RW[w.t]) / 2 - .45;
     // a highway carriageway: hard shoulder on the left, two lanes, a thin strip by the median (left is -n here)
-    if (isTrunk(w)) { if (w.lanes >= 3) { dashes(W, w.p, -5, .2, y, 6, 0); dashes(W, w.p, -1.97, .16, y, 3, 7); dashes(W, w.p, 1.07, .16, y, 3, 7); } else { dashes(W, w.p, -3.2, .2, y, 6, 0); dashes(W, w.p, .45, .16, y, 3, 7); } dashes(W, w.p, 4.1, .2, y, 6, 0);
+    if (w.ramp) { dashes(W, w.p, h, .2, y, 6, 0); dashes(W, w.p, -h, .2, y, 6, 0); }
+    else if (isTrunk(w)) { if (w.lanes >= 3) { dashes(W, w.p, -5, .2, y, 6, 0); dashes(W, w.p, -1.97, .16, y, 3, 7); dashes(W, w.p, 1.07, .16, y, 3, 7); } else { dashes(W, w.p, -3.2, .2, y, 6, 0); dashes(W, w.p, .45, .16, y, 3, 7); } dashes(W, w.p, 4.1, .2, y, 6, 0);
       let next = 300 + ((w.p[0][0] * 7 + w.p[0][1] * 3) % 500 + 500) % 500, run = 0;
       for (let i = 1; i < w.p.length; i++) { const [ax, ay] = w.p[i - 1], [bx, by] = w.p[i], len = Math.hypot(bx - ax, by - ay); if (len < .01) continue; const ux = (bx - ax) / len, uy = (by - ay) / len, nx = -uy, ny = ux;
         while (next < run + len) { const s0 = next - run; for (let k = 0; k < 6; k++) { const sb = s0 + k * 4.5; if (sb > len) break; const cx = ax + ux * sb, cy = ay + uy * sb; for (const [o0, o1] of [[-2.95, .2], [.7, 3.85]]) { const p0 = [cx + nx * o0, cy + ny * o0], p1 = [cx + nx * o1, cy + ny * o1]; if (!onOtherRoad((p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2, curW, -.3)) ribbon([p0, p1], .5, y, Y.P, Y.I); } } next += 900; }
@@ -879,7 +884,7 @@ const yellowMat = new THREE.MeshStandardMaterial({ color: L(0xe3b81a), roughness
     else if (w.t === 'P' || w.t === 'S') { dashes(W, w.p, 0, .16, y, 3, 6); dashes(W, w.p, h, .16, y, 6, 0); dashes(W, w.p, -h, .16, y, 6, 0); }
     else if (w.t === 'T') { dashes(W, w.p, 0, .14, y, 2.5, 6); dashes(W, w.p, h - .1, .13, y, 6, 0); dashes(W, w.p, -h + .1, .13, y, 6, 0); }
   }
-  meshFrom(W.P, W.I, markMat, 2.2); if (Y.P.length) meshFrom(Y.P, Y.I, yellowMat, 2.2);
+  meshFrom(W0.P, W0.I, markMat, 2.2); if (WC.P.length) meshFrom(WC.P, WC.I, new THREE.MeshStandardMaterial({ color: L(0xeeece4), roughness: .55, envMapIntensity: .5 }), 2.2); if (Y.P.length) meshFrom(Y.P, Y.I, yellowMat, 2.2);
 }
 
 // the overpass decks: concrete side walls with a parapet, the underside of the deck and piers that stand clear of the highway
@@ -890,10 +895,13 @@ if (OVER.length) {
     const pts = densify(w.p, 3), hw = (w.rw || RW[w.t]) / 2 + .2, dy = (x, z) => H(x, z) + RY[w.t] + liftOf(w, x, z); let prev = null, pc = 0;
     for (let i = 0; i < pts.length; i++) { const [x, y] = pts[i], lf = liftOf(w, x, y); if (lf < .3) { prev = null; continue; }
       const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / l, ny = (b[0] - a[0]) / l, top = dy(x, y), bot = top - Math.min(lf, 1.2);
-      const cur = { L: [x + nx * hw, y + ny * hw], R: [x - nx * hw, y - ny * hw], top, bot };
+      const cur = { L: [x + nx * hw, y + ny * hw], R: [x - nx * hw, y - ny * hw], top, bot, x, y, nx, ny };
       // no tall wall between two decks that run side by side at the same height (the two carriageways): only a low centre barrier there
       for (const [k, sg] of [['L', 1], ['R', -1]]) { const ox = x + nx * sg * (hw + 2.5), oy = y + ny * sg * (hw + 2.5); let side = false; for (const o2 of segs.near(ox, oy, 0)) { if (o2.wid === w || !o2.wid.lift) continue; if (segDist(o2, ox, oy).d < o2.w / 2 + .5 && Math.abs(H(ox, oy) + RY[o2.wid.t] + liftOf(o2.wid, ox, oy) - top) < 1.2) { side = true; break; } } cur[k + 'm'] = side; { const ex = x + nx * sg * hw, ey = y + ny * sg * hw; let inside = false; for (const o2 of segs.near(ex, ey, 0)) { if (o2.wid === w || !o2.wid.lift) continue; if (segDist(o2, ex, ey).d < o2.w / 2 - .4 && Math.abs(H(ex, ey) + RY[o2.wid.t] + liftOf(o2.wid, ex, ey) - top) < 1.2) { inside = true; break; } } cur[k + 'in'] = inside; } }
-      if (prev) { for (const k of ['L', 'R']) { const p0 = prev[k], p1 = cur[k]; if (cur[k + 'in'] || prev[k + 'in']) continue; /* where two decks merge or overlap, no wall across the road */ if (cur[k + 'm'] && prev[k + 'm']) { quad([p0[0], prev.top - .05, p0[1]], [p0[0], prev.top + .55, p0[1]], [p1[0], cur.top - .05, p1[1]], [p1[0], cur.top + .55, p1[1]]); continue; } quad([p0[0], prev.bot, p0[1]], [p0[0], prev.top + .9, p0[1]], [p1[0], cur.bot, p1[1]], [p1[0], cur.top + .9, p1[1]]); }
+      if (prev) { for (const [k, sg] of [['L', 1], ['R', -1]]) { if (cur[k + 'in'] || prev[k + 'in']) continue; // deck top from the road edge out to the wall, and across a narrow gap to the deck beside it, so no ground shows through
+          const e0 = (P0, sc, q) => [P0.x + P0.nx * sg * q, P0.y + P0.ny * sg * q], far = cur[k + 'm'] && prev[k + 'm'] ? hw + 2.6 : hw, a0 = e0(prev, 1, hw - .35), a1 = e0(prev, 1, far), b0 = e0(cur, 1, hw - .35), b1 = e0(cur, 1, far);
+          quad([a0[0], prev.top - .02, a0[1]], [a1[0], prev.top - .02, a1[1]], [b0[0], cur.top - .02, b0[1]], [b1[0], cur.top - .02, b1[1]]); }
+        for (const k of ['L', 'R']) { const p0 = prev[k], p1 = cur[k]; if (cur[k + 'in'] || prev[k + 'in']) continue; /* where two decks merge or overlap, no wall across the road */ if (cur[k + 'm'] && prev[k + 'm']) { quad([p0[0], prev.top - .05, p0[1]], [p0[0], prev.top + .55, p0[1]], [p1[0], cur.top - .05, p1[1]], [p1[0], cur.top + .55, p1[1]]); continue; } quad([p0[0], prev.bot, p0[1]], [p0[0], prev.top + .9, p0[1]], [p1[0], cur.bot, p1[1]], [p1[0], cur.top + .9, p1[1]]); }
         if (lf > 1.4) quad([prev.L[0], prev.bot, prev.L[1]], [prev.R[0], prev.bot, prev.R[1]], [cur.L[0], cur.bot, cur.L[1]], [cur.R[0], cur.bot, cur.R[1]]); }
       prev = cur;
       if (lf > 3 && ++pc % 5 === 0) { let clear = true; for (const sg of segs.near(x, y, 1)) if (sg.wid !== w && segDist(sg, x, y).d < sg.w / 2 + 1.2) { clear = false; break; } if (clear) piers.push([x, y, H(x, y), bot, Math.atan2(ny, nx)]); } } }
@@ -1318,7 +1326,7 @@ const offRoad = (x, y, m) => { for (const sg of segs.near(x, y, 1)) if (segDist(
 // the carriageways are mapped as two lines usually 10 to 16 m apart, so the strip between them is narrow
 const MED = [], medGrid = new Grid(40), railGrid = new Grid(40);
 {
-  for (const w of roads) { if (!isTrunk(w) || w.sea || w.p[w.p.length - 1][0] <= w.p[0][0]) continue; const pts = densify(w.p, 4); let run = [];
+  for (const w of roads) { if (!isTrunk(w) || w.sea || w.navAp || w.ramp || w.p[w.p.length - 1][0] <= w.p[0][0]) continue; const pts = densify(w.p, 4); let run = [];
     const flush = () => { if (run.length > 4) MED.push(run); run = []; };
     for (let i = 0; i < pts.length; i++) { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, ux = (b[0] - a[0]) / l, uy = (b[1] - a[1]) / l, [x, y] = pts[i];
       let best = null; for (const sg of segs.near(x, y, 1)) { if (!sg.trunk || sg.wid === w) continue; const sl = Math.hypot(sg.bx - sg.ax, sg.by - sg.ay) || 1; if (((sg.bx - sg.ax) * ux + (sg.by - sg.ay) * uy) / sl > -.85) continue; const q = segDist(sg, x, y); if (q.d > 11.4 && q.d < 30 && (!best || q.d < best.d)) best = q; }
@@ -2322,7 +2330,7 @@ const ROUTES = [
 PLACES.kbTown = { name: 'Kuala Belait', x: -13700, y: 2150 };
 PLACES.bandar = { name: 'Bandar Seri Begawan', x: 69350, y: -31350 };
 PLACES.bangar = { name: 'Bangar', x: 83720, y: -11500 }; // Pekan Bangar, Temburong
-PLACES.mentiri = { name: 'the Temburong Bridge at Mentiri', x: 77292, y: -35576, trunk: true } /* on the slip road that goes up onto the bridge, not on the one coming off it */; // the road onto the bridge, just before it leaves the shore
+PLACES.mentiri = { name: 'the Temburong Bridge at Mentiri', x: 77482, y: -36060 } /* on Jalan Kota Batu just before the slip road that climbs onto the bridge */; // the road onto the bridge, just before it leaves the shore
 PLACES.seriaHw = { name: 'Seria', x: 1400, y: 1100, trunk: true };
 PLACES.jerHw = { name: 'Jerudong', x: 54530, y: -35470, trunk: true };
 PLACES.jerPark = { name: 'Jerudong Park', x: 57440, y: -36668 }; // Simpang 591 by the Jerudong Park Playground (OpenStreetMap)
@@ -2802,7 +2810,7 @@ function navUpdate(dt) {
 const navLeft = () => NAV.pts.length > 1 && NAV.cum && NAV.off < 40 ? NAV.cum[NAV.pts.length - 1] - NAV.cum[NAV.at] : null;
 function tripCheck() { if (!route || route.done) return; const P = PLACES[route.to]; if (!P) return;
   if (P.park) { if (!S.auto && Math.hypot(P.park.x - S.x, P.park.y - S.y) < 30) tripDone(P); return; } // on auto the car parks itself at the restaurant
-  const left = navLeft(), dd = Math.hypot(P.x - S.x, P.y - S.y), near = left !== null ? left < 45 : dd < 60;
+  const left = navLeft(), dd = Math.hypot(P.x - S.x, P.y - S.y), near = (left !== null ? left < 45 : dd < 60) || dd < 45;
   if (S.auto) { if ((near || dd < 25) && !AP.arrive) { AP.arrive = true; AP.arriveAt = performance.now(); } if (AP.arrive && (Math.abs(S.v) < .5 || (dd < 30 && Math.abs(S.v) < 2.5) || performance.now() - AP.arriveAt > 15000)) { tripDone(P); setAuto(false, true); } return; }
   if (near) tripDone(P); }
 function tripDone(P) { route.done = true; AP.arrive = false; const secs = (performance.now() - route.t0) / 1000; toast('You reached ' + P.name + ' in ' + Math.floor(secs / 60) + ' min ' + Math.round(secs % 60) + ' s', 5); }
