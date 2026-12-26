@@ -1,4 +1,4 @@
-// live check 26 Dec, bridge trips closed again (1:04pm), Bangar town open
+// live check 26 Dec evening: auto drive fix, bridge trips open again, walkie-talkie hint, name button hides only your own name
 // Two players on the live game against the live server, then both test cars are forgotten so their names are free again
 import { chromium } from 'playwright';
 const base = 'https://ajeemofbrunei-glitch.github.io/bejaurr/index.html?muted=1&weather=clear&time=day&v=' + Date.now();
@@ -49,6 +49,13 @@ const aN = await A.page.evaluate(() => window.__mp.st().name); const r0 = await 
 await A.page.evaluate(() => window.__mp.VOICE.talk(true)); await B.page.waitForTimeout(4000); const r1 = await B.page.evaluate(n => window.__mp.VOICE.stats(n), aN);
 console.log('voice live: connected', vok, '| bytes', r0, '->', r1, '| banner:', await B.page.evaluate(() => document.getElementById('talkWho').textContent));
 await A.page.evaluate(() => window.__mp.VOICE.talk(false));
+await B.page.evaluate(() => window.__mp.VOICE.stop()); await B.page.waitForTimeout(2500);
+await A.page.evaluate(() => window.__mp.VOICE.talk(true)); await B.page.waitForTimeout(3500);
+console.log('walkie off on B, A talks -> B sees:', await B.page.evaluate(() => document.getElementById('toast').textContent), '|| A is told:', await A.page.evaluate(() => document.getElementById('toast').textContent));
+await A.page.evaluate(() => window.__mp.VOICE.talk(false));
+await A.page.evaluate(() => document.getElementById('qNames').click()); await A.page.waitForTimeout(1500);
+console.log('name button off on A: other players\' bubbles visible', await A.page.evaluate(() => [...window.__mp.R.values()].map(r => r.name + ' ' + !!(r.car.nameLb && r.car.nameLb.visible)).join(', ')), '| button', await A.page.evaluate(() => document.getElementById('qNamesT').textContent), '| toast', await A.page.evaluate(() => document.getElementById('toast').textContent));
+await A.page.evaluate(() => document.getElementById('qNames').click());
 await A.page.evaluate(() => { window.__mp.CHAT.close(); document.getElementById('sigL').click(); window.__mp.FR.open('cv'); }); await A.page.waitForTimeout(1500);
 await A.page.evaluate(() => { window.confirm = () => true; document.querySelector('[data-cvleave]').click(); }); await A.page.waitForTimeout(3000);
 console.log('A after leave:', await A.page.evaluate(() => document.getElementById('frCv').innerText.slice(0, 60).replace(/\n/g, ' | ')));
