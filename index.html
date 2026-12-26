@@ -1970,7 +1970,7 @@ const POI = (window.BEJ_POI || '').trim().split('\n').filter(Boolean).map(l => {
       if (tiles.length) { const im = new THREE.InstancedMesh(new THREE.BoxGeometry(step, .3, step), water, tiles.length), mm = new THREE.Matrix4(); tiles.forEach(([u, v], i) => { mm.makeTranslation(u, .15, v); im.setMatrixAt(i, mm); }); g.add(im); }
       // the stone royal barge in the lagoon
       const bz = HS / 2 + 22, bg = new THREE.Group(); box(bg, 34, 2.5, 7, 0, 0, 0, white); box(bg, 14, 5, 5, 0, 2.5, 0, white); onion(bg, 2.4, 0, 7.5, 0); box(bg, 4, 4, 2, -17, 1, 0, gold); bg.position.set(0, 0, bz); g.add(bg);
-    } else { const HW = Math.min(L2, 72), HD = Math.min(S2, 72), Q = Math.min(HW, HD);
+    } else if (m.k === 'jame') { const HW = Math.min(L2, 72), HD = Math.min(S2, 72), Q = Math.min(HW, HD);
       box(g, HW, 2.5, HD, 0, 0, 0, white); box(g, HW - 6, 12, HD - 6, 0, 2.5, 0, white); box(g, HW - 5.6, 1.4, HD - 5.6, 0, 11, 0, blue);
       cyl(g, Q * .2, 6, 0, 14.5, 0, white, 24); onion(g, Q * .22, 0, 20.5, 0);
       for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2 + Math.PI / 8, rr = Q * .3; cyl(g, 3.2, 3, Math.cos(a) * rr, 14.5, Math.sin(a) * rr, white, 12); onion(g, 3.4, Math.cos(a) * rr, 17.5, Math.sin(a) * rr); }

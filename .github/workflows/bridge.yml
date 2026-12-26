@@ -3,7 +3,7 @@ on:
   push:
     branches: [smoke]
     paths: ['.github/workflows/bridge.yml']
-# run 10
+# run 11
 permissions:
   contents: write
 jobs:
@@ -16,9 +16,9 @@ jobs:
         with:
           node-version: 22
       - run: npm i playwright@1.49.1 && npx playwright install --with-deps chromium
-      - run: (python3 -m http.server 8000 >/dev/null 2>&1 &) && sleep 2 && RUNS="front&dl&car=lowrider&slow|front&online&fold&car=lowrider&slow|at=0,0,0&car=lowrider&camera=high&slow|at=70360,-30000,3.1&packs=all&slow|at=69280,-31813,-3.007&packs=all&slow|at=69328,-31633,2.481&camera=high&packs=all&slow|at=69349,-31506,-1.645&packs=all&slow|at=69349,-31506,-1.645&slow" node tools/smoke.mjs
+      - run: (python3 -m http.server 8000 >/dev/null 2>&1 &) && sleep 2 && RUNS="front&dl&car=lowrider&slow|front&online&fold&car=lowrider&slow|at=69280,-31813,-3.007&camera=high&packs=all&slow|at=69280,-31813,-3.007&packs=all&slow|at=69328,-31633,2.481&camera=high&packs=all&slow|at=69349,-31506,-1.645&camera=high&packs=all&slow" node tools/smoke.mjs
       - name: Keep the pictures on the test branch
         run: |
-          mkdir -p shots && for f in shot-*.png; do python3 -c "from PIL import Image; Image.open('$f').convert('RGB').save('shots/'+'$f'.replace('.png','.jpg'), quality=82)" 2>/dev/null || cp "$f" shots/; done
+          D=shots/b$GITHUB_RUN_NUMBER; mkdir -p $D && cp shot-*.png $D/
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add shots && git commit -m "Temburong Bridge pictures" && for i in 1 2 3 4; do git pull -q --rebase && git push && break; sleep 7; done || true
+          git add shots && git commit -m "Temburong Bridge pictures" && for i in 1 2 3 4; do git pull -q --rebase -X theirs && git push && break; sleep 7; done || true
