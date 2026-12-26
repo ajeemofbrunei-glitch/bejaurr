@@ -938,7 +938,7 @@ if (NAVB.length && PK.ok('temburong')) {
   const cab = [], A = SEABR[0], B = SEABR.find(w => w !== A);
   for (const n of NAVB) { const C = near(A, n.x, n.y), ux = Math.cos(C.a), uy = Math.sin(C.a);
     for (const off of n.towers) { const T = near(A, C.x + ux * off, C.y + uy * off); let mx = T.x, my = T.y; if (B) { const q = near(B, T.x, T.y); if (q.d < 80) { mx = (T.x + q.x) / 2; my = (T.y + q.y) / 2; } }
-      const deck = navH(mx, my), g = new THREE.Group(), base = Math.min(0, H(mx, my)); g.position.set(mx, base, my); g.rotation.y = -Math.atan2(-ux, uy) + Math.PI / 2; scene.add(g);
+      const deck = navH(mx, my), g = new THREE.Group(), base = Math.min(0, H(mx, my)); g.position.set(mx, base, my); g.rotation.y = Math.atan2(-ux, -uy); scene.add(g); // the arch's width runs across the road, so both carriageways pass through it
       const arch = new THREE.Mesh(archGeo(n.H, n.W * 1.25), white); arch.castShadow = true; g.add(arch);
       const slot = new THREE.Mesh(new THREE.BoxGeometry(1.4, n.H * .11, 5.2), dark); slot.position.set(0, n.H * .8, 0); g.add(slot);
       const plaque = new THREE.Mesh(new THREE.BoxGeometry(4.2, 2.2, 5.3), gold); plaque.position.set(0, n.H * .69, 0); g.add(plaque);
