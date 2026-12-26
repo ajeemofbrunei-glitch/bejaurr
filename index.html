@@ -205,7 +205,7 @@ body.nohud #map{display:none}
 #card .ct{justify-content:space-between}#card .ct b{flex:none}#sClock{color:var(--acc)}
 #qs{display:none;border-radius:16px;padding:6px;gap:4px;justify-content:space-between;flex-wrap:wrap;border:1px solid rgba(255,255,255,.14)}
 #qs.show{display:flex}
-#qs button{flex:1 1 50px;min-width:0;height:56px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+#qs button{flex:1 1 44px;min-width:0;height:56px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 #qs button svg{width:24px;height:24px;fill:currentColor}
 #qs button i{font-style:normal;font-size:10px;font-weight:700;opacity:.85}
 #qs button[aria-pressed=true]{background:rgba(255,184,28,.22);color:var(--acc)}
@@ -263,6 +263,8 @@ body.nohud #map{display:none}
 body.incab #gauge{display:none!important}
 body.ingarage .hud,body.ingarage #lp,body.ingarage #lookB,body.ingarage #rtbCard,body.ingarage #radioList,body.ingarage #gauge{display:none!important}
 #qNames .slash{display:none}#qNames[aria-pressed="false"] .slash{display:inline}
+/* short landscape phones: smaller quick settings, cruise box and pedals, so the open panels and the speedometer fit beside the pedals */
+@media(orientation:landscape) and (max-height:430px){#qs{padding:5px}#qs button{height:46px}#qs button svg{width:21px;height:21px}#cruiseBox{padding:6px 12px;gap:6px}#bCru{height:34px}.ped.gas{height:150px!important}.ped.brk{height:76px!important}.ped.hbk{height:56px!important}}
 </style>
 </head>
 <body class="ingarage">
@@ -3445,9 +3447,10 @@ function setSig(v) { SIG.s = SIG.s === v ? 0 : v; SIG.turned = 0; SIG.straight =
 // the panels under the top buttons (road name, directions, road card, quick settings, cruise speed) keep clear of the speedometer, the pedals and the look-back button:
 // each one, top to bottom, is narrowed from the right until nothing on that side sits under it
 function clearGauge() { const obs = ['gauge', 'rp', 'lookB', 'sp'].map(id => $(id) && $(id).getBoundingClientRect()).filter(r => r && r.width && r.height);
-  for (const id of ['roadBar', 'navCard', 'card', 'qs', 'cruiseBox']) { const el = $(id); if (!el) continue; el.style.marginRight = ''; const r = el.getBoundingClientRect(); if (!r.width) continue;
-    let m = 0; for (const o of obs) if (r.right > o.left - 6 && r.left < o.right && r.bottom > o.top - 6 && r.top < o.bottom + 6) m = Math.max(m, Math.ceil(r.right - o.left + 10));
-    if (m) el.style.marginRight = m + 'px'; } }
+  for (const id of ['roadBar', 'navCard', 'card', 'qs', 'cruiseBox']) { const el = $(id); if (!el) continue; el.style.marginRight = ''; let mr = 0;
+    for (let k = 0; k < 3; k++) { const r = el.getBoundingClientRect(); if (!r.width) break; let m = 0; // a narrowed panel can wrap and grow taller, so look again
+      for (const o of obs) if (r.right > o.left - 6 && r.left < o.right && r.bottom > o.top - 6 && r.top < o.bottom + 6) m = Math.max(m, Math.ceil(r.right - o.left + 10));
+      if (!m) break; mr += m; el.style.marginRight = mr + 'px'; } } }
 window.BEJ_clearHud = clearGauge; // the panel buttons and the speedometer's placing call it from their own parts of the code
 function lineSig() { clearGauge(); const sg = $('sig'), land = innerWidth > innerHeight, pairs = [['sigL', '#lp .sl'], ['sigH', '#lp .wheelB'], ['sigR', '#lp .sr']];
   if (!land) { sg.classList.remove('lined'); sg.style.bottom = ''; for (const [id] of pairs) { const b = $(id); b.style.left = b.style.width = ''; } return; }
@@ -3897,7 +3900,7 @@ function applyQuery() {
   if (q('start') === 'highway') { let best = null; for (const w of roads) if (isTrunk(w)) for (let k = 0; k < w.p.length - 1; k++) { const [x0, y0] = w.p[k], [x1, y1] = w.p[k + 1], l = Math.hypot(x1 - x0, y1 - y0); if (!best || l > best.l) best = { l, x0, y0, x1, y1 }; } if (best) { const h = Math.atan2(best.y1 - best.y0, best.x1 - best.x0), f = Math.min(.5, 60 / best.l); S.h = h; S.x = best.x0 + (best.x1 - best.x0) * f + Math.sin(h) * 1.9; S.y = best.y0 + (best.y1 - best.y0) * f - Math.cos(h) * 1.9; S.v = 0; camSnap = true; } }
   if (q('drive') === '1') { $('go').onclick(); if (q('auto') === '1') setTimeout(() => setAuto(true), 300); }
 }
-function placeGauge() { const g = $('gauge'), r = $('gas').getBoundingClientRect(); if (!r.height) return; const room = r.top - 70, sz = Math.max(110, Math.min(150, room)); g.style.width = g.style.height = sz + 'px'; g.style.bottom = Math.round(innerHeight - r.top + 8) + 'px'; if (window.BEJ_clearHud) BEJ_clearHud(); }
+function placeGauge() { const g = $('gauge'), r = $('gas').getBoundingClientRect(); if (!r.height) return; const row = $('btnRow').getBoundingClientRect(), room = r.top - 8 - Math.max(70, row.bottom + 8), sz = Math.max(90, Math.min(150, room)); // below the top buttons g.style.width = g.style.height = sz + 'px'; g.style.bottom = Math.round(innerHeight - r.top + 8) + 'px'; if (window.BEJ_clearHud) BEJ_clearHud(); }
 addEventListener('resize', () => setTimeout(placeGauge, 60));
 $('go').onclick = () => { setTimeout(placeGauge, 30); setTimeout(lineSig, 80); MP.start(); if (routeDirty) startRoute(S.route); routeDirty = false; document.body.classList.remove('ingarage'); $('garage').classList.add('hide'); inGarage = false; running = true; camSnap = true; startAudio(); if (actx && actx.state === 'suspended') actx.resume().catch(() => {}); };
 })();

@@ -16,6 +16,8 @@ for (const [tag, base] of sites) for (const [w, h] of sizes) {
   await page.evaluate(() => document.getElementById('qCruise').click()); await page.waitForTimeout(2500);
   const rep = await page.evaluate(() => { const R = id => { const e = document.getElementById(id); if (!e) return null; const r = e.getBoundingClientRect(); return r.width && r.height ? r : null; };
     const out = []; for (const p of ['roadBar', 'qs', 'cruiseBox']) for (const o of ['gauge', 'rp', 'lookB', 'sp']) { const a = R(p), b = R(o); if (a && b && a.right > b.left && a.left < b.right && a.bottom > b.top && a.top < b.bottom) out.push(p + ' covers ' + o); }
+    { const a = R('btnRow'), g = R('gauge'); if (a && g && a.right > g.left && a.bottom > g.top) out.push('gauge covers top buttons'); }
+    for (const p of ['qs', 'cruiseBox']) { const a = R(p); if (a && a.bottom > innerHeight) out.push(p + ' runs off the screen'); }
     const cut = []; for (const b of document.querySelectorAll('#qs button i, #cruiseBox b, #bCru')) if (b.scrollWidth > b.clientWidth + 1) cut.push(b.textContent); return { out, cut }; });
   const name = `hud-${tag}-${w}x${h}.png`; await page.screenshot({ path: name });
   console.log(tag, w + 'x' + h, rep.out.length ? 'OVERLAP: ' + rep.out.join(', ') : 'no overlap', rep.cut.length ? 'cut labels: ' + rep.cut.join(', ') : '', errs.slice(0, 3).join(' | '));
