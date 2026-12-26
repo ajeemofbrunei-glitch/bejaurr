@@ -3722,7 +3722,7 @@ const MP = (() => {
         for (let k = 0; k < n; k++) sig('*', { a: all.slice(k * 9000, (k + 1) * 9000), i: id, p: k, n, m: mt }); relayTx++; }; fr.readAsDataURL(b); }
     // server path, streamed: the microphone is sent in fifth-of-a-second pieces of 8 kHz mu-law sound as it is spoken, and played on arrival a little ahead,
     // so the voice comes about 0.4 s late instead of after each 1.5 s recording. A piece that comes too late is dropped, so the delay never grows during a long talk.
-    let ac = null, tap = null, buf = [], acc = 0, sq = 0, aheadMax = 0, noStream = false; const rxT = []; // rxT: when each received piece starts playing (for the delay check) const ahead = new Map();
+    let ac = null, tap = null, buf = [], acc = 0, sq = 0, aheadMax = 0, noStream = false; const rxT = [], ahead = new Map(); /* rxT: when each received piece starts playing (for the delay check); ahead: where each talker's sound is booked up to */
     const actx = () => { if (!ac) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return null; try { ac = new A(); } catch (_) { return null; } } if (ac.state === 'suspended') ac.resume().catch(() => {}); return ac; };
     const MU = (() => { const t = new Float32Array(256); for (let i = 0; i < 256; i++) { const u = ~i & 255, sg = u & 128, e = (u >> 4) & 7, m = u & 15, v = (((m << 3) + 132) << e) - 132; t[i] = (sg ? -v : v) / 32768; } return t; })();
     const enc = x => { let v = Math.max(-1, Math.min(1, x)) * 32635, sg = 0; if (v < 0) { v = -v; sg = 128; } v += 132; let e = 7; for (let m = 0x4000; (v & m) === 0 && e > 0; m >>= 1) e--; return ~(sg | (e << 4) | ((v >> (e + 3)) & 15)) & 255; };

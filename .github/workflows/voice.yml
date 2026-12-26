@@ -4,7 +4,7 @@ on:
     branches: [smoke]
     paths: ['tools/mp_voice.mjs', '.github/workflows/voice.yml']
   workflow_dispatch:
-# run 1
+# run 2
 jobs:
   voice:
     runs-on: ubuntu-latest
