@@ -424,6 +424,9 @@ addEventListener('unhandledrejection', e => { document.documentElement.dataset.e
 const $ = id => document.getElementById(id);
 if (!window.THREE || !window.SERIA_WAYS) { $('load').textContent = 'Could not load the 3D engine. Check your connection and reload.'; throw new Error('missing'); }
 const MOBILE = matchMedia('(hover:none),(pointer:coarse)').matches;
+// iPhones and iPads close a page that uses too much memory. There the game starts lighter: pictures at half size, smaller shadows, fast graphics. ?lite=1 tries it on any phone, ?lite=0 turns it off
+const LITE = (q => q ? q === '1' : /iPhone|iPad|iPod/.test(navigator.userAgent || '') || (/Macintosh/.test(navigator.userAgent || '') && navigator.maxTouchPoints > 1))(new URLSearchParams(location.search).get('lite'));
+if (LITE) { const TL = THREE.TextureLoader.prototype, load0 = TL.load; TL.load = function (u, ok, pr, no) { return load0.call(this, u, t => { try { const im = t.image, w = im.width, h = im.height; if (Math.max(w, h) > 600) { const c = document.createElement('canvas'); c.width = Math.max(1, w >> 1); c.height = Math.max(1, h >> 1); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); t.image = c; t.needsUpdate = true; } } catch (_) {} if (ok) ok(t); }, pr, no); }; }
 
 // ---------- helpers ----------
 let seed = 20261221;
@@ -722,7 +725,7 @@ const camera = new THREE.PerspectiveCamera(62, 1, 0.4, 7000);
 const fog = new THREE.Fog(L(0xbfe3f2), 380, 2600); scene.fog = fog;
 const hemi = new THREE.HemisphereLight(L(0xdff3ff), L(0x5a7a3a), .35); scene.add(hemi);
 const sun = new THREE.DirectionalLight(L(0xfff1d6), 2.2);
-sun.castShadow = true; sun.shadow.mapSize.set(MOBILE ? 2048 : 4096, MOBILE ? 2048 : 4096);
+sun.castShadow = true; sun.shadow.mapSize.set(LITE ? 1024 : MOBILE ? 2048 : 4096, LITE ? 1024 : MOBILE ? 2048 : 4096);
 Object.assign(sun.shadow.camera, { left: -55, right: 55, top: 55, bottom: -55, near: 10, far: 420 });
 sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.02;
 scene.add(sun, sun.target);
@@ -1591,7 +1594,7 @@ const cloudMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1,
 const clouds = new THREE.Group(); scene.add(clouds);
 { const cg = new THREE.IcosahedronGeometry(1, 1); seed = 7; for (let i = 0; i < 30; i++) { const c = new THREE.Group(); c.position.set(-5000 + rnd() * 10000, 280 + rnd() * 160, -4500 + rnd() * 6000); for (let k = 0; k < 4; k++) { const m = new THREE.Mesh(cg, cloudMat); m.scale.set(40 + rnd() * 60, 14 + rnd() * 14, 30 + rnd() * 40); m.position.set((k - 1.5) * 45 + rnd() * 20, rnd() * 10, rnd() * 30); c.add(m); } clouds.add(c); } }
 
-const worldChunks = []; let chunkT = 0;
+const worldChunks = [], NOGEO = new THREE.BufferGeometry(); let chunkT = 0;
 {
   const CS = 1000, skip = new Set([ground, grass, sea, hillsMesh]); for (const t of terrTiles) { skip.add(t.m); worldChunks.push({ x: t.x, y: t.y, m: t.m, src: { visible: true } }); } for (const ch of bldChunks) for (const im of ch.ims) skip.add(im);
   const cell = (x, z) => Math.floor(x / CS) + ',' + Math.floor(z / CS), cc = k => { const [i, j] = k.split(',').map(Number); return [(i + .5) * CS, (j + .5) * CS]; };
@@ -1604,15 +1607,15 @@ const worldChunks = []; let chunkT = 0;
       const inst = Object.entries(o.geometry.attributes).filter(([, a]) => a.isInstancedBufferAttribute);
       for (const [k, ids] of groups) { let geo = o.geometry; if (inst.length) { geo = new THREE.BufferGeometry(); for (const [n, a] of Object.entries(o.geometry.attributes)) if (!a.isInstancedBufferAttribute) geo.setAttribute(n, a); geo.setIndex(o.geometry.index); for (const [n, a] of inst) { const it = a.itemSize, d = new Float32Array(ids.length * it); ids.forEach((id, j) => { for (let c = 0; c < it; c++) d[j * it + c] = a.array[id * it + c]; }); geo.setAttribute(n, new THREE.InstancedBufferAttribute(d, it)); } }
         const m = new THREE.InstancedMesh(geo, o.material, ids.length); ids.forEach((id, j) => { for (let c = 0; c < 16; c++) m.instanceMatrix.array[j * 16 + c] = arr[id * 16 + c]; }); const [x, y] = cc(k); keep(o, m, x, y); }
-      scene.remove(o); continue;
+      scene.remove(o); o.instanceMatrix = new THREE.InstancedBufferAttribute(new Float32Array(0), 16); o.count = 0; if (inst.length) o.geometry = NOGEO; continue; // the pieces hold everything now: let the whole one go
     }
     const g = o.geometry, P = g.attributes.position;
     if (!o.isMesh || o.isInstancedMesh || !g.index || P.count < 8000 || o.children.length) continue;
     const idx = g.index.array, groups = new Map(); for (let t = 0; t < idx.length; t += 3) { const a = idx[t], b = idx[t + 1], c = idx[t + 2], k = cell((P.getX(a) + P.getX(b) + P.getX(c)) / 3 + o.position.x, (P.getZ(a) + P.getZ(b) + P.getZ(c)) / 3 + o.position.z); let q = groups.get(k); if (!q) groups.set(k, q = []); q.push(a, b, c); }
     if (groups.size < 2) continue;
     const names = Object.keys(g.attributes);
-    for (const [k, tri] of groups) { const map = new Map(), ni = new Uint32Array(tri.length); let n = 0; for (let t = 0; t < tri.length; t++) { let v = map.get(tri[t]); if (v === undefined) { v = n++; map.set(tri[t], v); } ni[t] = v; } const geo = new THREE.BufferGeometry(); for (const nm of names) { const a = g.attributes[nm], it = a.itemSize, d = new a.array.constructor(n * it); for (const [ov, nv] of map) for (let c = 0; c < it; c++) d[nv * it + c] = a.array[ov * it + c]; geo.setAttribute(nm, new THREE.BufferAttribute(d, it, a.normalized)); } geo.setIndex(new THREE.BufferAttribute(ni, 1)); geo.computeBoundingSphere(); const m = new THREE.Mesh(geo, o.material); const [x, y] = cc(k); keep(o, m, x, y); }
-    scene.remove(o); g.dispose();
+    for (const [k, tri] of groups) { const map = new Map(), ni = new Uint32Array(tri.length); let n = 0; for (let t = 0; t < tri.length; t++) { let v = map.get(tri[t]); if (v === undefined) { v = n++; map.set(tri[t], v); } ni[t] = v; } const geo = new THREE.BufferGeometry(); for (const nm of names) { const a = g.attributes[nm], it = a.itemSize, half = nm === 'normal' && a.array instanceof Float32Array, k2 = half ? 32767 : 1, d = half ? new Int16Array(n * it) : new a.array.constructor(n * it); for (const [ov, nv] of map) for (let c = 0; c < it; c++) d[nv * it + c] = a.array[ov * it + c] * k2; geo.setAttribute(nm, new THREE.BufferAttribute(d, it, half || a.normalized)); } geo.setIndex(new THREE.BufferAttribute(n < 65536 ? new Uint16Array(ni) : ni, 1)); geo.computeBoundingSphere(); const m = new THREE.Mesh(geo, o.material); const [x, y] = cc(k); keep(o, m, x, y); }
+    scene.remove(o); g.dispose(); o.geometry = NOGEO; // the pieces hold everything now: let the whole one go, it took up to 200 MB
   }
 }
 const chunkVis = (force) => { const far = Math.max(1500, fog.far) + 760; for (const c of worldChunks) { const v = c.src.visible && Math.abs(c.x - S.x) < far && Math.abs(c.y - S.y) < far; if (c.m.visible !== v) c.m.visible = v; } };
@@ -1841,7 +1844,7 @@ const SIGNS = { mats: [], list: [], tex: [] };
   const TOWNS = [['Kuala Belait', -13900, 2250], ['Seria', 144, -771], ['Lumut', 14700, -6745], ['Tutong', 37000, -22200], ['Jerudong', 58000, -34500]];
   const BSB = [69100, -31500];
   const atl = [], SW = 512, SH = 320, COLS = 4, ROWS = 6;
-  const slot = (draw, hp = SH) => { let a = atl[atl.length - 1]; if (!a || a.n >= COLS * ROWS) { const c = document.createElement('canvas'); c.width = SW * COLS; c.height = SH * ROWS; a = { c, g: c.getContext('2d'), n: 0, parts: [], draws: [] }; atl.push(a); } const k = a.n++, cx = (k % COLS) * SW, cy = Math.floor(k / COLS) * SH; const run = () => { a.g.save(); a.g.translate(cx, cy); a.g.clearRect(0, 0, SW, SH); a.g.beginPath(); a.g.rect(0, 0, SW, hp); a.g.clip(); draw(a.g, hp); a.g.restore(); }; a.draws.push(run); run(); return { a, u0: cx / (SW * COLS), u1: (cx + SW) / (SW * COLS), v0: 1 - (cy + hp) / (SH * ROWS), v1: 1 - cy / (SH * ROWS) }; };
+  const slot = (draw, hp = SH) => { let a = atl[atl.length - 1]; if (!a || a.n >= COLS * ROWS) { const c = document.createElement('canvas'); const f = LITE ? .5 : 1; c.width = SW * COLS * f; c.height = SH * ROWS * f; a = { c, g: c.getContext('2d'), n: 0, parts: [], draws: [] }; a.g.scale(f, f); atl.push(a); } const k = a.n++, cx = (k % COLS) * SW, cy = Math.floor(k / COLS) * SH; const run = () => { a.g.save(); a.g.translate(cx, cy); a.g.clearRect(0, 0, SW, SH); a.g.beginPath(); a.g.rect(0, 0, SW, hp); a.g.clip(); draw(a.g, hp); a.g.restore(); }; a.draws.push(run); run(); return { a, u0: cx / (SW * COLS), u1: (cx + SW) / (SW * COLS), v0: 1 - (cy + hp) / (SH * ROWS), v1: 1 - cy / (SH * ROWS) }; };
   const fit = (g, txt, fam, wt, size, maxW) => { let fs = size; g.font = wt + ' ' + fs + 'px ' + fam; while (g.measureText(txt).width > maxW && fs > 12) { fs -= 1; g.font = wt + ' ' + fs + 'px ' + fam; } };
   const plate = (g, hp, w = SW) => { g.fillStyle = '#0d8150'; g.fillRect(0, 0, w, hp); g.strokeStyle = '#fff'; g.lineWidth = 7; g.strokeRect(9, 9, w - 18, hp - 18); g.fillStyle = '#fff'; g.textBaseline = 'middle'; };
   // overhead board: one block per destination, Jawi above Rumi, distance on the right
@@ -2229,7 +2232,7 @@ const PEDS = [];
 // real people: men and women from Microsoft's Rocketbox library (MIT), drawn as pictures from 8 sides by 8 steps of the walk.
 // Each person is one flat card that turns to the camera; the shader picks the side and the step.
 const PEOPLE = await fetch('assets/people/manifest.json').then(r => r.ok ? r.json() : null).catch(() => null);
-if (PEOPLE && Object.keys(PEOPLE).length) { const keys = Object.keys(PEOPLE).sort(), M = keys.length, K = Math.ceil(PEDS.length / M), sets = [];
+if (PEOPLE && Object.keys(PEOPLE).length) { const keys = Object.keys(PEOPLE).sort().filter((k, i) => !LITE || i % 3 === 0), M = keys.length, K = Math.ceil(PEDS.length / M), sets = [];
   for (const k of keys) { const info = PEOPLE[k], tex = new THREE.TextureLoader().load('assets/people/' + info.file); tex.encoding = THREE.sRGBEncoding; tex.anisotropy = ANISO;
     const hook = sh => {
       sh.uniforms.uViews = { value: info.views }; sh.uniforms.uFrames = { value: info.frames }; sh.uniforms.uSize = { value: new THREE.Vector2(info.w, info.h) };
@@ -2631,6 +2634,9 @@ const BOARD = {}; // where the red name board stands, for the stores that have a
 let route = null, routeDirty = true; document.body.classList.add('ingarage');
 // what's new: newest first; a dot shows on the front page until the latest one has been read
 const NEWS = [
+  { v: '2026-12-26k', date: '26 Dec 2026, night', title: 'Lighter on iPhones', items: [
+    'On iPhone and iPad the game now starts in a lighter mode: smaller pictures, softer shadows and fast graphics. You can still choose High graphics in the menu.',
+    'The game uses less memory on every phone.'] },
   { v: '2026-12-26j', date: '26 Dec 2026, night', title: 'The panel names your area', items: [
     'The info panel now names the area you are in, not always Seria.',
     'Fixed with the new Bandar roads: Jalan Utama Mentiri and Jalan Penghubung Tanah Jambu no longer run into a cliff where they meet.'] },
@@ -4177,6 +4183,7 @@ const boot = async d => {
   if (d && d.route && !ROUTES.some(r => r.id === d.route && (r.soon || r.lock))) { S.route = d.route; pickRoute(S.route); } // a route that's closed or not downloaded goes back to Carry on
   if (d && d.lights) { S.lights = d.lights % 3; $('bLights').innerHTML = 'Headlights: <b>' + LIGHTS[S.lights] + '</b>'; }
   if (d && d.manual) setManual(true); if (d && d.wipe) { S.wipe = d.wipe % 3; $('bWipe').innerHTML = 'Wipers: <b>' + WIPE[S.wipe] + '</b>'; } if (d && d.gfx >= 0 && d.gfx !== undefined) { S.gfx = d.gfx; S.gfxSet = true; }
+  if (LITE && !S.gfxSet) S.gfx = 1;
   setGfx(S.gfx); setPlayerCar(); applyAtmos(); fetchWeather(); loadPhotoTextures().then(loadStrada); loadFacades(); camSnap = true; t0 = last = performance.now(); requestAnimationFrame(frame); $('go').disabled = false; stageAt(100, 'Ready'); $('next1').disabled = false; modesReady(); setTimeout(applyQuery, 0);
 };
 if (hot && hot.ready) hot.ready(boot); else boot(hot && hot.data || {});
