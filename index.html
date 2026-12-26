@@ -473,7 +473,8 @@ for (const w of roads) w.rw = RWL(w.t, isTrunk(w), w.lanes);
 // the slip roads at the Kota Batu end of the Temburong Bridge (unnamed in the data; OpenStreetMap has them as one-lane, one-way trunk links on layer 2, built as flyovers):
 // one lane wide, one way in the direction the map draws them, part of the highway so traffic and auto drive use them the right way
 const BR2 = new URLSearchParams(location.search).get('bridge2') !== '0';
-if (BR2) for (const w of roads) { if (w.t !== 'P' || w.name || w.p.length < 2) continue; if (Math.min(...w.p.map(([x, y]) => Math.hypot(x - 77568, y + 35375))) > 650) continue; w.ramp = true; w.trunk = true; w.rw = 6.5; }
+if (BR2) for (const w of roads) { if (w.t !== 'P' || w.name || w.p.length < 2) continue; if (Math.min(...w.p.map(([x, y]) => Math.hypot(x - 77568, y + 35375))) > 650) continue; w.ramp = true; w.trunk = true; w.rw = 6.5;
+  for (let it = 0; it < 2 && w.p.length > 2; it++) { const q = [w.p[0]]; for (let i = 0; i < w.p.length - 1; i++) { const [ax, ay] = w.p[i], [bx, by] = w.p[i + 1]; if (i > 0) q.push([ax * .75 + bx * .25, ay * .75 + by * .25]); if (i < w.p.length - 2) q.push([ax * .25 + bx * .75, ay * .25 + by * .75]); } q.push(w.p[w.p.length - 1]); w.p = q; } } // round off the corners of the map's line so the slip road curves smoothly; its ends stay where they join
 window.BEJ_LANES = (() => { const c = {}; for (const w of roads) { const k = w.t + (isTrunk(w) ? '*' : '') + ':' + (w.lanes || '-'); c[k] = (c[k] || 0) + 1; } return c; })();
 // an unnamed highway piece takes the name of the named highway it runs beside; short ones are slip roads
 const trunkName = (() => { const pts = []; for (const w of WAYS) if (w.trunk && w.name) for (const q of w.p) pts.push([q[0], q[1], w.name]); return w => { if (w._tn) return w._tn; let l = 0; for (let i = 1; i < w.p.length; i++) l += Math.hypot(w.p[i][0] - w.p[i - 1][0], w.p[i][1] - w.p[i - 1][1]); let nm = 'Slip road';
@@ -2705,7 +2706,7 @@ const AP = { r: null, s: 0, dir: 1, lo: null, lt: 1.375, lead: 0, plan: null, le
 function apFindFrom(r0) { posOn(r0, AP.dir > 0 ? r0.len : 0, apP); const h0 = AP.dir > 0 ? apP.h : apP.h + Math.PI, x0 = apP.x, y0 = apP.y; let best = null;
   for (const r of aroutes) { if (r === r0) continue; for (let s = 0; s <= r.len; s += 6) { posOn(r, s, apQ); const d = Math.hypot(apQ.x - x0, apQ.y - y0); if (d > 45) continue; for (const dir of r.oneway ? [1] : [1, -1]) { const h = dir > 0 ? apQ.h : apQ.h + Math.PI, dh = Math.abs(Math.atan2(Math.sin(h - h0), Math.cos(h - h0))); if (dh > 1.7) continue; const sc = d + dh * 20; if (!best || sc < best.sc) best = { r, s, dir, sc }; } } }
   return best; }
-function apFind() { let best = null; for (const r of aroutes) for (let s = 0; s <= r.len; s += 6) { posOn(r, s, apP); const d = Math.hypot(apP.x - S.x, apP.y - S.y); if (d > 30 || (best && d >= best.d)) continue; let dir = Math.cos(apP.h - S.h) >= 0 ? 1 : -1; if (r.oneway && dir < 0) continue; best = { d, r, s, dir }; } return best; }
+function apFind(rad = 30) { let best = null; for (const r of aroutes) for (let s = 0; s <= r.len; s += 6) { posOn(r, s, apP); const d = Math.hypot(apP.x - S.x, apP.y - S.y); if (d > rad || (best && d >= best.d)) continue; let dir = Math.cos(apP.h - S.h) >= 0 ? 1 : -1; if (r.oneway && dir < 0) continue; best = { d, r, s, dir }; } return best; }
 // ---------- the way to a place over the auto-drive roads: junction graph + Dijkstra, driven as legs ----------
 const NAVG = { built: false, nodes: [], adj: [], byRoute: [] };
 function navBuild() {
@@ -2819,7 +2820,7 @@ function tripCheck() { if (!route || route.done) return; const P = PLACES[route.
 function tripDone(P) { route.done = true; AP.arrive = false; const secs = (performance.now() - route.t0) / 1000; toast('You reached ' + P.name + ' in ' + Math.floor(secs / 60) + ' min ' + Math.round(secs % 60) + ' s', 5); }
 function apNext() { const r0 = AP.r; posOn(r0, AP.dir > 0 ? r0.len : 0, apP); const hEnd = AP.dir > 0 ? apP.h : apP.h + Math.PI; let best = null; for (const r of aroutes) { if (r === r0) continue; for (const [s, dir] of [[0, 1], [r.len, -1]]) { if (r.oneway && dir < 0) continue; posOn(r, s, apQ); const d = Math.hypot(apQ.x - apP.x, apQ.y - apP.y); if (d > 30) continue; const hq = dir > 0 ? apQ.h : apQ.h + Math.PI, dh = Math.abs(Math.atan2(Math.sin(hq - hEnd), Math.cos(hq - hEnd))), sc = d + dh * 25; if (dh < 1.7 && (!best || sc < best.sc)) best = { r, s, dir, sc }; } } return best; }
 function setAuto(on, quiet) {
-  AP.arrive = false; AP.lostT = 0; AP.noPlanT = 0; AP.backT = 0; AP.stuckT = 0;
+  AP.arrive = false; AP.lostT = 0; AP.noPlanT = 0; AP.backT = 0; AP.stuckT = 0; AP.farD = 0;
   if (on) { const f = apFind(); if (!f) { toast('Auto drive works on the main roads. Drive onto one first.'); on = false; } else { AP.r = f.r; AP.s = f.s; AP.dir = f.dir; apPlanStart(); cruiseOff(); toast('Auto drive on. Brake or steer to take over.'); } }
   else if (S.auto && !quiet) toast('Auto drive off');
   S.auto = on; $('bAuto').setAttribute('aria-pressed', on); $('iAuto').classList.toggle('on', on);
@@ -2844,7 +2845,8 @@ function autoPilotCore(c, depth = 0) {
   const r = AP.r; let bs = AP.s, bd = 1e9;
   for (let q = -10; q <= 30; q += 1.5) { const s = AP.s + q * AP.dir; if (s < 0 || s > r.len) continue; posOn(r, s, apP); const d = Math.hypot(apP.x - S.x, apP.y - S.y); if (d < bd) { bd = d; bs = s; } }
   AP.s = bs;
-  if (bd > 30) { const f = apFind(); if (f && depth < 2) { AP.r = f.r; AP.s = f.s; AP.dir = f.dir; if (route && !route.done) apPlanStart(); return autoPilotCore(c, depth + 1); }
+  if (AP.farD && bd < 15) AP.farD = 0;
+  if (bd > Math.max(30, (AP.farD || 0) + 8)) { let f = apFind(); if (!f && (f = apFind(120))) AP.farD = f.d; /* off its road (a car park, a verge): head back to the nearest road rather than stop */ if (f && depth < 2) { AP.r = f.r; AP.s = f.s; AP.dir = f.dir; if (route && !route.done) apPlanStart(); return autoPilotCore(c, depth + 1); }
     if (Math.abs(S.v) < .4) { toast('Auto drive stopped: no road it knows here'); setAuto(false, true); } return { gas: 0, brake: .6, steer: 0 }; }
   // on a trip with no planned way (none found yet, or lost), try again every few seconds so the directions come back
   if (route && !route.done && !AP.plan && depth === 0 && (AP.noPlanT = (AP.noPlanT || 0) + 1 / 60) > 3) { AP.noPlanT = 0; apPlanStart(); if (AP.plan) return autoPilotCore(c, depth + 1); if (!AP.toldNoPlan) { AP.toldNoPlan = true; toast('No road route found to ' + PLACES[route.to].name + ' from here yet. Driving on to find one.', 4); } }
