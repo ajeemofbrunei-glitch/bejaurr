@@ -568,6 +568,18 @@ window.BEJ_FILES = /*files*/
 "places/lambak.js":"bffb83c8bcd4",
 "places/seria.js":"3339138141a4",
 "places/tilong.js":"b736fed84291",
+"posts-game.js":"8164f89f62a0",
+"posts/airport_t.js":"dbc1a880f2cc",
+"posts/anduki.js":"c1e4bfdddfaa",
+"posts/kl.js":"47112d667db3",
+"posts/labu.js":"600398e94446",
+"posts/muara.js":"2688fd5888de",
+"posts/putat.js":"fb3998f55e47",
+"posts/serasa.js":"45a5da806724",
+"posts/sub.js":"c04ce98e2d5e",
+"posts/tujoh.js":"27109b9c0725",
+"posts/ujong.js":"0d2a80994de4",
+"posts/wharf.js":"db56052d0a13",
 "road-engine.js":"c25486f3227e",
 "roads3-game.js":"e9676edc70e8",
 "terrain.bin":"6515d36523fd",
@@ -688,6 +700,13 @@ let NEARB = null; // the new buildings, or null: then every line about them is p
 { const ask = (new URLSearchParams(location.search).get('places') || '').split(','), on = Object.keys(PLACES_ON).filter(k => !ask.includes('off') && (PLACES_ON[k] || ask.includes(k) || ask.includes('all')) && PK.ok(PLACES_PACK[k]));
   if (on.length) { const js = u => new Promise((ok, no) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = () => no(new Error(u + ' did not load')); document.head.appendChild(s); });
     try { await Promise.all(['places-game.js', ...on.map(k => 'places/' + k + '.js')].map(js)); NEARB = window.BejPlaces; NEARB.names = on; } catch (e) { NEARB = null; console.warn('places stay off:', e.message); } } }
+// ---------- Brunei's immigration posts (posts-game.js, posts/<post>.js): one switch for each post, turned on only after the owner's yes ----------
+// ?posts=kl or ?posts=all tries them on this phone only, ?posts=off shows none. Their buildings are drawn by places-game.js. Sungai Tujoh needs its new road.
+const POSTS_ON = { kl: false, sub: false, tujoh: false, ujong: false, labu: false, airport_t: false, serasa: false, muara: false, putat: false, wharf: false, anduki: false }, POSTS_PACK = { kl: 'jerudong', sub: 'bandar', tujoh: 'kb', ujong: 'temburong', labu: 'temburong', airport_t: 'bandar', serasa: 'bandar', muara: 'bandar', putat: 'bandar', wharf: 'kb', anduki: 'seria' };
+let POSTS = null; // the posts, or null: then every line about them is passed over
+{ const ask = (new URLSearchParams(location.search).get('posts') || '').split(','), on = Object.keys(POSTS_ON).filter(k => !ask.includes('off') && (POSTS_ON[k] || ask.includes(k) || ask.includes('all')) && PK.ok(POSTS_PACK[k]) && (k !== 'tujoh' || ROADS3.tujoh));
+  if (on.length) { const js = u => new Promise((ok, no) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = () => no(new Error(u + ' did not load')); document.head.appendChild(s); });
+    try { await Promise.all([...(NEARB ? [] : ['places-game.js']), 'posts-game.js', ...on.map(k => 'posts/' + k + '.js')].map(js)); const N = NEARB || window.BejPlaces; N.names = [...(NEARB ? NEARB.names : []), ...on.map(k => 'post_' + k)]; NEARB = N; POSTS = window.BejPosts; POSTS.names = on; } catch (e) { POSTS = null; console.warn('posts stay off:', e.message); } } }
 const roads = WAYS.filter(w => (w.rw || RW[w.t]));
 const meanY = p => p.reduce((a, q) => a + q[1], 0) / p.length;
 const isTrunk = w => NAMED ? w.trunk : w.t === 'P' && Math.min(...w.p.map(q => q[1])) > -50 && Math.min(...w.p.map(q => q[0])) > 800;
@@ -1483,6 +1502,7 @@ let plantAt = [1e9, 1e9];
 function updatePlants(px, py) { if (Math.hypot(px - plantAt[0], py - plantAt[1]) < 80) return; plantAt = [px, py]; const far = (MOBILE ? 2100 : 2700) ** 2;
   for (const im of plantTiles) { const dx = im.userData.c[0] - px, dy = im.userData.c[1] - py; im.count = dx * dx + dy * dy < far ? im.userData.n : 0; } }
 const trees = [];
+if (POSTS) POSTS.trees(trees);
 seed = 5;
 { const segL = []; let tot = 0; for (const w of roads) for (let i = 1; i < w.p.length; i++) { const l = Math.hypot(w.p[i][0] - w.p[i - 1][0], w.p[i][1] - w.p[i - 1][1]); tot += l; segL.push([tot, w.p[i - 1], w.p[i]]); }
   const pick = v => { let lo = 0, hi = segL.length - 1; while (lo < hi) { const m = (lo + hi) >> 1; if (segL[m][0] < v) lo = m + 1; else hi = m; } return segL[lo]; };
@@ -1625,6 +1645,7 @@ const nearMedian = (x, y, r) => { for (const sg of medGrid.near(x, y, 1)) if (se
 $('lfill').style.width = '72%'; $('load').textContent = 'Lighting the roads…'; await new Promise(r => setTimeout(r, 0));
 // ---------- street lamps along the main roads ----------
 const lampHeadMat = new THREE.MeshBasicMaterial({ color: L(0x9a9a92) }), poleGrid = new Grid(20);
+if (POSTS) POSTS.draw({ THREE, scene, H, L, texOf, cnv, lampHeadMat, chunks: bldChunks });
 const lampGlowMat = new THREE.MeshBasicMaterial({ map: glowTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false });
 {
   const spots = [];
