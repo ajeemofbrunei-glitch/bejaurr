@@ -1,0 +1,17 @@
+name: Check the file list in index.html
+# Only reads: it goes red when a game file changed and tools/files.mjs wasn't run, because phones could then keep an older copy of that file
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node tools/files.mjs --check
