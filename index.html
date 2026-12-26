@@ -2430,7 +2430,8 @@ const NEWS = [
     'Seria is in the game from the start. Other areas, like Kuala Belait, Tutong, Jerudong and Temburong, are now a one-time download: tap a route with the download arrow. It stays on your phone and works without a connection after that.',
     'Already drove those routes? Download each area once and they open again as before. Downloads lists them, and you can remove one there to free up space.',
     'The game starts faster: the map it loads at the start is about half the size it was.',
-    'The Lowrider \'64 now sits on its wheels.'] },
+    'The Lowrider \'64 now sits on its wheels.',
+    'The Temburong Bridge trips are closed for a while: the bridge is being improved. The Bangar town drive stays open.'] },
   { v: '2026-12-26b', date: '26 Dec 2026, morning', title: 'Bangar directions and night lights', items: [
     'Auto drive and map directions now reach Bangar and back over the Temburong Bridge.',
     'New trip: Temburong Bridge → Bangar, starting just before the bridge at Mentiri.',
@@ -2487,7 +2488,10 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.se
 // Bandar is being rebuilt: its routes stay listed but can't be picked until the new Bandar is ready. Set to false to open them again.
 const BANDAR_CLOSED = true;
 if (BANDAR_CLOSED) for (const r of ROUTES) if (r.from === 'bandar' || r.to === 'bandar') { r.soon = true; r.sub = 'Bandar is being rebuilt. Back soon.'; }
-if (BANDAR_CLOSED && ROUTES.some(r => r.id === S.route && r.soon)) S.route = 'free';
+// the two Temburong Bridge trips are closed while the bridge is improved; the Bangar town drive stays open. Set to false to open them again.
+const BRIDGE_CLOSED = true;
+if (BRIDGE_CLOSED) for (const r of ROUTES) if (r.id === 'bridge-bangar' || r.id === 'bangar-bridge') { r.soon = true; r.sub = 'The Temburong Bridge is being improved. Back soon.'; }
+if (ROUTES.some(r => r.id === S.route && r.soon)) S.route = 'free';
 // a route needs the downloads for the areas where it starts and ends; Seria needs none. The bridge trip starts at Mentiri but is a Temburong drive
 const PLACE_AREA = { mentiri: 'temburong' };
 const placeArea = k => PLACE_AREA[k] || (PLACES[k] ? areaOf(PLACES[k].x, PLACES[k].y) : 'seria');
