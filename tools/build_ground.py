@@ -10,7 +10,7 @@ import numpy as np
 from PIL import Image
 from scipy import ndimage
 
-AREA = sys.argv[1]; CACHE = sys.argv[2] if len(sys.argv) > 2 else '/tmp/terrarium'; os.makedirs(CACHE, exist_ok=True); NEXT = {'tutong': ['belait'], 'brunei': ['bsb', 'tutong'], 'temburong': ['bsb']}.get(AREA, [])
+AREA = sys.argv[1]; CACHE = sys.argv[2] if len(sys.argv) > 2 else '/tmp/terrarium'; os.makedirs(CACHE, exist_ok=True); NEXT = {'tutong': ['belait'], 'brunei': ['bsb', 'tutong'], 'temburong': ['bsb'], 'tujoh': ['belait']}.get(AREA, [])
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'); J = json.load(open(os.path.join(ROOT, 'terrain2.json'))); raw = np.fromfile(os.path.join(ROOT, 'terrain2.bin'), '<u2').reshape(-1, 33, 33) * J['scale']
 have = {tuple(t): raw[k] for k, t in enumerate(J['tiles'])}; X0, Y0, STEP, T = J['x0'], J['y0'], J['step'], J['tile']
 orig = dict(have); new_have = set()

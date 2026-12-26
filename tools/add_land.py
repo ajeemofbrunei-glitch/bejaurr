@@ -1,7 +1,7 @@
 """Water, woods, parks and buildings round roads that are new to the game: added to data-bn.js, and only where it has nothing yet.
 usage: python3 tools/add_land.py <data-bn.js> <folder with water, land, land_use and building .pkl rows of Overture Maps' base and buildings themes> W S E N
 With an area's name as a sixth word (usage: ... W S E N tutong) nothing is added to data-bn.js: the shapes inside that area's edge go into a file of their own, data-<area>-land.js,
-and the buildings step is left out. The game draws all water at the height of the sea, so there only water on ground lower than 8 m is taken: a lake up in the hills would become a pit.
+and the buildings step is left out. With the word sea after the name, the sea runs on past the area's edge to the end of the box: at a border it would stop in a straight line. The game draws all water at the height of the sea, so there only water on ground lower than 8 m is taken: a lake up in the hills would become a pit.
 Only shapes that come from OpenStreetMap are taken (the same source as the rest of the file). The sea north of the game's coast line is drawn by the game already,
 so only the sea that this line can't show (the bay side) becomes a water shape. The game's shapes have no holes: a sea with an island in it is cut in two through the island.
 Map data (c) OpenStreetMap contributors, ODbL 1.0. Needs: shapely, numpy."""
@@ -17,6 +17,7 @@ OWN = sys.argv[7] if len(sys.argv) > 7 else None; ROOT = os.path.dirname(os.path
 rows = lambda k: [r for r in pickle.load(open(f'{DIR}/base-{k}.pkl', 'rb')) if any(s['dataset'] == 'OpenStreetMap' for s in r['sources'])]
 geo = lambda r: shapely.transform(wkb.loads(r['geometry']), lambda a: np.c_[(a[:, 0] - 114.3175) * KX, -(a[:, 1] - 4.605) * KY])
 AREA = box((BW - 114.3175) * KX, -(BN - 4.605) * KY, (BE - 114.3175) * KX, -(BS - 4.605) * KY)
+SEABOX = AREA if len(sys.argv) > 8 and sys.argv[8] == 'sea' else None
 if OWN: AREA = AREA.intersection(Polygon(json.load(open(f'{ROOT}/stage3/areas.json'))[OWN]['edge']).buffer(0))
 s = open(FILE, encoding='utf8').read(); a = s.index('`') + 1; b = s.index('`', a); old = [l.split('|') for l in s[a:b].strip().split('\n')]
 pts = lambda t: [tuple(map(float, q.split(','))) for q in t.split()]
@@ -54,7 +55,7 @@ def put(t, g, kind, tol, least):
             if z.area < least: continue
             p = [f'{round(x)},{round(y)}' for x, y in z.exterior.coords]; p = [v for i, v in enumerate(p) if not i or v != p[i - 1]]
             if len(p) > 3: out.append(f"{t}|{' '.join(p)}"); count[kind] += 1
-W = rows('water'); bay = unary_union([geo(r).buffer(0) for r in W if r['subtype'] == 'ocean']).intersection(AREA).difference(sea).difference(unary_union(shapes['W']))
+W = rows('water'); bay = unary_union([geo(r).buffer(0) for r in W if r['subtype'] == 'ocean']).intersection(SEABOX or AREA).difference(sea).difference(unary_union(shapes['W']))
 put('W', bay.buffer(-3).buffer(3), 'bay', 3, 2500)
 TW = STRtree(shapes['W']); taken = lambda tree, L, g: any(L[i].intersection(g).area > .3 * g.area for i in tree.query(g))
 for r in W:

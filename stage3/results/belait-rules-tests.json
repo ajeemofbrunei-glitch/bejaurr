@@ -1,0 +1,67 @@
+[
+ {
+  "test": "At every joint the engine offers exactly the turns the map allows",
+  "checked": 8681,
+  "wrong": 0,
+  "examples": [],
+  "note": "| turns offered: 15967, turns stopped by a rule at one point: 27"
+ },
+ {
+  "test": "Rules that run over a road in between: same drives stopped",
+  "checked": 2,
+  "wrong": 0,
+  "examples": [],
+  "note": ""
+ },
+ {
+  "test": "Every turn rule is accounted for",
+  "checked": 32,
+  "wrong": 0,
+  "examples": [],
+  "note": "| in use: 32, waiting for a road of the next area: 0, not a ban (U-turn allowed): 0"
+ },
+ {
+  "test": "Roundabout exits: every entrance counts the same exits in the same order",
+  "checked": 93,
+  "wrong": 0,
+  "examples": [],
+  "note": "| exit numbers compared: 327"
+ },
+ {
+  "test": "Every roundabout runs clockwise on the map (traffic keeps left)",
+  "checked": 27,
+  "wrong": 0,
+  "examples": [],
+  "note": ""
+ },
+ {
+  "test": "Lanes are the map's own count, and blank where the map is blank",
+  "checked": 8707,
+  "wrong": 0,
+  "examples": [],
+  "note": "| from the map: 1266, a two-way total shared equally: 4308, left blank: 3133"
+ },
+ {
+  "test": "Speed limits are the map's own, and blank where the map is blank",
+  "checked": 8707,
+  "wrong": 0,
+  "examples": [],
+  "note": "| given: 3395, left blank: 5312"
+ },
+ {
+  "test": "Painted arrows are the map's own, lane by lane",
+  "checked": 8707,
+  "wrong": 0,
+  "examples": [],
+  "note": "| stretches with arrows: 86"
+ },
+ {
+  "test": "Faults put in on purpose are all noticed",
+  "checked": 7,
+  "wrong": 1,
+  "examples": [
+   "a drive over a road in between let through: keys()],rings:n.rings.map(r=>r.loop.map(q=>L[q].a))}));\", '/home/user/s3', 'n.chains[5].path=n.chains[5].path.slice(0,-1).concat(n.back(L[n.chains[5].path[0]])??0)']' returned non-zero exit status 1.\n"
+  ],
+  "note": ""
+ }
+]

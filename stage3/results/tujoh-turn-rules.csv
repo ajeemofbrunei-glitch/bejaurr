@@ -1,0 +1,2 @@
+osm_relation,rule,from_way,via,to_way,state
+17972101,only_straight_on,271055222,node 2760121922,572862706,a road of this rule is in the next area

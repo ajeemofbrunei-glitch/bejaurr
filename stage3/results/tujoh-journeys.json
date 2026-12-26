@@ -1,0 +1,30 @@
+{
+ "area": "tujoh,belait",
+ "journeys": 1000,
+ "planned": 998,
+ "noWay": 2,
+ "breakARule": 0,
+ "averageKm": 28.2,
+ "noWayPlaces": [
+  [
+   [
+    -25996,
+    2325
+   ],
+   [
+    27838,
+    -10372
+   ]
+  ],
+  [
+   [
+    -17774,
+    2311
+   ],
+   [
+    3050,
+    -763
+   ]
+  ]
+ ]
+}

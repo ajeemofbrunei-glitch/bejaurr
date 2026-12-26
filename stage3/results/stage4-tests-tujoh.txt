@@ -1,0 +1,7 @@
+== tujoh
+PASS 1. Roads that share a map point are joined there | checked 60 | wrong 0
+PASS 2-4. Roads that cross without a shared point aren't joined (0 of them at a tunnel) | checked 0 | wrong 0
+PASS 5. Roundabouts can be driven one way only | checked 0 | wrong 0
+PASS 6. Every arm of a roundabout is on its own map point, none missing or double | checked 0 | wrong 0
+PASS 7. U-turns only where the map joins the roads, never back along a one-way road | checked 9 | wrong 0
+PASS 9. A road with missing facts (lanes, speed, width) still gets a sound shape | checked 52 | wrong 0

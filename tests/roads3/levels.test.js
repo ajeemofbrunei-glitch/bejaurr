@@ -38,7 +38,7 @@ const ringsOk = net => { const bad = [], L = net.links, R = new Set([...net.ways
   return [n, bad]; };
 // long made-up drives: at every step the next road must be offered, allowed one way, joined, and at the same height
 const drives = (net, count, metres) => { const bad = [], L = net.links; let s = 7, steps = 0, km = 0, up = 0; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647, start = L.filter(l => net.open(l)), raised = start.filter(l => Math.abs(net.height(l, l.len / 2)) > 1);
-  for (let d = 0; d < count; d++) { const from = d % 2 ? raised : start; let i = from[Math.floor(rnd() * from.length)].i, st = '', left = metres; const p = [i];
+  for (let d = 0; d < count; d++) { const from = d % 2 && raised.length ? raised : start; let i = from[Math.floor(rnd() * from.length)].i, st = '', left = metres; const p = [i];
     while (left > 0) { const l = L[i], m = net.moves(i, st); left -= l.len; km += l.len / 1000; if (!m.length) break; const q = m[Math.floor(rnd() * m.length)], b = L[q.link], t = tag.get(b.way), one = t.oneway === '-1' ? -1 : ['yes', '1', 'true'].includes(t.oneway) || (t.oneway !== 'no' && (['roundabout', 'circular'].includes(t.junction) || t.highway === 'motorway')) ? 1 : 0; steps++;
       if (b.a !== l.b) bad.push(['jump', l.way, b.way]); if (one && one !== b.dir) bad.push(['wrong way', b.way]); const h = Math.abs(net.height(l, l.len) - net.height(b, 0)); if (h > .021) bad.push(['step in height', l.way, b.way, h]); if (net.ways.get(l.way).level.n !== net.ways.get(b.way).level.n) up++; i = q.link; st = q.state; p.push(i); }
     if (!net.legal(p).ok) bad.push(['not legal', d]); }

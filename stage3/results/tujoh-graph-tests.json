@@ -1,0 +1,94 @@
+{
+ "summary": {
+  "roads": 52,
+  "points": 415,
+  "km": 19.3,
+  "joints": 64,
+  "junctions": 32,
+  "links": 106,
+  "oneWay": 35,
+  "bridges": 0,
+  "tunnels": 0,
+  "rules": 1
+ },
+ "tests": [
+  {
+   "test": "Every shared map point joins its roads",
+   "checked": 60,
+   "wrong": 0,
+   "examples": [],
+   "note": ""
+  },
+  {
+   "test": "No road is joined where the map gives no shared point",
+   "checked": 415,
+   "wrong": 0,
+   "examples": [],
+   "note": ""
+  },
+  {
+   "test": "Every road can be driven the way the map says, and only that way",
+   "checked": 685,
+   "wrong": 0,
+   "examples": [],
+   "note": "| one-way roads: 35"
+  },
+  {
+   "test": "Roads that cross without a shared point stay apart at the crossing",
+   "checked": 0,
+   "wrong": 0,
+   "examples": [],
+   "note": ""
+  },
+  {
+   "test": "At each such crossing the map says which road is on top",
+   "checked": 0,
+   "wrong": 0,
+   "examples": [],
+   "note": ""
+  },
+  {
+   "test": "The live game's unjoined junctions are joined now",
+   "checked": 0,
+   "wrong": 0,
+   "examples": [],
+   "note": "| 0 sure, 0 unclear in the audit"
+  },
+  {
+   "test": "The live game's wrong joins are gone",
+   "checked": 0,
+   "wrong": 0,
+   "examples": [],
+   "note": ""
+  },
+  {
+   "test": "The live game's wrong directions are right now",
+   "checked": 0,
+   "wrong": 0,
+   "examples": [],
+   "note": "| 0 km"
+  },
+  {
+   "test": "Every public road that the live game is missing here is in the graph",
+   "checked": 52,
+   "wrong": 0,
+   "examples": [],
+   "note": "| 19 km"
+  },
+  {
+   "test": "Two area files join at their shared points into the same graph as one file",
+   "checked": 106,
+   "wrong": 0,
+   "examples": [],
+   "note": "| roads in each half: 52 and 0"
+  },
+  {
+   "test": "Faults put in on purpose are all caught",
+   "checked": 36,
+   "wrong": 0,
+   "examples": [],
+   "note": ""
+  }
+ ],
+ "crossings": []
+}

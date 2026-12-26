@@ -144,8 +144,9 @@ m = len(soft); cost = np.concatenate([cu, cd, [c for _, c in soft]])
 for k, (q, _) in enumerate(soft): rows.append(q); cols.append(2 * n + k); vals.append(-1)
 A = coo_matrix((vals, (rows, cols)), shape=(r, 2 * n + m)).tocsr(); bounds = [(max(0, l), max(0, u)) for l, u in zip(lo, hi)] + [(max(0, -u), max(0, -l)) for l, u in zip(lo, hi)] + [(0, None)] * m
 print('points', n, 'rules', r, 'side by side', side, 'crossings', len(C), flush=True)
-z = linprog(cost, A_ub=A, b_ub=np.array(rhs), bounds=bounds, method='highs-ds', options={'time_limit': 100}); print(z.message[:80], round(z.fun or 0, 1), flush=True)
-hh = {a: float(z.x[k] - z.x[n + k]) for a, k in ix.items()}; give = z.x[2 * n:]; print('rules that had to give:', int((give > .01).sum()), 'largest', round(float(give.max()), 2))
+import types
+z = linprog(cost, A_ub=A, b_ub=np.array(rhs), bounds=bounds, method='highs-ds', options={'time_limit': 100}) if len(cost) else types.SimpleNamespace(x=np.zeros(0), fun=0, message='nothing is raised here', status=0); print(z.message[:80], round(z.fun or 0, 1), flush=True)
+hh = {a: float(z.x[k] - z.x[n + k]) for a, k in ix.items()}; give = z.x[2 * n:]; print('rules that had to give:', int((give > .01).sum()), 'largest', round(float(give.max(initial=0)), 2))
 # write: for each road that leaves the ground, its height at distances along it (points that a straight line already gives are left out)
 def thin(p, tol=.04):
     keep = [0, len(p) - 1]; st = [(0, len(p) - 1)]

@@ -1,0 +1,6 @@
+// Bejaurr Stage 3 road heights: Sungai Tujoh: the coast road from Rasau to the border. Built by tools/build_heights.py; don't edit by hand. Estimates, see the note.
+window.BEJ_HEIGHTS = window.BEJ_HEIGHTS || {};
+window.BEJ_HEIGHTS.tujoh = Object.assign({"v":1,"area":"tujoh","note":"Road surface above the ground, in centimetres, at tenths of a metre along each road. OpenStreetMap has no deck heights: every height here is an estimate, except where \"given\" says otherwise.","gap":{"m":6.8,"from":"estimate","why":"Road surface to road surface where one road passes over another. It is the height the live game already uses for its raised flyovers. OpenStreetMap has no deck heights."},"least":{"m":6.0,"from":"estimate","why":"The least gap allowed anywhere: a 4.5 m clearance, which is the one signed on the Bandar underpasses in OpenStreetMap, plus 1.5 m of deck. Used only where the real road is too short to climb to the usual gap."},"deck":{"m":1.5,"from":"estimate","why":"Thickness of a deck. A clearance sign plus this is the least a gap may be."},"given":[],"underServiceRoads":[],"licence":"Map data © OpenStreetMap contributors, Open Database License 1.0, https://www.openstreetmap.org/copyright"}, {
+roads: ``,
+crossings: ``
+});

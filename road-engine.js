@@ -31,7 +31,7 @@
   function decodeHeights(H) {
     if (!H || H.v !== 1) throw new Error('unknown heights file version');
     const roads = new Map(), crossings = [];
-    for (const l of H.roads.split('\n')) { const [i, p] = l.split('|'), s = [], h = []; for (const q of p.split(' ')) { const [a, b] = q.split(':'); s.push(a / 10); h.push(b / 100); } roads.set(+i, { s, h }); }
+    for (const l of H.roads.split('\n')) { if (!l) continue; /* an area without bridges */ const [i, p] = l.split('|'), s = [], h = []; for (const q of p.split(' ')) { const [a, b] = q.split(':'); s.push(a / 10); h.push(b / 100); } roads.set(+i, { s, h }); }
     if (H.crossings) for (const l of H.crossings.split('\n')) { const [a, as, b, bs, g, sign] = l.split('|'); crossings.push({ over: +a, overAt: as / 10, under: +b, underAt: bs / 10, least: g / 100, sign: sign ? +sign : null }); }
     return { area: H.area, roads, crossings, given: H.given || [] };
   }
