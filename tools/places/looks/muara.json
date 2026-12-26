@@ -1,0 +1,28 @@
+{
+ "buildings": {
+  "w509796715": {
+   "own": "muara",
+   "name": "Masjid Setia Ali",
+   "h": 11,
+   "note": "minaret at the spot marked on OpenStreetMap. shape, roof peak and height from the 2023 height picture; the wall pattern, colours and dome shape are a guess"
+  },
+  "w524987044": {
+   "style": "office",
+   "signText": "BALAI BOMBA MUARA",
+   "h": 6
+  },
+  "w524990377": {
+   "style": "office"
+  },
+  "w509789903": {
+   "style": "office",
+   "h": 4.5
+  },
+  "w678585764": {
+   "style": "shed"
+  },
+  "w1006864693": {
+   "skip": "a field or a cleared site: the 2023 height data shows nothing standing here"
+  }
+ }
+}

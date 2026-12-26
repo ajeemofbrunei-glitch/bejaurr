@@ -1,0 +1,22 @@
+{
+ "buildings": {
+  "w476644271": {
+   "own": "sengkurong",
+   "name": "Masjid Sultan Sharif Ali",
+   "h": 10.5,
+   "note": "1986 (Wikipedia). shape, roof peak and height from the 2023 height picture; the wall pattern, colours and dome shape are a guess"
+  },
+  "w476644308": {
+   "style": "office",
+   "h": 5.4
+  },
+  "w476644296": {
+   "style": "office"
+  },
+  "w658196210": {
+   "name": "",
+   "signText": "",
+   "note": "a name is on the map, left out: it may be a private person"
+  }
+ }
+}

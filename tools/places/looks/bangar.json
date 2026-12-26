@@ -1,0 +1,50 @@
+{
+ "buildings": {
+  "w397736271": {
+   "own": "bangar",
+   "name": "Masjid Utama Mohammad Salleh",
+   "h": 9,
+   "note": "built 1966 to 1968, exposed beams (Wikipedia). shape, roof peak and height from the 2023 height picture; the wall pattern, colours and dome shape are a guess"
+  },
+  "w397736264": {
+   "style": "office"
+  },
+  "w463867786": {
+   "style": "office",
+   "signText": "BALAI BOMBA BANGAR"
+  },
+  "w463867596": {
+   "style": "office",
+   "signText": "TERMINAL PERAHU BANGAR",
+   "note": "passenger jetty terminal, not in use today (Wikipedia)"
+  },
+  "w463867782": {
+   "style": "hotel"
+  },
+  "w463867791": {
+   "style": "office",
+   "h": 7
+  },
+  "w463867828": {
+   "style": "office"
+  },
+  "w463867644": {
+   "style": "office",
+   "h": 4.2
+  },
+  "w463867809": {
+   "style": "office",
+   "h": 4.2
+  },
+  "w463867649": {
+   "style": "office"
+  },
+  "w463867808": {
+   "style": "office",
+   "h": 4
+  },
+  "w463867648": {
+   "style": "plain"
+  }
+ }
+}

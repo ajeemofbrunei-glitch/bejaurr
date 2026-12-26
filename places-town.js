@@ -4,7 +4,7 @@
 // What each model is based on, and what is a guess: tools/places/BANDAR-TOWN.md. Nothing here moves or changes a road.
 window.BejTown = (() => {
   const P = {}, CX = 69230, CY = -31500; // positions below are metres east and south of this point, on the padang
-  let gold = null, lit = null;
+  let gold = null, lit = null, mats = null;
   P.night = on => { if (gold) gold.emissive.setHex(on ? 0x6b4a12 : 0x000000); if (lit) lit.emissiveIntensity = on ? .55 : 0; };
 
   // open lawns and squares where no wild tree, bush or tall grass may grow: [x0, y0, x1, y1]
@@ -23,12 +23,13 @@ window.BejTown = (() => {
     for (let j = 0; j < T.N; j++) for (let i = 0; i < T.N; i++) { const x = x0 + i * T.step, y = y0 + j * T.step, u = (x + 247) * .973 + (y - 50) * .23, v = -(x + 247) * .23 + (y - 50) * .973, isle = Math.max(Math.abs(u) - 40, Math.abs(v + 4) - 34), wet = inPond(x, y); if (!wet && isle > 14) continue;
       if (leans(x, y)) continue; const k = j * T.N + i; if (wet) t.g[k] = Math.min(t.g[k], -.5); else { const f = Math.max(0, Math.min(1, 1 - isle / 14)); t.g[k] += (1.5 - t.g[k]) * f; } P.dug++; } } };
 
-  P.draw = ({ THREE, scene, H, L, texOf, cnv, chunks, onWater, segs, segDist }) => { const t0 = performance.now(), QP = Math.PI / 2, TAU = Math.PI * 2;
+  // the tools the models are made with, for a town whose middle is at CX, CY (places-towns.js uses them too)
+  P.kit = ({ THREE, scene, H, L, texOf, cnv, chunks, onWater, segs, segDist }, CX, CY) => { const QP = Math.PI / 2, TAU = Math.PI * 2;
     const std = (c, o = {}) => new THREE.MeshStandardMaterial({ color: L(c), roughness: .75, envMapIntensity: .7, ...o });
     // one bay of a white arcade: a pointed arch with shade behind it. Repeated along the walls that ask for it
     const archT = texOf(cnv(128, 256, (g, w, h) => { g.fillStyle = '#f0ede2'; g.fillRect(0, 0, w, h); const arch = (m, top, c) => { g.fillStyle = c; g.beginPath(); g.moveTo(m, h); g.lineTo(m, top + 70); g.quadraticCurveTo(m + 2, top + 26, w / 2, top); g.quadraticCurveTo(w - m - 2, top + 26, w - m, top + 70); g.lineTo(w - m, h); g.fill(); }; arch(12, 26, '#d8d2c0'); arch(20, 38, '#39444c'); g.fillStyle = '#5d6b73'; for (let i = 1; i < 4; i++) g.fillRect(20 + i * 22, 70, 3, h); g.fillStyle = '#cfc8b4'; g.fillRect(0, 6, w, 5); }));
     archT.wrapS = archT.wrapT = THREE.RepeatWrapping;
-    const MAT = { solid: std(0xffffff, { vertexColors: true, roughness: .72 }), flat: std(0xffffff, { vertexColors: true, roughness: .8, side: THREE.DoubleSide, flatShading: true }), gold: gold = std(0xd9a62e, { metalness: .8, roughness: .3, envMapIntensity: 1 }), glass: lit = std(0x4c6472, { metalness: .5, roughness: .12, envMapIntensity: 1, emissive: L(0xffd9a0), emissiveIntensity: 0 }), arch: std(0xffffff, { map: archT }), water: std(0x3d7f8f, { metalness: .2, roughness: .06, envMapIntensity: 1 }), ground: std(0xffffff, { vertexColors: true, roughness: .95, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -3 }) };
+    const MAT = mats = mats || { solid: std(0xffffff, { vertexColors: true, roughness: .72 }), flat: std(0xffffff, { vertexColors: true, roughness: .8, side: THREE.DoubleSide, flatShading: true }), gold: gold = std(0xd9a62e, { metalness: .8, roughness: .3, envMapIntensity: 1 }), glass: lit = std(0x4c6472, { metalness: .5, roughness: .12, envMapIntensity: 1, emissive: L(0xffd9a0), emissiveIntensity: 0 }), arch: std(0xffffff, { map: archT }), water: std(0x3d7f8f, { metalness: .2, roughness: .06, envMapIntensity: 1 }), ground: std(0xffffff, { vertexColors: true, roughness: .95, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -3 }) };
     const cols = new Map(), C = h => { let c = cols.get(h); if (!c) cols.set(h, c = L(h)); return c; };
     let part = {}, F = new THREE.Matrix4(), pics = []; const tm = new THREE.Matrix4(), tq = new THREE.Quaternion(), te = new THREE.Euler(), one = new THREE.Vector3(1, 1, 1);
     const at = (x, y, a = 0, z = null) => { F = new THREE.Matrix4().makeRotationY(-a); F.setPosition(CX + x, z === null ? H(CX + x, CY + y) : z, CY + y); }; // local x runs along the building, local z to its front
@@ -50,6 +51,9 @@ window.BejTown = (() => {
     // pale paving in 2 m squares where there is no road and no water
     const pave = (x0, y0, x1, y1, c, test) => { const b = part.ground || (part.ground = { p: [], n: [], c: [], u: [] }), q = C(c), S = 2; for (let x = x0; x < x1; x += S) for (let y = y0; y < y1; y += S) { const X = CX + x, Y = CY + y; if (test && !test(x + 1, y + 1) || onWater(X + 1, Y + 1) || [...segs.near(X + 1, Y + 1, 1)].some(s => segDist(s, X + 1, Y + 1).d < s.w / 2 + 1.6)) continue; for (const [u, v] of [[0, 0], [0, S], [S, S], [0, 0], [S, S], [S, 0]]) { b.p.push(X + u, H(X + u, Y + v) + .13, Y + v); b.n.push(0, 1, 0); b.c.push(q.r, q.g, q.b); } } };
     const WHITE = 0xe9e6dc, CREAM = 0xe6dfca, SHADE = 0xcfc8b6, BRICK = 0x9c4a34, DARK = 0x39424a;
+    return { QP, TAU, std, MAT, at, add, geo, box, cyl, onion, hip, gable, arcade, arcades, pic, words, done, ringWall, pave, WHITE, CREAM, SHADE, BRICK, DARK }; };
+
+  P.draw = ctx => { const t0 = performance.now(), { THREE, H, segs, segDist } = ctx, { QP, TAU, std, MAT, at, add, geo, box, cyl, onion, hip, gable, arcade, arcades, pic, words, done, ringWall, pave, WHITE, CREAM, SHADE, BRICK, DARK } = P.kit(ctx, CX, CY);
 
     // ---- Omar 'Ali Saifuddien Mosque: 69 x 26 m on its island in the lagoon, one great gold dome 52 m high, the tall minaret behind its north-east side
     { const a = .232; at(-247, 50, a);

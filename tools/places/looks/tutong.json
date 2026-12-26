@@ -1,0 +1,47 @@
+{
+ "buildings": {
+  "w485871198": {
+   "own": "tutong",
+   "name": "Masjid Hassanal Bolkiah",
+   "h": 11,
+   "note": "Hassanal Bolkiah Mosque (1966). One dome, one minaret and exposed beams (Wikipedia). shape, roof peak and height from the 2023 height picture; the wall pattern, colours and dome shape are a guess"
+  },
+  "w442745708": {
+   "style": "office"
+  },
+  "w874659137": {
+   "style": "office"
+  },
+  "w442745707": {
+   "style": "office",
+   "h": 4.6
+  },
+  "w453152597": {
+   "style": "flats",
+   "name": "",
+   "note": "tower on a podium, 34 m by the middle value and up to 61 m; use not known"
+  },
+  "w442745664": {
+   "style": "office",
+   "signText": "BALAI BOMBA TUTONG"
+  },
+  "w442745720": {
+   "style": "office"
+  },
+  "w485871196": {
+   "style": "office"
+  },
+  "w518214658": {
+   "style": "canopy",
+   "h": 5.4
+  },
+  "w1011004631": {
+   "style": "canopy",
+   "h": 5.6,
+   "note": "stand by the town field"
+  },
+  "w438158052": {
+   "style": "shop"
+  }
+ }
+}
