@@ -1,5 +1,5 @@
 // Finds a good line for the edge of an area: where today's roads and the new roads can be joined with the fewest crossings, square on, on the ground and away from junctions.
-// usage: node tools/find_edge.js [bsb|belait]   (writes "edge" into stage3/areas.json and copies it into roads3-game.js). The boxes that say which roads are in the road file stay as they are; the edge runs up to 800 m inside them.
+// usage: node tools/find_edge.js [bsb|belait]   (or: bsb keep, after moving points by hand)   (writes "edge" into stage3/areas.json and copies it into roads3-game.js). The boxes that say which roads are in the road file stay as they are; the edge runs up to 800 m inside them.
 'use strict';
 const fs = require('fs'), path = require('path'), ROOT = path.join(__dirname, '..'), area = process.argv[2] || 'bsb', R = require('../road-engine.js'); global.window = {};
 require(`../data-${area}-topology.js`); require(`../data-${area}-heights.js`);
@@ -25,9 +25,11 @@ function walk(ok, starts, ends) { const D = new Map(), P = new Map(), Q = starts
 const simple = L => { const o = [L[0]]; let i = 0; while (i < L.length - 1) { let j = Math.min(L.length - 1, i + 60); for (; j > i + 1; j--) { let sum = 0; for (let k = i; k < j; k++) sum += price(L[k], L[k + 1]); if (price(L[i], L[j]) <= sum + .3) break; } o.push(L[j]); i = j; } return o; };
 module.exports = { price, walk, simple, N };
 if (require.main === module) (() => {
-  if (area === 'belait') { // the east side in one line from the hills up into the sea, west of Telisai. West is the border, south is past the last roads that the game has
-    const w = -16300, s = 6200, n = -14500, g = []; const st = [], en = []; for (let x = 21900; x <= 25400; x += 50) { st.push([x, s]); en.push([x, n]); }
-    const e = walk((x, y) => x >= 21900 && x <= 25400 && y <= s && y >= n, st, en); console.log('east', e.c.toFixed(1), e.line.length); save([[w, n], [w, s], ...simple(e.line)], []); return; }
+  if (process.argv[3] === 'keep') return save(A.edge, A.keep); // the line in stage3/areas.json was moved by hand: check it and copy it over
+
+  if (area === 'belait') { // the east side in one line from the hills up into the sea, at Telisai, where the game's coast road carries on. West is the border, south is past the last roads that the game has
+    const w = -16300, s = 6200, n = -16500; const st = [], en = []; for (let x = 25900; x <= 27900; x += 50) { st.push([x, s]); en.push([x, n]); }
+    const e = walk((x, y) => x >= 25900 && x <= 27900 && y <= s && y >= n, st, en); console.log('east', e.c.toFixed(1), e.line.length); save([[w, n], [w, s], ...simple(e.line)], []); return; }
   // Bandar and Muara: the west side in one line up into the sea, and the south side of the western half. The other sides run through water and forest with no roads
   const x0 = 62970, x1 = 75842, x2 = 93500, yn = -44600, top = -50000, ys = -26980, xm = 82350, y2 = -30961, W = 850, g = v => Math.round(v / 50) * 50, st = [], en = [], south = [], southEnd = [];
   for (let x = g(x0 + 50); x <= x0 + W; x += 50) { st.push([x, g(ys - 50)]); en.push([x, yn]); }
