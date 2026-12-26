@@ -203,9 +203,9 @@ body.nohud #map{display:none}
 #card .cg span{display:block;font-size:11px;opacity:.75;text-transform:uppercase}
 #card .cg b{font-size:18px}
 #card .ct{justify-content:space-between}#card .ct b{flex:none}#sClock{color:var(--acc)}
-#qs{display:none;border-radius:16px;padding:6px;gap:4px;justify-content:space-between;border:1px solid rgba(255,255,255,.14)}
+#qs{display:none;border-radius:16px;padding:6px;gap:4px;justify-content:space-between;flex-wrap:wrap;border:1px solid rgba(255,255,255,.14)}
 #qs.show{display:flex}
-#qs button{flex:1;min-width:0;height:56px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+#qs button{flex:1 1 50px;min-width:0;height:56px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 #qs button svg{width:24px;height:24px;fill:currentColor}
 #qs button i{font-style:normal;font-size:10px;font-weight:700;opacity:.85}
 #qs button[aria-pressed=true]{background:rgba(255,184,28,.22);color:var(--acc)}
@@ -240,7 +240,7 @@ body.nohud #map{display:none}
 @media(hover:none),(pointer:coarse){#lookB{display:grid}}
 #sp{bottom:max(210px,calc(env(safe-area-inset-bottom) + 200px))}
 @media(orientation:portrait){#spd{display:none}#gas{height:168px!important}}
-@media(orientation:landscape){#topR{left:auto;width:min(470px,60vw)}#topL #map{width:132px;height:132px}#lp,#rp{bottom:max(12px,env(safe-area-inset-bottom))}#topL #map{width:124px;height:124px}#topR{left:auto}.ib{width:50px}}
+@media(orientation:landscape){#topR{left:auto;width:max(280px,min(560px,calc(100vw - 300px - env(safe-area-inset-left))))}#topL #map{width:132px;height:132px}#lp,#rp{bottom:max(12px,env(safe-area-inset-bottom))}#topL #map{width:124px;height:124px}#topR{left:auto}.ib{width:50px}}
 @media(orientation:landscape){#lp{grid-template-columns:76px 62px 76px!important;grid-template-rows:auto!important;align-items:center!important;gap:0 10px!important}#lp .wheelB{grid-column:2!important;grid-row:1!important}#lp .sl{grid-column:1!important;grid-row:1!important}#lp .sr{grid-column:3!important;grid-row:1!important}#sig.lined{left:0;width:0;height:40px}#sig.lined button{position:absolute;top:0}}
 @media(orientation:landscape){#frBtn{right:auto;left:calc(max(10px,env(safe-area-inset-left)) + 140px);top:calc(max(10px,env(safe-area-inset-top)) + 4px)}#talk{right:auto;left:calc(max(10px,env(safe-area-inset-left)) + 206px);top:calc(max(10px,env(safe-area-inset-top)) + 4px)}}
 @media(max-width:380px){.ib{width:40px;height:44px}#spdBox{min-width:70px}#spdBox b{font-size:26px}#topL #map{width:92px;height:92px}#topR{left:calc(max(10px,env(safe-area-inset-left)) + 102px)}}
@@ -2257,8 +2257,8 @@ function showCruise() { $('bCru').setAttribute('aria-pressed', !!S.cruise); $('q
 function backToRoad() { if (S.dmg > 0 || S.hits) toast('Repaired and back on the road'); S.dmg = 0; $('iDmg').classList.remove('on'); setAuto(false); let r = null; for (let rad = 1; rad < 40 && !r; rad += 3) r = nearest(segs, S.x, S.y, rad); if (!r) return startAt(); const s = r.s; let h = Math.atan2(s.by - s.ay, s.bx - s.ax); if (Math.cos(h - S.h) < 0) h += Math.PI; S.x = r.px + Math.sin(h) * s.w / 4; S.y = r.py - Math.cos(h) * s.w / 4; S.h = h; S.v = 0; S.steer = 0; cruiseOff(); camSnap = true; closeSheet(); }
 $('bCam').onclick = cycleCam; $('bCru').onclick = toggleCruise; $('bRst').onclick = backToRoad;
 const closeSheet = () => { $('sheet').classList.remove('show'); $('bMenu').setAttribute('aria-expanded', 'false'); };
-const togglePanel = (id, btn) => { const on = $(id).classList.toggle('show'); if (btn) $(btn).setAttribute('aria-expanded', on); return on; };
-$('bQs').onclick = () => { if (!togglePanel('qs', 'bQs')) { $('cruiseBox').classList.remove('show'); closeSheet(); } };
+const togglePanel = (id, btn) => { const on = $(id).classList.toggle('show'); if (btn) $(btn).setAttribute('aria-expanded', on); if (window.BEJ_clearHud) BEJ_clearHud(); return on; };
+$('bQs').onclick = () => { if (!togglePanel('qs', 'bQs')) { $('cruiseBox').classList.remove('show'); closeSheet(); if (window.BEJ_clearHud) BEJ_clearHud(); } };
 $('roadBar').onclick = () => { const on = togglePanel('card', 'roadBar'); $('rcaret').innerHTML = on ? '&#9652;' : '&#9662;'; };
 $('qCruise').onclick = () => togglePanel('cruiseBox');
 $('cruR').addEventListener('input', () => { $('cruV').textContent = $('cruR').value + ' km/h'; if (S.cruise) S.cruise = +$('cruR').value / 3.6; });
@@ -3442,7 +3442,13 @@ const hazards = [0, 1, 2, 3].map(() => { const sp = new THREE.Sprite(hazMat); sp
 const SIG = { s: 0, turned: 0, straight: 0 };
 function setSig(v) { SIG.s = SIG.s === v ? 0 : v; SIG.turned = 0; SIG.straight = 0; $('sigL').classList.toggle('on', SIG.s === -1); $('sigR').classList.toggle('on', SIG.s === 1); $('sigH').classList.toggle('on', SIG.s === 2); }
 // in landscape each signal sits right over its pad button: left over the left arrow, hazard over the wheel, right over the right arrow
-function clearGauge() { const gz = $('gauge').getBoundingClientRect(); for (const id of ['roadBar', 'navCard']) { const el = $(id); el.style.marginRight = ''; if (!gz.width) continue; const r = el.getBoundingClientRect(); if (r.width && r.right > gz.left - 6 && r.bottom > gz.top && r.top < gz.bottom) el.style.marginRight = Math.ceil(r.right - gz.left + 10) + 'px'; } }
+// the panels under the top buttons (road name, directions, road card, quick settings, cruise speed) keep clear of the speedometer, the pedals and the look-back button:
+// each one, top to bottom, is narrowed from the right until nothing on that side sits under it
+function clearGauge() { const obs = ['gauge', 'rp', 'lookB', 'sp'].map(id => $(id) && $(id).getBoundingClientRect()).filter(r => r && r.width && r.height);
+  for (const id of ['roadBar', 'navCard', 'card', 'qs', 'cruiseBox']) { const el = $(id); if (!el) continue; el.style.marginRight = ''; const r = el.getBoundingClientRect(); if (!r.width) continue;
+    let m = 0; for (const o of obs) if (r.right > o.left - 6 && r.left < o.right && r.bottom > o.top - 6 && r.top < o.bottom + 6) m = Math.max(m, Math.ceil(r.right - o.left + 10));
+    if (m) el.style.marginRight = m + 'px'; } }
+window.BEJ_clearHud = clearGauge; // the panel buttons and the speedometer's placing call it from their own parts of the code
 function lineSig() { clearGauge(); const sg = $('sig'), land = innerWidth > innerHeight, pairs = [['sigL', '#lp .sl'], ['sigH', '#lp .wheelB'], ['sigR', '#lp .sr']];
   if (!land) { sg.classList.remove('lined'); sg.style.bottom = ''; for (const [id] of pairs) { const b = $(id); b.style.left = b.style.width = ''; } return; }
   let top = 1e9; const rs = pairs.map(([id, q]) => { const t = document.querySelector(q), r = t && t.getBoundingClientRect(); if (r && r.width) top = Math.min(top, r.top); return r; });
@@ -3891,7 +3897,7 @@ function applyQuery() {
   if (q('start') === 'highway') { let best = null; for (const w of roads) if (isTrunk(w)) for (let k = 0; k < w.p.length - 1; k++) { const [x0, y0] = w.p[k], [x1, y1] = w.p[k + 1], l = Math.hypot(x1 - x0, y1 - y0); if (!best || l > best.l) best = { l, x0, y0, x1, y1 }; } if (best) { const h = Math.atan2(best.y1 - best.y0, best.x1 - best.x0), f = Math.min(.5, 60 / best.l); S.h = h; S.x = best.x0 + (best.x1 - best.x0) * f + Math.sin(h) * 1.9; S.y = best.y0 + (best.y1 - best.y0) * f - Math.cos(h) * 1.9; S.v = 0; camSnap = true; } }
   if (q('drive') === '1') { $('go').onclick(); if (q('auto') === '1') setTimeout(() => setAuto(true), 300); }
 }
-function placeGauge() { const g = $('gauge'), r = $('gas').getBoundingClientRect(); if (!r.height) return; const room = r.top - 70, sz = Math.max(110, Math.min(150, room)); g.style.width = g.style.height = sz + 'px'; g.style.bottom = Math.round(innerHeight - r.top + 8) + 'px'; }
+function placeGauge() { const g = $('gauge'), r = $('gas').getBoundingClientRect(); if (!r.height) return; const room = r.top - 70, sz = Math.max(110, Math.min(150, room)); g.style.width = g.style.height = sz + 'px'; g.style.bottom = Math.round(innerHeight - r.top + 8) + 'px'; if (window.BEJ_clearHud) BEJ_clearHud(); }
 addEventListener('resize', () => setTimeout(placeGauge, 60));
 $('go').onclick = () => { setTimeout(placeGauge, 30); setTimeout(lineSig, 80); MP.start(); if (routeDirty) startRoute(S.route); routeDirty = false; document.body.classList.remove('ingarage'); $('garage').classList.add('hide'); inGarage = false; running = true; camSnap = true; startAudio(); if (actx && actx.state === 'suspended') actx.resume().catch(() => {}); };
 })();

@@ -1,0 +1,24 @@
+name: Driving screen pictures (landscape phone sizes)
+on:
+  push:
+    branches: [fix-overlap]
+    paths-ignore: ['shots-hud/**']
+permissions:
+  contents: write
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm i playwright@1.49.1 && npx playwright install --with-deps chromium
+      - run: git fetch --depth=1 origin main && mkdir -p /tmp/old && git --work-tree=/tmp/old checkout origin/main -- . && git reset -q && git checkout -q -- .
+      - run: (python3 -m http.server 8000 >/dev/null 2>&1 &) && (cd /tmp/old && python3 -m http.server 8001 >/dev/null 2>&1 &) && sleep 2 && node tools/hud_shots.mjs | tee hud-report.txt
+      - name: Keep the pictures on this branch
+        run: |
+          mkdir -p shots-hud && cp hud-*.png hud-report.txt shots-hud/
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add shots-hud && git commit -m "Driving screen pictures" && git push || true
