@@ -1,5 +1,6 @@
 // Bejaurr Stage 3 road engine. Phase 2: the road graph. Phase 3: levels and heights, turn rules, junctions, roundabouts, lanes and speed limits.
-// It runs beside the game's own navigation and drives nothing yet.
+// Phase 4: routes, and keeping a car on its own road and level (map matching).
+// roads3-game.js connects it to the game, and only when an area's switch is on.
 // Two roads are joined only when OpenStreetMap gives them the same point (node id). Nothing is joined because it is near.
 // What the map doesn't say stays null. What the engine works out by itself is marked with how: 'derived' or 'estimate'.
 // Works in the page (window.BejRoads) and in Node (require), so the tests run the same code as the game.
@@ -128,6 +129,53 @@
     legal(path) { let st = ''; for (let k = 1; k < path.length; k++) { const m = this.moves(path[k - 1], st).find(q => q.link === path[k]); if (!m) return { ok: false, at: k, why: this.links[path[k - 1]].b !== this.links[path[k]].a ? 'not joined' : 'turn not allowed' }; st = m.state; } return { ok: true }; }
     static turnName(d) { const a = Math.abs(d), s = d < 0 ? 'left' : 'right'; return a < 25 ? 'straight' : a < 50 ? 'slight ' + s : a < 135 ? s : a < 165 ? 'sharp ' + s : 'u-turn'; }
 
+    // ---- routes (Phase 4) ----
+    // how much a stretch counts when choosing a way: its length, less on faster roads. The pace is only for planning; it is not a speed limit and is never shown as one
+    static pace(cls) { return { motorway: 27.8, trunk: 27.8, primary: 19.4, secondary: 16.7, tertiary: 13.9, unclassified: 11.1, residential: 11.1, living_street: 8 }[cls.replace('_link', '')] * (cls.endsWith('_link') ? .75 : 1); }
+    weight(l) { if (l.w === undefined) { const v = this.speed(l); l.w = l.len * Math.pow(27.8 / Math.min(27.8, v ? v / 3.6 : Net.pace(this.ways.get(l.way).cls)), 1.6); } return l.w; }
+    // the cheapest legal drive. starts: [{ link, at, cost }], at = metres along the link. ends: [{ link, at, cost }]. The rules a car has begun to fall under travel with it, so a U-turn through a gap is refused too.
+    // out (optional) lets a route run on over another road network: out.leave(link, gate) gives [{ place, cost }], out.step(place) gives [{ place, cost } or { link, at, cost }], out.end(place) gives the cost to finish there, or null
+    route(starts, ends, out) {
+      const L = this.links, D = new Map(), P = new Map(), heap = [], goal = new Map(); for (const e of ends) goal.has(e.link) ? goal.get(e.link).push(e) : goal.set(e.link, [e]);
+      const push = (c, k, v, from) => { if (c >= (D.get(k) ?? Infinity)) return; D.set(k, c); P.set(k, { ...v, from }); heap.push([c, k]); let i = heap.length - 1; while (i > 0) { const p = (i - 1) >> 1; if (heap[p][0] <= heap[i][0]) break; [heap[p], heap[i]] = [heap[i], heap[p]]; i = p; } };
+      const pop = () => { const t = heap[0], e = heap.pop(); if (heap.length) { heap[0] = e; let i = 0; for (;;) { let m = 2 * i + 1; if (m >= heap.length) break; if (m + 1 < heap.length && heap[m + 1][0] < heap[m][0]) m++; if (heap[i][0] <= heap[m][0]) break; [heap[i], heap[m]] = [heap[m], heap[i]]; i = m; } } return t; };
+      const key = (i, st) => st ? i + '|' + st : i, rate = l => this.weight(l) / (l.len || 1), into = (c, i, st, from) => push(c, key(i, st), { link: i, state: st, at: 0 }, from), stop = v => { const g = L[v.link].gates; return g && g.find(q => q.out && q.at >= v.at - .01); }; let best = null; const finish = (c, k, e) => { if (!best || c < best.c) best = { c, k, e }; };
+      for (const s of starts) { if (s.place !== undefined) { push(s.cost || 0, 'p' + s.place, { place: s.place }, null); continue; } push(s.cost || 0, 's' + s.link, { link: s.link, state: '', at: s.at || 0 }, null); }
+      while (heap.length) { const [c, k] = pop(), v = P.get(k); if (c > D.get(k)) continue; if (best && c >= best.c) break;
+        if (v.place !== undefined) { const f = out.end(v.place); if (f !== null) finish(c + f, k, { place: v.place }); for (const n of out.step(v.place)) n.link !== undefined ? push(c + n.cost, 'g' + n.link, { link: n.link, state: '', at: n.at || 0 }, k) : push(c + n.cost, 'p' + n.place, { place: n.place }, k); continue; }
+        const l = L[v.link], r = rate(l), q = stop(v), end = q ? q.at : l.len; for (const e of goal.get(v.link) || []) if (e.at >= v.at - .01 && e.at <= end + .01) finish(c + (e.at - v.at) * r + (e.cost || 0), k, e);
+        const c2 = c + (end - v.at) * r; if (q) { if (out) for (const n of out.leave(v.link, q.g)) push(c2 + n.cost, 'p' + n.place, { place: n.place, gate: q.g }, k); continue; } // the road runs over the edge here
+        for (const m of this.moves(v.link, v.state)) { if (L[m.link].gone) continue; const a = Math.abs(m.turn); into(c2 + (a > 165 ? 260 : a > 120 ? 90 : a > 45 ? 25 : 0), m.link, m.state, k); }
+        }
+      if (!best) return null; const steps = []; for (let k = best.k; k !== null; k = P.get(k).from) steps.push(P.get(k)); steps.reverse(); return { cost: best.c, steps, end: best.e }; }
+
+    // ---- the edge of the area ----
+    // keep only the roads inside a shape: inside(x, y) says what is in, skip(road) leaves a whole road out, far(x0, y0, x1, y1) may say that a box is clear of the edge. Where a road runs over the edge there is a gate: the point where another road network takes over.
+    // dir = +1 when the road leaves the shape there going the way its points run, -1 when it comes in
+    clip(inside, skip, far) { this.gates = []; this.grid = null;
+      for (const w of this.ways.values()) { w.in = []; if (skip && skip(w)) continue; const A = this.along(w.id), P = w.nodes.map(n => this.nodes.get(n)); let was = inside(P[0].x, P[0].y), from = 0;
+        if (far && far(Math.min(...P.map(q => q.x)), Math.min(...P.map(q => q.y)), Math.max(...P.map(q => q.x)), Math.max(...P.map(q => q.y)))) { if (was) w.in.push([0, A[A.length - 1]]); continue; }
+        for (let k = 1; k < P.length; k++) { const a = P[k - 1], b = P[k], d = A[k] - A[k - 1], n = Math.max(1, Math.ceil(d / 4)), at = t => [a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t];
+          for (let j = 1; j <= n; j++) { if (inside(...at(j / n)) === was) continue; let lo = (j - 1) / n, hi = j / n; for (let q = 0; q < 24; q++) { const m = (lo + hi) / 2; if (inside(...at(m)) === was) lo = m; else hi = m; }
+            const s = A[k - 1] + d * hi, [x, y] = at(hi); this.gates.push({ id: this.gates.length, way: w.id, s, x, y, dir: was ? 1 : -1 }); if (was) w.in.push([from, s]); else from = s; was = !was; } }
+        if (was) w.in.push([from, A[A.length - 1]]); }
+      const by = new Map(); for (const g of this.gates) by.has(g.way) ? by.get(g.way).push(g) : by.set(g.way, [g]);
+      for (const l of this.links) { const A = this.along(l.way), a = A[l.from], b = A[l.to], w = this.ways.get(l.way), m = (a + b) / 2; l.gates = (by.get(l.way) || []).filter(g => (g.s - a) * (g.s - b) < 0).map(g => ({ g, at: Math.abs(g.s - a), out: g.dir === l.dir })).sort((p, q) => p.at - q.at); l.gone = !l.gates.length && !w.in.some(r => m >= r[0] && m <= r[1]); } }
+    covers(way, s) { const w = this.ways.get(way); return !w.in || w.in.some(r => s >= r[0] - .01 && s <= r[1] + .01); }
+
+    // ---- which road is the car on? (map matching) ----
+    segs() { if (this.grid) return this.grid; const G = this.grid = new Map(); for (const w of this.ways.values()) { const A = this.along(w.id); for (let k = 1; k < w.nodes.length; k++) for (const r of w.in || [[0, Infinity]]) { const s0 = Math.max(A[k - 1], r[0]), s1 = Math.min(A[k], r[1]); if (s1 - s0 < 1e-6) continue; const p = this.nodes.get(w.nodes[k - 1]), q = this.nodes.get(w.nodes[k]), d = A[k] - A[k - 1], at = v => ({ x: p.x + (q.x - p.x) * (v - A[k - 1]) / d, y: p.y + (q.y - p.y) * (v - A[k - 1]) / d }), a = at(s0), b = at(s1), s = { w, a, b, s: s0, len: s1 - s0 };
+        for (let x = Math.floor((Math.min(a.x, b.x) - 12) / 50); x <= Math.floor((Math.max(a.x, b.x) + 12) / 50); x++) for (let y = Math.floor((Math.min(a.y, b.y) - 12) / 50); y <= Math.floor((Math.max(a.y, b.y) + 12) / 50); y++) { const q = x * 100003 + y; G.has(q) ? G.get(q).push(s) : G.set(q, [s]); } } } return G; }
+    // the roads near a point, one answer for each: where on it, how far off, which way it runs, and its height there
+    near(x, y, max = 12) { const best = new Map(), G = this.segs(), R = Math.max(0, max - 12); for (let i = Math.floor((x - R) / 50); i <= Math.floor((x + R) / 50); i++) for (let j = Math.floor((y - R) / 50); j <= Math.floor((y + R) / 50); j++) for (const s of G.get(i * 100003 + j) || []) { const dx = s.b.x - s.a.x, dy = s.b.y - s.a.y, t = Math.max(0, Math.min(1, ((x - s.a.x) * dx + (y - s.a.y) * dy) / (dx * dx + dy * dy || 1))), px = s.a.x + dx * t, py = s.a.y + dy * t, d = Math.hypot(x - px, y - py); if (d > max) continue; const b = best.get(s.w.id); if (!b || d < b.d) best.set(s.w.id, { way: s.w.id, s: s.s + t * s.len, d, px, py, h: Math.atan2(dy, dx) }); }
+      for (const b of best.values()) b.z = this.heightAt(b.way, b.s) || 0; return [...best.values()]; }
+    // follow a car: was = the last answer (or null). A road on another level, or one that the last road doesn't lead to, has to be much nearer to win
+    match(was, x, y, h, max = 12) { let best = null; const ch = Math.cos(h), sh = Math.sin(h), last = was && this.ways.get(was.way), moved = was ? Math.hypot(x - was.x, y - was.y) : 1e9, near = moved < 60 ? was : null;
+      for (const c of this.near(x, y, max)) { const w = this.ways.get(c.way), along = Math.cos(c.h) * ch + Math.sin(c.h) * sh; let k = c.d + (1 - Math.abs(along)) * 9; if (w.dir && along * w.dir < -.3) k += 6; if (w.priv) k += 2;
+        if (near) { const dz = Math.abs(c.z - near.z); if (dz > 1.2 + moved * .15) k += 14 + dz; if (c.way !== was.way) k += last.nodes.some(n => this.nodes.get(n).ways.some(q => q.way === c.way)) ? .8 : 3; } else k += Math.abs(c.z) * .4;
+        if (!best || k < best.k) best = { ...c, k, dir: w.dir || (along >= 0 ? 1 : -1), x, y }; }
+      return best; }
+
     // ---- junctions ----
     static rank(cls) { const k = ['residential', 'living_street', 'unclassified', 'tertiary', 'secondary', 'primary', 'trunk', 'motorway'].indexOf(cls.replace('_link', '')); return k <= 1 ? 0 : k - (cls.endsWith('_link') ? .5 : 0); }
     // what the map says stands at the end of a link: 's' lights, 'p' stop, 'g' give way; it can stand on the joint or up to 40 m before it
@@ -165,5 +213,5 @@
       const a = t.split('/').map(s => s.split(';').filter(q => q && q !== 'none')), n = this.lanes(l); return { lanes: a, fits: n.here === null || n.how === 'derived' ? null : n.here === a.length }; }
     speed(l) { const w = this.ways.get(l.way), v = intOr(w.tags[l.dir > 0 ? 'maxspeed:forward' : 'maxspeed:backward'] || ''); return v !== null ? v : w.speed; } // km/h, or null
   }
-  return { version: 'phase3', decode, decodeHeights, build, load: (list, heights = []) => build(list.map(decode), heights.map(decodeHeights)), levelOf, turnName: Net.turnName };
+  return { version: 'phase4', decode, decodeHeights, build, load: (list, heights = []) => build(list.map(decode), heights.map(decodeHeights)), levelOf, turnName: Net.turnName, pace: Net.pace };
 });
