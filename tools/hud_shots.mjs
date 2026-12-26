@@ -20,11 +20,11 @@ for (const [tag, base, list] of runs) for (const [w, h, label] of list) {
   const page = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
   const errs = []; page.on('pageerror', e => errs.push(e.message));
   await page.goto(base + '?drive=1&muted=1&weather=clear&time=day&car=sedan', { waitUntil: 'load', timeout: 120000 });
-  await page.waitForTimeout(12000); await page.waitForTimeout(4000);
+  await page.waitForTimeout(12000); await page.waitForFunction(() => { const g = document.getElementById('gauge'); return g && g.getBoundingClientRect().width > 0 && !document.body.classList.contains('ingarage'); }, null, { timeout: 90000 }).catch(() => {}); await page.waitForTimeout(8000);
   await page.evaluate(() => document.getElementById('bQs').click()); await page.waitForTimeout(1200);
-  const a = await check(page); await page.screenshot({ path: `hud-${tag}-${w}x${h}-qs.png` });
+  const a = await check(page); await page.screenshot({ path: `hud-${tag}-${w}x${h}-qs.png`, timeout: 120000 }).catch(e => errs.push('picture: ' + e.message));
   await page.evaluate(() => document.getElementById('qCruise').click()); await page.waitForTimeout(1500);
-  const b = await check(page); await page.screenshot({ path: `hud-${tag}-${w}x${h}-cruise.png` });
+  const b = await check(page); await page.screenshot({ path: `hud-${tag}-${w}x${h}-cruise.png`, timeout: 120000 }).catch(e => errs.push('picture: ' + e.message));
   const all = [...new Set([...a.out, ...b.out])], cut = [...new Set([...a.cut, ...b.cut])];
   console.log(tag, w + 'x' + h, '(' + label + ')', all.length ? 'PROBLEM: ' + all.join(', ') : 'clear', cut.length ? 'cut labels: ' + cut.join(', ') : '', errs.slice(0, 3).join(' | '));
   if (tag === 'after' && all.length) bad++;
