@@ -1,0 +1,114 @@
+[
+ {
+  "test": "Every public road of the area is in the file, with its way ID",
+  "checked": 6245,
+  "wrong": 0,
+  "examples": [],
+  "note": ""
+ },
+ {
+  "test": "Every road has the same points, by node ID, in the same order",
+  "checked": 6245,
+  "wrong": 0,
+  "examples": [],
+  "note": ""
+ },
+ {
+  "test": "Every point is where OpenStreetMap has it, within 0.1 m",
+  "checked": 37320,
+  "wrong": 0,
+  "examples": [],
+  "note": ""
+ },
+ {
+  "test": "Every road has the right direction",
+  "checked": 6245,
+  "wrong": 0,
+  "examples": [],
+  "note": "| one way: 2448"
+ },
+ {
+  "test": "lanes: same as the map, and blank where the map is blank",
+  "checked": 6245,
+  "wrong": 0,
+  "examples": [],
+  "note": "| filled in: 4383, blank: 1862"
+ },
+ {
+  "test": "maxspeed: same as the map, and blank where the map is blank",
+  "checked": 6245,
+  "wrong": 0,
+  "examples": [],
+  "note": "| filled in: 1160, blank: 5085"
+ },
+ {
+  "test": "layer: same as the map, and blank where the map is blank",
+  "checked": 6245,
+  "wrong": 0,
+  "examples": [],
+  "note": "| filled in: 172, blank: 6073"
+ },
+ {
+  "test": "name: same as the map, and blank where the map is blank",
+  "checked": 6245,
+  "wrong": 0,
+  "examples": [],
+  "note": "| filled in: 4814, blank: 1431"
+ },
+ {
+  "test": "Bridge and tunnel marks are the same as the map",
+  "checked": 6245,
+  "wrong": 0,
+  "examples": [],
+  "note": ""
+ },
+ {
+  "test": "Other kept facts are the same as the map",
+  "checked": 6245,
+  "wrong": 0,
+  "examples": [],
+  "note": ""
+ },
+ {
+  "test": "Points where a road leaves the area are marked, to join the next area by ID",
+  "checked": 37320,
+  "wrong": 0,
+  "examples": [],
+  "note": "| 281 such points"
+ },
+ {
+  "test": "Every turn rule that touches the area is in the file",
+  "checked": 607,
+  "wrong": 0,
+  "examples": [],
+  "note": ""
+ },
+ {
+  "test": "Second copy of the map: no road missing from the file",
+  "checked": 5832,
+  "wrong": 0,
+  "examples": [],
+  "note": ""
+ },
+ {
+  "test": "Second copy: same points in every road",
+  "checked": 5832,
+  "wrong": 0,
+  "examples": [],
+  "note": ""
+ },
+ {
+  "test": "Second copy: same direction",
+  "checked": 5832,
+  "wrong": 0,
+  "examples": [],
+  "note": ""
+ },
+ {
+  "test": "Building twice gives the same file, byte for byte",
+  "checked": 3,
+  "wrong": 0,
+  "examples": [],
+  "note": ""
+ }
+]

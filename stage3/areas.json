@@ -1,0 +1,9 @@
+{
+ "note": "Which roads belong to which Stage 3 area. A road belongs to an area when any of its points is inside one of the boxes [south, west, north, east], or when its OpenStreetMap way id is listed. Roads are never cut at the edge.",
+ "bsb": {
+  "name": "Bandar and the Temburong Bridge",
+  "file": "data-bsb-topology.js",
+  "boxes": [[4.849, 114.885, 4.985, 115.001], [4.885, 115.001, 4.985, 115.060], [4.745, 115.155, 4.770, 115.185]],
+  "ways": [286461738, 781980475, 988355615, 988355616]
+ }
+}

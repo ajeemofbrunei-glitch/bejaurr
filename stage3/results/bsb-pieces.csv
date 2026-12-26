@@ -1,0 +1,9 @@
+roads,km,why,lat,lon,osm_ways
+6,6.60,reached by a track only,4.860573,114.974484,45850614 468248145 468248144 45850616 468248160 667283338
+3,0.39,reached by a car park or service road only,4.895185,114.932586,324512125 324512137 513738599
+2,3.36,joins a road in the next area,4.738575,115.150210,320997628 320997632
+1,4.55,joins a road in the next area,4.983525,114.904595,38973631
+1,0.99,joins a road in the next area,4.984177,114.988964,46136840
+1,0.89,joins a road in the next area,4.984773,115.031877,157482421
+1,0.05,reached by a car park or service road only,4.915872,114.914336,1290401472
+1,0.21,reached by a car park or service road only,4.965504,115.019268,1491695200

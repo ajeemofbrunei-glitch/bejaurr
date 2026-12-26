@@ -1,0 +1,16 @@
+--- a/index.html
++++ b/index.html
+@@ -3876,6 +3876,13 @@
+ if (hot && hot.ready) hot.ready(boot); else boot(hot && hot.data || {});
+ 
+ // link settings, e.g. ?car=sedan&time=night&weather=rain&camera=bonnet&drive=1&auto=1
++// ---------- Stage 3 roads: one switch for each area, all off. An area is turned on only after the owner's yes; off again brings back today's roads for that area alone ----------
++// Phase 2: with an area on, its new road graph loads beside the game's own navigation and drives nothing. ?roads3=bsb tries it on this phone only.
++const ROADS3 = { bsb: false, belait: false, tutong: false, brunei: false, temburong: false }, ROADS3_FILE = { bsb: 'data-bsb-topology.js' };
++{ const ask = (new URLSearchParams(location.search).get('roads3') || '').split(','), on = Object.keys(ROADS3).filter(k => (ROADS3[k] = ROADS3[k] || ask.includes(k)) && ROADS3_FILE[k]);
++  if (on.length) (async () => { const js = u => new Promise((ok, no) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = () => no(new Error(u + ' did not load')); document.head.appendChild(s); });
++    try { await js('road-engine.js'); for (const k of on) await js(ROADS3_FILE[k]); const t = performance.now(); window.__roads3 = window.BejRoads.load(on.map(k => window.BEJ_TOPO[k])); window.__roads3ms = Math.round(performance.now() - t); console.log('roads3', on.join(' '), window.__roads3ms + ' ms', JSON.stringify(window.__roads3.summary())); }
++    catch (e) { window.__roads3 = null; console.warn('roads3 stays off:', e.message); } })(); }
+ const QS = new URLSearchParams(location.search);
+ function applyQuery() {
+   const q = k => (QS.get(k) || '').toLowerCase();
