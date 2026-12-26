@@ -31,7 +31,8 @@ The middle column was measured at commit 5679694.
 - Places on the owner's list (`results/places-with-tutong.csv`): all 7 in Tutong and 9 of 10 in Belait can be driven to and back.
 - The ten acceptance tests: see README_STAGE4.md in the Stage 4 ZIP, and `results/stage4-tests.txt`.
 - Auto drive on Fast, Kuala Belait and Seria to Jerudong Park and back: all four arrive, 364 km together. One light touch with another car in Jerudong, on the old roads that are not rebuilt yet, and two lights counted as red, which in this test includes going through on amber.
-- Auto drive at normal speed, Seria to Kuala Belait and the Temburong Bridge to Bangar, both ways: all four arrive with no hits.
+- Auto drive, Seria to Kuala Belait and the Temburong Bridge to Bangar, both ways. On Fast: all four arrive with no hits. At normal speed: all four arrive, 121 km together, with one touch from another car in Bangar town, on the old roads there.
+- Correction, 27 December, 05:35 Brunei: an earlier version of this page said that the four trips with no hits were at normal speed. They were on Fast: the test's speed switch did not work. It is fixed, and the normal-speed trips above are new runs.
 - The trip test was corrected on 27 December. Before that it did not update which road the car was on, as the game does on every frame. That hid a fault in the live game: an invisible wall on the Temburong Bridge, there since the Bandar release (a6e1e78). The fix is on branch `bridge-wall` and is also in `tutong`. Trip results from before this correction, Belait's included, were made with the old test.
 
 ## Not known

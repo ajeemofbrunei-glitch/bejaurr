@@ -22,7 +22,7 @@ The middle column was measured at commit 5679694.
 - 1,000 journeys that start here and end anywhere rebuilt: 995 found a way, none broke a rule. The other 5 begin or end on a road that the map itself does not connect.
 - 18 villages and all the Tutong and Belait places but Sungai Tujoh can be driven to and back (`results/places-with-brunei.csv`).
 - Edges: every main road between Tutong, this area and Bandar runs through. Open main ends are only at the border and beyond Jalan Rasau.
-- Auto drive on Fast: Kuala Belait to Bandar and back, Seria to Jerudong Park and back all arrive, 391 km. One hit near Telisai, by a car crossing the highway. After the fix, 140 km on Fast and 113 km at normal speed with no hits. In three of those four the test's time ended before arrival.
+- Auto drive on Fast: Kuala Belait to Bandar and back, Seria to Jerudong Park and back all arrive, 391 km. One hit near Telisai, by a car crossing the highway. After the fix, 253 km on Fast with no hits; in three of those four the test's time ended before arrival. (An earlier version of this page called 113 km of that normal speed. It was Fast.)
 - Auto drives into McDonald's Jerudong's car park.
 
 ## Not known

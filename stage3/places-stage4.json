@@ -266,6 +266,54 @@
    "lon": 114.81061,
    "lat": 4.80365,
    "by": "OpenStreetMap place point"
+  },
+  {
+   "district": "Temburong",
+   "place": "Piasau-Piasau",
+   "lon": 115.19658,
+   "lat": 4.78534,
+   "by": "OpenStreetMap place point"
+  },
+  {
+   "district": "Temburong",
+   "place": "Batu Apoi",
+   "lon": 115.11107,
+   "lat": 4.71465,
+   "by": "OpenStreetMap place point"
+  },
+  {
+   "district": "Temburong",
+   "place": "Negalang Ering",
+   "lon": 115.12503,
+   "lat": 4.72705,
+   "by": "OpenStreetMap place point"
+  },
+  {
+   "district": "Temburong",
+   "place": "Kampung Menengah",
+   "lon": 115.07004,
+   "lat": 4.7227,
+   "by": "OpenStreetMap place point"
+  },
+  {
+   "district": "Temburong",
+   "place": "Batang Tuau",
+   "lon": 115.05241,
+   "lat": 4.70234,
+   "by": "OpenStreetMap place point"
+  },
+  {
+   "district": "Temburong",
+   "place": "Kampung Sibut",
+   "lon": 115.10783,
+   "lat": 4.61262,
+   "by": "OpenStreetMap place point"
+  },
+  {
+   "district": "Temburong",
+   "place": "Batang Duri",
+   "road": "Jalan Batang Duri",
+   "by": "south end of Jalan Batang Duri on the map (no place point found)"
   }
  ]
 }

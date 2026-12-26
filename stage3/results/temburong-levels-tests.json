@@ -1,0 +1,105 @@
+[
+ {
+  "test": "A point shared by roads has one height, so no car can change level there",
+  "checked": 441,
+  "wrong": 0,
+  "examples": [],
+  "note": ""
+ },
+ {
+  "test": "No road climbs faster than a car can drive",
+  "checked": 20,
+  "wrong": 0,
+  "examples": [],
+  "note": "| limit 8%, and 0 listed roads up to -Infinity%"
+ },
+ {
+  "test": "Roads that cross on two levels are kept apart",
+  "checked": 1,
+  "wrong": 0,
+  "examples": [],
+  "note": "| least gap 6.8 m, at 1 of them the usual 6.8 m"
+ },
+ {
+  "test": "The heights file lists the same crossings as the map",
+  "checked": 1,
+  "wrong": 0,
+  "examples": [],
+  "note": ""
+ },
+ {
+  "test": "Bridges stay above the ground and tunnels below it",
+  "checked": 5,
+  "wrong": 0,
+  "examples": [],
+  "note": ""
+ },
+ {
+  "test": "Roundabouts are level all the way round",
+  "checked": 4,
+  "wrong": 0,
+  "examples": [],
+  "note": ""
+ },
+ {
+  "test": "Every raised or sunken road has a real way up and a real way down",
+  "checked": 9,
+  "wrong": 0,
+  "examples": [],
+  "note": ""
+ },
+ {
+  "test": "No road ends in the air",
+  "checked": 196,
+  "wrong": 1,
+  "examples": [
+   [
+    2576906012,
+    1.55
+   ]
+  ],
+  "note": "| closed roads that do, on the map too, and that no car may use: none"
+ },
+ {
+  "test": "To get from one level to the other a car must drive a ramp",
+  "checked": 1,
+  "wrong": 0,
+  "examples": [],
+  "note": "| shortest drive between the two levels: 852 m, no drive under 6 km at 0"
+ },
+ {
+  "test": "Every turn rule was tried: the banned turn is never offered and the allowed ones still are",
+  "checked": 11,
+  "wrong": 0,
+  "examples": [],
+  "note": "| rules in use 11 of 11"
+ },
+ {
+  "test": "Every roundabout is a closed circle, runs one way, and its exits are numbered in order",
+  "checked": 61,
+  "wrong": 0,
+  "examples": [],
+  "note": "| 4 roundabouts"
+ },
+ {
+  "test": "Mini roundabouts count their exits clockwise from the left",
+  "checked": 0,
+  "wrong": 0,
+  "examples": [],
+  "note": "| 0 mini roundabouts"
+ },
+ {
+  "test": "Junctions with lights on the map are run by lights",
+  "checked": 0,
+  "wrong": 0,
+  "examples": [],
+  "note": "| signal points on the map 0; junctions with a control from the map 12; worked out from road size and marked so 330"
+ },
+ {
+  "test": "Made-up drives never jump, never go the wrong way, never break a rule",
+  "checked": 47285,
+  "wrong": 0,
+  "examples": [],
+  "note": "| 2,000 drives, 7,047 km, 4780 changes of level, all by a ramp"
+ }
+]

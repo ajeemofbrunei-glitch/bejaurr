@@ -1,0 +1,104 @@
+{
+ "summary": {
+  "roads": 418,
+  "points": 6589,
+  "km": 264.3,
+  "joints": 637,
+  "junctions": 362,
+  "links": 1333,
+  "oneWay": 91,
+  "bridges": 24,
+  "tunnels": 0,
+  "rules": 11
+ },
+ "tests": [
+  {
+   "test": "Every shared map point joins its roads",
+   "checked": 440,
+   "wrong": 0,
+   "examples": [],
+   "note": ""
+  },
+  {
+   "test": "No road is joined where the map gives no shared point",
+   "checked": 6589,
+   "wrong": 0,
+   "examples": [],
+   "note": ""
+  },
+  {
+   "test": "Every road can be driven the way the map says, and only that way",
+   "checked": 12452,
+   "wrong": 0,
+   "examples": [],
+   "note": "| one-way roads: 91"
+  },
+  {
+   "test": "Roads that cross without a shared point stay apart at the crossing",
+   "checked": 1,
+   "wrong": 0,
+   "examples": [],
+   "note": ""
+  },
+  {
+   "test": "At each such crossing the map says which road is on top",
+   "checked": 1,
+   "wrong": 0,
+   "examples": [],
+   "note": ""
+  },
+  {
+   "test": "The live game's unjoined junctions are joined now",
+   "checked": 16,
+   "wrong": 0,
+   "examples": [],
+   "note": "| 15 sure, 1 unclear in the audit"
+  },
+  {
+   "test": "The live game's wrong joins are gone",
+   "checked": 0,
+   "wrong": 0,
+   "examples": [],
+   "note": ""
+  },
+  {
+   "test": "The live game's wrong directions are right now",
+   "checked": 38,
+   "wrong": 0,
+   "examples": [],
+   "note": "| 3 km"
+  },
+  {
+   "test": "Every public road that the live game is missing here is in the graph",
+   "checked": 251,
+   "wrong": 0,
+   "examples": [],
+   "note": "| 136 km"
+  },
+  {
+   "test": "Two area files join at their shared points into the same graph as one file",
+   "checked": 1333,
+   "wrong": 0,
+   "examples": [],
+   "note": "| roads in each half: 0 and 418"
+  },
+  {
+   "test": "Faults put in on purpose are all caught",
+   "checked": 36,
+   "wrong": 0,
+   "examples": [],
+   "note": ""
+  }
+ ],
+ "crossings": [
+  {
+   "a": 256688728,
+   "b": 1006381944,
+   "x": 79744.54337139285,
+   "y": -9300.067812839328,
+   "la": 0,
+   "lb": 1,
+   "known": true
+  }
+ ]
+}

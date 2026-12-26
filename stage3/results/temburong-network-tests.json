@@ -1,0 +1,12 @@
+[
+ {
+  "test": "Which places can reach each other: same groups by a second method",
+  "checked": 637,
+  "wrong": 0
+ },
+ {
+  "test": "Which roads hang together: same pieces by a second method",
+  "checked": 418,
+  "wrong": 0
+ }
+]

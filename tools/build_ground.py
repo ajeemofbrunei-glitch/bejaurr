@@ -10,7 +10,7 @@ import numpy as np
 from PIL import Image
 from scipy import ndimage
 
-AREA = sys.argv[1]; CACHE = sys.argv[2] if len(sys.argv) > 2 else '/tmp/terrarium'; os.makedirs(CACHE, exist_ok=True); NEXT = {'tutong': ['belait'], 'brunei': ['bsb', 'tutong']}.get(AREA, [])
+AREA = sys.argv[1]; CACHE = sys.argv[2] if len(sys.argv) > 2 else '/tmp/terrarium'; os.makedirs(CACHE, exist_ok=True); NEXT = {'tutong': ['belait'], 'brunei': ['bsb', 'tutong'], 'temburong': ['bsb']}.get(AREA, [])
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'); J = json.load(open(os.path.join(ROOT, 'terrain2.json'))); raw = np.fromfile(os.path.join(ROOT, 'terrain2.bin'), '<u2').reshape(-1, 33, 33) * J['scale']
 have = {tuple(t): raw[k] for k, t in enumerate(J['tiles'])}; X0, Y0, STEP, T = J['x0'], J['y0'], J['step'], J['tile']
 orig = dict(have); new_have = set()
@@ -69,7 +69,8 @@ SCALE = {'tutong': .1}.get(AREA, .05)  # metres per step in the file
 def ground(lines):
     dr = ndimage.distance_transform_edt(~raster(lines)) * STEP; w = np.clip((dw - 20) / 100, 0, 1); w = w * w * (3 - 2 * w); w = np.maximum(w, 1 - np.clip((dr - 18) / 20, 0, 1)); h = ndimage.gaussian_filter((.4 * (1 - w) + BASE * w) * shore, 1.0); m = np.clip((REACH - dr) / np.where(REACH < 2000, 450, 700), 0, 1); return h * m * m * (3 - 2 * m), dr
 cell = lambda H, t: H[(t[1] - j0) * T:(t[1] - j0 + 1) * T + 1, (t[0] - i0) * T:(t[0] - i0 + 1) * T + 1]; inside = [t for t in have if i0 <= t[0] < i1 and j0 <= t[1] < j1]
-was, _ = ground(roads['old']); e = np.concatenate([(cell(was, t) - orig[t]).ravel() for t in inside if t in orig]); print(f'same recipe as the game: {len(inside)} tiles compared, middle half within {np.percentile(abs(e), 50):.2f} m, 95% within {np.percentile(abs(e), 95):.2f} m, largest {abs(e).max():.2f} m')
+was, _ = ground(roads['old']); e = np.concatenate([(cell(was, t) - orig[t]).ravel() for t in inside if t in orig] or [np.zeros(1)]); # the game's first ground has no tiles in Temburong
+print(f'same recipe as the game: {len(inside)} tiles compared, middle half within {np.percentile(abs(e), 50):.2f} m, 95% within {np.percentile(abs(e), 95):.2f} m, largest {abs(e).max():.2f} m')
 full, dr = ground(roads['now'])
 # over water, the ground right under a new road is as high as the banks, never lower than 1 m
 fresh = ndimage.distance_transform_edt(~raster(roads['fresh'])) * STEP; low = (fresh < 45) & (dw < 120); out = np.where(low, np.maximum(full, full + (np.maximum(full, 1.0) - full) * np.clip((45 - fresh) / 15, 0, 1)), full)
