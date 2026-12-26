@@ -1,0 +1,9 @@
+after 864x347 (your phone, landscape) clear  
+after 780x360 (small phone, landscape) clear  
+after 915x412 (large phone, landscape) clear  
+after 1280x800 (tablet, landscape) clear  
+after 412x915 (phone, portrait) clear  
+after 360x740 (small phone, portrait) clear  
+after 800x1280 (tablet, portrait) clear  
+before 864x347 (your phone, landscape) PROBLEM: qs covers gauge, qs covers rp, qs covers the middle, gauge covers top buttons, cruiseBox covers rp, cruiseBox covers lookB, cruiseBox covers the middle  
+All screen sizes clear
