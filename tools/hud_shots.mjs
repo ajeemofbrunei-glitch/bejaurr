@@ -8,7 +8,7 @@ let bad = 0;
 for (const [tag, base] of sites) for (const [w, h] of sizes) {
   const page = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
   const errs = []; page.on('pageerror', e => errs.push(e.message));
-  await page.goto(base + '?muted=1&weather=clear&time=day&car=sedan', { waitUntil: 'load', timeout: 120000 });
+  await page.goto(base + '?drive=1&muted=1&weather=clear&time=day&car=sedan', { waitUntil: 'load', timeout: 120000 });
   await page.waitForTimeout(12000);
   await page.evaluate(() => { const b = document.getElementById('go'); if (b) b.click(); });
   await page.waitForTimeout(6000);
