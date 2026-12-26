@@ -1,8 +1,8 @@
 // Bejaurr offline cache: game files load from the phone after the first visit, and refresh in the background.
-// The page itself always comes from the network, so the Update button sees new versions. Change VERSION when big data files change.
-const VERSION = 'bejaurr-2026-12-26b';
+// The page itself always comes from the network, so the Update button sees new versions. Change VERSION when big data files change. Downloaded areas live in their own cache (bejaurr-packs-*) and are never cleared here.
+const VERSION = 'bejaurr-2026-12-26c';
 self.addEventListener('install', () => self.skipWaiting());
-self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim())));
+self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION && !k.startsWith('bejaurr-packs')).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 const CDN = /(^|\.)(cdn\.jsdelivr\.net|unpkg\.com|cdnjs\.cloudflare\.com)$/;
 self.addEventListener('fetch', e => {
   const r = e.request; if (r.method !== 'GET' || r.headers.has('range')) return;
