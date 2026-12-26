@@ -1,0 +1,31 @@
+{
+ "buildings": {
+  "w351425477": {
+   "style": "mall",
+   "wall": "#d3c8c0",
+   "band": "#a9a5a2",
+   "signText": "",
+   "source": "photo sent by the owner, for looking at only (airport-mall-outside.jpg)",
+   "note": "Pale stone panels and grey band from the photo; the entrance with its name is part of the store model already in the game. Only the main block is drawn: a small leftover wing in front of the store would hide it, because the store stands a little off its real spot in the game",
+   "roof": "#b4574a",
+   "cut": [
+    -45,
+    0,
+    16,
+    45
+   ]
+  },
+  "w342737208": {
+   "style": "mall"
+  },
+  "w351425481": {
+   "style": "shop"
+  },
+  "w318827587": {
+   "style": "shop"
+  },
+  "w868955902": {
+   "style": "mall"
+  }
+ }
+}

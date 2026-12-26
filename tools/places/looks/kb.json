@@ -1,0 +1,14 @@
+{
+ "buildings": {
+  "w1243162473": {
+   "name": "Kompleks 333",
+   "style": "mall",
+   "wall": "#9a6a55",
+   "band": "#7d503e",
+   "glass": 1,
+   "signText": "",
+   "source": "photo sent by the owner, for looking at only (kompleks.jpg)",
+   "note": "The block behind the McDonald's front; the front with its name sign is part of the store model already in the game"
+  }
+ }
+}

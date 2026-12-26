@@ -1,0 +1,31 @@
+{
+ "buildings": {
+  "w732853937": {
+   "style": "shop",
+   "look": "curved",
+   "note": "One of the park's round food courts: stall fronts all along the curve. What the stalls look like is a guess"
+  },
+  "w557010808": {
+   "style": "shop",
+   "look": "curved",
+   "note": "One of the park's round food courts: stall fronts all along the curve. What the stalls look like is a guess"
+  },
+  "w732845754": {
+   "style": "canopy",
+   "note": "A fairground ride under a round roof"
+  },
+  "w557010811": {
+   "dome": {
+    "y": 1.0
+   },
+   "note": "The game already showed a gold dome and minaret here; kept. No photo of the real surau found yet"
+  }
+ },
+ "extra": {
+  "wheel": [
+   57383,
+   -36855
+  ],
+  "wheelNote": "Big wheel across the road from the store. Place and size worked out from the owner's aerial photo, two street photos on Mapillary by raito (CC BY-SA 4.0, looked at only) and Sentinel-2; good to about 20 m"
+ }
+}

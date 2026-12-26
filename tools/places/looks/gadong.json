@@ -1,0 +1,23 @@
+{
+ "buildings": {
+  "w87026811": {
+   "style": "mall",
+   "look": "hotel",
+   "signText": "THE MALL"
+  },
+  "w314250745": {
+   "style": "mall",
+   "look": "hotel",
+   "signText": "CENTREPOINT"
+  },
+  "w87026801": {
+   "wall": "#eceae4",
+   "source": "photo sent by the owner, for looking at only (gadong-2.webp)",
+   "note": "The rest of the row that McDonald's stands in"
+  },
+  "w203536702": {
+   "style": "office",
+   "note": "OpenStreetMap says 10 floors, so it is drawn as an office block, not a house"
+  }
+ }
+}
