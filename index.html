@@ -306,7 +306,7 @@ body.ingarage .hud,body.ingarage #lp,body.ingarage #lookB,body.ingarage #rtbCard
     <button id="qWipe" aria-label="Wipers"><svg viewBox="0 0 24 24"><path d="M3 18a9 9 0 0 1 18 0" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 18 6 9" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><i>Wipers</i></button>
     <button id="qLights" aria-label="Headlights"><svg viewBox="0 0 24 24"><path d="M13 6c4 0 7 2.7 7 6s-3 6-7 6z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 8h7M3 12h7M3 16h7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><i>Lights</i></button>
     <button id="qRadio" aria-label="Radio"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 8 17 3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="15.5" cy="14" r="2.4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6 13h4M6 16h4" stroke="currentColor" stroke-width="2"/></svg><i>Radio</i></button>
-    <button id="qNames" aria-label="Name bubbles" aria-pressed="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 15l2 4 2-4M7 9.5h10" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/><path class="slash" d="M4 21 20 3" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><i id="qNamesT">Names</i></button>
+    <button id="qNames" aria-label="Your name bubble" aria-pressed="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 15l2 4 2-4M7 9.5h10" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/><path class="slash" d="M4 21 20 3" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><i id="qNamesT">Names</i></button>
     <button id="qCruise" aria-label="Cruise speed"><svg viewBox="0 0 24 24"><path d="M4 17a8 8 0 1 1 16 0" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 17l4-6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><i>Cruise</i></button>
     <button id="bMenu" aria-expanded="false" aria-controls="sheet" aria-label="All settings"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="16" cy="7" r="2.3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="10" cy="17" r="2.3" fill="none" stroke="currentColor" stroke-width="2"/></svg><i>Settings</i></button>
     <button id="qFull" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><i>Full</i></button>
@@ -2296,8 +2296,8 @@ $('qCruise').onclick = () => togglePanel('cruiseBox');
 $('cruR').addEventListener('input', () => { $('cruV').textContent = $('cruR').value + ' km/h'; if (S.cruise) S.cruise = +$('cruR').value / 3.6; });
 // name bubbles over the cars can be hidden on your own screen (others still see your name)
 const NAMES = { on: (() => { try { return localStorage.getItem('bejaurr.names') !== '0'; } catch (_) { return true; } })() };
-const setNames = v => { NAMES.on = v; try { localStorage.setItem('bejaurr.names', v ? '1' : '0'); } catch (_) {} $('qNames').setAttribute('aria-pressed', String(v)); $('qNamesT').textContent = v ? 'Names' : 'No names'; if (window.__mp) for (const r of window.__mp.R.values()) if (r.car.nameLb) r.car.nameLb.visible = v; };
-setNames(NAMES.on); $('qNames').onclick = () => { setNames(!NAMES.on); toast(NAMES.on ? 'Name bubbles shown' : 'Name bubbles hidden on your screen. Others still see your name.', 2.5); };
+const setNames = v => { NAMES.on = v; try { localStorage.setItem('bejaurr.names', v ? '1' : '0'); } catch (_) {} $('qNames').setAttribute('aria-pressed', String(v)); $('qNamesT').textContent = v ? 'My name' : 'Name off'; }; // hides only your own name bubble; other players' names always show
+setNames(NAMES.on); $('qNames').onclick = () => { setNames(!NAMES.on); toast(NAMES.on ? 'Your name bubble is shown' : 'Your name bubble is hidden on your screen. Other players\' names still show.', 2.5); };
 $('qWipe').onclick = () => cycleWipe(); $('qRadio').onclick = () => radioList(); $('qFull').onclick = () => toggleFull(); $('qHud').onclick = () => toggleHud();
 $('rtbX').onclick = () => { tune(-1); };
 // the player can shrink to a small bar at the top while it keeps playing; tap the bar to open it again
@@ -2841,11 +2841,11 @@ function apPark(c, P, d) { AP.parking = true; AP.pstuck = Math.abs(S.v) < .3 && 
   let vt = clamp(d * .45, 1.2, 7); if (Math.abs(a) > .8) vt = Math.min(vt, 3); const dv = vt - S.v;
   return { gas: dv > 0 ? clamp(dv / 2, 0, 1) : 0, brake: dv < -.5 ? clamp(-dv / 4, 0, 1) : 0, steer: clamp(want / maxS, -1, 1) }; }
 function autoPilot(c, depth = 0) {
-  if (AP.arrive && depth === 0) { const a = autoPilotCore(c, 0); return { gas: 0, brake: S.v > 6 ? .55 : S.v > .4 ? .35 : 1, steer: a.steer }; }
+  if (AP.arrive && depth === 0) { const a = autoPilotCore(c, 0); /* the brake pedal backs the car up once it has stopped, so it is let go there: the car stops and stays stopped */ return { gas: S.v < -.3 ? .4 : 0, brake: S.v > 6 ? .55 : S.v > .4 ? .35 : 0, steer: a.steer }; }
   // pushing on the gas but not moving (nose against a wall or kerb while turning round): back up a car length with the wheel the other way, then go on
-  if (AP.backT > 0) { AP.backT -= 1 / 60; return { gas: 0, brake: .7, steer: -AP.backS }; }
+  if (AP.backT > 0) { AP.backT -= 1 / 60; return { gas: 0, brake: S.v > -4 ? .7 : 0, steer: -AP.backS }; } // backs up a car length, never fast
   const a = autoPilotCore(c, depth);
-  if (a.gas > .2 && Math.abs(S.v) < .3 && !AP.parking) { if ((AP.stuckT = (AP.stuckT || 0) + 1 / 60) > 2) { AP.stuckT = 0; AP.backT = 1.6; AP.backS = Math.abs(a.steer) > .2 ? Math.sign(a.steer) : 1; } } else AP.stuckT = 0;
+  if (a.gas > .2 && Math.abs(S.v) < .3 && !AP.parking) { if ((AP.stuckT = (AP.stuckT || 0) + 1 / 60) > 2) { AP.stuckT = 0; const fx = Math.cos(S.h), fy = Math.sin(S.h); /* only when nothing is behind: a car within 25 m behind and 4 m to the side means wait */ if (!traffic.some(t => { const dx = t.x - S.x, dy = t.y - S.y, ah = dx * fx + dy * fy; return ah < 0 && ah > -25 && Math.abs(dx * fy - dy * fx) < 4; })) AP.backT = 1.6; AP.backS = Math.abs(a.steer) > .2 ? Math.sign(a.steer) : 1; } } else AP.stuckT = 0;
   return a; }
 function autoPilotCore(c, depth = 0) {
   if (route && !route.done && PLACES[route.to] && PLACES[route.to].park && (!AP.plan || AP.leg >= AP.plan.length - 1 || AP.parking)) { const P = PLACES[route.to].park, d = Math.hypot(P.x - S.x, P.y - S.y); if (AP.parking || d < 60) return apPark(c, P, d); }
@@ -3712,7 +3712,7 @@ const MP = (() => {
   // walkie-talkie for convoys: phone to phone with WebRTC (direct links only, no paid relay); the server only passes the set-up notes between members
   const VOICE = (() => {
     const ICE = [{ urls: ['stun:stun.cloudflare.com:3478', 'stun:stun.l.google.com:19302'] }], peers = new Map(), talkers = new Map();
-    let mic = null, on = false, talking = false, chkT = 0;
+    let mic = null, on = false, talking = false, chkT = 0, hiT = 0, offTold = 0; const voiceOn = new Map(); // voiceOn: convoy members whose walkie-talkie is on, and when they last said so
     // backup path: when phones can't link directly (often on mobile data), the voice goes through the game server in short clips
     let rec = null, seq = 0, force = false, relayRx = 0, relayTx = 0, toldRelay = false; const asm = new Map(), playQ = new Map();
     const linked = n => { const p = peers.get(n); return !!(p && p.pc.connectionState === 'connected'); };
@@ -3720,15 +3720,32 @@ const MP = (() => {
     const recType = () => window.MediaRecorder && ['audio/webm;codecs=opus', 'audio/ogg;codecs=opus', 'audio/mp4'].find(t => MediaRecorder.isTypeSupported(t));
     function sendClip(b, mt) { const fr = new FileReader(); fr.onload = () => { const all = String(fr.result).split(',')[1] || '', id = ++seq, n = Math.ceil(all.length / 9000);
         for (let k = 0; k < n; k++) sig('*', { a: all.slice(k * 9000, (k + 1) * 9000), i: id, p: k, n, m: mt }); relayTx++; }; fr.readAsDataURL(b); }
+    // server path, streamed: the microphone is sent in fifth-of-a-second pieces of 8 kHz mu-law sound as it is spoken, and played on arrival a little ahead,
+    // so the voice comes about 0.4 s late instead of after each 1.5 s recording. A piece that comes too late is dropped, so the delay never grows during a long talk.
+    let ac = null, tap = null, buf = [], acc = 0, sq = 0, aheadMax = 0, noStream = false; const rxT = []; // rxT: when each received piece starts playing (for the delay check) const ahead = new Map();
+    const actx = () => { if (!ac) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return null; try { ac = new A(); } catch (_) { return null; } } if (ac.state === 'suspended') ac.resume().catch(() => {}); return ac; };
+    const MU = (() => { const t = new Float32Array(256); for (let i = 0; i < 256; i++) { const u = ~i & 255, sg = u & 128, e = (u >> 4) & 7, m = u & 15, v = (((m << 3) + 132) << e) - 132; t[i] = (sg ? -v : v) / 32768; } return t; })();
+    const enc = x => { let v = Math.max(-1, Math.min(1, x)) * 32635, sg = 0; if (v < 0) { v = -v; sg = 128; } v += 132; let e = 7; for (let m = 0x4000; (v & m) === 0 && e > 0; m >>= 1) e--; return ~(sg | (e << 4) | ((v >> (e + 3)) & 15)) & 255; };
+    function streamOn() { const c = actx(); if (!c || !c.createScriptProcessor || !mic) return false; if (tap) return true;
+      const src = c.createMediaStreamSource(mic), sp = c.createScriptProcessor(2048, 1, 1), step = c.sampleRate / 8000, mute = c.createGain(); mute.gain.value = 0;
+      sp.onaudioprocess = e => { if (!talking || !needRelay()) { buf = []; acc = 0; return; } const d = e.inputBuffer.getChannelData(0);
+        for (let i = 0; i < d.length; i++) { acc += 1; if (acc >= step) { acc -= step; buf.push(enc(d[i])); } }
+        while (buf.length >= 1600) { const piece = buf.splice(0, 1600); let b = ''; for (const x of piece) b += String.fromCharCode(x); sig('*', { a: btoa(b), i: ++seq, p: 0, n: 1, m: 'pcmu', s: ++sq }); relayTx++; } };
+      src.connect(sp); sp.connect(mute); mute.connect(c.destination); tap = { src, sp, mute }; return true; }
+    function streamOff() { if (!tap) return; try { tap.src.disconnect(); tap.sp.disconnect(); tap.mute.disconnect(); } catch (_) {} tap.sp.onaudioprocess = null; tap = null; buf = []; acc = 0; }
+    function gotPiece(n, d) { const c = actx(); if (!c) return; let bin; try { bin = atob(d.a); } catch (_) { return; } if (!bin.length || bin.length > 4000) return;
+      const ab = c.createBuffer(1, bin.length, 8000), ch = ab.getChannelData(0); for (let i = 0; i < bin.length; i++) ch[i] = MU[bin.charCodeAt(i)];
+      const now = c.currentTime; let t = ahead.get(n) || 0; if (t < now) t = now + .12; else if (t > now + .6) return; // behind by more than 0.6 s: drop this piece
+      const s0 = c.createBufferSource(); s0.buffer = ab; s0.connect(c.destination); s0.start(t); ahead.set(n, t + ab.duration); relayRx++; rxT.push(Date.now() + (t - now) * 1000); if (rxT.length > 400) rxT.shift(); aheadMax = Math.max(aheadMax, t - now); talkers.set(n, performance.now()); who(); }
     function recClip() { const mt = recType(); if (!talking || !mic || !mt) return; let r; try { r = new MediaRecorder(new MediaStream(mic.getAudioTracks()), { mimeType: mt, audioBitsPerSecond: 24000 }); } catch (_) { return; }
       const parts = []; r.ondataavailable = e => { if (e.data && e.data.size) parts.push(e.data); }; r.onstop = () => { const b = new Blob(parts, { type: mt }); if (b.size > 300) sendClip(b, mt); };
       rec = r; r.start(); setTimeout(() => { if (r.state !== 'inactive') try { r.stop(); } catch (_) {} if (rec === r) { rec = null; if (talking && needRelay()) recClip(); } }, 1500); }
     function playNext(n) { const q = playQ.get(n); if (!q || q.busy || !q.list.length) return; q.busy = true; const url = URL.createObjectURL(q.list.shift()), a = new Audio(url); a.playsInline = true;
       const done = () => { URL.revokeObjectURL(url); q.busy = false; playNext(n); }; a.onended = done; a.onerror = done; a.play().catch(done); talkers.set(n, performance.now()); who(); }
-    function gotClip(n, d) { if (linked(n) && !force) return; const key = n + ':' + d.i; let c = asm.get(key); if (!c) { c = { parts: [], got: 0, t: performance.now() }; asm.set(key, c); }
+    function gotClip(n, d) { if (linked(n) && !force) return; if (d.m === 'pcmu') { gotPiece(n, d); return; } const key = n + ':' + d.i; let c = asm.get(key); if (!c) { c = { parts: [], got: 0, t: performance.now() }; asm.set(key, c); }
       if (typeof d.a !== 'string' || !(d.n > 0 && d.n < 12) || c.parts[d.p] !== undefined) return; c.parts[d.p] = d.a; c.got++; if (c.got < d.n) return; asm.delete(key);
       for (const [k2, c2] of asm) if (performance.now() - c2.t > 15000) asm.delete(k2);
-      try { const bin = atob(c.parts.join('')), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); if (!playQ.has(n)) playQ.set(n, { list: [], busy: false }); const q = playQ.get(n); if (q.list.length > 8) q.list.shift(); q.list.push(new Blob([u], { type: String(d.m || 'audio/webm').slice(0, 40) })); relayRx++; playNext(n); } catch (_) {} }
+      try { const bin = atob(c.parts.join('')), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); if (!playQ.has(n)) playQ.set(n, { list: [], busy: false }); const q = playQ.get(n); if (q.list.length > 8) q.list.shift(); q.list.push(new Blob([u], { type: String(d.m || 'audio/webm').slice(0, 40) })); rxT.push(Date.now()); relayRx++; playNext(n); } catch (_) {} }
     const members = () => { const cv = FR.convoy(); return cv ? cv.members.filter(m => !m.waiting && m.name !== st.name).map(m => m.name) : null; };
     const sig = (to, d) => { if (ws && ws.readyState === 1) ws.send(JSON.stringify({ t: 'v', to, d })); };
     const polite = n => String(st.name).toLowerCase() > String(n).toLowerCase();
@@ -3736,12 +3753,15 @@ const MP = (() => {
     function drop(n) { const p = peers.get(n); if (!p) return; try { p.pc.close(); } catch (_) {} if (p.audio) { p.audio.srcObject = null; } peers.delete(n); talkers.delete(n); }
     function peer(n, tries = 0) { let p = peers.get(n); if (p) return p;
       const pc = new RTCPeerConnection({ iceServers: ICE }); p = { pc, n, mk: false, ign: false, made: performance.now(), told: false, tries }; peers.set(n, p);
-      if (mic) for (const t of mic.getAudioTracks()) pc.addTrack(t, mic);
+      if (mic) for (const t of mic.getAudioTracks()) pc.addTrack(t, mic); else try { pc.addTransceiver('audio', { direction: 'recvonly' }); } catch (_) {} // no microphone allowed: listen only
       pc.ontrack = e => { if (!p.audio) { p.audio = new Audio(); p.audio.autoplay = true; p.audio.playsInline = true; } p.audio.srcObject = e.streams[0] || new MediaStream([e.track]); p.audio.play().catch(() => {}); };
       pc.onnegotiationneeded = async () => { try { p.mk = true; await pc.setLocalDescription(); await full(pc); sig(n, { s: pc.localDescription }); } catch (_) {} finally { p.mk = false; } };
       return p; }
-    async function got(m) { if (!on || !m.from || m.from === st.name) return; const n = m.from, d = m.d || {}, mem = members();
+    async function got(m) { if (!m.from || m.from === st.name) return; const n = m.from, d = m.d || {}, mem = members();
       if (!mem || !mem.includes(n)) return;
+      if (d.hi || d.on) voiceOn.set(n, performance.now()); else if (d.off) voiceOn.delete(n);
+      if (!on) { if (d.k && performance.now() - offTold > 20000) { offTold = performance.now(); toast(n + ' is talking on the walkie-talkie. Turn yours on in Convoy to hear.', 4); } return; } // voice off here: say so instead of staying silent
+      if (d.on || d.off) return;
       if ('a' in d) { gotClip(n, d); return; }
       if ('k' in d) { if (d.k) talkers.set(n, performance.now()); else if (!(playQ.get(n) && playQ.get(n).busy)) talkers.delete(n); who(); return; }
       if (d.hi) { if (!polite(n)) { drop(n); peer(n); } return; } // they just turned voice on: the starting side makes a fresh link
@@ -3751,13 +3771,15 @@ const MP = (() => {
         else if (d.c) { try { await pc.addIceCandidate(d.c); } catch (e) { if (!p.ign) throw e; } } } catch (_) {} }
     function who() { const names = [...talkers.keys()]; $('talkWho').hidden = !names.length; $('talkWho').textContent = names.length ? names.join(', ') + (names.length > 1 ? ' are' : ' is') + ' talking' : ''; }
     function talk(v) { if (!on || !mic || talking === v) return; talking = v; for (const t of mic.getAudioTracks()) t.enabled = v; $('talk').classList.toggle('on', v); sig('*', { k: v ? 1 : 0 });
-      if (v && needRelay()) { if (!toldRelay && !force) { toldRelay = true; toast('Voice is going through the game server, so it comes a second late.', 3.5); } recClip(); } else if (!v && rec) { const r = rec; rec = null; setTimeout(() => { if (r.state !== 'inactive') try { r.stop(); } catch (_) {} }, 250); } }
+      if (v) { const mem = members() || [], hear = mem.filter(n => voiceOn.has(n) && performance.now() - voiceOn.get(n) < 30000); if (mem.length && !hear.length) toast('Nobody else in the convoy has the walkie-talkie on yet, so nobody hears you. They can turn it on in Convoy.', 4); }
+      if (v && needRelay()) { if (noStream || !streamOn()) { if (!toldRelay && !force) { toldRelay = true; toast('Voice is going through the game server, so it comes a second late.', 3.5); } recClip(); } } else if (!v && rec) { const r = rec; rec = null; setTimeout(() => { if (r.state !== 'inactive') try { r.stop(); } catch (_) {} }, 250); } }
     async function start() { if (on) return true; if (!navigator.mediaDevices || !window.RTCPeerConnection) { toast('Voice doesn\'t work in this browser.', 3); return false; }
       try { mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); }
-      catch (_) { toast('Voice needs the microphone. Allow it for this site in your browser settings.', 4); return false; }
-      for (const t of mic.getAudioTracks()) t.enabled = false; on = true; chkT = 0; tick(); sig('*', { hi: 1 }); return true; }
-    function stop() { talk(false); on = false; for (const n of [...peers.keys()]) drop(n); if (mic) mic.getTracks().forEach(t => t.stop()); mic = null; talkers.clear(); who(); $('talk').hidden = true; }
-    function tick() { const now = performance.now(); $('talk').hidden = !on || inGarage || !(ws && ws.readyState === 1);
+      catch (_) { mic = null; toast('The microphone isn\'t allowed, so you can hear the convoy but not talk. Allow it for this site in your browser settings to talk.', 5); }
+      if (mic) for (const t of mic.getAudioTracks()) t.enabled = false; actx(); on = true; chkT = 0; hiT = performance.now(); tick(); sig('*', { hi: 1 }); return true; }
+    function stop() { talk(false); streamOff(); sig('*', { off: 1 }); on = false; for (const n of [...peers.keys()]) drop(n); if (mic) mic.getTracks().forEach(t => t.stop()); mic = null; talkers.clear(); who(); $('talk').hidden = true; }
+    function tick() { const now = performance.now(); $('talk').hidden = !on || !mic || inGarage || !(ws && ws.readyState === 1);
+      if (on && now - hiT > 10000) { hiT = now; sig('*', { on: 1 }); } // tell the convoy every 10 s that this walkie-talkie is on
       for (const [n, t] of talkers) if (now - t > 30000) { talkers.delete(n); who(); }
       if (!on || now - chkT < 2000) return; chkT = now; const mem = members(); if (!mem) { stop(); toast('Voice is off: you\'re not in a convoy now.', 3); FR.draw(); return; }
       for (const n of [...peers.keys()]) if (!mem.includes(n)) drop(n);
@@ -3771,7 +3793,7 @@ const MP = (() => {
     addEventListener('keydown', e => { if (e.code === 'KeyV' && !e.repeat && !(e.target && /INPUT|TEXTAREA/.test(e.target.tagName))) talk(true); });
     addEventListener('keyup', e => { if (e.code === 'KeyV') talk(false); });
     addEventListener('visibilitychange', () => { if (document.hidden) talk(false); });
-    return { got, tick, start, stop, talk, on: () => on, relay: v => { force = !!v; }, relayStats: () => ({ tx: relayTx, rx: relayRx }), state: () => ({ on, talking, peers: [...peers.values()].map(p => ({ n: p.n, st: p.pc.connectionState, sg: p.pc.signalingState, ice: p.pc.iceConnectionState, rx: !!(p.audio && p.audio.srcObject) })), who: $('talkWho').textContent }), stats: async n => { const p = peers.get(n); if (!p) return 0; let b = 0; (await p.pc.getStats()).forEach(r => { if (r.type === 'inbound-rtp' && r.kind === 'audio') b += r.bytesReceived || 0; }); return b; } };
+    return { got, tick, start, stop, talk, on: () => on, relay: v => { force = !!v; }, clipsOnly: v => { noStream = !!v; }, relayStats: () => ({ tx: relayTx, rx: relayRx, rxT: rxT.slice(), aheadMax, stream: !!tap }), state: () => ({ on, talking, peers: [...peers.values()].map(p => ({ n: p.n, st: p.pc.connectionState, sg: p.pc.signalingState, ice: p.pc.iceConnectionState, rx: !!(p.audio && p.audio.srcObject) })), who: $('talkWho').textContent }), stats: async n => { const p = peers.get(n); if (!p) return 0; let b = 0; (await p.pc.getStats()).forEach(r => { if (r.type === 'inbound-rtp' && r.kind === 'audio') b += r.bytesReceived || 0; }); return b; } };
   })();
   const FR = (() => {
     let data = { friends: [], incoming: [], outgoing: [], convoy: null, invites: [] }, busy = false, lastT = 0, wasOn = new Set(), first = true;
@@ -3840,7 +3862,7 @@ const MP = (() => {
   })();
   // your own name bubble over your own car (not in the driver's seat or bonnet views, where it would sit in front of the camera)
   let own = null, ownName = '';
-  const ownBubble = () => { const show = NAMES.on && wanted && !!st.name && !!player && !inGarage && S.cam !== 1 && S.cam !== 4; for (const r of R.values()) if (r.car.nameLb) r.car.nameLb.visible = NAMES.on;
+  const ownBubble = () => { const show = NAMES.on && wanted && !!st.name && !!player && !inGarage && S.cam !== 1 && S.cam !== 4; for (const r of R.values()) if (r.car.nameLb) r.car.nameLb.visible = true;
     if (own && (own.name !== st.name || own.parent !== (player && player.grp))) { if (own.parent) own.parent.remove(own); own.material.map.dispose(); own.material.dispose(); own = null; }
     if (show && !own) { own = label(st.name); own.name = st.name; own.position.set(0, 2.3, 0); player.grp.add(own); }
     if (own) own.visible = show; };

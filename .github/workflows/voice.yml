@@ -1,0 +1,17 @@
+name: Walkie-talkie delay test (test copy page, live game server)
+on:
+  push:
+    branches: [smoke]
+    paths: ['tools/mp_voice.mjs', '.github/workflows/voice.yml']
+  workflow_dispatch:
+# run 1
+jobs:
+  voice:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm i --no-save playwright@1.47.2 && npx playwright install --with-deps chromium
+      - run: node tools/mp_voice.mjs
