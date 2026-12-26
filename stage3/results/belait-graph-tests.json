@@ -1,0 +1,113 @@
+{
+ "summary": {
+  "roads": 2538,
+  "points": 15665,
+  "km": 780.3,
+  "joints": 4061,
+  "junctions": 2451,
+  "links": 8707,
+  "oneWay": 500,
+  "bridges": 89,
+  "tunnels": 0,
+  "rules": 32
+ },
+ "tests": [
+  {
+   "test": "Every shared map point joins its roads",
+   "checked": 2824,
+   "wrong": 0,
+   "examples": [],
+   "note": ""
+  },
+  {
+   "test": "No road is joined where the map gives no shared point",
+   "checked": 15665,
+   "wrong": 0,
+   "examples": [],
+   "note": ""
+  },
+  {
+   "test": "Every road can be driven the way the map says, and only that way",
+   "checked": 28670,
+   "wrong": 0,
+   "examples": [],
+   "note": "| one-way roads: 500"
+  },
+  {
+   "test": "Roads that cross without a shared point stay apart at the crossing",
+   "checked": 2,
+   "wrong": 0,
+   "examples": [],
+   "note": ""
+  },
+  {
+   "test": "At each such crossing the map says which road is on top",
+   "checked": 2,
+   "wrong": 0,
+   "examples": [],
+   "note": ""
+  },
+  {
+   "test": "The live game's unjoined junctions are joined now",
+   "checked": 302,
+   "wrong": 0,
+   "examples": [],
+   "note": "| 292 sure, 10 unclear in the audit"
+  },
+  {
+   "test": "The live game's wrong joins are gone",
+   "checked": 20,
+   "wrong": 0,
+   "examples": [],
+   "note": ""
+  },
+  {
+   "test": "The live game's wrong directions are right now",
+   "checked": 363,
+   "wrong": 0,
+   "examples": [],
+   "note": "| 79 km"
+  },
+  {
+   "test": "Every public road that the live game is missing here is in the graph",
+   "checked": 351,
+   "wrong": 0,
+   "examples": [],
+   "note": "| 190 km"
+  },
+  {
+   "test": "Two area files join at their shared points into the same graph as one file",
+   "checked": 8707,
+   "wrong": 0,
+   "examples": [],
+   "note": "| roads in each half: 2538 and 0"
+  },
+  {
+   "test": "Faults put in on purpose are all caught",
+   "checked": 36,
+   "wrong": 0,
+   "examples": [],
+   "note": ""
+  }
+ ],
+ "crossings": [
+  {
+   "a": 497350837,
+   "b": 656092359,
+   "x": 15286.038618816128,
+   "y": -4528.41651415499,
+   "la": 0,
+   "lb": 1,
+   "known": true
+  },
+  {
+   "a": 497350837,
+   "b": 656092361,
+   "x": 15279.771918972197,
+   "y": -4512.600557406023,
+   "la": 0,
+   "lb": 1,
+   "known": true
+  }
+ ]
+}
