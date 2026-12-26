@@ -33,6 +33,17 @@ To try it: copy the game, run `python3 tools/apply_switch.py index.html`, put th
 - So each of the 95 has finished at least once, but **not all in one run with the last code**.
 - 400 random routes: none broke a turn rule.
 
+## Update, 26 December 2026, 10:40 PM Brunei time (branch `stage3-next`)
+Still off and not live. Done on `main` at 81e7848 plus the switch, with a Node test driver (no graphics):
+- Stores' driveways join the new roads. Before, auto drive to McDonald's Lambak circled in the back streets.
+- Lamp posts on the ground no longer come up through a flyover (two places: 69550,-38245 and 65637,-37308).
+- Kuala Belait and Bangar trips, both ways, arrive on auto. The town drive keeps auto on.
+- All 95 drives in one run with the last code: none crashed or drove the wrong way; two light touches with other cars.
+- Switch off: 484 random routes identical to `main`.
+- Phase 3 tests all pass again. Kiarong driven on auto in both directions.
+
+Items 1, 2, 3, 5 (Phase 3 part) and 6 below are done. Of 4, the routes are compared, not the open trips. Of 7, by hand is not done. 8 and 9 are open.
+
 ## Still to do, in this order
 1. **Two long trips find no route:** Bandar to Kuala Belait and Bandar to Bangar both said "no way found" on the first try. Not looked into yet. The goal is outside the area, so look first at planning across the edge (`plan`, `plan0`, `doors` in `roads3-game.js`).
 2. Drive the 5 closed Bandar trips on auto (`kb-bsb`, `bsb-kb`, `bsb-bangar`, `bangar-bsb`, `bsbtown`). They open by themselves when Bandar's switch is on.
