@@ -1,13 +1,17 @@
 name: Extend the map east to Bandar Seri Begawan
 
 on:
+  # run by hand only: it rebuilds data-bn.js from be2f05b, which has no Temburong and no area downloads, so a run on main would drop them
   workflow_dispatch:
+<<<<<<< Updated upstream
   push:
     branches: [smoke]
     paths:
       - tools/fetch_bsb.py
       - tools/merge_bsb.py
       - .github/workflows/bsb.yml
+=======
+>>>>>>> Stashed changes
 
 permissions:
   contents: write
