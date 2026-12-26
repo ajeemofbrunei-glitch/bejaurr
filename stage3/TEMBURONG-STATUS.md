@@ -1,6 +1,6 @@
 # Bejaurr: Temburong (Bangar, Puni, Labu, Batang Duri)
 
-27 December 2026, Brunei time. **NOT live. On branch `temburong`, which is built on `brunei-muara` and `tutong`.** It can only go live after them, or together with them, and only on the owner's yes.
+27 December 2026, Brunei time. **NOT live. On branch `temburong`, which is built on `brunei-muara`.** It goes live after Brunei-Muara or together with it, and only on the owner's yes.
 
 ## Files
 `data-temburong-topology.js` (418 roads, 6,589 points, 11 turn rules), `data-temburong-heights.js`, `data-temburong-ground.js`, `data-temburong-land.js`; the area's edge in `roads3-game.js`; the switch `temburong` in `index.html`.
@@ -25,8 +25,10 @@ The 264 km include 52 km of the bridge, counted once for each direction. The mid
 - 10 places can be driven to and back (`results/places-temburong.csv`). The map has no village point for Batang Duri, so the south end of Jalan Batang Duri is used.
 - Edges: the only open main roads are at the border. The edge tool reports the two lanes of the Temburong Bridge as "cut between two areas"; that is the bridge the game keeps, and the drives below go over it.
 - Steepest road 19%.
-@DRIVES@
+- Auto drive on Fast, all arrive with no hits: Bangar to Batang Duri and back, Bangar to Puni, Bangar to Piasau-Piasau.
+- Auto drive over the Temburong Bridge to Bangar and back, on Fast and at normal speed: all four arrive. No hits at normal speed, and one touch from another car in Bangar town on Fast.
+- Auto drive at normal speed with every district on: Kuala Belait to Jerudong Park and back, and Seria to Jerudong Park. All three arrive, 270 km, no hits. Two lights counted as red, which in this test includes going through on amber.
 
 ## Not known
-- Not tried on a real phone. @MEM@
+- Not tried on a real phone. Memory after loading in a desktop test browser, with every district on: 749 MB (Tutong release 655, before that 895).
 - Bridge heights are estimates.

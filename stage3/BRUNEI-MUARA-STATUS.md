@@ -1,6 +1,6 @@
 # Bejaurr: rest of Brunei-Muara (Jerudong, Sengkurong, Kilanas, Lumapas, Pengkalan Batu)
 
-27 December 2026, Brunei time. **NOT live. On branch `brunei-muara`, which is built on `tutong`.** It can only go live after Tutong, or together with it, and only on the owner's yes.
+27 December 2026, Brunei time. **NOT live. On branch `brunei-muara`, built on the live game (ef9f889, with Tutong).** It goes live only on the owner's yes.
 
 ## Files
 `data-brunei-topology.js` (3,396 roads, 23,911 points, 50 turn rules), `data-brunei-heights.js`, `data-brunei-ground.js`, `data-brunei-land.js`; the area's edge in `roads3-game.js`; the switch `brunei` in `index.html`.
@@ -23,6 +23,7 @@ The middle column was measured at commit 5679694.
 - 18 villages and all the Tutong and Belait places but Sungai Tujoh can be driven to and back (`results/places-with-brunei.csv`).
 - Edges: every main road between Tutong, this area and Bandar runs through. Open main ends are only at the border and beyond Jalan Rasau.
 - Auto drive on Fast: Kuala Belait to Bandar and back, Seria to Jerudong Park and back all arrive, 391 km. One hit near Telisai, by a car crossing the highway. After the fix, 253 km on Fast with no hits; in three of those four the test's time ended before arrival. (An earlier version of this page called 113 km of that normal speed. It was Fast.)
+- Auto drive at normal speed with every district on: Kuala Belait to Jerudong Park and back, and Seria to Jerudong Park. All three arrive, 270 km, no hits. Two lights counted as red, which in this test includes going through on amber. An earlier run had one touch near Telisai, where three lanes become two in a slow queue. The fix is in the live game since ef9f889.
 - Auto drives into McDonald's Jerudong's car park.
 
 ## Not known

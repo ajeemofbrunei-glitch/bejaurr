@@ -1,6 +1,6 @@
 # Bejaurr: Tutong milestone (Pekan Tutong, Telisai, Lamunin, Kiudang, Tanjong Maya, and Belait's Labi and Kuala Balai)
 
-27 December 2026, Brunei time. **NOT live. On branch `tutong`, waiting for the owner's yes.** The live game is `main` ed235aa.
+27 December 2026, Brunei time. **LIVE since 27 December 2026, 05:50 Brunei time: `main` ef9f889, on the owner's yes.** The version before is f76bb75. Checked on the release copy: it loads without errors, 655 MB, and both Temburong Bridge trips arrive on Fast with no hits.
 
 ## What changes in the game
 | File | What it is |
