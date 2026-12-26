@@ -136,14 +136,14 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 #ttArrow{display:inline-block;font-size:20px;line-height:1;transition:transform .1s linear}
 #toast{position:fixed;z-index:7;left:50%;top:38%;transform:translate(-50%,-50%);padding:10px 18px;border-radius:14px;font-size:17px;font-weight:700;opacity:0;transition:opacity .25s;pointer-events:none;text-align:center;max-width:86vw}
 #toast.on{opacity:1}
-#pause{position:fixed;inset:0;z-index:6;display:none;place-items:center;background:rgba(4,16,24,.55)}
+#pause,#glost{position:fixed;inset:0;z-index:6;display:none;place-items:center;background:rgba(4,16,24,.55)}
 #acc{position:fixed;z-index:6;left:50%;top:30%;transform:translate(-50%,-50%);display:none;border-radius:18px;padding:16px 20px;text-align:center;min-width:250px;max-width:86vw}#acc.show{display:block}#acc h2{margin:0 0 4px;font-size:26px;color:#ff9c8a}#acc p{margin:0 0 10px;font-size:15px;opacity:.9}#acc button{display:block;width:100%;height:46px;margin-top:8px;border-radius:12px;font-weight:700;font-size:17px;background:rgba(255,255,255,.12)}#acc button:first-of-type{background:var(--acc);color:#1d1400}
 #flash{position:fixed;inset:0;z-index:5;pointer-events:none;background:#fff;opacity:0;transition:opacity .5s}
-#pause.show{display:grid}
-#pause .card{border-radius:18px;padding:18px 22px;text-align:center;min-width:240px}
-#pause h2{margin:0 0 12px;font-size:30px}
-#pause button{display:block;width:100%;height:48px;margin-top:8px;border-radius:12px;font-weight:700;font-size:17px;background:rgba(255,255,255,.12)}
-#pause button:first-of-type{background:var(--acc);color:#1d1400}
+#pause.show,#glost.show{display:grid}
+#pause .card,#glost .card{border-radius:18px;padding:18px 22px;text-align:center;min-width:240px}
+#pause h2,#glost h2{margin:0 0 12px;font-size:30px}
+#glost{z-index:30}#glost .card{max-width:min(86vw,380px)}#glost p{margin:0;font-size:15px;opacity:.9}#pause button,#glost button{display:block;width:100%;height:48px;margin-top:8px;border-radius:12px;font-weight:700;font-size:17px;background:rgba(255,255,255,.12)}
+#glost button[hidden]{display:none}#pause button:first-of-type,#glost button{background:var(--acc);color:#1d1400}
 #wheel{position:fixed;inset:0;z-index:6;display:none;place-items:center;background:rgba(4,16,24,.6)}
 #wheel.show{display:grid}
 #wheel .card{border-radius:18px;padding:18px 22px;max-width:400px;text-align:center}
@@ -361,6 +361,7 @@ body.ingarage .hud,body.ingarage #lp,body.ingarage #lookB,body.ingarage #rtbCard
 <div id="toast" class="glass" role="status" aria-live="polite"></div>
 <div id="flash"></div>
 <div id="acc" class="glass" role="alertdialog" aria-labelledby="accH"><h2 id="accH">Accident</h2><p id="accT"></p><button id="accFix">Recover</button><button id="accGo">Keep driving</button></div>
+<div id="glost" role="alertdialog" aria-modal="true" aria-labelledby="glostH"><div class="card glass"><h2 id="glostH">Bringing the picture back…</h2><p id="glostT"></p><button id="glostGo" hidden>Reload and carry on</button></div></div>
 <div id="pause" role="dialog" aria-modal="true" aria-labelledby="pauseH"><div class="card glass"><h2 id="pauseH">Paused</h2><button id="pResume">Keep driving</button><button id="pCar">Change car</button><button id="pTrial">Time trial</button></div></div>
 <div id="wheel" role="dialog" aria-modal="true"><div class="card glass"><p id="wheelT">Connect your wheel or gamepad and press any button on it.</p><button id="wheelN">Next</button><button id="wheelX">Cancel</button></div></div>
 <div class="hud pad" id="rp">
@@ -2642,6 +2643,9 @@ const BOARD = {}; // where the red name board stands, for the stores that have a
 let route = null, routeDirty = true; document.body.classList.add('ingarage');
 // what's new: newest first; a dot shows on the front page until the latest one has been read
 const NEWS = [
+  { v: '2026-12-27a', date: '27 Dec 2026', title: 'No more stuck white screen', items: [
+    'If your phone stops the 3D picture, the game now pauses and brings it back by itself, with lighter graphics.',
+    'If it can\'t, tap Reload and carry on: you come back to the same place, with the same trip.'] },
   { v: '2026-12-26k', date: '26 Dec 2026, night', title: 'Faster auto drive, clear store entrances', items: [
     'Auto drive has a Fast choice: open the menu and tap Auto drive. It still slows down for bends, lights and other cars.',
     'McDonald\'s Sg. Tilong, Airport Mall and Seria: the driveways now join the road properly.',
@@ -3214,7 +3218,7 @@ $('bHud').onclick = toggleHud; $('hudBtn').onclick = toggleHud;
 function toggleFull() { closeSheet(); const d = document; if (d.fullscreenElement || d.webkitFullscreenElement) { (d.exitFullscreen || d.webkitExitFullscreen).call(d); return; } const el = d.documentElement, rq = el.requestFullscreen || el.webkitRequestFullscreen; if (!rq) { toast('Full screen is not available here. Add Bejaurr to your home screen instead.', 4); return; } Promise.resolve(rq.call(el, { navigationUI: 'hide' })).then(() => { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {}); }).catch(() => toast('Full screen was blocked by the browser.')); }
 $('bFull').onclick = toggleFull;
 function togglePause(force) {
-  if (inGarage) return;
+  if (inGarage || GLOST.on) return;
   S.paused = typeof force === 'boolean' ? force : !S.paused; $('pause').classList.toggle('show', S.paused); closeSheet();
   if (actx) { if (S.paused) actx.suspend().catch(() => {}); else actx.resume().catch(() => {}); }
   if (radioEl) { if (S.paused) radioEl.pause(); else if (radioI >= 0 && S.snd) radioEl.play().catch(() => {}); }
@@ -3522,9 +3526,10 @@ function loadFx() { return fxLoad || (fxLoad = fxScripts.reduce((p, f) => p.then
 async function setGfx(level, manual) {
   S.gfx = level; if (manual) S.gfxSet = true; $('bGfx').innerHTML = 'Graphics: <b>' + (level ? 'Fast' : 'High') + '</b>';
   renderer.setPixelRatio(Math.max(.6, Math.min(window.devicePixelRatio || 1, level ? 1 : (MOBILE ? 1.5 : 1.75)) * ADR.scale));
-  if (level) { composer = null; resize(); return; }
-  try { await loadFx(); } catch (_) { composer = null; return; }
-  if (S.gfx) return;
+  const old = composer; composer = null; if (old) { old.renderTarget1.dispose(); old.renderTarget2.dispose(); for (const p of old.passes) if (p.dispose) p.dispose(); } // give the glow's picture memory back at once
+  if (level) { resize(); return; }
+  try { await loadFx(); } catch (_) { return; }
+  if (S.gfx || composer) return;
   const w = innerWidth, h = innerHeight, glc = renderer.getContext(), gl2 = renderer.capabilities.isWebGL2 && !!(glc.getExtension('EXT_color_buffer_float') || glc.getExtension('EXT_color_buffer_half_float'));
   const rt = gl2 && THREE.WebGLMultisampleRenderTarget ? new THREE.WebGLMultisampleRenderTarget(w, h, { type: THREE.HalfFloatType, format: THREE.RGBAFormat }) : new THREE.WebGLRenderTarget(w, h, { type: gl2 ? THREE.HalfFloatType : THREE.UnsignedByteType });
   const cmp = new THREE.EffectComposer(renderer, rt);
@@ -3536,6 +3541,23 @@ async function setGfx(level, manual) {
   composer = cmp; resize();
 }
 $('bGfx').onclick = () => { setGfx(S.gfx ? 0 : 1, true); toast(S.gfx ? 'Fast graphics' : 'High graphics, with glow'); };
+
+// ---------- when the phone takes the graphics away ----------
+// a phone short of memory can stop the 3D picture: the page goes white while the rest carries on. The drive waits, the picture comes back lighter,
+// and if the browser doesn't give it back in a few seconds, one tap reloads the game at the same place
+const GLOST = { on: false, was: false, t: 0, n: 0 };
+const lightenGfx = () => { setGfx(1); const sh = sun.shadow; if (sh.mapSize.x > 1024) { if (sh.map) { sh.map.dispose(); sh.map = null; } sh.mapSize.set(1024, 1024); } }; // not kept as the player's own choice
+const glostAsk = () => { $('glostH').textContent = 'The picture stopped'; $('glostT').textContent = 'Your phone stopped the graphics. Your drive is saved.'; $('glostGo').hidden = false; };
+canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); if (GLOST.on) return;
+  GLOST.was = S.paused; if (!inGarage) { togglePause(true); $('pause').classList.remove('show'); saveNow(); }
+  GLOST.on = true; GLOST.n++; $('glostH').textContent = 'Bringing the picture back…'; $('glostT').textContent = inGarage ? '' : 'Your drive is waiting for you.'; $('glostGo').hidden = true; $('glost').classList.add('show');
+  lightenGfx(); clearTimeout(GLOST.t); GLOST.t = setTimeout(glostAsk, GLOST.n > 2 ? 0 : 6000); });
+canvas.addEventListener('webglcontextrestored', () => { clearTimeout(GLOST.t); GLOST.on = false; $('glost').classList.remove('show');
+  rebuildEnv(); camSnap = true; if (inGarage) return; // the reflections are drawn by the graphics chip, so they are made again
+  if (GLOST.was) $('pause').classList.add('show'); else { togglePause(false); toast('The picture is back, with lighter graphics', 3.5); } });
+$('glostGo').onclick = () => { if (!inGarage) { saveNow(); try { sessionStorage.setItem('bejaurr.back', JSON.stringify({ to: route && !route.done ? route.to : '', auto: S.auto })); } catch (_) {} } location.reload(); };
+const backAfterReload = () => { let b = null; try { b = JSON.parse(sessionStorage.getItem('bejaurr.back') || 'null'); sessionStorage.removeItem('bejaurr.back'); } catch (_) {} if (!b) return false;
+  lightenGfx(); routeDirty = false; $('go').onclick(); if (b.to && PLACES[b.to]) driveTo(b.to); if (b.auto) setAuto(true); togglePause(true); return true; }; // the pause card is up, so the first tap also starts the sound
 
 // ---------- keep the drive between visits ----------
 const saveNow = () => { try { localStorage.setItem('bejaurr.save', JSON.stringify({ x: S.x, y: S.y, h: S.h, cam: S.cam, car: S.car, col: S.col, time: S.time, wx: S.wx, trip: S.trip, manual: S.manual, quick: S.quick, gfx: S.gfxSet ? S.gfx : -1, wipe: S.wipe, lights: S.lights | 0, route: S.route })); } catch (_) {} };
@@ -4197,7 +4219,7 @@ const boot = async d => {
   if (d && d.route && !ROUTES.some(r => r.id === d.route && (r.soon || r.lock))) { S.route = d.route; pickRoute(S.route); } // a route that's closed or not downloaded goes back to Carry on
   if (d && d.lights) { S.lights = d.lights % 3; $('bLights').innerHTML = 'Headlights: <b>' + LIGHTS[S.lights] + '</b>'; }
   if (d && d.manual) setManual(true); if (d && d.quick) setQuick(true); if (d && d.wipe) { S.wipe = d.wipe % 3; $('bWipe').innerHTML = 'Wipers: <b>' + WIPE[S.wipe] + '</b>'; } if (d && d.gfx >= 0 && d.gfx !== undefined) { S.gfx = d.gfx; S.gfxSet = true; }
-  setGfx(S.gfx); setPlayerCar(); applyAtmos(); fetchWeather(); loadPhotoTextures().then(loadStrada); loadFacades(); camSnap = true; t0 = last = performance.now(); requestAnimationFrame(frame); $('go').disabled = false; stageAt(100, 'Ready'); $('next1').disabled = false; modesReady(); setTimeout(applyQuery, 0);
+  setGfx(S.gfx); setPlayerCar(); applyAtmos(); fetchWeather(); loadPhotoTextures().then(loadStrada); loadFacades(); camSnap = true; t0 = last = performance.now(); requestAnimationFrame(frame); $('go').disabled = false; stageAt(100, 'Ready'); $('next1').disabled = false; modesReady(); setTimeout(() => { if (!backAfterReload()) applyQuery(); }, 0);
 };
 if (hot && hot.ready) hot.ready(boot); else boot(hot && hot.data || {});
 
