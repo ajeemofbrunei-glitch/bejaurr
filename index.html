@@ -619,6 +619,20 @@ for (const b of boxes) { const R = Math.ceil((Math.hypot(b.w, b.d) / 2 + 30) / 4
       if (keepU >= keepW && remU >= 3.6) { const near = su * u - m, far = -b.hw, half = (near - far) / 2, mid = su * (near + far) / 2; b.hw = half; b.w = half * 2; b.x += mid * b.c; b.y += mid * b.s; }
       else { const near = sw * w - m, far = -b.hd, half = (near - far) / 2, mid = sw * (near + far) / 2; b.hd = half; b.d = half * 2; b.x -= mid * b.s; b.y += mid * b.c; } } } }
 { const kept = boxes.filter(b => !b.drop); window.BEJ_BDROP = boxes.length - kept.length; boxes.length = 0; boxes.push(...kept); bgrid.m.clear(); for (const b of boxes) { const r = Math.hypot(b.w, b.d) / 2; bgrid.add(b, b.x - r, b.y - r, b.x + r, b.y + r); } }
+// the three stores with aerial photos stand on their real site: place, which way the front looks (a), half sizes, the level ground around them (x0, x1, z0, z1),
+// the one-way driving path from the public road, round the drive-thru and back to the road, where a car stops, and other roads on the site with their width.
+// All but x, y and a are in the store's own metres, front = +z. Jerudong's and Lambak's paths are from OpenStreetMap (© OpenStreetMap contributors, ODbL).
+// Sg. Tilong's is read from the photo, and the part behind the store is an estimate.
+const SITE = window.__sites = {
+  mcdTilong: {x: 73009.1, y: -39493.2, a: 1.8811, hw: 11, hd: 13, pad: [-20, 27, -23, 40], lane: [[-27, 46], [-21, 45], [-17.2, 42.5], [-16, 39], [-16, 31], [-16, -13], [-14.5, -17.5], [-10.5, -19.5], [9, -19.5], [13, -17.5], [15.2, -13], [15.5, 8], [15.5, 15], [14, 21], [10.5, 25], [5, 26.2], [-4, 26.2], [-8, 28], [-9.2, 32], [-8.6, 35.5], [-6, 37.6], [-1, 38.2], [13, 38.2], [18.5, 38.8], [22.5, 41], [26, 44], [31, 46]], stop: [0, 26.2]},
+  mcdLambak: {x: 70350.2, y: -39812.6, a: -1.4686, hw: 13, hd: 13, pad: [-38, 44, -23, 24], lane: [[35, 79.4], [39.7, 77.8], [47.2, 69.4], [52.7, 61.8], [55.2, 55], [54, 47], [50.6, 31], [48.2, 26.2], [44, 23.4], [38, 21.6], [31.9, 20.6], [-21.9, 20.6], [-26.5, 19], [-30, 15.5], [-32.2, 9], [-35, -4], [-36, -10], [-35, -16], [-32, -19.6], [-27, -20.8], [23.6, -19.1], [33, -19.7], [38.5, -17.5], [42.5, -13], [45.6, -7], [50.8, 14.9], [52.8, 25], [57.9, 48.7], [60, 55], [63, 61.5], [68.9, 67.2], [73.2, 69.8], [80, 72]], stop: [20, -19.3], open: [-24, 56, 20, 76]},
+  mcdJer: {x: 57291.3, y: -36840.2, a: -0.8137, hw: 11, hd: 14, pad: [-34, 20, -25, 46], lane: [[-0.6, 103.1], [2.4, 96.2], [3.7, 92.4], [4.6, 88.9], [4.8, 85.5], [4.6, 82.4], [3.9, 79.2], [3.0, 75.9], [1.4, 72.4], [-7.4, 56.4], [-18.2, 39.1], [-22.4, 31.8], [-24.6, 28.4], [-31.9, 18.8], [-33.6, 15.6], [-34.8, 12.6], [-34.9, 9.6], [-32.6, 1.2], [-32.4, -1.4], [-32.8, -7.0], [-32.4, -13.2], [-32.0, -14.9], [-30.7, -17.9], [-29.9, -18.9], [-28.1, -20.2], [-26.6, -20.9], [-24.5, -21.2], [8.7, -20.3], [11.0, -19.7], [11.8, -19.1], [13.0, -16.8], [13.8, -14.8], [14.5, -11.6], [16.0, 1.6], [16.3, 9.3], [16.1, 21.0], [15.6, 25.3], [13.0, 39.2], [12.3, 41.8], [10.9, 43.3], [9.2, 44.3], [8.4, 44.4], [7.5, 44.1], [6.7, 43.6], [5.8, 42.7], [3.3, 39.0], [-6.2, 23.6], [-8.1, 21.6], [-9.6, 21.4], [-11.4, 21.7], [-13.4, 22.5], [-15.2, 23.5], [-16.8, 24.8], [-17.8, 26.4], [-18.3, 28.5], [-17.9, 30.6], [-14.8, 35.9], [-0.4, 58.9], [1.9, 61.6], [4.2, 63.4], [6.7, 64.4], [9.4, 64.9], [12.3, 65.0], [15.4, 64.9], [18.2, 64.5], [20.7, 63.9], [23.4, 62.8], [26.3, 61.1], [29.0, 58.4], [33.0, 52.8]], stop: [0.4, 33.7], roads: [[[[12.8, 85.2], [5.3, 74.4], [-0.1, 64.4], [-6.8, 52.9], [-17.6, 35.6], [-21.7, 28.4], [-26.4, 21.9], [-30.6, 17.5], [-36.8, 11.0], [-47.8, 2.2], [-56.9, -3.0], [-67.4, -6.9]], 10], [[[3.1, 101.2], [5.5, 92.1], [7.1, 86.5], [5.8, 80.8], [3.2, 73.7]], 5.5], [[[0.7, 63.7], [9.8, 66.1], [16.2, 65.5], [21.9, 64.3], [28.0, 60.6]], 5.5], [[[-32.6, -12.3], [-22.0, -11.3], [-18.5, -10.5], [-17.1, -9.0], [-16.4, -6.9], [-15.8, -3.3], [-15.5, 10.2], [-14.9, 15.1], [-13.6, 18.0], [-12.3, 22.3]], 4.6], [[[-7.3, 21.7], [16.0, 23.1]], 4.4]]} };
+const siteW = (q, [x, z]) => [q.x + x * Math.cos(q.a) - z * Math.sin(q.a), q.y + x * Math.sin(q.a) + z * Math.cos(q.a)]; // store metres to game metres
+const siteL = (q, x, y) => { const dx = x - q.x, dy = y - q.y; return [dx * Math.cos(q.a) + dy * Math.sin(q.a), -dx * Math.sin(q.a) + dy * Math.cos(q.a)]; };
+const sitePad = (q, x, z) => Math.hypot(Math.max(q.pad[0] - x, 0, x - q.pad[1]), Math.max(q.pad[2] - z, 0, z - q.pad[3])); // how far outside the level ground
+const openLawn = (x, y) => Object.values(SITE).some(q => { if (!q.open) return false; const [lx, lz] = siteL(q, x, y); return lx > q.open[0] && lx < q.open[1] && lz > q.open[2] && lz < q.open[3]; }); // grass without trees in the photo
+const onSite = (x, y, m) => { for (const k in SITE) { const q = SITE[k]; if (Math.hypot(x - q.x, y - q.y) > 150) continue; const [lx, lz] = siteL(q, x, y); if (sitePad(q, lx, lz) < m) return true;
+  for (const [P, w] of [[q.lane, 4], ...(q.roads || [])]) for (let i = 1; i < P.length; i++) { const [ax, az] = P[i - 1], [bx, bz] = P[i], l2 = (bx - ax) ** 2 + (bz - az) ** 2 || 1, t = clamp(((lx - ax) * (bx - ax) + (lz - az) * (bz - az)) / l2, 0, 1); if (Math.hypot(lx - ax - (bx - ax) * t, lz - az - (bz - az) * t) < m + w / 2) return true; } } return false; };
 // the McDonald's restaurants (positions from a map search, Dec 2026): use the map's building there, or put up one of our own
 const MCD = [['mcdKB', "McDonald's KB", -9919, 1741], ['mcdSeria', "McDonald's Seria DT", 864, -1097], ['mcdJer', "McDonald's Jerudong Park", 57303, -36833],
   ['mcdGadong', "McDonald's Gadong", 66450, -33367], ['mcdAirport', "McDonald's Airport Mall", 69010, -37066], ['mcdLambak', "McDonald's Lambak DT", 70351, -39817], ['mcdTilong', "McDonald's Sg. Tilong", 72991, -39499]];
@@ -626,7 +640,9 @@ const MCDB = [], MCDLOT = []; window.__lots = MCDLOT; // MCDLOT: the paved forec
 const inMcdLot = (x, y) => { for (const L0 of MCDLOT) { const dx = x - L0.x, dy = y - L0.y, s = dx * L0.ux + dy * L0.uy, t = dx * L0.uy - dy * L0.ux; if (s > L0.s0 - 1 && s < L0.s1 + .5 && Math.abs(t) < L0.t + 1) return true; } return false; };
 for (const [k, name, x, y] of MCD) { if (x < WB.x0 || x > WB.x1 - 300 || y < WB.y0 || y > WB.y1) continue;
   let b = null; for (const o of bgrid.near(x, y, 1)) if (Math.hypot(o.x - x, o.y - y) < 15 && o.w * o.d < 900 && (!b || Math.hypot(o.x - x, o.y - y) < Math.hypot(b.x - x, b.y - y))) b = o;
-  if (!b) { const r = nearest(segs, x, y), a = r ? Math.atan2(r.s.by - r.s.ay, r.s.bx - r.s.ax) : 0, lam = k === 'mcdLambak', hw = lam ? 8 : 11, hd = lam ? 17 : 8; let bx = x, by = y; // Lambak is long and low: 34 m along its front, 16 m deep
+  if (SITE[k]) { const q = SITE[k]; for (const o of boxes) if (Math.hypot(o.x - q.x, o.y - q.y) < 70 && onSite(o.x, o.y, 0)) o.drop2 = true;
+    b = { x: q.x, y: q.y, hw: q.hw, hd: q.hd, w: q.hw * 2, d: q.hd * 2, a: q.a, c: Math.cos(q.a), s: Math.sin(q.a), site: true }; boxes.push(b); const rr = Math.hypot(b.w, b.d) / 2; bgrid.add(b, b.x - rr, b.y - rr, b.x + rr, b.y + rr); }
+  if (!b) { const r = nearest(segs, x, y), a = r ? Math.atan2(r.s.by - r.s.ay, r.s.bx - r.s.ax) : 0, [hw, hd] = { mcdGadong: [18, 8], mcdAirport: [30, 12] }[k] || [11, 8]; let bx = x, by = y; // half the front and half the depth of each store, in metres
     if (r) { const dx = x - r.px, dy = y - r.py, d = Math.hypot(dx, dy) || 1, need = r.s.w / 2 + 5 + hd; if (d < need) { bx = r.px + dx / d * need; by = r.py + dy / d * need; } }
     b = { x: bx, y: by, hw, hd, w: hw * 2, d: hd * 2, a, c: Math.cos(a), s: Math.sin(a) };
     // keep it clear of the buildings around it
@@ -669,6 +685,11 @@ if (TERR) { // under wide water (the Brunei River at Bandar) the ground drops be
     for (const t of TERR.map.values()) { const bx0 = TERR.x0 + t.ti * TERR.span, by0 = TERR.y0 + t.tj * TERR.span; if (bx0 > x1 || bx0 + TERR.span < x0 || by0 > y1 || by0 + TERR.span < y0) continue;
       for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const x = bx0 + i * st, y = by0 + j * st; if (x < x0 || x > x1 || y < y0 || y > y1 || !inPoly(x, y, P)) continue;
         const r = nearest(segs, x, y, 1); if (r && r.d < r.s.w / 2 + 14) continue; t.g[j * n + i] = Math.min(t.g[j * n + i], -1.2); } } } }
+if (TERR) for (const k in SITE) { // level ground for these store sites, sloping back to the land around them and leaving the roads as they are
+  const q = SITE[k], st = TERR.step, n = TERR.N; let sum = 0, cnt = 0; for (let x = q.pad[0]; x <= q.pad[1]; x += 6) for (let z = q.pad[2]; z <= q.pad[3]; z += 6) { const [wx, wy] = siteW(q, [x, z]); sum += bilT('g', wx, wy); cnt++; }
+  const lvl = sum / cnt; for (const t of TERR.map.values()) { const bx0 = TERR.x0 + t.ti * TERR.span, by0 = TERR.y0 + t.tj * TERR.span; if (bx0 > q.x + 120 || bx0 + TERR.span < q.x - 120 || by0 > q.y + 120 || by0 + TERR.span < q.y - 120) continue;
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const x = bx0 + i * st, y = by0 + j * st; if (Math.hypot(x - q.x, y - q.y) > 110) continue; const [lx, lz] = siteL(q, x, y); let wt = 1 - clamp((sitePad(q, lx, lz) - st) / 24, 0, 1); if (wt <= 0) continue; wt = wt * wt * (3 - 2 * wt);
+      const r = nearest(segs, x, y, 1); if (r) wt *= clamp((r.d - r.s.w / 2 - 1) / 8, 0, 1); t.g[j * n + i] = t.g[j * n + i] * (1 - wt) + lvl * wt; } } }
 const H = (x, y) => TERR ? bilT('g', x, y) : 0;
 const densify = (pts, step) => { const out = [pts[0]]; for (let i = 1; i < pts.length; i++) { const [ax, ay] = pts[i - 1], [bx, by] = pts[i], n = Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay) / step)); for (let k = 1; k <= n; k++) out.push([ax + (bx - ax) * k / n, ay + (by - ay) * k / n]); } return out; };
 
@@ -1246,7 +1267,7 @@ for (const w of roads) if (w.t === 'P' && !isTrunk(w)) { for (let i = 1; i < w.p
   const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .9, flatShading: true, side: THREE.DoubleSide, envMapIntensity: .6 });
   const mk = (g, list) => { const im = new THREE.InstancedMesh(g, mat, list.length); const q = new THREE.Quaternion(), e = new THREE.Euler(), m = new THREE.Matrix4(); list.forEach((t, i) => { q.setFromEuler(e.set((rnd() - .5) * .08, rnd() * 6.28, (rnd() - .5) * .08)); m.compose(new THREE.Vector3(t[0], H(t[0], t[1]) - .1, t[1]), q, new THREE.Vector3(t[3], t[3], t[3])); im.setMatrixAt(i, m); }); im.frustumCulled = false; im.castShadow = true; scene.add(im); };
   // keep the McDonald's restaurants in view: no trees in their grounds
-  for (let i = trees.length - 1; i >= 0; i--) if (MCDB.some(b => Math.hypot(trees[i][0] - b.x, trees[i][1] - b.y) < Math.max(b.w, b.d) / 2 + 22)) trees.splice(i, 1);
+  for (let i = trees.length - 1; i >= 0; i--) if (MCDB.some(b => Math.hypot(trees[i][0] - b.x, trees[i][1] - b.y) < Math.max(b.w, b.d) / 2 + 22) || onSite(trees[i][0], trees[i][1], 12) || openLawn(trees[i][0], trees[i][1])) trees.splice(i, 1);
   for (let i = trees.length - 1; i >= 0; i--) if (BIGM.some(b => Math.hypot(trees[i][0] - b.x, trees[i][1] - b.y) < Math.max(b.w, b.d) / 2 + (b.k === 'omar' ? 75 : 30))) trees.splice(i, 1); // open ground round the two great mosques
   const broad = trees.filter(t => !t[2]);
   if (PLANTS && PLANTS.plants.island_tree_01) {
@@ -1387,7 +1408,7 @@ const lampGlowMat = new THREE.MeshBasicMaterial({ map: glowTex, transparent: tru
     const p0 = w.p[0], p1 = w.p[w.p.length - 1]; if (p1[0] - p0[0] < 0) continue;
     let acc = 160, prev = null;
     for (let i = 1; i < w.p.length; i++) { const [ax, ay] = w.p[i - 1], [bx, by] = w.p[i], len = Math.hypot(bx - ax, by - ay); if (len < .1) continue; const ux = (bx - ax) / len, uy = (by - ay) / len;
-      for (let s = acc; s < len; s += 330) { const off = RW.P / 2 + 38, x = ax + ux * s + uy * off, y = ay + uy * s - ux * off; let ok = !townAt(x, y) && !onWater(x, y) && !nearBuilding(x, y, 6); if (ok) for (const sg of segs.near(x, y, 1)) if (segDist(sg, x, y).d < sg.w / 2 + 12) { ok = false; break; }
+      for (let s = acc; s < len; s += 330) { const off = RW.P / 2 + 38; let x = ax + ux * s + uy * off, y = ay + uy * s - ux * off; for (const mv of [24, -48, 72, -96]) if (onSite(x, y, 5)) { x += ux * mv; y += uy * mv; } let ok = !townAt(x, y) && !onWater(x, y) && !nearBuilding(x, y, 6); if (ok) for (const sg of segs.near(x, y, 1)) if (segDist(sg, x, y).d < sg.w / 2 + 12) { ok = false; break; }
         const a = Math.atan2(uy, ux); if (ok) { const pt = [x, y, a]; spots.push(pt); if (prev && Math.hypot(prev[0] - x, prev[1] - y) < 420) wires.push([prev, pt]); prev = pt; } else prev = null; }
       acc = ((acc - len) % 330 + 330) % 330; } }
   if (spots.length) {
@@ -1477,7 +1498,7 @@ const LANDMARK = { water: null, arch: null, base: null };
   const steel = new THREE.MeshStandardMaterial({ color: L(0xb9bec3), metalness: .75, roughness: .38, envMapIntensity: 1, side: THREE.DoubleSide });
   const P = [], I = [], posts = [], okp = [];
   // a rail stops where another road crosses or joins: side roads keep a gap, slip roads and other carriageways must not be crossed
-  const railOk = (x, y, w) => { for (const sg of segs.near(x, y, 1)) { if (sg.wid === w || ghost(sg, x, y)) continue; const q = segDist(sg, x, y); if (q.d < sg.w / 2 + (sg.trunk ? .6 : 6)) return false; } return true; };
+  const railOk = (x, y, w) => { if (onSite(x, y, 1.5)) return false; for (const sg of segs.near(x, y, 1)) { if (sg.wid === w || ghost(sg, x, y)) continue; const q = segDist(sg, x, y); if (q.d < sg.w / 2 + (sg.trunk ? .6 : 6)) return false; } return true; };
   for (const w of roads) if (isTrunk(w) && !w.sea) {
     const pts = densify(w.p, 4);
     for (const side of [1, -1]) {
@@ -2215,7 +2236,7 @@ window.__pv = () => { const on = PEDS.filter(p => p.on); return { imp: !!PEDS.im
 // a place to walk: along the front of a building or house near the car, a little out from its wall and clear of every road
 function pedSpot(p, near, dmax) { for (let k = 0; k < (dmax ? 200 : 40); k++) { const a = S.h + (Math.random() < .7 ? (Math.random() - .5) * 2.1 : Math.random() * 6.283), d = dmax ? 6 + Math.random() * dmax : near ? 12 + Math.random() * 120 : 110 + Math.random() * 110, x = S.x + Math.cos(a) * d, y = S.y + Math.sin(a) * d;
     const cand = [...bgrid.near(x, y, 1)].filter(b => !b.mcd || Math.random() < .5); if (!cand.length) continue; const b = cand[Math.floor(Math.random() * cand.length)];
-    const r = nearest(segs, b.x, b.y); if (!r || r.d > 70) continue; const dx = r.px - b.x, dy = r.py - b.y;
+    const r = nearest(segs, b.x, b.y); if (!r || r.d > 70) continue; if (b.site && p.i % 8) continue; const dx = b.site ? -b.s : r.px - b.x, dy = b.site ? b.c : r.py - b.y; // at a store with its own site: a few people, along its front
     // the side of the building that faces the road
     const ux = b.c, uy = b.s, vx = -b.s, vy = b.c, du = dx * ux + dy * uy, dv = dx * vx + dy * vy;
     const alongU = Math.abs(du) > Math.abs(dv), sg = Math.sign(alongU ? du : dv) || 1, nx = alongU ? ux * sg : vx * sg, ny = alongU ? uy * sg : vy * sg, out = (alongU ? b.hw : b.hd) + 1.3, half = alongU ? b.hd : b.hw;
@@ -2371,13 +2392,37 @@ const BOARD = {}; // where the red name board stands, for the stores that have a
   const archT = n => tex(1024, 512, (g, w, h) => { g.fillStyle = '#ecebe6'; g.fillRect(0, 0, w, h); const cw = w / n; for (let i = 0; i < n; i++) { const x = i * cw + cw * .18, aw = cw * .64, top = h * .12; g.fillStyle = (i % 4 === 1) ? '#5a5040' : '#26313a'; g.beginPath(); g.moveTo(x, h); g.lineTo(x, top + aw / 2); g.arc(x + aw / 2, top + aw / 2, aw / 2, Math.PI, 0); g.lineTo(x + aw, h); g.fill(); g.fillStyle = 'rgba(255,255,255,.18)'; for (let k = 1; k < 5; k++) g.fillRect(x, top + aw / 2 + k * (h - top - aw / 2) / 5, aw, 3); } });
   const kerbT = tex(256, 32, (g, w, h) => { for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? '#141414' : '#f2c21b'; g.fillRect(i * 32, 0, 32, h); } }, 6, 1);
   const JAWI = 'ميک دونلد\'س';
-  for (const b of MCDB) { const g = new THREE.Group(), y0 = H(b.x, b.y) - .1 + (/Lambak/.test(b.mcd) ? .9 : 0); // Lambak stands on a slope: raised on a concrete base so no corner sinks or floats
+  // Jerudong, Gadong, Airport Mall, Lambak and Sg. Tilong were drawn again on 26 December from the photos you sent.
+  // Their pictures are made for the size of each wall in metres, so boards, panes and letters keep their true shape; a picture used twice is drawn once.
+  const kept = {}, once = (n, f) => (...a) => { const q = n + JSON.stringify(a); return kept[q] || (kept[q] = f(...a)); };
+  const px = (w, h, top = 40, max = 512) => { const s = Math.min(top, max / Math.max(w, h)); return [Math.max(8, Math.round(w * s)), Math.max(8, Math.round(h * s)), s]; };
+  const pic = (w, h, draw, o = {}) => { const [cw, ch, s] = px(w, h), t = tex(cw, ch, g => draw(g, cw, ch, s)); return new THREE.MeshStandardMaterial(Object.assign({ map: t, roughness: .75 }, o)); };
+  // boards of wood lying flat (or standing, v = true)
+  const boards = once('boards', (w, h, c1, c2, step = .22, v) => pic(w, h, (g, W, H, s) => { g.fillStyle = c1; g.fillRect(0, 0, W, H); const n = v ? w : h; for (let i = 0; i < n / step; i++) { g.fillStyle = `rgba(${i % 3 ? '0,0,0' : '255,220,170'},${.05 + (i * 7 % 5) * .018})`; const a = i * step * s; v ? g.fillRect(a, 0, step * s, H) : g.fillRect(0, a, W, step * s); g.fillStyle = c2; v ? g.fillRect(a, 0, Math.max(1, .035 * s), H) : g.fillRect(0, a, W, Math.max(1, .035 * s)); } }));
+  // window glass: sky above, a warm room below, frames between the panes; slat: panes that have wooden slats behind
+  const panes = once('panes', (w, h, n, o = {}) => { const m = pic(w, h, (g, W, H, s) => { const q = g.createLinearGradient(0, 0, 0, H); (o.cool ? [[0, '#6d8b99'], [.5, '#3d5663'], [1, '#22323b']] : [[0, '#51616a'], [.35, '#6a5a45'], [.7, '#c08a4c'], [1, '#6b4526']]).forEach(([a, c]) => q.addColorStop(a, c)); g.fillStyle = q; g.fillRect(0, 0, W, H);
+      if (!o.cool) for (let i = 0; i < w * 1.4; i++) { g.fillStyle = 'rgba(255,238,200,.85)'; g.beginPath(); g.arc((i + .5) / 1.4 * s, H * (.16 + (i % 3) * .08), Math.max(1.2, .07 * s), 0, 7); g.fill(); }
+      const pw = W / n; (o.slat || []).forEach(i => { for (let y = 0; y < h / .2; y++) { g.fillStyle = '#d2a65f'; g.fillRect(i * pw + pw * .06, y * .2 * s, pw * .88, .11 * s); } });
+      g.fillStyle = 'rgba(255,255,255,.10)'; for (let i = 0; i < n; i++) { g.beginPath(); g.moveTo(i * pw + pw * .15, 0); g.lineTo(i * pw + pw * .5, 0); g.lineTo(i * pw + pw * .2, H); g.lineTo(i * pw - pw * .15 + pw * .15, H); g.fill(); }
+      g.fillStyle = o.frame || '#1b1d20'; const f = Math.max(2, (o.f || .09) * s); for (let i = 0; i <= n; i++) g.fillRect(Math.min(W - f, Math.max(0, i * pw - f / 2)), 0, f, H); for (let j = 0; j <= (o.rows || 1); j++) g.fillRect(0, Math.min(H - f, Math.max(0, j * H / (o.rows || 1) - f / 2)), W, f); }, { roughness: .16, metalness: .12 });
+    m.emissive = L(0xffffff); m.emissiveMap = m.map; m.emissiveIntensity = o.cool ? .06 : .32; if (o.tint) m.color = L(o.tint); return m; });
+  // name letters on their own, with nothing behind them (plain type, no logo)
+  const letters = (txt, w, h, col = '#ffffff', ar, k = .55) => { const [cw, ch] = px(w, h, 96), t = tex(cw, ch, (g, W, H) => { g.fillStyle = col; g.textAlign = 'center'; g.textBaseline = 'middle'; const f = z => ar ? `700 ${z}px "Noto Naskh Arabic", "Noto Sans Arabic", serif` : `800 ${z}px system-ui, "Helvetica Neue", Arial, sans-serif`; if (ar) g.direction = 'rtl'; let z = H * (ar ? .8 : 1); g.font = f(z); z *= Math.min(1, W * .97 / g.measureText(txt).width); g.font = f(z); g.fillText(txt, W / 2, H * (ar ? .47 : .54)); });
+    return new THREE.MeshStandardMaterial({ map: t, transparent: true, depthWrite: false, emissive: L(0xffffff), emissiveMap: t, emissiveIntensity: k, roughness: .6 }); };
+  const bandM = M(0x17191c, { roughness: .5 }), charM = M(0x2a2d32, { roughness: .6 }), snow = M(0xf1f0ec, { roughness: .65 }), leafM = M(0x3f6b2c, { roughness: .95 }), trunkM = M(0x9b8f7c), tierM = M(0x9fae62, { roughness: .95 });
+  // yellow arrows along a path, one every 13 m
+  const arrows = (L0, m, paint) => { let run = 6; for (let i = 1; i < L0.length; i++) { const [ax, az] = L0[i - 1], [bx, bz] = L0[i], l = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / l, uz = (bz - az) / l; for (; run < l; run += 13) { const x = ax + ux * run, z = az + uz * run, t = Math.atan2(ux, uz); paint(x, z, .18, 2, m, t); for (const s of [-1, 1]) paint(x + ux * .75 + uz * s * .32, z + uz * .75 - ux * s * .32, .18, 1, m, t - s * .75); } run -= l; } };
+  const concM = M(0xb9b3a8, { roughness: .95 });
+  // a drawing with nothing behind it
+  const sticker = (w, h, draw) => { const [cw, ch] = px(w, h), t = tex(cw, ch, draw); return new THREE.MeshStandardMaterial({ map: t, transparent: true, depthWrite: false, emissive: L(0xffffff), emissiveMap: t, emissiveIntensity: .35, roughness: .6 }); };
+  const zebra = () => tex(256, 256, (g, w, h) => { g.fillStyle = '#b23a3f'; g.fillRect(0, 0, w, h); g.fillStyle = '#4a4c50'; g.fillRect(0, 60, w, h - 120); g.fillStyle = '#f4f4f4'; for (let i = 0; i < 5; i++) g.fillRect(i * 52 + 12, 68, 28, h - 136); for (let i = 0; i < 3; i++) for (const y of [18, h - 44]) { g.beginPath(); g.moveTo(i * 86 + 28, y + 26); g.lineTo(i * 86 + 58, y + 26); g.lineTo(i * 86 + 43, y); g.fill(); } });
+  for (const b of MCDB) { const g = new THREE.Group(), site = SITE[MCD.find(m => m[1] === b.mcd)[0]], y0 = H(b.x, b.y) + (site ? .05 : -.1) + (/Gadong/.test(b.mcd) ? .35 : 0); // Lambak stands on a slope: raised on a concrete base so no corner sinks or floats; Gadong is a little raised for the same reason
     // turn a frame so its +z faces the road; build in it with width W (along the road) and depth D
-    const r = nearest(segs, b.x, b.y), toR = r ? Math.atan2(r.py - b.y, r.px - b.x) - b.a : 0, onU = Math.abs(Math.cos(toR)) > Math.abs(Math.sin(toR)), sg = onU ? Math.sign(Math.cos(toR)) : Math.sign(Math.sin(toR));
-    const f = new THREE.Group(); f.rotation.y = onU ? sg * Math.PI / 2 : (sg > 0 ? 0 : Math.PI); g.add(f);
+    const r = nearest(segs, b.x, b.y), toR = r ? Math.atan2(r.py - b.y, r.px - b.x) - b.a : 0, onU = !site && Math.abs(Math.cos(toR)) > Math.abs(Math.sin(toR)), sg = onU ? Math.sign(Math.cos(toR)) : Math.sign(Math.sin(toR));
+    const f = new THREE.Group(); f.rotation.y = site ? 0 : onU ? sg * Math.PI / 2 : (sg > 0 ? 0 : Math.PI); g.add(f);
     const W = onU ? b.d : b.w, D = onU ? b.w : b.d, F = D / 2;
     // a paved forecourt from the front of the restaurant to the road, so you can drive in (no grass in front)
-    if (r) { const dd = Math.hypot(r.px - b.x, r.py - b.y), ux = (r.px - b.x) / (dd || 1), uy = (r.py - b.y) / (dd || 1), s1 = dd - r.s.w / 2 - .15, s0 = Math.min(F - 1, s1 - 2), tw = W / 2 + 7;
+    if (r && !site) { const dd = Math.hypot(r.px - b.x, r.py - b.y), ux = (r.px - b.x) / (dd || 1), uy = (r.py - b.y) / (dd || 1), s1 = dd - r.s.w / 2 - .15, s0 = Math.min(F - 1, s1 - 2), tw = Math.min(W / 2 + 7, /Gadong/.test(b.mcd) ? 18 : 26); // Gadong's stops short of the side road
       const px = (sv, tv) => [b.x + ux * sv + uy * tv, b.y + uy * sv - ux * tv];
       const pave = (sa, sb, tw2) => { MCDLOT.push({ x: b.x, y: b.y, ux, uy, s0: sa, s1: sb, t: tw2 }); const P = [], I = [], ns = Math.max(2, Math.ceil((sb - sa) / 2)), nt = Math.max(2, Math.ceil(tw2));
         for (let i = 0; i <= ns; i++) for (let j = 0; j <= nt; j++) { const [x, y] = px(sa + (sb - sa) * i / ns, -tw2 + 2 * tw2 * j / nt); P.push(x, Math.max(H(x, y), y0 + .02) + .08, y); }
@@ -2388,11 +2433,37 @@ const BOARD = {}; // where the red name board stands, for the stores that have a
       const sL = Math.min(s1, F + 22);
       if (s1 - s0 > 1.5) { pave(s0, sL, tw); if (s1 > sL + .5) pave(sL - .5, s1, 3.6);
         // parking bays painted along both ends of the forecourt
-        const lines = []; for (const side of [-1, 1]) for (let k = 0; k < 6; k++) { const tv = side * (tw - 1.2 - k * 2.6); if (Math.abs(tv) < W / 2 - 2 && Math.abs(tv) > 3) continue; const sa = sL - 1.2, sb = Math.max(s0 + .5, sL - 6.2), [ax, ay] = px(sa, tv), [bx2, by2] = px(sb, tv); lines.push([ax, ay, bx2, by2]); }
+        const lines = []; for (const side of /Gadong/.test(b.mcd) ? [] : [-1, 1]) for (let k = 0; k < 6; k++) { const tv = side * (tw - 1.2 - k * 2.6); if (Math.abs(tv) < tw - 9 && Math.abs(tv) > 3) continue; const sa = sL - 1.2, sb = Math.max(s0 + .5, sL - 6.2), [ax, ay] = px(sa, tv), [bx2, by2] = px(sb, tv); lines.push([ax, ay, bx2, by2]); }
         for (const [ax, ay, bx2, by2] of lines) { const m = new THREE.Mesh(new THREE.BoxGeometry(Math.hypot(bx2 - ax, by2 - ay), .02, .12), lotLineM), mx = (ax + bx2) / 2, my = (ay + by2) / 2; m.position.set(mx, Math.max(H(mx, my), y0 + .02) + .1, my); m.rotation.y = -Math.atan2(by2 - ay, bx2 - ax); scene.add(m); } } }
     const box = (w, h, d, m, x, y, z) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; f.add(o); return o; };
     const face = (w, h, m, x, y, z = F + .07) => { const o = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); o.position.set(x, y, z); f.add(o); return o; };
     const kerb = (w, x, z) => box(w, .22, .3, new THREE.MeshStandardMaterial({ map: kerbT, roughness: .7 }), x, .11, z);
+    // a picture on a side wall (s = -1 left, 1 right), a wall with n round-topped openings cut out of it, a white railing, a bush and a palm
+    const add = (o, x, y, z) => { o.position.set(x, y, z); f.add(o); return o; };
+    const side = (w, h, m, x, y, z, s) => { const o = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); o.rotation.y = s * Math.PI / 2; return add(o, x, y, z); };
+    const wall = (w, h, d, n, hw, y0, ys, m, x, y, z) => { const s = new THREE.Shape(); s.moveTo(-w / 2, 0); s.lineTo(w / 2, 0); s.lineTo(w / 2, h); s.lineTo(-w / 2, h); s.lineTo(-w / 2, 0); for (let i = 0; i < n; i++) { const c = -w / 2 + (i + .5) * w / n, p = new THREE.Path(); p.moveTo(c - hw / 2, y0); p.lineTo(c - hw / 2, ys); p.absarc(c, ys, hw / 2, Math.PI, 0, true); p.lineTo(c + hw / 2, y0); p.lineTo(c - hw / 2, y0); s.holes.push(p); } const o = new THREE.Mesh(new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: false, curveSegments: 10 }), m); o.castShadow = o.receiveShadow = true; return add(o, x, y, z); };
+    const disc = (rd, h, m, x, y, z) => { const o = new THREE.Mesh(new THREE.CylinderGeometry(rd, rd, h, 20), m); o.rotation.x = Math.PI / 2; return add(o, x, y, z); };
+    // for the three stores drawn from aerial photos: layered and narrow trees, flat ground, paint, and roads that follow the land
+    const tier = (x, z) => { box(.22, 5.4, .22, trunkM, x, 2.7, z); for (let i = 0; i < 6; i++) { const o = new THREE.Mesh(new THREE.ConeGeometry(2 - i * .29, .85, 9), tierM); o.castShadow = true; add(o, x, 1.7 + i * .8, z); } };
+    const cone = (x, z, rd, h) => { const o = new THREE.Mesh(new THREE.ConeGeometry(rd, h, 9), leafM); o.castShadow = true; return add(o, x, h / 2 + .1, z); };
+    const paint = (x, z, w, l, m, a = 0, y = .13) => { const o = box(w, .03, l, m, x, y, z); o.rotation.y = a; o.castShadow = false; return o; };
+    const turn = (w, l, m, x, z, a) => { const o = face(w, l, m, x, .17, z); o.rotation.order = 'YXZ'; o.rotation.set(-Math.PI / 2, a, 0); return o; };
+    const slab = (x0, x1, z0, z1, top, m) => box(x1 - x0, .1, z1 - z0, m, (x0 + x1) / 2, top - .05, (z0 + z1) / 2);
+    const noGrass = (x0, x1, z0, z1) => { const [x, y] = siteW(site, [(x0 + x1) / 2, 0]); MCDLOT.push({ x, y, ux: -Math.sin(site.a), uy: Math.cos(site.a), s0: z0, s1: z1, t: Math.max(.1, (x1 - x0) / 2 - 1) }); };
+    const yard = (x0, x1, z0, z1, c) => { noGrass(x0, x1, z0, z1); box(x1 - x0, .3, z1 - z0, M(c, { roughness: .95 }), (x0 + x1) / 2, -.08, (z0 + z1) / 2).castShadow = false; };
+    const lift = (x, z) => { const [wx, wy] = siteW(site, [x, z]); return H(wx, wy) - y0; };
+    const lot = (P, c, y = .05) => { for (let z = Math.min(...P.map(p => p[1])) + 1; z < Math.max(...P.map(p => p[1])); z += 2) { const X = []; P.forEach((p, i) => { const q = P[(i + 1) % P.length]; if (p[1] > z !== q[1] > z) X.push(p[0] + (q[0] - p[0]) * (z - p[1]) / (q[1] - p[1])); }); if (X.length > 1) noGrass(Math.min(...X), Math.max(...X), z - 1, z + 1); }
+      const q2 = new THREE.ShapeGeometry(new THREE.Shape(P.map(p => new THREE.Vector2(p[0], -p[1])))); q2.rotateX(-Math.PI / 2); const o = new THREE.Mesh(q2, M(c, { roughness: .95, side: THREE.DoubleSide })); o.receiveShadow = true; return add(o, 0, y + .02, 0); };
+    const onRoad = (x, z, m) => { const [wx, wy] = siteW(site, [x, z]), r = nearest(segs, wx, wy, 1); return !!r && r.d < r.s.w / 2 - m; };
+    const strip = (L0, w, c, up = .11) => { const Q = densify(L0, 2).filter((p, i, A) => !onRoad(p[0], p[1], .8) || (A[i - 1] && !onRoad(...A[i - 1], .8)) || (A[i + 1] && !onRoad(...A[i + 1], .8))), P = [], I = []; if (Q.length < 2) return; // it ends where the public road begins
+      Q.forEach((p, i) => { const a = Q[Math.max(0, i - 1)], e = Q[Math.min(Q.length - 1, i + 1)], l = Math.hypot(e[0] - a[0], e[1] - a[1]) || 1, nx = (e[1] - a[1]) / l * w / 2, nz = -(e[0] - a[0]) / l * w / 2; P.push(p[0] + nx, lift(p[0] + nx, p[1] + nz) + up, p[1] + nz, p[0] - nx, lift(p[0] - nx, p[1] - nz) + up, p[1] - nz); if (i) I.push(2 * i - 2, 2 * i - 1, 2 * i, 2 * i - 1, 2 * i + 1, 2 * i); });
+      const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); lg.setIndex(I); lg.computeVertexNormals(); const o = new THREE.Mesh(lg, M(c, { roughness: .95, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 })); o.receiveShadow = true; f.add(o);
+      for (let i = 1; i < L0.length; i++) { const a = siteW(site, L0[i - 1]), e = siteW(site, L0[i]), l = Math.hypot(e[0] - a[0], e[1] - a[1]) || 1; MCDLOT.push({ x: a[0], y: a[1], ux: (e[0] - a[0]) / l, uy: (e[1] - a[1]) / l, s0: 0, s1: l, t: w / 2 - .5 }); } };
+    const way = (key, w, c, m) => { strip(site.lane, w, c, .14); arrows(site.lane, m, (x, z, pw, pl, pm, a) => onRoad(x, z, -1) || paint(x, z, pw, pl, pm, a, lift(x, z) + .17)); };
+    const rail = (xa, xb, z, y) => { for (const h of [.45, .95]) box(xb - xa, .07, .07, snow, (xa + xb) / 2, y + h, z); const n = Math.round((xb - xa) / 2.6); for (let i = 0; i <= n; i++) box(.08, 1, .08, snow, xa + (xb - xa) * i / n, y + .5, z); };
+    const bush = (x, z, r) => { const o = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 1), leafM); o.castShadow = true; return add(o, x, r * .75, z); };
+    const palm = (x, z, h, k = 1) => { const t = new THREE.Mesh(new THREE.CylinderGeometry(.2 * k, .32 * k, h, 8), trunkM); t.castShadow = true; add(t, x, h / 2, z); const P = [], I = []; for (let i = 0; i < 15; i++) { const hi = i > 8 ? 1 : 0, a = hi ? i * 1.05 : i * .698, c = Math.cos(a), s = Math.sin(a), b = P.length / 3; (hi ? [[0, 0, .1], [.9, 1.3, .45], [1.9, 1.7, .4], [2.9, 1.1, .05]] : [[0, 0, .1], [1.3, .6, .55], [2.6, .1, .5], [3.5, -1.3, .05]]).forEach(([r, y, w]) => { P.push(c * r - s * w, y, s * r + c * w, c * r + s * w, y, s * r - c * w); }); for (let k = 0; k < 3; k++) I.push(b + k * 2, b + k * 2 + 1, b + k * 2 + 2, b + k * 2 + 1, b + k * 2 + 3, b + k * 2 + 2); }
+      const g2 = new THREE.BufferGeometry(); g2.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g2.setIndex(I); g2.computeVertexNormals(); const o = new THREE.Mesh(g2, new THREE.MeshStandardMaterial({ color: L(0x4d7a35), roughness: .9, side: THREE.DoubleSide })); o.castShadow = true; o.scale.setScalar(k); add(o, x, h, z); };
     const k = b.mcd;
     if (/Seria/.test(k)) {
       // Seria Drive-Thru: dark grey two-storey box with a light roof edge, a tall red panel, lit upper window, wood slats below, side canopy and two order points
@@ -2434,50 +2505,85 @@ const BOARD = {}; // where the red name board stands, for the stores that have a
       box(9, 4, 8, whiteM, -CW / 2 - 6, 2, F - 5); box(9.1, 1, 8.1, M(0x1c2f66), -CW / 2 - 6, 3.4, F - 5);
       box(gw + 2, .05, 6, M(0x5b5d60, { roughness: .9 }), x0, .03, F + 3); kerb(gl + CW / 2 - 2, (gl - CW / 2) / 2 - 1, F + 3.4); kerb(CW / 2 - gr - 2, (gr + CW / 2) / 2 + 1, F + 3.4);
     } else if (/Jerudong/.test(k)) {
-      // Jerudong: long two-storey; glazed ground floor, pale ledge, orange wood upper floor with a row of windows, red end panel and entrance canopy, red lane and zebra crossing in front
-      box(W, 7, D, brownM, 0, 3.5, 0); face(W * .9, 3, lit(glassT(8, 1, '#3a3532', true), .6), 0, 1.6);
-      box(W + 1.2, .35, D + 1.2, paleM, 0, 3.4, 0); box(W + .6, .35, D + .6, paleM, 0, 7.1, 0);
-      face(W * .7, 3, woodM('#c46a2a', '#8a4318', false, 1, 6), W * .1, 5.25); face(W * .55, 1.3, lit(glassT(7, 1, '#7a4a26', true), .6), W * .08, 5.1, F + .09);
-      face(W * .26, .75, lit(signT("McDonald's", '#c46a2a')), -W * .1, 6.35, F + .1); box(2.8, 4.2, .4, redM, W * .4, 5.2, F + .2); box(4.5, .3, 2.6, redM, W * .32, 3.05, F + 1.3);
-      const lz = F + 4; box(W + 6, .06, 3.6, M(0xa33a32), 0, .04, lz); face(4, 3.4, tex(256, 256, (gg, w, h) => { gg.fillStyle = '#a33a32'; gg.fillRect(0, 0, w, h); gg.fillStyle = '#f4f4f4'; for (let i = 0; i < 6; i++) gg.fillRect(i * 44 + 8, 0, 24, h); }), -W * .3, .09, lz).rotation.x = -Math.PI / 2;
-      kerb(W + 6, 0, lz - 2); kerb(W + 6, 0, lz + 2);
+      // Jerudong: grey brown ground floor and left corner, an orange board box with the name, nearly all glass upstairs, white canopy, red panel by the doors, drive-thru lane on the right
+      const gb = M(0x7a6b62), gd = M(0x574c47), tan = M(0xa58a76), wb = (w, h, v) => boards(w, h, '#cf7a35', '#8b4517', .24, v), corr = boards(17, 3, '#dfe1e1', '#aeb3b6', .16, true), deck = M(0x4b4d50), ox = 2.9, ow = 16.2, of = F + .3;
+      box(W - 1, 3.4, D - 1, gb, 0, 1.7, -.5);
+      box(6.4, 3.6, D - 9, gd, -7.8, 5.6, 3); face(5.2, 1.8, panes(5.2, 1.8, 2), -8.2, 5.6, F - 1.44); side(6, 1.8, panes(6, 1.8, 3), -11.05, 5.6, F - 5, -1); box(6.9, .6, D - 8.6, snow, -7.8, 7, 3); box(6.4, 1, D - 9, tan, -7.8, 7.75, 3);
+      box(ow, 5, D - 9, [wb(D - 9, 5), gd, M(0x9ea2a4), gb, wb(ow, 5), gd], ox, 6.3, of - (D - 9) / 2);
+      for (const [a, b] of [[-5, -3], [-2.7, -.5], [-.1, 1.9], [2.2, 3.1], [3.4, 4.3], [4.6, 7.2]]) face(b - a, 1.6, panes(b - a, 1.6, b - a > 1.9 ? 2 : 1, { frame: '#3a2a22' }), (a + b) / 2, 5.85, of + .05); face(.9, 1.6, panes(.9, 1.6, 1), 10.3, 5.85, of + .05); side(3.4, 2.2, panes(3.4, 2.2, 2, { cool: 1 }), ox + ow / 2 + .05, 5.7, F - 2.6, 1);
+      box(ow + .7, .7, .5, snow, ox, 7.05, of + .15); box(.5, .7, D - 9, snow, ox + ow / 2 + .15, 7.05, of - (D - 9) / 2); box(ow - .6, .12, D - 9.6, M(0xe9e8e2), ox, 8.84, of - (D - 9) / 2); box(W - 2, 3.1, 8.4, corr, 0, 5.2, -9.4); for (const [x, z, w, l] of [[-7, -11, 3, 1.6], [-3, -10.4, 2.4, 2.4], [1.4, -11.2, 3.4, 1.4], [-5, -7.6, 5, 1], [5.6, -9.6, 2.2, 3]]) box(w, 1, l, M(0xb9bfc3, { metalness: .5, roughness: .4 }), x, 7.2, z);
+      box(W + 3.6, .75, D - 1.6, snow, .1, 3.75, -.6); box(14.4, .75, 3, snow, -.4, 3.75, F + 1.5); box(4.4, .75, 8.4, snow, -11.2, 3.75, F - 5.6); box(7, .75, 2, snow, 9.2, 3.75, F + .7);
+      for (const [a, b, m] of [[-9.6, -5.6, 3], [-3.9, 2, 3], [2.4, 4.2, 1], [4.7, 6.7, 2], [7, 8.5, 1]]) face(b - a, b - a === 2 ? 2.9 : 2.2, panes(b - a, b - a === 2 ? 2.9 : 2.2, m), (a + b) / 2, b - a === 2 ? 1.55 : 2.1, F - .94); for (const x of [-5.4, -1, 2.2, 3.3, 4.4, 8.6, 10, 11.4]) box(.5, 3.4, .6, gd, x, 1.7, F + .9);
+      box(2.7, 5.7, .7, redM, 8.7, 7, F + .75); box(6.4, .95, 2.6, redM, 6.9, 3.78, F + 1.9); face(2.2, .62, letters('McCafé', 2.2, .62), 8.7, 7.6, F + 1.13);
+      face(5.4, .9, letters("McDonald's", 5.4, .9), -1.9, 8.1, of + .04);
+      side(17, 3, corr, W / 2 - .46, 1.55, -2.6, 1); for (const z of [3.4, -2.2, -7.8]) { side(1.3, 1.5, panes(1.3, 1.5, 1, { cool: 1 }), W / 2 - .42, 1.9, z, 1); box(.9, .18, 2.6, bandM, W / 2 - .05, 2.95, z); } side(1.2, 2.4, panes(1.2, 2.4, 1, { cool: 1 }), W / 2 - .42, 1.25, 8.6, 1); box(1.1, 1.1, 1, M(0xd9dcde), W / 2 + .6, 4.7, F - 5.4);
+      lot([[-20, 14], [-13.6, 14], [-13.6, -17], [12.6, -17], [12.6, -24], [18.8, -24], [18.8, 46], [6, 50], [-2.6, 45.4], [-15.4, 23.6]], 0x515356);
+      const d = [.509, .86], o = [-.86, .509], ta = Math.atan2(o[0], o[1]); for (let i = 0; i < 8; i++) { const t = 4.6 + i * 2.6; paint(-7.4 + d[0] * t + o[0] * 5.1, 21.7 + d[1] * t + o[1] * 5.1, .13, 5, yelM, ta); } for (let i = 0; i < 5; i++) paint(4 + i * 2.5, 27.6, .13, 4.4, yelM); box(.12, .12, 66, M(0xd8dadb), 19, 1.35, 12); box(.12, .12, 66, M(0xd8dadb), 19, .6, 12); for (let i = 0; i < 23; i++) box(.4, 1.8, .4, snow, 19, .9, -21 + i * 3);
+      for (const [x, z, a, l] of [[-2.2, 22.2, 0, 4.2], [-3.3, 29.3, Math.atan2(d[0], d[1]) - Math.PI / 2, 4.4]]) turn(5.4, l, new THREE.MeshStandardMaterial({ map: zebra(), roughness: .9 }), x, z, a); paint(-2.7, 25.8, 4, 3, M(0xb23a3f, { roughness: .95 }));
+      lot([[2, 30.4], [13.4, 30.4], [12, 38.4], [9.6, 41.4], [7.4, 40.2]], 0x5d7a3c, .2); lot([[.4, 25], [2.6, 25], [2.6, 30.4], [2, 30.4], [-.2, 26.4]], 0x5d7a3c, .2);
+      for (const [a, b] of [[[-.2, 26.4], [7.2, 40.4]], [[7.2, 40.4], [9.8, 41.8]], [[9.8, 41.8], [12.4, 38.4]], [[12.4, 38.4], [13.8, 25]], [[2.6, 30.3], [13.4, 30.3]], [[-15, 18.6], [13.2, 18.6]], [[13.2, 18.6], [13.2, -13]], [[-13.4, 18.4], [-13.4, -8]]]) { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.round(l), an = Math.atan2(b[0] - a[0], b[1] - a[1]); for (let i = 0; i < n; i++) { const t = (i + .5) / n, q = box(.26, .34, l / n, i % 2 ? yelM : bandM, a[0] + (b[0] - a[0]) * t, .2, a[1] + (b[1] - a[1]) * t); q.rotation.y = an; } }
+      lot([[-13.4, 18.6], [-13.4, 16.8], [13.2, 16.8], [13.2, 18.6]], 0xb9b6ae, .22); lot([[10.6, 14.6], [13.1, 14.6], [13.1, 18.4], [10.6, 18.4]], 0x5d7a3c, .3); for (const [x, z] of [[11.8, 15.6], [11.8, 17.4]]) palm(x, z, .9, .42); for (const [x, z, h] of [[1.2, 26.4, .7], [5, 33, 1], [8, 32.4, .8], [9.6, 36.6, 1.1], [11.4, 33.6, .7], [-12.4, 17.6, .8], [-9.6, 17.6, .6]]) bush(x, z, h);
+      for (const [x, z] of [[-14.6, 26.6], [-14.2, 31.2]]) cone(x, z, 1, 6.4); for (const [x, z] of [[8.6, 39], [2.4, 31.6], [-12.8, 19.2]]) { box(.18, 7.4, .18, M(0x9ba0a5), x, 3.7, z); box(1.2, .12, .5, bandM, x + .3, 7.4, z); }
+      const px = 12, pz = 52; lot([[4, 50.4], [18, 47], [19, 56.6], [8, 58]], 0x5d7a3c, .1); box(1, 15, 1, bandM, px, 7.5, pz); box(8, 2, 1.4, redM, px, 15.6, pz); face(6.6, 1.3, letters("McDonald's", 6.6, 1.3, '#ffc72c'), px, 15.6, pz + .72); { const q = face(6.6, 1.3, letters("McDonald's", 6.6, 1.3, '#ffc72c'), px, 15.6, pz - .72); q.rotation.y = Math.PI; } box(5, 1.5, .8, bandM, px, 13.6, pz); face(4, 1.1, letters(JAWI, 4, 1.1, '#fff', true), px, 13.6, pz + .42); box(3.4, 1.4, .8, bandM, px + 1.2, 11.4, pz); face(2.6, .6, letters('McCafé', 2.6, .6), px + 1.2, 11.4, pz + .42); for (const [x, z, h] of [[7.6, 53.4, 5], [16.6, 51, 4.4]]) palm(x, z, h);
+      for (const [P, w] of SITE.mcdJer.roads) strip(P, w, 0x55585b); way('mcdJer', 4.2, 0x494b4e, yelM); turn(3.2, .8, letters('THANK YOU', 3.2, .8, '#f2b51d'), 16.2, 10.6, 0);
     } else if (/Tilong/.test(k)) {
-      // Sungai Tilong: three-storey grey; dark ground floor under a white canopy, white frame with dark glass and yellow slats, black Jawi band, red panel, rows of white-framed windows above
-      box(W, 11, D, M(0x8f9296), 0, 5.5, 0); box(W + .4, .3, D + .4, M(0x9fa2a5), 0, 11.1, 0);
-      face(W * .95, 3, M(0x1c1e21, { roughness: .5 }), 0, 1.55); box(W + 1, .35, 2.6, whiteM, 0, 3.4, F + 1.2);
-      box(W * .62, 3.4, .5, whiteM, -W * .1, 5.4, F + .25); face(W * .34, 2.6, glassM, -W * .22, 5.3, F + .52); face(W * .2, 2.6, woodM('#e0a93a', '#a8741c', true, 3, 1), W * .08, 5.3, F + .52);
-      box(W * .6, 1.1, .2, blackM, -W * .1, 7.6, F + .1); face(W * .34, .85, lit(signT(JAWI, '#141516', true)), -W * .18, 7.6, F + .21);
-      box(2.2, 4.6, .4, redM, W * .3, 6.6, F + .2); face(1.9, .45, lit(signT(JAWI, '#b0141c', true)), W * .3, 8.5, F + .41);
-      face(W * .7, 2, tex(512, 128, (gg, w, h) => { gg.fillStyle = '#8f9296'; gg.fillRect(0, 0, w, h); for (let i = 0; i < 8; i++) { gg.fillStyle = '#f4f4f2'; gg.fillRect(i * 64 + 6, 8, 52, h - 16); gg.fillStyle = '#4a5560'; gg.fillRect(i * 64 + 11, 13, 42, h - 26); } }), -W * .05, 9.6);
-      face(W * .16, 4, tex(64, 256, (gg, w, h) => { gg.fillStyle = '#1e2124'; gg.fillRect(0, 0, w, h); gg.fillStyle = '#3a3f44'; for (let i = 0; i < 32; i++) gg.fillRect(0, i * 8, w, 3); }), W * .42, 7.5);
+      // Sungai Tilong: grey with a stepped roof, white frame round dark glass and yellow boards, Jawi band, red panel, open ground floor under a white canopy
+      const wallG = M(0x8d9093), topG = M(0xa2a5a8), roofR = boards(20, 15, '#a83f3c', '#7f2b2a', .5, true), cool = (w, n, h = 1.9) => panes(w, h, n, { cool: 1, rows: 2, frame: '#eceeef', f: .1 }), sq = () => panes(.9, .9, 1, { cool: 1, frame: '#b9bdc0' }), mz = F - 8.5, L0 = -W / 2;
+      box(W - 1, 3.5, 14, bandM, 0, 1.75, mz - 1.2); face(W - 3, 2.7, panes(W - 3, 2.7, 9, { cool: 1 }), 0, 1.6, mz + 5.85); for (let i = 0; i < 6; i++) box(.55, 3.5, .55, bandM, L0 + .5 + i * (W - 1) / 5, 1.75, F - .5); box(12, 3.4, 8, bandM, 1, 1.7, -8.6);
+      box(W, 5.6, 17, charM, 0, 6.3, mz);
+      box(W, 3, 17, wallG, 0, 10.4, mz); box(W * .52, 1.9, 17.5, topG, -W * .24 - .25, 11.6, mz + .25); box(W * .5, 1.9, 16.8, topG, W * .25, 11.6, mz); box(W + .3, 1.9, 9, topG, -.35, 11.6, F - 4.3);
+      box(W - 1, .1, 15.6, snow, 0, 12.58, mz); const rr = face(W - 2.2, 14.4, roofR, 0, 12.7, mz); rr.rotation.x = -Math.PI / 2;
+      box(16, 7, 9.4, snow, -4.6, 7.2, -8.3); box(16.3, .5, 9.7, M(0xe3e4e4), -4.6, 10.8, -8.3); side(3.8, 2, cool(3.8, 4, 2), -12.66, 8.4, -10.4, -1); side(3, 2, cool(3, 3, 2), -12.66, 8.4, -5.8, -1); for (const z of [-12.4, -4.4]) box(.6, 3.7, .6, snow, -12.2, 1.85, z); { const q = face(14.4, 8.4, roofR, -4.6, 11.08, -8.3); q.rotation.x = -Math.PI / 2; }
+      box(15.6, .6, 1, snow, L0 + 7.4, 7.35, F + .4); box(.75, 3.9, 1, snow, 4.3, 5.6, F + .4); box(1, .6, 17, snow, L0 - .4, 7.35, mz + .4); box(1, 3.9, .75, snow, L0 - .4, 5.6, mz - 7.9); box(W + 3.6, .55, 3.4, snow, .6, 3.65, F + 1.6); for (let i = 0; i < 32; i++) box(.07, .05, 3, M(0xc9cbcc), L0 - .8 + i * .78, 3.95, F + 1.6); box(1.5, .55, 17, snow, L0 - .7, 3.65, mz); box(1.1, .5, .1, redM, L0 - 1.48, 3.65, mz - 5.4).rotation.y = Math.PI / 2;
+      face(1.7, 2.6, panes(1.7, 2.6, 1), -8.6, 5.4, F + .05); face(5.6, 2.6, panes(5.6, 2.6, 5, { cool: 1, frame: '#33373d' }), -3.7, 5.4, F + .05); side(6.6, 2.5, panes(6.6, 2.5, 4), L0 - .05, 5.4, F - 5, -1); side(4, 2.5, panes(4, 2.5, 3, { cool: 1, frame: '#33373d' }), L0 - .05, 5.4, mz - 5.6, -1);
+      box(4.3, 3.2, .4, boards(4.3, 3.2, '#dca032', '#9a6a18', .26), 1.7, 5.4, F + .3); box(.4, 3.4, 2.4, boards(2.4, 3.4, '#dca032', '#9a6a18', .26), L0 - .35, 5.4, mz - 1.8);
+      box(3, 5.4, .7, redM, 6.3, 6.6, F + .5); face(2.2, .55, letters('مکافي', 2.2, .55, '#fff', true), 6.3, 8.7, F + .87); face(2.3, .7, letters('McCafé', 2.3, .7), 6.3, 5.4, F + .87); box(3.6, 3.4, .3, boards(3.6, 3.4, '#33373d', '#0e1012', .3), 9.6 - .1, 5.9, F + .1);
+      face(6, 1.4, letters(JAWI, 6, 1.4, '#fff', true), -7, 8.4, F + .05); side(5.2, 1.05, letters("McDonald's", 5.2, 1.05), L0 - .05, 8.4, F - 4.4, -1);
+      face(5.4, 1.9, cool(5.4, 4), -4.6, 10, F + .05); face(3.9, 1.9, cool(3.9, 4), 3.4, 10, F + .05); face(3.2, 1.9, cool(3.2, 3), 8.4, 10, F + .05); face(.9, .9, sq(), -9.4, 10.1, F + .05); for (const y of [9.55, 10.6]) for (const x of [.3, 6.1]) face(.6, .6, sq(), x, y, F + .05); side(4.6, 1.9, cool(4.6, 4), L0 - .05, 10, F - 5.6, -1); side(4.6, 1.9, cool(4.6, 4), L0 - .05, 10, mz - 4.6, -1); side(.9, .9, sq(), L0 - .05, 10.1, F - 1.6, -1);
+      yard(-18.6, 18, 13, 40.4, 0xb4aea3); yard(-18.6, -10.9, -22, 13, 0xb4aea3); yard(-10.9, 18, -22, -13, 0xb4aea3); yard(10.9, 18, -13, 13, 0xb4aea3); yard(-10.9, 10.9, -13, 13, 0xb4aea3); box(.1, 1.5, 63, M(0xb9bec4), -18.8, .85, 10); for (let i = 0; i < 22; i++) box(.16, 1.7, .16, snow, -18.8, .85, -21.5 + i * 3); box(.3, 3.4, .3, redM, -13.2, 1.7, 14); box(5.2, .4, .3, redM, -15.7, 3.4, 14); face(3, .34, letters('Drive Thru', 3, .34), -15.7, 3.4, 14.17);
+      for (let i = 0; i < 7; i++) paint(2 + i * 2.5, 30.5, .13, 3.9, snow); for (let i = 0; i < 4; i++) paint(4 + i * 2.6, 18.6, .13, 3.4, snow); for (const s of [-1, 1]) { paint(-12.4, 27.4 + s * 1.9, 4, .14, yelM); paint(-12.4 + s * 2, 27.4, .14, 3.8, yelM); paint(-12.4, 27.4, .14, 5.4, yelM, s * .81); }
+      box(9, .4, 1.6, M(0x3f5a2a), 5, .3, F + 1.6); kerb(9.4, 5, F + 2.6).position.y = .24; for (let i = 0; i < 7; i++) bush(1.2 + i * 1.25, F + 1.6, .5); box(1.3, .3, 11, M(0x4c6530), -12.6, .2, 35.6); for (const z of [31.5, 34, 36.5, 39]) bush(-12.6, z, .5); box(16.6, 1, 1, leafM, 9, .6, 33.4); box(5, .3, 3.2, M(0x5d7a3c), -2.2, .2, 33.4); for (let i = 0; i < 22; i++) box(1, .3, .3, i % 2 ? bandM : snow, -4.2 + i, .2, 35.1); for (let i = 0; i < 11; i++) for (const s of [-1, 1]) box(.3, .3, 1, i % 2 ? bandM : snow, -12.6 + s * .75, .2, 30.6 + i); box(20, .16, 2.4, M(0x5d7a3c), 6, .1, 41.9); for (let i = 0; i < 20; i++) box(1, .26, .3, i % 2 ? bandM : snow, -3.5 + i, .2, 40.7);
+      const px = -2.4, pz = 33.4; box(.8, 14, .8, M(0x9ba0a5, { metalness: .4, roughness: .5 }), px, 7, pz); box(6.6, 1.9, 1.3, redM, px, 14.6, pz); face(5.4, 1.1, letters("McDonald's", 5.4, 1.1, '#ffc72c'), px, 14.6, pz + .67); box(6.2, 1.5, .7, bandM, px, 12.9, pz); face(4.4, 1.2, letters(JAWI, 4.4, 1.2, '#fff', true), px, 12.9, pz + .37); disc(1.1, .4, bandM, px + 1.6, 10.6, pz); face(1.8, .45, letters('McCafé', 1.8, .45), px + 1.6, 10.6, pz + .22); box(4, 6.4, .5, redM, px, 5.8, pz + .6); face(3, .8, letters(JAWI, 3, .8, '#fff', true), px, 8, pz + .87); face(2, .4, letters("McDonald's", 2, .4), px, 7.2, pz + .87);
+      way('mcdTilong', 4.6, 0xaca69a, yelM);
     } else if (/Gadong/.test(k)) {
-      // Gadong: the ground floor of a tall white block; a row of round-topped arches with dark glass above, a dark band with the Jawi name, lit shopfront
-      box(W, 15, D, whiteM, 0, 7.5, 0); face(W * .96, 10, new THREE.MeshStandardMaterial({ map: archT(8), roughness: .5 }), 0, 9.7);
-      box(W, 1.3, .3, blackM, 0, 4.1, F + .15); face(W * .5, 1, lit(signT('ريستوران ' + JAWI, '#141516', true)), W * .12, 4.1, F + .31); box(1.3, 1.1, .4, redM, -W * .3, 4.1, F + .3);
-      face(W * .96, 3.2, lit(glassT(7, 1, '#151617', true), .7), 0, 1.7); box(W + 3, .05, 3, M(0xb06a3a), 0, .03, F + 1.5); kerb(W + 3, 0, F + 3.1);
+      // Gadong: 36 m of a long white block; a wall with 14 round-topped openings stands in front of dark glass, a black Jawi band and the lit shopfront below
+      const tile = (w, h) => pic(w, h, (g, X, Y, s) => { g.fillStyle = '#e6e2d8'; g.fillRect(0, 0, X, Y); g.strokeStyle = 'rgba(120,112,98,.28)'; g.lineWidth = 1; for (let x = 0; x < X; x += .4 * s) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, Y); g.stroke(); } for (let y = 0; y < Y; y += .4 * s) { g.beginPath(); g.moveTo(0, y); g.lineTo(X, y); g.stroke(); } });
+      box(W, 14.6, D - .8, tile(16, 14), 0, 7.3, -.4);
+      face(W - 1, 8, panes(W - 1, 8, 42, { cool: 1, rows: 6, f: .07 }), 0, 9, F - .77);
+      wall(W, 9.6, .8, 14, 2, .35, 6.4, M(0xeeeae0, { roughness: .85 }), 0, 5, F - .8);
+      box(W, 1.6, .5, M(0x74787c), 0, 4.15, F + .1); box(25, 1.65, .7, bandM, 0, 4.2, F + .15); face(7, 1.45, letters(JAWI, 7, 1.45, '#fff', true), -2.6, 4.2, F + .52); box(1.9, 1.5, .5, redM, -10.6, 4.2, F + .4);
+      box(25, .25, .9, snow, 0, 3.3, F + .3); face(15, 3, panes(15, 3, 7, { frame: '#d5d8da', f: .16 }), -4.6, 1.65, F + .05); face(6.6, 3, pic(6.6, 3, (g, X, Y) => { g.fillStyle = '#f6bd1e'; g.fillRect(0, 0, X, Y); g.fillStyle = 'rgba(255,255,255,.25)'; g.fillRect(X * .55, 0, X * .4, Y); }), 7.4, 1.65, F + .05); for (const s of [-1, 1]) face(5, 3, panes(5, 3, 3, { cool: 1 }), s * 15.2, 1.65, F + .05); for (const x of [-12.3, 3.5, 11.4]) box(.7, 3.2, .5, snow, x, 1.65, F + .2);
+      box(W + 1, 2.7, 4.7, M(0xc08a5c), 0, -1.09, F + 2.35); box(W + .1, 2.4, D - .7, M(0xb9b6ae), 0, -1.2, -.4); kerb(W + 1, 0, F + 4.6).position.y = .3; box(.22, 4.6, .22, bandM, 12.6, 2.3, F + 3); for (const s of [-1, 1]) disc(.36, .5, lit(tex(8, 8, g => { g.fillStyle = '#fff8e6'; g.fillRect(0, 0, 8, 8); })), 12.6 + s * .6, 4.6, F + 3);
     } else if (/Airport/.test(k)) {
-      // Airport Mall: a three-storey pale panelled mall with green glass bands; a grey porch on square columns over the entrance,
-      // and the McDonald's shopfront right inside it (black name band, glass doors under a red panel, framed window)
-      const panT = tex(256, 256, (gg, w, h) => { gg.fillStyle = '#ddd6cb'; gg.fillRect(0, 0, w, h); gg.strokeStyle = '#b9b2a6'; gg.lineWidth = 3; for (let i = 0; i <= 4; i++) { gg.beginPath(); gg.moveTo(i * 64, 0); gg.lineTo(i * 64, h); gg.moveTo(0, i * 64); gg.lineTo(w, i * 64); gg.stroke(); } }, W / 6, 3);
-      box(W, 14, D, new THREE.MeshStandardMaterial({ map: panT, roughness: .8 }), 0, 7, 0);
-      const greenT = tex(256, 128, (gg, w, h) => { gg.fillStyle = '#5f9c8e'; gg.fillRect(0, 0, w, h); gg.fillStyle = 'rgba(255,255,255,.25)'; for (let i = 0; i < 16; i++) gg.fillRect(0, i * 8, w, 2); });
-      for (const sd of [-1, 1]) { face(W * .3, 3.6, new THREE.MeshStandardMaterial({ map: greenT, roughness: .15, metalness: .3 }), sd * W * .3, 10.6); face(W * .3, 3, glassM, sd * W * .3, 6.4); face(W * .3, 3.4, lit(glassT(4, 1, '#cfd2d2', true), .4), sd * W * .3, 1.9); }
-      face(W * .3, .7, signT('THE AIRPORT MALL', '#ddd6cb', false, '#3b3b3b'), 0, 10.4, F + .08);
-      const pw = W * .34; box(pw, 1.4, 7, M(0x8c9196), 0, 5.6, F + 3.5); for (const x of [-pw / 2 + .6, pw / 2 - .6]) box(1.2, 4.9, 1.2, M(0x8c9196), x, 2.45, F + 6.4);
-      // the shopfront, facing out of the entrance under the porch
-      box(pw * .9, .9, .2, blackM, 0, 4.2, F + .12); face(pw * .5, .7, lit(signT("McDonald's", '#141516'), 1.1), -pw * .16, 4.2, F + .23); face(pw * .3, .55, lit(signT(JAWI, '#141516', true), 1.1), pw * .3, 4.2, F + .23);
-      face(pw * .5, 3.1, lit(glassT(4, 1, '#c9ccce', true), .7), -pw * .2, 1.7); box(pw * .4, .35, .15, redM, -pw * .2, 3.4, F + .1); face(pw * .32, 1.7, lit(glassT(3, 1, '#ffffff', true), .7), pw * .28, 1.9);
-      box(W + 6, .9, .4, M(0xa7a49c), 0, .45, F + 9); box(W + 6, .07, .07, whiteM, 0, 1.9, F + 9); for (let x = -W / 2 - 3; x <= W / 2 + 3; x += 2.2) box(.08, 1, .08, whiteM, x, 1.4, F + 9);
+      // Airport Mall: 60 m of pale panelled mall with green glass, a grey porch on square columns, and the McDonald's at the back of the entrance hall
+      const pan = (w, h, c = '#ddd3c9') => pic(w, h, (g, X, Y, s) => { g.fillStyle = c; g.fillRect(0, 0, X, Y); g.strokeStyle = 'rgba(90,80,75,.35)'; g.lineWidth = 2; for (let i = 0; i <= w / 1.6; i++) g.strokeRect(i * 1.6 * s, -4, 1.6 * s, Y + 8); for (let j = 0; j <= h / 1.4; j++) { g.beginPath(); g.moveTo(0, j * 1.4 * s); g.lineTo(X, j * 1.4 * s); g.stroke(); } }), P = pan(16, 14), Gm = pan(8, 7, '#8b8d92'), e = 8, zb = F - 8;
+      for (const s of [-1, 1]) box(W / 2 - e, 14, D, P, s * (W / 2 + e) / 2, 7, 0); box(e * 2, 8.6, D, P, 0, 9.7, 0); box(e * 2, 5.4, D - 8, P, 0, 2.7, -4);
+      box(15.4, 4.6, .3, bandM, 0, 2.3, zb + .15); face(8.6, 3.4, panes(8.6, 3.4, 4, { frame: '#b9bdc0', f: .06 }), -2.6, 1.75, zb + .33); box(4.6, .32, .2, redM, -2.6, 3.55, zb + .4); box(4.5, 2.7, .3, snow, 5.2, 1.9, zb + .4); face(3.9, 2.1, panes(3.9, 2.1, 3), 5.2, 1.95, zb + .57); box(15.8, .4, 8.6, M(0xa6a29c, { roughness: .25 }), 0, .04, F - 4);
+      box(15.6, 1.35, .7, bandM, 0, 4.55, zb + .5); face(8.4, 1.15, letters("McDonald's", 8.4, 1.15), -2.8, 4.55, zb + .87); face(4, 1, letters(JAWI, 4, 1, '#fff', true), 5.2, 4.55, zb + .87);
+      const gg = (w, h, c, n, r) => { return panes(w, h, n, { cool: 1, frame: '#9fb8b0', f: .08, rows: r, tint: c }); }; for (const s of [-1, 1]) { face(19, 3.2, gg(19, 3.2, 0x8fe0c8, 6, 5), s * 19.4, 11, F + .05); face(19, 3.2, gg(19, 3.2, 0xa8e6ea, 7, 1), s * 19.4, 7, F + .05); face(19, 3.4, panes(19, 3.4, 7, { cool: 1, frame: '#d9d4cb' }), s * 19.4, 2.2, F + .05); }
+      for (const s of [-1, 1]) for (const x of [9, 29.6]) box(1.3, 14.4, .9, Gm, s * x, 7.2, F + .2); box(W + .8, 1.4, 1, Gm, 0, 13.9, F + .1); face(7.4, .75, letters('THE AIRPORT MALL', 7.4, .75, '#4a4a4c', false, .05), 0, 8.9, F + .05);
+      box(19, 1.5, 10, Gm, 0, 6.2, F + 5); for (const s of [-1, 1]) box(1.5, 5.5, 1.5, Gm, s * 8.4, 2.75, F + 9);
+      for (const s of [-1, 1]) { box(W / 2 - 7, .8, .4, M(0x9c968c), s * (W / 4 + 3.5), .4, F + 14); rail(s < 0 ? -W / 2 : 7, s < 0 ? -7 : W / 2, F + 14, .8); }
+      for (const x of [-23, -13, 13, 23]) palm(x, F + 11.6, 9 + (x % 3));
     } else if (/Lambak/.test(k)) {
-      // Lambak DT: a two-storey glazed middle block (olive walls, thick white edges, wood slats behind the glass), low striped wings either side, a tall red tower
-      const mw = W * .5; box(W + .6, 2.4, D + .6, paleM, 0, -1.2, 0); box(mw, 7.2, D, M(0x7d8a3a), 0, 3.6, 0); box(mw + 1.4, .55, D + 1.4, whiteM, 0, 7.3, 0); box(mw + 1.8, .45, D + 1.8, whiteM, 0, 3.5, 0);
-      face(mw * .9, 2.6, lit(tex(512, 128, (gg, w, h) => { gg.fillStyle = '#26282a'; gg.fillRect(0, 0, w, h); for (let i = 0; i < 4; i++) { gg.fillStyle = '#e9c48a'; gg.fillRect(i * 128 + 6, 6, 116, h - 12); gg.fillStyle = '#b88a52'; if (i % 2) for (let j = 0; j < 12; j++) gg.fillRect(i * 128 + 20, 10 + j * 9, 88, 4); } }), .6), 0, 5.3, F + .08);
-      face(mw * .9, 2.8, lit(glassT(5, 1, '#202224', true), .6), 0, 1.6, F + .08);
-      const stripe = new THREE.MeshStandardMaterial({ map: tex(64, 256, (gg, w, h) => { for (let i = 0; i < 16; i++) { gg.fillStyle = ['#3a3d40', '#6b2a2a', '#4a4d50', '#7a3030'][i % 4]; gg.fillRect(0, i * 16, w, 16); } }), roughness: .8 });
-      for (const sd of [-1, 1]) { const ww = (W - mw) / 2; box(ww, 4.4, D * .8, stripe, sd * (mw / 2 + ww / 2), 2.2, -D * .1); box(ww + .6, .35, D * .8 + .6, whiteM, sd * (mw / 2 + ww / 2), 2.75, -D * .1 + .1); }
-      const ww = (W - mw) / 2, wz = D * .3 + .1; face(ww * .75, 1, lit(signT(JAWI, '#4a3a3a', true)), -(mw / 2 + ww / 2), 3.65, wz); box(ww * .4, .5, .15, redM, -(mw / 2 + ww / 2), 2.2, wz); // wz: just off the front wall of the wings
-      face(ww * .75, 1, lit(signT("McDonald's", '#4a3a3a')), mw / 2 + ww / 2, 3.65, wz);
-      box(2.4, 10.5, 1.4, redM, mw / 2 - 1, 5.25, F - .3);
+      // Lambak DT: glass that turns the corner under a thick white roof, wood boards on the corner below, the red tower on the right side, low striped wings to the left and straight back
+      const olive = M(0x85862f), wine = (w, h) => pic(w, h, (g, X, Y, s) => { g.fillStyle = '#5b2f36'; g.fillRect(0, 0, X, Y); const n = h / .3; for (let j = 0; j < n; j++) { g.fillStyle = j % 2 ? 'rgba(0,0,0,.16)' : 'rgba(255,255,255,.03)'; g.fillRect(0, j * .3 * s, X, .3 * s); if (j % 3 === 1) { g.fillStyle = '#2f4338'; const l = X * (.26 + (j * 5 % 4) * .06); g.fillRect((j * 41 % 60) / 100 * X, j * .3 * s, l, .32 * s); g.fillRect((j * 41 % 60) / 100 * X - X * .7, (j + 1) * .3 * s, l, .3 * s); } } }), brick = M(0x9c4a38, { roughness: .95 });
+      box(14, 3.4, 16.4, charM, 6, 1.7, 4.8); box(13, 4, 15.6, charM, 6, 5.4, 4.7); box(12, 3.4, 20, bandM, -7, 1.7, -1);
+      box(12, 4, 12, wine(12, 4), -7, 5.2, -5); box(12.4, 7.3, 9.6, wine(12, 7.3), 6.2, 3.65, -8.2);
+      face(12.4, 2.7, panes(12.4, 2.7, 6, { slat: [1, 2, 5] }), 6, 5.3, 12.56); side(4.8, 2.7, panes(4.8, 2.7, 3, { slat: [2] }), 12.56, 5.3, 10, 1); side(8, 2.7, panes(8, 2.7, 4, { slat: [0, 2] }), -.56, 5.3, 7.6, -1);
+      box(13.1, .95, 15.7, olive, 6, 7.05, 4.7); box(.3, 3.7, 10.6, olive, 12.46, 5.6, 2.3); box(13.1, .3, 15.7, olive, 6, 3.95, 4.7);
+      box(15.2, .85, 17, snow, 6, 7.9, 5.1); box(13.4, .1, 15.2, M(0xb9bbbb), 6, 8.36, 5.1); box(16.8, .75, 16.8, snow, 6, 3.65, 5.8); box(14.8, .7, 10.4, snow, 6.6, 3.65, -7.6); box(13.6, .6, 6.4, snow, -8, 3.4, 7.6); box(12.6, .6, 5.4, snow, -7.4, 4.1, 2.4); for (let i = 0; i < 5; i++) box(.18, 1.3, .18, redM, -10.6 + i * .9, 5, 1.6);
+      box(4.2, 3.2, 4.4, boards(4.2, 3.2, '#4f2c33', '#2c161b', .3), 11.1, 1.62, 11); side(2.8, .7, letters('McCafé', 2.8, .7), 13.24, 2.5, 11, 1);
+      face(7.4, 2.3, panes(7.4, 2.3, 4, { slat: [1, 3] }), 4.4, 1.85, 13.05); side(10.6, 2.3, panes(10.6, 2.3, 6, { slat: [0, 3] }), 13.05, 1.9, 2.8, 1); side(8.4, 2.3, panes(8.4, 2.3, 5, { slat: [1, 3] }), 12.46, 1.9, -8.2, 1); face(4, 2.6, panes(4, 2.6, 3), -4.4, 1.5, 9.06);
+      box(1.1, 7.8, 3.1, redM, 13.5, 7.9, 3); box(1.6, 4.2, .9, snow, 12.9, 6.1, -3.4);
+      face(5.6, 1.35, letters(JAWI, 5.6, 1.35, '#fff', true), -7.4, 6.2, 1.06); box(2.6, .85, .25, redM, -3.6, 3.75, 10.95); face(2.3, .42, letters("McDonald's", 2.3, .42), -3.6, 3.75, 11.1); side(5.4, 1.1, letters("McDonald's", 5.4, 1.1), 12.46, 6.4, -9.8, 1);
+      box(6.6, .6, 4, snow, 16.6, 3.65, -10.6); for (const z of [-12, -9.2]) box(.4, 3.6, .4, redM, 19.2, 1.8, z); for (let i = 0; i < 4; i++) box(.18, 1.2, .18, redM, 14.8 + i * 1.3, 4.4, -10.6);
+      lot([[-32, -17.6], [21.6, -17.6], [21.6, 13.4], [-26, 13.4], [-29.6, 8]], 0x5d7a3c, .03); box(6.6, .2, 19.6, M(0x5d7a3c), 16.6, .1, 1.6); box(1.6, .24, 21.4, brick, 20.7, .12, 2.6); box(35, .24, 1.2, brick, 4, .12, 13.4); kerb(35.4, 4, 14.1); for (let i = 0; i < 11; i++) box(.3, .22, 1.95, i % 2 ? M(0x17191c) : yelM, 21.6, .2, -7.4 + i * 1.95); box(.4, .8, 7, snow, 14.6, .5, -2.4); for (const [x, z, r] of [[15, 7.6, .7], [16.4, 9.6, .6], [18.6, 9.8, .75], [15.4, 2.4, .6], [18.8, -4.6, .7], [17.4, -6.8, .6]]) bush(x, z, r); for (const [x, z] of [[17.6, 7.6], [17.6, -2.8], [18, -7.4]]) tier(x, z);
+      box(.5, .3, 8.6, bandM, 18.6, .3, 2.2); side(8.4, 1.5, sticker(8.4, 1.5, (g, X, Y) => { g.fillStyle = '#fff'; g.textBaseline = 'middle'; g.font = `800 ${Y * .95}px system-ui, "Helvetica Neue", Arial, sans-serif`; g.fillText('I', X * .02, Y * .54); g.fillText('LAMBAK', X * .3, Y * .54, X * .69); g.fillStyle = '#d8232a'; const c = X * .19, r = Y * .27; g.beginPath(); g.arc(c - r * .95, Y * .36, r, Math.PI * .8, 0); g.arc(c + r * .95, Y * .36, r, Math.PI, Math.PI * .2); g.lineTo(c, Y * .95); g.fill(); }), 18.9, 1.2, 2.2, 1);
+      yard(-24, 40, 13, 24, 0x54575b); yard(21.8, 40, -23, 13, 0x54575b); lot([[20.6, 14.6], [27.4, 14.6], [27, 17], [24.4, 18.2], [21.4, 17.2]], 0x5d7a3c, .24); for (const [a, b] of [[[20.4, 14.4], [27.6, 14.4]], [[27.6, 14.4], [27, 17.1]], [[27, 17.1], [24.4, 18.4]], [[24.4, 18.4], [21.2, 17.4]], [[21.2, 17.4], [20.4, 14.4]]]) { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(2, Math.round(l)); for (let i = 0; i < n; i++) { const t = (i + .5) / n, q = box(.26, .34, l / n, i % 2 ? yelM : bandM, a[0] + (b[0] - a[0]) * t, .2, a[1] + (b[1] - a[1]) * t); q.rotation.y = Math.atan2(b[0] - a[0], b[1] - a[1]); } } bush(23.4, 16, 1.3); bush(25, 15.8, .9); turn(5.6, 3, new THREE.MeshStandardMaterial({ map: zebra(), roughness: .9 }), 26.4, -11.6, 0); for (let i = 0; i < 9; i++) paint(-11.4 + i * 2.7, 16.4, .13, 3.8, yelM, .3); for (let i = 0; i < 8; i++) { paint(23.7, -7 + i * 2.7, 3.4, .13, yelM); if (i > 1 && i < 7) paint(34.6, -9.6 + i * 2.7, 4, .13, yelM); }
+      const px = 39.6, pz = 12.6; slab(36.9, 42.2, 7.6, 15.6, .2, M(0x5d7a3c)); for (let i = 0; i < 8; i++) { box(.3, .3, 1, i % 2 ? bandM : yelM, 36.8, .2, 8.1 + i); if (i < 5) box(1, .3, .3, i % 2 ? yelM : bandM, 37.4 + i, .2, 15.7); } for (const [x, z] of [[41.2, 13.8], [41.2, 11.4], [41.2, 9]]) bush(x, z, .8); box(.75, 17.5, .75, bandM, px, 8.75, pz); box(5.4, 2.3, 1.4, redM, px, 18.6, pz); face(4.8, 1, letters("McDonald's", 4.8, 1, '#ffc72c'), px, 18.6, pz + .72); box(4.4, 1.2, .9, charM, px, 16.7, pz); face(3.6, .75, letters('Drive Thru', 3.6, .75), px, 16.7, pz + .47); disc(1.05, .4, bandM, px - 1.3, 14.4, pz); face(1.7, .42, letters('McCafé', 1.7, .42), px - 1.3, 14.4, pz + .22);
+      box(1.1, 2.4, .4, bandM, 38, 1.4, 14.6); box(1.1, 1, .44, redM, 38, 3, 14.6); face(.95, .26, letters('Pandu Lalu', .95, .26), 38, 2, 14.83);
+      way('mcdLambak', 5.4, 0x4d5054, yelM);
     } else {
       // no photo yet: the plain version
       box(W, 5.2, D, wallM, 0, 2.6, 0); box(W + .3, 1.3, D + .3, redM, 0, 5, 0); box(W + .1, .25, D + .1, roofM, 0, 5.75, 0); face(W * .8, 2.6, glassM, 0, 1.6);
@@ -2485,15 +2591,15 @@ const BOARD = {}; // where the red name board stands, for the stores that have a
     }
     g.position.set(b.x, y0, b.y); g.rotation.y = -b.a; scene.add(g);
     // where auto drive parks: in front of the doors (at the order board for Seria's drive-thru, under the porch at the Airport Mall)
-    const sp = /Seria/.test(k) ? [-W * .12, F + 3.2] : /Airport/.test(k) ? [0, F + 4.6] : /KB/.test(k) ? [W * .25, F + 3.5] : /Jerudong/.test(k) ? [W * .3, F + 4] : /Lambak/.test(k) ? [0, F + 7] : [0, F + 6];
+    const sp = site ? site.stop : /Seria/.test(k) ? [-W * .12, F + 3.2] : /Airport/.test(k) ? [0, F + 4.6] : /KB/.test(k) ? [W * .25, F + 3.5] : /Jerudong/.test(k) ? [W * .3, F + 4] : /Lambak/.test(k) ? [0, F + 7] : [0, F + 6];
     // where its red name board stands: beside the front, clear of the walls and lanes (the other stores keep theirs at the map point)
-    if (/Seria|Jerudong|Lambak/.test(k)) BOARD[k] = [-W / 2 - (/Lambak/.test(k) ? 5 : 7), F + 4];
+    if (/Seria/.test(k)) BOARD[k] = [-W / 2 - (/Lambak/.test(k) ? 5 : 7), F + 4];
     const ry = (x, z, t) => [x * Math.cos(t) + z * Math.sin(t), -x * Math.sin(t) + z * Math.cos(t)], toW = (x, z) => { const [a1, b1] = ry(x, z, f.rotation.y), [a2, b2] = ry(a1, b1, -b.a); return { x: b.x + a2, z: b.y + b2 }; }, wp = toW(sp[0], sp[1]), wb = toW(sp[0], 0); if (BOARD[k]) { const q = toW(...BOARD[k]); BOARD[k] = { x: q.x, y: q.z, a: f.rotation.y - b.a }; }
     const key = (MCD.find(m => m[1] === k) || [])[0]; if (key && PLACES[key]) { PLACES[key].park = { x: wp.x, y: wp.z, h: Math.atan2(wb.z - wp.z, wb.x - wp.x) }; PLACES[key].x = wp.x; PLACES[key].y = wp.z; } } }  // trips are planned to the road in front of the doors
 // a tall red sign with the restaurant's name at each one on the map
 { const cv = (txt) => cnv(512, 160, g => { g.fillStyle = '#a3141c'; g.fillRect(0, 0, 512, 160); g.fillStyle = '#7a0f15'; g.fillRect(0, 118, 512, 42); g.fillStyle = '#fff'; g.font = 'bold 54px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText("McDonald's", 256, 58); g.fillStyle = '#fff'; g.font = 'bold 30px system-ui, sans-serif'; g.fillText(txt, 256, 139); });
   const pole = new THREE.MeshStandardMaterial({ color: L(0x9aa0a6), roughness: .5, metalness: .6 });
-  for (const [k, name, x, y] of MCD) { if (!PLACES[k].inMap) continue; const r = nearest(segs, x, y); let sx = x, sy = y; if (r && r.d < r.s.w / 2 + 6) { const dx = x - r.px, dy = y - r.py, d = Math.hypot(dx, dy) || 1; sx = r.px + dx / d * (r.s.w / 2 + 6); sy = r.py + dy / d * (r.s.w / 2 + 6); }
+  for (const [k, name, x, y] of MCD) { if (!PLACES[k].inMap || SITE[k]) continue; const r = nearest(segs, x, y); let sx = x, sy = y; if (r && r.d < r.s.w / 2 + 6) { const dx = x - r.px, dy = y - r.py, d = Math.hypot(dx, dy) || 1; sx = r.px + dx / d * (r.s.w / 2 + 6); sy = r.py + dy / d * (r.s.w / 2 + 6); }
     const bo = BOARD[name]; if (bo) { sx = bo.x; sy = bo.y; }
     const g0 = H(sx, sy), t = new THREE.CanvasTexture(cv(name.replace("McDonald's ", ''))); t.encoding = THREE.sRGBEncoding;
     const board = new THREE.Mesh(new THREE.BoxGeometry(4.2, 1.3, .25), [pole, pole, pole, pole, new THREE.MeshStandardMaterial({ map: t, roughness: .6, emissive: L(0x330000) }), new THREE.MeshStandardMaterial({ map: t, roughness: .6, emissive: L(0x330000) })]);
@@ -2762,7 +2868,7 @@ function navPlan(r0, s0, k, big) { let ban = new Set(), p = navPlan0(r0, s0, k, 
   for (let t = 0; p && t < 4; t++) { const hp = p.hair; if (!hp) break; ban.add(hp); const q = navPlan0(r0, s0, k, big, ban); if (!q || q.cost > c0 * 1.25 + 400) break; p = q; }
   return p; }
 function navPlan0(r0, s0, k, big, ban) {
-  navBuild(); const P = PLACES[k], N = NAVG.nodes, A = NAVG.adj, i0 = aroutes.indexOf(r0); if (i0 < 0 || !P) return null;
+  navBuild(); siteGet(k); const P = PLACES[k] && PLACES[k].gate || PLACES[k], N = NAVG.nodes, A = NAVG.adj, i0 = aroutes.indexOf(r0); if (i0 < 0 || !P) return null;
   // goal: the nearest point of any auto road to the place
   let gi = -1, gs = 0, gd = 1e9; aroutes.forEach((r, i) => { if (big && r.len < 150) return; for (let q = 0; q < r.pts.length; q++) { const d = Math.hypot(r.pts[q][0] - P.x, r.pts[q][1] - P.y); if (d < gd) { gd = d; gi = i; gs = r.cum[q]; } } });
   if (gi < 0 || gd > 600) return null;
@@ -2797,19 +2903,58 @@ function planAt(d, out) {
     if (rem <= left || li === AP.plan.length - 1) { posOn(L.r, clamp(s + L.dir * Math.min(rem, Math.max(left, 0)), 0, L.r.len), out); if (L.dir < 0) out.h += Math.PI; return out; }
     rem -= Math.max(0, left); li++; s = AP.plan[li].s0; }
 }
-function apPlanStart() { AP.plan = null; AP.leg = 0; if (!route || route.done || !AP.r) return; const p = navPlan(AP.r, AP.s, route.to); if (p && p.length) { AP.plan = p; AP.leg = 0; AP.r = p[0].r; AP.dir = p[0].dir; try { NAV.t = 0; NAV.pts = []; } catch (_) {} } }
+// ---------- auto drive at the three stores with a real driving path (SITE): in by the driveway, round to the stop point, and out again by the way out ----------
+const siteWay = {}; // the path in game metres, one point a metre; e: the first point clear of the public road, stop: the place to park, r and s: the road the way in leaves
+function siteGet(k) { if (!SITE[k] || !PLACES[k] || !PLACES[k].inMap) return null; let w = siteWay[k]; if (w) return w.r ? w : null; const q = SITE[k]; w = siteWay[k] = { k, W: densify(q.lane, 1).map(p => siteW(q, p)), e: 0, stop: 0, x: 0, r: null, s: 0, o: null };
+  const off = ([x, y]) => { const n = nearest(segs, x, y, 1); return !n || n.d > n.s.w / 2 + 2; }, n = w.W.length; while (w.e < n - 1 && !off(w.W[w.e])) w.e++; w.x = n - 1; while (w.x > 0 && !off(w.W[w.x])) w.x--;
+  const [px, py] = siteW(q, q.stop); let bd = 1e9; w.W.forEach(([x, y], i) => { const d = Math.hypot(x - px, y - py); if (d < bd) { bd = d; w.stop = i; } });
+  const [gx, gy] = w.W[0], P = { x: 0, y: 0, h: 0 }; bd = 40; for (const r of aroutes) for (let i = 1; i < r.pts.length; i++) { const [ax, ay] = r.pts[i - 1], [bx, by] = r.pts[i], d = segDist({ ax, ay, bx, by }, gx, gy); if (d.d >= bd) continue; const s = r.cum[i - 1] + d.t * Math.hypot(bx - ax, by - ay); posOn(r, s, P); if (r.oneway && Math.cos(P.h - Math.atan2(w.W[6][1] - gy, w.W[6][0] - gx)) < 0) continue; bd = d.d; w.r = r; w.s = s; }
+  const out = w.W[n - 1], ho = Math.atan2(out[1] - w.W[n - 6][1], out[0] - w.W[n - 6][0]); bd = 40; for (const r of aroutes) for (let i = 1; i < r.pts.length; i++) { const [ax, ay] = r.pts[i - 1], [bx, by] = r.pts[i], d = segDist({ ax, ay, bx, by }, out[0], out[1]); if (d.d >= bd) continue; const s = r.cum[i - 1] + d.t * Math.hypot(bx - ax, by - ay); posOn(r, s, P); const dir = Math.cos(P.h - ho) >= 0 ? 1 : -1; if (r.oneway && dir < 0) continue; bd = d.d; w.o = { r, s, dir }; }
+  if (w.r) PLACES[k].gate = { x: gx, y: gy }; return w.r ? w : null; }
+const siteGoal = () => route && !route.done ? siteGet(route.to) : null;
+// the plan's last leg ends at the driveway itself, not at the nearest point of the map line
+function siteTrim(p) { const w = siteGoal(), L = w && p && p[p.length - 1]; if (!L || L.r !== w.r) return p; if (!L.r.oneway) L.dir = w.s >= L.s0 ? 1 : -1; else if (w.s < L.s0) return p; L.s1 = clamp(w.s + L.dir * 25, 0, L.r.len); return p; }
+const siteTurn = (x, y) => { const a = Math.atan2(y - S.y, x - S.x) - S.h; return Math.atan2(Math.sin(a), Math.cos(a)); };
+// slow down in time for the driveway
+function siteCap() { const w = siteGoal(); if (!w || AP.lane || (AP.plan && AP.r !== w.r)) return Infinity; const [x, y] = w.W[w.e], d = Math.hypot(x - S.x, y - S.y); return d > 260 || Math.abs(siteTurn(x, y)) > 1.9 ? Infinity : Math.sqrt(20 + 4.4 * Math.max(0, d - 18)); }
+// is another car about to use the road where the path meets it?
+const siteBusy = (x, y, far) => traffic.some(t => { if (t.under) return false; const dx = x - t.x, dy = y - t.y, d = Math.hypot(dx, dy); return d < 7 || (d < far && dx * Math.cos(t.h) + dy * Math.sin(t.h) > d * .8); });
+// true when the car stands on a store's ground: auto drive then takes it out along the path
+function siteLeave() { for (const k in SITE) { const w = siteGet(k); if (!w || Math.hypot(SITE[k].x - S.x, SITE[k].y - S.y) > 130) continue; let bi = -1, bd = 6; for (let i = w.e; i <= w.x; i++) { const d = Math.hypot(w.W[i][0] - S.x, w.W[i][1] - S.y) + (Math.abs(siteTurn(...w.W[Math.min(w.x, i + 6)])) > 1.6 ? 3 : 0); if (d < bd) { bd = d; bi = i; } } if (bi >= 0) { AP.lane = { w, i: bi, park: !!route && !route.done && route.to === k && bi < w.stop - 2 }; return true; } } return false; }
+function siteDrive(c) {
+  let l = AP.lane; if (!l) { const w = siteGoal(); if (!w || (AP.plan && AP.r !== w.r && AP.leg < AP.plan.length - 1)) return null; const [ex, ey] = w.W[w.e], d = Math.hypot(ex - S.x, ey - S.y); if (d > 32) return null;
+    const b = Math.abs(siteTurn(ex, ey)), [ax, ay] = w.W[0], same = Math.cos(Math.atan2(w.W[6][1] - ay, w.W[6][0] - ax) - S.h) > .3;
+    if (same ? !(d < 24 && b < 1.2) : !(d < 26 && b > .5 && b < 1.9)) return null;
+    let i = w.e; if (same) { let bd = 1e9; for (let j = 0; j <= w.e; j++) { const q = Math.hypot(w.W[j][0] - S.x, w.W[j][1] - S.y); if (q < bd) { bd = q; i = j; } } }
+    if (!same && traffic.some(t => { const dx = ex - t.x, dy = ey - t.y, q = Math.hypot(dx, dy); return !t.under && q < 45 && Math.cos(t.h - S.h) < -.3 && dx * Math.cos(t.h) + dy * Math.sin(t.h) > 0; })) return { gas: 0, brake: S.v > .4 ? .7 : 0, steer: 0 }; // turning across the road: wait for oncoming cars
+    l = AP.lane = { w, i, park: true }; }
+  const w = l.w, W = w.W, n = W.length, end = l.park ? w.stop : n - 1; if (l.park && (!route || route.done || route.to !== w.k)) l.park = false;
+  let bd = Math.hypot(W[l.i][0] - S.x, W[l.i][1] - S.y); for (let k = l.i + 1; k <= Math.min(end, l.i + 8); k++) { const d = Math.hypot(W[k][0] - S.x, W[k][1] - S.y); if (d < bd) { bd = d; l.i = k; } }
+  if (bd > 32) { AP.lane = null; return null; }
+  const left = end - l.i, v = Math.abs(S.v);
+  if (l.park && left < 2) { if (v < .3) { AP.lane = null; AP.parking = false; route.done = true; const secs = (performance.now() - route.t0) / 1000; toast('Parked at ' + PLACES[w.k].name + ' after ' + Math.floor(secs / 60) + ' min ' + Math.round(secs % 60) + ' s', 5); setAuto(false); S.v = 0; } return { gas: 0, brake: S.v > .2 ? .8 : 0, steer: 0 }; }
+  if (!l.park && l.i > w.x) { const f = apFind(); if (f) { AP.lane = null; AP.r = f.r; AP.s = f.s; AP.dir = f.dir; apPlanStart(); return null; } if (left < 2) { AP.lane = null; return null; } }
+  const T = W[Math.min(n - 1, l.i + 5)], F = W[Math.min(n - 1, l.i + 10)], a = siteTurn(T[0], T[1]), bend = Math.abs(Math.atan2(Math.sin(Math.atan2(F[1] - T[1], F[0] - T[0]) - S.h), Math.cos(Math.atan2(F[1] - T[1], F[0] - T[0]) - S.h)));
+  let vt = bend > .35 || Math.abs(a) > .5 ? 2.8 : 5; if (l.park) vt = Math.min(vt, Math.max(.9, left * .5));
+  if (!l.park && l.i <= w.x && w.x - l.i < 5 && siteBusy(W[Math.min(n - 1, w.x + 4)][0], W[Math.min(n - 1, w.x + 4)][1], 40)) vt = 0; // give way before the road
+  const fx = Math.cos(S.h), fy = Math.sin(S.h); if (l.i > w.e && l.i < w.x) for (const t of traffic) { const dx = t.x - S.x, dy = t.y - S.y, ah = dx * fx + dy * fy; if (!t.under && ah > 0 && ah < 9 && Math.abs(dx * fy - dy * fx) < 1.8) vt = 0; }
+  const want = Math.abs(a) > 1.3 ? Math.sign(a) * 9 : Math.atan(2 * (c.ax - c.rx) * Math.sin(a) / Math.max(4, Math.hypot(T[0] - S.x, T[1] - S.y))), maxS = c.steer / (1 + v / 12), dv = vt - S.v;
+  return { gas: dv > 0 ? clamp(dv / 2, .15, 1) : 0, brake: dv < -.5 && S.v > .3 ? clamp(-dv / 4, 0, 1) : 0, steer: clamp(want / maxS, -1, 1) }; }
+function apPlanStart() { AP.plan = null; AP.leg = 0; if (!route || route.done || !AP.r) return; const p = siteTrim(navPlan(AP.r, AP.s, route.to)); if (p && p.length) { AP.plan = p; AP.leg = 0; AP.r = p[0].r; AP.dir = p[0].dir; try { NAV.t = 0; NAV.pts = []; } catch (_) {} } }
 
 // ---------- route guidance: a line on the map and the next turn, like a phone navigation app ----------
 const NAV = { pts: [], turns: [], at: 0, t: 0, off: 0, P: { x: 0, y: 0, h: 0 } };
 function navReplan() {
   NAV.pts = []; NAV.turns = []; NAV.at = 0; if (!route || route.done) return;
-  let plan = null; // on auto drive the map shows the way the car is actually taking
-  if (S.auto && AP.plan && AP.plan[AP.leg] && AP.plan[AP.leg].r === AP.r) { plan = AP.plan.slice(AP.leg).map(L => ({ ...L })); plan[0].s0 = AP.s; }
+  let plan = null, lead = []; const w0 = siteGoal(), L0 = AP.lane; // at a store with a driving path the line runs along it
+  if (L0) { lead = L0.w.W.slice(L0.i, L0.park ? L0.w.stop + 1 : undefined); if (!L0.park) { const o = L0.w.o, sd = AP.dir; if (o) { AP.dir = o.dir; plan = navPlan(o.r, o.s, route.to); AP.dir = sd; } } }
+  // on auto drive the map shows the way the car is actually taking
+  else if (S.auto && AP.plan && AP.plan[AP.leg] && AP.plan[AP.leg].r === AP.r) { plan = AP.plan.slice(AP.leg).map(L => ({ ...L })); plan[0].s0 = AP.s; }
   else { const f = apFind(); if (!f) return; const sd = AP.dir; AP.dir = f.dir; plan = navPlan(f.r, f.s, route.to); AP.dir = sd; }
-  if (!plan) return;
-  const pts = []; const q = NAV.P;
+  if (!plan && !L0) return; if (!plan) plan = [];
+  const pts = []; const q = NAV.P; lead.forEach((p, i) => { if (i % 4 === 0) pts.push([p[0], p[1], 0]); });
   plan.forEach((L, li) => { const n = Math.max(1, Math.ceil(Math.abs(L.s1 - L.s0) / 12)); for (let k = 0; k <= n; k++) { posOn(L.r, L.s0 + (L.s1 - L.s0) * k / n, q); pts.push([q.x, q.y, li]); } });
-  const P = PLACES[route.to]; pts.push([P.x, P.y, plan.length]);
+  const P = PLACES[route.to]; if (w0) { if (!L0 || !L0.park) for (let i = 0; i <= w0.stop; i += 4) pts.push([w0.W[i][0], w0.W[i][1], plan.length]); pts.push([...w0.W[w0.stop], plan.length]); } else pts.push([P.x, P.y, plan.length]);
   const cum = [0]; for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
   // a turn wherever the heading 30 m before and after a point differs by more than 35 degrees
   const hAt = (i, d) => { let j = i; const c0 = cum[i]; if (d > 0) { while (j < pts.length - 1 && cum[j] - c0 < d) j++; return Math.atan2(pts[j][1] - pts[i][1], pts[j][0] - pts[i][0]); } while (j > 0 && c0 - cum[j] < -d) j--; return Math.atan2(pts[i][1] - pts[j][1], pts[i][0] - pts[j][0]); };
@@ -2848,8 +2993,9 @@ function tripCheck() { if (!route || route.done) return; const P = PLACES[route.
 function tripDone(P) { route.done = true; AP.arrive = false; const secs = (performance.now() - route.t0) / 1000; toast('You reached ' + P.name + ' in ' + Math.floor(secs / 60) + ' min ' + Math.round(secs % 60) + ' s', 5); }
 function apNext() { const r0 = AP.r; posOn(r0, AP.dir > 0 ? r0.len : 0, apP); const hEnd = AP.dir > 0 ? apP.h : apP.h + Math.PI; let best = null; for (const r of aroutes) { if (r === r0) continue; for (const [s, dir] of [[0, 1], [r.len, -1]]) { if (r.oneway && dir < 0) continue; posOn(r, s, apQ); const d = Math.hypot(apQ.x - apP.x, apQ.y - apP.y); if (d > 30) continue; const hq = dir > 0 ? apQ.h : apQ.h + Math.PI, dh = Math.abs(Math.atan2(Math.sin(hq - hEnd), Math.cos(hq - hEnd))), sc = d + dh * 25; if (dh < 1.7 && (!best || sc < best.sc)) best = { r, s, dir, sc }; } } return best; }
 function setAuto(on, quiet) {
-  AP.arrive = false; AP.lostT = 0; AP.noPlanT = 0; AP.backT = 0; AP.stuckT = 0; AP.farD = 0;
-  if (on) { const f = apFind(); if (!f) { toast('Auto drive works on the main roads. Drive onto one first.'); on = false; } else { AP.r = f.r; AP.s = f.s; AP.dir = f.dir; apPlanStart(); cruiseOff(); toast('Auto drive on. Brake or steer to take over.'); } }
+  AP.arrive = false; AP.lane = null; AP.lostT = 0; AP.noPlanT = 0; AP.backT = 0; AP.stuckT = 0; AP.farD = 0;
+  if (on && siteLeave()) { cruiseOff(); toast('Auto drive on. Brake or steer to take over.'); }
+  else if (on) { const f = apFind(); if (!f) { toast('Auto drive works on the main roads. Drive onto one first.'); on = false; } else { AP.r = f.r; AP.s = f.s; AP.dir = f.dir; apPlanStart(); cruiseOff(); toast('Auto drive on. Brake or steer to take over.'); } }
   else if (S.auto && !quiet) toast('Auto drive off');
   S.auto = on; $('bAuto').setAttribute('aria-pressed', on); $('iAuto').classList.toggle('on', on);
 }
@@ -2869,7 +3015,8 @@ function autoPilot(c, depth = 0) {
   if (a.gas > .2 && Math.abs(S.v) < .3 && !AP.parking) { if ((AP.stuckT = (AP.stuckT || 0) + 1 / 60) > 2) { AP.stuckT = 0; const fx = Math.cos(S.h), fy = Math.sin(S.h); /* only when nothing is behind: a car within 25 m behind and 4 m to the side means wait */ if (!traffic.some(t => { const dx = t.x - S.x, dy = t.y - S.y, ah = dx * fx + dy * fy; return ah < 0 && ah > -25 && Math.abs(dx * fy - dy * fx) < 4; })) AP.backT = 1.6; AP.backS = Math.abs(a.steer) > .2 ? Math.sign(a.steer) : 1; } } else AP.stuckT = 0;
   return a; }
 function autoPilotCore(c, depth = 0) {
-  if (route && !route.done && PLACES[route.to] && PLACES[route.to].park && (!AP.plan || AP.leg >= AP.plan.length - 1 || AP.parking)) { const P = PLACES[route.to].park, d = Math.hypot(P.x - S.x, P.y - S.y); if (AP.parking || d < 60) return apPark(c, P, d); }
+  const sd = siteDrive(c); if (sd) return sd;
+  if (route && !route.done && PLACES[route.to] && PLACES[route.to].park && !siteGoal() && (!AP.plan || AP.leg >= AP.plan.length - 1 || AP.parking)) { const P = PLACES[route.to].park, d = Math.hypot(P.x - S.x, P.y - S.y); if (AP.parking || d < 60) return apPark(c, P, d); }
   const r = AP.r; let bs = AP.s, bd = 1e9;
   for (let q = -10; q <= 30; q += 1.5) { const s = AP.s + q * AP.dir; if (s < 0 || s > r.len) continue; posOn(r, s, apP); const d = Math.hypot(apP.x - S.x, apP.y - S.y); if (d < bd) { bd = d; bs = s; } }
   AP.s = bs;
@@ -2897,7 +3044,7 @@ function apSteer(c, r, h, sample, kmax, uturn) { if (!r.oneway) AP.lt = AP.arriv
   let vt = Math.min(open, c.vmax * .92), turn = 0;
   for (let k = 1; k <= kmax * 2; k++) { sample(k * 6, apQ); const hk = apQ.h; turn = Math.max(turn, Math.abs(Math.atan2(Math.sin(hk - h), Math.cos(hk - h))) / Math.max(12, k * 6)); }
   if (turn > 1e-3) vt = Math.min(vt, Math.sqrt((r.w <= 8 ? 2.3 : 3.3) / turn)); // narrow streets: slower into tight corners so the car stays on its side
-  if (AP.capV < vt) vt = AP.capV;
+  if (AP.capV < vt) vt = AP.capV; vt = Math.min(vt, siteCap());
   if (curWx > 1) vt *= .85;
   const fx = Math.cos(S.h), fy = Math.sin(S.h);
   // driver assist, the way real ADAS does it: every car is placed in a lane by where it sits across the road ahead (not by our nose),
