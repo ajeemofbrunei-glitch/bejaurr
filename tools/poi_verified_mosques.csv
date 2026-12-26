@@ -1,0 +1,15 @@
+# Mosques confirmed by two sources (a published mosque list and OpenStreetMap, positions within 150 m) that OpenStreetMap leaves out of the landmark read,
+# from the geographic audit of 26 Dec 2026. Positions are OpenStreetMap's (ODbL 1.0), in game metres.
+kind,name,x,y,district,osm
+mosque,Masjid Utama Mohammad Salleh,83585,-11352,Temburong,Masjid Utama Mohammad Salleh way 397736271
+mosque,Masjid Setia Ali,82533,-46894,Brunei-Muara,Masjid Setia Ali way 509796715
+mosque,Masjid Kampong Belais,80362,-7462,Temburong,Masjid Kampong Belais way 549567416
+mosque,Masjid Rancangan Perumahan Negara Kampung Rataie,82590,-5883,Temburong,Masjid Rancangan Perumahan Negara Kampung Rataie way 469014208
+mosque,Masjid Kg. Batu Marang,79411,-41650,Brunei-Muara,(unnamed) way 465884501
+mosque,Masjid Kg. Kapok,80667,-46054,Brunei-Muara,(unnamed) way 499265405
+mosque,Masjid Rancangan Perumahan Negara Kg Perpindahan Serasa,81529,-44011,Brunei-Muara,Masjid Rancangan Perumahan Negara Kg Perpindahan Serasa way 479871297
+mosque,Masjid Kampong Batu Apoi,87953,-12128,Temburong,Masjid Kampong Batu Apoi way 319719996
+mosque,Masjid Pengiran Haji Abu Bakar,81459,-4870,Temburong,Masjid Pengiran Haji Abu Bakar way 469014024
+mosque,Masjid Kampong Labu Estate,96341,-17541,Temburong,Masjid Kampong Labu Estate way 490912494
+mosque,Masjid Kampong Puni,80375,-9347,Temburong,Masjid Kampong Puni way 549567417
+mosque,Balai Ibadat Kampong Sibut,87688,-882,Temburong,Balai Ibadat Kampong Sibut node 5308524470
