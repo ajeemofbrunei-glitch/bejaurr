@@ -586,7 +586,7 @@ const liftHere = (x, y, h) => { if (!OVER.length) return 0; const ch = Math.cos(
 // the deck under a point, whichever way the car faces: its height above the ground, and its centre line
 const deckSeg = (x, y) => { let best = null, bl = 0; for (const sg of segs.near(x, y, 0)) { if (!sg.wid.lift) continue; const q = segDist(sg, x, y); if (q.d > sg.w / 2 + .3) continue; const l = liftOf(sg.wid, x, y); if (l > bl) { bl = l; best = sg; } } return best; };
 const deckLift = (x, y) => { let bl = 0; for (const sg of segs.near(x, y, 0)) { if (!sg.wid.lift) continue; if (segDist(sg, x, y).d > sg.w / 2 + .3) continue; bl = Math.max(bl, liftOf(sg.wid, x, y)); } return bl; };
-const inWater = (x, y) => { for (const sg of wsegs.near(x, y, 1)) if (segDist(sg, x, y).d < sg.w / 2 - 2) return true; for (const w of SEABR) { const sg = w.p; for (let i = 1; i < sg.length; i += 1) { const ax = sg[i - 1][0], ay = sg[i - 1][1], bx = sg[i][0], by = sg[i][1]; if (Math.min(ax, bx) - 400 > x || Math.max(ax, bx) + 400 < x || Math.min(ay, by) - 400 > y || Math.max(ay, by) + 400 < y) continue; const q = segDist({ ax, ay, bx, by }, x, y); if (q.d < 300 && liftOf(w, q.px, q.py) > 4) return true; } } return false; };
+const inWater = (x, y) => { for (const P of waterPolys) if (x >= P.bb[0] && x <= P.bb[2] && y >= P.bb[1] && y <= P.bb[3] && inPoly(x, y, P)) return true; const r = nearest(wsegs, x, y); return !!(r && r.d < 6); }; // not the beach: the shore stops a car before the open sea
 const boxes = BLD.map(([x, y, w, d, a100]) => { const a = a100 / 100, c = Math.cos(a), s = Math.sin(a); const b = { x, y, hw: w / 2, hd: d / 2, a, c, s, w, d }; const r = Math.hypot(w, d) / 2; bgrid.add(b, x - r, y - r, x + r, y + r); return b; });
 const inBox = (b, x, y, pad) => { const dx = x - b.x, dy = y - b.y, u = dx * b.c + dy * b.s, v = -dx * b.s + dy * b.c; return Math.abs(u) < b.hw + pad && Math.abs(v) < b.hd + pad; };
 // keep every building wall at least 5 m from the edge of any road: the map's boxes are drawn round each footprint and often reach
@@ -2837,14 +2837,16 @@ function autoPilotCore(c, depth = 0) {
     if (Math.abs(S.v) < .4) { toast('Auto drive stopped: no road it knows here'); setAuto(false, true); } return { gas: 0, brake: .6, steer: 0 }; }
   // on a trip with no planned way (none found yet, or lost), try again every few seconds so the directions come back
   if (route && !route.done && !AP.plan && depth === 0 && (AP.noPlanT = (AP.noPlanT || 0) + 1 / 60) > 3) { AP.noPlanT = 0; apPlanStart(); if (AP.plan) return autoPilotCore(c, depth + 1); if (!AP.toldNoPlan) { AP.toldNoPlan = true; toast('No road route found to ' + PLACES[route.to].name + ' from here yet. Driving on to find one.', 4); } }
-  const v = Math.max(0, S.v), la = 7 + v * .8; let st = AP.s + AP.dir * la, uturn = false;
+  AP.capV = Infinity; const v = Math.max(0, S.v), la = 7 + v * .8; let st = AP.s + AP.dir * la, uturn = false;
   if (AP.plan) { const L = AP.plan[AP.leg]; if (L.r !== r) AP.plan = null; else if ((L.s1 - AP.s) * L.dir < 3 || (posOn(r, L.s1, apQ), Math.hypot(apQ.x - S.x, apQ.y - S.y) < 5.5)) { if (AP.leg < AP.plan.length - 1 && depth < 3) { AP.leg++; const nx = AP.plan[AP.leg]; AP.r = nx.r; AP.s = nx.s0; AP.dir = nx.dir; return autoPilotCore(c, depth + 1); } AP.plan = null; } }
   if (AP.plan) return apDrive(c, r, v, la);
   if (st > r.len || st < 0) { const nx = apNext(); if (nx && depth < 2 && Math.abs((AP.dir > 0 ? r.len : 0) - AP.s) < 25) { AP.r = nx.r; AP.s = nx.s; AP.dir = nx.dir; return autoPilotCore(c, depth + 1); } if (Math.abs((AP.dir > 0 ? r.len : 0) - AP.s) < 6) { if (r.oneway) { const f = apFindFrom(r); if (f && depth < 2) { AP.r = f.r; AP.s = f.s; AP.dir = f.dir; return autoPilotCore(c, depth + 1); } if (Math.abs(S.v) < .4) { toast('Auto drive stopped at the end of this road'); setAuto(false, true); } return { gas: 0, brake: .6, steer: 0 }; } AP.dir = -AP.dir; uturn = true; } st = clamp(st, 0, r.len); }
+  // driving free (no planned way): slow down before the end of the street for the turn onto the next one, which the bend check cannot see
+  AP.capV = Infinity; { const toEnd = AP.dir > 0 ? r.len - AP.s : AP.s; if (toEnd < 90) { if (AP.nxFor !== r || AP.nxDir !== AP.dir) { AP.nxFor = r; AP.nxDir = AP.dir; AP.nxC = apNext(); } const nq = AP.nxC; if (nq) { posOn(r, AP.dir > 0 ? r.len : 0, apQ); const h1 = AP.dir > 0 ? apQ.h : apQ.h + Math.PI; posOn(nq.r, clamp(nq.s + nq.dir * 8, 0, nq.r.len), apQ); const h2 = nq.dir > 0 ? apQ.h : apQ.h + Math.PI, dh = Math.abs(Math.atan2(Math.sin(h2 - h1), Math.cos(h2 - h1))); if (dh > .25) { const vc = Math.sqrt((r.w <= 8 ? 2.3 : 3.3) * 12 / dh); AP.capV = Math.sqrt(vc * vc + 2 * 3.5 * Math.max(0, toEnd - 4)); } } } }
   posOn(r, st, apP); const h = AP.dir > 0 ? apP.h : apP.h + Math.PI;
   return apSteer(c, r, h, (d, out) => { posOn(r, clamp(AP.s + AP.dir * d, 0, r.len), out); if (AP.dir < 0) out.h += Math.PI; return out; }, 5, uturn);
 }
-function apSteer(c, r, h, sample, kmax, uturn) { if (!r.oneway) AP.lt = AP.arrive ? r.w / 2 - 1.3 : r.w / 4; else if (AP.lt > 2 || AP.lt < -3) AP.lt = 1.375; if (AP.lo === null) AP.lo = AP.lt; AP.lo += clamp(AP.lt - AP.lo, -1.15 / 60, 1.15 / 60) * (r.oneway ? 1 : 30); const lane = AP.lo;
+function apSteer(c, r, h, sample, kmax, uturn) { if (!r.oneway) AP.lt = AP.arrive ? Math.max(r.w / 4, r.w / 2 - 2.1) : r.w / 4; else if (AP.lt > 2 || AP.lt < -3) AP.lt = 1.375; if (AP.lo === null) AP.lo = AP.lt; AP.lo += clamp(AP.lt - AP.lo, -1.15 / 60, 1.15 / 60) * (r.oneway ? 1 : 30); const lane = AP.lo;
   const tx = apP.x + Math.sin(h) * lane, ty = apP.y - Math.cos(h) * lane;
   const a0 = Math.atan2(ty - S.y, tx - S.x) - S.h, a = Math.atan2(Math.sin(a0), Math.cos(a0)), dist = Math.max(4, Math.hypot(tx - S.x, ty - S.y));
   // a target behind the car (sin near 0) would give no steer at all: turn fully toward it instead
@@ -2853,6 +2855,7 @@ function apSteer(c, r, h, sample, kmax, uturn) { if (!r.oneway) AP.lt = AP.arriv
   let vt = Math.min(open, c.vmax * .92), turn = 0;
   for (let k = 1; k <= kmax * 2; k++) { sample(k * 6, apQ); const hk = apQ.h; turn = Math.max(turn, Math.abs(Math.atan2(Math.sin(hk - h), Math.cos(hk - h))) / Math.max(12, k * 6)); }
   if (turn > 1e-3) vt = Math.min(vt, Math.sqrt((r.w <= 8 ? 2.3 : 3.3) / turn)); // narrow streets: slower into tight corners so the car stays on its side
+  if (AP.capV < vt) vt = AP.capV;
   if (curWx > 1) vt *= .85;
   const fx = Math.cos(S.h), fy = Math.sin(S.h);
   // driver assist, the way real ADAS does it: every car is placed in a lane by where it sits across the road ahead (not by our nose),
@@ -3567,12 +3570,12 @@ function physics(dt) {
   // raised decks (the Temburong Bridge, flyovers): the side walls are solid. Driving into one is a crash and the car stays on the deck, never a drop into the sea
   { const l0 = deckLift(S.x, S.y); if (l0 > 2.5 && deckLift(nx, ny) < l0 - 2) { const g = deckSeg(S.x, S.y);
       if (g) { const dx = g.bx - g.ax, dy = g.by - g.ay, dl = Math.hypot(dx, dy) || 1, ux = dx / dl, uy = dy / dl, mx = nx - S.x, my = ny - S.y, along = mx * ux + my * uy;
-        const f = Math.abs(Math.sin(Math.atan2(uy, ux) - S.h)); nx = S.x + ux * along * .5; ny = S.y + uy * along * .5; // slide along the wall, pushed back onto the deck
+        const f = Math.abs(Math.sin(Math.atan2(uy, ux) - S.h)); nx = S.x + ux * along * .5; ny = S.y + uy * along * .5; { const q = segDist(g, nx, ny), lim = g.w / 2 - 1.3; if (q.d > lim) { const k = lim / q.d; nx = q.px + (nx - q.px) * k; ny = q.py + (ny - q.py) * k; } } // slide along the wall, pushed back inside it
         if (f > .25 && Math.abs(S.v) > 5) accident(Math.abs(S.v) * Math.max(f, .5), 'the bridge wall'); else if (Math.abs(S.v) > 2) bump();
         S.v *= f > .25 ? .25 : .7; const rh = Math.cos(Math.atan2(uy, ux) - S.h) >= 0 ? Math.atan2(uy, ux) : Math.atan2(uy, ux) + Math.PI; S.h += Math.atan2(Math.sin(rh - S.h), Math.cos(rh - S.h)) * .5; cruiseOff(); } } }
   // a car that still ends up in the water (a river, or the sea beside the bridge) is wrecked and put back where it last was on the road
   { const rr = nearest(segs, nx, ny), onRd = rr && rr.d < rr.s.w / 2 + 1; if (onRd && Math.abs(S.v) > 1) { if ((S.safeT = (S.safeT || 0) + dt) > .8) { S.safeT = 0; S.safe = { x: S.x, y: S.y, h: S.h }; } }
-    else if (!onRd && inWater(nx, ny)) { const v = Math.abs(S.v); S.v = 0; S.dmg = 1; if (S.safe) { nx = S.safe.x; ny = S.safe.y; S.h = S.safe.h; } if (S.auto) setAuto(false, true); cruiseOff(); toast('The car went into the water and is wrecked. It has been put back on the road.', 5); if (ACC.t <= 0) accident(Math.max(v, 8), 'the water'); } }
+    else if (!onRd && inWater(nx, ny)) { const v = Math.abs(S.v); S.v = 0; S.dmg = 1; if (S.safe && Math.hypot(S.safe.x - nx, S.safe.y - ny) < 400) { nx = S.safe.x; ny = S.safe.y; S.h = S.safe.h; } else { S.x = nx; S.y = ny; backToRoad(); nx = S.x; ny = S.y; S.dmg = 1; } if (S.auto) setAuto(false, true); cruiseOff(); toast('The car went into the water and is wrecked. It has been put back on the road.', 5); if (ACC.t <= 0) accident(Math.max(v, 8), 'the water'); } }
   const cy = coastY(nx) + 4; if (ny < cy) { ny = cy; S.v *= .9; }
   nx = clamp(nx, WB.x0 + 50, WB.x1 - 50); ny = Math.min(WB.y1 - 50, ny);
   S.trip += Math.hypot(nx - S.x, ny - S.y); S.x = nx; S.y = ny;

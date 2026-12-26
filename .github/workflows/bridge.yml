@@ -3,7 +3,7 @@ on:
   push:
     branches: [smoke]
     paths: ['.github/workflows/bridge.yml']
-# run 17
+# run 18
 permissions:
   contents: write
 jobs:
@@ -16,7 +16,7 @@ jobs:
         with:
           node-version: 22
       - run: npm i playwright@1.49.1 && npx playwright install --with-deps chromium
-      - run: (python3 -m http.server 8000 >/dev/null 2>&1 &) && sleep 2 && RUNS="at=77450,-35700,1.753&packs=all&slow|at=77450,-35700,1.753&camera=high&packs=all&slow|at=77425,-35560,1.753&packs=all&slow|at=77300,-35560,0.62&packs=all&slow|at=77300,-35560,0.62&camera=high&packs=all&slow|at=77700,-35300,0.82&packs=all&slow" node tools/smoke.mjs
+      - run: (python3 -m http.server 8000 >/dev/null 2>&1 &) && sleep 2 && RUNS="at=77386,-35726,2.155&packs=all&slow|at=77358,-35573,1.352&packs=all&slow|at=77358,-35573,1.352&camera=high&packs=all&slow|at=77268,-35493,2.944&packs=all&slow|at=77318,-35560,0.598&packs=all&slow|at=77318,-35560,0.598&camera=high&packs=all&slow" node tools/smoke.mjs
       - name: Keep the pictures on the test branch
         run: |
           D=shots/b$GITHUB_RUN_NUMBER; mkdir -p $D && cp shot-*.png $D/
