@@ -1,0 +1,221 @@
+{
+ "summary": {
+  "roads": 1897,
+  "points": 26092,
+  "km": 1176.2,
+  "joints": 3163,
+  "junctions": 1793,
+  "links": 6704,
+  "oneWay": 280,
+  "bridges": 105,
+  "tunnels": 0,
+  "rules": 19
+ },
+ "tests": [
+  {
+   "test": "Every shared map point joins its roads",
+   "checked": 2125,
+   "wrong": 0,
+   "examples": [],
+   "note": ""
+  },
+  {
+   "test": "No road is joined where the map gives no shared point",
+   "checked": 26092,
+   "wrong": 0,
+   "examples": [],
+   "note": ""
+  },
+  {
+   "test": "Every road can be driven the way the map says, and only that way",
+   "checked": 50498,
+   "wrong": 0,
+   "examples": [],
+   "note": "| one-way roads: 280"
+  },
+  {
+   "test": "Roads that cross without a shared point stay apart at the crossing",
+   "checked": 14,
+   "wrong": 0,
+   "examples": [],
+   "note": ""
+  },
+  {
+   "test": "At each such crossing the map says which road is on top",
+   "checked": 14,
+   "wrong": 0,
+   "examples": [],
+   "note": ""
+  },
+  {
+   "test": "The live game's unjoined junctions are joined now",
+   "checked": 50,
+   "wrong": 0,
+   "examples": [],
+   "note": "| 47 sure, 3 unclear in the audit"
+  },
+  {
+   "test": "The live game's wrong joins are gone",
+   "checked": 5,
+   "wrong": 0,
+   "examples": [],
+   "note": ""
+  },
+  {
+   "test": "The live game's wrong directions are right now",
+   "checked": 118,
+   "wrong": 0,
+   "examples": [],
+   "note": "| 17 km"
+  },
+  {
+   "test": "Every public road that the live game is missing here is in the graph",
+   "checked": 1177,
+   "wrong": 0,
+   "examples": [],
+   "note": "| 856 km"
+  },
+  {
+   "test": "Two area files join at their shared points into the same graph as one file",
+   "checked": 6704,
+   "wrong": 0,
+   "examples": [],
+   "note": "| roads in each half: 1897 and 0"
+  },
+  {
+   "test": "Faults put in on purpose are all caught",
+   "checked": 36,
+   "wrong": 0,
+   "examples": [],
+   "note": ""
+  }
+ ],
+ "crossings": [
+  {
+   "a": 285167101,
+   "b": 285167103,
+   "x": 39759.78924913072,
+   "y": -23783.621708486044,
+   "la": 1,
+   "lb": 0,
+   "known": true
+  },
+  {
+   "a": 285167102,
+   "b": 285167103,
+   "x": 39760.77706587852,
+   "y": -23770.988052185276,
+   "la": 1,
+   "lb": 0,
+   "known": true
+  },
+  {
+   "a": 492596222,
+   "b": 1042595565,
+   "x": 53087.90225658896,
+   "y": -32705.124204077394,
+   "la": 0,
+   "lb": 1,
+   "known": true
+  },
+  {
+   "a": 492596222,
+   "b": 1042595567,
+   "x": 53101.44290965468,
+   "y": -32705.695807630826,
+   "la": 0,
+   "lb": 1,
+   "known": true
+  },
+  {
+   "a": 406119743,
+   "b": 406119764,
+   "x": 31348.360397176617,
+   "y": -15319.723448877994,
+   "la": 0,
+   "lb": 1,
+   "known": true
+  },
+  {
+   "a": 406119743,
+   "b": 664528623,
+   "x": 31356.722167403623,
+   "y": -15322.212471391264,
+   "la": 0,
+   "lb": 1,
+   "known": true
+  },
+  {
+   "a": 406119764,
+   "b": 528672453,
+   "x": 31339.41332169859,
+   "y": -15339.62019434537,
+   "la": 1,
+   "lb": 0,
+   "known": true
+  },
+  {
+   "a": 406119764,
+   "b": 528672457,
+   "x": 31334.747707195187,
+   "y": -15349.995712519012,
+   "la": 1,
+   "lb": 0,
+   "known": true
+  },
+  {
+   "a": 406119764,
+   "b": 655981282,
+   "x": 31344.16910306384,
+   "y": -15329.04416069558,
+   "la": 1,
+   "lb": 0,
+   "known": true
+  },
+  {
+   "a": 528672453,
+   "b": 664528623,
+   "x": 31347.70558936232,
+   "y": -15342.159217777606,
+   "la": 0,
+   "lb": 1,
+   "known": true
+  },
+  {
+   "a": 528672457,
+   "b": 664528623,
+   "x": 31342.943119281557,
+   "y": -15352.694897992236,
+   "la": 0,
+   "lb": 1,
+   "known": true
+  },
+  {
+   "a": 655981282,
+   "b": 664528623,
+   "x": 31352.513273188822,
+   "y": -15331.52351434847,
+   "la": 0,
+   "lb": 1,
+   "known": true
+  },
+  {
+   "a": 492596223,
+   "b": 1042595567,
+   "x": 53097.64639973905,
+   "y": -32695.121824458398,
+   "la": 0,
+   "lb": 1,
+   "known": true
+  },
+  {
+   "a": 492596223,
+   "b": 1042595565,
+   "x": 53084.323015382965,
+   "y": -32694.68817895186,
+   "la": 0,
+   "lb": 1,
+   "known": true
+  }
+ ]
+}

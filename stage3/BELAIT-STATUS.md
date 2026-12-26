@@ -46,3 +46,6 @@ It is live. To go back, put the files of 538a326 back with a new commit, or open
 
 ## Next
 Tutong, then the rest of Brunei-Muara, then Temburong. Run the check for open road ends at the edge before every release: a moved edge cut the coast highway once.
+
+## Correction, 27 December 2026
+The trip test used for this milestone did not update which road the car was on, as the game does. After correcting it, Kuala Belait to Seria and back, and Kuala Belait or Seria to Jerudong Park and back, all arrived again (with Tutong's roads on).

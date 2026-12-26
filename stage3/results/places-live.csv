@@ -1,0 +1,21 @@
+district,place,game x,game y,metres to nearest rebuilt road point,that road,result,km there from the start town,km back,place taken from
+Tutong,Pekan Tutong,37946,-22299,9101,no name in the map,outside the rebuilt roads,,,OpenStreetMap place point
+Tutong,Sengkarai,36404,-22090,7695,no name in the map,outside the rebuilt roads,,,OpenStreetMap place point
+Tutong,Telisai,27239,-14452,27,no name in the map,outside the rebuilt roads,,,OpenStreetMap place point
+Tutong,Lamunin,44150,-8470,15234,Lebuhraya Telisai–Lumut,outside the rebuilt roads,,,OpenStreetMap place point
+Tutong,Kiudang,46585,-15300,16605,no name in the map,outside the rebuilt roads,,,OpenStreetMap place point
+Tutong,Tanjong Maya,38550,-15954,8571,no name in the map,outside the rebuilt roads,,,OpenStreetMap place point
+Tutong,Bukit Bendera,38268,-23121,9814,no name in the map,outside the rebuilt roads,,,OpenStreetMap place point
+Belait,Kuala Belait,-13790,2266,63,Jalan Bunga Simpur,"rebuilt, can be driven to and back",0.3,0.3,OpenStreetMap place point
+Belait,Seria,1406,-1013,9,Jalan Sultan Omar Ali,"rebuilt, can be driven to and back",20.0,20.0,OpenStreetMap place point
+Belait,Panaga,-3497,454,3,Jalan Tengah,"rebuilt, can be driven to and back",11.3,11.3,OpenStreetMap place point
+Belait,Mumong,-7354,2220,58,Simpang 50-14,"rebuilt, can be driven to and back",9.3,7.8,OpenStreetMap place point
+Belait,Lumut,13827,-6118,46,Jalan Kecil Lumut-Singai Bakong,"rebuilt, can be driven to and back",34.2,36.1,OpenStreetMap place point
+Belait,Sungai Liang,19748,-8000,44,Seria Bypass,"rebuilt, can be driven to and back",38.3,38.4,OpenStreetMap place point
+Belait,Sungai Tujoh,-26717,2172,9327,Jalan Kampung Teraban,outside the rebuilt roads,,,OpenStreetMap place point
+Belait,Labi,11278,35510,21752,Jalan Mumong,outside the rebuilt roads,,,southern end of Jalan Labi (no village point in the map)
+Belait,Kuala Balai,413,16665,1,Jalan Mumong,outside the rebuilt roads,,,"far end of Jalan Mumong, the road to Kuala Balai (no village point in the map)"
+Belait,Rasau,-15748,3068,0,Jalan Rasau-Teraban,"rebuilt, can be driven to and back",12.4,12.2,Jalan Rasau-Teraban (no place point in the map)
+Temburong,Bangar,83769,-11350,5259,Jalan Labu,outside the rebuilt roads,,,OpenStreetMap place point
+Temburong,Puni,80919,-10172,8339,Jalan Labu,outside the rebuilt roads,,,OpenStreetMap place point
+Temburong,Labu,96252,-17575,32,no name in the map,outside the rebuilt roads,,,OpenStreetMap place point

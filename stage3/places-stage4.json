@@ -1,0 +1,145 @@
+{
+ "source": "Place points: OpenStreetMap contributors (ODbL), through Overture Maps release 2026-12-16.0",
+ "places": [
+  {
+   "district": "Tutong",
+   "place": "Pekan Tutong",
+   "lon": 114.65948,
+   "lat": 4.80667,
+   "by": "OpenStreetMap place point"
+  },
+  {
+   "district": "Tutong",
+   "place": "Sengkarai",
+   "lon": 114.64558,
+   "lat": 4.80478,
+   "by": "OpenStreetMap place point"
+  },
+  {
+   "district": "Tutong",
+   "place": "Telisai",
+   "lon": 114.56298,
+   "lat": 4.7357,
+   "by": "OpenStreetMap place point"
+  },
+  {
+   "district": "Tutong",
+   "place": "Lamunin",
+   "lon": 114.71539,
+   "lat": 4.6816,
+   "by": "OpenStreetMap place point"
+  },
+  {
+   "district": "Tutong",
+   "place": "Kiudang",
+   "lon": 114.73733,
+   "lat": 4.74337,
+   "by": "OpenStreetMap place point"
+  },
+  {
+   "district": "Tutong",
+   "place": "Tanjong Maya",
+   "lon": 114.66492,
+   "lat": 4.74928,
+   "by": "OpenStreetMap place point"
+  },
+  {
+   "district": "Tutong",
+   "place": "Bukit Bendera",
+   "lon": 114.66238,
+   "lat": 4.8141,
+   "by": "OpenStreetMap place point"
+  },
+  {
+   "district": "Belait",
+   "place": "Kuala Belait",
+   "lon": 114.19322,
+   "lat": 4.58451,
+   "by": "OpenStreetMap place point"
+  },
+  {
+   "district": "Belait",
+   "place": "Seria",
+   "lon": 114.33017,
+   "lat": 4.61416,
+   "by": "OpenStreetMap place point"
+  },
+  {
+   "district": "Belait",
+   "place": "Panaga",
+   "lon": 114.28598,
+   "lat": 4.60089,
+   "by": "OpenStreetMap place point"
+  },
+  {
+   "district": "Belait",
+   "place": "Mumong",
+   "lon": 114.25122,
+   "lat": 4.58492,
+   "by": "OpenStreetMap place point"
+  },
+  {
+   "district": "Belait",
+   "place": "Lumut",
+   "lon": 114.44211,
+   "lat": 4.66033,
+   "by": "OpenStreetMap place point"
+  },
+  {
+   "district": "Belait",
+   "place": "Sungai Liang",
+   "lon": 114.49547,
+   "lat": 4.67735,
+   "by": "OpenStreetMap place point"
+  },
+  {
+   "district": "Belait",
+   "place": "Sungai Tujoh",
+   "lon": 114.07672,
+   "lat": 4.58536,
+   "by": "OpenStreetMap place point"
+  },
+  {
+   "district": "Belait",
+   "place": "Labi",
+   "x": 11278,
+   "y": 35510,
+   "by": "southern end of Jalan Labi (no village point in the map)"
+  },
+  {
+   "district": "Belait",
+   "place": "Kuala Balai",
+   "x": 413,
+   "y": 16665,
+   "by": "far end of Jalan Mumong, the road to Kuala Balai (no village point in the map)"
+  },
+  {
+   "district": "Belait",
+   "place": "Rasau",
+   "road": "Jalan Rasau-Teraban",
+   "end": "mid",
+   "by": "Jalan Rasau-Teraban (no place point in the map)"
+  },
+  {
+   "district": "Temburong",
+   "place": "Bangar",
+   "lon": 115.07244,
+   "lat": 4.70765,
+   "by": "OpenStreetMap place point"
+  },
+  {
+   "district": "Temburong",
+   "place": "Puni",
+   "lon": 115.04676,
+   "lat": 4.69699,
+   "by": "OpenStreetMap place point"
+  },
+  {
+   "district": "Temburong",
+   "place": "Labu",
+   "lon": 115.18494,
+   "lat": 4.76394,
+   "by": "OpenStreetMap place point"
+  }
+ ]
+}
