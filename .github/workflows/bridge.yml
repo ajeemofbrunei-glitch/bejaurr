@@ -3,7 +3,7 @@ on:
   push:
     branches: [smoke]
     paths: ['.github/workflows/bridge.yml']
-# run 24
+# run 25
 permissions:
   contents: write
 jobs:

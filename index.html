@@ -864,7 +864,7 @@ const roadMatHW = new THREE.MeshStandardMaterial({ polygonOffset: true, polygonO
     if (!w.cut) { ribbon(densify(w.p, 6), (w.rw || RW[w.t]), yf, nb ? P3 : hw ? P2 : P, nb ? I3 : hw ? I2 : I, true); continue; }
     // a road that passes under a highway bridge: leave out the part that would lie on the highway
     let run = []; const pts = densify(w.p, 3), flush = () => { if (run.length > 1) ribbon(run, (w.rw || RW[w.t]), yf, P, I, false); run = []; };
-    for (const q of pts) { let under = false; if (cutNear(w, q[0], q[1])) for (const sg of segs.near(q[0], q[1], 1)) if (sg.trunk && segDist(sg, q[0], q[1]).d < sg.w / 2 + (w.rw || RW[w.t]) / 2 + .5) { under = true; break; } if (under) flush(); else run.push(q); } flush(); } meshFrom(P, I, roadMat, 7); meshFrom(P2, I2, roadMatHW, 7); if (P3.length) meshFrom(P3, I3, new THREE.MeshStandardMaterial({ polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2, color: L(0x7e8388), roughness: .82, metalness: 0, envMapIntensity: .6 }), 7); } // the bridge (opened 2020): smooth, even, newer asphalt
+    for (const q of pts) { let under = false; if (!w.navAp && !w.ramp && !w.sea && cutNear(w, q[0], q[1])) for (const sg of segs.near(q[0], q[1], 1)) if (sg.trunk && segDist(sg, q[0], q[1]).d < sg.w / 2 + (w.rw || RW[w.t]) / 2 + .5) { under = true; break; } if (under) flush(); else run.push(q); } flush(); } meshFrom(P, I, roadMat, 7); meshFrom(P2, I2, roadMatHW, 7); if (P3.length) meshFrom(P3, I3, new THREE.MeshStandardMaterial({ polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2, color: L(0x7e8388), roughness: .82, metalness: 0, envMapIntensity: .6 }), 7); } // the bridge (opened 2020): smooth, even, newer asphalt
 const wearTex = (() => { const t = noiseTex(16, 3); return t; })();
 const markMat = new THREE.MeshStandardMaterial({ color: L(0xe8e5da), roughness: .6, envMapIntensity: .5, alphaMap: wearTex, alphaTest: .36 });
 const yellowMat = new THREE.MeshStandardMaterial({ color: L(0xe3b81a), roughness: .6, envMapIntensity: .5, alphaMap: wearTex, alphaTest: .36 });
@@ -2876,6 +2876,8 @@ function apSteer(c, r, h, sample, kmax, uturn) { if (!r.oneway) AP.lt = AP.arriv
     if (ah < -45 || ah > 170) continue;
     // emergency braking looks along the car's own path, whatever lane the other car is in (a car crossing or entering a roundabout)
     { const sl = dx * fy - dy * fx; if (ah > 0 && ah < 22 && Math.abs(sl) < 2.3) { const lim = Math.max(0, (ah - 8.5) * .6); if (lim < vt) { vt = lim; block = t; } } }
+    // and where a car coming the other way, or across, will be in a second: brake before its path meets ours
+    if (t.h !== undefined && (t.v || 0) > 1) { const px = dx + Math.cos(t.h) * t.v * 1.2 - fx * Math.max(0, S.v) * 1.2, py = dy + Math.sin(t.h) * t.v * 1.2 - fy * Math.max(0, S.v) * 1.2, ap = px * fx + py * fy, sp = px * fy - py * fx; if (ap > -2 && ap < 14 && Math.abs(sp) < 2.2 && Math.cos(t.h - S.h) < .3) { const lim = Math.max(0, (ah - 9) * .45); if (lim < vt) { vt = lim; block = t; } } }
     sample(Math.max(0, ah), apQ); const ph = apQ.h, lat = (t.x - apQ.x) * Math.sin(ph) - (t.y - apQ.y) * Math.cos(ph);
     const same = Math.cos((t.h !== undefined ? t.h : ph) - ph) > 0;
     const inMine = Math.abs(lat - laneNow) < (ah < 30 ? 1.9 : 1.6) || (changing && Math.abs(lat - AP.lt) < 1.6);
