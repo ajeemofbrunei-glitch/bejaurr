@@ -1,0 +1,58 @@
+{
+ "journeys": 500,
+ "planned": 500,
+ "noWay": [],
+ "breakARule": 0,
+ "averageKm": 86.5,
+ "longestKm": 181.7,
+ "byPair": {
+  "Belait > Tutong": {
+   "journeys": 42,
+   "planned": 42
+  },
+  "Belait > Brunei-Muara": {
+   "journeys": 42,
+   "planned": 42
+  },
+  "Belait > Temburong": {
+   "journeys": 42,
+   "planned": 42
+  },
+  "Tutong > Belait": {
+   "journeys": 42,
+   "planned": 42
+  },
+  "Tutong > Brunei-Muara": {
+   "journeys": 42,
+   "planned": 42
+  },
+  "Tutong > Temburong": {
+   "journeys": 42,
+   "planned": 42
+  },
+  "Brunei-Muara > Belait": {
+   "journeys": 42,
+   "planned": 42
+  },
+  "Brunei-Muara > Tutong": {
+   "journeys": 42,
+   "planned": 42
+  },
+  "Brunei-Muara > Temburong": {
+   "journeys": 41,
+   "planned": 41
+  },
+  "Temburong > Belait": {
+   "journeys": 41,
+   "planned": 41
+  },
+  "Temburong > Tutong": {
+   "journeys": 41,
+   "planned": 41
+  },
+  "Temburong > Brunei-Muara": {
+   "journeys": 41,
+   "planned": 41
+  }
+ }
+}
