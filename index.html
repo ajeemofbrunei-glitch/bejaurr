@@ -539,7 +539,7 @@ window.BEJ_SEABR = SEABR.length;
 const BRIDGE_V2 = new URLSearchParams(location.search).get('bridge2') !== '0';
 const NAVB = BRIDGE_V2 && SEABR.length ? [{ k: 'bcb', x: 77568, y: -35375, top: 26, flat: 40, run: 430, ground: true, towers: [0], H: 107, W: 44, span: 140 }, { k: 'ecb', x: 84995, y: -31118, top: 36, flat: 130, run: 800, towers: [-130, 130], H: 110.5, W: 38, span: 125 }] : [];
 const smooth01 = k => { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); };
-const navH = (x, y, apOnly) => { let v = 0; for (const n of NAVB) { if (apOnly && !n.ground) continue; const d = Math.hypot(x - n.x, y - n.y), f = smooth01((d - n.flat) / n.run); if (!n.ground && f >= 1) continue; // beyond its climb the channel bridge adds nothing: the deck ends come down to the shore v = Math.max(v, n.ground ? n.top * (1 - f) : n.top - (n.top - 12) * f); } return v; };
+const navH = (x, y, apOnly) => { let v = 0; for (const n of NAVB) { if (apOnly && !n.ground) continue; const d = Math.hypot(x - n.x, y - n.y), f = smooth01((d - n.flat) / n.run); if (!n.ground && f >= 1) continue; /* beyond its climb the channel bridge adds nothing: the deck ends come down to the shore */ v = Math.max(v, n.ground ? n.top * (1 - f) : n.top - (n.top - 12) * f); } return v; };
 // the roads that lead up to the Brunei Channel Bridge at Kota Batu climb with it (the real ones are already raised at the interchange)
 if (NAVB.length) { const near = w => Math.min(...w.p.map(([x, y]) => Math.hypot(x - NAVB[0].x, y - NAVB[0].y))) <= 470, ends = w => [w.p[0], w.p[w.p.length - 1]], same = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]) < 1.5;
   const up = new Set(roads.filter(w => !w.sea && near(w) && (w.bridge || /Temburong Bridge/.test(w.name || ''))));
