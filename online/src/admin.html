@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bejaurr control room</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23005b3c'/%3E%3Cpath d='M9 26L14 6h4l5 20h-4l-1-5h-4l-1 5z' fill='%23ffb81c'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1512);--ink:light-dark(#14211c,#eef4f0);--soft:light-dark(#55645d,#a3b3ab);--line:light-dark(#dce3df,#26352e);--field:light-dark(#f1f4f2,#15211c);--sign:light-dark(#005b3c,#004a31);--bar:light-dark(#00754d,#35a679);--dim:light-dark(#a9cbbc,#1f5b43);--acc:#ffb81c;--stop:light-dark(#b3261e,#ff8a7d);--stopbg:light-dark(#fdeceA,#3a1613)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+h1,h2,h3,p{margin:0}
+.w{max-width:1080px;margin:0 auto;padding:0 16px}
+#test{background:var(--acc);color:#1d2a36;font-weight:700;padding:8px 0;font-size:15px}
+/* the top is a Brunei highway sign */
+header{background:var(--sign);color:#fff;padding:14px 0 18px}
+.sign{border:3px solid #fff;border-radius:14px;padding:16px 18px 18px}
+.sign h1{font-size:19px;font-weight:700;line-height:1.2;display:flex;justify-content:space-between;gap:12px;align-items:center}
+#up{display:inline-flex;align-items:center;gap:7px;font-size:15px;font-weight:700;background:#fff;color:#00472f;border-radius:99px;padding:4px 12px;white-space:nowrap}
+#up.bad{background:#ffd9d4;color:#8c1d18}
+.big{display:flex;align-items:baseline;gap:12px;margin-top:12px;font-weight:700;font-size:20px}
+.big b{font-size:72px;line-height:.95;font-weight:800;font-variant-numeric:tabular-nums}
+#where{margin-top:8px;font-size:16px;font-weight:600}
+main{padding-bottom:40px}
+.cols{display:grid;gap:0 48px}
+@media(min-width:820px){.cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+section{padding:26px 0 4px}
+h2{font-size:25px;line-height:1.1;font-weight:800;margin-bottom:4px}
+h3{font-size:16px;font-weight:700;margin:18px 0 8px}
+.note{color:var(--soft);font-size:15px;max-width:60ch}
+/* switches */
+.sw{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:8px 0;border:0;border-bottom:1px solid var(--line);background:none;text-align:left}
+.sw span{flex:1}.sw b{display:block;font-weight:700;font-size:17px;line-height:1.25}.sw i{font-style:normal;color:var(--soft);font-size:14px;display:block;line-height:1.3}
+.sw em{font-style:normal;font-weight:700;font-size:15px}
+.sw u{flex:none;width:52px;height:30px;border-radius:99px;background:var(--bar);position:relative;text-decoration:none}
+.sw u::after{content:"";position:absolute;top:3px;left:25px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s}
+.sw[aria-checked=false] u{background:light-dark(#8b9791,#55645d)}.sw[aria-checked=false] u::after{left:3px}
+.sw[aria-checked=false] em{color:var(--stop)}.sw:disabled{opacity:.6;cursor:default}
+details>summary{cursor:pointer;min-height:48px;display:flex;align-items:center;font-weight:700;list-style:none}
+summary::-webkit-details-marker{display:none}summary::after{content:"";margin-left:auto;width:9px;height:9px;border:solid currentColor;border-width:0 2.5px 2.5px 0;transform:rotate(45deg);margin-right:6px}details[open]>summary::after{transform:rotate(225deg)}
+/* forms */
+textarea,input,select{width:100%;border:1.5px solid light-dark(#8b9791,#55645d);border-radius:12px;background:var(--bg);padding:11px 13px;font-size:16px}
+textarea{min-height:84px;resize:vertical;display:block;margin-top:12px}
+.row{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}.row>*{flex:1 1 130px}
+.go,.no{min-height:48px;border-radius:12px;border:0;padding:0 18px;font-weight:700}
+.go{background:var(--sign);color:#fff}.no{background:var(--field);color:var(--ink)}.go.red{background:#b3261e}
+.go:disabled{opacity:.5}
+#now{background:var(--field);border-radius:12px;padding:12px 14px;margin:12px 0}
+#now b{display:block}
+.seg{display:flex;background:var(--field);border-radius:12px;padding:4px;margin:12px 0 4px}
+.seg button{flex:1;min-height:44px;border:0;border-radius:9px;background:none;font-weight:700;font-size:15px}
+.seg [aria-pressed=true]{background:var(--sign);color:#fff}
+/* players each day */
+.day{display:flex;gap:26px;margin:12px 0 4px}.day div{font-size:15px;color:var(--soft)}.day b{display:block;font-size:36px;line-height:1.05;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}
+#chart{display:flex;align-items:flex-end;gap:2px;height:150px;border-bottom:1px solid var(--line);margin-top:16px}
+#chart button{flex:1;height:100%;padding:0;border:0;background:none;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-size:13px;font-weight:700}
+#chart i{display:block;width:100%;max-width:24px;border-radius:4px 4px 0 0;background:var(--dim);min-height:2px}
+#chart [aria-pressed=true] i{background:var(--bar)}
+#axis{display:flex;justify-content:space-between;color:var(--soft);font-size:14px;margin-top:4px}
+#pick{font-size:15px;margin-top:6px;font-weight:600}
+.bars{display:grid;gap:11px}
+.bars div{font-size:16px;line-height:1.3}.bars span{display:flex;justify-content:space-between;gap:12px;font-weight:600}.bars s{display:block;height:8px;border-radius:0 4px 4px 0;background:var(--bar);margin-top:4px;min-width:3px;text-decoration:none}
+/* the day's free limit */
+.meter{height:16px;border-radius:8px;background:var(--field);overflow:hidden;margin:12px 0 8px}.meter i{display:block;height:100%;background:var(--bar);border-radius:0 4px 4px 0}
+.meter.warn i{background:var(--acc)}.meter.full i{background:#d0342c}
+#pct{font-size:36px;font-weight:800;line-height:1.05;margin-top:12px}
+.er{border-bottom:1px solid var(--line);padding:14px 0}
+.er b{display:block;overflow-wrap:anywhere;line-height:1.35}.er p{font-size:15px;color:var(--soft);margin-top:3px}
+.er button{min-height:44px;margin-top:8px;font-size:15px}
+footer{border-top:1px solid var(--line);margin-top:34px;padding:16px 0 32px;font-size:15px;color:var(--soft)}
+#msg{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#14211c;color:#fff;border:1px solid #55645d;border-radius:12px;padding:11px 16px;font-weight:700;width:max-content;max-width:calc(100vw - 32px);z-index:9}
+dialog{border:0;border-radius:18px;padding:22px;width:min(400px,calc(100vw - 32px));background:var(--bg);color:var(--ink)}dialog::backdrop{background:rgba(5,20,14,.6)}
+dialog h2{font-size:23px;margin-bottom:8px}
+#door{max-width:440px;margin:0 auto;padding:34px 16px}#door h2{margin-bottom:10px}#door ol{padding-left:22px;margin:12px 0}#door li{margin-bottom:8px}#door .go{width:100%;margin-top:12px}#door label{font-weight:700;display:block;margin:14px 0 6px}
+#doorMsg{color:var(--stop);font-weight:700;margin-top:10px;min-height:1.5em}
+code{font-family:ui-monospace,monospace;font-size:.92em;background:var(--field);padding:2px 6px;border-radius:6px;overflow-wrap:anywhere}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="test" hidden><div class="w">Test numbers, not real players. Tap anything: the live game doesn't change.</div></div>
+<header><div class="w"><div class="sign">
+  <h1><span>Bejaurr control room</span><span id="up" role="status">Checking</span></h1>
+  <div id="live" hidden><div class="big"><b id="on">0</b><span id="onT">driving online now</span></div><p id="where"></p></div>
+</div></div></header>
+
+<div id="door" hidden>
+  <form id="login" hidden><h2>Sign in</h2><p class="note">Only you can open this page. This phone stays signed in for 30 days.</p>
+    <input type="text" name="username" value="bejaurr-admin" autocomplete="username" hidden>
+    <label for="pw">Your admin password</label><input id="pw" type="password" autocomplete="current-password" required><button class="go">Open the control room</button><p id="doorMsg" role="alert"></p></form>
+  <div id="setup" hidden><h2>Set your password first</h2><p id="setupT">You choose it yourself in Cloudflare. Never send it to anyone, and never in a chat.</p>
+    <ol><li>Open <a href="https://dash.cloudflare.com">dash.cloudflare.com</a> and sign in.</li><li>Tap <b>Workers &amp; Pages</b>, then <b>bejaurr-online</b>, then <b>Settings</b>.</li><li>At <b>Variables and Secrets</b>, tap <b>Add</b> and choose the type <b>Secret</b>.</li><li>Name: <code>ADMIN_PASSWORD</code><br>Value: a new password of 10 characters or more.</li><li>Tap <b>Deploy</b>, wait a minute, then come back here.</li></ol>
+    <button class="go" id="again" type="button">I've set it</button></div>
+</div>
+
+<main class="w" id="room" hidden><div class="cols">
+<div>
+  <section><h2>Open and closed areas</h2><p class="note">Closing an area closes every trip that drives through it. Games already open pick it up within about 5 minutes.</p>
+    <div id="areas"></div>
+    <details id="tripBox"><summary id="tripSum">Close one trip only</summary><div id="trips"></div></details></section>
+  <section><h2>Notice to players</h2><p class="note">Shows on the front page and once while driving.</p>
+    <div id="now" hidden><b id="nowT"></b><span class="note" id="nowU"></span></div>
+    <form id="nf"><label for="nt" hidden>Notice text</label><textarea id="nt" maxlength="200" placeholder="e.g. Bandar is closed tonight for new roads. Back tomorrow morning."></textarea>
+    <div class="row"><select id="nh" aria-label="How long it shows"><option value="3">Show for 3 hours</option><option value="24" selected>Show for 1 day</option><option value="72">Show for 3 days</option><option value="0">Until I remove it</option></select><button class="go" id="ng">Show it</button><button class="no" id="nx" type="button" hidden>Remove it</button></div></form></section>
+  <section><h2>Free daily limit</h2><p id="pct"></p><div class="meter" id="meter"><i></i></div><p id="limT"></p><p class="note" style="margin-top:6px">An estimate from the server's own counts. Cloudflare's own page has the exact number.</p></section>
+  <section><h2>Errors</h2><p class="note" id="erN"></p><div id="ers"></div><button class="no" id="em" type="button" style="margin-top:14px;width:100%" hidden></button></section>
+</div>
+<div>
+  <section><h2>Players each day</h2><div class="day" id="day"></div><div id="chart" role="group" aria-label="Players each day, last 14 days"></div><div id="axis"><span></span><span>Today</span></div><p id="pick" role="status"></p></section>
+  <section><h2>What they drive</h2><div class="seg" id="seg"><button data-d="1" type="button">Today</button><button data-d="7" type="button">7 days</button><button data-d="30" type="button">30 days</button></div>
+    <h3>Trips picked</h3><div class="bars" id="tb"></div><button class="no" id="more" type="button" style="margin-top:14px;width:100%" hidden></button><h3 style="margin-top:24px">Areas picked</h3><div class="bars" id="ab"></div></section>
+</div></div>
+<footer><p id="upd"></p><p>Counts drives and errors only. Chat and voice are never recorded.</p><div class="row" style="max-width:340px"><button class="no" id="rf" type="button">Refresh</button><button class="no" id="lo" type="button">Sign out</button></div></footer>
+</main>
+<dialog id="ask" aria-labelledby="askT"><h2 id="askT"></h2><p id="askP"></p><div class="row"><button class="no" id="askN" type="button">Cancel</button><button class="go red" id="askY" type="button"></button></div></dialog>
+<div id="msg" role="status" hidden></div>
+<script>
+{
+const $ = id => document.getElementById(id), DEMO = window.BEJ_DEMO || null;
+// text only: error texts come from players' phones, so nothing from the server is ever put in as page code
+const el = (tag, o = {}, ...kids) => { const e = document.createElement(tag); for (const k in o) if (k === 'class') e.className = o[k]; else if (k === 'on') e.onclick = o[k]; else if (k === 'style') e.style.cssText = o[k]; else e.setAttribute(k, o[k]); e.append(...kids); return e; };
+const api = DEMO || (async (op, b) => { const r = await fetch('/admin/' + op, { method: 'POST', body: JSON.stringify(b || {}), credentials: 'same-origin' }); return r.json(); });
+let D = null, days = 7, sel = 13, all = false, allE = false, msgT = 0, busy = false;
+const num = n => Number(n || 0).toLocaleString('en-GB'), plural = (n, a, b) => num(n) + ' ' + (n === 1 ? a : b);
+const day = (s, o = { day: 'numeric', month: 'short' }) => new Date(s + 'T00:00:00Z').toLocaleDateString('en-GB', { timeZone: 'UTC', ...o });
+const when = t => { const m = Math.max(0, Math.round((D.now - t) / 60000)); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? plural(Math.round(m / 60), 'hour', 'hours') + ' ago' : plural(Math.round(m / 1440), 'day', 'days') + ' ago'; };
+const clock = t => new Date(t).toLocaleString('en-GB', { timeZone: 'Asia/Brunei', weekday: 'short', hour: 'numeric', minute: '2-digit', hour12: true });
+const say = t => { $('msg').textContent = t; $('msg').hidden = false; clearTimeout(msgT); msgT = setTimeout(() => { $('msg').hidden = true; }, 3500); };
+const ask = (t, p, yes) => new Promise(ok => { $('askT').textContent = t; $('askP').textContent = p; $('askY').textContent = yes; const d = $('ask'); let v = false; $('askY').onclick = () => { v = true; d.close(); }; $('askN').onclick = () => d.close(); d.onclose = () => ok(v); d.showModal(); });
+const door = (which, text) => { $('door').hidden = false; $('room').hidden = $('live').hidden = true; $('login').hidden = which !== 'login'; $('setup').hidden = which !== 'setup'; $('up').textContent = which === 'setup' ? 'Not set up' : 'Private'; $('up').className = ''; $('doorMsg').textContent = which === 'login' && text || ''; if (which === 'setup' && text) $('setupT').textContent = text; };
+
+async function load(quiet) {
+  if (busy) return; busy = true; let r = null; try { r = await api('data'); } catch (_) {} busy = false;
+  if (!r) { $('up').textContent = 'No answer'; $('up').className = 'bad'; if (!quiet || !D) say(D ? 'The server isn\'t answering. If the free limit is used up, online play is back at 8 am.' : 'The server isn\'t answering. Check your signal and try again.'); return; }
+  if (r.error === 'nopass') return door('setup'); if (r.error === 'short') return door('setup', 'The password in Cloudflare is too short. Change it to 10 characters or more.');
+  if (r.error === 'signin') return door('login'); if (r.error) return say('Something went wrong. Try again.');
+  D = r; $('door').hidden = true; $('room').hidden = $('live').hidden = false; draw(); }
+
+function draw() {
+  const good = D.up.rooms && D.up.accounts, o = D.online || { n: 0, areas: {} };
+  $('up').textContent = good ? 'Online play is up' : 'Online play is down'; $('up').className = good ? '' : 'bad';
+  $('on').textContent = D.online ? num(o.n) : '–'; $('onT').textContent = 'driving online now';
+  $('where').textContent = Object.entries(o.areas).sort((a, b) => b[1] - a[1]).map(([k, n]) => (D.areas[k] || k) + ' ' + n).join(' · ') || (D.online ? 'Nobody online at the moment' : 'The rooms aren\'t answering');
+  // switches
+  const cA = new Set(D.closed.areas), cT = new Set(D.closed.trips), T = Object.entries(D.trips), through = a => T.filter(([, t]) => t[1].includes(a));
+  const sw = (name, sub, open, act, off) => { const b = el('button', { class: 'sw', type: 'button', role: 'switch', 'aria-checked': String(open), on: act }, el('span', {}, el('b', {}, name), el('i', {}, sub)), el('em', {}, open ? 'Open' : 'Closed'), el('u')); b.disabled = !!off; return b; };
+  $('areas').replaceChildren(...Object.entries(D.areas).map(([k, n]) => sw(n, plural(through(k).length, 'trip', 'trips') + (cA.has(k) ? ' closed with it' : ' through here'), !cA.has(k), () => flip('area', k, n, !cA.has(k), through(k).length))));
+  $('trips').replaceChildren(...T.map(([k, t]) => { const by = t[1].find(a => cA.has(a)); return sw(t[0], by ? 'Closed with ' + D.areas[by] : cT.has(k) ? 'Closed on its own' : 'Players can pick it', !by && !cT.has(k), () => flip('trip', k, t[0], !cT.has(k)), !!by); }));
+  $('tripSum').textContent = 'Close one trip only' + (cT.size ? ' (' + cT.size + ' closed)' : '');
+  // notice
+  $('now').hidden = $('nx').hidden = !D.notice; if (D.notice) { $('nowT').textContent = D.notice.text; $('nowU').textContent = D.notice.until ? 'Showing until ' + clock(D.notice.until) : 'Showing until you remove it'; } $('ng').textContent = D.notice ? 'Change it' : 'Show it';
+  // free limit: the fullest of the three things Cloudflare counts
+  const u = Math.max(D.use.req, D.use.dob, D.use.sec), p = Math.round(u * 100); $('pct').textContent = (p < 1 ? 'Under 1' : 'About ' + p) + '% used today'; $('meter').firstElementChild.style.width = Math.max(1, p) + '%'; $('meter').className = 'meter' + (u >= .9 ? ' full' : u >= .7 ? ' warn' : '');
+  $('limT').textContent = u >= .9 ? 'Nearly used up. When it runs out, online play and this page stop until 8 am. Driving alone still works.' : 'Starts again at 8 am. If it runs out, online play and this page stop until then. Driving alone still works.';
+  drawDays(); drawBars();
+  // errors
+  $('erN').textContent = D.errors.length ? 'Newest first. Tap Fixed to clear one; it comes back if it happens again.' : 'None. Errors from players\' phones show here.';
+  $('ers').replaceChildren(...(allE ? D.errors : D.errors.slice(0, 3)).map(e => el('div', { class: 'er' }, el('b', {}, e.msg), el('p', {}, plural(e.n, 'time', 'times') + ', last ' + when(e.last) + (e.area ? ', in ' + (D.areas[e.area] || e.area) : '')), el('p', {}, e.phone), el('p', {}, 'Game version: ' + (e.ver || 'unknown')), el('button', { class: 'no', type: 'button', on: () => set({ op: 'fixed', id: e.id }, 'Cleared') }, 'Fixed'))));
+  $('em').hidden = D.errors.length <= 3; $('em').textContent = allE ? 'Show the newest 3' : 'Show all ' + D.errors.length;
+  $('upd').textContent = 'Updated ' + clock(D.now) + '. Refreshes every minute while open.'; }
+
+function drawDays() { const L = D.days.slice(-14), t = L[13], y = L[12], top = Math.max(1, ...L.map(d => d.players));
+  const n = (v, l) => el('div', {}, el('b', {}, num(v)), l); $('day').replaceChildren(n(t.players, 'players today'), n(y.players, 'yesterday'), n(t.drives, 'drives today'));
+  $('chart').replaceChildren(...L.map((d, i) => { const b = el('button', { type: 'button', 'aria-pressed': String(i === sel), 'aria-label': day(d.day) + ': ' + plural(d.players, 'player', 'players'), on: () => { sel = i; drawDays(); } }, i === sel ? num(d.players) : '', el('i', { style: 'height:' + d.players / top * 84 + '%' })); b.onmouseenter = () => pick(d); b.onmouseleave = () => pick(L[sel]); return b; }));
+  $('axis').firstElementChild.textContent = day(L[0].day); pick(L[sel]); }
+const pick = d => { $('pick').textContent = day(d.day, { weekday: 'short', day: 'numeric', month: 'short' }) + ': ' + plural(d.players, 'player', 'players') + ', ' + plural(d.drives, 'drive', 'drives') + ', ' + plural(d.errors, 'error', 'errors'); };
+
+function drawBars() { for (const b of $('seg').children) b.setAttribute('aria-pressed', String(+b.dataset.d === days));
+  const sum = k => { const s = {}; for (const d of D.days.slice(-days)) for (const i in d[k]) s[i] = (s[i] || 0) + d[k][i]; return Object.entries(s).sort((a, b) => b[1] - a[1]); };
+  const bars = (box, list, name) => { const top = list.length ? list[0][1] : 1; box.replaceChildren(...(list.length ? list.map(([k, n]) => el('div', {}, el('span', {}, el('span', {}, name(k)), num(n)), el('s', { style: 'width:' + n / top * 100 + '%' }))) : [el('p', { class: 'note' }, 'No drives counted yet.')])); };
+  const tr = sum('trips'); bars($('tb'), all ? tr : tr.slice(0, 6), k => k === 'free' ? 'Free roam (Carry on)' : (D.trips[k] || D.stores[k] || [k])[0]); $('more').hidden = tr.length <= 6; $('more').textContent = all ? 'Show the top 6' : 'Show all ' + tr.length;
+  bars($('ab'), sum('areas'), k => D.areas[k] || k); }
+
+async function set(b, done) { let r = null; try { r = await api('set', b); } catch (_) {} if (!r || r.error) { if (r && r.error === 'signin') return door('login', 'Sign in again to change this.'); say('That didn\'t save. Check your signal and try again.'); return false; } say(done); await load(true); return true; }
+async function flip(op, id, name, close, trips) { if (close && !(await ask('Close ' + name + '?', op === 'area' ? 'Players can\'t pick the ' + plural(trips, 'trip', 'trips') + ' that drive through it, and can\'t start there, until you open it again. Someone already driving can finish.' : 'Players can\'t pick this trip until you open it again. Someone already driving it can finish.', 'Close it'))) return; set({ op, id, closed: close }, name + (close ? ' is closed' : ' is open again')); }
+$('nf').onsubmit = async e => { e.preventDefault(); const text = $('nt').value.trim(); if (!text) { $('nt').focus(); return say('Write the notice first.'); } if (await set({ op: 'notice', text, hours: +$('nh').value }, 'Players will see it')) $('nt').value = ''; };
+$('nx').onclick = () => set({ op: 'notice', text: '' }, 'Notice removed');
+$('seg').onclick = e => { const b = e.target.closest('[data-d]'); if (b) { days = +b.dataset.d; drawBars(); } };
+$('more').onclick = () => { all = !all; drawBars(); };
+$('em').onclick = () => { allE = !allE; draw(); };
+$('rf').onclick = () => load().then(() => D && say('Up to date'));
+$('lo').onclick = async () => { try { await api('logout'); } catch (_) { return say('Couldn\'t sign out. Check your signal.'); } D = null; door('login'); };
+$('again').onclick = () => load();
+$('login').onsubmit = async e => { e.preventDefault(); let r = null; try { r = await api('login', { password: $('pw').value }); } catch (_) {} if (r && r.ok) { $('pw').value = ''; $('doorMsg').textContent = ''; return load(); }
+  $('doorMsg').textContent = !r ? 'The server isn\'t answering. Try again in a moment.' : r.error === 'wrong' ? 'That password isn\'t right.' : r.error === 'wait' ? 'Too many tries. Wait 15 minutes.' : 'Something went wrong. Try again.'; };
+$('test').hidden = !DEMO; load();
+setInterval(() => { if (!document.hidden && D && $('door').hidden) load(true); }, 60000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && D && $('door').hidden && Date.now() - D.now > 30000) load(true); });
+}
+</script>
+</body>
+</html>

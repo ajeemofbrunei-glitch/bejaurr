@@ -1,0 +1,120 @@
+// Bejaurr's private admin page: the counts behind it, the switches, and the sign-in.
+// Everything here is kept in a lobby object of its own (named 'admin'), away from the live lobby and from players' accounts.
+// It counts drives and errors only: no names, no codes, no chat, no voice, no exact places, no internet addresses.
+export const AREAS = { kb: 'Kuala Belait', seria: 'Seria', tutong: 'Lumut and Tutong', jerudong: 'Jerudong', bandar: 'Bandar', temburong: 'Temburong' };
+// which area a place is in: the same lines as areaOf in index.html
+export const areaOf = (x, y) => x >= 75800 && y > -35700 ? 'temburong' : x < -4200 ? 'kb' : x < 11000 ? 'seria' : x < 50000 ? 'tutong' : x < 63000 ? 'jerudong' : 'bandar';
+// the game's trips (ROUTES in index.html) and the areas each one drives through; the last one is where it ends. Add new trips here too, or they aren't counted
+export const TRIPS = {
+  kbtown: ['Kuala Belait town', ['kb']], tengah: ['Seria town', ['seria']], tutong: ['Tutong town', ['tutong']], bsbtown: ['Bandar town', ['bandar']], bangartown: ['Bangar town', ['temburong']],
+  'kb-seria': ['Kuala Belait → Seria', ['kb', 'seria']], 'seria-kb': ['Seria → Kuala Belait', ['seria', 'kb']],
+  'seria-jer': ['Seria → Jerudong Park', ['seria', 'tutong', 'jerudong']], 'jer-seria': ['Jerudong Park → Seria', ['jerudong', 'tutong', 'seria']],
+  'kb-jer': ['Kuala Belait → Jerudong Park', ['kb', 'seria', 'tutong', 'jerudong']], 'jer-kb': ['Jerudong Park → Kuala Belait', ['jerudong', 'tutong', 'seria', 'kb']],
+  'kb-bsb': ['Kuala Belait → Bandar', ['kb', 'seria', 'tutong', 'jerudong', 'bandar']], 'bsb-kb': ['Bandar → Kuala Belait', ['bandar', 'jerudong', 'tutong', 'seria', 'kb']],
+  'bridge-bangar': ['Temburong Bridge → Bangar', ['temburong']], 'bangar-bridge': ['Bangar → Temburong Bridge', ['temburong']],
+  'bsb-bangar': ['Bandar → Bangar', ['bandar', 'temburong']], 'bangar-bsb': ['Bangar → Bandar', ['temburong', 'bandar']] };
+export const STORES = { mcdKB: ["McDonald's Kuala Belait", 'kb'], mcdSeria: ["McDonald's Seria", 'seria'], mcdJer: ["McDonald's Jerudong Park", 'jerudong'], mcdGadong: ["McDonald's Gadong", 'bandar'], mcdAirport: ["McDonald's Airport Mall", 'bandar'], mcdLambak: ["McDonald's Lambak", 'bandar'], mcdTilong: ["McDonald's Sg. Tilong", 'bandar'] };
+// Cloudflare's free plan, each day from 8am Brunei time (00:00 UTC): requests to the server, requests to its rooms and lobby, and the time those are awake (GB-seconds at 128 MB)
+export const FREE = { req: 100000, dob: 100000, sec: 13000 / .128 };
+
+const DAY = 864e5, KEEP_DAYS = 90, KEEP_ERR = 30 * DAY, MAX_ERR = 200, TRIES = 8, TRY_MS = 15 * 60000;
+export const bruneiDay = t => new Date(t + 8 * 3600e3).toISOString().slice(0, 10);
+export const utcDay = t => new Date(t).toISOString().slice(0, 10);
+const own = (o, k) => typeof k === 'string' && Object.prototype.hasOwnProperty.call(o, k);
+const line = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
+const rows = (sql, q, ...a) => [...sql.exec(q, ...a)];
+
+// "Galaxy phone, Android 15, Chrome 131": enough to find a fault, not enough to find a person
+export function phoneOf(ua) {
+  ua = String(ua || ''); const v = re => (re.exec(ua) || [])[1] || '';
+  const os = /iPad/.test(ua) ? 'iPad, iOS ' + v(/OS (\d+)/) : /iPhone/.test(ua) ? 'iPhone, iOS ' + v(/OS (\d+)/) : /Android/.test(ua) ? (v(/Android [\d.]+; ([^;)]+?)(?: Build[^)]*)?\)/).replace(/^K$/, '') || 'Android') + ', Android ' + v(/Android (\d+)/) : /Windows/.test(ua) ? 'Windows computer' : /Macintosh/.test(ua) ? 'Mac or iPad' : /Linux|CrOS/.test(ua) ? 'Computer' : 'Unknown phone';
+  const br = [[/SamsungBrowser\/(\d+)/, 'Samsung Internet'], [/EdgA?\/(\d+)/, 'Edge'], [/(?:OPR|OPX)\/(\d+)/, 'Opera'], [/(?:FxiOS|Firefox)\/(\d+)/, 'Firefox'], [/(?:CriOS|Chrome)\/(\d+)/, 'Chrome'], [/Version\/(\d+).*Safari/, 'Safari']].find(([re]) => re.test(ua));
+  return line(os.trim() + (br ? ', ' + br[1] + ' ' + v(br[0]) : ''), 80);
+}
+
+// ---------- what the 'admin' lobby object does ----------
+export class AdminStore {
+  constructor(sql) { this.sql = sql; this.min = 0; this.n = 0; this.ne = 0;
+    sql.exec('CREATE TABLE IF NOT EXISTS adm_n (day TEXT, k TEXT, n INTEGER, PRIMARY KEY (day, k))');
+    sql.exec('CREATE TABLE IF NOT EXISTS adm_err (id TEXT PRIMARY KEY, msg TEXT, ver TEXT, phone TEXT, area TEXT, n INTEGER, first INTEGER, last INTEGER)');
+    sql.exec('CREATE TABLE IF NOT EXISTS adm_kv (k TEXT PRIMARY KEY, v TEXT)');
+    sql.exec('CREATE TABLE IF NOT EXISTS adm_try (who TEXT PRIMARY KEY, n INTEGER, t INTEGER)');
+    addUse.table(sql); }
+  // anyone can reach the counting addresses, so a flood is cut off each minute instead of filling the day's allowance
+  busy(err) { const m = Math.floor(Date.now() / 60000); if (m !== this.min) { this.min = m; this.n = this.ne = 0; } return err ? ++this.ne > 30 : ++this.n > 240; }
+  add(k, n = 1) { this.sql.exec('INSERT INTO adm_n VALUES (?, ?, ?) ON CONFLICT (day, k) DO UPDATE SET n = n + excluded.n', bruneiDay(Date.now()), k, n); }
+  get(k, d) { const r = rows(this.sql, 'SELECT v FROM adm_kv WHERE k = ?', k)[0]; try { return r ? JSON.parse(r.v) : d; } catch (_) { return d; } }
+  put(k, v) { this.sql.exec('INSERT OR REPLACE INTO adm_kv VALUES (?, ?)', k, JSON.stringify(v)); }
+  // what every game asks for: closed areas, closed trips and the notice
+  config() { const c = this.get('closed', { areas: [], trips: [] }), n = this.get('notice', null); return { areas: c.areas, trips: c.trips, notice: n && (!n.until || n.until > Date.now()) ? { id: n.id, text: n.text, until: n.until || 0 } : null }; }
+
+  hello(b, asks) { addUse(this.sql, { req: 1 + asks, dob: 1 });
+    if (!this.busy()) { this.add('opens'); if (b && b.first === 1) { this.add('players'); this.tidy(); } }
+    return this.config(); }
+  poll(asks) { addUse(this.sql, { req: 1 + asks, dob: 1 }); return this.config(); }
+  count(b, phone) { addUse(this.sql, { req: 1, dob: 1 });
+    if (b && own(b, 'trip')) { if (this.busy()) return; const t = b.trip;
+      const area = own(TRIPS, t) ? TRIPS[t][1][TRIPS[t][1].length - 1] : own(STORES, t) ? STORES[t][1] : t === 'free' && own(AREAS, b.area) ? b.area : null; if (!area) return;
+      this.add('trip:' + t); this.add('area:' + area); this.add('drives'); }
+    else if (b && own(b, 'err')) { const msg = line(b.err, 240); if (!msg || this.busy(true)) return;
+      const ver = line(b.ver, 24), area = own(AREAS, b.area) ? b.area : '', id = [msg, ver, phone, area].join('|'), now = Date.now();
+      this.sql.exec('INSERT INTO adm_err VALUES (?, ?, ?, ?, ?, 1, ?, ?) ON CONFLICT (id) DO UPDATE SET n = n + 1, last = excluded.last', id, msg, ver, phone, area, now, now); this.add('errors');
+      this.sql.exec('DELETE FROM adm_err WHERE id NOT IN (SELECT id FROM adm_err ORDER BY last DESC LIMIT ' + MAX_ERR + ')'); } }
+  tidy() { const now = Date.now(), d = bruneiDay(now); if (this.tidied === d) return; this.tidied = d;
+    this.sql.exec('DELETE FROM adm_n WHERE day < ?', bruneiDay(now - KEEP_DAYS * DAY)); this.sql.exec('DELETE FROM adm_err WHERE last < ?', now - KEEP_ERR); this.sql.exec('DELETE FROM adm_try WHERE t < ?', now - TRY_MS); }
+
+  // sign-in: 8 wrong passwords from one connection, then a wait of 15 minutes
+  mayTry(who) { const now = Date.now(), r = rows(this.sql, 'SELECT n, t FROM adm_try WHERE who = ?', who)[0]; if (r && now - r.t < TRY_MS && r.n >= TRIES) return false;
+    this.sql.exec('INSERT OR REPLACE INTO adm_try VALUES (?, ?, ?)', who, r && now - r.t < TRY_MS ? r.n + 1 : 1, now); return true; }
+  passed(who) { this.sql.exec('DELETE FROM adm_try WHERE who = ?', who); }
+
+  data() { addUse(this.sql, { req: 1, dob: 3 }); const now = Date.now(), list = rows(this.sql, 'SELECT day, k, n FROM adm_n WHERE day >= ? ORDER BY day', bruneiDay(now - 29 * DAY)), days = {};
+    for (let i = 29; i >= 0; i--) days[bruneiDay(now - i * DAY)] = { players: 0, opens: 0, drives: 0, errors: 0, trips: {}, areas: {} };
+    for (const r of list) { const d = days[r.day]; if (!d) continue; const [a, b] = r.k.split(':'); if (b) { if (d[a + 's']) d[a + 's'][b] = r.n; } else d[a] = r.n; }
+    return { days: Object.entries(days).map(([day, d]) => ({ day, ...d })), errors: rows(this.sql, 'SELECT * FROM adm_err ORDER BY last DESC LIMIT 50'), use: useOf(this.sql, now), closed: this.get('closed', { areas: [], trips: [] }), notice: this.config().notice }; }
+  set(b) { const now = Date.now();
+    if (b.op === 'area' || b.op === 'trip') { const all = b.op === 'area' ? AREAS : TRIPS, key = b.op + 's'; if (!own(all, b.id)) return { error: 'bad' };
+      const c = this.get('closed', { areas: [], trips: [] }), s = new Set(c[key]); if (b.closed) s.add(b.id); else s.delete(b.id); c[key] = [...s]; this.put('closed', c); }
+    else if (b.op === 'notice') { const text = line(b.text, 200), h = Number(b.hours) || 0; if (!text) this.put('notice', null); else this.put('notice', { id: now, text, until: h > 0 ? now + Math.min(h, 24 * 30) * 3600e3 : 0 }); }
+    else if (b.op === 'fixed') this.sql.exec('DELETE FROM adm_err WHERE id = ?', String(b.id || ''));
+    else return { error: 'bad' };
+    return { ok: true, ...this.config() }; }
+}
+
+// ---------- how much of the free allowance is used: an estimate from the server's own counts, one row a day ----------
+export function addUse(sql, u) { sql.exec('INSERT INTO adm_use VALUES (?, ?, ?, ?) ON CONFLICT (day) DO UPDATE SET req = req + excluded.req, dob = dob + excluded.dob, sec = sec + excluded.sec', utcDay(Date.now()), u.req || 0, u.dob || 0, u.sec || 0); }
+addUse.table = sql => sql.exec('CREATE TABLE IF NOT EXISTS adm_use (day TEXT PRIMARY KEY, req REAL, dob REAL, sec REAL)');
+export function useOf(sql, now) { return rows(sql, 'SELECT req, dob, sec FROM adm_use WHERE day = ?', utcDay(now))[0] || { req: 0, dob: 0, sec: 0 }; }
+
+// ---------- the web side ----------
+const enc = new TextEncoder(), hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+const hmac = async (key, text) => hex(await crypto.subtle.sign('HMAC', await crypto.subtle.importKey('raw', enc.encode(key), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']), enc.encode(text)));
+const same = (a, b) => { if (a.length !== b.length) return false; let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return d === 0; };
+const COOKIE = '__Host-bejadmin', STAY = 30 * DAY;
+const out = (o, s = 200, h = {}) => new Response(JSON.stringify(o), { status: s, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...h } });
+const cookie = (v, age) => ({ 'Set-Cookie': `${COOKIE}=${v}; Path=/; Max-Age=${age}; HttpOnly; Secure; SameSite=Strict` });
+export const adminStub = env => env.LOBBY.get(env.LOBBY.idFromName('admin'));
+const signedIn = async (req, pass) => { const m = new RegExp('(?:^|; )' + COOKIE + '=(\\d+)\\.([0-9a-f]{64})(?:;|$)').exec(req.headers.get('Cookie') || ''); return !!m && Number(m[1]) > Date.now() && same(m[2], await hmac(pass, 'bejaurr-admin|' + m[1])); };
+
+export async function adminWeb(req, env, u, page) {
+  if (u.pathname === '/admin' && req.method === 'GET') return new Response(page, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex', 'X-Frame-Options': 'DENY', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer',
+    'Content-Security-Policy': "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:; connect-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'" } });
+  if (req.method !== 'POST') return new Response('not found', { status: 404 });
+  if (req.headers.get('Origin') !== u.origin) return out({ error: 'origin' }, 403); // only the page itself may ask
+  const pass = env.ADMIN_PASSWORD; if (typeof pass !== 'string' || pass.length < 10) return out({ error: pass ? 'short' : 'nopass' }, 503); // no password set in Cloudflare: nobody gets in
+  const text = await req.text(); if (text.length > 1000) return out({ error: 'too big' }, 413);
+  let b; try { b = JSON.parse(text || '{}'); } catch (_) { return out({ error: 'bad' }, 400); } if (!b || typeof b !== 'object') return out({ error: 'bad' }, 400);
+  const adm = adminStub(env), op = u.pathname.slice(7);
+  if (op === 'login') { const ip = req.headers.get('CF-Connecting-IP') || '', who = (await hmac(pass, 'try|' + (ip.includes(':') ? ip.split(':').slice(0, 4).join(':') : ip))).slice(0, 24); // a keyed mark, not the address itself
+    if (!(await adm.adminMayTry(who))) return out({ error: 'wait' }, 429);
+    if (!same(await hmac('bejaurr', String(b.password || '')), await hmac('bejaurr', pass))) return out({ error: 'wrong' }, 401);
+    await adm.adminPassed(who); const until = Date.now() + STAY; return out({ ok: true }, 200, cookie(until + '.' + await hmac(pass, 'bejaurr-admin|' + until), STAY / 1000)); }
+  if (op === 'logout') return out({ ok: true }, 200, cookie('', 0));
+  if (!(await signedIn(req, pass))) return out({ error: 'signin' }, 401);
+  if (op === 'data') { const t0 = Date.now(), ok = p => p.then(v => v, () => null);
+    const [d, live, acc] = await Promise.all([adm.adminData(), ok(env.LOBBY.get(env.LOBBY.idFromName('lobby')).adminLive()), ok(env.ACCOUNTS.get(env.ACCOUNTS.idFromName('accounts')).who('').then(() => true))]); // who('') looks nobody up: it only shows that the accounts answer
+    const use = {}; for (const k in FREE) use[k] = Math.min(1, (d.use[k] + (live ? live.use[k] : 0)) / FREE[k]);
+    return out({ now: Date.now(), ms: Date.now() - t0, up: { rooms: !!live, accounts: !!acc }, online: live ? live.online : null, use, days: d.days, errors: d.errors, closed: d.closed, notice: d.notice, areas: AREAS, trips: TRIPS, stores: STORES }); }
+  if (op === 'set') { const r = await adm.adminSet(b); return out(r, r.error ? 400 : 200); }
+  return out({ error: 'not found' }, 404);
+}
