@@ -69,6 +69,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 #talk{position:fixed;right:12px;top:206px;z-index:25;width:56px;height:56px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:rgba(16,38,60,.82);color:#fff;display:grid;place-items:center;align-content:center;gap:0;box-shadow:0 4px 14px rgba(0,0,0,.35);touch-action:none;user-select:none;-webkit-user-select:none;padding:0}#talk svg{width:24px;height:24px}#talk span{font-size:9px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}#talk.on{background:#e8442e;border-color:#fff;transform:scale(1.08)}#talk[hidden],#talkWho[hidden]{display:none}#talkWho{position:fixed;left:50%;transform:translateX(-50%);top:calc(122px + env(safe-area-inset-top));z-index:26;padding:6px 14px;border-radius:14px;background:#e8442e;color:#fff;font-weight:800;font-size:14px;box-shadow:0 4px 14px rgba(0,0,0,.35);pointer-events:none}
 #frBtn{position:fixed;right:12px;top:138px;z-index:25;width:56px;height:56px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:rgba(16,38,60,.82);color:#fff;display:grid;place-items:center;box-shadow:0 4px 14px rgba(0,0,0,.35);pointer-events:auto}#frBtn[hidden],body.ingarage #frBtn{display:none}#frBtn svg{width:30px;height:30px}#frBtn i{position:absolute;top:-2px;right:-2px}
 #updBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));z-index:70;display:flex;align-items:center;gap:10px;padding:10px 10px 10px 16px;border-radius:16px;background:#ffb81c;color:#1d2a36;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.4);max-width:92vw}#updBar[hidden]{display:none}#updBar button{border:0;border-radius:12px;padding:8px 14px;background:#1d2a36;color:#fff;font:inherit;font-weight:800}#updBar #updX{background:transparent;color:#1d2a36;padding:8px}
+#noteB{display:flex;flex-direction:column;gap:2px;margin:14px auto 0;width:100%;max-width:420px;box-sizing:border-box;padding:11px 16px;border-radius:16px;background:#ffb81c;color:#1d2a36;text-align:left;font-size:16px;font-weight:600;line-height:1.35;overflow-wrap:anywhere}#noteB[hidden]{display:none}#noteB b{font-size:14px}
 #newsSheet,#frSheet{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:12px}#frSheet[hidden],#newsSheet[hidden]{display:none}#newsX{margin-left:auto;width:40px;height:40px;border-radius:50%;border:0;background:rgba(0,0,0,.3);color:#fff;font-size:18px}.newsB{position:relative;display:flex;align-items:center;gap:10px;margin:14px auto 0;width:min(320px,90%);padding:10px 14px;border-radius:16px;border:1px solid rgba(255,255,255,.18);background:rgba(10,24,38,.55);color:#fff;font:inherit;text-align:start}.newsB span:first-of-type{flex:1;min-width:0}.newsB b{display:block}.newsB em{display:block;font-style:normal;font-size:13px;opacity:.8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#newsDot{position:absolute;top:-4px;right:-4px;width:14px;height:14px;border-radius:50%;background:#ffb81c;border:2px solid #fff}#newsDot[hidden]{display:none}.news{margin-bottom:14px}.news h3{margin:0 0 4px;font-size:16px;color:#ffd166}.news small{display:block;opacity:.7;margin-bottom:6px}.news ul{margin:0;padding-left:18px}.news li{margin:4px 0;font-size:14px;line-height:1.35}.frCard{width:min(720px,100%);max-height:min(560px,92vh);display:flex;flex-direction:column;border-radius:22px;background:linear-gradient(180deg,#24435f,#142738);color:#fff;box-shadow:0 10px 40px rgba(0,0,0,.5);overflow:hidden;border:2px solid rgba(255,255,255,.12)}
 .frTop{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid rgba(255,255,255,.1)}.frIco{width:40px;height:40px;border-radius:50%;background:#ffb81c;color:#1d2a36;display:grid;place-items:center}.frIco svg{width:24px;height:24px}.frTop b{font-size:22px;color:#ffd166}.frPill{padding:3px 10px;border-radius:12px;background:rgba(0,0,0,.3);font-size:13px;font-weight:700}#frClose{margin-left:auto;width:40px;height:40px;border-radius:50%;border:0;background:rgba(0,0,0,.3);color:#fff;font-size:18px}
 .frBody{display:flex;flex-direction:column;min-height:0;flex:1}.frTabs{display:flex;gap:6px;padding:10px 12px 0}.frTabs button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:9px 6px;border-radius:14px;border:0;background:rgba(255,255,255,.07);color:#fff;font:inherit;font-weight:700;font-size:14px}.frTabs button.on{background:#2fae86}.frTabs svg{width:20px;height:20px}
@@ -377,6 +378,7 @@ body.ingarage .hud,body.ingarage #lp,body.ingarage #lookB,body.ingarage #rtbCard
       <div id="lbar"><i id="lfill"></i></div><span id="load">Loading the 3D engine…</span>
       <button id="next1" class="big" disabled hidden>Start</button>
       <div id="modes" role="group" aria-label="How do you want to drive?"><button id="mFree" class="mode" disabled><b>Free roam</b><i>Drive alone with normal traffic</i></button><button id="mOnl" class="mode" disabled><b>Online</b><i>Drive with friends and other players</i></button></div>
+      <div id="noteB" role="status" hidden><b>Notice</b><span id="noteT"></span></div>
       <button id="newsB" class="newsB" type="button"><i id="newsDot" hidden></i><span><b>What's new</b><em id="newsLine"></em></span><span aria-hidden="true">&#8250;</span></button></div>
     </div>
     <div class="step" id="st2">
@@ -411,11 +413,40 @@ body.ingarage .hud,body.ingarage #lp,body.ingarage #lookB,body.ingarage #rtbCard
     <p>Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, ODbL 1.0. Rendering by <a href="https://threejs.org">three.js</a>, MIT licence. Hills from <a href="https://registry.opendata.aws/terrain-tiles/">AWS Terrain Tiles</a>. Live weather by <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0). <span id="modelCredit">The cars are original low-poly designs in common body styles, not copies of any real model.</span> <span id="texCredit">Textures are drawn by the page itself.</span></p>
     <p>Skies and roadside plants from <a href="https://polyhaven.com/">Poly Haven</a> (CC0); the plants are drawn from pictures rendered from their 3D models. Coconut palm, banana, bamboo and monstera pictures are rendered from the <a href="https://vinish.dev/free-3d-models/jungle">jungle models by vinish.dev</a> (CC BY 4.0). Wall, roof and lawn textures from Poly Haven and <a href="https://ambientcg.com/">ambientCG</a> (CC0). People walking by the roads are rendered from the <a href="https://github.com/microsoft/Microsoft-Rocketbox">Microsoft Rocketbox</a> avatars and walk animations (MIT). Engine sound from <a href="https://opengameart.org/content/racing-car-engine-sound-loops">racing car engine sound loops</a> by domasx2 (CC0). Live radio is played from the public streams of RTB (Nasional, Pelangi, Pilihan, Harmoni and Nur Islam FM) and Kristal FM, using <a href="https://github.com/video-dev/hls.js">hls.js</a> (Apache 2.0).</p>
     <p>Ground colours from <a href="https://s2maps.eu">Sentinel-2 cloudless 2016 by EOX IT Services GmbH</a> (CC BY 4.0), containing modified Copernicus Sentinel data 2016.</p>
+    <p>Bejaurr counts how many people play each day, which trips they pick and any errors with the kind of phone, so the maker can fix things. It doesn't record names, chat, voice or your exact place.</p>
     <button id="aboutX">Close</button>
   </div>
 </div>
 
+<script>
+// for the owner's private page: counts how many play and which trips they pick, and passes on errors. No names, no codes, no chat, no exact places.
+// It also brings back which areas and trips are closed, and the notice to players. If the server can't be reached, the game carries on as it is.
+window.BEJ_ADM = (() => {
+  const q = new URLSearchParams(location.search).get('mp'), test = q && /^(ws|http):\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(q);
+  const BASE = test ? q.replace(/^ws/, 'http') : location.hostname === 'ajeemofbrunei-glitch.github.io' && !navigator.webdriver ? 'https://bejaurr-online.ajeemofbrunei-9eb.workers.dev' : ''; // test drives aren't counted
+  const get = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (_) { return null; } }, put = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} };
+  const bn = t => new Date(t + 8 * 3600e3).toISOString(), ver = (t => t ? bn(t).slice(0, 16).replace('T', ' ') : '')(Date.parse(document.lastModified) || 0); // when this version of the page went live, Brunei time
+  const A = { cfg: { areas: [], trips: [], notice: null }, on: null, where: () => '' }, told = new Set(); let askT = 0;
+  const post = (path, b) => fetch(BASE + path, { method: 'POST', body: JSON.stringify(b), keepalive: true }).then(r => r.ok ? r.json() : null);
+  const area = () => { try { return A.where() || ''; } catch (_) { return ''; } };
+  const take = c => { if (!c || !Array.isArray(c.areas) || !Array.isArray(c.trips)) return; A.cfg = c; put('bejaurr.closed', { t: Date.now(), c }); if (A.on) A.on(c); };
+  { const k = get('bejaurr.closed'); if (BASE && k && k.c && Array.isArray(k.c.areas) && Array.isArray(k.c.trips) && Date.now() - k.t < 864e5) A.cfg = k.c; } // what was closed last time, until the server answers
+  A.count = trip => { if (BASE) post('/count', { trip, area: area() }).catch(() => {}); };
+  A.err = t => { t = String(t || '').replace(/https?:\/\/[^\s)]*\/([^\s)\/?#]*)[^\s)]*/g, '$1').replace(/\s+/g, ' ').trim().slice(0, 240); // file names only, never a full web address
+    if (!BASE || !t || told.has(t) || told.size >= 5 || /ResizeObserver loop|^Script error/.test(t)) return; told.add(t); post('/count', { err: t, ver, area: area() }).catch(() => {}); };
+  addEventListener('error', e => { if (e.message) A.err(e.message + (e.filename ? ' (' + e.filename.split(/[?#]/)[0].split('/').pop() + ':' + (e.lineno || 0) + ')' : '')); else if (e.target && e.target.tagName === 'SCRIPT') A.err('A file did not load: ' + e.target.src); }, true);
+  addEventListener('unhandledrejection', e => { const r = e.reason; if (r && (r.name === 'AbortError' || r.name === 'NotAllowedError')) return; A.err((r && (r.message || r.name)) || r); });
+  document.addEventListener('webglcontextlost', () => A.err('The phone stopped the 3D picture (white screen)'), true);
+  // a phone short of memory closes the page without a word: a mark that is still there next time shows that it did
+  const mark = () => put('bejaurr.open', document.hidden ? null : 1);
+  if (BASE) { if (get('bejaurr.open')) A.err('The game closed by itself while open, maybe out of memory'); mark(); document.addEventListener('visibilitychange', mark); addEventListener('pagehide', () => put('bejaurr.open', null)); addEventListener('pageshow', mark);
+    const today = bn(Date.now()).slice(0, 10), first = get('bejaurr.day') !== today; askT = Date.now(); post('/hello', { first: first ? 1 : 0 }).then(c => { if (c && first) put('bejaurr.day', today); take(c); }).catch(() => {});
+    const again = () => { if (document.hidden || Date.now() - askT < 290000) return; askT = Date.now(); fetch(BASE + '/config').then(r => r.ok ? r.json() : null).then(take).catch(() => {}); };
+    setInterval(again, 60000); document.addEventListener('visibilitychange', again); }
+  return A; })();
+</script>
 <script src="data-bn.js"></script>
+<script src="data-muara-land.js"></script>
 <script src="data-tags.js"></script>
 <script src="data-poi.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -2361,6 +2392,9 @@ $('rtbMin').onclick = e => { e.stopPropagation(); rtbMin(true); };
 $('rtbCard').addEventListener('click', e => { if ($('rtbCard').classList.contains('min')) { e.preventDefault(); rtbMin(false); } });
 // RTB's own page opens in a new tab: shrink the card here, and say how to come back while the radio plays on
 $('rtbOpen').addEventListener('click', () => { rtbMin(true); setTimeout(() => toast('Press ▶ in the RTB tab, then come back to Bejaurr. The radio keeps playing.', 5), 400); });
+// areas and trips the owner has closed for now, from the server (see BEJ_ADM at the top); areas by the name shown to players
+const ADM = window.BEJ_ADM || { cfg: { areas: [], trips: [] }, count() {} }, AREA_LABEL = { ...PACK_NAMES, seria: 'Seria' };
+const closedArea = a => ADM.cfg.areas.includes(a) ? AREA_LABEL[a] || 'This area' : '';
 // jump to a town: the nearest bigger road to its centre
 const PLACES = { kb: { name: 'Kuala Belait', x: -13900, y: 2250 }, seria: { name: 'Seria', x: 144, y: -771 }, lumut: { name: 'Lumut', x: 14700, y: -6745 }, tutong: { name: 'Tutong', x: 37000, y: -22200 }, jer: { name: 'Jerudong', x: 58000, y: -34500 } };
 function goPlace(k) {
@@ -2408,7 +2442,7 @@ PLACES.jerPark = { name: 'Jerudong Park', x: 57440, y: -36668 }; // Simpang 591 
 // the 7 McDonald's restaurants in Brunei (positions from a map search, Dec 2026); the ones east of Jerudong wait until the map reaches them
 for (const [k, name, x, y] of MCD) PLACES[k] = { name, x, y, mcd: true, inMap: x > WB.x0 && x < WB.x1 - 300 && y > WB.y0 && y < WB.y1 };
 $('mcdB').innerHTML = MCD.map(([k, n]) => `<button data-mcd="${k}"${PLACES[k].inMap ? '' : ' disabled title="Not on the map yet"'}>${n.replace("McDonald's ", '')}</button>`).join('');
-function driveTo(k) { const P = PLACES[k]; if (!P || !P.inMap) return; route = { to: k, t0: performance.now(), done: false }; NAV.pts = []; NAV.t = 0; navReplan(); if (S.auto) apPlanStart();
+function driveTo(k) { const P = PLACES[k]; if (!P || !P.inMap) return; if (P.mcd) { const c = closedArea(areaOf(P.x, P.y)); if (c) { toast(c + ' is being updated. Back soon.', 3); return; } ADM.count(k); } route = { to: k, t0: performance.now(), done: false }; NAV.pts = []; NAV.t = 0; navReplan(); if (S.auto) apPlanStart();
   for (const b of document.querySelectorAll('[data-mcd]')) b.setAttribute('aria-pressed', b.dataset.mcd === k);
   toast('Drive to ' + P.name + ', ' + (Math.hypot(P.x - S.x, P.y - S.y) / 1000).toFixed(1) + ' km away' + (S.auto ? '' : '. Press AUTO to let the car drive there.'), 3.5); }
 $('mcdB').addEventListener('click', e => { const b = e.target.closest('[data-mcd]'); if (b && !b.disabled) driveTo(b.dataset.mcd); });
@@ -2654,6 +2688,12 @@ const BOARD = {}; // where the red name board stands, for the stores that have a
 let route = null, routeDirty = true; document.body.classList.add('ingarage');
 // what's new: newest first; a dot shows on the front page until the latest one has been read
 const NEWS = [
+  { v: '2026-12-27e', date: '27 Dec 2026', title: 'Rimba highway joined to Jerudong', items: [
+    'The highway from Rimba now joins the coast highway to Jerudong, so you and auto drive can go straight through.',
+    'The coast highway between Jerudong and Berakas is joined on both sides.'] },
+  { v: '2026-12-27d', date: '27 Dec 2026', title: 'Notices on the front page', items: [
+    'When an area is closed for new roads, the front page and the trip list now say so.',
+    'The game now counts players, trips picked and errors, so faults get fixed sooner. It doesn\'t record names, chat, voice or your exact place.'] },
   { v: '2026-12-27c', date: '27 Dec 2026', title: 'Drive to Muara and Serasa', items: [
     'The highway now carries on past Tanah Jambu to Muara town and Jalan Serasa, on the real roads.',
     'New on the front page: Muara and Serasa, and the trip Bandar to Serasa.',
@@ -2824,6 +2864,21 @@ addEventListener('resize', () => { if ($('garage').dataset.step === '3') drawRou
 const pickRoute = id => { S.route = id; requestAnimationFrame(drawRouteMap); for (const b of document.querySelectorAll('[data-route]')) { b.setAttribute('aria-pressed', b.dataset.route === id); if (b.dataset.route === id) $('routes').scrollLeft = Math.max(0, b.offsetLeft - 16); } };
 $('routes').addEventListener('click', e => { const pk = e.target.closest('[data-pack]'); if (pk) { packSheet(pk.dataset.pack, pk.dataset.route); return; } const f = e.target.closest('[data-flip]'); if (f) { const r = ROUTES.find(q => q.id === f.dataset.flip); drawRoutes(r.pair); pickRoute(r.pair); routeDirty = true; return; } const b = e.target.closest('[data-route]'); if (b && !b.disabled) { pickRoute(b.dataset.route); routeDirty = true; } });
 pickRoute(S.route || 'free');
+// the owner's switches: a closed area closes every trip that drives through it. Applied now, and again when the server's answer changes
+{ const base = new Map(ROUTES.map(r => [r, [r.soon, r.sub]])); let was = '', told = '', inA = '';
+  for (const r of ROUTES) { const e = [r.from, r.to].filter(Boolean).map(placeArea); r.thru = r.id === 'free' ? [] : e.length > 1 ? areasBetween(e[0], e[1]) : e.length ? e : ['seria']; }
+  const apply = c => { const key = JSON.stringify([c.areas, c.trips]);
+    if (key !== was) { was = key;
+      for (const r of ROUTES) { const [soon, sub] = base.get(r), a = r.thru.find(closedArea), off = a || c.trips.includes(r.id); r.soon = soon || !!off; r.sub = off && !soon ? (a ? closedArea(a) : 'This trip') + ' is being updated. Back soon.' : sub; }
+      if (ROUTES.some(r => r.id === S.route && r.soon)) { S.route = 'free'; routeDirty = true; }
+      drawRoutes(S.route); pickRoute(S.route || 'free');
+      for (const b of document.querySelectorAll('[data-mcd]')) { const P = PLACES[b.dataset.mcd]; if (P.inMap) { const x = closedArea(areaOf(P.x, P.y)); b.disabled = !!x; b.title = x ? x + ' is being updated' : ''; } } }
+    const n = c.notice && (!c.notice.until || c.notice.until > Date.now()) ? c.notice : null; $('noteB').hidden = !n; if (n) $('noteT').textContent = n.text; };
+  ADM.where = () => areaOf(S.x, S.y); ADM.on = apply; if (ADM.cfg.areas.length || ADM.cfg.trips.length || ADM.cfg.notice) apply(ADM.cfg);
+  // while driving: the notice once, and a word when the car enters a closed area
+  setInterval(() => { if (inGarage || S.paused) { inA = ''; return; } const n = ADM.cfg.notice, a = areaOf(S.x, S.y), c = closedArea(a);
+    if (c && inA !== a) toast(c + ' is being updated, so things here may look unfinished.', 5); else if (n && told !== n.id && (!n.until || n.until > Date.now())) { told = n.id; toast(n.text, 8); }
+    inA = c ? a : ''; }, 6000); }
 // the download sheet: what a pack holds, its size, progress, and Remove for packs already downloaded
 function packSheet(area, routeId) {
   const list = String(area).split(','), sh = $('pkSheet'), one = list.length === 1, info = PK.info[list[0]] || {}, have = one && PK.have.has(list[0]);
@@ -2877,6 +2932,9 @@ function placeOn(k, toward) {
 }
 function startRoute(id) {
   const r = ROUTES.find(q => q.id === id); route = null;
+  if (!r || r.id === 'free') { const c = closedArea(areaOf(S.x, S.y)); // the last place is in a closed area: start in the nearest town that's open
+    if (c) { const k = ['bandar', 'jer', 'tutong', 'seria', 'kb'].filter(k => !closedArea(areaOf(PLACES[k].x, PLACES[k].y))).sort((a, b) => Math.hypot(PLACES[a].x - S.x, PLACES[a].y - S.y) - Math.hypot(PLACES[b].x - S.x, PLACES[b].y - S.y))[0]; if (k) { goPlace(k); toast(c + ' is being updated, so you start in ' + PLACES[k].name + '.', 5); } } }
+  if (!r || !r.soon && !r.lock) ADM.count(r ? r.id : 'free');
   if (!r || r.id === 'free' || r.soon || r.lock) return;
   if (r.id === 'tengah') { startAt(); S.trip = 0; camSnap = true; bldT = 0; return; }
   if (!r.to) { placeOn(r.from); S.trip = 0; NAV.pts = []; NAV.t = 0; toast('You are in ' + PLACES[r.from].name + '. Drive where you like.', 3); return; }
@@ -2885,7 +2943,7 @@ function startRoute(id) {
   { const f = apFind(); if (f) { const pl = navPlan(f.r, f.s, r.to); if (pl && pl[0] && pl[0].r === f.r) { posOn(f.r, f.s, apP); const h = pl[0].dir > 0 ? apP.h : apP.h + Math.PI; if (Math.cos(h - S.h) < 0) { S.h = h; S.x = apP.x + Math.sin(h) * 1.9; S.y = apP.y - Math.cos(h) * 1.9; } } } }
   toast('Drive to ' + PLACES[r.to].name + ', ' + (Math.hypot(PLACES[r.to].x - S.x, PLACES[r.to].y - S.y) / 1000).toFixed(1) + ' km away', 3.5);
 }
-$('bGoKB').onclick = () => { closeSheet(); goPlace($('bGoKB').dataset.to || 'kb'); };
+$('bGoKB').onclick = () => { closeSheet(); const k = $('bGoKB').dataset.to || 'kb', c = closedArea(k); if (c) { toast(c + ' is being updated. Back soon.', 3); return; } goPlace(k); };
 $('bLook').onclick = () => { closeSheet(); lookKey = Math.PI; setTimeout(() => { lookKey = 0; }, 2500); };
 // headlights: auto (night or rain), on, off
 const LIGHTS = ['Auto', 'On', 'Off'];

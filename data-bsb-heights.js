@@ -2,6 +2,8 @@
 window.BEJ_HEIGHTS = window.BEJ_HEIGHTS || {};
 window.BEJ_HEIGHTS.bsb = Object.assign({"v":1,"area":"bsb","note":"Road surface above the ground, in centimetres, at tenths of a metre along each road. OpenStreetMap has no deck heights: every height here is an estimate, except where \"given\" says otherwise.","gap":{"m":6.8,"from":"estimate","why":"Road surface to road surface where one road passes over another. It is the height the live game already uses for its raised flyovers. OpenStreetMap has no deck heights."},"least":{"m":6.0,"from":"estimate","why":"The least gap allowed anywhere: a 4.5 m clearance, which is the one signed on the Bandar underpasses in OpenStreetMap, plus 1.5 m of deck. Used only where the real road is too short to climb to the usual gap."},"deck":{"m":1.5,"from":"estimate","why":"Thickness of a deck. A clearance sign plus this is the least a gap may be."},"given":[{"ways":[286461738,781980475],"what":"Temburong Bridge, sea viaduct","from":"estimate","why":"The game's own estimate, on the live bridge since 26 December 2026."},{"ways":[286461738,781980475],"what":"Brunei Channel Bridge","from":"published clearance","why":"About 23 m clear above the sea in the published figures, plus the girder. The same as on the live bridge."},{"ways":[286461738,781980475],"what":"Eastern Channel Bridge","from":"published clearance","why":"About 33 m clear above the sea in the published figures, plus the girder. The same as on the live bridge."},{"ways":[421220165,528125334],"what":"Raja Isteri Pengiran Anak Hajah Saleha Bridge, middle","from":"estimate","why":"The game's own estimate for the Sungai Kebun bridge on the test copy."},{"ways":[477677140,667573137],"what":"Pulau Muara Besar Bridge","from":"estimate","why":"OpenStreetMap has no deck height for this 2.7 km bridge over the sea. 9 m is the game's own estimate."}],"underServiceRoads":[{"tunnel":528125376,"road":528125385,"why":"A service road, which isn't in the road file, passes over this tunnel on the map. There are only 37 m of road between the bridge's end and the tunnel's mouth, too short to go down 6 m, so the tunnel goes 3 m down and the service road would have to rise 3 m if it is ever drawn.","down":3.0,"from":"estimate"},{"tunnel":528125379,"road":528125385,"why":"A service road, which isn't in the road file, passes over this tunnel on the map. There are only 37 m of road between the bridge's end and the tunnel's mouth, too short to go down 6 m, so the tunnel goes 3 m down and the service road would have to rise 3 m if it is ever drawn.","down":3.0,"from":"estimate"}],"licence":"Map data © OpenStreetMap contributors, Open Database License 1.0, https://www.openstreetmap.org/copyright"}, {
 roads: `38969918|0:311 453:85 565:43 676:15 787:0 3206:0 19940:0 56732:0 58171:0 69731:0
+38973620|0:543 325:706 434:674 651:566
+38973631|0:543 936:77 1053:36 1170:10 1287:0 41359:0 42707:0 45485:0
 38975019|0:213 236:47 354:0 2679:0
 38977788|0:290 309:93 418:37 528:0 1532:0
 38978431|0:0 1599:0 1718:7 1838:62 2077:230
@@ -35,14 +37,17 @@ roads: `38969918|0:311 453:85 565:43 676:15 787:0 3206:0 19940:0 56732:0 58171:0
 87026987|0:54 96:93 1133:611 1247:662 1360:699 1474:701 1587:672 1696:631 2767:95 2872:53 2976:24 3080:6 3184:0
 157204557|0:234 235:103 353:28 471:0 630:0
 157204560|0:382 452:65 555:15 658:0 1266:0
+157204561|0:566 912:110 1026:61 1142:25 1258:5 1374:0 4245:0
 157204565|0:463 458:693 573:691 917:519
-157204567|0:438 333:671 444:711 777:478
+157204567|0:454 333:687 444:711 777:478
 157204568|0:405 555:683 666:689 1111:467
 157204569|0:518 338:687 451:695 901:470
 157204570|0:0 800:0 915:20 1029:83 2058:700 2173:725 2287:707 2744:432
 157204571|0:472 449:696 561:679 1123:399
+157204572|0:575 208:680 313:699 625:543
 157204575|0:519 458:290 805:116 921:65 1037:28 1153:7 1261:0 2319:0
-157204580|0:438 625:0
+157204580|0:454 521:89 625:26
+157204586|0:26 91:0 691:0
 157204587|0:399 444:177
 157204592|0:467 467:234
 157204599|0:470 350:295
@@ -101,6 +106,8 @@ roads: `38969918|0:311 453:85 565:43 676:15 787:0 3206:0 19940:0 56732:0 58171:0
 376641715|0:299 86:247 172:210 401:72 516:14 630:0 1949:0 2438:0
 376778399|0:0 236:6 354:28 472:65 590:117 1299:472
 376778400|0:0 369:1 477:14 586:41 695:81 1347:405
+376778408|0:0 409:0 2254:0 2345:26
+379861268|0:0 5051:1 5167:17 5283:48 5400:94 5749:268 6363:575
 397968875|0:491 318:682 424:696 742:505
 397968889|0:495 319:686 425:693 745:502
 397968894|0:505 400:265
@@ -127,6 +134,7 @@ roads: `38969918|0:311 453:85 565:43 676:15 787:0 3206:0 19940:0 56732:0 58171:0
 524495529|0:0 264:0 1529:0 1633:7
 524495530|0:7 106:26 212:58 319:103 649:268
 524495532|0:357 332:191
+524510035|0:0 3346:0 3462:12 3577:40 3693:82 4618:543
 524762985|0:0 163:0 304:14 396:36 487:66 668:151
 524955170|0:0 1383:0 1492:9 1601:57 1819:187 1925:235 2030:299
 525004068|0:151 857:579 920:600
@@ -156,6 +164,7 @@ roads: `38969918|0:311 453:85 565:43 676:15 787:0 3206:0 19940:0 56732:0 58171:0
 528616122|0:0 2827:0 3727:0 3822:22 4227:260
 528616123|0:0 1366:0 2273:0 2336:4 2439:21 2554:54
 536847847|0:0 185:0 264:19
+536858653|0:0 701:0 820:25 938:76 1295:268
 542398712|0:600 531:600 960:600 1401:600
 542398713|0:600 363:600
 542398714|0:600 340:600
@@ -206,7 +215,9 @@ roads: `38969918|0:311 453:85 565:43 676:15 787:0 3206:0 19940:0 56732:0 58171:0
 1489110424|0:600 190:600 423:600
 1489110425|0:600 437:600 516:600 643:600
 1491768228|0:600 281:600`,
-crossings: `38982092|905|515938395|4358|600|
+crossings: `38973620|414|379861271|3023|600|
+38973620|273|536858657|923|600|
+38982092|905|515938395|4358|600|
 38982092|1054|515938396|9909|600|
 38982092|1088|528611734|737|600|
 38982092|737|528611753|486|600|
@@ -245,6 +256,8 @@ crossings: `38982092|905|515938395|4358|600|
 157204570|2331|528679687|143|600|
 157204571|417|528679689|310|600|
 157204571|557|528679691|132|600|
+157204572|211|379861271|3197|600|
+157204572|350|536858657|750|600|
 157246940|195|45897575|147|600|
 157246940|2562|45897575|1756|600|
 157246940|83|87026844|1641|600|
