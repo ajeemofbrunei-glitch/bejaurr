@@ -2335,7 +2335,9 @@ function updatePeds(dt) { const M = PEDS.mesh; if (!M) return; pedT += dt; const
 // ---------- input ----------
 const K = { gas: false, brake: false, left: false, right: false, hand: false };
 const keymap = { ArrowUp: 'gas', KeyW: 'gas', ArrowDown: 'brake', KeyS: 'brake', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', Space: 'hand' };
-addEventListener('keydown', e => { if (e.target && e.target.tagName === 'BUTTON' && e.code === 'Space') e.preventDefault(); const k = keymap[e.code]; if (k) { K[k] = true; if (k === 'brake') cruiseOff(); e.preventDefault(); } else if (e.code === 'KeyC') cycleCam(); else if (e.code === 'KeyR') backToRoad(); else if (e.code === 'KeyK') toggleCruise(); else if (e.code === 'KeyM') toggleSnd(); else if (e.code === 'KeyT') cycleTime(); else if (e.code === 'KeyY') cycleWx(); else if (e.code === 'KeyG') setAuto(!S.auto); else if (e.code === 'KeyQ') lookKey = -1.45; else if (e.code === 'KeyE') lookKey = 1.45; else if (e.code === 'KeyL') lookKey = Math.PI; else if (e.code === 'KeyI') cycleWipe(); else if (e.code === 'KeyH') toggleHud(); else if (e.code === 'KeyF') toggleFull(); else if (e.code === 'Escape' || e.code === 'KeyP') togglePause(); else if (e.code === 'KeyB') radioStep(-1); else if (e.code === 'KeyN') radioStep(1); else if (e.code === 'KeyX') shift(1); else if (e.code === 'KeyZ') shift(-1); else if (e.code === 'KeyO') { S.cam = 3; camLabel(); camSnap = true; } });
+// Letters typed in a text box (name, number plate, code) belong to the box, not to the car. Escape still closes the menu.
+const typing = e => { const t = e.target; return !!t && (t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && !/^(range|checkbox|radio|button)$/.test(t.type))); };
+addEventListener('keydown', e => { if (typing(e) && e.code !== 'Escape') return; if (e.target && e.target.tagName === 'BUTTON' && e.code === 'Space') e.preventDefault(); const k = keymap[e.code]; if (k) { K[k] = true; if (k === 'brake') cruiseOff(); e.preventDefault(); } else if (e.code === 'KeyC') cycleCam(); else if (e.code === 'KeyR') backToRoad(); else if (e.code === 'KeyK') toggleCruise(); else if (e.code === 'KeyM') toggleSnd(); else if (e.code === 'KeyT') cycleTime(); else if (e.code === 'KeyY') cycleWx(); else if (e.code === 'KeyG') setAuto(!S.auto); else if (e.code === 'KeyQ') lookKey = -1.45; else if (e.code === 'KeyE') lookKey = 1.45; else if (e.code === 'KeyL') lookKey = Math.PI; else if (e.code === 'KeyI') cycleWipe(); else if (e.code === 'KeyH') toggleHud(); else if (e.code === 'KeyF') toggleFull(); else if (e.code === 'Escape' || e.code === 'KeyP') togglePause(); else if (e.code === 'KeyB') radioStep(-1); else if (e.code === 'KeyN') radioStep(1); else if (e.code === 'KeyX') shift(1); else if (e.code === 'KeyZ') shift(-1); else if (e.code === 'KeyO') { S.cam = 3; camLabel(); camSnap = true; } });
 addEventListener('keyup', e => { const k = keymap[e.code]; if (k) K[k] = false; if (e.code === 'KeyQ' || e.code === 'KeyE' || e.code === 'KeyL') lookKey = 0; });
 let lookKey = 0, lookK = 0;
 addEventListener('blur', () => { for (const k in K) K[k] = false; });
@@ -2676,6 +2678,8 @@ const BOARD = {}; // where the red name board stands, for the stores that have a
 let route = null, routeDirty = true; document.body.classList.add('ingarage');
 // what's new: newest first; a dot shows on the front page until the latest one has been read
 const NEWS = [
+  { v: '2026-12-27b', date: '27 Dec 2026', title: 'Type any letter in your name', items: [
+    'Letters such as A, S, D and W, and the space, now work when you type your name, number plate or code.'] },
   { v: '2026-12-27a', date: '27 Dec 2026', title: 'No more stuck white screen', items: [
     'If your phone stops the 3D picture, the game now pauses and brings it back by itself, with lighter graphics.',
     'If it can\'t, tap Reload and carry on: you come back to the same place, with the same trip.'] },
