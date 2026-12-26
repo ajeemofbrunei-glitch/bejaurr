@@ -104,5 +104,6 @@ with open(OUT, 'w', encoding='utf-8') as f:
     f.write('// Named landmarks for Bejaurr. Map data (c) OpenStreetMap contributors, ODbL 1.0, https://www.openstreetmap.org/copyright\n')
     f.write('window.BEJ_POI = `' + '\n'.join(out) + '`;\n')
 with open(os.path.splitext(OUT)[0] + '-report.txt', 'w', encoding='utf-8') as f:
-    f.write(f'Kept {len(keep)} landmarks already in the game, dropped {len(dropped)} outside Brunei, added {len(new)} new from OpenStreetMap and {len(extra)} confirmed mosques.\n\nDropped (outside Brunei):\n')
-    f.write('\n'.join(sorted(dropped)) + '\n\nAdded:\n' + '\n'.join(sorted(set(new + extra))) + '\n')
+    added = sorted(set(new + extra) - set(keep))
+    f.write(f'Kept {len(keep)} landmarks already in the game, dropped {len(dropped)} outside Brunei, added {len(added)} new ({len(extra)} of them confirmed mosques that OpenStreetMap has no name on).\n\nDropped (outside Brunei):\n')
+    f.write('\n'.join(sorted(dropped)) + '\n\nAdded:\n' + '\n'.join(added) + '\n')
