@@ -840,7 +840,7 @@ const SAT = TERR && await (async () => { try { const j = await fetch('assets/sat
   return Object.assign(j, { d: g.getImageData(0, 0, c.width, c.height).data, w: c.width }); } catch (_) { return null; } })();
 // farmland and orchards, sand and beaches, from OpenStreetMap: the ground under them takes their colour
 const GAREA = (window.BEJ_AREA || '').trim().split('\n').filter(l => l[0] === 'f' || l[0] === 's').map(l => { const p = l.slice(2).split(' ').map(q => q.split(',').map(Number)); const xs = p.map(q => q[0]), ys = p.map(q => q[1]); return { k: l[0], p, bb: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)] }; }).filter(a => a.p.length > 3);
-const terrTiles = [];
+const terrTiles = [], NOGEO = new THREE.BufferGeometry(); // NOGEO: an empty shape, for things that are drawn up later or let go
 const terrainMesh = TERR && (() => {
   const n = TERR.N, st = TERR.step, a = L(0x86b552), b = L(0xb3d683), c = L(0xc4b77c), wood = L(0x5f8a3e), park = L(0xc8e6a0), t = new THREE.Color();
   const bb = P2 => { const xs = P2.map(p => p[0]), ys = P2.map(p => p[1]); return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; };
@@ -849,10 +849,11 @@ const terrainMesh = TERR && (() => {
   const idx = new THREE.BufferAttribute(I, 1);
   const tex2 = grassTex.clone(); tex2.needsUpdate = true; tex2.repeat.set(1, 1);
   const mat = new THREE.MeshStandardMaterial({ map: tex2, vertexColors: true, roughness: 1, envMapIntensity: .25 });
-  for (const tl of TERR.map.values()) {
+  // a tile is drawn up when the player comes near it and let go again when far away: the whole country at once took over 100 MB
+  const make = tl => {
     const x0 = TERR.x0 + tl.ti * TERR.span, z0 = TERR.y0 + tl.tj * TERR.span, P = new Float32Array(n * n * 3), C = new Float32Array(n * n * 3), U = new Float32Array(n * n * 2);
     const wk = woods.filter((W, k) => wb[k][2] > x0 && wb[k][0] < x0 + TERR.span && wb[k][3] > z0 && wb[k][1] < z0 + TERR.span), gk = greens.filter((W, k) => gb[k][2] > x0 && gb[k][0] < x0 + TERR.span && gb[k][3] > z0 && gb[k][1] < z0 + TERR.span);
-    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const id = j * n + i, x = x0 + i * st, z = z0 + j * st; P.set([x, tl.g[id] - (tl.wb ? tl.wb[id] * .9 : 0), z], id * 3); U.set([x / 15, z / 15], id * 2); const nz = vnoise(x / 260, z / 260) * .7 + vnoise(x / 70, z / 70) * .3; t.copy(a).lerp(b, nz); { const dn = vnoise(x / 300 + 9, z / 300); if (dn > .6) t.lerp(c, Math.min(.5, (dn - .6) * 2.5)); } if (wk.some(W => inPoly(x, z, W))) t.lerp(wood, .7); else if (gk.some(W => inPoly(x, z, W))) t.lerp(park, .6); C.set([t.r, t.g, t.b], id * 3); }
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const id = j * n + i, x = x0 + i * st, z = z0 + j * st; P.set([x, tl.g[id] - (tl.wb ? tl.wb[id] / 255 * .9 : 0), z], id * 3); U.set([x / 15, z / 15], id * 2); const nz = vnoise(x / 260, z / 260) * .7 + vnoise(x / 70, z / 70) * .3; t.copy(a).lerp(b, nz); { const dn = vnoise(x / 300 + 9, z / 300); if (dn > .6) t.lerp(c, Math.min(.5, (dn - .6) * 2.5)); } if (wk.some(W => inPoly(x, z, W))) t.lerp(wood, .7); else if (gk.some(W => inPoly(x, z, W))) t.lerp(park, .6); C.set([t.r, t.g, t.b], id * 3); }
     if (SAT && tl.k < SAT.tiles) { const bx = (tl.k % SAT.cols) * n, by = Math.floor(tl.k / SAT.cols) * n, sc = new THREE.Color(), hsl = {};
       for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const q = ((by + j) * SAT.w + bx + i) * 4, r = SAT.d[q], gg = SAT.d[q + 1], bb2 = SAT.d[q + 2]; if (r + gg + bb2 < 6) continue;
         sc.setRGB(r / 255, gg / 255, bb2 / 255); sc.getHSL(hsl); sc.setHSL(hsl.h, Math.min(1, hsl.s * 1.7), Math.min(.8, hsl.l * 1.25 + .06)).convertSRGBToLinear(); const id = (j * n + i) * 3; // space photos look grey: lift colour and light
@@ -862,8 +863,11 @@ const terrainMesh = TERR && (() => {
       if (ga.length) { const farm = L(0xbccb6e), farm2 = L(0x9fbd5a), sand = L(0xe6d6a6);
         for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const x = x0 + i * st, z = z0 + j * st; const a = ga.find(A => x > A.bb[0] && x < A.bb[2] && z > A.bb[1] && z < A.bb[3] && inPoly(x, z, A.p)); if (!a) continue;
           const id = (j * n + i) * 3, c = a.k === 's' ? sand : (vnoise(x / 45, z / 45) > .5 ? farm : farm2), w = a.k === 's' ? .75 : .55; C[id] = C[id] * (1 - w) + c.r * w; C[id + 1] = C[id + 1] * (1 - w) + c.g * w; C[id + 2] = C[id + 2] * (1 - w) + c.b * w; } } }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('color', new THREE.BufferAttribute(C, 3)); g.setAttribute('uv', new THREE.BufferAttribute(U, 2)); g.setIndex(idx); g.computeVertexNormals(); g.computeBoundingSphere();
-    const m = new THREE.Mesh(g, mat); m.receiveShadow = true; scene.add(m); terrTiles.push({ x: x0 + TERR.span / 2, y: z0 + TERR.span / 2, m }); tl.wb = null;
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('color', new THREE.BufferAttribute(C, 3)); g.setAttribute('uv', new THREE.BufferAttribute(U, 2)); g.setIndex(idx); g.computeVertexNormals(); g.computeBoundingSphere(); return g;
+  };
+  for (const tl of TERR.map.values()) {
+    if (tl.wb) { const w = new Uint8Array(n * n); let any = false; for (let i = 0; i < w.length; i++) if (w[i] = Math.round(clamp(tl.wb[i], 0, 1) * 255)) any = true; tl.wb = any ? w : null; }
+    const m = new THREE.Mesh(NOGEO, mat); m.receiveShadow = true; m.visible = false; scene.add(m); terrTiles.push({ x: TERR.x0 + (tl.ti + .5) * TERR.span, y: TERR.y0 + (tl.tj + .5) * TERR.span, m, make: () => make(tl) });
   }
   return { material: mat };
 })();
@@ -1631,11 +1635,11 @@ const cloudMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1,
 const clouds = new THREE.Group(); scene.add(clouds);
 { const cg = new THREE.IcosahedronGeometry(1, 1); seed = 7; for (let i = 0; i < 30; i++) { const c = new THREE.Group(); c.position.set(-5000 + rnd() * 10000, 280 + rnd() * 160, -4500 + rnd() * 6000); for (let k = 0; k < 4; k++) { const m = new THREE.Mesh(cg, cloudMat); m.scale.set(40 + rnd() * 60, 14 + rnd() * 14, 30 + rnd() * 40); m.position.set((k - 1.5) * 45 + rnd() * 20, rnd() * 10, rnd() * 30); c.add(m); } clouds.add(c); } }
 
-const worldChunks = [], NOGEO = new THREE.BufferGeometry(); let chunkT = 0;
+const worldChunks = []; let chunkT = 0;
 // a smaller store for numbers that stay between lo and 1 (normals, colours): 16 bits each and not 32. Finer than a screen can show. null = keep them as they are
 const small16 = (nm, arr) => { if (!(arr instanceof Float32Array) || (nm !== 'normal' && nm !== 'color')) return null; const lo = nm === 'normal' ? -1.0001 : 0; for (let i = 0; i < arr.length; i++) if (!(arr[i] >= lo && arr[i] <= 1.0001)) return null; return nm === 'normal' ? [Int16Array, 32767] : [Uint16Array, 65535]; };
 {
-  const CS = 1000, skip = new Set([ground, grass, sea, hillsMesh]); for (const t of terrTiles) { skip.add(t.m); worldChunks.push({ x: t.x, y: t.y, m: t.m, src: { visible: true } }); } for (const ch of bldChunks) for (const im of ch.ims) skip.add(im);
+  const CS = 1000, skip = new Set([ground, grass, sea, hillsMesh]); for (const t of terrTiles) { skip.add(t.m); worldChunks.push({ x: t.x, y: t.y, m: t.m, src: { visible: true }, make: t.make }); } for (const ch of bldChunks) for (const im of ch.ims) skip.add(im);
   const cell = (x, z) => Math.floor(x / CS) + ',' + Math.floor(z / CS), cc = k => { const [i, j] = k.split(',').map(Number); return [(i + .5) * CS, (j + .5) * CS]; };
   const keep = (src, m, x, y) => { m.castShadow = src.castShadow; m.receiveShadow = src.receiveShadow; m.renderOrder = src.renderOrder; if (src.customDepthMaterial) m.customDepthMaterial = src.customDepthMaterial; m.frustumCulled = src.isInstancedMesh ? false : true; m.matrixAutoUpdate = src.matrixAutoUpdate; m.position.copy(src.position); m.quaternion.copy(src.quaternion); m.scale.copy(src.scale); scene.add(m); worldChunks.push({ x, y, m, src }); };
   for (const o of scene.children.slice()) {
@@ -1657,7 +1661,7 @@ const small16 = (nm, arr) => { if (!(arr instanceof Float32Array) || (nm !== 'no
     scene.remove(o); g.dispose(); o.geometry = NOGEO; // the pieces hold everything now: let the whole one go
   }
 }
-const chunkVis = (force) => { const far = Math.max(1500, fog.far) + 760; for (const c of worldChunks) { const v = c.src.visible && Math.abs(c.x - S.x) < far && Math.abs(c.y - S.y) < far; if (c.m.visible !== v) c.m.visible = v; } };
+const chunkVis = (force) => { const far = Math.max(1500, fog.far) + 760; let early = 2; /* ground tiles just out of sight are drawn up two at a time, so there is no hiccup when they come into view */ for (const c of worldChunks) { const v = c.src.visible && Math.abs(c.x - S.x) < far && Math.abs(c.y - S.y) < far; if (c.make) { const none = c.m.geometry === NOGEO; if (none && (v || (early > 0 && Math.abs(c.x - S.x) < far + 1200 && Math.abs(c.y - S.y) < far + 1200))) { if (!v) early--; c.m.geometry = c.make(); } else if (!v && !none && (Math.abs(c.x - S.x) > far + 3000 || Math.abs(c.y - S.y) > far + 3000)) { c.m.geometry.dispose(); c.m.geometry = NOGEO; } } if (c.m.visible !== v) c.m.visible = v; } };
 
 $('lfill').style.width = '85%'; $('load').textContent = 'Preparing the cars…'; await new Promise(r => setTimeout(r, 0));
 // ---------- cars: original low-poly designs in common body styles (nose along +x) ----------
