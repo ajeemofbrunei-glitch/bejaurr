@@ -269,6 +269,8 @@ body.ingarage .hud,body.ingarage #lp,body.ingarage #lookB,body.ingarage #rtbCard
 @media(orientation:landscape){#topR{width:max(280px,min(440px,calc(100vw - 300px - env(safe-area-inset-left))))}#qs,#cruiseBox{align-self:flex-end}#qs{width:206px;padding:4px;gap:3px}#qs button{flex:0 0 46px;height:44px;border-radius:10px}#qs button svg{width:19px;height:19px}#qs button i{font-size:9px}#cruiseBox{width:min(240px,100%);padding:6px 10px;gap:6px}#cruiseBox div{font-size:11px}#cruR{height:22px}#bCru{height:32px;padding:0 12px;font-size:13px}}
 /* landscape phones: each panel is one short strip under the road name, above the car and clear of the road ahead */
 @media(orientation:landscape) and (max-height:500px){#topR{width:max(280px,min(560px,calc(100vw - 300px - env(safe-area-inset-left))))}#qs{width:auto;flex-wrap:nowrap}#qs button{flex:0 1 42px;min-width:34px;height:40px}#qs button svg{width:18px;height:18px}#cruiseBox{width:min(330px,100%);flex-wrap:nowrap;padding:5px 10px}#cruiseBox div{width:auto;flex:none;flex-direction:column;font-size:10px;line-height:1.15;gap:1px}#bCru{height:30px}}
+/* landscape phones: the road card and the directions are narrow at the right; the card scrolls and hides the directions while it is open (it shows the next road itself) */
+@media(orientation:landscape) and (max-height:500px){#card{align-self:flex-end;width:min(280px,100%);padding:6px 10px;overflow-y:auto;overscroll-behavior:contain}#card .cl b{font-size:14px}#card .cl em{font-size:11px}#card .cl span{font-size:10px;width:32px}#card .cg{padding:4px 0;margin:4px 0}#card .cg b{font-size:13px}#card .cg span{font-size:9px}#mcdL{margin-top:4px}#mcdB button{padding:4px 8px;font-size:11px}#navCard{align-self:flex-end;width:min(300px,100%);padding:5px 10px}#navCard b{font-size:17px}#navArr{width:34px;height:34px}body.cardOpen #navCard{display:none!important}}
 /* portrait: the quick settings and cruise speed panels are small too, at the right under the top buttons */
 @media(orientation:portrait){#qs,#cruiseBox{align-self:flex-end}#qs{width:min(206px,100%);padding:4px;gap:3px}#qs button{flex:0 0 46px;height:44px;border-radius:10px}#qs button svg{width:19px;height:19px}#qs button i{font-size:9px}#cruiseBox{width:min(240px,100%);padding:6px 10px;gap:6px}#cruiseBox div{font-size:11px}#cruR{height:22px}#bCru{height:32px;padding:0 12px;font-size:13px}}
 </style>
@@ -2267,8 +2269,10 @@ $('bCam').onclick = cycleCam; $('bCru').onclick = toggleCruise; $('bRst').onclic
 const closeSheet = () => { $('sheet').classList.remove('show'); $('bMenu').setAttribute('aria-expanded', 'false'); };
 const togglePanel = (id, btn) => { const on = $(id).classList.toggle('show'); if (btn) $(btn).setAttribute('aria-expanded', on); if (window.BEJ_clearHud) BEJ_clearHud(); return on; };
 // the ... button opens quick settings; Cruise there swaps them for the cruise speed panel, so only one small panel is open and the middle of the screen stays clear
-$('bQs').onclick = () => { const open = $('qs').classList.contains('show') || $('cruiseBox').classList.contains('show'); $('qs').classList.toggle('show', !open); $('cruiseBox').classList.remove('show'); $('bQs').setAttribute('aria-expanded', String(!open)); if (open) closeSheet(); if (window.BEJ_clearHud) BEJ_clearHud(); };
-$('roadBar').onclick = () => { const on = togglePanel('card', 'roadBar'); $('rcaret').innerHTML = on ? '&#9652;' : '&#9662;'; };
+const closeCard = () => { $('card').classList.remove('show'); $('roadBar').setAttribute('aria-expanded', 'false'); $('rcaret').innerHTML = '&#9662;'; document.body.classList.remove('cardOpen'); };
+$('bQs').onclick = () => { const open = $('qs').classList.contains('show') || $('cruiseBox').classList.contains('show'); $('qs').classList.toggle('show', !open); $('cruiseBox').classList.remove('show'); $('bQs').setAttribute('aria-expanded', String(!open)); if (open) closeSheet(); else closeCard(); if (window.BEJ_clearHud) BEJ_clearHud(); };
+$('roadBar').onclick = () => { if ($('card').classList.contains('show')) { closeCard(); if (window.BEJ_clearHud) BEJ_clearHud(); return; } // the road card opens alone: quick settings and cruise speed close
+  $('qs').classList.remove('show'); $('cruiseBox').classList.remove('show'); $('bQs').setAttribute('aria-expanded', 'false'); document.body.classList.add('cardOpen'); togglePanel('card', 'roadBar'); $('rcaret').innerHTML = '&#9652;'; };
 $('qCruise').onclick = () => { $('qs').classList.remove('show'); $('cruiseBox').classList.add('show'); if (window.BEJ_clearHud) BEJ_clearHud(); };
 $('cruR').addEventListener('input', () => { $('cruV').textContent = $('cruR').value + ' km/h'; if (S.cruise) S.cruise = +$('cruR').value / 3.6; });
 // name bubbles over the cars can be hidden on your own screen (others still see your name)
@@ -3454,7 +3458,9 @@ function setSig(v) { SIG.s = SIG.s === v ? 0 : v; SIG.turned = 0; SIG.straight =
 // the panels under the top buttons (road name, directions, road card, quick settings, cruise speed) keep clear of the speedometer, the pedals and the look-back button:
 // each one, top to bottom, is narrowed from the right until nothing on that side sits under it
 function clearGauge() { const obs = ['gauge', 'rp', 'lookB', 'sp'].map(id => $(id) && $(id).getBoundingClientRect()).filter(r => r && r.width && r.height);
+  const shortLand = innerWidth > innerHeight && innerHeight < 500, rpR = $('rp') && $('rp').getBoundingClientRect();
   for (const id of ['roadBar', 'navCard', 'card', 'qs', 'cruiseBox']) { const el = $(id); if (!el) continue; el.style.marginRight = ''; let mr = 0;
+    if (id === 'card') { el.style.maxHeight = ''; if (shortLand && rpR && rpR.height) { const t = el.getBoundingClientRect().top; el.style.maxHeight = Math.max(70, Math.floor(rpR.top - 8 - t)) + 'px'; } } // on short phones the road card scrolls, so it ends above the pedals
     for (let k = 0; k < 3; k++) { const r = el.getBoundingClientRect(); if (!r.width) break; let m = 0; // a narrowed panel can wrap and grow taller, so look again
       for (const o of obs) if (r.right > o.left - 6 && r.left < o.right && r.bottom > o.top - 6 && r.top < o.bottom + 6) m = Math.max(m, Math.ceil(r.right - o.left + 10));
       if (!m) break; mr += m; el.style.marginRight = mr + 'px'; } } }

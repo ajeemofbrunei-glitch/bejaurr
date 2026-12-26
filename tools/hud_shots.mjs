@@ -9,23 +9,26 @@ const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=sw
 let bad = 0;
 const check = page => page.evaluate(() => { const R = id => { const e = document.getElementById(id); if (!e) return null; const r = e.getBoundingClientRect(); return r.width && r.height && getComputedStyle(e).display !== 'none' ? r : null; };
   const out = [], W = innerWidth, H = innerHeight, mid = { left: W * .36, right: W * .64, top: H * .5, bottom: H * .9 };
-  for (const p of ['roadBar', 'qs', 'cruiseBox']) { const a = R(p); if (!a) continue;
+  for (const p of ['roadBar', 'navCard', 'card', 'qs', 'cruiseBox']) { const a = R(p); if (!a) continue;
     for (const o of ['gauge', 'rp', 'lookB', 'sp']) { const b = R(o); if (b && a.right > b.left && a.left < b.right && a.bottom > b.top && a.top < b.bottom) out.push(p + ' covers ' + o); }
     if (a.bottom > H) out.push(p + ' runs off the screen');
-    if (p !== 'roadBar' && a.right > mid.left && a.left < mid.right && a.bottom > mid.top && a.top < mid.bottom) out.push(p + ' covers the middle'); }
+    if (p !== 'roadBar' && p !== 'navCard' && a.right > mid.left && a.left < mid.right && a.bottom > mid.top && a.top < mid.bottom) out.push(p + ' covers the middle'); }
   { const a = R('btnRow'), g = R('gauge'); if (a && g && a.right > g.left && a.left < g.right && a.bottom > g.top) out.push('gauge covers top buttons'); }
   const cut = []; for (const b of document.querySelectorAll('#qs button i, #cruiseBox b, #bCru')) if (b.offsetParent && b.scrollWidth > b.clientWidth + 1) cut.push(b.textContent);
   return { out, cut }; });
 for (const [tag, base, list] of runs) for (const [w, h, label] of list) {
   const page = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
   const errs = []; page.on('pageerror', e => errs.push(e.message));
-  await page.goto(base + '?drive=1&muted=1&weather=clear&time=day&car=sedan', { waitUntil: 'load', timeout: 120000 });
+  await page.goto(base + '?route=seria-kb&drive=1&muted=1&weather=clear&time=day&car=sedan', { waitUntil: 'load', timeout: 120000 });
   await page.waitForTimeout(12000); await page.waitForFunction(() => { const g = document.getElementById('gauge'); return g && g.getBoundingClientRect().width > 0 && !document.body.classList.contains('ingarage'); }, null, { timeout: 90000 }).catch(() => {}); await page.waitForTimeout(8000);
   await page.evaluate(() => document.getElementById('bQs').click()); await page.waitForTimeout(1200);
   const a = await check(page); await page.screenshot({ path: `hud-${tag}-${w}x${h}-qs.png`, timeout: 120000 }).catch(e => errs.push('picture: ' + e.message));
   await page.evaluate(() => document.getElementById('qCruise').click()); await page.waitForTimeout(1500);
   const b = await check(page); await page.screenshot({ path: `hud-${tag}-${w}x${h}-cruise.png`, timeout: 120000 }).catch(e => errs.push('picture: ' + e.message));
-  const all = [...new Set([...a.out, ...b.out])], cut = [...new Set([...a.cut, ...b.cut])];
+  await page.evaluate(() => document.getElementById('bQs').click()); await page.waitForTimeout(400);
+  await page.evaluate(() => document.getElementById('roadBar').click()); await page.waitForTimeout(1500);
+  const c = await check(page); await page.screenshot({ path: `hud-${tag}-${w}x${h}-card.png`, timeout: 120000 }).catch(e => errs.push('picture: ' + e.message));
+  const all = [...new Set([...a.out, ...b.out, ...c.out])], cut = [...new Set([...a.cut, ...b.cut])];
   console.log(tag, w + 'x' + h, '(' + label + ')', all.length ? 'PROBLEM: ' + all.join(', ') : 'clear', cut.length ? 'cut labels: ' + cut.join(', ') : '', errs.slice(0, 3).join(' | '));
   if (tag === 'after' && all.length) bad++;
   await page.close();
