@@ -1147,15 +1147,39 @@ const waterLook = (m, { wave = 1, body = .25, caps = 0 } = {}) => {
   return m;
 };
 const seaMat = waterLook(new THREE.MeshStandardMaterial({ color: L(0x0d3d50), roughness: .1, metalness: 0 }), { wave: 1, body: .3, caps: .8 });
-const waterMat = waterLook(new THREE.MeshStandardMaterial({ color: L(0x1d423d), roughness: .08, metalness: 0 }), { wave: .4, body: .2 });
+const waterMat = waterLook(new THREE.MeshStandardMaterial({ color: L(0x26392f), roughness: .08, metalness: 0 }), { wave: .4, body: .2 });
 const seaward = (line, i) => { const q = line[i], a = line[Math.max(0, i - 2)], b = line[Math.min(line.length - 1, i + 2)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = (b[1] - a[1]) / l, ny = -(b[0] - a[0]) / l; return inPoly(q[0] + nx * 20, q[1] + ny * 20, seaPoly) ? [nx, ny] : [-nx, -ny]; }; // which way the sea lies from a point of the coast
 const sea = flatShape(seaPoly, 0.07, seaMat);
 { // the beach follows the ground in steps across, and runs down under the water at its outer edge
   const P = [], I = [], R = [-45, -30, -15, 0, 15, 30, 45], line = densify(coast, 20); line.forEach((q, i) => { const [nx, ny] = seaward(line, i); for (const d of R) { const x = q[0] + nx * d, y = q[1] + ny * d; P.push(x, d > 30 ? -.9 : H(x, y) + (d < -40 ? -.1 : .15), y); } if (i) for (let k = 1; k < R.length; k++) { const a = (i - 1) * R.length + k, b = i * R.length + k; I.push(a - 1, a, b - 1, b - 1, a, b); } });
   const m = meshFrom(P, I, sandMat, 6), N = m.geometry.attributes.normal; if (N.getY(3) < 0) { m.geometry.setIndex(I.reverse()); m.geometry.computeVertexNormals(); } }
 const riverMat = waterLook(new THREE.MeshStandardMaterial({ color: L(0x30362a), roughness: .1, metalness: 0 }), { wave: .6, body: .3 }); // the Brunei River runs a murky olive brown
-for (const p of waterPolys) flatShape(p, TERR ? .5 : .08, Math.max(p.bb[2] - p.bb[0], p.bb[3] - p.bb[1]) > 400 ? riverMat : waterMat);
-{ const P = [], I = []; for (const p of rivers) ribbon(p, 16, TERR ? .5 : .08, P, I, true); meshFrom(P, I, waterMat); }
+const wideWater = p => Math.max(p.bb[2] - p.bb[0], p.bb[3] - p.bb[1]) > 400;
+for (const p of waterPolys) if (!TERR || wideWater(p)) flatShape(p, TERR ? .5 : .08, wideWater(p) ? riverMat : waterMat);
+if (!TERR) { const P = [], I = []; for (const p of rivers) ribbon(p, 16, .08, P, I, true); meshFrom(P, I, waterMat); }
+else { // Streams, lakes and ponds lie on the ground wherever that is. All of them used to be at 0.5 m, so most were buried under the land.
+  // Each triangle is cut along the lines of the ground's own triangles, so it lies exactly 6 cm over the drawn ground. That dips under every road, so the water passes below them.
+  const P = [], I = [], st = TERR.step, n = TERR.N, T = TERR.T;
+  const top = (cx, cy, up) => { const i = Math.floor((cx - TERR.x0) / st), j = Math.floor((cy - TERR.y0) / st), t = TERR.map.get(Math.floor(i / T) * 1000 + Math.floor(j / T)); if (!t) return () => .5; // the plane of the ground triangle here
+    const o = (((j % T) + T) % T) * n + ((i % T) + T) % T, g = k => t.g[k] - (t.wb ? t.wb[k] / 255 * .9 : 0), road = t.wb && (t.wb[o] || t.wb[o + 1] || t.wb[o + n] || t.wb[o + n + 1]), x0 = TERR.x0 + i * st, y0 = TERR.y0 + j * st;
+    const b = g(o + 1), c = g(o + n), a = up ? b + c - g(o + n + 1) : g(o), dx = b - a, dy = c - a; return (x, y) => { const h = a + dx * (x - x0) / st + dy * (y - y0) / st + .06; return road ? h : Math.max(.5, h); }; };
+  const split = (list, f) => { const out = []; for (const q of list) { const v = q.map(f), lo = Math.floor(Math.min(...v) + 1e-6), hi = Math.ceil(Math.max(...v) - 1e-6); let rest = q; // cut a flat piece at every whole number of f
+      for (let k = lo + 1; k < hi; k++) { const A = [], B = []; for (let i = 0; i < rest.length; i++) { const p = rest[i], r = rest[(i + 1) % rest.length], a = f(p) - k, b = f(r) - k; if (a <= 0) A.push(p); if (a >= 0) B.push(p); if (a * b < 0) { const m = a / (a - b), z = [p[0] + (r[0] - p[0]) * m, p[1] + (r[1] - p[1]) * m]; A.push(z); B.push(z); } } if (A.length > 2) out.push(A); rest = B; if (rest.length < 3) break; }
+      if (rest.length > 2) out.push(rest); } return out; };
+  const gx = p => (p[0] - TERR.x0) / st, gy = p => (p[1] - TERR.y0) / st;
+  const overRoad = (q, h, cx, cy) => { const near = [...segs.near(cx, cy, 0)]; if (!near.length) return false; const t = [[cx, cy]]; q.forEach((p, i) => { const r = q[(i + 1) % q.length]; t.push(p, [(p[0] + r[0]) / 2, (p[1] + r[1]) / 2], [(p[0] + cx) / 2, (p[1] + cy) / 2]); }); // a road in a dip, or on a bridge at the water's own height: no water there
+    return t.some(p => h(p[0], p[1]) > H(p[0], p[1]) + .07 && near.some(sg => segDist(sg, p[0], p[1]).d < sg.w / 2 + .5)); };
+  const thin = p => { const o = [p[0]]; for (let i = 1; i < p.length - 1; i++) if (Math.hypot(p[i][0] - o[o.length - 1][0], p[i][1] - o[o.length - 1][1]) > 14) o.push(p[i]); o.push(p[p.length - 1]); return o; }; // streams are mapped far finer than a 12 m wide strip needs
+  const lay = tri => { for (const q of split(split(split([tri], gx), gy), p => gx(p) + gy(p))) { let cx = 0, cy = 0; for (const p of q) { cx += p[0] / q.length; cy += p[1] / q.length; } if (onSite(cx, cy, 2) || (NEARB && NEARB.paved(cx, cy))) continue; // not over a store's ground or a car park
+      const u = gx([cx, cy]), v = gy([cx, cy]), h = top(cx, cy, u - Math.floor(u) + v - Math.floor(v) > 1), ids = []; if (overRoad(q, h, cx, cy)) continue;
+      for (const p of q) { const y = h(p[0], p[1]), key = Math.round(p[0] * 50) + ',' + Math.round(p[1] * 50) + ',' + Math.round(y * 50); let id = seen.get(key); if (id === undefined) { id = P.length / 3; seen.set(key, id); P.push(p[0], y, p[1]); } ids.push(id); } // neighbours share their corners: a third of the memory
+      for (let k = 2; k < q.length; k++) if (ids[0] !== ids[k - 1] && ids[k - 1] !== ids[k] && ids[0] !== ids[k]) I.push(ids[0], ids[k - 1], ids[k]); } };
+  const seen = new Map();
+  const each = (pts, idx) => { seen.clear(); for (let k = 0; k < idx.length; k += 3) { const [a, b, c] = [pts[idx[k]], pts[idx[k + 1]], pts[idx[k + 2]]]; lay((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]) > 0 ? [a, c, b] : [a, b, c]); } };
+  for (const p of waterPolys) if (!wideWater(p)) { const c = p.slice(0, -1).map(q => new THREE.Vector2(q[0], q[1])); each(c.map(q => [q.x, q.y]), THREE.ShapeUtils.triangulateShape(c, []).flat()); }
+  for (const p of rivers) { const Q = [], J = []; ribbon(thin(p), 12, 0, Q, J, false); const pts = []; for (let k = 0; k < Q.length; k += 3) pts.push([Q[k], Q[k + 2]]); each(pts, J); }
+  meshFrom(P, I, waterMat);
+}
 // the shallows and the surf: one thin strip along the beach, paler towards the sand, with foam lines that roll in
 const surf = (() => { const W = 70, line = densify(coast, 25), P = [], A = [], I = []; let run = 0;
   line.forEach((q, i) => { const [nx, ny] = seaward(line, i); if (i) run += Math.hypot(q[0] - line[i - 1][0], q[1] - line[i - 1][1]);
@@ -3981,7 +4005,7 @@ function applyAtmos() {
   for (const m of opticsMats) m.emissiveIntensity = lightsOn ? 1.6 : 0;
   setCarLights(night || w > 1);
 
-  seaMat.color.copy(L(night ? 0x061722 : grey ? 0x27454e : 0x0d3d50)); surf.material.color.copy(L(night ? 0x0f2a30 : grey ? 0x5d8078 : 0x3b8478)); riverMat.color.copy(L(night ? 0x14180f : 0x30362a)); waterMat.color.copy(L(night ? 0x0b1b1a : 0x1d423d));
+  seaMat.color.copy(L(night ? 0x061722 : grey ? 0x27454e : 0x0d3d50)); surf.material.color.copy(L(night ? 0x0f2a30 : grey ? 0x5d8078 : 0x3b8478)); riverMat.color.copy(L(night ? 0x14180f : 0x30362a)); waterMat.color.copy(L(night ? 0x0d1712 : 0x26392f));
   waterU.uRough.value = w > 1 ? 1.35 : w ? 1.1 : 1; // choppier in the rain
   envGround.material.color.copy(L(night ? 0x0a120c : 0x5a6152));
   rain.visible = w > 1;
