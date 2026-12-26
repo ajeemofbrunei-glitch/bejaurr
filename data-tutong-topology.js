@@ -1,7 +1,7 @@
 // Bejaurr Stage 3 road topology: Tutong, and Belait's inland end at Labi. Built by tools/build_topology.py; don't edit by hand. Kept apart from data-bn.js.
 // Map data © OpenStreetMap contributors, Open Database License 1.0, https://www.openstreetmap.org/copyright
 window.BEJ_TOPO = window.BEJ_TOPO || {};
-window.BEJ_TOPO.tutong = Object.assign({"v":1,"area":"tutong","name":"Tutong, and Belait's inland end at Labi","source":"OpenStreetMap planet file of 21 December 2026 (planet-261221.osm.pbf)","licence":"Map data © OpenStreetMap contributors, Open Database License 1.0, https://www.openstreetmap.org/copyright","origin":[114.3175,4.605,110960.645,110574],"classes":["motorway","trunk","primary","secondary","tertiary","unclassified","residential","living_street","motorway_link","trunk_link","primary_link","secondary_link","tertiary_link"],"tags":["lanes:forward","lanes:backward","turn:lanes","turn:lanes:forward","turn:lanes:backward","maxspeed:forward","maxspeed:backward","width","surface","lit","sidewalk","maxheight","maxheight:physical","incline","motorroad","placement","ref","destination","destination:ref","access","motor_vehicle","motorcar","covered","construction","lane_markings"],"names":["Jalan Abdul Rahim","Jalan Al-Muhtabillah","Jalan Ambin","Jalan Ambin Selatan","Jalan Asmad","Jalan Bangunggos","Jalan Bangungus","Jalan Basung","Jalan Batang Mitus","Jalan Bebuloh","Jalan Bebuloh Kanan","Jalan Bendahari Mohamad","Jalan Benutan Keranching","Jalan Besar Batang Mitus","Jalan Binturan Penanjong","Jalan Brown","Jalan Bukit Ambog","Jalan Bukit Bilid","Jalan Bukit Bincaloi","Jalan Bukit Dilou","Jalan Bukit Nanas","Jalan Bukit Panggal","Jalan Bukit Rumpau","Jalan Bukit Udal","Jalan Davidson","Jalan Enche Awang","Jalan Gautery","Jalan Haji Abdul Gani","Jalan Ibnu","Jalan Ikas Bandung","Jalan Kampong Kandang","Jalan Kampong Penapar","Jalan Karakas Payau","Jalan Kayu Sumah","Jalan Kecil Batang Mitus","Jalan Kecil Bukit Kukah","Jalan Kecil Bukit Rumpau","Jalan Kecil Bukit Sibut","Jalan Kecil Kenapol Labi","Jalan Kecil Kg Penanjang","Jalan Kecil Lubok Pulau","Jalan Kecil Nong Janang","Jalan Kecil Padnunok","Jalan Kecil Paya Teriti","Jalan Kecil Sebakit Atas","Jalan Kecil Sebakit Bawah","Jalan Kecil Sepakon","Jalan Kecil Takuyad","Jalan Kecil Tenajor-Ratan","Jalan Kibah","Jalan Kiudang","Jalan Kuala Tutong","Jalan Kuala Ungar","Jalan Labi","Jalan Labi Lama","Jalan Lalit","Jalan Lamunin","Jalan Lasuk","Jalan Layong","Jalan Lubok Meranti","Jalan Lugu","Jalan Menteri Taib","Jalan Meraburong","Jalan Meragang","Jalan Muhammad","Jalan Mungkom","Jalan Nok Tunon","Jalan Padang","Jalan Pak Bidang","Jalan Palu","Jalan Panchong Kuala Ungar","Jalan Pantai","Jalan Paya Belambang","Jalan Paya Namurai","Jalan Pehin","Jalan Penabai","Jalan Penanjong","Jalan Penanjong Garrison","Jalan Penapar Ukong","Jalan Penapar-Ukong","Jalan Pengasing","Jalan Pengasing Pantai Seri Kenangan","Jalan Pengiran Anak Mohamad","Jalan Pengiran Othman","Jalan Pengkalan Ajong Keriam","Jalan Pengkalan Pinang","Jalan Penyurat Haji Abu Bakar","Jalan Petani","Jalan Pg Ibnu","Jalan Pulau Lamu","Jalan Rambai Merimbun","Jalan Rampayoh Kecil Lama","Jalan Robert","Jalan Sebatang Sentol","Jalan Sengkarai","Jalan Simpang Tiga Sengkarai","Jalan Sulap Samat","Jalan Sungai Basong","Jalan Sungai Besar","Jalan Sungkat","Jalan Takiding","Jalan Tanjong Dengar","Jalan Tanjong Maya","Jalan Telamba","Jalan Tutong","Jalan Wasan","Jambatan Batang Mitus","Lebuhraya Muara–Tutong","Lebuhraya Telisai–Lumut","Lebuhraya Tutong–Telisai","Lorong 100","Lorong 102","Lorong 107","Lorong 108","Lorong 117","Lorong 118","Lorong 120","Lorong 121","Simpang 10","Simpang 100-122","Simpang 100-216","Simpang 100-217","Simpang 1004","Simpang 101","Simpang 1020","Simpang 1023","Simpang 1030","Simpang 1030-27","Simpang 1041","Simpang 1047","Simpang 1064","Simpang 1080","Simpang 1087","Simpang 1111","Simpang 112","Simpang 112-5","Simpang 113","Simpang 114","Simpang 1159-50","Simpang 116","Simpang 1164","Simpang 1166","Simpang 1179","Simpang 1180","Simpang 1182","Simpang 1185-73-100","Simpang 1185-73-109","Simpang 1185-73-109-26","Simpang 1185-73-109-6","Simpang 1185-73-180","Simpang 1185-73-193-11","Simpang 1185-73-193-21","Simpang 1185-73-193-31","Simpang 1185-73-193-62","Simpang 1185-73-213","Simpang 1185-73-213-37","Simpang 1185-73-76","Simpang 1185-73-81","Simpang 1185-73-90","Simpang 1185-73-99","Simpang 1191","Simpang 12","Simpang 1203","Simpang 1215","Simpang 1223","Simpang 1225","Simpang 123","Simpang 123-141","Simpang 123-141-14","Simpang 123-164","Simpang 123-170","Simpang 123-170-25","Simpang 123-170-29","Simpang 123-170-29-16","Simpang 1232","Simpang 1242","Simpang 1250","Simpang 1255","Simpang 127","Simpang 127-17","Simpang 127-17-49","Simpang 127-5","Simpang 1274","Simpang 1275","Simpang 1279","Simpang 128-4","Simpang 1296","Simpang 130","Simpang 1313","Simpang 132","Simpang 139","Simpang 14","Simpang 14-35","Simpang 14-37","Simpang 14-38","Simpang 14-38-29","Simpang 142","Simpang 144","Simpang 1486","Simpang 1486-114","Simpang 149","Simpang 15","Simpang 151","Simpang 153","Simpang 154","Simpang 1579-37","Simpang 159","Simpang 16","Simpang 162","Simpang 168","Simpang 17","Simpang 17-16","Simpang 17-23","Simpang 172","Simpang 174","Simpang 18","Simpang 184","Simpang 184-5","Simpang 185-73-193-57","Simpang 186","Simpang 187","Simpang 188-39","Simpang 188-42","Simpang 188-42-26","Simpang 188-42-34-11-6","Simpang 188-57","Simpang 189","Simpang 189-21","Simpang 189-22","Simpang 19","Simpang 19-3","Simpang 19-3-6","Simpang 19-4","Simpang 19-4-11","Simpang 19-4-5","Simpang 190","Simpang 193","Simpang 1979","Simpang 198","Simpang 2","Simpang 2-10","Simpang 205","Simpang 205-21","Simpang 2055","Simpang 209","Simpang 21","Simpang 213-22","Simpang 213-22-4","Simpang 213-22-4-17","Simpang 213-22-7","Simpang 214","Simpang 216","Simpang 218","Simpang 221","Simpang 221-32","Simpang 24","Simpang 242","Simpang 246","Simpang 249","Simpang 249-10","Simpang 249-19","Simpang 249-22","Simpang 249-22-23","Simpang 249-36","Simpang 25","Simpang 250","Simpang 251","Simpang 252","Simpang 254","Simpang 256","Simpang 26","Simpang 26-11","Simpang 26-8","Simpang 265","Simpang 265-7","Simpang 265-73","Simpang 266","Simpang 268","Simpang 27","Simpang 271","Simpang 275","Simpang 278","Simpang 28","Simpang 281","Simpang 281-31","Simpang 283","Simpang 286","Simpang 286-16","Simpang 289","Simpang 292","Simpang 294","Simpang 294-22","Simpang 30","Simpang 30-15","Simpang 30-3","Simpang 30-3-6","Simpang 30-3-8","Simpang 30-3-8-10","Simpang 30-3-8-11","Simpang 30-3-8-16","Simpang 30-3-8-4","Simpang 30-3-8-5","Simpang 30-4","Simpang 30-4-5","Simpang 302","Simpang 306","Simpang 307","Simpang 307-14","Simpang 31","Simpang 31-1","Simpang 317","Simpang 319","Simpang 3213","Simpang 323","Simpang 324","Simpang 33","Simpang 33-19","Simpang 33-20","Simpang 33-9","Simpang 331","Simpang 333","Simpang 333-37-55-22","Simpang 336","Simpang 336-11","Simpang 336-19","Simpang 336-29","Simpang 337","Simpang 34","Simpang 34-39","Simpang 341","Simpang 3418","Simpang 347","Simpang 35","Simpang 353","Simpang 353-6","Simpang 353-6-9","Simpang 353-6-9-115-18","Simpang 353-7","Simpang 355","Simpang 357","Simpang 362","Simpang 365","Simpang 37","Simpang 371","Simpang 375","Simpang 376","Simpang 377","Simpang 377-42","Simpang 377-42-10","Simpang 377-42-9","Simpang 379","Simpang 38","Simpang 381","Simpang 382","Simpang 384","Simpang 384-39","Simpang 384-70","Simpang 389","Simpang 393","Simpang 394","Simpang 396","Simpang 397","Simpang 398","Simpang 405","Simpang 41","Simpang 413","Simpang 415","Simpang 417-18","Simpang 42-1","Simpang 42-21","Simpang 42-24","Simpang 42-34","Simpang 42-41","Simpang 421","Simpang 425","Simpang 426","Simpang 429-29","Simpang 43","Simpang 43-3","Simpang 43-3-32","Simpang 43-3-38","Simpang 43-3-44","Simpang 43-3-50","Simpang 43-4","Simpang 432","Simpang 434","Simpang 435","Simpang 436","Simpang 439","Simpang 442","Simpang 444-7","Simpang 445","Simpang 46","Simpang 46-3","Simpang 46-3-46","Simpang 46-3-52","Simpang 46-3-58","Simpang 46-4","Simpang 46-4-51","Simpang 46-4-57","Simpang 46-4-63","Simpang 46-4-69","Simpang 460","Simpang 463","Simpang 465","Simpang 468","Simpang 469","Simpang 47","Simpang 47-2","Simpang 475","Simpang 49","Simpang 491-27","Simpang 50","Simpang 50-11","Simpang 50-40","Simpang 50-7","Simpang 50-8","Simpang 500","Simpang 501","Simpang 509-100","Simpang 509-18","Simpang 509-7","Simpang 509-7-21","Simpang 51","Simpang 514","Simpang 515","Simpang 515-33","Simpang 516","Simpang 518","Simpang 52","Simpang 523","Simpang 53","Simpang 53-36","Simpang 531","Simpang 537","Simpang 539","Simpang 54","Simpang 540","Simpang 541","Simpang 542-2","Simpang 545","Simpang 550","Simpang 558","Simpang 558-14","Simpang 559","Simpang 572","Simpang 573","Simpang 575","Simpang 577","Simpang 58","Simpang 588","Simpang 59","Simpang 59-41","Simpang 592","Simpang 592-11","Simpang 593","Simpang 6","Simpang 60","Simpang 600","Simpang 605","Simpang 607","Simpang 61","Simpang 61-23","Simpang 61-23-11","Simpang 611","Simpang 617","Simpang 620","Simpang 63","Simpang 633","Simpang 638","Simpang 64","Simpang 641","Simpang 647","Simpang 65","Simpang 652","Simpang 654","Simpang 655","Simpang 66","Simpang 66-7","Simpang 665","Simpang 665-11","Simpang 667","Simpang 670","Simpang 68","Simpang 680","Simpang 680-20","Simpang 7","Simpang 702","Simpang 71","Simpang 736","Simpang 736-1","Simpang 74","Simpang 748","Simpang 748-5","Simpang 755","Simpang 77","Simpang 772","Simpang 784","Simpang 794","Simpang 8","Simpang 8-11","Simpang 8-3","Simpang 8-3-6","Simpang 8-4","Simpang 8-5","Simpang 8-7","Simpang 817","Simpang 822-19","Simpang 822-6","Simpang 840","Simpang 840-7","Simpang 849","Simpang 85","Simpang 87","Simpang 873","Simpang 875","Simpang 88","Simpang 89","Simpang 9","Simpang 9-36","Simpang 9-36-12","Simpang 9-36-18","Simpang 9-36-24","Simpang 9-36-6","Simpang 90","Simpang 90-10","Simpang 90-26","Simpang 90-40","Simpang 905","Simpang 906","Simpang 935","Simpang 94","Simpang 97","Simpang 975","U-turn to Bukit Panggal"],"counts":{"nodes":26289,"ways":1911,"rules":19,"rulesReachingOutside":1}}, {
+window.BEJ_TOPO.tutong = Object.assign({"v":1,"area":"tutong","name":"Tutong, and Belait's inland end at Labi","source":"OpenStreetMap planet file of 21 December 2026 (planet-261221.osm.pbf)","licence":"Map data © OpenStreetMap contributors, Open Database License 1.0, https://www.openstreetmap.org/copyright","origin":[114.3175,4.605,110960.645,110574],"classes":["motorway","trunk","primary","secondary","tertiary","unclassified","residential","living_street","motorway_link","trunk_link","primary_link","secondary_link","tertiary_link"],"tags":["lanes:forward","lanes:backward","turn:lanes","turn:lanes:forward","turn:lanes:backward","maxspeed:forward","maxspeed:backward","width","surface","lit","sidewalk","maxheight","maxheight:physical","incline","motorroad","placement","ref","destination","destination:ref","access","motor_vehicle","motorcar","covered","construction","lane_markings"],"names":["Jalan Abdul Rahim","Jalan Al-Muhtabillah","Jalan Ambin","Jalan Ambin Selatan","Jalan Asmad","Jalan Bangunggos","Jalan Bangungus","Jalan Basung","Jalan Batang Mitus","Jalan Bebuloh","Jalan Bebuloh Kanan","Jalan Bendahari Mohamad","Jalan Benutan Keranching","Jalan Besar Batang Mitus","Jalan Binturan Penanjong","Jalan Brown","Jalan Bukit Ambog","Jalan Bukit Bilid","Jalan Bukit Bincaloi","Jalan Bukit Dilou","Jalan Bukit Nanas","Jalan Bukit Panggal","Jalan Bukit Rumpau","Jalan Bukit Udal","Jalan Davidson","Jalan Enche Awang","Jalan Gautery","Jalan Haji Abdul Gani","Jalan Ibnu","Jalan Ikas Bandung","Jalan Kampong Kandang","Jalan Kampong Penapar","Jalan Karakas Payau","Jalan Kayu Sumah","Jalan Kecil Batang Mitus","Jalan Kecil Bukit Kukah","Jalan Kecil Bukit Rumpau","Jalan Kecil Bukit Sibut","Jalan Kecil Kenapol Labi","Jalan Kecil Kg Penanjang","Jalan Kecil Lubok Pulau","Jalan Kecil Nong Janang","Jalan Kecil Padnunok","Jalan Kecil Paya Teriti","Jalan Kecil Sebakit Atas","Jalan Kecil Sebakit Bawah","Jalan Kecil Sepakon","Jalan Kecil Takuyad","Jalan Kecil Tenajor-Ratan","Jalan Kibah","Jalan Kiudang","Jalan Kuala Tutong","Jalan Kuala Ungar","Jalan Labi","Jalan Labi Lama","Jalan Lalit","Jalan Lamunin","Jalan Lasuk","Jalan Layong","Jalan Lubok Meranti","Jalan Lugu","Jalan Menteri Taib","Jalan Meraburong","Jalan Meragang","Jalan Muhammad","Jalan Mumong","Jalan Mungkom","Jalan Nok Tunon","Jalan Padang","Jalan Pak Bidang","Jalan Palu","Jalan Panchong Kuala Ungar","Jalan Pantai","Jalan Paya Belambang","Jalan Paya Namurai","Jalan Pehin","Jalan Penabai","Jalan Penanjong","Jalan Penanjong Garrison","Jalan Penapar Ukong","Jalan Penapar-Ukong","Jalan Pengasing","Jalan Pengasing Pantai Seri Kenangan","Jalan Pengiran Anak Mohamad","Jalan Pengiran Othman","Jalan Pengkalan Ajong Keriam","Jalan Pengkalan Pinang","Jalan Penyurat Haji Abu Bakar","Jalan Petani","Jalan Pg Ibnu","Jalan Pulau Lamu","Jalan Rambai Merimbun","Jalan Rampayoh Kecil Lama","Jalan Robert","Jalan Sebatang Sentol","Jalan Sengkarai","Jalan Simpang Tiga Sengkarai","Jalan Sulap Samat","Jalan Sungai Basong","Jalan Sungai Besar","Jalan Sungkat","Jalan Takiding","Jalan Tanjong Dengar","Jalan Tanjong Maya","Jalan Telamba","Jalan Tutong","Jalan Wasan","Jambatan Batang Mitus","Lebuhraya Muara–Tutong","Lebuhraya Telisai–Lumut","Lebuhraya Tutong–Telisai","Lorong 100","Lorong 102","Lorong 107","Lorong 108","Lorong 117","Lorong 118","Lorong 120","Lorong 121","Simpang 10","Simpang 100-122","Simpang 100-216","Simpang 100-217","Simpang 1004","Simpang 101","Simpang 1020","Simpang 1023","Simpang 1030","Simpang 1030-27","Simpang 1041","Simpang 1047","Simpang 1064","Simpang 1080","Simpang 1087","Simpang 1111","Simpang 112","Simpang 112-5","Simpang 113","Simpang 114","Simpang 1159-50","Simpang 116","Simpang 1164","Simpang 1166","Simpang 1179","Simpang 1180","Simpang 1182","Simpang 1185-73-100","Simpang 1185-73-109","Simpang 1185-73-109-26","Simpang 1185-73-109-6","Simpang 1185-73-180","Simpang 1185-73-193-11","Simpang 1185-73-193-21","Simpang 1185-73-193-31","Simpang 1185-73-193-62","Simpang 1185-73-213","Simpang 1185-73-213-37","Simpang 1185-73-76","Simpang 1185-73-81","Simpang 1185-73-90","Simpang 1185-73-99","Simpang 1191","Simpang 12","Simpang 1203","Simpang 1215","Simpang 1223","Simpang 1225","Simpang 123","Simpang 123-141","Simpang 123-141-14","Simpang 123-164","Simpang 123-170","Simpang 123-170-25","Simpang 123-170-29","Simpang 123-170-29-16","Simpang 1232","Simpang 1242","Simpang 1250","Simpang 1255","Simpang 127","Simpang 127-17","Simpang 127-17-49","Simpang 127-5","Simpang 1274","Simpang 1275","Simpang 1279","Simpang 128-4","Simpang 1296","Simpang 130","Simpang 1313","Simpang 132","Simpang 139","Simpang 14","Simpang 14-35","Simpang 14-37","Simpang 14-38","Simpang 14-38-29","Simpang 142","Simpang 144","Simpang 1486","Simpang 1486-114","Simpang 149","Simpang 15","Simpang 151","Simpang 153","Simpang 154","Simpang 1579-37","Simpang 159","Simpang 16","Simpang 162","Simpang 168","Simpang 17","Simpang 17-16","Simpang 17-23","Simpang 172","Simpang 174","Simpang 18","Simpang 184","Simpang 184-5","Simpang 185-73-193-57","Simpang 186","Simpang 187","Simpang 188-39","Simpang 188-42","Simpang 188-42-26","Simpang 188-42-34-11-6","Simpang 188-57","Simpang 189","Simpang 189-21","Simpang 189-22","Simpang 19","Simpang 19-3","Simpang 19-3-6","Simpang 19-4","Simpang 19-4-11","Simpang 19-4-5","Simpang 190","Simpang 193","Simpang 1979","Simpang 198","Simpang 2","Simpang 2-10","Simpang 205","Simpang 205-21","Simpang 2055","Simpang 209","Simpang 21","Simpang 213-22","Simpang 213-22-4","Simpang 213-22-4-17","Simpang 213-22-7","Simpang 214","Simpang 216","Simpang 218","Simpang 221","Simpang 221-32","Simpang 24","Simpang 242","Simpang 246","Simpang 249","Simpang 249-10","Simpang 249-19","Simpang 249-22","Simpang 249-22-23","Simpang 249-36","Simpang 25","Simpang 250","Simpang 251","Simpang 252","Simpang 254","Simpang 256","Simpang 26","Simpang 26-11","Simpang 26-8","Simpang 265","Simpang 265-7","Simpang 265-73","Simpang 266","Simpang 268","Simpang 27","Simpang 271","Simpang 275","Simpang 278","Simpang 28","Simpang 281","Simpang 281-31","Simpang 283","Simpang 286","Simpang 286-16","Simpang 289","Simpang 292","Simpang 294","Simpang 294-22","Simpang 30","Simpang 30-15","Simpang 30-3","Simpang 30-3-6","Simpang 30-3-8","Simpang 30-3-8-10","Simpang 30-3-8-11","Simpang 30-3-8-16","Simpang 30-3-8-4","Simpang 30-3-8-5","Simpang 30-4","Simpang 30-4-5","Simpang 302","Simpang 306","Simpang 307","Simpang 307-14","Simpang 31","Simpang 31-1","Simpang 317","Simpang 319","Simpang 3213","Simpang 323","Simpang 324","Simpang 33","Simpang 33-19","Simpang 33-20","Simpang 33-9","Simpang 331","Simpang 333","Simpang 333-37-55-22","Simpang 336","Simpang 336-11","Simpang 336-19","Simpang 336-29","Simpang 337","Simpang 34","Simpang 34-39","Simpang 341","Simpang 3418","Simpang 347","Simpang 35","Simpang 353","Simpang 353-6","Simpang 353-6-9","Simpang 353-6-9-115-18","Simpang 353-7","Simpang 355","Simpang 357","Simpang 362","Simpang 365","Simpang 37","Simpang 371","Simpang 375","Simpang 376","Simpang 377","Simpang 377-42","Simpang 377-42-10","Simpang 377-42-9","Simpang 379","Simpang 38","Simpang 381","Simpang 382","Simpang 384","Simpang 384-39","Simpang 384-70","Simpang 389","Simpang 393","Simpang 394","Simpang 396","Simpang 397","Simpang 398","Simpang 405","Simpang 41","Simpang 413","Simpang 415","Simpang 417-18","Simpang 42-1","Simpang 42-21","Simpang 42-24","Simpang 42-34","Simpang 42-41","Simpang 421","Simpang 425","Simpang 426","Simpang 429-29","Simpang 43","Simpang 43-3","Simpang 43-3-32","Simpang 43-3-38","Simpang 43-3-44","Simpang 43-3-50","Simpang 43-4","Simpang 432","Simpang 434","Simpang 435","Simpang 436","Simpang 439","Simpang 442","Simpang 444-7","Simpang 445","Simpang 46","Simpang 46-3","Simpang 46-3-46","Simpang 46-3-52","Simpang 46-3-58","Simpang 46-4","Simpang 46-4-51","Simpang 46-4-57","Simpang 46-4-63","Simpang 46-4-69","Simpang 460","Simpang 463","Simpang 465","Simpang 468","Simpang 469","Simpang 47","Simpang 47-2","Simpang 475","Simpang 49","Simpang 491-27","Simpang 50","Simpang 50-11","Simpang 50-40","Simpang 50-7","Simpang 50-8","Simpang 500","Simpang 501","Simpang 509-100","Simpang 509-18","Simpang 509-7","Simpang 509-7-21","Simpang 51","Simpang 514","Simpang 515","Simpang 515-33","Simpang 516","Simpang 518","Simpang 52","Simpang 523","Simpang 53","Simpang 53-36","Simpang 531","Simpang 537","Simpang 539","Simpang 54","Simpang 540","Simpang 541","Simpang 542-2","Simpang 545","Simpang 550","Simpang 558","Simpang 558-14","Simpang 559","Simpang 572","Simpang 573","Simpang 575","Simpang 577","Simpang 58","Simpang 588","Simpang 59","Simpang 59-41","Simpang 592","Simpang 592-11","Simpang 593","Simpang 6","Simpang 60","Simpang 600","Simpang 605","Simpang 607","Simpang 61","Simpang 61-23","Simpang 61-23-11","Simpang 611","Simpang 617","Simpang 620","Simpang 63","Simpang 633","Simpang 64","Simpang 641","Simpang 647","Simpang 65","Simpang 652","Simpang 654","Simpang 655","Simpang 66","Simpang 66-7","Simpang 665","Simpang 665-11","Simpang 667","Simpang 670","Simpang 68","Simpang 680","Simpang 680-20","Simpang 7","Simpang 702","Simpang 71","Simpang 736","Simpang 736-1","Simpang 74","Simpang 748","Simpang 748-5","Simpang 755","Simpang 77","Simpang 772","Simpang 784","Simpang 794","Simpang 8","Simpang 8-11","Simpang 8-3","Simpang 8-3-6","Simpang 8-4","Simpang 8-5","Simpang 8-7","Simpang 817","Simpang 822-19","Simpang 822-6","Simpang 840","Simpang 840-7","Simpang 849","Simpang 85","Simpang 87","Simpang 873","Simpang 875","Simpang 88","Simpang 89","Simpang 9","Simpang 9-36","Simpang 9-36-12","Simpang 9-36-18","Simpang 9-36-24","Simpang 9-36-6","Simpang 90","Simpang 90-10","Simpang 90-26","Simpang 90-40","Simpang 905","Simpang 906","Simpang 935","Simpang 94","Simpang 97","Simpang 975","U-turn to Bukit Panggal"],"counts":{"nodes":26092,"ways":1897,"rules":19,"rulesReachingOutside":1}}, {
 nodes: `3belln,a0ha,-5d5a
 2,4s0,-mh
 2,2nx,-br
@@ -290,8 +290,7 @@ c,2st,iw8
 e,-2d5,656
 e,id,1ol5
 z,-9cl,87p
-e,15uj,-4voz
-8,-rar,vpy
+m,ejs,-3zz1
 m,-7js,v45
 9,2oc,la4
 m,mq,78g
@@ -315,8 +314,7 @@ w,4vc,n63
 9,-8a,48z
 i,-2xb,108g
 1m,-bbs,1osd
-r,1eex,-5njc
-9,-wwx,1ssy
+10,hi0,-3uqe
 b,-b1d,kht
 w,58i,4hd
 4,225,-15y0
@@ -336,7 +334,20 @@ n,-3ri,ms8
 p,36n,5vx
 q,-38o,whu
 9,1kf,4qs
-9qnlf5,2d87,-71a8
+9qnl5t,-3hg3,-fjm
+b,-q2,-260
+l,-3qc,-29b
+7,-6dm,-2u9
+2,-1dr,-1ii
+5,-7o,-1wk
+i,-ng,-94n
+3,-56c,-b5h
+2,-1k1,-7yx
+4,-2n6,-dt4
+c,-3d2,-h0x
+6,-1vz,-6zm
+t,-afz,-9rs
+60,6wto,-477k
 4,-wb,-8x
 3,-145,-sj
 7,-rz,-l9
@@ -1534,17 +1545,8 @@ a,-d4,-24f
 1,-uy,-ma
 4,-1tu,-1q3
 1,-jz,-kl
-5,-19s,-1gq
-1,-9r,-bg
-3,-241,-2fe
-1,-f0,-n8
-4,-q5,-1wx
-2,-5r,-o7
-5,-ai,-2e0
-1,-9e,-rp
-1,-e9,-f8
-2,-gd,-9a
-1,-173,-e2
+5,-19s,-1gq,o
+l,-6a9,-a7f,o
 ww7de,3ggk,-552n
 1,-23,-3n
 1,-9,-2b
@@ -5171,7 +5173,32 @@ ai,-22rw,-2po6
 1,-d2,-e8
 1,-d2,-ed
 1,-6j,-cm
-yfqcf,8bi9,-9var,o
+1,-2y4p,-2l1h
+1,-52,-f2
+1,-156,-1kq
+1,-cy,-6z
+1,-4u0,-2ai
+1,-pr,-ex
+1,-13u,-d1
+1,-3iy,-1hj
+1,-4q,-ao
+1,-i3,-4dx
+1,-5j,-3ek
+1,-2x,-2gj
+1,-i,-sn
+1,-2g4,-5i8
+1,-1ms,-3fp
+1,-qz,-1k9
+1,-18k,-4hi
+1,-ff,-2g2
+1,-77q,-10p4
+1,-cb,-1p3
+1,-92,-r6
+1,-8a,-i5
+1,-5dr,-585
+1,-2ii,-2cj
+1,-6zd,-6io
+yfqbq,cfr7,-4szp,o
 p,109,-2xx
 18,12c,-2hj
 h,-u0,-l9
@@ -5387,31 +5414,10 @@ c,-d2,-p5
 2,c3,-6l
 3,ep,-5h
 20yqqo,-2jmj,494y
-5,1as,-80
-1,-7c,-e4
-1,-b9,-e6
+7,s7,-10a,o
 h,1au,-20s
 1,7e,-i9
-53,1xh,70p
-1,-1rz,-7g
-1,7c,1c
-1,1bn,4
-1,-14w,-bt
-1,51,-1r
-1,5o,9
-1,-12j,-1w
-1,19z,-1f
-2,92,n
-3,-1u4,-7t
-a,-6r,-8o
-5,-5k,-c5
-1,-1g,-7s
-1,1b,-3t
-1,43,-3x
-3,2r,-6n
-3,z,-8k
-e,-5k,-yw
-2jl6m2,2gfa,-47j9,m
+2jl6sk,2flr,-43qq,m
 1uv,-5ed,3n
 1,kr,-bu
 1,a4,-cr
@@ -7710,8 +7716,7 @@ xo,-c6j,b7q
 1,-8r,l
 1,-ga,2q
 1,-at,3j
-30dd,-12ym,-1lt7,o
-26csle,665a,-4kwd
+26fsyr,536o,-66pk
 1,-6z,-7u
 1,-129,-r0
 1,-86,-a0
@@ -9746,48 +9751,7 @@ a,-2vp,2v8
 1,-6a,5x
 1,-6m,bh
 18,-1itm,19ua
-5jras,-48gz,1wb9,o
-1,1v,4j
-1,4r,6q
-1,57,48
-1,bp,58
-1,9c,4z
-1,7j,5a
-1,qyx,n04
-1,1d9,17h
-1,6zp,5yn
-1,21n,1qt
-1,1je,1bf
-1,eg,9t
-1,rm,gl
-1,cc,87
-1,1bl,10s
-1,13x,v8
-1,14,4d
-6,-56,-7j
-2,-4w,bz
-1,-4l,4m
-1,-62,1u
-1,-dr,j
-1,-6r,1e
-1,-8m,3c
-1,-95,69
-1,-6m,7p
-1,-4r,8p
-1,-2d,8m
-1,-l,ca
-1,25,ab
-1,1x,ey
-1,4q,85
-1,6l,7k
-1,5l,cw
-1,42,9o
-1,1f,aa
-1,-u,9i
-1,-1m,6b
-1,-4t,9d
-1,-n,23
-2t89y,4cye,-3vrq
+8czm0,1ayy,-txg
 1,-1fx,-20h
 1,-26,-3c
 1,oi,-mz
@@ -9994,15 +9958,16 @@ a,-2vp,2v8
 5ptu4,1x96,-2b50
 2,-17c,g4
 1,-12,8l
-bqtnh,-5vdv,5d2v
-1,-8du,ld8
-1,-1jl,3z1
-1,-29b,5r5
-1,jxj,-1es8
-1,8d9,-lcv
-1,ed,-10y
-1,1k,-4t
-bq2a6,8q99,14ps
+n91vy,-997n,733a
+1,-4mi,-i9a
+1,-1mv,-1je
+1,-q1,-o8
+1,-tu,-rw
+1,-h9,-h0
+1,-23i,-1yw
+1,-j1,-hg
+1,-6j5,-639
+7u1o,d235,-x8q
 1,vn,423
 1,10f,1nc
 1,24q,4wc
@@ -11913,13 +11878,7 @@ h,1zb,3h4,o
 1,nw,-je
 1f2rj,-x5x,4652
 1,-7mo,dwz
-19fgc,-6lzb,3ro6
-1,1rm,-3hh
-1,-7m,ee
-jh,1jn,-2wv
-1,5v,-pb
-1,8,-1rn,o
-45sz,71jj,-741t
+1dlsw,ity,-3kuj
 1,-37f,10o
 1,-q,28
 1,27,-46
@@ -15822,7 +15781,28 @@ jvm,9b,-h6c
 1,ac,-u
 1,81,-3j
 1,5m,-4v
-2txs,kv2,-1bes
+fw8,-40x1,-18bw
+1,221,49e
+1,1es,2xy
+1,ke,18e
+1,18z,2ve
+1,2f,dp
+1,1n,1tg
+1,3y,2xo
+1,5i,2mv
+1,7f,1w2
+1,5u,1a5
+1,3k,fs
+1,c0,ak
+1,az,5y
+1,1rn,qo
+1,1pk,lz
+1,eb,3p
+1,7cy,4r0
+1,-411,-2yu
+1,2my,13i
+1,9w,8v
+2e10,44we,-ut0
 1,4e,-5s
 1,5e,-47
 1,52,-2k
@@ -16135,27 +16115,21 @@ fsa,24hh,-14n5
 1,19,7w
 1,c,9s
 1,-1i,b3
-1dqe,-3a74,-11ib
-1,15p,pk
-1,2mq,22f
-1,-88,25
-1,-42,6q
-1,-5a,3i
-1,-kb,1w
-1,-7u,26
-1,-8q,4p
-1,-7x,6z
-1,-5p,86
-1,-3l,8x
-1,-1v,ae
-1,3n,qm
-1,-h,-4z
-1,2z,e5
-1,5u,7u
-1,5n,7o
-1,8r,xh
-1,-c,-9s
-zrs,1a6a,91h
+10ba,-6szr,-121s,o
+1,ef,f0
+1,uk,th
+1,4c3,42c
+1,br7,b00
+1,cd,e3
+1,gx,xz
+1,4k,dl
+1,-24,-6v
+1,a1,17y
+1,cm,1r3
+1,6g,wd
+1,wu,4gf
+1,id,2nq
+1d72,4azn,-cto
 1,9q,-58
 1,co,-5x
 1,wy,-el
@@ -16252,114 +16226,10 @@ zrs,1a6a,91h
 1,-ne,-85
 1,-1qu,-a0
 1,-1a2,-s1
-1,-5f7,-5ls
-1,-19h,-1id
-1,-10d,-2ls
-1,-6n,-1df
-1,-4h,-10j
-1,-3n,-le
-1,-2k,-8h
-1,-bb,-ht
-1,-fl,-ck
-1,-hr,-7o
-bys,-a7j,gji
-1,2p,2q
-1,43,2m
-1,4v,1b
-1,47,21
-1,3c,32
-1,-w7,-17s
-1,-1w,-2b
-1,3i,4r
-1,1x,4b
-1,23,65
-1,2g,44
-1,2b,74
-1,i,4a
-1,-u,37
-1,-1b,2f
-1,-24,51
-1,-10,5m
-1,-n,8o
-1,n,7b
-1,1z,9w
-1,31c,-4xo
-1,-33,-6a
-1,-2p,-67
-1,-2y,-76
-1,-1s,-2v
-1,-3a,-37
-1,-3f,-3e
-1,-2y,-35
-1,-29,-16
-1,-4v,-14
-1,-5d,-u
-1,-as,-az
-1,6w,8m
-1,-3h,-3q
-1,-73,-7o
-1,-12,-2b
-1,-1i,-5j
-1,-4a,-5h
-1,-71,-b4
-1,98q,-25c
-1,-km,-kt
-1,-36,0
-1,-dg,40
-1,63,-c
-1,-bq,n
-1,-b1,dz
-1,-2e,-d
-1,-96,-7m
-1,-dg,-cd
-1,-ey,-iu
-1,-3p,-g7
-1,6z,-8p
-1,1z,-7i
-1,-4x,-z5
-1,4,3p
-1,11,9k
-1,-4c,-od
-1,-6h,-gz
-1,-98,-de
-1,-81q,993
-1,-7k,1m
-1,-95,14
-1,-id,1i
-1,-6f,7
-1,-41,-c
-1,-3h,-14
-1,-2k,-28
-1,-2d,-3b
-1,-3j,-4i
-1,-43,-3v
-1,-5u,-3p
-1,-4j,-26
-1,-4v,-l
-1,-83,j
-1,-56,c
-1,-59,-1e
-1,-3r,-23
-1,-4e,-4r
-1,-3v,-67
-1,-1j,-5j
-1,-14,-6x
-1,2,-4k
-1,-4,-42
-1,-14,-35
-1,-22,-2c
-1,-30,-4g
-1,-1s,-3z
-1,5,-3b
-1,s,-4i
-1,9,-5t
-1,-u,-58
-1,-5g,-c4
-1,-au,-qa
-1,-19,-46
-1,-j,-3h
-1,-c,-8q
-dgy,74kh,-482z
+bz9,-k1f,1le,o
+w,1lw,-4yd,o
+l,-1xe,2x2,o
+dhy,70sk,-4byf
 1,-ja,qm
 1,-x,9a
 1,23,83
@@ -16916,17 +16786,7 @@ dx,1x,4x
 1,-2r,-2
 1,-2o,-w
 1,-53,-1n
-184o,-21qp,31x
-1,-17,oz
-1,-2r,c6
-1,-am,n8
-1,-95,gy
-1,-1vc,3j6
-1,-21o,468
-1,-gc,11o
-1,7c,-ig
-1,in,-120
-q7e,1cpk,-3p4n
+1ycb,-tc7,-3cqt
 1,9b,9r
 1,6u,7u
 1,1k,n
@@ -20742,57 +20602,8 @@ ur,-to5,k1w,o
 1,bk,o
 1,c0,57
 1,7n,3h
-4pe,rgm,-18g7
-1,-6t,-1v
-1,-7j,-2v
-1,-4n,-1h
-1,-5e,v
-1,-5w,29
-1,-65,3d
-1,-24,2v
-1,-6o,4l
-1,-ce,5m
-r,d0j,-3nf
-1,83,3h
-1,82,1b
-1,3i,26
-1,13,4c
-1,32,57
-1,-19,54
-1,0,5z
-1,-39,5h
-1,-31,4h
-1,-2r,30
-1,-19,78
-1,-20,58
-1,-6s,98
-1,-2qa,-2lv
-1,-6o,7s
-1,-45,63
-1,-59,5f
-1,-9d,26
-1,-dc,1b
-1,-8q,13
-1,-1j,1a
-1,-1j,6q
-1,-2u,6q
-1,2f,76
-1,5w,8o
-1,500,-57d
-1,-as,37
-1,-a1,6q
-1,-aa,2z
-1,-ej,1r
-1,-b1,2i
-1,-5j,97
-1,-29,6z
-1,19,8q
-1,3a,6h
-1,30,2q
-1,20,4i
-1,29,97
-1,7a,2r
-h9nu0,2cmd,-4zy6
+4pe,rgm,-18g7,o
+h9nw3,2nw4,-55x9
 7,-8b,a2
 3tkoz,-11ai,108s
 2,l5,-jf
@@ -23152,16 +22963,7 @@ mra,c4,c8h
 1,-f8,fy
 1,-t,j
 1,-z,-2
-ci5sl,-7c56,5mm4
-d,2p,5g
-1,1n,26
-1,45,4b
-1,65,3u
-1,3v,1l
-1,9u,4g
-1,8a,56
-1,8r,72
-2lj29t,714h,-55re
+2y182y,-9rd,hsq
 1,-3y,4a
 5,-af,9r,x
 1,hz,-is
@@ -25827,7 +25629,8 @@ le3yd,-b44,-6oj9
 1,19n,-rc
 g58ib,1ogp,1uzu
 6h0aq,-1bpq,-1lrv
-51hv0d,3a9p,-3hc1
+37nsiu,-99wh,4m2a
+1tu2hj,ck66,-83eb
 1,6,1i
 1,-8,-3v
 1,-36,1g
@@ -26291,1917 +26094,1903 @@ my0,-gw3,-3v8
 yl1,3syz,-ub9
 3kc,-1pi7,3zt3
 4sficu,-2r3z,-1jrp`,
-ways: `n7c8h|1|2z|1|2|100||8=asphalt;;9=yes;;17=Muara;;19=yes;;20=yes|ch efc -eql fm4 -3 -1 -f3r jhw -4e7 -flx flv -f9r f9p -f6d f6b -flq g4 f5k -fln fdy 1 -fdy 1 fdb -ezf -dv fd9 -ey5 ey2 -etd etb -exz -3d f1b -fd2 fcz -ey2 ey0 -fcw fcu -2 -1 -fcq fcp -eue
-snn3r|4||1|||||y f2a -exf 1 1 exe -6r8 6rb -exk
-1|4||1|||||5s exl -exh exe -exd 1
-3|6||p||||19=private|61 eu1 -eu0 1 eu0 -etz eu0 -etz 1 1 ety -etx ety -etx ety -etx 1 1 1 etv -etu 1
-4uvq2|4|1h|b|||1||8c h
-10v8l0|2||b|2|70|1|8=asphalt;;9=no;;19=yes;;20=yes|9d -1
-1|1|31|1b|2|100|1|8=asphalt;;9=yes;;19=yes;;20=yes|15 1
-3|1|31|1|2|100||8=asphalt;;9=yes|16 eqy -efe efc -eim eil -ed2 172 -11x -ix eqq -2 -1 -efd
-2|2|||2|70||8=asphalt;;9=yes;;19=yes|9c 116 8vg -9wn 9wm -9g9 9g8 -9wm 9wl -1 -a3i 17y 8vj -1 -a3f a3e -9gb 9 9g1 -a3x
-5sg54|1|31|1b|2|100|1|8=asphalt;;9=yes;;19=yes;;20=yes|b8 2
-1|1|31|1|2|100||8=asphalt;;9=yes;;19=yes|ba egx -egv egx -ef1 ef2 -eh6 eh8 -ecg
-6yqib|2|2w||2|65||8=asphalt;;9=yes;;19=yes|12c -h 69k -68i e8o -eao s -u 17 -e v -y 6 -8 x i -15 1 11 -1e e7t -dw9 esv -f3m e38 -e3d a -h 56v 1 -57q 57r 8x3 -8x2 8x3 -e3e -a e3p -e37 564 8xg -e4y e4z -7y5 -67x e65 -e6j p -i l -t d h e5a k -e71 -6 1e 57v -589 a -7 -2 1 -14 v -c p e63 1 -e6m -j 3 57q 15 -589 m -1e b m 9 3 -l -j 57i -57e b 9 9 f57 -f5q -h 5 9 56w -56h -l 2 b g 6ak -2f -122 123 -68v c 56h -55u -s 56h -575 b -7 14 1tb -1uh 56p 14x -6b8 561 -58a -3 -f -10 59d -59k 1q -y -i -p 8 19 -l -q 14 -1f 1u -11 10 57v -57t -k -2 -1c 1h 3 -18 1f -k l -7 -t 1e -y -n 56s -574 56m -y 17q -16v -54p 542 9 -543 i84 -buu -1 -6e4 -w -e 1k -k 54a -f j -53l 6dk -6ei 6cs -6ca 6cc -193 -3 -54l -2 54b -53y c m -4 -b -o t -a 1f -8 -21 r f8n -f8o 6d7 1e -6d6 -2 -1g ev1 -eud -m y j -1m -2 e 3e0 -3cu -w 6 -9 18 6cy -3 -2ym -3fj 3fb 6 -3et 3ez -5 -3ev ia1 -ibb 3gh 2ya -6db -u eup -evd eve -9rd 9re -etv etw 12 -8it -6dv 22 -26 evy -8gw -2y0 2x2 2 -6e0 6e2 2 1 2 2 8hk -evi -2u eye -ey3 ey4
-1|2|2w|b||65|1|8=asphalt;;19=yes;;20=yes|ce 1
-a26h|1|31|1|2|100||8=asphalt;;9=yes;;19=yes;;20=yes|cg 3ws aio -eh0 eh2 -eh1 eh2 -eh6 eh7 -e6n e6q -ecy ed0 -egx
-xytfb|6|||||||h9 gxt 1ns -ika 1w
-2|6|o||||||g9 -3p 65
-1|4|2q|1|1|||8=asphalt|ah f8h cg -fau ey9 -1 -eze ezd -f2x -9
-3|6|||||||ck 21
-3|6|||||||k5 -68
-1|4|cj|1||50|||fg -2k f2g -1 -f0g -v f1h -9lb -5ao ew1 -ewr ewv -exx 5ce -5gm 1u
-1|5|||||||d2 o 7a
-2|5|||||||d5 eg5 -eed ijf -iju
-1|6|4m||2|50||8=asphalt|a1j -1 5ik -5il -1 7wm -7wn -1 5il 1 1 -7 -5ih -9o3 77 -2d 2z -4a 38 -6g 19 -a f52 -eyt 3om ba6 -f5w f5v -eyo eyn -f2i f2h -f3b eze -f1y 55
-1|6|22||||||i0 -1c -25 16 -1d
-1|6|df|||||8=asphalt|fl -1t 3a f20 -ez8 -1h -4p f5d -1 -1
-1|5|||||||j0 -43 4r
-1|6|5p|||||8=asphalt|f4 hhm 2 -hjx hjw -hec hea -hax -7w cr6 -1 -crq
-2|6|||||||eh h0m -h16 5 5i -1q -2r 3v -v -a is7 -1 -isb isa -1 -1 -1 -1 -1 -1 -1 -1
-1|6|5f|||||8=asphalt|e9 7f
-1|5|4m|1|2|||8=asphalt|hvy -2 zs -ibq 3oj -3q9 f05 1 1 -f29
-1|5|75||||||ke ie1 -iem ieh 3 -ilf ild -ien 6wn -71x
-1|5||1|||||fo -30 f5f -exc -7p
-1|4||1|||||a1 f4q -f0y f11 -eyh eyj -f0m f0o 4 -2 -exi exl -ewx -u -p -w
-1|5||1r|||||eo ws -t2 -3e 2f u0 -qe -58 -1i 1v 2g ezn -f5m 4k -1f -a 2y -2w e f26 -f2g 4k -6d t
-2|6|||||||go 3z
-2|6|||||||81y 1 1 1 1 1 1 1 164 -163 1 -7h9 -2y -56 ipz -inr 24 2l -4 -2j -3d h1d -guc gud -gx9 3y
-1|6|||||||h6 -s 42 -2m -2d 55 1a -75 30 -15 3q
-1|4||1r|||||hs -2e 3u f0f -f4v 6 9 f4h -f45 35 r -63 2f ezh 3d -f2q -8 2a f0p -f2m 2j -33 -20 5g -14
-1|6|||||||l7 -7q f3k 1 -f4h 89 -3u 3z -a -49
-1|6|7w||||||ku -43
-1|7|||||||9cm -1 2
-1|5|||||||jl ieo -ii8
-2|6|||||||e2 e 4a
-1|5|4m|1|2|||8=asphalt|1bf -rp eym -1 -1 -f57 hir 6c -66
-1|5|||2|50||8=asphalt|en 2g f0y -f4m 1m hgn -a0v a0z -c20 210 -212
-2|4|2q|1|1|||8=asphalt|fl 2q f0j -f0v f0w 1 -eyj eyk -f2p
-1|6|2g||||||f3 3mq -1 -1 -1 -1 -1 -3nb 29 24
-2|6|6a||||||4de ag7 1 -eal eai -ed8 -25 efc -edl 6e -5 14
-3|6|||||||l2 -6j
-2|6|4m|1|||||j8 f0j -2 1 -f66 9nz
-1|6|q||||||k2 -2g
-1|4|1v||||||1rm 3 e14 -e12 e32 1 -e34 -2 -3 -2 -2 dym -dyn -2 -1 -2 -1e2 f1h -evl 4 iji -ipx 4f 3e -66 4v -6n 73
-1|5||1|||||1bg e6q -f01 -3i
-2|6|||||||fp 3n iqt -iq0 -5p 30 36
-1|6|||||||hwg -1 -hbf 59e c20 -hc4 hc2 -hg7
-1|4|cj|1||50|||iv c 1h euy -f1z f1x -4 -ez1 ez3 -ezf 3sf -3oc ev7 1 1 -exn
-2|5||1|2|50||8=asphalt|fv 3i ezd -3 -f0s f0p -eza ez9 -ezh ezf -f17 9al 5q5 2e1 -hgj
-1|6|s||||||kv -34 -j
-1|6|4m|1|||||a1j -9ho ezy -1 -f1u -2r
-2|6|f||||||lf -16
-2|4|2q||2|||8=asphalt|5tr c1z -a0u 4 -5 -4 3 7 a0q -7 -a0i a0r -c23 c1s z -y -2cg -f59 3n fdy -ffu
-1|5||1|||||en 59 -2h
-1|6|||||||ki -6 -4d
-1|4||1|||||io ewh -ew8 ew9 1 -f0b 2t exf -ewb ew6 2 -4 -eyg eye -f06 f04 -ewh ewg -f4p
-1|6|4o||||||fq 5i -5m 2w 39 -8 zt -14g f2l -1 -b9o
-2|5||1|2|50||8=asphalt|im ezm -ey5 ey4 -8 -eze 14 1p0 -1r5 f0y -f5h -a 43 f1u 1 -ezl -34
-2|6|||||||ir 2e -2y 3e -2m -3k v 54 -79 ir0 -2d -inq 4e -w
-1|6|q||||||e3 6z 2
-1|5|||||||cy ilg 12l -jmh 1j 6i6
-d4|6|67||||||n4 7gp -7gq 7gg 1 -2 -7gd -g b
-1|6|69||||||m2 e9n 1 1 -e94 e95 1 1 -e8n e8o 1 -e8z
-1|6|66||||||n3 -16 v
-1|6|2n||2|||8=asphalt|jj eau -eb2 eb3 -ec4 ec5 -egw egx -eba -34 eeg -edj edl -3 -ea6 eaa -e9c -4j edw -eap -3c 1h -5j 1i 15
-1|6|||||||mg e9x 1 -e95 -19
-1|6|u|||||8=asphalt|md h77 -h7k eac -e94 -f e9i -1 -e9t e9s -e9e e9d -ea7 ea6 -ea0 r 4 e94 -e9r e9q -e9r n -f e9i -1 -e8x e8w -e9i
-1|6|66||||||mp -r e9o -e8o
-1|6|2n|b|||1||4df -3tw
-1|9||1|||||1am -nb jn -kz 6 e6p -1 -1 -e72
-1|6|65||||||m9 e9s -e9g e9f -e9c e9b -1 -e9o h e96 -e93 -4 -j
-1|6|u|1|||||lm e6u -e64 e65 -e64
-1|6|2n||||||m8 o 9eo -9f1 h7x 1 -h7z h7x -aw5 -1 7vk -1 2zp -av9 av5 -2zm -7vk -6f4 ean -agd agc -7vj 7vi -7vj -1 -1 7vk -7vl -2ko 2kn 7vj -7vk -1 -1 -2kj
-2|6|u|1|||||md -a e6c -1 -eiz
-298|6|8w||||||etf -e5u e5v 1 -e5y 5 7df 8 9ru -9rv 9rs -9rt -7f1
-2|5|||||||nf 7 -8 3
-8|5|||||||ni -5 a -b 4 6
-2|6|8m||||||mw o
-t539b|1|31|1|2|100||2=through/through;slight_right;;8=asphalt;;9=yes|pq 464 -44m 9dw -9dv 9eb -9ea
-1pgj|1|31|1|2|100||2=slight_left;through/through;;8=asphalt;;9=yes;;19=yes|ph -nn nt -5 2 d17 -7 3a -2 -drx dle 6i -cix
-4u|9||1|1|||8=asphalt;;9=yes;;19=yes;;20=yes|qe df1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -deh
-3q|4|1f||2|50||8=asphalt;;9=yes|ch 6me -5c2 -yt yu 2 -yv e7d -7w0 -k m -5c7 5bk -2 -158 157 -1 -6am 6b1 -5az d7e 1 -e7f 10e 1 -2 -1 5as d8j -d8i 1 -6b7 6b4 4 7w9 -d7o -7 -zo 6au b day -1 -18n -idi 6b6 -8 -2xa -1 -3do e3n -e3o 212 49p -49o 49n b -6b2 e3q -7sn -6b4 21n 49j -49h 2 48z -1 -6aq e3y -1 -1 -1 -e3w 6an -1 -1 o -6ba 6bb c2f -c35 -1 -6al da2 1 1 -922 -483 fds 1 -b5w 1 1 1 1 1
-ar|9||1|1|||8=asphalt;;9=yes;;17=Telisai|q9 d3c -d2h d2i -d2j d2k -3o4 -1 -1 3o7
-6|2|||1|70||8=asphalt;;9=yes|qz f -1
-yw|4|2p|||50|||js -5o 8xx 5 -8ve hem -3 1 5 -4 2 1 -h9z 3l9 bce -f1j 7de -7hd 5g5 e3r -21t -2 -1 xk -r1 -a72 -7e8
-1|2|2m||2|65||8=asphalt;;9=yes|rt e6v -e78 gx3 -g1t g1s -gxr 532 cze -9g4 -8mb e81 -e80 i2f -i2e 1 e35 -d7i -vm 1 vo d7p -e3c vp -17h efq -91h -1ke d -3wy
-1f2|2|p||2|65||8=asphalt;;9=yes|rz e5c -2 1 -e55 e57 -e5m e5n -e5i e5j 1 -e5x 6o2 -6o3 6o4 -6nr e5m -e5c 3lc 32c 1 -31j 31h -31b 3 315 2 -6o5 e6u 33u -33v 2 -e6s ham -hae i3u -f16 -330 e6x -e6e 6ne -1 -6ne e6g -arh -1 1mz -527 vp db5 -ari -2 -3 -1 -3ff e74 -dbj -uy gpd eq -gli g6u -1 -gpr
-1|9|||2|50||8=asphalt;;9=yes;;17=Kuala Belait;Seria;;19=yes;;20=yes|so 7
-1|9||1|1|||8=asphalt;;9=yes;;17=Penanjong;;19=yes;;20=yes|v6 evo -1 -ew2 8 77w -787
-1|9||1|1|50||8=asphalt;;9=yes;;17=Tutong; Kuala Belait;;19=yes;;20=yes|so eny -eo3 7ab -7a4 7a3 -7a7
-31|1|2z|1|2|100||8=asphalt;;9=yes;;17=Muara|1b5 -19f 19i 2 812 -7lg 7ll v9 65a -1ly -epb 856 20q 4j8 -6li -1 6lh -ep1 -1s a18 -1vu -81f 1 81j 6zu -f1c f1a -6zr 6zp -f17 1 f13 -f12 1 f0y -f0x f0w -f0v f0s -f0r f0o 1 -f0o 1 1 f0j -2 -f0g f0d -f0c f0b -f0a f08 -1 -2 -f04 f02 -f01 ezv -ezu ezk e -ezx ezh -2 -eze ezc -ezb ez9 -3 -ez5 ez4 -ez3 1 ez0 -eyz eyx -5
-1|1|2z|1|2|100||8=asphalt;;9=yes;;17=Tutong;;19=yes;;20=yes|ac f3b -7ag 7ai -f2x f2z -f38 f3d -f3w f3t -7aj 7ao -7ak 7am -7ao -7t6 -e f49 -7ak 7am -61v -8y4 8xv -91e -1 f3p 2 -f4c f4e -ex8 exa -et4 et5 -esr -b8 f42 -ez9 ezb -eyd eye -f40 3 f40 -f4n -b a 2 -5 fcz -f14 -4v f61 -fc0 fc2 -f31 f33 -fc9 fcb -fc7 fc9 3 1 -fcb -5 3ye -3wt
-1|1|2z|1b|2|100|1|8=asphalt;;9=yes;;17=Muara; Bandar Seri Begawan; Jerudong;;19=yes;;20=yes|sx 7a8 7ab 4 -3 5 -fc2
-1|1|2z|1b|2|100|1|8=asphalt;;9=yes;;17=Tutong;;19=yes;;20=yes|9v f3q -3 1 -4 -7ab -7ss
-1|4|24||2|65||8=asphalt;;9=no|g3p 1 -f9q -g 5 9 zd -zt yp -yu yo -xl xg -y2 xs -xr f1e -f1h je5 -azq -8e0 f13 -z -f05 f15 -f13 8e0 -8eb n -f -p a 1 -a c f1j -f1o f1p -f11 f01 -f03 8 -5 exe -exq exr -e1a -wv 78a -78b 78a 7px -exr exs -exl w2 -vq -i exs -e1m -wa elz be l -ezn 5 enk -enq enr -enp 1 enp -ent enu -env 7 -1
-jw|9|||2|50||8=asphalt;;9=yes;;19=yes;;20=yes|uo -2 evv -evk -a evt -evm evl -eve -6 -2 3
-1|9||1|1|||8=asphalt;;9=yes;;17=Muara;;19=yes;;20=yes|uo evw -evv evu -evt evs -7nm -784
-1|9||1|1|50||8=asphalt;;9=yes;;17=Penanjong;;19=yes;;20=yes|st 9 -h enz 1 -end -k
-h8j|2|l||2|50||8=asphalt;;10=no;;19=yes;;20=yes|xl q -o 5 -2 14 -r -7 w -z 9 v -k 6 -l i -p 98d -97g -1 -t 1 b 6 6 -4 -e 558 -54h -15 b -9 gjl -1 -bee -54q h -m r -i l 3 -a -d -4 c -7 -l gji -gj0 f6r -f6e -j 56e -55k -6 -a n 3 6wz -6wy htz -hty -7 gi6 -ghx ghw -gi7 5
-a3|2||1|2|50||8=asphalt;;10=no;;19=yes;;20=yes|z3 8 drp -drz 9
-1|2||1|2|50||8=asphalt;;10=no;;19=yes;;20=yes|z8 -4 -5 4
-2kc13|3||||65|||16u bct -bcu bct -bcu bct -bcu bct -1 -bct bcs -1 -bcs euf -3ho -bcs -1 bcs -bct bcs -bct
-1|4||||||8=paved|157 buc 2 -1 -bub bue -1 -bug bui 1 1 -buo bup -buv buw -bv0 bv1 -bv4 bv5 -bv6 bv7 1 -abb -1 abd -abe -1 -1 -1 abi -abj -1 abl -abm abn -abo -1 abs -abt 8to 1i4 -abt abs -abt 8tr -8ts 1qi 1 1 -1ql -1 -1 -1 8tx -8ty -1 8u0 -8u1 8u2 -8u3 -1 8u5 -8u6 -1 8u8 -8u9 8ua -8ub 8uc -8ud -1 -1 -1 8uh -8ui -1 -1 -1 -1 -1 -1 -1 -1 -1 8us -8ut 8uu -8uv 8uw -8ux 8uy -8uz -1 -1 -1 -1 -1 -1 -1 8v7 -8v8 -1 -1 8vb 7tz -gpb -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 8vp -8vq -1 -1 -1 8vu -8vv 8vw -8vx -1 -1 -1 8w1 -8w2 -1 -1 -1 8w6 1 -8w8 -1 -1 -1 8wc -8wd -1 -1 -1 -1 8wi -8wj -1 8wl -8wm -1 -1 8wp -8wq -1 -1 8wt -8wu -1 -1 8wx -8wy -1 -1 -1 -1 -1 -1 -1 8x6 -8x7 -1 8x9 1 -8xb -1 -1 -1 -1 -1 -1 -1 -1 8xk -8xl -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 8y1 -8y2 8y3 -8y4 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 8yg 1 -8yi -1 -1 -1 -1 -1 8x0 -8x1 -1 -1 -1 8x5 -8x6 -1 -1 -1 -1 -1 -1 8xd 1 -8xf 8xg -8xh 8xi -8xj -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 8y0 -8y1 -1 -1 -1 -1 8y6 1 -8y8 -1 -1 -1 8yc -8yd -1 -1 -1 8yh 1 1 -8yk -1 8ym -8yn -1 8yp -8yq -1 -1 -1 -1 -1 -1 8yx -8yy -1 -1 -1 -1 -1 8z4 -8z5 -1 -1 -1 -1 -1 -1 8zc -8zd -1
-2|3||b|||1||16l -1
-3ovh8|6|||||||173 7 2 -5 9 5 -h d -3 -c 3 -4 8
-108vp|4|||2|50||8=asphalt;;10=no;;19=yes;;20=yes|dzg -crs 1b -15 crn -cqw gpg -goy 6 -11 -g 15 d -k e 9 gon -gq9 gq8 -gpa -8 -l 5 1a -a -l i cpt -cq5 -c cqq -cr2 cqp 6ba -1 -3 5 -j0j -s -5 cq2 -cq8 cq4 -2 -cpq 3 -12 2sn 3vq -6na a 6n1 -6mv -8 bt4 -btb l -2 -11 -4 o
-1za0|6|2v||||||dt0 5ad -5ac 1 1 1 1 1 1 1 1 -cj2 4 cid -ciw 1 cis -cid cj2 -ciu chr -chu chn -ci1 cjc -cj8 -1 -8 l -o -1 -2 m
-4|6|1j||||||1a9 a bur -bvf b -1 bv4 -bv9 -3 bvb -bv7 -e u buq -1 -buu -e
-8aokm|9||1|||||1aq -1 6ur -6us 6ur -7hy
-1|9||1|||||nh e3b -dg5 dg4 -1 -2 -6 7 -2 -1
-i9gs|1|2z|1|2|100||8=asphalt;;9=yes;;17=Tutong|f3f -f30 f37 -ezs -3g f3a -f3b f3f -1 -f3f f3i -ezz f01 2 -f3n f3p g -6zp 6zn -f44 f48 -f0m f0o -f4b 67 -2j f0q -f4f f4i 3 -2 -f4k f4o -f4p s f40 2 -f12 20 j eyk -f4w f4z -f50 f51 -f52 f54 -f4a f4b -6zn 6zp -f58 f5a -6zv 1 -85h 1ap 8ql 4pb -6lc 9c7 -haz ekc -6lj -7vf e oy 2 -oj -m egw -4jc 65l 1 -emh -fn 5g0 -6gp 8 -3 -f eh1
-5rbb|9||1|1|100||8=asphalt;;17=Kg Kandang;Tutong;Bandar Seri Begawan|e7i -4kq 4jz 1 -cvs 2 cvt -1 -1 -cvq
-3|9||1|1|||8=asphalt|1b8 dfw 1 -dfu dfv 1 1 -dfz 3 1 -3
-27ysb|5||1|||||d2 f50 -f39 f3c -f3h
-sqc5|5|||||||d2s 2 -1 5 -2 -1 2 -bqx bqz 1 -bqt bqu 1 -br6 l bqm -bq9 bqa -bql bqm -br4 br5 1 1 -br4 br7 -2 1 -bpx -v 1d5 -1cq 6vg -6wb 6wc 4uy -brk 6wn 4uy 1 -brr br1 -bqb 12 bq2 -1 -1 -bq6 vs aui -1 -bqi -1g
-5|4|3p||2|||8=asphalt|5s exj -dr5 dr1 -6r7 6r6 -6r4 -3 -6za 6z9 6r7 -dqi dqh -6r1 6r0 -dq5 ez1 -ez7 dqa -1 -cu5 -w3 dq7 -1 -6qs -1 -6zb 6za -1 4 -638 -1 -1 -1 630 -6zz 1 -9 6tj -1 -6tb dtk 3y
-2|5||||||8=unpaved|1cl 24g 3 -24q 24x 4 1 1 4 4du -6id fy0 -dtk dth -dtg 1 avm -avj -253 d0n -avf d 2 4 5 4 4d8 -4d6 4 ds3 -drx h -26x 297 m b -2at 8rl -1 -1 -1 605 1 -erl 8re -8rf 5de -5c1
-2|3|1k||2|65||8=asphalt|3ju 3 1 1 -27k b 27s 6pp -8xl 281 -27g g7r -dzz -27l 27s -283 epg -ch6 7 dyy a -dyx -29l g8a -g92 2aj dya -dy9 -29q 29s dy4 -dy2 cgh -er1 er0 -eph epg 3ug -ilc ilb -gan dxr 2cv -iku ikt -ho6 dts 1hh -fbb ho7 -9vs 9vr -ild ilb 1 -ho2 -vj vh -vg 29p g9t -ijn 5c0 -1 -1 -1 -5d8 bt3 -6fz 9ec -9e9 9dy 36f -64f -aug 7qj -7qi 7qh 32o u1 -ty 2zo -2zi n -2 -bs9 g6u -4em 2 -l h
-4s|5|||||||1f7 d7l -1 -d7o -g d83 -2 -1 2 -d8u d8r -d80 d7z -d7f
-5|6|d||||||1dy dak -1 -dai 6u2 a -b -6u4 dak -6g4 6g3 -d9a g3v -2um -1 2ul -9ao 9am -2uk 2uc -g4l g4j -2ub 2u1 5 -9a9 6g2 -6g1 6g0 2u5 -g3q d9k -dam dal -6g0 6fy 1 -d9f epd -7w2 4 6fu 1 -d9s d9q -1 -2 1 -da3 cj4 -cig
-4b|5|||||||1fs aty -1 -au8 au7 -atp ato -1 -atg atf -1 -1 -atz 4 atu -1 -at9 at8 -atg atf -atu att -1 -atj ati -att ats -ate atd -1 -1 -1 -at3 at2 -2 1 -2 -at2 at1 -1 -1 -asy are 1j -1 -1 -1 -asn asm -1 -at8 at7 -asq asp -2 1 -asw f asf -1 -asx -9 at5 -asr asq -asx asw -asy asx -1 -asc -h ass -asd asc -1 -asi asg 1 -2 -1 -1 -1 -ash asg -ast ass -9zl 9zk -1 -9zt 9zs -9zh 9zg -1 -9zr 7 9zj -1 -9zn 6 9zg -1 -9zj 9zi -9zc 9zb -1 -9zh 3 9zd -1 -9zd 9zc -1 -1 -1 76 -c5p
-12je3|6|t||2||||1hg hf6 -hf9 7is -7it 7is -7iu -3 hpq -a6r -7j0 -2 -2 7j9 -7jd 7je -7jg -1 7ji -7jj dfl -dfm -2 -14j
-8|6|||2|||8=asphalt|1h0 -9
-a|5|17||||||gak 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 -9af 8na 1 -8na 8n8 3 1 -8nb 8nc -8nb 8nc -8nb 8nc -8nb 1 1 1 1 8n8 -8n7 -5ks 1 e7z -e7y e7z 2 -e80 e7z -e7y e80 1 -e80 e81 2 -1 -e81 e83 1 1 1 1 1 -e87 e88 1 2 lp -lq -e89 1 e8a -e89 e8c -1 -1 3 -e8c erl -j8 -e8c 1 1
-e|3|1o||2|50||8=asphalt|97a -2e2 1 6dv 1 -4su
-1|6|73|||||8=asphalt|1i6 -2 e5y -e60 e5z -e60 -1 -1 6xa -1 -6xa -6
-2ukzm|4|2x||2|45||0=1;;1=1;;8=asphalt|1js 7yq -7yp 8iq -8ip 1 1 8im -8il 1 8ij 6ax -etf 1 8ig -8if 1 8id -8ic 2 8i9 -1 -8i1 3 -1 eln -63p -8i2 1 d55 -d57 -1 8i3 -8i4 8i3 -1 -8i5 2 8i2 -1 -8hu 8ht -1 -1 -1 -8hn 8hm -8hl 1 1 8hi -1 -1 -8hf 1 1 8hc -1 -w8 w7 -w6 w4 1 -v2 -12 w2 -1 -627 626 -8h4 8h3 -8h2 1 8h0 -1 -8gy d4p -apt -2ev 1 1 1 1 1 8gr -8gq 1 1 1 1 1 1 8gj -8gi 1 1 1 1 1 1 1
-gbjot|6|ck||||||1ld 1 dxy -dxx 2 -1
-k|5||1|||||jy 3o6 -1 -1 -1 -2mj
-vfzx|6|33||||||208 8 5 9 12 fda -fch f c 6 gu0 -1 -gtf
-1|6|4t||2|||8=asphalt|l6 e8o -eeh
-1|6|29||2|50||8=asphalt|1p8 -1 dyf 1 1 -dyi -1 dyk 1 -dyo -3 -3 dyv -dz0 -1 dz2 1 -dz4 -8
-1|5|||||||1lr 1 d9f -d9e 3 1 -3 d9c -d9b d9d -d98 d99 -d95 2
-1|6|||||||1wr 3 3 3 7 4 7 7 5 2
-1|6|||||||1xx -r -g -3 -8 -6 -5 -4 1 7
-1|6|33||||||1zz -2 -2 -2 -5 1 2 3 d 4
-1|6|||||||23f -5 -2 -n -f -h -7 -a -3 -c
-1|6|a8||||||1sk z 6 1c 3 n k 1 7 3 a
-1|6|38||||||276 -8 -4 -2 1 -2 -4 -1 -3 -3 -8
-1|6|37||||||27g -3 -2 -3 -7 -z -6 -6 -3 -4 -2 -1
-1|6|1z||||||1sm -3 dxt -dy1 -6 -8 -2 -8 -3 -2 -3 -2
-1|6|37||||||283 -1 -1 -2 -1 -1 -4 -5 -2 -2 -2 -2
-1|5|8k|||||8=asphalt|1mt -1 d8l -1 -d8l 474 -476 -1 d8n -1 -d8o -6 -1 -3 -6
-1|6|||||||24c -5 -c -d -1 -2 -8 -1 -7 -7 -a -f -g -a -f
-1|6|39||||||26l 5 6 8 ckc 1 -cka l 2 1 -4 -2 -4 -4 -3 -2 -3 -4
-2|6|a8||||||1s0 -j
-1|6|||||||1yb -s
-1|6|||||||1qg 1
-1|6|60||||||1s6 -l
-1|6|||||||1we 9
-1|6|73||||||1s4 -l
-2|6|||||||22w -f
-1|6|5d|||||8=asphalt|1ng 6fc 1ac -7pc
-1|6|61||||||1px g71 -1 -1 -1 -g6t
-1|6|7u||||||1nr -h
-1|6|93|||||8=asphalt|1of -2
-1|6|||||||1rv dye -dy6
-1|6|ct||||||1me -7
-2|6|5r||||||1sa -m
-1|6|9i||||||211 -i
-1|6|32||||||1wd 8 4 4 5 4 8 j 8 9 c h b 9 f 7 8 b 5 6
-1|5|||||||25d 8 f9n -f9g 8 4 2 -1 -h 1 6 6 6 3t1 -3sk r 4 3rs -3ro cil -cii 6 4 3ra -1 -3r5
-1|6|5x||||||gs 19d -1 -1 -1 -1 g6z -2f9 2fa -g71 -1 -1 dru 2f7 59 -2kf -dry drz 1 1 -ds3 ds4 1 -dsc -3 6cw -6cy 6cx -6cw 6cv -6ct 6cs -1 -6cq 6cp -6cn 6cm -6ck 5 -1c8
-1|6|||||||1yj 1p 3 l 4 2 4 4 2 3 5 2 6 3 6 9 e a 5 9 r
-1|6|35||||||21c c 6 a 5 2 2
-2|6|34||||||212 9 6 9 h c b 6 b 3 5 2 2 3 3 4 b 2 1 5 1
-1|6|33||||||207 -m -b -8 -9 -3 -5 -1 -4 -5 -5 -2 -1 -1 5 5 6 6 8 h 9 3
-1|6|2d||||||1rw 3 3 6 1 5 6 a 8 7 dwy -dw6 8 b b 4 -3 -b -l -5 -d -5 -6 -8 -g
-1|6|||||||1z1 -9 -f -h -6 -p -a -3 -g -1j -b -b -m -3 -i -5
-1|6|35||||||21k x k n 4 6 6 b 4 3 7 4 3 1 -2 -3 -1 -5 -6 -2 -5 -b -2 -6 -3 -3
-1|6|37||||||26i -9 -b clh -cll -1 4 o 4 a 3 1 -3 -3 -d -3 -2 -1 -1 -1 -1 -1 -b -8 -5 -4 -2 -2 -1
-1|6|5v||||||1x4 1 -a
-1|6|cp||||||1q9 e1n -e1o e1b -e1d
-1|6|6a||||||1p0 1 4
-1|6|60||||||lh 14g -1 dru -1 -1 -1
-2|6|d9||||||1qb e1a -e1b e1a -e1d
-1|6|||||||22l k 2
-1|6|9r||||||20i -5 fti -fuc
-1|6|||||||21j a j
-1|6|||||||tp h15 1 1 1 -g1d -4 -5
-1|6|ec||||||1qi e18 -4 3 -e19 -1
-1|6|6c||||||1ox 4
-1|6|28||2|50||8=asphalt|1n9 b 4 d7t -d7i 840 -ey 6ac -dz1 3 6 1 1 6e2 -6e1 83a -1pa -1 -6dv dyn -dym dyl -dyk 44q 9tw -dyi 5 ic9 -a9f -1 -82l dy6 -dy4 44a
-1|6|33||||||1zx -7 -b -9 -f -m -7 -6 -5 -6 -2 -2 1 2 4 7 8 4
-1|4|25||||||9cf -7li fq1 -fq0 1 fq1 -fq0 fqa -fq9 2 2 2 2 3 h k g9q -g8v cwd -cvv cvu -cvi cvh -cut cus
-1|6|77||||||ft9 1 -dwi -i -8 -e
-1|6|2n||||||e1 5fd -46x 2 1
-2|6|9r|||||8=asphalt|1ol -5 -2 -3
-1|6|5w||||||1y8 -14 -1l
-1|6|dv||||||1ry -4 -2 -3
-1|6|ek||2|50||8=asphalt|1o5 2 3 d78 -alp 2 535 -530 -2l5
-1|6|da||||||1qa 4 -1 -1
-1|6|ab||||||1v1 -a 2 5 e8t -e8u
-1|6|||||||23x -18 -s -6 -d
-1|6|6p||||||1s7 e 5 b 3
-1|6|93||||||1se 9 5 3 3
-1|5|0||||||1o6 d9p -1 -93r c1z 1 -2ya -1 -ar1 dpd -dpc 1 1 1 1 2s -2r
-2|6|||||||24g -b -4 -f gu2 -gux
-1|6|||||||253 -m -3 -8 gth -gty
-1|6|||||||1nj b 6 -1af
-1|6|37||||||26c b 8 a 5 6
-1|6|35||||||231 -6 -2 -3 -6 -b
-1|6|78||||||1vb -16 -8 -l -7 -2
-1|6||1|||||1nf 2jo ar9 -94b -1 -46d -2 daz -1 -e6h
-2|9||1|||||1m1 1 d90 1 1 -d91 2 1
-1|6|8k||||||20k 4 3 -2 -2 -9
-2|6|6q||||||1sl -3 -1 eb1 -eb2
-1|6|ct|||||8=asphalt|1ml 2mf -2mn d7y -d81 -1 d83 -d85
-1|6|36||||||252 4 6 3 5 j u
-1|4|||||||d9 1e1 -2 dz6 -dz8 dz7 -dz9 -2 -wi
-1|4|e|||50|||g3p -e7j 1 -4 -8 dz6 -dz9 dz8 -dzb dza -19 -dy8 1 dyk -dyi dzd -dzk -7 dyp -dzg e0h -e0n e0m -e0k e0j -e0c n b 6 -1 -6 -e -8 -6 -2 1 d a j k 7 j 6 3 7 2 3 9 3 9 a i f p 3z7 -3yd 5 3 2
-1|6|||||||1wh -3 -i -r -d -a -7 3
-1|6|||||||25o fai -fb8 -p -a -3 -c -7 -1k
-1|6|a9||||||1ty 9 1 -2 -c -3 -6 -2
-1|6|||||||23v 19 3 2 1 1 -3 -3 -7
-1|6|2a|1|2|||8=asphalt|rj gpz -2ix -db6 3 4 daa 1 1 1 -da6 da7 -da4 da5 1 1 -da2 da3 1 -da1 -18t
-1|6|||||||23i 16 3 1 2 -9 2 2 g
-2|6|7u|||||8=asphalt|1oc -3 -1 d6t -1 -d6x -p -1 d7m -d7n -2 -2
-1|6|6n|||||8=concrete|1mn d87 1 -d7x d7v -d7u d7t -5 -d7l 1 3 d7l -d7m d7k 1 -d7q
-1|6|aa||||||1tp 4 -1 -5 -1 ea7 -ea5 8 e9w -e9t 5
-1|6|80||||||1zk -d du6 -due -2 -g -3
-43pj3|4|1c||||||288 1 9ta -9td 9y1 -1 -9xz 9y1 1 -9xy 9xz 1 -9y6 5
-bug9x|2|2w|||65||8=asphalt;;19=yes|cc ctf -d2b 8m -2 -2 ivl -j44 8p 1 -8r 8t hqn -hqr -2 -8o flv -fcy igu -igv -1 6
-1sh2n|6|||||||291 1 1 1 1 1 1 1 1 1 a -9 1 1 1 1 1 1 1 1
-7|5|1t||||||29n 1 1 1 1 1 2 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
-1|5|1e|||||8=unpaved|2al 1 1 1 1 1 1 ds5 -ds4 ds3 -ds2 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 drg -drf 1 1 1 1 1 1 1 1 1 1 1 1 1 4f8 -1 -1 -2 1 4 1 -5do b95 -5vg 5w6 -1 -b8v f2p -3tv -1 3qy -e4l e7n -1u9 -d83 f29 -f2w r d80 -6f7 1v1 -8p6 -4 8p9 -1 -1uy 1ux -8nw 8nv -1uy -6sg
-1|6|||||||2bi e 1 1 1 1 1 1
-1|6|8g||||||2bb s 1 1 1 1 1 1 1 1 1 1 1
-nwps|5|||||||284 4b 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
-l8ii|4|||||||2id 8zf 1 -8zh -1 -1 8zk 1 -8zm -1 h5c -h5d -1 -1 8zr -8zs 8zt -8zu -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 8z6 -8z7 8z8 -8z9 -1 -1 -1 8zd -8ze -1 -1 8zh -8zi 8zj -8zk dtx -du3 -2 1 3 2 1 -2 -2 -4 -1 -1 -1 -1 -1 8zz -903 -3 -1 2 3 2 -1 -3 905 -909 -1 -1 -1 -1 90e -90f -1 -1 -1 -1 -1 -1 90m -90n -1 -1 -1 -1 -1 90t -90u -1 -1 -1 -1 -1 -1 911 -912 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 90y -90z -1 -1 -1 913 -914 -1 -1 917 1 -919 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 91k -91l -1 -1 -1 -1 91q -91r -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 ein -eio -1 -1 -1 -1 -1 -1 92c 5gk -eix -1 eix -eiy -1 -1 -1 -1 -1 92l -92m 92n -92o -1 -1 92r -92s 92t -92u 92v -92w -1 92y -92z -1 -1 932 1 -934 -1 -1 -1 217 -218 939 -93a -1 -1 -1 -1 93f -93g -1 93i -93j -1 -1 -1 -1 -1 -1 -1
-14yh8|6|8n||2|||8=asphalt|nx 20r 1
-1|6|8p|||50|||2oq 1 1 1 1 1 1 1 1 1
-1|6|23||2|50||8=asphalt|2p0 1 1 1 1 1 1 1 1 1 dey -dex 1 1 1 1
-f|6|9y||||||2pf 1 c22 -c21 1
-1|6|a1||||||2pj 1
-1|6|a3||2|||8=asphalt|6ym -491 c23 -1 -c21
-m706|6|||||||2pn 1 1 1 1 1 1 1 5 9 5 aca -ac8 2 1
-1|4|2l||2|||8=asphalt|2tw -1 -1 -1 7ds -7dt 3cb -3cc -1 -1 -1 7dw -7dx -4 -p 3co -3cr 3cq -3cr 3cq -3ct -2 1 2 5 2 2 2 3ee -3e7 8 2 4 2 -1 -3 3dw -3dx -5 7e7 -7e9 -1 -1 -3 7ed -7eh 2 -3 2 2 9 3e6 -3e4 3e1 -3e5 3e4 -3e8 -9 3eq -3es 7el -7ep -3 -5 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 7fp -7fq -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 abd -abe abd -abe abd -abe -1 abe -1 -abi 5k5
-1m9c|6|1a||||||3r0 app -apl apk -apf 3 5 5 ap1 -aow 3 ccl -cci aop -aoo 2
-4|3|||||||9ag -6du 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 4 -2 -1 2 2 1 1 1 l j 4 3 3 4 4 4 2 2 2 3 3 4 1l0
-8|5|1m||||||3ey 6oi -6o0 5
-2|3|n|||65|||9nt -5vp -1 6bl 47x -ajk 6bo -6bu -2 6bx -6c0 -1 5wu f8 -6c3 6c4 1 1 -fa fb -5cd 5ce 1 -6ck 6cl -6ck 2 5x5 -5x6 5x7 -5xb 5xc -5xd aj0 -aj3 y8 -ya -3 6cx -6cy -2 -1 6d2 -6d4 -1 6d6 -6d7 142 -144 ajh -aji ajh -ajj -1 -3 -1 -1 -1 6dk 1 -6dt 6du 1 -6dw -1 -4
-b|5|||||||1ck 254 -h -1 2 1 n 2 2 6 3 3 3 8 1 -5 -1 -h -n 5sr -1 -1 -1 -5sz
-3|6|2t||||||3bd c f h 8 3 5 7 4 4 5 5 5 5 3 -1 -4 -6 -1
-3|6|6||2|||3=left;right|3ng 6h0 -6gx e9w -e9u 5 3 569 -566 e9d 1 -7st -1a8 932 -931 -2 1aa -6gq aou -aox aoy -aoz 3 3 1 aot -aor 5 aon -aoj aok -aoh 55x -1 5im -aoh
-3|6|||||||2vc a1z -1 -a1w a1v -a1t 1 3 a1o -a1k 2 a1h -a1f d1k -306 -a1b a1a -a17 d1f -d1d 2 a12 -a11 a10 -a0z 1 1 a0w 2zz -d0u 1 1 d0p -2zx -1 -a0q 1
-4|6|11||||||3ss aqv -aqt aqw -aqu aqi -aqj aor -aop aoq -aoo aop -aon aoo -aom aon -aol 1 aol -aok aol -aok 2 3 aog -aof aog -aod aoe -6gt -47j -3 aog -aoh dym -dyh 1 1
-3|6|16||||||ab4 -w x 1 1 1 1 1 1 -12 13 1 1 1 1 -6rk 4 ci8 -ci6 ci7 -ci0 5 5 3 chl -1 -chd chc -ch9 6 3 5 5 2 4 cgj -cgi cgh -cgf cge -cgd 2 1 1 1 1
-2|6|19||||||3p7 -1 cf5 -cey 2 1 -5 -8 -2 1 2 d 2 2 5 1 2 5 1 2 ced -ce9 auv -auu 1 4 5 aul -auk -2 -1 -1
-3|6|2t||||||3aq 1 e 8 1 2 -1 -4 -3 -1 -4 -1 -3 -5 -2 -5 -1 -4 -2 -1 -c -9 -1 3 -1 7 5 5 gq1 -gpu gq3 -gpm 4 70g -1 -1 -1
-3|6|5||||||eca -amq -2 amt -amz an0 -an7 -5 -2 anf -ang -2 -1 ank -anm ann -anp -2 ans -anu -2 anx -anz -2 -2 ao4 -ao5 -1 -1 -1
-3|6|m||2|60||0=1;;1=1;;8=asphalt|3c2 6x8 -6xd 6xf -6xj 1 1 -3 -2 -3 -5 6xt -6y1 -4 -i -o -g -f 702 -70f 70g -70j -5 70p -70r -3 -7 -5 -4 -7 -9 -5 -7 -8 -2 -4 -4 -3 -4 5aw -5b2 -3 -4 -2 -2
-1|5|1m||||||3gr 1ca -1ct -9 -8 1cx -1 -1dy 1cz -1d7 1d8 -1da 1d8
-2|3|2u||2|65|||3ci 67m 9gy -9gw -677 676 -66y e8z 1 -e8k 66n 1 1 1 1 -65r 65s 1 -65p 2 65o 1 -655 656 -652 -2 655 -65b 65d -1 -65p 1aa -1ac 65t -65q 1 65q -65i 57b -57a 65i -65m 57d -57e 57d -574 65f -13j 57 -56p 51g -51c 64y 1 -64m 566 yh -64h 561 -55z 64g -64f 1 64f -64e 2 55s -55n 1ck -1ch 1au
-1|4|26||||||8fw -4w7 at7 -5x1 -4wa atc -ati -7 atq -att atu -atw atx -au0 au1 -au3 -3 -6 aud -auo 4xg -4xk aut -av6 av7 -ave avf -avv -k -h -5 -8 51h -51n 51m -51p -1 -3 -7 -4 523 -52a 529 -52b -4 -9 -1 -3 -4 -4 -4 -5 -7 -5 -5 -9 -5 -4 -5 -2 -4 -5 -2 4 gn1 -gn0 go6 -go8 -4 -4 -4 gnn -gno -1 gnj -gnk -2 gnz -go4 4 go5 -gny 5 -1 -3 -6 -7 -2 -2 -5 -3 -5 -2 -8 -8 -5 -3 -9 -6 -8 -g -3 -1 3 8 4 -2 -b -6 -6 1 5m3 -5m5 5m3 -5m6 -6 5m5 8 -5mg 1 6 5lm -5lc 5lb -5lc -1 -7 -4 -5 -b 5m2 -5m6 -5 -3 712 -717 -4 -5 -2 5mt -5mu -3 5mw -5na 5n9 -5nb -3 1 3 5 4 1 5mz -5mw -1 -4 71u -71y -b 72a -72d -2 -5 -a -2 -2 -3 -3 -3 -2 73a -73e -5 -6 73r -73u 73t -73u 3 4 1 3 2 1 -2 -3 1w9 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 4xw -4xv 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 -22o 22p 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 2y 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
-1|6|||||||3rm asx -asw asx -at1 at2 -at1 at2 -at1
-1|6|14||||||3sd 1 as0 -ary arx -arw arv -aru 1 apt -1 -apo 1 3 apn -1 -apn -4 -2 apv -apu apj -apf apr -apn apo -apj 2 api -apg aph -m 5m8 -5ll 1 -apc 2 b 1 aoz -aox dyi -dyh aox -aou 2 dyf -39m 1 -aot 1 dyg -39n 1 -aot 1 aot -18 1 -anl 1 aos 39o -dyf 1 aor -aoq aor -aoq 1 dyi -dyh aov -6 -aoo dyi -39n -aou aov -aou 1 1 1 1
-1|4|||||||98f 8lk -eqt 2 4 1 3 5 5 2 4 4 3 1 1 1 3 2 3 5 7 3 1 2 2 2 1 1 2 3 1 2 1 1 1 2
-1|4|||||||31c 9 g 1 4 5 2 2 3 1 1 1 2 4 1 2 1lg -1lb 2 2 1 1 2 2 2 1lf -1lc 1 2 1 1 1 3 1 1 4 1 3 1 1 2 6 3 2 3 2 1 2 1 1 1 1 1 3 5az -5aw 2 2 4 2 4 5 6 5tm -5tk 6 3
-1|4|1g||||||30u -2 -m -4 1op -3z -1ks -1 -3 -1 -1 -2 -2 -2 -2 1l7 -1l8 -3 -6 -2 -1 -3 -1 eof -eog -3 -1 eoo 3 -eot -1 eow -eoy -3 -1 -1 -2 -2 -4 1 1 3 -2 -4 -1 -8 -9 -7 -5 1 1 2 4 6 -1 -4 2 -4 3 5 3 2 3 4 1 -2 -1 -1 -2 -6 -a -3 -4
-1|4|10||||||2zf 1 3 6 782 -77y 5 5 2 77p -77n 77l -77k g b 2 1 76r -76q 3 1 2 1 2 1 1 4 1 c -1 -1 -2 1 -3 -3 -5 -c -9 -j -3 -1 2 1 3 8 4 -2 -5 -3 -1 2 1 3 4 3 2 3 d 5 4 6 7 3 3 2 3 1 3 2 2 1
-1|9||1|1|||17=Tanjong Maya;Lamunin;Kuala Lurah|3tu acf -42m -69v aci -acj
-1|3||||65|||157 bu8 -a5i a5h -1 -a5f 1 a5d -1 -a5b a5a -1 -1 -1 -a56 a55 -a54 a53 -a52 a51 -1 -a4z a4y -1 -a4w a4v -1 -a4t a4s -a4r a4q -a4p a4o -a4n a4m -a4l a4k -a4j 1 a4h -a4g a4f -a4e 1 a40 -1 -1 3 -4 -1 -1 -1 8 -9 -1 -1 -1 -1 -1 -1 -1 -a3l a3k -a3j 1 1 a3g -a3f a3e -a3d 1 a3b -a3a a39 -1 -1 -a36 1 a34 -a33 1 a31 -a30 1 a2y -a2x a2w -1 -a2u 1 1 a2r -a2q 1 1 a2n -a2m a2l -a2k 1 1 1 1 a2f -a2e 1 1 a2b -1 -a29 a28 -a27 1 1 a24 -a22 a21 -a1y 1 d1s -2zw -a1u 1 a1s -1 -a1q a1p -a1n 2 d1i 1 -d1h 1 2 a48 -a47 2 2
-1|5|3a||||||3c2 -3 -e -o -s -k -4 5l9 -5lp -3
-1|5|2e||2|||8=asphalt|3uk 1 b2w -7hy -1 -3kw 1 b32 -1 2 -b32 bpk -mh -b32 c8 -c7 ex anv -b2r
-2ryrk|4|y||2|45||0=1;;1=1;;8=paved|3x2 5n1
-h|5|||||||7q7 1 1 8rq -h -8rc 8ro 6 -9 a -9 1 -a f 4 -8rx 8ry 1 -8s0 6 8nw 3p a 1 -8s3 8s4 1 1 -p 1 p -8rz 8rb 1 1 1 m -l -8re 8rl -1 35 -8v0 8uz -1 -8ux 8vi 1 -8v8 8va -1 2 1 2 -1 -8vc 1 8vg -1 -3f 3e -1 2s -1 -5q -8sd 8s0 -8sg 8sh 61 -8y1 8s1 -8sj 8sk -8sl 8sm 1 1 1 -8sq 8sr 1 -8s7 8s8 -8s7 8s8 1 5p -2 -8yk 8yl -8yk 8uf -1 -1 -8tp 8to -8ue 8yk -48 47 -46 -8tm 8xq -8yi 8yj -ctk 3vu 8xo -cth ctg -44 -cpb cte -44 43 -ctc ctb -cta ct9 -ct8 3uv 8yc -1 -ct5 cp5 -cp4 cp3 3z -ct1 ct2 -2 -3z 3y -csy csx -1 -csv csu -1 -css 1 csq -3u 3t -cso 1 csm -1 -csk csj -3r 3q -csh csg -1 -cse cop 3n -csb csc -2 -cs9 1 cs7 -cs6 cs5 -cs4 cs3 -48 -cnu cs1 -cs0 crz -1 -46 -cnr crw -43 1 40 1 -2 -crs cnu 1 -cnu crp -3u 3v -crp 1 1 cnl -cnk 1 cni -cnh cng -cnf 1 cr4 -1 -1 -cr1 cr0 5 -cr4 cr5 -2 -cr2 cr5 -cr4 cr6 -3z 3y -cr4 1 1 cn5 -cn4 cr5 1 -41 3z -cr3 cr2 -cr1 cr5 1 -cr5 1 cmy -1 -cmw 1 1 cmt -cms 1 1 4 cml -cmg 1 cme -cmh 1 -2 cmh -cmk -2 cml -cmk 3 cmg -2h -cjt cn7 -cn6 1 1 1 cn5 -cn4 1 cn2 -cn1 1 1 chp 1 -chp
-f0|4|1h||||||8g box 1 1 -1za 1 1 1 -9qi 9qj 1 1z6 -1z5 1 -9q5 9q6 1 1zb -1za 1 -9rl bqm -1z0 1 1 -9r9 9ra 1 1 1yw -bpa 9qf 1 1 1 1 1 -9q4 9q5 1 1 1 1 1 1 1 -9rp 9rq 1 -9rb 9rc 1 1 1 1 1 -9s6 9s7 1 1 1 -9ru bq1 -7xz 7wo -7wp -1 -1 -1 7wt -7wu 7wv -7ww 7wx -7wy 7wz -7x0 ccj -cck 7x2 1 -7x4 -1 -1 7x7 -7x8 7x9 -7xa -1 7xc -7xd -1 7xf -7xg 7xj -7xk 7xi 1 -7xk 7xm -7xn 7xp -7xq 7xp -7xq -1 7xt -7xu 7xv -7xw 7xx -7xy -1 7y0 -7y1 -1 -1 7vg -7vh 7vi -7vj -1 7vl 1 -7vn -1 -1 -1 -1 -1 -1 -1 -1 7vw -7vx -1 -1 -1 -1 -1 7w3 -7w4 -1 -1 7w7 -7w8 -1 7wa -7wb -1 7wd -7we 7wf -7wg 7wh -7wi -1 -1 -1 -1 7wn -7wo -1 -1 7wr -7ws -1 7wu -7wv 7ww -7wx -1 7wz 1 -7x1 7x2 -7x3 7x4 1 1 -7x7 7x8 1 1 -7xb 7xc 1 -7xe 7xf -7xg -1 -1 7xj -7xk 7xl 1 -7xn 7xo 1 -7xq 7xr -7xs 7xt -7xu 7xv 1 -7xx 7xy 2 -1 2 -7y2 7y3 -7y4 5sa 1 1
-3prz6|5|||||||1l0 2en 1 1 1 1 1 1 1 1 1
-3um8|6|||||||40c 4
-h|6|||||||41u 1 1 bvo 9 -bvw 1 1 1 1 1 1 1 1 1 1 1 1 1 51d -51c 1 1 1 1 1 1 1 1 dee -1 -dec
-4|6|7x||2|||8=asphalt|41m -3 -1
-b|6|7v||||||41n -2 -1 1sc 1
-9|6|||||||40v -3 9xi -9xj
-e|6|||||||18i 2sj 9ww
-3|6|||||||3zy 94r -94q 41j -41i 1 1 wg -we 1 1 wb -1 -w9 1 1 w1 -w0 1 w0 t -wr 1 1 2 9xw -9xs 4 4 1 3 1 4 6 5 1 1 2 9wv -9ww -4 -1 -1 9x1 -9x2 -3 -6 -1 -3 -5 -1 -2 -1 -1 -2 9xp -9xq 9xf -9xg
-2|6|||||||410 3 1 1 2
-46t7u|6|21||2|||8=asphalt|42m dv5 -dv4 1 dv2 -adx -3h4 97t -97s 97r -1 -97p 97o -97n
-5|9||1|1|||8=asphalt|bt 9sv 1 2 -5zk -2 5zn -5zo 5zp -5zr
-5|9||1|1|||8=asphalt;;17=Perumahan Bukit Beruang; Pusat Tingkatan Enam Tutong|1ax 2um -1 -1 -3
-4|5||1r|||||43t 2 1 3 3 4 945 -943 2 -1 -2 -3 -4 -3 -7 4 -2 1
-3|5|i|1|1|||8=asphalt|441 3sm 9 1 -8 2 -1 -3st
-6|5||1|1|||8=asphalt|44b 93y -940
-3|9||1b|3||1|8=asphalt|458 7
-2|5||1|1|||8=asphalt|43v 964 -1 2
-2|5|i|1|1|||8=asphalt|447 3sm 1 -2 3 3 -a -3sn
-3|5||1|1|||8=asphalt|446 944 -93z
-5|5||1|1|||8=asphalt|ka8 -70c 1 -95v
-3|5|i||2|||8=asphalt|441 2 94p -94n 94m -4ar -4u2 -7 94z -1 -951 4uk -4ul 54c -45v -yk -2 955 1 -881 t 876 -958 957 -959 -3 u5 8b6 -95d -1 95d -95e 95d -95a 2 vz -vy 956 -954 953 -1 -950 94z -94y 94x -94w 3tj
-4|5||1|2|||8=asphalt|44h dxz -4e0 486 5t -dy3
-5|9|||2|50||8=asphalt|44i -2 9ka -1 -9ka -1 9ka -9kb
-3|9|||2|50||8=asphalt|44i 2 1 3 9lu
-3|6|||2|||8=asphalt|42v fz1 -fz0 3 97t 6ri -fza 97t -97s 54u 45c -8ex boc -cjk cje -3bx 3bs -cj8 cj7 -cj6 fvq
-8l3ov|6|||||||45n 8fo -8fp 8fo -8fp 8fo -8f1 8ey 1 1 -8f1 8ey -8ez 8ey -8ez -1 8ez -8f0 -1 8f0 -8f1 -1 bus -3fr -8f4 8f3 -8f9 8f8 -1 -8f6 2 8f3 -8f2 8f0 -8ez 8f0 -8ey 8ew -1 -8eu -6 8ez -8f2
-7bowv|9||1|1|||8=asphalt|oh f9w -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
-6|9||1|1|||8=asphalt|p8 cz1 2ah -2ai 2ah -2ai -1 -1 -1 -1 2al -1 -2al
-358c5|5||1|||||i2s -a -5y 1 -48b -9jt
-5t|9||1|1|||8=asphalt;;17=Perumahan Bukit Beruang; Pusat Tingkatan Enam Tutong|46a 9jr -9jq 5 5yn -5yr
-4o|9||1|2|50||8=asphalt|45f 9k4 1 1 1 1 1 1 1 1 1 1 1 1 1 1 6 -9kn 9ki -9kl 5zp -5zs 5zq -5zr
-4i4|6|cu|b|||1||1ly 2kk
-1|6|cu||||||g2 eeh -ao0
-1|6|||||||j6 3ne
-1|6|2n||||||46k 25 -26 bxq -1 -bxn anw
-1|6|cu||||||46j 29 -2 1 1km -1mo -3 2 -1 -5
-3|5||1|2|||8=asphalt|473 1
-1|4|1p|1|||||477 -2 -2ja dai -1 -94e -46h
-1|6||1|||||fb eiy -1 -ar2
-1|4||1|||||476 3 ar2 -1 -ar2 -1
-1|6||1|||||fb 3rz aqx -1 -aqv -4
-3|6|b||2|||8=asphalt|47d 3 -2
-1|6|co||||||47f 1
-1|6|r||2|||8=asphalt|47h 1
-1|6|2b||2|||8=asphalt|47j 1 1 1 1 1 1 1 1 1 1 1 bug -buf bbg
-1|6|e9||||||47w 1
-3|5||1|||||1li 2mv 1 1 1 1
-1|5|||||||1li 1 2mo -1 -1 -2ml 2mo 1 1 1 1 -2mr 48r d1g -d1h 2 d1e -ha5 dxj -dxi dxj 1 1 -dxk dxl -dxk dxl -dxk dvp -8jj 8ml -f7d
-gz7|5|ck||||||48i 1 1 btr -btq 1 5sz -5sy 3ne -3nd
-25l|6|cu||||||48t 1
-1|6|cv|||||8=asphalt|48v 1 1 1 1
-1|9||1|||||491 alx -alw 1 1 1 1 1 1
-1|9||1|||||499 alo -aln 1 1 1 1
-o|6|ah||||||49g 1 1 1 1 1
-9v|6|4n||||||49s 3m7 -1 2 -3 -6ah
-1|6|el|||||8=asphalt|49t 1
-1|6|em|||||8=asphalt|49v 1 1 1 1
-1|6|en|||||8=asphalt|4a0 1
-1|6|en||||||4a1 1
-1tkv|6|2c||||||4a3 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 z -y bhe -bhd 1 1 1 1 1 1 1 1 1 1 1 1 brr -brq 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
-ou|6|b8||||||4bj 1 1 1 1 1
-4|6|b9||||||4br 1 1 1
-2|6|||||||4bv 1 1 1 1 1 1
-2|6|at|||||8=asphalt|4c2 1 1 1 1 1 1 1 1
-1|6|9u||||||4cd 1 1 1 1 1 bei -beh 1 1 1 1 1 1
-1|6|||||||4c5 w 1 1 bpn -1 -bpl 1
-1|6|9w||||||4d3 3
-1|6|ap||||||4d7 -x y
-112|2||1|||||qz d2l -8 7 -9ga 9g9 -9g8 5s4 -1 2 -3 3o3 -3o4 3o3 -3o4 -2 3on -9gk
-pz1j|6|g||||||4dg 1 1 aj8 -aj7 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 b35 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
-2|6|ct||2|||8=asphalt|4ea aih -aig 1
-1|6|||||||4ec 1 1 1
-3|6|bz||||||4eg 1 1 aid -1 -ai6 ai5
-2|6|br||||||4ej 1 aie -1 -aic 1 1 ai9 -4 -ai4
-1j585|3|||||||2w1 d16 -bhd bh5 -bh4 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1k 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 4r7 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 axe -axf -1 -1 -1 -1 -1 -1
-4|3||b|||1||4kr -1
-1|3|1g||||||8vx 8qu -ehl 5qs -5qj 1 5 8 b 9 2 5pp -5pk 3 1 2 1 3 5pw -5pu 2 3 3 2 9 3 5 6 3 2 3 3 1 2 2 1 3 1gs -1gp 5 5 br9 -h -bq9 i 7 6 5 1 3 8 apt -apg m
-2|6|||||||4kt 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
-1|6|||||||4lu 1 1 1 1 1 1 1 1 1 1
-1|6|||||||4m5 1 1 1 1 1 1
-1|6|||||||4mc 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
-1|6|||||||32l 1ki 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
-1|6|||||||4ml 17 1 1 1 1 1 1
-zi|6|||||||31j 1mg 1 1 1 1 1 1 1 1 1 1
-1|6|||||||4oa 1 1 1 9 -8 1 1 1 1 1 1 1
-1|6|||||||4om 1 1 1
-7|6|||||||36o 1i5 1 1 1 1 1 1 1 1 1 1 1
-1md|3|2u||2|65||3=through;right|3s5 dzi -3b2 -aoj 5tm -5tp als -alv 5tr -5tv cco -ccv -3 dzx -e07 cdc -1jx -4z1 -5ug cdc 1 -6iy 4sk -an2 anb -4su 4v6 -apt ats 39x -39y -atv ao2 5v -au0 e3u -e3x au6 1 -auh e0o 3h -e4g av0 -av7 5vo -5vx 5vw -1 -5w7 -3 -b e1x -e2c aor 5 -apr -4
-1|3||b|2|65|1||3s6 g56 -g57
-2|5|5a||||||4pf 1 1 1 1 20 -1z 1 1 1 1 1 1v -1u 1 1 1 1 1 1 1 1 9 -8 1 1 1
-6|6|bx||||||4qf 1 1 1 9jo -9jn bbi -bbh
-1|6|bh||||||4qf 6
-1|6|bx||||||4qm 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
-76h|3|2u||2|65|||1cl 24e 55b -1 -54w 9 7 e73 -3bf 3b3 -e6h e6w 2 d -2 -5 -e6d e6m 2 -e67 61l 84p -84o -4vq 3x1 -525 4 atb -9oa 4d -19a 4wy
-1|3||b|2|65|1||4rl -3f0
-1|5||b|||1||4rn -1
-1|5|1m||||||4rm -1dd -g -2 -3 -6 -8 -k -n -h -a -h -5 -1 -8 -y -x -5 -5 -c -a -g -7 -b -c -6 -3 -i -6 -1 -1 -1
-2|6|||||||4rp 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 445 1 2f -2e 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 -5no -3 -g -i -6 -7 -3 2 -1 -2 bqu -bqw -3 -3
-9|6|cp||||||4so 1 1 1 1 1 1 1 1 1 1 1 1
-1|6|||||||4t1 1 1 1 1 1 1
-1|6|au||||||4t8 1 1 1 1 1 1 1 1 1 1 1 1
-4|6|bf||||||4tm 1 1 1 1 1 1 1 1 1 1 1 1 1 i -h 1 1 1 1 1 1 1
-3|6|bf||||||4u7 1 1 1 1 1 1 1 1 1
-1|6|bf||||||4uh 1 1
-2|6|7i||||||4uk 1 1 1 1 1 1
-3|6|1b||||||4ux 1 1 1 1 1 1 1 3vp -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
-1|5|||||||9o2 -4sw 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
-2xnr|5|||||||4vu 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
-f|6|||||||408 w4 1 1 1
-3is|6|||||||4wi 1 1 1 1 1 1 5 1 1 1 1 1 1 1 1 1 1
-1|6|||||||4wm 3 1 1 1
-8|6|46|||||8=asphalt|jy2 -f0x 1 1 10 -z 1 8ds -8dr 1 1 1
-1|6|||||||4xg 1 8de -8dd 1 1 8dd -8dc 1 8dg -8df p -1
-1|6|47|||||8=asphalt|4xn f0e
-1|6|45|||||8=asphalt|4xq 1 1 1 8dd -8dc ean -5xd -8d9 1 1 1 1 4 8d2 -8d5 1 1
-1|6||||||8=asphalt|4y3 1 1 1 406 -1 -1
-1|6|||||||4y7 1
-1|6|||||||4xb y
-1|6|48|||||8=asphalt|4ya 1 2xk -1 -1
-1|6||1r|||||4yd 8c9 -8c2 1 1 1 1 1 1 1 1 1 -vy vk 1 1 1 1 -5 -1
-1|6|62|||||8=asphalt|4yi c 1 1 8bo -8bm -1 2wz -1
-1|6|||||||4yy 1 1 f3e -f3d 1 1 f39 -auf 6tw 40k -40j -6ty -1
-1|6|||||||4yn h 1 1 8bi 1 -8bi 1
-1|6|4a|||||8=asphalt|jz2 -ezs 1 1 1 8bw -8bv 1 1 1 1 1 1 1 1 1 eze
-2|6|4b|||||8=asphalt|4zl 4 1 1 1 1 1
-1|6|||||||4zh e 1 1
-1|6|||||||43d wl eyx -eyw 1 1 -d e 1 1 1 1 1 1 1 1 1 8ax -8aw 1 2p3 -1 -1 -1 5me -1
-1|6|||||||508 6 1 1 1
-1|6|||||||502 g 1 1 1 1
-3|6|42|||||8=asphalt|50n z -y u -t 1 1 8ce -8cd 1 1 1 1 1 1 1 1 1 1 1 1 1 1 3xt -f e
-1|6|44|||||8=asphalt|50o j 1 1 1 1 1 1 1 1 877
-2|6|||||||4xc 45
-2|6|||||||51i 1 1 1
-1|6|||||||51m 1 1 1
-1|6|41|||||8=asphalt|51r 1 1 1 1 1 1 1 1 1 3we -3wd 1 1 1
-1|5|2h||||||56a 1u 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 4m 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
-21v|6|||||||5bq g 1 8z 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 4lh -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 5nj -5nk 5nj -5nk -1 -1 -1 5nj -5nk 5nl 1 -5nn -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
-1|5|||||||5c0 5 66 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 -2c
-4zcy|5|||||||5oa 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 71g -71f 1 1 1 1 1 1 1 1 1 1
-3nf|6|29|b|||1||5tl -44d
-1|6|ch|||||8=concrete|6zg -1
-1|6||b|||1||5tn -1
-1|6|29|||50|||5tm -446 8 3 dxr -dxq -2 dxt -dy4 -1 dy6 -dy8 -2 dyb -dyc 44c
-6vtb|6|8r|||||8=asphalt|5tt 1
-1j|6|cj||||||5u6 1 1 1 -4 5
-ynp9|5||||50|||5uf 1 71a -1 -718 1 1 1 714 -713 712 -1 -710 1 70y -1 -70w 1 70u -70t 70r 1 -70r 70p -70o 70n -70m wf -we 70k -70j 70i -70h e9t -79d -70f 70e -1 -1 -70b 70a -1 -708 1 706 -705 704 -1 -702 1 1 6zz -6zy 6zx -6zw 1 6zu -6zt 6zs -6zr 1 6zp -6zo 6zn -6zm 1 6zk -6zj 6zi -6zh 1 6zf -6ze 6zd -6zc 6zb -6za 6z9 -6z8 6z7 -1 -6z5 6z4 -6z3 6z2 -1 -6z0 6yz -6yy 6yx -6yw 6yv -6yu 1 6ys -6yr 1 6yp -6yo 6yn -716
-4s|6||||50|||5v7 o 1 6sd -6sc 1 6sc -6sb 1 6sb -6sa 1 1 6s9 -6s8 1 1 6s7 -6s6 1 1 1 1 1 1 6s1 1 -6s1 6s2 -6s1 1 6s1 -6s0 1 6s0 -6rz 1 1 6ry -6rx 6ry -6rx 1 6rx -6rw 1 6rw -6rv 1 1 1 1 1 1 6rq -6rp 1 1 6ro -6rn 1 6rn -6rm 1 1 6rl -6rk 6rl -6rk 1 1 6rj 1 -6rj 1 6rj -6ri 1 6ri -6rh 6ri -6rh 6ri -6rh 6ri -6rh 1 1 6rg -6rf 1 1 6re -6rd 1 6rd -6rc 1 1 1 1 1 6r8 -6r7 1 1 6r6 -6r5 6r6 -6r5 1 1 6r4 -6r3 1 -4sv
-8s2j0|5|1q||||||fcs 2 -80e 1 1 1 1 1 1 809 1 -809 80a -809 80a -9em 1 1 1 1 1 1 9ej -2 -9eg 9eh -9eg 1 1 1 9ef -9ee 1 9ee -9ed 1 9ei -9eh 1 1 9eb 1 1 -9ec
-u7n3|6|ag||||||5zk -1 9sk -9sl 9sq -9sr -1 -1 da1 -da2 da3 1 1 1 1 -da8
-1|6|c9|||||8=concrete|5zw -1 -1 -1 -1 -1 a5x -a5y -1 -1 -1 -1 -1
-2|6|ca||||||gol -aon -1
-1|6|cd||||||g56 1 1 1 1 1 1 -a59 -1 -1 -1
-1|6|cq||||||60c -4 -1 -1 -1 -1
-1|6|cq||||||60j -1 -1 -1 -1 -1 -1 -1
-1|6|cw||2|||8=asphalt|60o -1 -1 -1 -1
-1|6|cr||2|||8=asphalt|x7 53k -1 -1
-1|6|c8||||||wh 54n -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
-1|6|d7||||||617 -1 -1
-1|6|d6|||||8=concrete|61a a4c 1 -a4e -1 5
-1|6|d3||||||61c dxf -2 1 2
-2|6|d3||||||61m -1 -6 -3 8 -1 -1 -1 -1
-1|6|d4||||||gc0 1 1 1 1 -aa8 -1 -1 aae -1 -aae -1 aae -1 -aae -1 -1 -1 -1 a
-1|6|d4||2|||8=asphalt|620 -1 -1 a3f -a3g
-1|6|d8||2|||8=concrete|623 -1 -1
-2|6|dc||||||62i -3 -1 -1 -1 -1 -1 a2t 1 1 -a2w -5 1 1 1 1
-1|6|db||2|||8=asphalt|62l -1 -1 -1 -1 -1
-2|6|||||||62u -1 -1 -1 -1 -1 -1 -1 -1
-1|6|ch||||||638 -1 -1 a1w -a1x -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
-1|6|51||||||63e -1 -1 -1 -1 -1
-1|6|4z||||||642 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 bdn -bdo -1 -1 -1 -1 bdt -bdu -1 -1 -1 -1 -1 8n0 -8n1 -1
-1|6|4y||||||64f -1 -10 z -1 -a 9 -1 -1 -1 -1 21g -21h -1 -1 -1
-1|6|e6||||||64m -1 -1 -1 -1 -1 -1
-1|6|dj||1||||64z -1 -1 -1 -1 -1 -1 -1 -1 -1 41f -41g -1 -1
-1|6|dp||||||654 -1 -1 -1 -1
-1|6|do||||||65f -1 -1 -d c -1 -1 -1 -1 -1 -1 -1
-3|6|ds||||||65u -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
-1|6|2l||||||2tr 3cb -1 -1 -1 -1 -1 -1 -1
-2|6|du||2|||8=asphalt|66c -1 -1 -1 -1 -1 -1 -1 -1
-1|6|e4||||||66i -1 -1 9z5 -9z6 -1 -1 9z7 -1
-1|6|e5||||||66m -20 1z -1 -1
-3|6|ea||||||66s -1 11t -11u -1 9z1 1 1 -9z4
-1|6|ep||||||673 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
-1|6|et||||||67c -1 8zf -8zg -1 -1 -1 -1 -1 -1
-4|6|||||||67j -1 -1
-a|6|||||||682 -1 -1 91s -91t cnu -cnv 91t -91u -1 -1 8 -9 -8 7 -1 -1 -1 -3 95r
-1|6|2w||||||68h -1 -1 -u -1 u -1 -1 91h 1 -91s 9 -1 -1 91g -91h -1 91j -91k -1 -1 -1
-2|6|3e||||||68n -1 -1 -1 8y2 -8y3 911 -912
-1|6|3g||||||10r 57y -1
-2|6|3i||||||10q 582 -1 8xt -8xu
-38phy|5|||||||6d3 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 7a7 -7a8 -1 -1 -1 -1 -1 -1 7af -7ag -1 -1 7ak -7al -1 -1 7am -7an -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
-1|4|c||||||bts 1 -5fs 1 1 1 1 1 1 1 1 1 1 1 1 1 5fg -5ff 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 72x -72w 72x -72w 1 72w -72v 1 72w -1 -72u 1 1 72u -72t 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 3 1 1 1 1 1 1 1 1 1 1 1 1 1 -f g 1 1 -h i 1 1 1 -3md
-2|5|||||||6lr -f 9vr -9vs -1 7el -7em -1 9vu -9vv -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -bs br -1 597 -598 599 -59a -1 -1 -1 59i -59j 59i -59j 59i -59j 59i -59j 59i -59j 59o -59p -1 -1 -1 -1 -1 -1 59w -59x -1 59z -5a0 -1 -1 -1
-1|5|||||||6ld 9v1 -9v0 1 7ck 5 -7co 1 7cj 1 -7cj 7cl -7ck 7cm -3 -7ci 1 1 7ck -7cj 1 9vd -9vc 9vb -9va 9v9 -9v8 7e3 -1 -7e1 7dy -7dx 1 7e2 -7e1 1 1 1 7dm -7dl 7dm -7dl -20 21 1 1 1 1 1 1 1 1 1 1 1 7dm -7dl 1 1 1 1 1 7d1 -7d0 cd6 -cd5 ccr -ccq azo -azn -3a4
-1|5|||||||6pt -36 1 1 1 1 1 1 1 9u1 -9u0 9tz -9ty 1 1 1 1 9tr -9tq 1 9tr -1 -9tp 1 1 1 1 1 9rj -9ri 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 9rq -9rp 1 1 9s7 -9s6 1 1 1 1 1 1 1 1 9rq -1
-1|6|||||||6oz -1 -1 9ed -9ee -1 -1 -1 -1 -1 9ea -9eb -1 -1 -1
-1|6|||||||6p2 -1 -1
-3|5|||||||6pe 9ry -9rx 9ub -3vm -5yo 1 9rx -9rw 5yl -5yk 9ru -9rt 1 1 1 5yf -5yp b 1 1 1 5ya -5y9 1 1 5y6 -5y5 1 5y3 4vl -atn 5y1 -5y0 9oj -9oi 5xy -5xx ato -atn 5xv -5xu 1 5xq 1 1 -5xr 5xl 1a3 -77n 1 -u 78d 1 -78f -1 -1 -1 -4fl
-5nr3y|6|3t||||||6ra -1
-1|6|7||||||6rb -2 s
-1|6|2r||||||6rc -2 q
-1|6|e8||||||6rf -1 -1
-1|6|94||||||6rh -1 4
-1|6|93||||||6rv 3 -d -1 6rg -6rh -1
-1|6|di||||||6rq -1 6ra -1 -1 -6r9 -1
-1|6|1l|||50|||6rt -1 -1 19
-1|6|7|||50|||6rw -6 5 6r1 -6r2 7
-1|6|2r|||50|||6s0 -2 -1 12
-1|6|2s|||50|||gcf -2tk -6qr -1 6qr -6qs -9 cif -ci7 -1 -n m
-1|3||1|2|50||8=asphalt|7hf -p4 -1 6fr -1 -6fr 6fq -1 -6fq -1 6fo -1 -6fo d68 -d69 1m9 a
-1|3||1|2|50||8=asphalt|6sm 6f3 -4ta 4tb -6f9 6fa 1 -6fc 6fd -6fe 6fh -6fi 6fj -6fk 6fp 1 1 -6fs b7h -aic 5qo -5qn 5qo 1 4qc 11
-1|3||1r|||||6st 1lp pr -ps -1lu 1lt pu -2bo 1m4 -1 -1m4 1m3 -1m4 d64 -bk1 bjz -bk0 -1m3 6lm -4zk 4t2 -6ev 1ls -1m2 1m1 -1lq
-1|3|1o|1||50|||d7n -1 -6ev 1lm 4t8 -6ev 2ef -2 -2ee 6ow -6ox f
-1|3|1o|1||50|||6t5 6e4 f -g -6eb 6ed -6ee -1 6ep -6eq -1
-1|6|1d|1|||||d7i 1
-1|3||1r|||||6t6 2e6 c -d -2e6 2eg 4 -3 -2ei 2eg 6 -7 -2eg 2ef 9 -a -2ef 2ee c -d -2e8 2e7 9 3zv -405 -2e7
-1|6|a6||||||6tc 8rk -6k9 -27c 8rf 1 1 1 1 1 -6k6 -1
-1|6|8i|||||8=asphalt|6ti -1 -1 -1 -1 -1
-1|6|8v||2|||8=asphalt|6tt -1 -1 8rn -8ro 8rp -8rq 25l -1 -25l 25k -25l -1 8ru -8rv -1
-1|6|w|||||8=asphalt|6tv 1 1 8rz -8ry 1 8rw -8rv 8ru -8rt 1 1 1 1 1 8rn -8rm 25k 1 -2 6m1 -8rj 8rk -8rj 25f -25e 25f -25e 1 1 9h2 -pp -1 -8rb 1 8r9 -8r8 1 8r5 -8r4 8r5 -8r4 1 1 1 1 1 1 1 8qv -8qu 8qt -8qs 1 1 1 1 86x -86w 86v -86u 86t -86s 1 86q -86p 1 86n -86m 1 8rd -ku 1 -86j 8rb -8ra 8r9 -8r8 1 1 8r5 -1 -8r3 8r2 -1 -8r0 8qz -8qy 8qx -8qw 1 8qu -8qt 8qs -8qr 8qq -8qp 8qo -1 -8qm 1 8qk -8qj 1 1 1 8qf -8qe 8qd -1 -1 -8qa 8q9 -1 -8q7 1 24 -23 8qs -8qr 8qq -6mm 6ml -8qo 1 1
-15jf|5|||||||6wg 7r7 -7r8 -1 -1 -1 -1 -1 9na -2 -9n9 9na -9nb 9nd -9ne -1 9nb 5 -9nh 9ni -9nj 9nc -9nd 9nm -9nn 9nm -9nn 7td -7te 9nf -9ng -1 -1 -2w1
-1|5||||45|||6x4 -1 -1 7px -1 -7px -1 -1 7py -1 -7py 7px -7py -1 -1 7pz -7q0 -1 -1 -1 7q2 -7q3 -5hj
-1|6|cl||2|||8=asphalt|6x7 -1 3f -3g 239 -1zs 8on -6ou
-1|6|1o||||||1jd bnh -6 -69b -1 -1 69c -69d -1 69d -69e 69d -42r -1 42r -3 -42p -1 42r 1 -42t -1 -1
-1|6|a1||||||6xv -1 8or 1 1 1 -8ov -1 221 -222 8oy -8oz 8p0 1 1 -8p3 227 -228 227 -1 -227 -1 8p7 -8p8 8p9 -8pa -1 8pc -8pd -1 8pf -8pg -1 -1
-10fah|1|31|1|3|100||8=asphalt;;9=yes|fw 4b e8b -e7x e7z -ehe ehg -ehb ehe 1 -ehd -4 zd -ow -8t 99u 4jw -cvm cvv -dvp dw0 -690 -1 -4 d -1 68v -a -4ka -1o5 -7
-i9v0|5||1|||||j2 -1i
-1rbnh|6|cg|||||8=concrete|6yc -1
-5|6|a3||||||6yk -1 -1 -1
-c|6|d5||||||6yt -1
-b|6|a0||||||6z1 -1
-bp|6|7s|||||8=concrete|6z5 1
-y|6|c4||||||6ze -1 7w3
-5z7n|6|cs||||||60s yp 5 -1 -1 -1 -1
-8|6|3a||||||6zn 1 1 -45u
-4|6|et||||||67a 8zf -86z 1
-b|6|53||||||10o 5z4
-z|6|bm||2|||8=concrete|xa 62m -1 -1 -1
-3|6|av||||||4c2 2nx -1 -1
-1|6|as||||||x1 632 -1 -1 -1
-1|6|aq||||||w7 63y -1
-dqj9|6|6r|||||8=concrete|3d 6x4 -1 -1 -1 -1 -1
-1|6|c7||||||70l -1 -1 -1
-1|6|c7|||||8=asphalt|6x6 8s4 -8om -1
-dmtb|5|17||||||1gs 5 e84 -e82 2 2 5k2 8nx -e7x e7y 2 -1 -e7w 5jz 8o0 -e7y e7x -8o0 -5jv 3 1 2 1 7ip -7io -1e2
-1|5|17|b|||1||1gq 2
-84|6|6l||||||70t -2 -1
-1|6|6l||||||3f 6xe -1
-by9v|6|aq||||||6vu 5g
-i|5|||||||746 -2k 7z1 1 1 1 3 -2 1 -7z7 7z9 -7za -1 -1 -1 -1 -1 -1 -1 -1 -1
-2|6|cc||||||71q -1 8nm -8nn -1
-1|6||p||||19=private|3a 6yi -1
-1|6|c6||||||71u -1
-1|6|c3||||||71w -1
-1|6|c2||||||71z 8nk -8nl -1
-1|6|||||||722 -1 8nj 1 -8nl
-1|6|c1||||||728 -1 8ni -1 -1 -8nh 8ng -8nh -1 -1
-1|6|by||||||72d 8ng -8nh -1 -1 -1
-1|6|||||||90k -1 -1 -1
-6|6|bd||||||72j -1 -1 -1
-5|6|ba||||||8zy -1xc 1xf -1xg 1xf -1xg
-4|6|b7||||||72p -1
-l|6|a1||||||72u -1 8i7 -3 -8i5 8i6 1 -8i8 -1
-1|6|9x||||||72x -1 -1
-p|6|9q||||||739 -1 -1 8hu 1 1 -8hx -1 1w9 1 -2 -1w9 -1 1we -1wf 1we -1wf -1 -1 -1
-c|6|9e||||||6tu 8re -1 -3 -8ht 8hu 1 -8hw
-x|6|8n||||||2y 70i -1 -1 -1
-1|6|8j||||||6tf a5 -1 8hy -8hz -1
-4|5|||||||74j -j -1 7wm -7wn 7wm -7wn -1 7wn -7wo -1 -1 7wp -7wq -1 -1 7wr -7ws -1 7wr -1 2 -4 1 -4 1 -7wn 7wo -7wp
-4|6|7c||||||74j 7w3 -7wi 7wr -7ws -1 -1
-1|5|7r||||||74n -1 -1 -1 -1 7wd -7we 7wf 1 -7wh 7wi -7wj 7wk -7wl -1 -1 7wo 1 -7wq 7wr 1 -7wt 7wu 1 3 -2 1 -7wy 7x0 -7x1 -1 7xe -1 -7xe 7xb 1 1 -3 -1 -7xa 7x9 -1 -7x9 7x8 -1 -1
-1|6|7m||||||74q -1 -1
-7|6|7l||||||2u fip -8gr -1
-3|6|7e||||||74u -1
-5|6|6s||||||2p f4k -1 -82d
-2|6|6k||||||6tj bd
-1|6|64||||||2n 72a
-1|6|5q||||||750 -1 82o -82p
-1|6|5n||||||752 -1
-h|6|5k||||||755 -1
-6|6|dr||||||2i 72o
-a|6|a4||||||2g 72v 82h 1 -82j 82h -82i 82h -82i -1
-o|6|58||||||75e -1 851 -852
-e|6|54||||||75g 859 -1 -3 -2 1 2 1 3 -85b
-1|6|4x||||||75k -1 85h -85i 85k -1 -85k
-3|6|4l||||||11s e9g 1 1 1 1 -85r
-e|6|4k||||||11n e9q 1 -85r -1
-3|6|4j||||||124 63m -1 85q 1 -85s
-1|6|4i||||||75w -1 -1 -1 -1 -1
-3|6|4g||2|||8=asphalt|12h 63j -1 -1 -1
-b|6|3y||||||12x 636 -1 -1
-1|6|3u||||||77h -18 -1 83n -83o -1 -1 -1
-i|6|k||||||f5f -7xq -1 7xq -7xr 84k -84l -1 84l -84m -1 -1 84n -1 -1 -84m 84l -84m 84l -84m 84l -84m 84k 1 -84m 84k -84l -1 -1 -1 84n -84o 84n -84o 84n -84o -1 -1 84o -1 -1 3 -4 -84m -1 84m -1 -84m -1 -1 -1 7w0 -7w1 7w0 -1 -7w0 -1 -1 -1 -1 7w3 -7w4 7w3 -7w4 7w3 -7w4 -1 7w4 -7w5 7w4 -7w5 7w4 -1 -7w4 -1 7w4 -7w5 7w4 -7w5 7w4 -7w5 7w4 -7w5 7w4 -1 -7w4 7w3 -1 -1 -7w2 -1 7w2 -7w3 7w2 -7w3 -1
-9|6|3o||||||12f e36 -1 -1 4d -824 -1
-1|6|1r||||||782 -1 825 -826 825 -1 -825 824 -826 825 -824 -2 -1 -1 -1
-2|6|3l||||||788 7y4 -1 -1
-2|6|3k||||||11f 66x 12v 6v8 -7y4 7y5 -7y6
-5|6|eq||||||78g -1 -1 -1
-1|6|eq||||||zr 68q -1
-1|6|eo||||||100 68j -1
-2|6|e7||||||78o -1 -1 -1
-v|6|e2|||||8=concrete|zh 699
-9|6|dq||||||w2 6cs -1 -1 -1
-z|6|d3||||||61f -1
-s|6|cx||||||wo 6cb -1 -1 -1
-2|6|cf||||||791 -1
-1|6|ce||||||793 -1
-1h|6|ad||||||798 -1 -1 bu5 1 -bu7
-5|6|a5||||||xf 6bv -1
-3|6|a1||||||fr7 -8hw
-2|6|9s||||||79d -1
-2|6|9k||||||79f -1
-2|6|9h||||||79h -1
-2|6|9f||||||79j -1
-2|6|99||||||79k fx
-2|6|97||||||79m -1
-2|6|92||||||79o btm -btn fw -1
-19|6|5s||||||79t bso -bsp bsd 1 1 1 1 1 1 1 -bsl
-1c|6|6y||||||t6 6go 86b -1 -1
-5|6|7d||||||sg 6hh -1 -1
-1|6|7g||||||7a0 -1 -1
-5|6|7h||||||7a4 -1 -1 -1 86d -1 -1 -1 -1 -1 -1 -1 -1
-c|6|7y||||||t0 6h8 -1 -1
-1|6|82||||||sr 6hi
-2|6|a2|||||8=concrete|7ab -1
-k|6|ao||||||7ag -1 -1
-19|6|bv||||||7ai -1
-2|6|bw||||||vx 6eo -1 -1
-h|6|c5||||||w6 6ej -1 -1 -1
-7|6|cl||||||7ar -1
-l|6|dm||||||7aw 4
-2|6|dm||||||wc 6ek -1 -1 8ts 1 -f8i
-2|6|dl||||||vm 6fe -1 -1 -1
-e|6|dt||||||7b2 -1
-3m|6|3z||||||10d 6av -1 -1 -1 -1
-q|6|3m||||||12b 690 -1 -1
-1|6|3n||||||11y e3u -1 -7ud 7uc -1 -7uc 7ub -1 -1 -7ua
-d|6|3x||||||11q 69r 7xl
-1|6|40||||||12d e96 -2i
-5|6|4u||||||fb5 1 -7zl -1
-3|6|4v||2|||8=asphalt|7br -1 -1 7ze -7zf
-4|6|4w||||||12n 696 7z5 -1 -7z5
-b|6|52||||||120 69w -1 7yy -7yz
-3|6|56||||||128 69p
-6|6|6j||||||2l f4y -1 -7vj 7vi -1 -1 -1 -1 -1
-8|6|1q||||||fca -1 -801 -1 -1 -1 803 -804 -1 -1 -1 -1
-1|6|1q||||||7cy 7zh -800 7zz -1 -7zz 7zy -7zz
-c|6|7f||||||2t 7af -1
-2|6|7o||||||7dc -1 -1 -1
-l|6|7t||||||2v 7am -1 -1 -1 -1
-g|6|81||||||2x 7al
-5|6|8g||||||7dt -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
-f|6|8q||||||7e0 -1 -1 -1 -1 -1 -1
-i|6|9g|||||8=concrete|7e3 879 -1 -1 -1 -877 87b -87c
-l|6|9t||||||7e8 -1 -1 -1
-1|6|9u||||||7ec -1 -1 -1
-6|6|9z||||||7ee -1
-1|6|a2||||||7eh -1 -1
-1|6|a2||||||33 7bg -1
-m|6|ar||||||35 7bj -1 862 -1 -4 -85y 85w 1 2 1 1 -862
-8|6|b6||||||37 7bj -1
-5|6|bl||||||38 7bt 8b1 -8b2 8b1 -8b2 8b1 -1 -1 -8b0 8az -1 -8az 8ay -8az 8ay -8az -1 -1 -1
-6|6|bs||||||7f8 8a4 -8a5 -1 8a9 -1 2 -3 -8a8 8ac -8ad 8ae -8af -1
-j7p|5|||||||6uv kk -1 -1 -1 7mi -7mj -1 -1 or 1 1 6xt -6xs 6xt -6xs 1 1 6xr -6xy 8 6xr -6xq -a b -c d 6xp -6xo -h 6y6 -6xo 1 1 -i -1 k 1 1 1 6xj 1 -6xj 1 -ya 7vt -6ww 6wx -6wy 6wz -6x0 6x1 -6x2 -1 6x4 -6x5 -1 6x7 -6x8 6x9 -6xa 6xb -6xc -1 -1 -9 8 -9 -1 9 6xh 2 -1 -6xj -3 2 -3 -1 3
-1lv8f|6|be||||||7fo -1 7hc -7hd
-j|6|aw|||||8=concrete|7fq -1
-a|6|||||||ru 6o6 -1 8me -8mf -1 -1 8mg -8mh -1
-2|6|ec||2|||8=asphalt|ri 6ok -1
-ub7e|6|8x||2|||8=asphalt|7g5 1 1 7d1 -7d0 1 7cx 1 -7cx ai7 -ai5 -1
-1z9yg|5|||||||2d4 cd3 -79u 1 79s -79r 79q -1 -1 -79n 1 79l -1 -79j 79i -79h 79g -79f 79e -1 -79c 79b -79a 799 -798 797 -796 795 -794 1 792 -791 790 -78z 1 78x -78w 1 78u -78t 78s -78r 78q -78p 78o -78n 1
-16jvn|6|6d||2|||8=asphalt|7h3 -1 5wy -5wz
-2|6|2||||||de4 6kg -6gy -60d 5x3 2 -1 -5x5 5wy -475 476 -5x0 5x4 -3 -5x2 5x3 1 -5x5 -2 5zp -5zo
-1|9||1|1|50||8=asphalt|i1e 1zx -1zy -1 -1 -1 -1 -1 -1 -1 -k -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -aic -3 ajg 2 1 1 1 1 205 -cjs
-1|9||1|1|50||8=asphalt|hzk a -1a 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
-2|6|bg||||||7hy -1 -1 -1 -1 -1 -1 6s6 -6s7 8k6 1 -8k8 8k9 -8ka -1 -1 -2ra 2r9 -1 -2r7 bbm -8kg -2qy -yw
-1|6|||||||e54 3su -1 -1 -afo afm 1 -3 -9zr 5dy -5ts 3 -4 -1 -1 -1 6qb -6qc -1 -1 -1
-1|6|||||||43y 4u5 8yk -ae1 fd -fe -1 -1 -1 -1 fh -fi -1
-m30d|5|||2||||7io ace -acd ace 1 -ace acf -ace acf 1 -acf acg -acf acg -acf acg -acf 1 1 1 1 4x6 -4x5 1 4x5 -4x4 1 3 -2 4x3 -4x2
-2|5|||||||7js -1 -1 -1 4wy -4wz 4x0 -4x1 -1 4x0 -4x1 4x0 -4x1 4x0 -4x1 4wz 1 -4x1 -1 4x0 -4x1 4x0 -4x1 4x0 -4x1 4x0 -4x1 4x0 -4x1 4x0 -4x1 4x0 -4x1 -1 4x1 -4x2 4x1 -4x2 4x1 -4x2
-ce3a|6|3b||2|||8=asphalt|7jy -1 5rg -5rh 8i0 -8i1 8i0 -8i1
-2|6|3c||2|||8=asphalt|dbg -5rh 5rf 1 -5rf 3
-2|6|3f||2|||8=asphalt|7k3 1su -1sz 6 9
-2|6|3f||2|||8=asphalt|7kd -7 -1
-3|5|x||2|||8=asphalt|7kg -3 -1 -1 5r0 -5r1 -1 -1 -1 5rl -5pb -7
-2|6|j||2|||8=asphalt|7ly -1g 1sg -1sh 5qv -5qw -1 -1
-3|6|8z||2|||8=asphalt|7lp -16
-1|6|90||2|||8=asphalt|7lo -14
-1|6|91||2|||8=asphalt|7ln -12
-3|6|8u||2|||8=asphalt|7l0 5sq -1 -1 -5sv
-5|6|9o||2|||8=asphalt|7ko -2
-3|6|9n||2|||8=asphalt|7ll -x
-5|6|9c||2|||8=asphalt|7ku -5
-2|6|||2|||8=asphalt|7le -i -1 -1 -1 -1 -1 5t0 -5t1
-2|6|8s||2|||8=asphalt|7kv 2 acs -4kb 4ka -acn
-2|6|8t||2|||8=asphalt|7l1 5sg 2 -1 -5sk
-2|6|8r||2|||8=asphalt|42p 9ar -5sh 5sg d -5ss 1 2
-2|6|||2|||8=asphalt|7lw -r 3 -4 5sj -5sk ack -1 -4k0 -5sk -6
-1|6|9a||2|||8=asphalt|7lb 1 -4
-3|6|9j||2|||8=asphalt|7lt -i -1 ac7 1 -ac9 aca -4k7 -5rv
-4|6|9m||2|||8=asphalt|7lj -1 5rt -5rr 1 7
-2|6|9b||2|||8=asphalt|7lc ac9 -ac8 ac7 -4k7 -5rz 2 -1
-1|6|||2|||8=asphalt|7li -1 -1
-1|6|8y||2|||8=asphalt|7lm 1 1 1 1 abq -abp -3j5
-1|5|||2|||8=asphalt|7mb -7 -1 5ne h2 -h1 -5ng 5nh -5ni 5nj -5nk 5nl -5nm 5nn -5no -3jc 971 -5nq 5nr -5ns 5nt -5nu 5nv -5nw 5nx -5ny 5nz 1 -5o1
-1|5||1|2|||8=asphalt|7mb -6 5na -5n9 1 1 1 5n4 -5n3 8 1 5mq 3 -5kf
-1|5||1|2|||8=asphalt|7p9 5k2 -1 -5mp -1 -3 5mx -5my -1 -1 -1 5n3 -5n4 -1
-1|6|ej||2|||8=asphalt|7mn -1
-1|6|5l||2|||8=asphalt|7mp -1
-2|6|eg||2|||8=asphalt|7mr -1
-2|6|6t||2|||8=asphalt|7mt -1
-1|6|eh||2|||8=asphalt|7mv -1
-1|6|7q||2|||8=asphalt|7mx -1
-1|6|ei||2|||8=asphalt|7n2 -2 -1 -1
-1|6|ef||2|||8=asphalt|7nv -18 2 2 2 2 2 5 -1
-1|6|dn||2|||8=asphalt|50c 2mu -1 -1 -1
-1|6|6n||2|||8=asphalt|7n8 -1
-1|6|4h||2|||8=asphalt|9cv -1pm
-1|6|6x||2|||8=asphalt|7nb -1
-1|6|6w||2|||8=asphalt|7nc 1 2
-1|6|6v||2|||8=asphalt|7nh -3 2
-1|6|6u||2|||8=asphalt|7np -e 6 1
-1|6|||||||7oj -6
-1|6|5z||2|||8=asphalt|7nj 1 1 1 3 -2 1
-1|6|84||2|||8=asphalt|7ns -1 -1 -3
-1|6|20||2|||8=asphalt|50d 2nf 1 5ne -5ob -4 w -10 1q7 -1p1 -m 1i
-1|5|||||||7op 1
-1|6|ee||2|||8=asphalt|7nx -1 -1 -1 -c v
-1|6|bc||2|||8=asphalt|7o1 -2 -1 2
-1|5|||||||43m 3l5
-1|6|bb||2|||8=asphalt|7or -q -5
-1|5|||||||7os -3l3
-2|5||1|2||||7oa 99 4 -a -3ts
-1|5|h|1|2|||8=asphalt|da0 -5l5 -2 -1 -1 -1 -8 5kb -5kc 5kg -5kt 5ks -5kg 5kj -5kk 5km -5kn -1 -1 5ku 1 -2 -5l3 11
-1|5|h|1|2|||8=asphalt|7p0 -x 5l0 1 -5kt 8 1 5ki -5kh 5kf -5ke 5k9 -5kq 5kt -5kb 5k7 -5k6 1 -3l3 3 3l5 5l1 -5kz clc
-1|5||1r|1|||8=asphalt|7pb 5jx -5kb 1 1 1 1 9 -8 1 1 1 1 5mf -5me 5 -4 1 2
-1vfid|5|d1||||||7pn -1 -1 -1 4 1 1 1
-2p947|5|||||||7qv 26 -1 486 -49y e 15 -9 g -1u k 17 -l 17 -1p -8 19 -1a 14 1 -1i 1 29 -c -2 -j e -i 10 -p -5 -y 1l -1s -e -9 s -l z -1b 2b -z s -x -j l -i j -16 11 -2 -a m -q -a 1r -q -t f 4 j z -1g k r -10 d -f -r v -7 13 1 7 -28 1y -e -17 -h 29 -2b 12 -c -y 25 -20 1q -1o 2b -2c 2e -2l 1m -1p 1r -1p 2p -2k g 17 -b -x 12 -3 1r -3 2 -8 -6 1 f -b 5 7 -8 -7 b -e 4 1 -6 d -4 1
-ys|5|1h||||||7un -l 2 5 -2 6 -7 a -5 7 -f b 5 3 -5 -9 7 6 5 -e -2 a -f j 1
-3r4ff|12||1|||||7uw 1 1 1
-p7e|6|||||||7ve -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -6i2
-js6j|4|2a||2|||8=asphalt|480 b9k -b9l bce -f79 f78 2bw -doa -2 -d -1 -4 bct 2c0 -hgv 3j hdb -hje eku 1 -b2w ep b -3s4 3rz 4 1kc -1kd -3ro 165 2j0
-3|4|||||||gv heq -dnl
-5|6|4n||||||49s b9n -2 1 -f6s s 17z 8g3
-4|6|4s||||||lv -b f2g -f8n -2k
-8u4t|9||1|1|50||8=asphalt|44k 3rl 1 1 1 1 1
-27a|5||1|2|||8=asphalt|43q 3ti -1 -1 -7 x -r -3tk 3u1 -i t -u -3tk 3tj -1 -1
-3|5||1|||||7x0 9 1 8 -7 1 f -6 -8 d 5am -5ay 1 1 1 -3to
-3|5||1|||||7xm -1 a -b -9a
-2|5|||2||||7oa -1 -1 5lm -5ln -1 m
-3|5||1|||||7xn 1 1 1
-2|5||1|||||7xr 1 1 1 1
-1eagh|9||1|3|||2=merge_to_right/none/none;;17=Jalan Lubok Pulau;Tanjong Maya;Telisai|e6z 3 -68u 68t -68s 1 68q -68p 1 1
-1|9|||||||7z6 1
-1|9||1|1||||7z7 1 1 67d -67c 1 -7o4
-1|9||1|||||9mr -1na -1 -1 -1 -1 -1 6cl -6cq
-1|6|||||||7z6 c 1 1 1 1 1 1 1 1j -7f0
-1|6|||||||3ue 45l 1 1 1 1 1 1 1 1 1 1 9sp -9so
-1|9||1|1|||17=Lebuhraya Tutong-Telisai|80a 1 1 1 1 1 1m5
-1|9||1|1|||17=Jalan Lubok Pulau|80m -1 -1 -1 -1 -1 -1 -6
-1|6|a4||||||3ub 46m 1 1 1 1
-4j6|6|9m||||||3ue 45e 1 -45e 45f 1 1 -45g 1 45g 1 -45g 1 457 -7on 7nj 15 -14 1 1 1 1 1 1 1 1 1 1 6ct -6cs 1 1 1 1 1 1 1 1
-2eq|5|5t||||||814 1 b1j -b1i 67c -67b 6hz -1
-2iej|2||1|||||81e -1
-6|2||1|||||81d 5sd -1 -3o9 3o8 -8 1 -4 -d2e
-4|1|31|1|2|100||8=asphalt;;9=yes|81d 5sm -3 1 -9gm 5ry -4 1 1 -9e5 -2 -1j
-7wi7|6|cq||||||60c -1 -1 -1
-1|6|9u||||||4cp 1 1 1 1 1 1
-1|6|9u||||||4cv 1 b -a bfi -bfh 1 1 bfe -1 -1 -1 -1 -1
-1|6|9u||||||4cb 1 1
-1|6|6k||||||1sg -1 -3 -b
-1|6|79||||||1ye e5g -aj -dwt e71 -e7p -i
-1|6|c4||||||20f -5
-1|6|c4||||||20v -g
-1|6|||||||1sr -2 -1 5 4 3 6 4 5 2
-1|6|33||||||1y3 c 8 8 a 3 3 1 -3 -5 -a -5 -5
-1|6|13||||||1v9 6 dzr -dzm -7 -1 -1 dzu -e02 5
-1|6|7b||||||1vz -1i -2 -2
-1|6|2k||||||eq 3r 2v 8n2 -8pk 7jd 1
-1|6|||||||lu -1f -6a 50 14 -a -59
-1|6|7y||||||7a6 8sm -8sn 86d -1 -1 -1
-1|5||||||8=asphalt|g5 hg8 -2c7 -1 -67j 67i -f2l hes -1 -hiv
-2|5|||||||ee eez -8 9 -2 -ec1 -46 u
-1|6|69||||||mz e8p -e9m
-1|6|69||||||me e99 -e8o
-4|6|||||||7if -1 -1 5un -5uo 5ti -5tj afi -9zt -fq
-1|6|45|||||8=asphalt|437 uh f08 -f07 1
-1|6|||||||jy4 -f0r f0e -f0c 1
-1|6|6w||2|||8=asphalt|7nf 8eb -8ec
-1adt6|6|||||||81m -5 53u -53v -1
-1|6|||||||81m -1 -1 -1 -1
-e1f|6|cz|||||8=asphalt|82n -1 -1 -1 -1 -1 -1 -1
-3|6|5c||||||82s -1 -1
-2|6|68||||||83t -1 -1 -5 4 -5 4 -1 -1
-3pn|6|7i||||||86u -w -1 -1 -7 6 -7 6 -1 -1 -1 -1
-1|6|e0||||||86a -1 -1 -1 -1 -4 3 -4 -1 4 -1
-1|6|dv||||||a7o -20s -1 -1 -v u -1 -i h -1 -f e -b -1 b -c b -1 -1 -5 4 -5 4 -1 -1
-1|6|60||||||a67 1 1 1 1 1 1 1 1 1 1 1 1 -d e 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 4iy -4ix 4iy -4ix 4iy -4ix 1 4ix -6j8 6j9 -6ja -1 -1 -1 -1 -1 -1 6jh -dr7
-1|6|5y||||||yy 78f -1 -1 -1 -1 -1 -1m 1l -1
-a9y|6|||||||1e1 6ty
-1|6|||||||g3w 1 1 1 -7vu -1 -1 6fz 1 1 -6g2
-1|6|||||||88i -1
-1|6|||||||88l 5oe -5og
-1|6|||||||1bo clj -1 -5om
-1|6|||||||1bl 6x9 -4 -1 4 -5 4 -1
-1|6|||||||892 -1 -1 -1 -1 -1 5o0 -1 -1 -1 -1 -1
-1|6|||||||89c -1 -1 -1 -1 -4 3 -4 3 -1
-1|6|||||||89f -1 -1 7ui
-1|6|||||||8ad -1 -1 -1 -t s -1 -o n -o -1 o -1 -1 -1 -h -1 h -1 -1 -1 -1 -1 -9 8 -9 8 -6 5 -1 -1 -1 -1
-1|6|||||||1cw dbn -6e0 -1 -4 3 6e3 -6e4
-1|6|||||||8ar -1 -4 -1 4 -5 4 -1
-1|6|||||||8b4 -a -1 -1 atc -1 -1 -1 -1 -1
-1|6|||||||8av 5kn -1 -1 -1 -1 -1
-1|4|2l||2|||8=asphalt|8b6 -5ko -6 ac5 -ac7 ac6 -aca -2 acb -acc -5 acg -ach -2 aci -1 -acg 4 acb -aca 1 ac8 -ac5 b5x -b5v bye -byc 2 3 2 3
-1|4|2l|b|2||1|8=asphalt|8b5 1
-1|6|d5||||||8bc -1 -1 6yp 1 -6yr -1 j
-1|6|es||||||8bk 6ye -6yf -1 -1 -1 -1 -1 -1
-1|6|1r||||||fa1 -6y9 -1 -1 -1 -1 -b a 6ya -6yb -1
-1|6|1r||||||68v 8x2 -7xq -1 7xq -7xr -1 823 -4c -1 -7xr 7xq h -7y8
-1|6|9i||||||7d2 z9 -1 2 -3 4 1 1
-1|6|1q||||||7cw zy -1 -1 -1 -4 3 -4 -1 4 -1
-1|6|||||||8do are 1 -arg -1 -h g -h -1 h -1 -b a -b -1 b -1 -7 6 -1 -1 -b a -1 -1
-qd|6|5k||||||1iu 6v1 556 1 1 -557 55a -1 -1 -557 55b -55a 559 -558 55a 1 -55a 55b 1 -55b 55c -55b
-1|6|3q||||||8e8 -1 -1 -1 -1 6ie -1 -6ie 6id 3
-2mi|6|be||||||1i3 6x2 -a -1 a -b a -1 -5 4 -5 4 -1 -1
-40c|6|||||||35z 59r -1 -e d -e d -1 -8 7 -8 -1 8 -1 -1 -1 -1 -1
-1|6|||||||8ft -1 -1
-4|4||b|||1||8fx -1
-1|4|27||||||3ks -2 ast -asv -4 -4 56g -56j ash -asp -a at0 -at2 4w4
-1|6|v||||||8gj -1 -1 -1 -1 -1 -1 -1 -1 9aa -9ab -1 -1 -1 -1 -1 -1 -1 -1 -1
-1|6|dd||||||8h4 -1 -1 5wj -5wk -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 7nr -7ns -1
-2|6|8h||||||8h7 -1
-1|3||b|2|65|1||8h9 -1
-1|6|cn||||||8jq -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 52h -52i 52j 1 -52l -4yd 4yc 8p -8q -1 -1 8r -8s -1 -1 -1 -1 -1 -1 -1 -1 8z -90 8z -90 -1 -1 -1 -v u -1 -1 -1 -s r -1 -1 -1 -1 -1 -1 -i h
-2|6|bn||||||8lo -1q -1 -1 -1
-1|6|bo||||||8lq -1m -1 -1 -1 -1 -1
-1|6|dh||||||8ki -1 -1 -1 -1 -1 -1 -1 -1 -1
-2|6|dg||||||8l6 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -d 1 b -1 -1 -1 6a -6b -1 -1 -1 -1 -1 6l -1 -1 -6k 6j -1 5 1 1 1 1 1 1 1
-4|6|15||||||3ly 509 5k -5l -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 4yu -4yv -1 -1x 1w -1 -1 -1 -1q 1p -1 -1 -1o 1n -1o 1n -1 -1 -1 -1 -1l 1k -1 -1 -1
-5in4|6|||||||8s9 -4p -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
-1|6|1u||||||3eq 5ca -1 -1 -1
-1|6|cm||||||8rj -1
-1|6|bp||||||8rr -4 3 -4
-1|6|z||||||8nm 5 -1 -1 -1 -1 w 1 1 1 1 1 1 1 1 1 1 4up -4uo 4uu -4ut 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 27 -1 -1 -1 -1 -1 -4o 4n -1 -1 -5l -1 5l -5m 5l -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -55i
-1|6|a7||||||3ml 56j -m -1 m -n -1 7 -1 -1 i -j i -1 -b a -b -1 b -1 -1 -1 -1 -1 -1 -1 -1
-2|6|72||||||8ti -1 -1 -1 -1 -1 h
-1|6|71||||||8u2 935 1 5 1 -93d 935 -936 -1 93d -93e -1 -1 4qa -4qb -1 -1 -1 -1 -1 -1 -1 -1 -1 5iy -1 -5iy -1 -1
-3|6|18||2|||3=left;right|3oa 55x -55z 6gb 489 -aoo 15i -15n 16w 9hy -9i9 5a0 1 -6h1 56k -1 -56m 1
-1vx|6|3q||||||8uf -1
-1|6|3r||||||8ul -1 4l -4m -4 3 -1 -1
-1|6|d0||||||8v7 -1 -1 -1 -1 -1 -9 8 -1 -1 -1 -1 -1 -1 -1
-1|6|||||||8vd -1 -1 -1 -1 -1
-1|6|cx||||||8vv -1 -1 -1 -1 -1 -1 -1 -1 -f e -1 -1 -1 -1 -1 -5m4
-1|3||b|||1||8vw 1
-1|3|||||||4kq d2r -eng 3 enb -2 -ems 9 3 7 em7 -elo 9 3 1mt -1mo 6 1jk -1j8 2 1 1jg -1ja 2 1jf -1je 2 2 8 c 5 4 7 6 5 3 eit -2 -eig eid -4 -8r4
-1|6|||||||8w4 -1 -1 -1 -1 -1
-1|6|||||||8wq -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
-1ac|6||1|||||8y0 1 1 1
-1|6|||||||8y7 -1 -1 -1
-2|6|4c|||||8=asphalt|8y9 -2 1
-1|6|||||||51q 1 3wm
-1|6|4f|||||8=asphalt|43k 4uv
-1|6|||||||8yh 1 -2
-1|6|||||||514 3xe
-2|6|||||||8ys -1 -1 -3xk 3xj
-1|6|||||||8yy -d c -1 -8 -1 8 -9 8 -1 -a 9
-2|6|||||||8z0 -3y4
-1|6|43|||||8=asphalt|8z1 -3y7
-1|6|||||||51a 3xu -1 -1
-h0v|6|bg||||||6u8 25f -1 -1 -1 -1 -1
-1|6|ba|b|||1||8zz -1
-1|6|ba||||||72n 1xc
-1|6|bt||2||||90k 929 -92r
-5|6|bt||2||||39 fmj -2 1 -8nc 1y1 -1y2 1y7 -1
-30z|6|||||||91r -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -4yl
-1|6|||||||931 -f -1 -1 -1 -1 8ec -8ed 8ec -8ed 8e9 -8ew m -n m -1 -1 -1 -1 -1 -1 -1 -a 9 -a -1 a -1 -a 9 -1 -1 8eu -8ev -1 -1
-1|6|||||||93n -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 8dy -8dz 8dy -8dz -1 -1 -1 -1 8e2 -8e3 -1n -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
-1|6||1|||||949 -1 -1 5
-1|6||1|||||94c -1 -1
-1|6|1l||2|50||8=asphalt|6t0 2bp -1 -1 -1 k4 -k5 4e0 -4e1 -1 4e1 -4e2 -1 4e2 -4e3 4e2 -4e3 4e2 -4e3 4e2 -4e3 -1
-2|6|||||||959 -1 -1 -1 -1 -1 -1 4ec -4ed 4ec -4ed -1 -1 -1 -1 4ej -4ek -1 -1 4en -4eo -1 -1 -1 -7l8
-16j|6||p||||19=private|95k 1 -8zk
-1|6||p||||19=private|95m 5uf -5ul 1 1 1 5uh -5ug
-1|6||p||||19=private|95e -4 a
-1|6||p||||19=private|61 8ze -1 -1 -1 -1
-53q|6|a||||||96h 3g4 -3g5 3g4 -3g5 3g4 -3g5 3g4 -3g5 -1 3g5 -3g6 3g5 -3g6 3g5 -3g6 3g5 -3g6 -1 7ab -3u5 -3g7 -1 -1 -1 7cb -7cc 7cb -3u5 3u4 -7cb 7ai -3sc -3i7 785 -1 -785 3i7 -3i8 -1 -1 -1
-sdj1|4|1h||2|||8=asphalt|16u bbt -8cy 8cz -8d0 8d1 -ca8 ca9 -8d3 -3 -2p9 b2g -cbo cbp 1 1 1x -1w -cbc cbe 3h7 -3h6 -2 -cae cah 2d -2c -ca2 ca4 1 s -u -cbh cbk 1 1 1 -2d -1 -1 -1 -1 -1 -c8o c8u 1 1 1 1 -c8n
-glj|6|2|1|||||7h4 1q0 -2 1
-1|6|2|1|||||975 1 -1q2
-1|6|||||||7hd 1
-1|3|1o|1|2|||8=asphalt|97g -8 3zy -3zw
-1|3|1o|1|2|||8=asphalt|97a 3zx -3zy e
-4q3x|6|||||||4yk 8c3 -42t -1
-1|6|4e|||||8=asphalt|97z -1
-1|6|6m||||||8u8 dt 54k -54l
-1ca|6|5t||||||987 azo -azp -1 9uq -9ur -1 -1
-2|6|4||||||98e -1 -1 -1 -1 -1
-4roz|4|2o||||||6i6 -46 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 79p -4cr 4cq -4cr -1 4cr -1 -4cr -1 4cr -4cs -1 4cs -n m -1 -4cr 4cq -1 -4cq 4cp -1 -1 -3 -4cl 4cm 1 -4co 4ck 1 -4cm 4ck -1 -4ck 4cj -4ck 4ch 1 1 -4ck 4cg -4ch 4ci -2 -4ch -1 4ch -4ci -1 4ch -4ci -1 4ci -4cj -1 -1 b0m -b0n 4cl -4cm -1 -1 4cn -4co 4cn 6o5 -b0t b0u 1 -b0w -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 8le -8lf 8lg -8lh -1 -1 -1 -1 -1
-1|5|||||||5ia 2d 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 2k 1 1 1 1 1 1 7ca -7c9 1 1 1 1 1 1 1 1 1 1 1 1 1 53 -52
-1|5|||||||2wg -2 -2 hbu -hbt hbs -hbq hbp -2 1 -hbm 1 1 1 1 6du 1
-1|3|1k||2|65|||3ci 67p 9cs 1 -1b5 -e8r 674
-1|6|||||||9af -1 -1 -1 -1 -1 -1 -1 -1 -1
-3cm|9||1||||17=Kuala Belait; Seria; Labi; Telisai; Tanjong Maya|9c1 -3 2 -3 2
-1|9||1|||||9c8 -3 -2 4 -5 2 2
-1|9||1|||||9cc -2 1 -2 6
-1|9||1|||||9cf -2 3 -2 3
-1|5||||50|||219 5 2 5 h fem -fe2 5 y n 11
-9ewi|7|||||||9cl -1 -1
-1|7|bz||||||9cj 67k -67l -8vy 8w5 -8v8
-157s8|6|dw|||||8=asphalt|9cu 6oy -6p1
-1|6|e1|||||8=asphalt|9cw -4
-1|6|dx|||||8=asphalt|9cq 3
-1|6|dv|||||8=asphalt|7pe 1nf 3 -2 -1sn
-bg|6|93|||||8=asphalt|9cr 6p0 -6oz -2 -1na
-1bn|6|9p||2|||8=asphalt|7ko -1
-1|6|9l||2|||8=asphalt|7ls -6
-1|6|9d||2|||8=asphalt|7l8 5sd -1 -5sd -1
-1|6||||||8=asphalt|9cy -1
-1|6|3d||2|||8=asphalt|7k3 -1 -1
-2vs|6|49||2|||8=asphalt|42s 97m -1 2w -9ag fz6 -6r9 6rq -fzm fz9 3 -fz9 fze -6rk -97t 1
-1cz|6|4d|||||8=asphalt|9cz -59c
-2nt|6|8k|||||8=asphalt|1m6 2 47h -1 -47d -c
-5mu|6|cu|||||8=asphalt|1m7 2mm 2 -2mx
-1|6|5e||2|||8=asphalt|fd 6b -7q 6mb 7tn -7tm 1 7tk -d5t d5v -d5z d60 -d66
-1|6|4q|||||8=asphalt|a1d -1 5mi -f8m 62 f2l -f2f f2g -f9h f9i -f5a flj -fib
-1|6|2f||2|||8=asphalt|1ns d67 -d6a -6 2jt ard -dbe -4 5cz -5d5 5d7 -1 7yj -dbt dbu -dbw dbx -dc2
-2|6|5c||||||9d2 2
-dgqd|6|63||||||9dn -1 -1 -1 2tg
-5bzn0|9|||2|||8=asphalt;;9=yes;;19=yes;;20=yes|uw 9 -1 -6 5 -3 2 ekt 1 1 -enm
-1|1|31|1|2|||8=asphalt;;9=yes;;19=yes|9fp 4ab -do4
-1|1|31|1|2|100||8=asphalt;;9=yes;;19=yes|9fo -93w z3 6lr -7ky dbk -dbb db0 6w -2k -dfj df4 -d1f 4 3 -dr dq 5
-1|1|31|1|3|||2=slight_left/through/through;;8=asphalt;;9=yes;;19=yes|9fn -93u
-1|1|31|1|3|100||2=through/through/reverse;;8=asphalt;;9=yes;;19=yes|e4l -ddv -oq oe ddz -ddp dds -ddv ddw -4ge 8 -9ma e3j -9af 4td -d 4g7 -4gd -1 4gd -e29 e27 -4gr 1 4gn -4gm
-1|9||1|2|||8=asphalt|459 9kt -3l1 -5zq 5zo -1 3l1 -do3
-1|9||1|1|50||8=asphalt|46c 9j6 -9j3 -1 -1 9j4 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
-1|9||1|1|50||8=asphalt|452 5zs -5zu -3 5zy -600 9jx -3jw 3jv -9k0 606 -607 2 9k1 -9k0
-1|9||1|1|||8=asphalt|44t 3 2 9l7 -1 2 -9l5
-1|9||1|1|50||8=asphalt|7wa 1 1 1 1 1 1 1 1
-1|9||1|1|||8=asphalt|7wi 1 1 1 1
-1|9||1|1|50||8=asphalt|45e -2 9ky -9l4 9l5 -9l8 9l9 -9ld 9le -9lj 9lk -9lp
-1|9||1|1|50||8=asphalt|44p 9lq -9ls 9lt -9lu 9lv -9ly -1
-1|2|||2|70||8=asphalt;;9=yes;;19=yes|1t a3w -9ec
-2befy|4|||||||2d5 72n 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 20n -20m 1 1 1 1 1 1 1 1 1 1 20d -20c 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1zx -1zw 1 1 1tx -1tw 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
-2k33v|1|2z|1|2|100||8=asphalt;;9=yes;;17=Tutong;;19=yes;;20=yes|9p 8wx -95q 95w -1 -939 938 -95v 19y 84t 2v -9hn ey0 5 -evg evd -ey3 -1 16v -16w 8x -2 -2 -60 -2u 2v -2w -1 2y 90d 2 -90e 5v -8v fx7 -6tq -52a bvx -fwr 2o hwz -gta -16r d7m 4m1 5
-b|1|2z|1|2|100||8=asphalt;;9=yes;;17=Muara;;19=yes;;20=yes|942 -7wt -1 gn0 -hp3 hp5 2 -1 -hp5 hp7 -gmu 3 eq6 -bvx bvj -fs7 fso -6tq -8yx 8yy -8yx 8yr -8yq 1 1 1 46 -45 47 2 -48 909 -1 -907 1 j -i 1 1 etd -etc etd -3 -awa 5fv -9cu 156 7vw 1 -912 1 2 -1 90y -90w 3z
-49itt|4|y||2|45||0=1;;1=1;;8=paved|3x4 97c -3kf 3ke -97c 5mx 7y3 -7y4 -1 -1 7y9 -7ya -1 -5mu 5mt -5mu 5mt -1 -1 -1 -1 -1 -5mp 5mo -5mp 5mn 1 -5mr 5mp -5mo 5mn -1 -5ml -2hl
-1|4|2y|b|2|30|1||9k3 -1 -5my
-2|4|y||2|45||0=1;;1=1;;8=asphalt|1dy hwb -9qv -858 859 -84f 84h -1 -844
-3|4|8||2|60||0=1;;1=1;;8=asphalt|87e 6g6 -7r1 365 -jw -2ma 7r3 1 -7r5 -1 -5hz 8o8 -jw -83k 8nh -8of 84j -85c da6 -6fs -6sj 83i -1ay 1az -83l 83m -85h 70e 154 -155 156 -85c 85d -84s 84t -159 -6zv 856 -1 -15b -1
-5ugw|3|1k||2|65|||9k9 -66u ant 4yq xd -gje anj -40a 41z 3io -e7a m aoe 2 7 -i -anf aoa -anu ggs -ggi big -yw -ajg 5 9 9np -1 6sb -geh cju -cjn cjm -cjl 4 6s1 7ah -8 6 -e27 cja -cj7 cj9 -cj6 cj5 -cj1 7 7
-1|3||b|2|45|1||9k8 -66v 66w
-1|3|2i||2|60||0=1;;1=1|3s6 asc -1 -4ys -5th dzh -9ql -48v 5th -5tg as6 -as5 as4 -as3 1
-1|9||1|1|||2=merge_to_right/none/none;;8=asphalt;;17=Lebuhraya Tutong-Telisai|3tr 5s1 4kg -4kf 9 -8
-1|1|31|1|3|100||2=slight_left/through/through;;8=asphalt;;9=yes;;19=yes|9lw -5s2
-1|1|31|1|2|100||2=through/through;;8=asphalt;;9=yes;;19=yes|3tu aci -4ki
-9jhw|9||1|1|||17=Tutong;Bandar Seri Begawan|e63 -4jy 1 4k1 -1 -1 -1 -4jx 1 3 1
-3|9||1||||17=Bukit Udal|e5t -1 -4i4 1 4i2 -4i1 4i0 -4hz -c
-2|3||1||||17=Bukit Udal|e4a -4gg 1 4hu -4ht 1 -4
-3|3||1|3|||2=merge_to_right/none/none|9nt d 1 1 1 4he 1
-1|5||1|||||e5k -4h8 1 4h8 -4h7 -c
-3|5||1|||||9o2 d 4h7 -4h6 1 1
-tytq|6|ah||2|||8=asphalt|94o k0
-6e|6|ai||2|||8=asphalt|9oo 1 3u1 -3rc 3rb -3ra -2 -1 -1 -1 -1 3ri -3rj 3rl -1 -3rl -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
-o2u8|5|||||||9p0 -1 2sm -2sn 2so -2sp 2sq 1 -2ss 2st -2su 2sv 1 1 1 -2sz 2t0 -2t1
-n|5|59||||||9pe 2sh 1 -2sj -c b 2sl -2sm 2sn 1 -2sp 2sq 1 -2ss 2st -2su 2sv -2sw -1 -1 2sz -2t0 2t1 -2t2 2t3 -2t4
-3sofh|6|||||||9pi 282 1 1 -283 284 1 -284 27e -boz
-1|6|2j||||||7z bp1 1 -27g
-38you|6|aw||2|||8=asphalt|94o ky n
-2|6|b5||2|||8=asphalt|9pt 9
-4|6|b2||2|||8=asphalt|9pp -1 g
-3|6|b3||2|||8=asphalt|9pr -1 d
-2|6|b1||2|||8=asphalt|9q9 -1 -3 2 -1 -2 -1 n -o -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
-4|6|ay||2|||8=asphalt|9qe -1
-3|6|az||2|||8=asphalt|9qg -1
-1|6|ax||2|||8=asphalt|9q9 1 3sc 1 -3sc -m 2 -4 p f -d 2 9 -1 -1 -1
-2|6|b4||2|||8=asphalt|9qs -1 -a -p y
-1557l|6|||2|||8=asphalt|6t1 2xs 7
-2|6|am||2|||8=asphalt|9r2 8
-2|6|al||2|||8=asphalt|9r1 a
-1|6|ak||2|||8=asphalt|9qz d
-3|6|aj||2|||8=asphalt|9qy f
-o8i8|6|5m||||||1iv 88m -1
-1|3|1o||2|50||8=asphalt|9ri -88r -1 -1 -1 -1 -1 -1 -1 88z -1db -6vp -1 -1 -1 bnp -bnq -1 -1 -1 -1 -1 -1 -1 -1 6wk -6wm bnz -bo1 -6 -1 -3 6xd 4qt -bo8 bo9 -bo6 1 bo3 -4qr 4qq -bo5 -2 bo3 -bo4 -1 -1 bo7 1 -bo9 -1 bob -boc bo8 -ctg
-1|3|1o|b|2||1|8=asphalt|1is 88q
-3|6|5h||||||1ir 88v -1
-2|6|57||||||1io bni 1 -3eg -1 -1 3ej -3ek 3el -3em
-1|6|bg||||||1i3 6wp 4rb -1 -1 -3e7 -1 -1
-3rjho|5|||||||9s0 p 1 -p q 1 1 -r s 1 1 1 1 1 1 1 1 -z 244 -234 1 1 1 -12 13 1 1 -14 15 1 1 -16 17 1 22s -22r 22q -1 -22o -19 1a 1 1 1 1 -1d 23v -22h 1 22f -23t 1f 1 1 1 1 1 -1j 1k 1 1 225 -224 1 -1n 1o 1 1 21z -21y 1 1 1 1 1 -1v 1w 1 1 1 1 1 21m -1 -1 -23k 21 1 21h -21g -22 23 1 21d -1 -21b 1 1 1 1 -28 29 1 1 1 -2b 2c 211 -210 1 20y -23b 2e 20w -1 -20u 1 1 20r -1 -20p 1 -2i 2j 1 1 20k -20j 20i -20h 20g -20f 1 1 1 -2q 231 -1 -1 -208 1 206 -1 -1 -1 -1 -201 1 1 1 1zx -1 -1zv 1 -2x 2y 1 1 1 1 1 1 1 1 -35 36 1 1 1 1 1 -3a 3b 1 -3b 3c 1 1 -3d 3q 1 1 1 1 1 1 -i j 1 1 1 1 1 -n o 1 1 1 1 1 1 1 1 1 -w x 1 1 1 -z 10 1 1 1 1 1 1 1 1 -17 18 1 -18 19 1 1 -1a 1b 1 1 -1c 1d 1 1 1 -1f 1g 1 1 1 1 1 -1k 1l 1 1 -1m 1n 1 1 1 -1p 1q 1x7 -1x6 -5yu
-d|5|1i||||||9zd b -a b 1 1 1 20c -20p e -d 22z -22l 1 22l -22z f 1 -f g 1 1 1 -i 22y -22f 22c -22b 22f -22e -k l 1 1 1 1 1 1 1 -r s 1 21k -21j 1 223 -222 -v w 1 1 1 21z -21y 1 1 1 21w -22y 13 1 1 1 1 1 1 1 1
-2lups|6|eb||||||a13 1
-1|1|31|1|2|100||8=asphalt;;9=yes;;19=yes|9mm -9kc e4y -68s -d 6dt -6dr -1 692 -e65 e5w l -k -cvv -q6 -jv c5 7j e81 -3 -erl erk -emo emm -erh erf -e6x -c7 eiy -efe efc -ebe ebb -ef8 ef6 -er1
-1|1|31|1|2|100||8=asphalt;;9=yes;;19=yes|80m 2 -1 1lx -9bj dwf -4ky -1 -3 -9bc 9av 4ke -4kf
-1|1|31|1|3|100||2=slight_left/through/through;;8=asphalt;;9=yes;;19=yes|bm 5 dun -4ji -1 -9b1 9b8 1 2 -1 3 -1 -9bl 9bo 4jc -4j7 4j5 -q -4ig -9bu 9bw 1 4gr 3c -4k2 4gr -4gg
-1|1|31|1|3|100||2=through/through/reverse;;8=asphalt;;9=yes;;19=yes|23 9l8 4j7 -4j6 4j8 -4ja 4il -e3r 9l4 4j9 -4jg 4jf -4jg -1 -9ku 9ks 1 4jh -653 64r a -4k4 3 1 -9k7 9jp 6 -1 -1 -1 -9jr 9k8 1 3 4ky -e59 e57 -2 1 -66j 1 66g -66j 1 -7yl e4w -68k 68p 1 -4kp
-1|1|31|1|3|100||2=merge_to_right/through/through;;8=asphalt;;9=yes;;19=yes|9ns 4gi -4g0 -5w3 adh -du4 9cg
-un8t2|9|eu|1|||||a18 4pd -4pc 1 1
-1|1|31|1|3|100||2=slight_left/through/through;;8=asphalt;;9=yes;;19=yes|7yd 6 -1 -7nd 7nc 2b -1 -1 -1 1lw -1lz
-hqdoy|5|1m||||||3gt du8 -9fe -4er 4es 1 -4ep 4eq -4eo 4ep -4ef 6
-1|5|1m||||||a3f -1 -6nk 4 3 4ff -4fd 4fe -4fc 4fd -4fb 4fc -4f9 4fa -4f7 4f8 -4ez 6mr -27r -4et
-1|5|1m|b|||1||3fl 6nu
-3|1|31|1|3|100||2=slight_left/through/through;;8=asphalt;;9=yes;;19=yes|9lu abg
-3na|1|31|1|2|100||2=through/through;;8=asphalt;;9=yes;;19=yes|9o0 1 -9cc -2 9ch 4ge -ddy ddv -ddq ddp -ddy -3 de9
-1|3|n|||60|||a46 1 -6ea 150 -159 9v1 -9vb -5 -1 -9 6f9 1 3gh -9vx 6fh -6fj -2 6fm -6fo 9w4 -9w6 -2 6ft -6fx 9wd 1 -3gg -6g6 6g7 -6g9 -2 -2 -1 -2 6gh -6gs -7 9xe -9xg 9wt -9wv 9xj -9xl -1 9xn -9xo -1 9xq -9xs ea0 -ea1 577 -578 9xv 1 -9xy -3 -1 9y3 -9y4 -1 -2 57j 4qp -9ya 57m -57o 9yd -9yf -2 56k 1 1 1 -56s 56t 3 -1 -1 -56y -2 -2 50a -50b -4 9z0 -9z3 -1 9z5 -9z6 9z7 -9z8 -7 9zg -9zo -2 4vz -4w1 567 -569 -1 569 -56b -1 -1 -4 -2 a06 -a07 a08 -a0b -2 a0f -1 -a0i a0k -a0m -4 a0r -a0v a0z -a11 a12 -a15 a16 -a18 -2 -2 4zz -501 a1f -1m -9zw -9 -1 -1 -2 -2 50k -50m -1 50p -50q 50p -50q -3 -4 -3 51z -522 -2 -1 -2 -8 -a -4 -5 -4 -2 -3 -4 -1 -3 -2 a3v
-1|3|n|b|1|20|1||3q4 6e2
-1|3|2u||2|80||4=left;through|3ni -3 6h7 -6h9 -2 e7d -898 899 -89a -2 1 -5y8 5y6 -1 -5y9 5y8 -1 -5ya aqn -5x3 -4tp 4t4 -4t6 5yg -159 -4t9 5yh -157 156 -5yi 4td -4tf e3v -85c -ub 8zl -e3w 5yl -5ym e3v -3 -857 852 -e3o 54e -54g 5yn -5yo 5yn 850 -e3q e3s -1lt -ci5 e3s -1ll 1lj -6 -e3t 5z4 -5zh 4vl -4w0 5zv -601 600 -604 asq -ass 4wg
-142n1|1|31|1|2|100||8=asphalt;;9=yes;;19=yes|46a -2ve 84t
-1|1|31|1|3|100||3=slight_left/through/through;;8=asphalt;;9=yes;;19=yes|1au 2vg
-1|1|31|1|2|||8=asphalt;;9=yes;;19=yes|bt 9su 3 -p2
-1|1|31|1|3|100||2=through/through/right;;8=asphalt;;9=yes|ra 1 1 -7 d2t -d2r 7a7
-1|1|30|1|2|100||8=asphalt;;9=yes|q9 d3r -d2z 7ac
-1|1|30|1|3|100||2=slight_left/through/through;;8=asphalt;;9=yes|q2 d3z -3og -9fc
-1|2|||2|70||8=asphalt;;9=no;;19=yes|d4q -2yn -248 53m 4rc -9uz -1 -7e4 mv 1 er2 -2w7 2w8 -7zw 9v2 -4rr 36v 1kq -4r9 -2zd -7x8 1 -10w 1x bvh 2w7 5 -3 -1 -erw 8wc -8vx 8vw -a3p hur -gnk 3 -5 gnn -hup huq -gni 2qc -2qf 1 8wf -9wl 10k g -x -104
-3w1d0|6||1|||||86x 6jz 1 -4j9
-1|6||1|||||a7o 4ja 1 -4jc
-e1x|5|||||||28s 81e -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
-1|6|||||||abe -14 n -1 -1 -k j -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
-hea0|6|||||||abz -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 b4
-3|5|||||||an3 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 of -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -4m
-5gq|5|||||||apg -c -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
-1|5|||||||aq7 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 9a2 a
-1|5|||||||jz9 -1 6 6 -1 -7 a -g -98r -1 -1 -1 -1 -1 -1 -1 2e
-1|4|||||||aqj 4l -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 8c -8d -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 8z -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 6n -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 6d -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
-1|5|||||||aqn -5 -1 -1 4r
-1|5|||||||jzb 2 a -d -5 -95v -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 96m -96n -1 -1 -1 -1 -1 -1 -1 96r -96s -1 -1 -1 -1 -1 -1 -1 -1 -1 -2a 29 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
-1fs|5|||||||b4m -1 -1 -1 5sq -5sr -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
-t8|4|||||||b7m -1 -1 -1 -1 -1 -1 8n -8o -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1op
-1|4||b|||1||b7n -1
-1|5|||||||bg2 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
-1g|6|||||||bgd -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
-ms|3||||65||8=paved|cqn -bm -bab blw -blz blk e -1 -blz bly -bm0 -3 bm2 -1 -bm6 bm5 -bm6 4 -2 -3 -8 -3 2 2 i6p -6ds -bsk 2 3 bse -bsc 7 bs4 -bs0 brz -brw 4pf -4pe bru -brw -4 brz -1 -bs2 bs1 -11 -bre bse -bsk bsj -bsn bsm -bst -1 -1 bsu -bsw bsv -bsz bp7 -1 -bp7 bp6 -bp7 bp6 -1 -bp7 i7c -6i6 -bp8 bp7 -bpa -3 -2 bpe -bpf bpe -bph bpg -1 -bpk bpj -bpi 1 2 bpr -d -bpb f8a -3j0 -bpe bpd -bpa f8d -1 -f88 bp5 -bp3 bp2 -bp1 2 boy -box bow 3j4 -f7y bot -1 -1 -bop boo -bok 1 1 2 b bun -buj bui -buk -9 bus -buq bup -buj bui -1 -bu4 bu3 -1 -btq btp -btl btk y -bub bud -1 -bua
-4hs|4||||||8=paved|hd8 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -5ri
-1|4||||||8=paved|bj9 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
-1|4||b|||1|8=paved|bja -1
-1|4||||||8=paved|bjs -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+ways: `n7c8h|1|30|1|2|100||8=asphalt;;9=yes;;17=Muara;;19=yes;;20=yes|cs eb5 -emp fi8 -3 -1 -ezk jc4 -4cm -fi1 fhz -f5k f5i -f26 f24 -fhu gf f1d -fhr fa2 1 -fa2 1 f9f -ev8 -e6 f9d -ety etv -ep6 ep4 -ets -3d ex4 -f96 f93 -etv ett -f90 f8y -2 -1 -f8u f8t -eq7
+snn3r|4||1|||||y eye -etj 1 1 eti -6ob 6oe -eto
+1|4||1|||||5s etp -etl eti -eth 1
+3|6||p||||19=private|61 eq5 -eq4 1 eq4 -eq3 eq4 -eq3 1 1 eq2 -eq1 eq2 -eq1 eq2 -eq1 1 1 1 epz -epy 1
+4uvq2|4|1h|b|||1||8b g
+10v8l0|2||b|2|70|1|8=asphalt;;9=no;;19=yes;;20=yes|9o -1
+1|1|32|1b|2|100|1|8=asphalt;;9=yes;;19=yes;;20=yes|15 1
+2|4|1t||2|65||8=asphalt|98 3qf 875 -874 -3qf bxm -876 875 -874 873 -bxj 3qh 1 86z -1 -86x 86w -bxe bxd -1 -86t 86s -86r 86q -bx9 bx8 -bx7 bx6 -86n 86m -86l 86k -86j 86i -86h 86g -bx1 bx0 -1 -86d 86c -86b 1 869 -bww 3qo 1 -3qo 1 7f3 4re -1 -c6f c6e -1 -8fq 8fp -8fo 8fm 1 -2 -8fk 1 8fi -c67 c66 -4r4 1 1 1 1 -3og 3oh 1 -3oh -3qq c64 7c7 -c33 -3oh 8fc -1 -1
+1|1|32|1|2|100||8=asphalt;;9=yes|16 en2 -eb7 eb5 -eef eee -e8v 16t -11o -j8 emu -2 -1 -eb6
+2|2|||2|70||8=asphalt;;9=yes;;19=yes|9n 10x 8u9 -9v7 9v6 -9et 9es -9v6 9v5 -1 -a2d 180 8uc -1 -a2a a29 -9ev 9 9el -a2s
+5sg54|1|32|1b|2|100|1|8=asphalt;;9=yes;;19=yes;;20=yes|bj 2
+1|1|32|1|2|100||8=asphalt;;9=yes;;19=yes|bl ecq -eco ecq -eau eav -ecz ed1 -e89
+6yqib|2|2x||2|65||8=asphalt;;9=yes;;19=yes|12n -h 69e -68c e4h -e6h s -u 17 -e v -y 6 -8 x i -15 1 11 -1e e3m -dsb enk -ey2 dz1 -dz6 a -h 56p 1 -57k 57l 8t2 -8t1 8t2 -dz7 -a dzi -dz0 55y 8tf -e0r e0s -7u4 -67r e1y -e2c p -i l -t d h e13 k -e2u -6 1e 57p -583 a -7 -2 1 -14 v -c p e1w 1 -e2f -j 3 57k 15 -583 m -1e b m 9 3 -l -j 57c -578 b 9 9 ezn -f06 -h 5 9 56q -56b -l 2 b g 6ae -2f -122 123 -68p c 56b -55o -s 56b -56z b -7 14 1t2 -1u8 56j 14x -6b2 55v -584 -3 -f -10 597 -59e 1q -y -i -p 8 19 -l -q 14 -1f 1u -11 10 57p -57n -k -2 -1c 1h 3 -18 1f -k l -7 -t 1e -y -n 56m -56y 56g -y 17q -16v -54j 53w 9 -53x i2b -bp7 -1 -6dy -w -e 1k -k 544 -f j -53f 6de -6ec 6cm -6c4 6c6 -193 -3 -54f -2 545 -53s c m -4 -b -o t -a 1f -8 -21 r f33 -f34 6d1 1e -6d0 -2 -1g equ -eq6 -m y j -1m -2 e 3dv -3cp -w 6 -9 18 6cs -3 -2yl -3fe 3f6 6 -3eo 3eu -5 -3eq i48 -i5i 3gc 2y9 -6d5 -u eqi -er6 er7 -9nc 9nd -epo epp 12 -8es -6dp 22 -26 err -8cv -2xz 2x1 2 -6du 6dw 2 1 2 2 8dj -erb -2u eu7 -etw etx
+1|2|2x|b||65|1|8=asphalt;;19=yes;;20=yes|cp 1
+a26h|1|32|1|2|100||8=asphalt;;9=yes;;19=yes;;20=yes|cr 3wn aem -ect ecv -ecu ecv -ecz ed0 -e2g e2j -e8r e8t -ecq
+xytfb|6|||||||hk gs9 1nj -ieh 1w
+2|6|o||||||gk -3p 65
+1|4|2r|1|1|||8=asphalt|as f4a cg -f6n eu2 -1 -ev7 ev6 -eyq -9
+3|6|||||||cv 21
+3|6|||||||kg -68
+1|4|ck|1||50|||fr -2k ey9 -1 -ew9 -v exa -9h9 -5aj eru -esk eso -etq 5c9 -5gh 1u
+1|5|||||||dd o 7a
+2|5|||||||dg eby -ea6 idm -ie1
+1|6|4n||2|50||8=asphalt|a0e -1 5ft -5fu -1 7s9 -7sa -1 5fu 1 1 -7 -5fq -9mn 77 -2d 2z -4a 38 -6g 19 -a f0v -eum 3oh b64 -f1p f1o -euh eug -eyb eya -ez4 ev7 -exr 55
+1|6|23||||||ib -1c -25 16 -1d
+1|6|df|||||8=asphalt|fw -1t 3a ext -ev1 -1h -4p f16 -1 -1
+1|5|||||||jb -43 4r
+1|6|5q|||||8=asphalt|ff hbt 2 -he4 he3 -h8j h8h -h54 -7w cmz -1 -cnj
+2|6|||||||es gv2 -gvm 5 5i -1q -2r 3v -v -a ime -1 -imi imh -1 -1 -1 -1 -1 -1 -1 -1
+1|6|5g|||||8=asphalt|ek 7f
+1|5|4n|1|2|||8=asphalt|hqg -2 zs -i5x 3oe -3q4 evy 1 1 -ey2
+1|5|76||||||kp i88 -i8t i8o 3 -ifm ifk -i8u 6wh -71r
+1|5||1|||||fz -30 f18 -et5 -7p
+1|4||1|||||ac f0j -ewr ewu -eua euc -ewf ewh 4 -2 -etb ete -esq -u -p -w
+1|5||1r|||||ez wj -st -3e 2f tr -q5 -58 -1i 1v 2g evg -f1f 4k -1f -a 2y -2w e exz -ey9 4k -6d t
+2|6|||||||gz 3z
+2|6|||||||80z 1 1 1 1 1 1 1 15y -15x 1 -7fz -2y -56 ik6 -ihy 24 2l -4 -2j -3d gvt -gos got -grp 3y
+1|6|||||||hh -s 42 -2m -2d 55 1a -75 30 -15 3q
+1|4||1r|||||i3 -2e 3u ew8 -f0o 6 9 f0a -ezy 35 r -63 2f eva 3d -eyj -8 2a ewi -eyf 2j -33 -20 5g -14
+1|6|||||||li -7q ezd 1 -f0a 89 -3u 3z -a -49
+1|6|7x||||||l5 -43
+1|7|||||||9bh -1 2
+1|5|||||||jw i8v -icf
+2|6|||||||ed e 4a
+1|5|4n|1|2|||8=asphalt|1bh -rg euf -1 -1 -f10 hcy 6c -66
+1|5|||2|50||8=asphalt|ey 2g ewr -f0f 1m hau -9wc 9wg -bwc 1zv -1zx
+2|4|2r|1|1|||8=asphalt|fw 2q ewc -ewo ewp 1 -euc eud -eyi
+1|6|2h||||||fe 3n6 -1 -1 -1 -1 -1 -3nr 29 24
+2|6|6b||||||4dk ac5 1 -e6e e6b -e91 -25 eb5 -e9e 6e -5 14
+3|6|||||||ld -6j
+2|6|4n|1|||||jj ewc -2 1 -f1z 9mj
+1|6|q||||||kd -2g
+1|4|1w||||||1ro 3 dx6 -dx4 dz4 1 -dz6 -2 -3 -2 -2 duo -dup -2 -1 -2 -1dt exa -ere 4 idp -ik4 4f 3e -66 4v -6n 73
+1|5||1|||||1bi e2s -evu -3i
+2|6|||||||g0 3n il0 -ik7 -5p 30 36
+1|6|||||||hqy -1 -h5m 599 bwc -h6b h69 -hae
+1|4|ck|1||50|||j6 c 1h eqr -exs exq -4 -euu euw -ev8 3sa -3o7 er0 1 1 -etg
+2|5||1|2|50||8=asphalt|g6 3i ev6 -3 -ewl ewi -ev3 ev2 -eva ev8 -ex0 995 5ne 2cf -haq
+1|6|s||||||l6 -34 -j
+1|6|4n|1|||||a0e -9g8 evr -1 -exn -2r
+2|6|f||||||lq -16
+2|4|2r||2|||8=asphalt|5tx bwb -9wb 4 -5 -4 3 7 9w7 -7 -9vz 9w8 -bwf bw4 z -y -2au -f12 3n f9r -fbn
+1|5||1|||||ey 59 -2h
+1|6|||||||kt -6 -4d
+1|4||1|||||iz esa -es1 es2 1 -ew4 2t et8 -es4 erz 2 -4 -eu9 eu7 -evz evx -esa es9 -f0i
+1|6|4p||||||g1 5i -5m 2w 39 -8 zk -147 eye -1 -b5m
+2|5||1|2|50||8=asphalt|ix evf -ety etx -8 -ev7 14 1or -1qw ewr -f1a -a 43 exn 1 -eve -34
+2|6|||||||j2 2e -2y 3e -2m -3k v 54 -79 il7 -2d -ihx 4e -w
+1|6|q||||||ee 6z 2
+1|5|||||||d9 ifn 12m -jgp 1j 6i0
+d4|6|68||||||nf 7ff -7fg 7f6 1 -2 -7f3 -g b
+1|6|6a||||||md e5g 1 1 -e4x e4y 1 1 -e4g e4h 1 -e4s
+1|6|67||||||ne -16 v
+1|6|2o||2|||8=asphalt|ju e6n -e6v e6w -e7x e7y -ecp ecq -e73 -34 ea9 -e9c e9e -3 -e5z e63 -e55 -4j e9p -e6i -3c 1h -5j 1i 15
+1|6|||||||mr e5q 1 -e4y -19
+1|6|u|||||8=asphalt|mo h1n -h20 e65 -e4x -f e5b -1 -e5m e5l -e57 e56 -e60 e5z -e5t r 4 e4x -e5k e5j -e5k n -f e5b -1 -e4q e4p -e5b
+1|6|67||||||n0 -r e5h -e4h
+1|6|2o|b|||1||4dl -3tr
+1|9||1|||||1ao -n2 je -kq 6 e2i -1 -1 -e2v
+1|6|66||||||mk e5l -e59 e58 -e55 e54 -1 -e5h h e4z -e4w -4 -j
+1|6|u|1|||||lx e2n -e1x e1y -e1x
+1|6|2o||||||mj o 9d8 -9dl h2d 1 -h2f h2d -aqr -1 7rj -1 2yc -apv apr -2y9 -7rj -6ey e6g -acb aca -7ri 7rh -7ri -1 -1 7rj -7rk -2kn 2km 7ri -7rj -1 -1 -2ki
+2|6|u|1|||||mo -a e25 -1 -ees
+298|6|8x||||||epj -e1n e1o 1 -e1r 5 7c5 8 9nk -9nl 9ni -9nj -7dr
+2|5|||||||nq 7 -8 3
+8|5|||||||nt -5 a -b 4 6
+2|6|8n||||||n7 o
+t539b|1|32|1|2|100||2=through/through;slight_right;;8=asphalt;;9=yes|q1 45z -44h 9cg -9cf 9cv -9cu
+1pgj|1|32|1|2|100||2=slight_left;through/through;;8=asphalt;;9=yes;;19=yes|ps -ny o4 -5 2 cx0 -7 3a -2 -do1 dhi 6i -cez
+4u|9||1|1|||8=asphalt;;9=yes;;19=yes;;20=yes|qp dau -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -daa
+3q|4|1f||2|50||8=asphalt;;9=yes|cs 6m8 -5c5 -yk yl 2 -ym e36 -7rz -k m -5ca 5bn -2 -157 156 -1 -6ag 6av -5b2 d3g 1 -e38 105 1 -2 -1 5av d2x -d2w 1 -6b1 6ay 4 7s8 -d3q -7 -zf 6ao b d5c -1 -18o -i7p 6b0 -8 -2wo -1 -3e4 dzg -dzh 20t 49s -49r 49q b -6aw dzj -7om -6ay 21e 49m -49k 2 492 -1 -6ak dzr -1 -1 -1 -dzp 6ah -1 -1 o -6b4 6b5 bws -bxi -1 -6af d5v 1 1 -8y0 -47y f88 1 -b0h 1 1 1 1 1
+ar|9||1|1|||8=asphalt;;9=yes;;17=Telisai|qk cz5 -cya cyb -cyc cyd -3ld -1 -1 3lg
+6|2|||1|70||8=asphalt;;9=yes|ra f -1
+yw|4|2q|||50|||k3 -5o 8wh 5 -8ty h8t -3 1 5 -4 2 1 -h46 3l4 b8c -exc 7c4 -7g3 5g0 dy4 -21u -2 -1 xk -r1 -a2j -7cy
+1|2|2n||2|65||8=asphalt;;9=yes|s4 e2o -e31 grj -fwi fwh -gs7 52x ctq -9br -8kv e3u -e3t hwm -hwl 1 dyy -d3k -vd 1 vf d3r -dz5 vg -178 ebj -8xf -1ke d -3wt
+1f2|2|p||2|65||8=asphalt;;9=yes|sa e15 -2 1 -e0y e10 -e1f e1g -e1b e1c 1 -e1q 6nw -6nx 6ny -6nl e1f -e15 3l7 32b 1 -31i 31g -31a 3 314 2 -6nz e2n 328 -329 2 -e2l h4t -h4l hy1 -evm -32r e2q -e27 6n8 -1 -6n8 e29 -anf -1 1mz -522 vg d77 -ang -2 -3 -1 -3fa e2x -d7l -up gjt eh -gfy g1j -1 -gk7
+1|9|||2|50||8=asphalt;;9=yes;;17=Kuala Belait;Seria;;19=yes;;20=yes|sz 7
+1|9||1|1|||8=asphalt;;9=yes;;17=Penanjong;;19=yes;;20=yes|vh erh -1 -erv 8 76m -76x
+1|9||1|1|50||8=asphalt;;9=yes;;17=Tutong; Kuala Belait;;19=yes;;20=yes|sz ejr -ejw 791 -78u 78t -78x
+31|1|30|1|2|100||8=asphalt;;9=yes;;17=Muara|1b7 -19h 19k 2 7zv -7k9 7ke v9 616 -1kl -elf 847 20k 4gh -6il -1 6ik -el5 -1s a03 -1vo -80g 1 80k 6wx -exg exe -6wu 6ws -exb 1 ex7 -ex6 1 ex2 -ex1 ex0 -ewz eww -ewv ews 1 -ews 1 1 ewn -2 -ewk ewh -ewg ewf -ewe ewc -1 -2 -ew8 ew6 -ew5 evz -evy evo e -ew1 evl -2 -evi evg -evf evd -3 -ev9 ev8 -ev7 1 ev4 -ev3 ev1 -5
+1|1|30|1|2|100||8=asphalt;;9=yes;;17=Tutong;;19=yes;;20=yes|an ez4 -77j 77l -eyq eys -ez1 ez6 -ezp ezm -77m 77r -77n 77p -77r -7rw -e f02 -77n 77p -5z4 -8wo 8wf -8zy -1 ezi 2 -f05 f07 -et1 et3 -eox eoy -eok -b8 ezv -ev2 ev4 -eu6 eu7 -ezt 3 ezt -f0g -b a 2 -5 f8s -ewx -4v f1u -f7t f7v -eyu eyw -f82 f84 -f80 f82 3 1 -f84 -5 3y9 -3wo
+1|1|30|1b|2|100|1|8=asphalt;;9=yes;;17=Muara; Bandar Seri Begawan; Jerudong;;19=yes;;20=yes|t8 78y 77e 4 -3 5 -f86
+1|1|30|1b|2|100|1|8=asphalt;;9=yes;;17=Tutong;;19=yes;;20=yes|a6 ezj -3 1 -4 -77e -7ri
+1|4|25||2|65||8=asphalt;;9=no|fyg 1 -f46 -g 5 9 z4 -zk yg -yl yf -xc x7 -xt xj -xi ex7 -exa j8d -ave -8ck eww -z -evy ewy -eww 8ck -8cv n -f -p a 1 -a c exc -exh exi -ewu evu -evw 8 -5 et7 -etj etk -dxc -wm 770 -771 770 7n0 -etk etl -ete vt -vh -i etl -dxo -w1 ehs be l -evg 5 ejd -ejj ejk -eji 1 eji -ejm ejn -ejo 7 -1
+jw|9|||2|50||8=asphalt;;9=yes;;19=yes;;20=yes|uz -2 ero -erd -a erm -erf ere -er7 -6 -2 3
+1|9||1|1|||8=asphalt;;9=yes;;17=Muara;;19=yes;;20=yes|uz erp -ero ern -erm erl -7kp -76u
+1|9||1|1|50||8=asphalt;;9=yes;;17=Penanjong;;19=yes;;20=yes|t4 9 -h ejs 1 -ej6 -k
+h8j|2|l||2|50||8=asphalt;;10=no;;19=yes;;20=yes|xw q -o 5 -2 14 -r -7 w -z 9 v -k 6 -l i -p 96x -960 -1 -t 1 b 6 6 -4 -e 552 -54b -15 b -9 ge1 -1 -b90 -54k h -m r -i l 3 -a -d -4 c -7 -l gdy -gdg f17 -f0u -j 568 -55e -6 -a n 3 6vp -6vo ho6 -ho5 -7 gcm -gcd gcc -gcn 5
+a3|2||1|2|50||8=asphalt;;10=no;;19=yes;;20=yes|ze 8 dni -dns 9
+1|2||1|2|50||8=asphalt;;10=no;;19=yes;;20=yes|zj -4 -5 4
+2kc14|4||||||8=paved|15i bqf 2 -1 -bqe bqh -1 -bqj bql 1 1 -bqr bqs -bqy bqz -br3 br4 -br7 br8 -br9 bra 1 -a7n -1 a7p -a7q -1 -1 -1 a7u -a7v -1 a7x -a7y a7z -a80 -1 a84 -a85 8sh 1fn -a85 a84 -a85 8sk -8sl 1qm 1 1 -1qp -1 -1 -1 8sq -8sr -1 8st -8su 8sv -8sw -1 8sy -8sz -1 8t1 -8t2 8t3 -8t4 8t5 -8t6 -1 -1 -1 8ta -8tb -1 -1 -1 -1 -1 -1 -1 -1 -1 8tl -8tm 8tn -8to 8tp -8tq 8tr -8ts -1 -1 -1 -1 -1 -1 -1 8u0 -8u1 -1 -1 8u4 7pm -gjr -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 8ui -8uj -1 -1 -1 8un -8uo 8up -8uq -1 -1 -1 8uu -8uv -1 -1 -1 8uz 1 -8v1 -1 -1 -1 8v5 -8v6 -1 -1 -1 -1 8vb -8vc -1 8ve -8vf -1 -1 8vi -8vj -1 -1 8vm -8vn -1 -1 8vq -8vr -1 -1 -1 -1 -1 -1 -1 8vz -8w0 -1 8w2 1 -8w4 -1 -1 -1 -1 -1 -1 -1 -1 8wd -8we -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 8wu -8wv 8ww -8wx -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 8x9 1 -8xb -1 -1 -1 -1 -1 8vt -8vu -1 -1 -1 8vy -8vz -1 -1 -1 -1 -1 -1 8w6 1 -8w8 8w9 -8wa 8wb -8wc -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 8wt -8wu -1 -1 -1 -1 8wz 1 -8x1 -1 -1 -1 8x5 -8x6 -1 -1 -1 8xa 1 1 -8xd -1 8xf -8xg -1 8xi -8xj -1 -1 -1 -1 -1 -1 8xq -8xr -1 -1 -1 -1 -1 8xx -8xy -1 -1 -1 -1 -1 -1 8y5 -8y6 -1
+3ovha|6|||||||175 7 2 -5 9 5 -h d -3 -c 3 -4 8
+108vp|4|||2|50||8=asphalt;;10=no;;19=yes;;20=yes|dvk -cnu 1b -15 cnp -cmy gjw -gje 6 -11 -g 15 d -k e 9 gj3 -gkp gko -gjq -8 -l 5 1a -a -l i clv -cm7 -c cms -cn4 cmr 69p -1 -3 5 -iv0 -s -5 cm4 -cma cm6 -2 -cls 3 -12 2tc 3u0 -6m9 a 6m0 -6lu -8 bp6 -bpd l -2 -11 -4 o
+1za0|6|2w||||||dp4 58r -58q 1 1 1 1 1 1 1 1 -cf4 4 cef -cey 1 ceu -cef cf4 -cew cdt -cdw cdp -ce3 cfe -cfa -1 -8 l -o -1 -2 m
+4|6|1j||||||1ab a bqt -brh b -1 br6 -brb -3 brd -br9 -e u bqs -1 -bqw -e
+8aokm|9||1|||||1as -1 6tq -6tr 6tq -7go
+1|9||1|||||ns dz4 -dc7 dc6 -1 -2 -6 7 -2 -1
+i9gs|1|30|1|2|100||8=asphalt;;9=yes;;17=Tutong|ezj -ez4 ezb -evw -3g eze -ezf ezj -1 -ezj ezm -ew3 ew5 2 -ezr ezt g -6ws 6wq -f08 f0c -ewq ews -f0f 67 -2j ewu -f0j f0m 3 -2 -f0o f0s -f0t s f04 2 -ex6 20 j euo -f10 f13 -f14 f15 -f16 f18 -f0e f0f -6wq 6ws -f1c f1e -6wy 1 -84i 1ar 8pe 4mk -6if 97x -h5q egg -6im -7u5 e oy 2 -oj -m ecp -4gl 61h 1 -eh6 -fn 5g3 -6gj 8 -3 -f ecu
+5rbb|9||1|1|100||8=asphalt;;17=Kg Kandang;Tutong;Bandar Seri Begawan|e3m -4hz 4h8 1 -cru 2 crv -1 -1 -crs
+3|9||1|1|||8=asphalt|1ba dby 1 -dbw dbx 1 1 -dc1 3 1 -3
+27ysb|5||1|||||dd f0t -ez2 ez5 -eza
+sqc5|5|||||||cyw 2 -1 5 -2 -1 2 -bmz bn1 1 -bmv bmw 1 -bn8 l bmo -bmb bmc -bmn bmo -bn6 bn7 1 1 -bn6 bn9 -2 1 -blz -v 1d5 -1cq 6uf -6va 6vb 4s1 -bnm 6vm 4s1 1 -bnt bn3 -bmd 12 bm4 -1 -1 -bm8 vs aqk -1 -bmk -1g
+5|4|3q||2|||8=asphalt|5s etn -dn7 dn3 -6oa 6o9 -6o7 -3 -6y9 6y8 6oa -dmk dmj -6o4 6o3 -dm7 etq -etw dmc -1 -cq7 -w3 dm9 -1 -6nv -1 -6ya 6y9 -1 4 -627 -1 -1 -1 61z -6yy 1 -9 6si -1 -6sa dpm 3y
+2|5||||||8=unpaved|1cn 24g 3 -24q 24x 4 1 1 4 4ct -6hc fsp -do9 do6 -do5 1 aro -arl -253 cwp -arh d 2 4 5 4 4c7 -4c5 4 dms -dmm h -26x 297 m b -2at 8qe -1 -1 -1 5w1 1 -ema 8q7 -8q8 5dh -5c4
+2|3|1k||2|65||8=asphalt|3jw 3 1 1 -27k b 27s 6oi -8we 281 -27g g2g -duo -27l 27s -283 ek5 -cbv 7 dtn a -dtm -29l g2z -g3r 2aj dsz -dsy -29q 29s dst -dsr cb6 -elq elp -ek6 ek5 3u7 -ifs ifr -g53 dsg 2cm -ifa if9 -him doh 1hh -f60 hin -9rf 9re -ift ifr 1 -hii -vj vh -vg 29p g49 -ie3 5c3 -1 -1 -1 -5db bp5 -6by 98y -98v 98k 366 -62t -aqi 7pc -7pb 7pa 2zx u1 -ty 2yb -2y5 n -2 -bob g1j -4d9 2 -l h
+4s|5|||||||1f9 d3n -1 -d3q -g d45 -2 -1 2 -d4w d4t -d42 d41 -d3h
+5|6|d||||||1e0 d6m -1 -d6k 6t1 a -b -6t3 d6m -6d7 6d6 -d5c fyk -2t9 -1 2t8 -96e 96c -2t7 2sz -fza fz8 -2sy 2so 5 -95z 6d5 -6d4 6d3 2ss -fyf d5m -d6o d6n -6d3 6d1 1 -d5h ek2 -7rs 4 6cx 1 -d5u d5s -1 -2 1 -d65 cf6 -cei
+4b|5|||||||1fu atc -1 -atm atl -at3 at2 -1 -asu ast -1 -1 -atd 4 at8 -1 -asn asm -asu ast -at8 at7 -1 -asx asw -at7 at6 -ass asr -1 -1 -1 -ash asg -2 1 -2 -asg asf -1 -1 -asc aqs 1j -1 -1 -1 -as1 as0 -1 -asm asl -as4 as3 -2 1 -asa f art -1 -asb -9 asj -as5 as4 -asb asa -asc asb -1 -arq -h as6 -arr arq -1 -arw aru 1 -2 -1 -1 -1 -arv aru -as7 as6 -9yz 9yy -1 -9z7 9z6 -9yv 9yu -1 -9z5 7 9yx -1 -9z1 6 9yu -1 -9yx 9yw -9yq 9yp -1 -9yv 3 9yr -1 -9yr 9yq -1 -1 -1 76 -c57
+12je3|6|t||2||||1hi h9m -h9p 7hr -7hs 7hr -7ht -3 hk6 -a28 -7hz -2 -2 7i8 -7ic 7id -7if -1 7ih -7ii dbn -dbo -2 -14a
+8|6|||2|||8=asphalt|1h2 -9
+a|5|17||||||g5b 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 -951 8j9 1 -8j9 8j7 3 1 -8ja 8jb -8ja 8jb -8ja 8jb -8ja 1 1 1 1 8j7 -8j6 -5kv 1 e41 -e40 e41 2 -e42 e41 -e40 e42 1 -e42 e43 2 -1 -e43 e45 1 1 1 1 1 -e49 e4a 1 2 kc -kd -e4b 1 e4c -e4b e4e -1 -1 3 -e4e ema -hv -e4e 1 1
+e|3|1o||2|50||8=asphalt|965 -2cs 1 69u 1 -4px
+1|6|74|||||8=asphalt|1i8 -2 e20 -e22 e21 -e22 -1 -1 6w9 -1 -6w9 -6
+2ukzm|4|2y||2|45||0=1;;1=1;;8=asphalt|1ju 7xj -7xi 8hj -8hi 1 1 8hf -8he 1 8hc 66t -eo4 1 8h9 -8h8 1 8h6 -8h5 2 8h2 -1 -8gu 3 -1 egc -5zl -8gv 1 d17 -d19 -1 8gw -8gx 8gw -1 -8gy 2 8gv -1 -8gn 8gm -1 -1 -1 -8gg 8gf -8ge 1 1 8gb -1 -1 -8g8 1 1 8g5 -1 -w2 w1 -w0 vy 1 -uw -12 vw -1 -60b 60a -8fx 8fw -8fv 1 8ft -1 -8fr d0r -al6 -2fk 1 1 1 1 1 8fk -8fj 1 1 1 1 1 1 8fc -8fb 1 1 1 1 1 1 1
+gbjot|6|cl||||||1lf 1 du0 -dtz 2 -1
+k|5||1|||||k9 3o1 -1 -1 -1 -2mn
+vfzx|6|34||||||20a 8 5 9 12 f7z -f76 f c 6 gog -1 -gnv
+1|6|4u||2|||8=asphalt|lh e4h -eaa
+1|6|2a||2|50||8=asphalt|1pa -1 duh 1 1 -duk -1 dum 1 -duq -3 -3 dux -dv2 -1 dv4 1 -dv6 -8
+1|5|||||||1lt 1 d5h -d5g 3 1 -3 d5e -d5d d5f -d5a d5b -d57 2
+1|6|||||||1wt 3 3 3 7 4 7 7 5 2
+1|6|||||||1xz -r -g -3 -8 -6 -5 -4 1 7
+1|6|34||||||201 -2 -2 -2 -5 1 2 3 d 4
+1|6|||||||23h -5 -2 -n -f -h -7 -a -3 -c
+1|6|a9||||||1sm z 6 1c 3 n k 1 7 3 a
+1|6|39||||||278 -8 -4 -2 1 -2 -4 -1 -3 -3 -8
+1|6|38||||||27i -3 -2 -3 -7 -z -6 -6 -3 -4 -2 -1
+1|6|20||||||1so -3 dtv -du3 -6 -8 -2 -8 -3 -2 -3 -2
+1|6|38||||||285 -1 -1 -2 -1 -1 -4 -5 -2 -2 -2 -2
+1|5|8l|||||8=asphalt|1mv -1 d4n -1 -d4n 478 -47a -1 d4p -1 -d4q -6 -1 -3 -6
+1|6|||||||24e -5 -c -d -1 -2 -8 -1 -7 -7 -a -f -g -a -f
+1|6|3a||||||26n 5 6 8 cge 1 -cgc l 2 1 -4 -2 -4 -4 -3 -2 -3 -4
+2|6|a9||||||1s2 -j
+1|6|||||||1yd -s
+1|6|||||||1qi 1
+1|6|61||||||1s8 -l
+1|6|||||||1wg 9
+1|6|74||||||1s6 -l
+2|6|||||||22y -f
+1|6|5e|||||8=asphalt|1ni 6eb 1a6 -7o5
+1|6|62||||||1pz g1h -1 -1 -1 -g19
+1|6|7v||||||1nt -h
+1|6|94|||||8=asphalt|1oh -2
+1|6|||||||1rx dug -du8
+1|6|cu||||||1mg -7
+2|6|5s||||||1sc -m
+1|6|9j||||||213 -i
+1|6|33||||||1wf 8 4 4 5 4 8 j 8 9 c h b 9 f 7 8 b 5 6
+1|5|||||||25f 8 f4c -f45 8 4 2 -1 -h 1 6 6 6 3t4 -3sn r 4 3rv -3rr cen -cek 6 4 3rd -1 -3r8
+1|6|5y||||||h3 194 -1 -1 -1 -1 g1f -2dn 2do -g1h -1 -1 dnw 2dl 59 -2it -do0 do1 1 1 -do5 do6 1 -doe -3 6bv -6bx 6bw -6bv 6bu -6bs 6br -1 -6bp 6bo -6bm 6bl -6bj 5 -1bz
+1|6|||||||1yl 1p 3 l 4 2 4 4 2 3 5 2 6 3 6 9 e a 5 9 r
+1|6|36||||||21e c 6 a 5 2 2
+2|6|35||||||214 9 6 9 h c b 6 b 3 5 2 2 3 3 4 b 2 1 5 1
+1|6|34||||||209 -m -b -8 -9 -3 -5 -1 -4 -5 -5 -2 -1 -1 5 5 6 6 8 h 9 3
+1|6|2e||||||1ry 3 3 6 1 5 6 a 8 7 dt0 -ds8 8 b b 4 -3 -b -l -5 -d -5 -6 -8 -g
+1|6|||||||1z3 -9 -f -h -6 -p -a -3 -g -1j -b -b -m -3 -i -5
+1|6|36||||||21m x k n 4 6 6 b 4 3 7 4 3 1 -2 -3 -1 -5 -6 -2 -5 -b -2 -6 -3 -3
+1|6|38||||||26k -9 -b chj -chn -1 4 o 4 a 3 1 -3 -3 -d -3 -2 -1 -1 -1 -1 -1 -b -8 -5 -4 -2 -2 -1
+1|6|5w||||||1x6 1 -a
+1|6|cq||||||1qb dxp -dxq dxd -dxf
+1|6|6b||||||1p2 1 4
+1|6|61||||||ls 147 -1 dnw -1 -1 -1
+2|6|d9||||||1qd dxc -dxd dxc -dxf
+1|6|||||||22n k 2
+1|6|9s||||||20k -5 fo7 -fp1
+1|6|||||||21l a j
+1|6|||||||u0 gvl 1 1 1 -fw2 -4 -5
+1|6|ec||||||1qk dxa -4 3 -dxb -1
+1|6|6d||||||1oz 4
+1|6|29||2|50||8=asphalt|1nb b 4 d3v -d3k 82t -ey 67l -dv3 3 6 1 1 6d1 -6d0 823 -1p4 -1 -6cu dup -duo dun -dum 44u 9pu -duk 5 i6q -a53 -1 -81e du8 -du6 44e
+1|6|34||||||1zz -7 -b -9 -f -m -7 -6 -5 -6 -2 -2 1 2 4 7 8 4
+1|4|26||||||9ba -7kb fkq -fkp 1 fkq -fkp fkz -fky 2 2 2 2 3 h k g46 -g3b csf -crx crw -crk crj -cqv cqu
+1|6|78||||||fpd 1 -dsk -i -8 -e
+1|6|2o||||||ec 5f8 -471 2 1
+2|6|9s|||||8=asphalt|1on -5 -2 -3
+1|6|5x||||||1ya -14 -1l
+1|6|dv||||||1s0 -4 -2 -3
+1|6|ek||2|50||8=asphalt|1o7 2 3 d3a -ahn 2 51u -51p -2l9
+1|6|da||||||1qc 4 -1 -1
+1|6|ac||||||1v3 -a 2 5 e3i -e3j
+1|6|||||||23z -18 -s -6 -d
+1|6|6q||||||1s9 e 5 b 3
+1|6|94||||||1sg 9 5 3 3
+1|5|0||||||1o8 d5r -1 -8zp bwb 1 -2wo -1 -amz djp -djo 1 1 1 1 2s -2r
+2|6|||||||24i -b -4 -f goi -gpd
+1|6|||||||255 -m -3 -8 gnx -goe
+1|6|||||||1nl b 6 -1a6
+1|6|38||||||26e b 8 a 5 6
+1|6|36||||||233 -6 -2 -3 -6 -b
+1|6|79||||||1vd -16 -8 -l -7 -2
+1|6||1|||||1nh 2js an7 -909 -1 -46h -2 d71 -1 -e2a
+2|9||1|||||1m3 1 d52 1 1 -d53 2 1
+1|6|8l||||||20m 4 3 -2 -2 -9
+2|6|6r||||||1sn -3 -1 e5q -e5r
+1|6|cu|||||8=asphalt|1mn 2mj -2mr d40 -d43 -1 d45 -d47
+1|6|37||||||254 4 6 3 5 j u
+1|4|||||||dk 1ds -2 dv8 -dva dv9 -dvb -2 -w9
+1|4|e|||50|||fyg -e28 1 -4 -8 dv8 -dvb dva -dvd dvc -19 -dua 1 dum -duk dvf -dvm -7 dur -dvi dwj -dwp dwo -dwm dwl -dwe n b 6 -1 -6 -e -8 -6 -2 1 d a j k 7 j 6 3 7 2 3 9 3 9 a i f p 3za -3yg 5 3 2
+1|6|||||||1wj -3 -i -r -d -a -7 3
+1|6|||||||25q f57 -f5x -p -a -3 -c -7 -1k
+1|6|aa||||||1u0 9 1 -2 -c -3 -6 -2
+1|6|||||||23x 19 3 2 1 1 -3 -3 -7
+1|6|2b|1|2|||8=asphalt|ru gkf -2hk -d78 3 4 d6c 1 1 1 -d68 d69 -d66 d67 1 1 -d64 d65 1 -d63 -18k
+1|6|||||||23k 16 3 1 2 -9 2 2 g
+2|6|7v|||||8=asphalt|1oe -3 -1 d2v -1 -d2z -p -1 d3o -d3p -2 -2
+1|6|6o|||||8=concrete|1mp d49 1 -d3z d3x -d3w d3v -5 -d3n 1 3 d3n -d3o d3m 1 -d3s
+1|6|ab||||||1tr 4 -1 -5 -1 e4w -e4u 8 e4l -e4i 5
+1|6|81||||||1zm -d dq8 -dqg -2 -g -3
+43pj3|4|1c||||||28a 1 9s3 -9s6 9wu -1 -9ws 9wu 1 -9wr 9ws 1 -9wz 5
+bug9x|2|2x|||65||8=asphalt;;19=yes|cn cp8 -cyf 8x -2 -2 ips -iym 90 1 -92 94 hku -hky -2 -8z fhz -f8r ib1 -ib2 -1 6
+1sh2n|6|||||||293 1 1 1 1 1 1 1 1 1 a -9 1 1 1 1 1 1 1 1
+7|5|1u||||||29p 1 1 1 1 1 2 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+1|5|1e|||||8=unpaved|2an 1 1 1 1 1 1 dmu -dmt dms -dmr 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 dm5 -dm4 1 1 1 1 1 1 1 1 1 1 1 1 1 4fb -1 -1 -2 1 4 1 -5dr b5h -5rp 5sf -1 -b57 exe -3s8 -1 3pb -dza e2c -1sw -d45 ewy -exl r d42 -6ca 1uv -8nz -4 8o2 -1 -1us 1ur -8mp 8mo -1us -6rf
+1|6|||||||2bk e 1 1 1 1 1 1
+1|6|8h||||||2bd s 1 1 1 1 1 1 1 1 1 1 1
+nwps|5|||||||286 4b 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+l8ii|4|||||||2if 8y8 1 -8ya -1 -1 8yd 1 -8yf -1 gzs -gzt -1 -1 8yk -8yl 8ym -8yn -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 8xz -8y0 8y1 -8y2 -1 -1 -1 8y6 -8y7 -1 -1 8ya -8yb 8yc -8yd dom -dos -2 1 3 2 1 -2 -2 -4 -1 -1 -1 -1 -1 8ys -8yw -3 -1 2 3 2 -1 -3 8yy -8z2 -1 -1 -1 -1 8z7 -8z8 -1 -1 -1 -1 -1 -1 8zf -8zg -1 -1 -1 -1 -1 8zm -8zn -1 -1 -1 -1 -1 -1 8zu -8zv -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 8zr -8zs -1 -1 -1 8zw -8zx -1 -1 900 1 -902 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 90d -90e -1 -1 -1 -1 90j -90k -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 edc -edd -1 -1 -1 -1 -1 -1 915 5cg -edm -1 edm -edn -1 -1 -1 -1 -1 91e -91f 91g -91h -1 -1 91k -91l 91m -91n 91o -91p -1 91r -91s -1 -1 91v 1 -91x -1 -1 -1 21b -21c 922 -923 -1 -1 -1 -1 928 -929 -1 92b -92c -1 -1 -1 -1 -1 -1 -1
+14yh8|6|8o||2|||8=asphalt|o8 20i 1
+1|6|8q|||50|||2os 1 1 1 1 1 1 1 1 1
+1|6|24||2|50||8=asphalt|2p2 1 1 1 1 1 1 1 1 1 d9n -d9m 1 1 1 1
+f|6|9z||||||2ph 1 by4 -by3 1
+1|6|a2||||||2pl 1
+1|6|a4||2|||8=asphalt|6yr -494 by5 -1 -by3
+m706|6|||||||2pp 1 1 1 1 1 1 1 5 9 5 a8c -a8a 2 1
+1|4|2m||2|||8=asphalt|2ty -1 -1 -1 7cl -7cm 3ce -3cf -1 -1 -1 7cp -7cq -4 -p 3cr -3cu 3ct -3cu 3ct -3cw -2 1 2 5 2 2 2 3eh -3ea 8 2 4 2 -1 -3 3dz -3e0 -5 7d0 -7d2 -1 -1 -3 7d6 -7da 2 -3 2 2 9 3e9 -3e7 3e4 -3e8 3e7 -3eb -9 3et -3ev 7de -7di -3 -5 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 7ei -7ej -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 a7f -a7g a7f -a7g a7f -a7g -1 a7g -1 -a7k 5j4
+1m9c|6|1a||||||3r2 alr -aln alm -alh 3 5 5 al3 -aky 3 c7a -c77 akr -akq 2
+4|3|||||||99b -6cn 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 4 -2 -1 2 2 1 1 1 l j 4 3 3 4 4 4 2 2 2 3 3 4 1l4
+8|5|1m||||||3f0 6nb -6mt 5
+2|3|n|||65|||9mo -5ui -1 6ae 456 -afm 6ah -6an -2 6aq -6at -1 5vn f8 -6aw 6ax 1 1 -fa fb -5b2 5b3 1 -6bd 6be -6bd 2 5vy -5vz 5w0 -5w4 5w5 -5w6 af2 -af5 yc -ye -3 6bq -6br -2 -1 6bv -6bx -1 6bz -6c0 146 -148 afj -afk afj -afl -1 -3 -1 -1 -1 6cd 1 -6cm 6cn 1 -6cp -1 -4
+b|5|||||||1cm 254 -h -1 2 1 n 2 2 6 3 3 3 8 1 -5 -1 -h -n 5rk -1 -1 -1 -5rs
+3|6|2u||||||3bf c f h 8 3 5 7 4 4 5 5 5 5 3 -1 -4 -6 -1
+3|6|6||2|||3=left;right|3ni 6ft -6fq e4c -e4a 5 3 558 -555 e3t 1 -7og -1a2 8yj -8yi -2 1a4 -6fj akw -akz al0 -al1 3 3 1 akv -akt 5 akp -akl akm -akj 54w -1 5fp -akj
+3|6|||||||2ve 9yb -1 -9y8 9y7 -9y5 1 3 9y0 -9xw 2 9xt -9xr cxm -2zw -9xn 9xm -9xj cxh -cxf 2 9xe -9xd 9xc -9xb 1 1 9x8 2zp -cww 1 1 cwr -2zn -1 -9x2 1
+4|6|11||||||3su amx -amv amy -amw amk -aml akt -akr aks -akq akr -akp akq -ako akp -akn 1 akn -akm akn -akm 2 3 aki -akh aki -akf akg -6dw -46i -3 aki -akj dtb -dt6 1 1
+3|6|16||||||a9z -w x 1 1 1 1 1 1 -12 13 1 1 1 1 -6qd 4 ccx -ccv ccw -ccp 5 5 3 cca -1 -cc2 cc1 -cby 6 3 5 5 2 4 cb8 -cb7 cb6 -cb4 cb3 -cb2 2 1 1 1 1
+2|6|19||||||3p9 -1 c9u -c9n 2 1 -5 -8 -2 1 2 d 2 2 5 1 2 5 1 2 c92 -c8y aqx -aqw 1 4 5 aqn -aqm -2 -1 -1
+3|6|2u||||||3as 1 e 8 1 2 -1 -4 -3 -1 -4 -1 -3 -5 -2 -5 -1 -4 -2 -1 -c -9 -1 3 -1 7 5 5 gki -gkb gkk -gk3 4 6z9 -1 -1 -1
+3|6|5||||||e8e -ais -2 aiv -aj1 aj2 -aj9 -5 -2 ajh -aji -2 -1 ajm -ajo ajp -ajr -2 aju -ajw -2 ajz -ak1 -2 -2 ak6 -ak7 -1 -1 -1
+3|6|m||2|60||0=1;;1=1;;8=asphalt|3c4 6w1 -6w6 6w8 -6wc 1 1 -3 -2 -3 -5 6wm -6wu -4 -i -o -g -f 6yv -6z8 6z9 -6zc -5 6zi -6zk -3 -7 -5 -4 -7 -9 -5 -7 -8 -2 -4 -4 -3 -4 59v -5a1 -3 -4 -2 -2
+1|5|1m||||||3gt 1ce -1cx -9 -8 1d1 -1 -1e2 1d3 -1db 1dc -1de 1dc
+2|3|2v||2|65|||3ck 66f 9cl -9cj -660 65z -65r e3o 1 -e39 65g 1 1 1 1 -64k 64l 1 -64i 2 64h 1 -63y 63z -63v -2 63y -644 646 -1 -64i 1ae -1ag 64m -64j 1 64j -64b 56a -569 64b -64f 56c -56d 56c -563 648 -13d 57 -55o 50f -50b 63r 1 -63f 555 yb -63a 550 -54y 639 -638 1 638 -637 2 54r -54m 1co -1cl 1ay
+1|4|27||||||8ex -4v6 ap9 -5u4 -4v9 ape -apk -7 aps -apv apw -apy apz -aq2 aq3 -aq5 -3 -6 aqf -aqq 4wf -4wj aqv -ar8 ar9 -arg arh -arx -k -h -5 -8 50g -50m 50l -50o -1 -3 -7 -4 512 -519 518 -51a -4 -9 -1 -3 -4 -4 -4 -5 -7 -5 -5 -9 -5 -4 -5 -2 -4 -5 -2 4 ghi -ghh gin -gip -4 -4 -4 gi4 -gi5 -1 gi0 -gi1 -2 gig -gil 4 gim -gif 5 -1 -3 -6 -7 -2 -2 -5 -3 -5 -2 -8 -8 -5 -3 -9 -6 -8 -g -3 -1 3 8 4 -2 -b -6 -6 1 5l2 -5l4 5l2 -5l5 -6 5l4 8 -5lf 1 6 5kl -5kb 5ka -5kb -1 -7 -4 -5 -b 5l1 -5l5 -5 -3 6zv -700 -4 -5 -2 5ls -5lt -3 5lv -5m9 5m8 -5ma -3 1 3 5 4 1 5ly -5lv -1 -4 70n -70r -b 713 -716 -2 -5 -a -2 -2 -3 -3 -3 -2 723 -727 -5 -6 72k -72n 72m -72n 3 4 1 3 2 1 -2 -3 1wd 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 4wl -4wk 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 -22s 22t 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 2y 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+1|6|||||||3ro aoz -aoy aoz -ap3 ap4 -ap3 ap4 -ap3
+1|6|14||||||3sf 1 ao2 -ao0 anz -any anx -anw 1 alv -1 -alq 1 3 alp -1 -alp -4 -2 alx -alw all -alh alt -alp alq -all 2 alk -ali alj -m 5kn -5k0 1 -ale 2 b 1 al1 -akz dt7 -dt6 akz -akw 2 dt4 -389 1 -akv 1 dt5 -38a 1 -akv 1 akv -18 1 -ajn 1 aku 38b -dt4 1 akt -aks akt -aks 1 dt7 -dt6 akx -6 -akq dt7 -38a -akw akx -akw 1 1 1 1
+1|4|||||||97a 8hg -eli 2 4 1 3 5 5 2 4 4 3 1 1 1 3 2 3 5 7 3 1 2 2 2 1 1 2 3 1 2 1 1 1 2
+1|4|||||||31e 9 g 1 4 5 2 2 3 1 1 1 2 4 1 2 1lk -1lf 2 2 1 1 2 2 2 1lj -1lg 1 2 1 1 1 3 1 1 4 1 3 1 1 2 6 3 2 3 2 1 2 1 1 1 1 1 3 59y -59v 2 2 4 2 4 5 6 5sl -5sj 6 3
+1|4|1g||||||30w -2 -m -4 1ot -3z -1kw -1 -3 -1 -1 -2 -2 -2 -2 1lb -1lc -3 -6 -2 -1 -3 -1 ej4 -ej5 -3 -1 ejd 3 -eji -1 ejl -ejn -3 -1 -1 -2 -2 -4 1 1 3 -2 -4 -1 -8 -9 -7 -5 1 1 2 4 6 -1 -4 2 -4 3 5 3 2 3 4 1 -2 -1 -1 -2 -6 -a -3 -4
+1|4|10||||||2zh 1 3 6 76v -76r 5 5 2 76i -76g 76e -76d g b 2 1 75k -75j 3 1 2 1 2 1 1 4 1 c -1 -1 -2 1 -3 -3 -5 -c -9 -j -3 -1 2 1 3 8 4 -2 -5 -3 -1 2 1 3 4 3 2 3 d 5 4 6 7 3 3 2 3 1 3 2 2 1
+1|9||1|1|||17=Tanjong Maya;Lamunin;Kuala Lurah|3tw a8h -3zv -68o a8k -a8l
+1|3||||65|||15i bqb -a1u a1t -1 -a1r 1 a1p -1 -a1n a1m -1 -1 -1 -a1i a1h -a1g a1f -a1e a1d -1 -a1b a1a -1 -a18 a17 -1 -a15 a14 -a13 a12 -a11 a10 -a0z a0y -a0x a0w -a0v 1 a0t -a0s a0r -a0q 1 a0c -1 -1 3 -4 -1 -1 -1 8 -9 -1 -1 -1 -1 -1 -1 -1 -9zx 9zw -9zv 1 1 9zs -9zr 9zq -9zp 1 9zn -9zm 9zl -1 -1 -9zi 1 9zg -9zf 1 9zd -9zc 1 9za -9z9 9z8 -1 -9z6 1 1 9z3 -9z2 1 1 9yz -9yy 9yx -9yw 1 1 1 1 9yr -9yq 1 1 9yn -1 -9yl 9yk -9yj 1 1 9yg -9ye 9yd -9ya 1 cxu -2zm -9y6 1 9y4 -1 -9y2 9y1 -9xz 2 cxk 1 -cxj 1 2 a0k -a0j 2 2
+1|5|3b||||||3c4 -3 -e -o -s -k -4 5k8 -5ko -3
+1|5|2f||2|||8=asphalt|3um 1 ayy -7dx -1 -3kz 1 az4 -1 2 -az4 blm -mh -az4 cc -cb f1 ajt -ayt
+2ryrk|4|y||2|45||0=1;;1=1;;8=paved|3x4 5lu
+h|5|||||||7p8 1 1 8ng -h -8n2 8ne 6 -9 a -9 1 -a f 4 -8nn 8no 1 -8nq 6 8jm 3p a 1 -8nt 8nu 1 1 -p 1 p -8np 8n1 1 1 1 m -l -8n4 8nb -1 35 -8qq 8qp -1 -8qn 8r8 1 -8qy 8r0 -1 2 1 2 -1 -8r2 1 8r6 -1 -3f 3e -1 2s -1 -5q -8o3 8nq -8o6 8o7 61 -8tr 8nr -8o9 8oa -8ob 8oc 1 1 1 -8og 8oh 1 -8nx 8ny -8nx 8ny 1 5p -2 -8ua 8ub -8ua 8q5 -1 -1 -8pf 8pe -8q4 8ua -48 47 -46 -8pc 8tg -8u8 8u9 -co9 3ut 8te -co6 co5 -44 -ck0 co3 -44 43 -co1 co0 -cnz cny -cnx 3tu 8u2 -1 -cnu cju -cjt cjs 3z -cnq cnr -2 -3z 3y -cnn cnm -1 -cnk cnj -1 -cnh 1 cnf -3u 3t -cnd 1 cnb -1 -cn9 cn8 -3r 3q -cn6 cn5 -1 -cn3 cje 3n -cn0 cn1 -2 -cmy 1 cmw -cmv cmu -cmt cms -48 -cij cmq -cmp cmo -1 -46 -cig cml -43 1 40 1 -2 -cmh cij 1 -cij cme -3u 3v -cme 1 1 cia -ci9 1 ci7 -ci6 ci5 -ci4 1 clt -1 -1 -clq clp 5 -clt clu -2 -clr clu -clt clv -3z 3y -clt 1 1 chu -cht clu 1 -41 3z -cls clr -clq clu 1 -clu 1 chn -1 -chl 1 1 chi -chh 1 1 4 cha -ch5 1 ch3 -ch6 1 -2 ch6 -ch9 -2 cha -ch9 3 ch5 -2h -cei chw -chv 1 1 1 chu -cht 1 chr -chq 1 1 cce 1 -cce
+f0|4|1h||||||8f bnt 1 1 -1za 1 1 1 -9pd 9pe 1 1z6 -1z5 1 -9p1 9p2 1 1zb -1za 1 -9qg bph -1z0 1 1 -9q4 9q5 1 1 1yw -bo6 9pb 1 1 1 1 1 -9p0 9p1 1 1 1 1 1 1 1 -9qk 9ql 1 -9q6 9q7 1 1 1 1 1 -9r1 9r2 1 1 1 -9qp bow -7ws 7vh -7vi -1 -1 -1 7vm -7vn 7vo -7vp 7vq -7vr 7vs -7vt c78 -c79 7vv 1 -7vx -1 -1 7w0 -7w1 7w2 -7w3 -1 7w5 -7w6 -1 7w8 -7w9 7wc -7wd 7wb 1 -7wd 7wf -7wg 7wi -7wj 7wi -7wj -1 7wm -7wn 7wo -7wp 7wq -7wr -1 7wt -7wu -1 -1 7u9 -7ua 7ub -7uc -1 7ue 1 -7ug -1 -1 -1 -1 -1 -1 -1 -1 7up -7uq -1 -1 -1 -1 -1 7uw -7ux -1 -1 7v0 -7v1 -1 7v3 -7v4 -1 7v6 -7v7 7v8 -7v9 7va -7vb -1 -1 -1 -1 7vg -7vh -1 -1 7vk -7vl -1 7vn -7vo 7vp -7vq -1 7vs 1 -7vu 7vv -7vw 7vx 1 1 -7w0 7w1 1 1 -7w4 7w5 1 -7w7 7w8 -7w9 -1 -1 7wc -7wd 7we 1 -7wg 7wh 1 -7wj 7wk -7wl 7wm -7wn 7wo 1 -7wq 7wr 2 -1 2 -7wv 7ww -7wx 5r3 1 1
+3prz6|5|||||||1l2 2fc 1 1 1 1 1 1 1 1 1
+3um8|6|||||||413 4
+h|6|||||||42l 1 1 br1 9 -br9 1 1 1 1 1 1 1 1 1 1 1 1 1 4zn -4zm 1 1 1 1 1 1 1 1 d8e -1 -d8c
+4|6|7y||2|||8=asphalt|42d -3 -1
+b|6|7w||||||42e -2 -1 1rr 1
+9|6|||||||41m -3 9sv -9sw
+e|6|||||||18k 2t8 9s9
+3|6|||||||40p 904 -903 3zt -3zs 1 1 vv -vt 1 1 vq -1 -vo 1 1 vg -vf 1 vf t -w6 1 1 2 9t9 -9t5 4 4 1 3 1 4 6 5 1 1 2 9s8 -9s9 -4 -1 -1 9se -9sf -3 -6 -1 -3 -5 -1 -2 -1 -1 -2 9t2 -9t3 9ss -9st
+2|6|||||||41r 3 1 1 2
+46t7u|6|22||2|||8=asphalt|43d dow -dov 1 dot -a9f -3fd 936 -935 934 -1 -932 931 -930
+5|9||1|1|||8=asphalt|c4 9rf 1 2 -5xo -2 5xr -5xs 5xt -5xv
+5|9||1|1|||8=asphalt;;17=Perumahan Bukit Beruang; Pusat Tingkatan Enam Tutong|1az 2vb -1 -1 -3
+4|5||1r|||||44k 2 1 3 3 4 8zi -8zg 2 -1 -2 -3 -4 -3 -7 4 -2 1
+3|5|i|1|1|||8=asphalt|44s 3qw 9 1 -8 2 -1 -3r3
+6|5||1|1|||8=asphalt|452 8zb -8zd
+3|9||1b|3||1|8=asphalt|45z 7
+2|5||1|1|||8=asphalt|44m 91h -1 2
+2|5|i|1|1|||8=asphalt|44y 3qw 1 -2 3 3 -a -3qx
+3|5||1|1|||8=asphalt|44x 8zh -8zc
+5|5||1|1|||8=asphalt|k4r -6yr 1 -918
+3|5|i||2|||8=asphalt|44s 2 902 -900 8zz -47u -4sc -7 90c -1 -90e 4su -4sv 52g -44k -xz -2 90i 1 -83z t 834 -90l 90k -90m -3 tk 874 -90q -1 90q -90r 90q -90n 2 ve -vd 90j -90h 90g -1 -90d 90c -90b 90a -909 3rt
+4|5||1|2|||8=asphalt|458 drq -4ce 46k 5t -dru
+5|9|||2|50||8=asphalt|459 -2 9fn -1 -9fn -1 9fn -9fo
+3|9|||2|50||8=asphalt|459 2 1 3 9h7
+3|6|||2|||8=asphalt|43m fst -fss 3 936 6px -ft2 936 -935 52y 42l -8av bix -cdk cde -3ak 3af -cd8 cd7 -cd6 fpi
+fwslq|9||1|1|||8=asphalt|os f5p -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+6|9||1|1|||8=asphalt|pj cuu 2ah -2ai 2ah -2ai -1 -1 -1 -1 2al -1 -2al
+358c5|5||1|||||hxa -a -5y 1 -46p -9f6
+5t|9||1|1|||8=asphalt;;17=Perumahan Bukit Beruang; Pusat Tingkatan Enam Tutong|46g 9fp -9fo 5 5xc -5xg
+4o|9||1|2|50||8=asphalt|466 9fh 1 1 1 1 1 1 1 1 1 1 1 1 1 1 6 -9g0 9fv -9fy 5xt -5xw 5xu -5xv
+4i4|6|cv|b|||1||1m0 2ko
+1|6|cv||||||gd eaa -ajy
+1|6|||||||jh 3n9
+1|6|2o||||||46q 25 -26 bsb -1 -bs8 aju
+1|6|cv||||||46p 29 -2 1 1km -1mo -3 2 -1 -5
+3|5||1|2|||8=asphalt|479 1
+1|4|1p|1|||||47d -2 -2je d6k -1 -90c -46l
+1|6||1|||||fm eer -1 -an0
+1|4||1|||||47c 3 an0 -1 -an0 -1
+1|6||1|||||fm 3ru amv -1 -amt -4
+3|6|b||2|||8=asphalt|47j 3 -2
+1|6|cp||||||47l 1
+1|6|r||2|||8=asphalt|47n 1
+1|6|2c||2|||8=asphalt|47p 1 1 1 1 1 1 1 1 1 1 1 bp1 -bp0 b7e
+1|6|e9||||||482 1
+3|5||1|||||1lk 2mz 1 1 1 1
+1|5|||||||1lk 1 2ms -1 -1 -2mp 2ms 1 1 1 1 -2mv 48v cvs -cvt 2 cvq -h4l dtl -dtk dtl 1 1 -dtm dtn -dtm dtn -dtm drr -8fi 8ik -f36
+gz7|5|cl||||||48o 1 1 boc -bob 1 5ro -5rn 3m9 -3m8
+25l|6|cv||||||48z 1
+1|6|cw|||||8=asphalt|491 1 1 1 1
+1|9||1|||||497 ahv -ahu 1 1 1 1 1 1
+1|9||1|||||49f ahm -ahl 1 1 1 1
+o|6|ai||||||49m 1 1 1 1 1
+9v|6|4o||||||49y 3l2 -1 2 -3 -69g
+1|6|el|||||8=asphalt|49z 1
+1|6|em|||||8=asphalt|4a1 1 1 1 1
+1|6|en|||||8=asphalt|4a6 1
+1|6|en||||||4a7 1
+1tkv|6|2d||||||4a9 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 z -y bdc -bdb 1 1 1 1 1 1 1 1 1 1 1 1 bmc -bmb 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+ou|6|b9||||||4bp 1 1 1 1 1
+4|6|ba||||||4bx 1 1 1
+2|6|||||||4c1 1 1 1 1 1 1
+2|6|au|||||8=asphalt|4c8 1 1 1 1 1 1 1 1
+1|6|9v||||||4cj 1 1 1 1 1 bag -baf 1 1 1 1 1 1
+1|6|||||||4cb w 1 1 bk8 -1 -bk6 1
+1|6|9x||||||4d9 3
+1|6|aq||||||4dd -x y
+112|2||1|||||ra cye -8 7 -9c8 9c7 -9c6 5qt -1 2 -3 3lc -3ld 3lc -3ld -2 3lw -9ci
+pz1j|6|g||||||4dm 1 1 af6 -af5 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 az3 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+2|6|cu||2|||8=asphalt|4eg aef -aee 1
+1|6|||||||4ei 1 1 1
+3|6|c0||||||4em 1 1 aeb -1 -ae4 ae3
+2|6|bs||||||4ep 1 aec -1 -aea 1 1 ae7 -4 -ae2
+1j585|3|||||||2w3 cx8 -bdb bd3 -bd2 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1k 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 4pw -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 at2 -at3 -1 -1 -1 -1 -1 -1
+4|3||b|||1||4kx -1
+1|3|1g||||||8uy 8mk -eca 5pr -5pi 1 5 8 b 9 2 5oo -5oj 3 1 2 1 3 5ov -5ot 2 3 3 2 9 3 5 6 3 2 3 3 1 2 2 1 3 1gw -1gt 5 5 bnb -h -bmb i 7 6 5 1 3 8 alv -ali m
+2|6|||||||4kz 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+1|6|||||||4m0 1 1 1 1 1 1 1 1 1 1
+1|6|||||||4mb 1 1 1 1 1 1
+1|6|||||||4mi 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+1|6|||||||32n 1km 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+1|6|||||||4mr 17 1 1 1 1 1 1
+zi|6|||||||31l 1mk 1 1 1 1 1 1 1 1 1 1
+1|6|||||||4og 1 1 1 9 -8 1 1 1 1 1 1 1
+1|6|||||||4os 1 1 1
+7|6|||||||36q 1i9 1 1 1 1 1 1 1 1 1 1 1
+1md|3|2v||2|65||3=through;right|3s7 du7 -39p -akl 5sf -5si ahu -ahx 5sk -5so c7d -c7k -3 dum -duw c81 -1ik -4wa -5t9 c81 1 -6eu 4pt -aj4 ajd -4q3 4sf -alv apu 38k -38l -apx ak4 5v -aq2 dyj -dym aq8 1 -aqj dvd 3h -dz5 ar2 -ar9 5uh -5uq 5up -1 -5v0 -3 -b dwm -dx1 akt 5 -alt -4
+1|3||b|2|65|1||3s8 fzm -fzn
+2|5|5b||||||4pl 1 1 1 1 20 -1z 1 1 1 1 1 1v -1u 1 1 1 1 1 1 1 1 9 -8 1 1 1
+6|6|by||||||4ql 1 1 1 9fm -9fl b63 -b62
+1|6|bi||||||4ql 6
+1|6|by||||||4qs 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+76h|3|2v||2|65|||1cn 24e 54a -1 -53v 9 7 e1s -3a2 39q -e16 e1l 2 d -2 -5 -e12 e1b 2 -e0w 60e 80l -80k -4uf 3vw -514 4 apd -9k8 4d -19e 4vx
+1|3||b|2|65|1||4rr -3f4
+1|5||b|||1||4rt -1
+1|5|1m||||||4rs -1dh -g -2 -3 -6 -8 -k -n -h -a -h -5 -1 -8 -y -x -5 -5 -c -a -g -7 -b -c -6 -3 -i -6 -1 -1 -1
+2|6|||||||4rv 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 430 1 2f -2e 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 -5mn -3 -g -i -6 -7 -3 2 -1 -2 bmw -bmy -3 -3
+9|6|cq||||||4su 1 1 1 1 1 1 1 1 1 1 1 1
+1|6|||||||4t7 1 1 1 1 1 1
+1|6|av||||||4te 1 1 1 1 1 1 1 1 1 1 1 1
+4|6|bg||||||4ts 1 1 1 1 1 1 1 1 1 1 1 1 1 i -h 1 1 1 1 1 1 1
+3|6|bg||||||4ud 1 1 1 1 1 1 1 1 1
+1|6|bg||||||4un 1 1
+2|6|7j||||||4uq 1 1 1 1 1 1
+3|6|1b||||||4v3 1 1 1 1 1 1 1 3uk -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+1|5|||||||9mx -4rl 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+2xnr|5|||||||4w0 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+f|6|||||||40z vj 1 1 1
+3is|6|||||||4wo 1 1 1 1 1 1 5 1 1 1 1 1 1 1 1 1 1
+1|6|||||||4ws 3 1 1 1
+8|6|47|||||8=asphalt|jsl -eva 1 1 10 -z 1 89q -89p 1 1 1
+1|6|||||||4xm 1 89c -89b 1 1 89b -89a 1 89e -89d p -1
+1|6|48|||||8=asphalt|4xt eur
+1|6|46|||||8=asphalt|4xw 1 1 1 89b -89a e4z -5vr -897 1 1 1 1 4 890 -893 1 1
+1|6||||||8=asphalt|4y9 1 1 1 3z1 -1 -1
+1|6|||||||4yd 1
+1|6|||||||4xh y
+1|6|49|||||8=asphalt|4yg 1 2wf -1 -1
+1|6||1r|||||4yj 887 -880 1 1 1 1 1 1 1 1 1 -vd uz 1 1 1 1 -5 -1
+1|6|63|||||8=asphalt|4yo c 1 1 87m -87k -1 2vu -1
+1|6|||||||4z4 1 1 exr -exq 1 1 exm -aq3 6ps 40c -40b -6pu -1
+1|6|||||||4yt h 1 1 87g 1 -87g 1
+1|6|4b|||||8=asphalt|jtl -eu5 1 1 1 87u -87t 1 1 1 1 1 1 1 1 1 etr
+2|6|4c|||||8=asphalt|4zr 4 1 1 1 1 1
+1|6|||||||4zn e 1 1
+1|6|||||||444 w0 eta -et9 1 1 -d e 1 1 1 1 1 1 1 1 1 86v -86u 1 2nx -1 -1 -1 5ji -1
+1|6|||||||50e 6 1 1 1
+1|6|||||||508 g 1 1 1 1
+3|6|43|||||8=asphalt|50t z -y u -t 1 1 88c -88b 1 1 1 1 1 1 1 1 1 1 1 1 1 1 3wo -f e
+1|6|45|||||8=asphalt|50u j 1 1 1 1 1 1 1 1 835
+2|6|||||||4xi 45
+2|6|||||||51o 1 1 1
+1|6|||||||51s 1 1 1
+1|6|42|||||8=asphalt|51x 1 1 1 1 1 1 1 1 1 3v9 -3v8 1 1 1
+1|5|2i||||||56g 1u 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 4m 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+21v|6|||||||5bw g 1 8z 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 4k6 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 5ks -5kt 5ks -5kt -1 -1 -1 5ks -5kt 5ku 1 -5kw -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+1|5|||||||5c6 5 66 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 -2c
+4zcy|5|||||||5og 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 6xo -6xn 1 1 1 1 1 1 1 1 1 1
+3nf|6|2a|b|||1||5tr -44h
+1|6|ci|||||8=concrete|6zl -1
+1|6||b|||1||5tt -1
+1|6|2a|||50|||5ts -44a 8 3 dtt -dts -2 dtv -du6 -1 du8 -dua -2 dud -due 44g
+6vtb|6|8s|||||8=asphalt|5tz 1
+1j|6|ck||||||5uc 1 1 1 -4 5
+ynp9|5||||50|||5ul 1 6xi -1 -6xg 1 1 1 6xc -6xb 6xa -1 -6x8 1 6x6 -1 -6x4 1 6x2 -6x1 6wz 1 -6wz 6wx -6ww 6wv -6wu we -wd 6ws -6wr 6wq -6wp e46 -77i -6wn 6wm -1 -1 -6wj 6wi -1 -6wg 1 6we -6wd 6wc -1 -6wa 1 1 6w7 -6w6 6w5 -6w4 1 6w2 -6w1 6w0 -6vz 1 6vx -6vw 6vv -6vu 1 6vs -6vr 6vq -6vp 1 6vn -6vm 6vl -6vk 6vj -6vi 6vh -6vg 6vf -1 -6vd 6vc -6vb 6va -1 -6v8 6v7 -6v6 6v5 -6v4 6v3 -6v2 1 6v0 -6uz 1 6ux -6uw 6uv -6xe
+4s|6||||50|||5vd o 1 6ol -6ok 1 6ok -6oj 1 6oj -6oi 1 1 6oh -6og 1 1 6of -6oe 1 1 1 1 1 1 6o9 1 -6o9 6oa -6o9 1 6o9 -6o8 1 6o8 -6o7 1 1 6o6 -6o5 6o6 -6o5 1 6o5 -6o4 1 6o4 -6o3 1 1 1 1 1 1 6ny -6nx 1 1 6nw -6nv 1 6nv -6nu 1 1 6nt -6ns 6nt -6ns 1 1 6nr 1 -6nr 1 6nr -6nq 1 6nq -6np 6nq -6np 6nq -6np 6nq -6np 1 1 6no -6nn 1 1 6nm -6nl 1 6nl -6nk 1 1 1 1 1 6ng -6nf 1 1 6ne -6nd 6ne -6nd 1 1 6nc -6nb 1 -4sq
+8s2j0|5|1q||||||f8w 2 -7wd 1 1 1 1 1 1 7w8 1 -7w8 7w9 -7w8 7w9 -9al 1 1 1 1 1 1 9ai -2 -9af 9ag -9af 1 1 1 9ae -9ad 1 9ad -9ac 1 9ah -9ag 1 1 9aa 1 1 -9ab
+u7n3|6|ah||||||5zp -1 9oj -9ok 9op -9oq -1 -1 d4e -d4f d4g 1 1 1 1 -d4l
+1|6|ca|||||8=concrete|601 -1 -1 -1 -1 -1 a0j -a0k -1 -1 -1 -1 -1
+2|6|cb||||||gjc -aj9 -1
+1|6|ce||||||fzx 1 1 1 1 1 1 -9zv -1 -1 -1
+1|6|cr||||||60h -4 -1 -1 -1 -1
+1|6|cr||||||60o -1 -1 -1 -1 -1 -1 -1
+1|6|cx||2|||8=asphalt|60t -1 -1 -1 -1
+1|6|cs||2|||8=asphalt|xi 53e -1 -1
+1|6|c9||||||ws 54h -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+1|6|d7||||||61c -1 -1
+1|6|d6|||||8=concrete|61f 9yy 1 -9z0 -1 5
+1|6|d3||||||61h drt -2 1 2
+2|6|d3||||||61r -1 -6 -3 8 -1 -1 -1 -1
+1|6|d4||||||g6r 1 1 1 1 -a4u -1 -1 a50 -1 -a50 -1 a50 -1 -a50 -1 -1 -1 -1 a
+1|6|d4||2|||8=asphalt|625 -1 -1 9y1 -9y2
+1|6|d8||2|||8=concrete|628 -1 -1
+2|6|dc||||||62n -3 -1 -1 -1 -1 -1 9xf 1 1 -9xi -5 1 1 1 1
+1|6|db||2|||8=asphalt|62q -1 -1 -1 -1 -1
+2|6|||||||62z -1 -1 -1 -1 -1 -1 -1 -1
+1|6|ci||||||63d -1 -1 9wi -9wj -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+1|6|52||||||63j -1 -1 -1 -1 -1
+1|6|50||||||647 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 b89 -b8a -1 -1 -1 -1 b8f -b8g -1 -1 -1 -1 -1 8iz -8j0 -1
+1|6|4z||||||64k -1 -10 z -1 -a 9 -1 -1 -1 -1 20c -20d -1 -1 -1
+1|6|e6||||||64r -1 -1 -1 -1 -1 -1
+1|6|dj||1||||654 -1 -1 -1 -1 -1 -1 -1 -1 -1 405 -406 -1 -1
+1|6|dp||||||659 -1 -1 -1 -1
+1|6|do||||||65k -1 -1 -d c -1 -1 -1 -1 -1 -1 -1
+3|6|ds||||||65z -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+1|6|2m||||||2tt 3ce -1 -1 -1 -1 -1 -1 -1
+2|6|du||2|||8=asphalt|66h -1 -1 -1 -1 -1 -1 -1 -1
+1|6|e4||||||66n -1 -1 9tr -9ts -1 -1 9tt -1
+1|6|e5||||||66r -20 1z -1 -1
+3|6|ea||||||66x -1 11t -11u -1 9tn 1 1 -9tq
+1|6|ep||||||678 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+1|6|et||||||67h -1 8ve -8vf -1 -1 -1 -1 -1 -1
+4|6|||||||67o -1 -1
+a|6|||||||687 -1 -1 8xr -8xs ci7 -ci8 8xs -8xt -1 -1 8 -9 -8 7 -1 -1 -1 -3 91q
+1|6|2x||||||68m -1 -1 -u -1 u -1 -1 8xg 1 -8xr 9 -1 -1 8xf -8xg -1 8xi -8xj -1 -1 -1
+2|6|3f||||||68s -1 -1 -1 8u1 -8u2 8x0 -8x1
+1|6|3h||||||112 57s -1
+2|6|3j||||||111 57w -1 8ts -8tt
+38phy|5|||||||6d8 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 766 -767 -1 -1 -1 -1 -1 -1 76e -76f -1 -1 76j -76k -1 -1 76l -76m -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+1|4|c||||||bsn 1 -5ei 1 1 1 1 1 1 1 1 1 1 1 1 1 5e6 -5e5 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 6yw -6yv 6yw -6yv 1 6yv -6yu 1 6yv -1 -6yt 1 1 6yt -6ys 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 3 1 1 1 1 1 1 1 1 1 1 1 1 1 -f g 1 1 -h i 1 1 1 -3mg
+2|5|||||||6lw -f 9qd -9qe -1 7ak -7al -1 9qg -9qh -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -bs br -1 57x -57y 57z -580 -1 -1 -1 588 -589 588 -589 588 -589 588 -589 588 -589 58e -58f -1 -1 -1 -1 -1 -1 58m -58n -1 58p -58q -1 -1 -1
+1|5|||||||6li 9pn -9pm 1 78j 5 -78n 1 78i 1 -78i 78k -78j 78l -3 -78h 1 1 78j -78i 1 9pz -9py 9px -9pw 9pv -9pu 7a2 -1 -7a0 79x -79w 1 7a1 -7a0 1 1 1 79l -79k 79l -79k -20 21 1 1 1 1 1 1 1 1 1 1 1 79l -79k 1 1 1 1 1 790 -78z c7j -c7i c74 -c73 aua -au9 -3a7
+1|5|||||||6py -36 1 1 1 1 1 1 1 9on -9om 9ol -9ok 1 1 1 1 9od -9oc 1 9od -1 -9ob 1 1 1 1 1 9m5 -9m4 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 9mc -9mb 1 1 9mt -9ms 1 1 1 1 1 1 1 1 9mc -1
+1|6|||||||6p4 -1 -1 98z -990 -1 -1 -1 -1 -1 98w -98x -1 -1 -1
+1|6|||||||6p7 -1 -1
+3|5|||||||6pj 9mk -9mj 9ox -3tz -5ux 1 9mj -9mi 5uu -5ut 9mg -9mf 1 1 1 5uo -5uy b 1 1 1 5uj -5ui 1 1 5uf -5ue 1 5uc 4ty -ao9 5ua -5u9 9j5 -9j4 5u7 -5u6 aoa -ao9 5u4 -5u3 1 5tz 1 1 -5u0 5tu 19t -73m 1 -u 74c 1 -74e -1 -1 -1 -4fo
+5nr3y|6|3u||||||6rf -1
+1|6|7||||||6rg -2 s
+1|6|2s||||||6rh -2 q
+1|6|e8||||||6rk -1 -1
+1|6|95||||||6rm -1 4
+1|6|94||||||6s0 3 -d -1 6nf -6ng -1
+1|6|di||||||6rv -1 6n9 -1 -1 -6n8 -1
+1|6|1l|||50|||6ry -1 -1 19
+1|6|7|||50|||6s1 -6 5 6n0 -6n1 7
+1|6|2s|||50|||6s5 -2 -1 12
+1|6|2t|||50|||g76 -2s7 -6mq -1 6mq -6mr -9 ccs -cck -1 -n m
+1|3||1|2|50||8=asphalt|7hk -p4 -1 6bq -1 -6bq 6bp -1 -6bp -1 6bn -1 -6bn d0m -d0n 1l5 a
+1|3||1|2|50||8=asphalt|6sr 6b2 -4qd 4qe -6b8 6b9 1 -6bb 6bc -6bd 6bg -6bh 6bi -6bj 6bo 1 1 -6br b1u -acp 5mn -5mm 5mn 1 4oq 11
+1|3||1r|||||6sy 1kl pr -ps -1kq 1kp pu -2ak 1l0 -1 -1l0 1kz -1l0 d0i -bfj bfh -bfi -1kz 6hl -4wn 4q5 -6au 1ko -1ky 1kx -1km
+1|3|1o|1||50|||d3r -1 -6au 1ki 4qb -6au 2d5 -2 -2d4 6kv -6kw f
+1|3|1o|1||50|||6ta 6a3 f -g -6aa 6ac -6ad -1 6ao -6ap -1
+1|6|1d|1|||||d3m 1
+1|3||1r|||||6tb 2cw c -d -2cw 2d6 4 -3 -2d8 2d6 6 -7 -2d6 2d5 9 -a -2d5 2d4 c -d -2cy 2cx 9 3x4 -3xe -2cx
+1|6|a7||||||6th 8nj -6hc -268 8ne 1 1 1 1 1 -6h9 -1
+1|6|8j|||||8=asphalt|6tn -1 -1 -1 -1 -1
+1|6|8w||2|||8=asphalt|6ty -1 -1 8nm -8nn 8no -8np 24h -1 -24h 24g -24h -1 8nt -8nu -1
+1|6|w|||||8=asphalt|6u0 1 1 8ny -8nx 1 8nv -8nu 8nt -8ns 1 1 1 1 1 8nm -8nl 24g 1 -2 6j4 -8ni 8nj -8ni 24b -24a 24b -24a 1 1 9bo -oc -1 -8na 1 8n8 -8n7 1 8n4 -8n3 8n4 -8n3 1 1 1 1 1 1 1 8mu -8mt 8ms -8mr 1 1 1 1 82w -82v 82u -82t 82s -82r 1 82p -82o 1 82m -82l 1 8nc -ku 1 -82i 8na -8n9 8n8 -8n7 1 1 8n4 -1 -8n2 8n1 -1 -8mz 8my -8mx 8mw -8mv 1 8mt -8ms 8mr -8mq 8mp -8mo 8mn -1 -8ml 1 8mj -8mi 1 1 1 8me -8md 8mc -1 -1 -8m9 8m8 -1 -8m6 1 24 -23 8mr -8mq 8mp -6jp 6jo -8mn 1 1
+15jf|5|||||||6wl 7n6 -7n7 -1 -1 -1 -1 -1 9hw -2 -9hv 9hw -9hx 9hz -9i0 -1 9hx 5 -9i3 9i4 -9i5 9hy -9hz 9i8 -9i9 9i8 -9i9 7pc -7pd 9i1 -9i2 -1 -1 -2vf
+1|5||||45|||6x9 -1 -1 7lw -1 -7lw -1 -1 7lx -1 -7lx 7lw -7lx -1 -1 7ly -7lz -1 -1 -1 7m1 -7m2 -5hm
+1|6|cm||2|||8=asphalt|6xc -1 3f -3g 225 -1yo 8km -6lx
+1|6|1o||||||1jf bjj -6 -65a -1 -1 65b -65c -1 65c -65d 65c -3zu -1 3zu -3 -3zs -1 3zu 1 -3zw -1 -1
+1|6|a2||||||6y0 -1 8kq 1 1 1 -8ku -1 20x -20y 8kx -8ky 8kz 1 1 -8l2 213 -214 213 -1 -213 -1 8l6 -8l7 8l8 -8l9 -1 8lb -8lc -1 8le -8lf -1 -1
+10fah|1|32|1|3|100||8=asphalt;;9=yes|g7 4b e44 -e3q e3s -ed7 ed9 -ed4 ed7 1 -ed6 -4 z4 -on -8t 98e 4h5 -cro crx -dri drt -663 -1 -4 d -1 65y -a -4hj -1nz -7
+i9v0|5||1|||||jd -1i
+1rbnh|6|ch|||||8=concrete|6yh -1
+5|6|a4||||||6yp -1 -1 -1
+c|6|d5||||||6yy -1
+b|6|a1||||||6z6 -1
+bp|6|7t|||||8=concrete|6za 1
+y|6|c5||||||6zj -1 7s2
+5z7n|6|ct||||||60x yp 5 -1 -1 -1 -1
+8|6|3b||||||6zs 1 1 -45x
+4|6|et||||||67f 8ve -82y 1
+b|6|54||||||10z 5yy
+z|6|bn||2|||8=concrete|xl 62g -1 -1 -1
+3|6|aw||||||4c8 2nw -1 -1
+1|6|at||||||xc 62w -1 -1 -1
+1|6|ar||||||wi 63s -1
+dqj9|6|6s|||||8=concrete|3d 6x9 -1 -1 -1 -1 -1
+1|6|c8||||||70q -1 -1 -1
+1|6|c8|||||8=asphalt|6xb 8o3 -8kl -1
+dmtb|5|17||||||1gu 5 e46 -e44 2 2 5k5 8jw -e3z e40 2 -1 -e3y 5k2 8jz -e40 e3z -8jz -5jy 3 1 2 1 7ho -7hn -1e4
+1|5|17|b|||1||1gs 2
+84|6|6m||||||70y -2 -1
+1|6|6m||||||3f 6xj -1
+by9v|6|ar||||||6vz 5g
+i|5|||||||74b -2k 7v0 1 1 1 3 -2 1 -7v6 7v8 -7v9 -1 -1 -1 -1 -1 -1 -1 -1 -1
+2|6|cd||||||71v -1 8jl -8jm -1
+1|6||p||||19=private|3a 6yn -1
+1|6|c7||||||71z -1
+1|6|c4||||||721 -1
+1|6|c3||||||724 8jj -8jk -1
+1|6|||||||727 -1 8ji 1 -8jk
+1|6|c2||||||72d -1 8jh -1 -1 -8jg 8jf -8jg -1 -1
+1|6|bz||||||72i 8jf -8jg -1 -1 -1
+1|6|||||||8zl -1 -1 -1
+6|6|be||||||72o -1 -1 -1
+5|6|bb||||||8yz -1w8 1wb -1wc 1wb -1wc
+4|6|b8||||||72u -1
+l|6|a2||||||72z -1 8e6 -3 -8e4 8e5 1 -8e7 -1
+1|6|9y||||||732 -1 -1
+p|6|9r||||||73e -1 -1 8dt 1 1 -8dw -1 1v5 1 -2 -1v5 -1 1va -1vb 1va -1vb -1 -1 -1
+c|6|9f||||||6tz 8nd -1 -3 -8ds 8dt 1 -8dv
+x|6|8o||||||2y 70n -1 -1 -1
+1|6|8k||||||6tk a5 -1 8dx -8dy -1
+4|5|||||||74o -j -1 7sl -7sm 7sl -7sm -1 7sm -7sn -1 -1 7so -7sp -1 -1 7sq -7sr -1 7sq -1 2 -4 1 -4 1 -7sm 7sn -7so
+4|6|7d||||||74o 7s2 -7sh 7sq -7sr -1 -1
+1|5|7s||||||74s -1 -1 -1 -1 7sc -7sd 7se 1 -7sg 7sh -7si 7sj -7sk -1 -1 7sn 1 -7sp 7sq 1 -7ss 7st 1 3 -2 1 -7sx 7sz -7t0 -1 7td -1 -7td 7ta 1 1 -3 -1 -7t9 7t8 -1 -7t8 7t7 -1 -1
+1|6|7n||||||74v -1 -1
+7|6|7m||||||2u fet -8cq -1
+3|6|7f||||||74z -1
+5|6|6t||||||2p f0o -1 -7yc
+2|6|6l||||||6to bd
+1|6|65||||||2n 72f
+1|6|5r||||||755 -1 7yn -7yo
+1|6|5o||||||757 -1
+h|6|5l||||||75a -1
+6|6|dr||||||2i 72t
+a|6|a5||||||2g 730 7yg 1 -7yi 7yg -7yh 7yg -7yh -1
+o|6|59||||||75j -1 810 -811
+e|6|55||||||75l 818 -1 -3 -2 1 2 1 3 -81a
+1|6|4y||||||75p -1 81g -81h 81j -1 -81j
+3|6|4m||||||123 e59 1 1 1 1 -81q
+e|6|4l||||||11y e5j 1 -81q -1
+3|6|4k||||||12f 63g -1 81p 1 -81r
+1|6|4j||||||761 -1 -1 -1 -1 -1
+3|6|4h||2|||8=asphalt|12s 63d -1 -1 -1
+b|6|3z||||||138 630 -1 -1
+1|6|3v||||||77m -18 -1 7zm -7zn -1 -1 -1
+i|6|k||||||f1j -7tp -1 7tp -7tq 80j -80k -1 80k -80l -1 -1 80m -1 -1 -80l 80k -80l 80k -80l 80k -80l 80j 1 -80l 80j -80k -1 -1 -1 80m -80n 80m -80n 80m -80n -1 -1 80n -1 -1 3 -4 -80l -1 80l -1 -80l -1 -1 -1 7rz -7s0 7rz -1 -7rz -1 -1 -1 -1 7s2 -7s3 7s2 -7s3 7s2 -7s3 -1 7s3 -7s4 7s3 -7s4 7s3 -1 -7s3 -1 7s3 -7s4 7s3 -7s4 7s3 -7s4 7s3 -7s4 7s3 -1 -7s3 7s2 -1 -1 -7s1 -1 7s1 -7s2 7s1 -7s2 -1
+9|6|3p||||||12q dyz -1 -1 4d -7y3 -1
+1|6|1r||||||787 -1 7y4 -7y5 7y4 -1 -7y4 7y3 -7y5 7y4 -7y3 -2 -1 -1 -1
+2|6|3m||||||78d 7u3 -1 -1
+2|6|3l||||||11q 66r 11r 6sb -7u3 7u4 -7u5
+5|6|eq||||||78l -1 -1 -1
+1|6|eq||||||102 68k -1
+1|6|eo||||||10b 68d -1
+2|6|e7||||||78t -1 -1 -1
+v|6|e2|||||8=concrete|zs 693
+9|6|dq||||||wd 6cm -1 -1 -1
+z|6|d3||||||61k -1
+s|6|cy||||||wz 6c5 -1 -1 -1
+2|6|cg||||||796 -1
+1|6|cf||||||798 -1
+1h|6|ae||||||79d -1 -1 boi 1 -bok
+5|6|a6||||||xq 6bp -1
+3|6|a2||||||fnb -8dv
+2|6|9t||||||79i -1
+2|6|9l||||||79k -1
+2|6|9i||||||79m -1
+2|6|9g||||||79o -1
+2|6|9a||||||79p es
+2|6|98||||||79r -1
+2|6|93||||||79t bnz -bo0 er -1
+19|6|5t||||||79y bn1 -bn2 bmq 1 1 1 1 1 1 1 -bmy
+1c|6|6z||||||th 6gi 82a -1 -1
+5|6|7e||||||sr 6hb -1 -1
+1|6|7h||||||7a5 -1 -1
+5|6|7i||||||7a9 -1 -1 -1 82c -1 -1 -1 -1 -1 -1 -1 -1
+c|6|7z||||||tb 6h2 -1 -1
+1|6|83||||||t2 6hc
+2|6|a3|||||8=concrete|7ag -1
+k|6|ap||||||7al -1 -1
+19|6|bw||||||7an -1
+2|6|bx||||||w8 6ei -1 -1
+h|6|c6||||||wh 6ed -1 -1 -1
+7|6|cm||||||7aw -1
+l|6|dm||||||7b1 4
+2|6|dm||||||wn 6ee -1 -1 8oe 1 -f2y
+2|6|dl||||||vx 6f8 -1 -1 -1
+e|6|dt||||||7b7 -1
+3m|6|40||||||10o 6ap -1 -1 -1 -1
+q|6|3n||||||12m 68u -1 -1
+1|6|3o||||||129 dzn -1 -7qc 7qb -1 -7qb 7qa -1 -1 -7q9
+d|6|3y||||||121 69l 7tk
+1|6|41||||||12o e4z -2i
+5|6|4v||||||f79 1 -7vk -1
+3|6|4w||2|||8=asphalt|7bw -1 -1 7vd -7ve
+4|6|4x||||||12y 690 7v4 -1 -7v4
+b|6|53||||||12b 69q -1 7ux -7uy
+3|6|57||||||12j 69j
+6|6|6k||||||2l f12 -1 -7ri 7rh -1 -1 -1 -1 -1
+8|6|1q||||||f8e -1 -7w0 -1 -1 -1 7w2 -7w3 -1 -1 -1 -1
+1|6|1q||||||7d3 7vg -7vz 7vy -1 -7vy 7vx -7vy
+c|6|7g||||||2t 7ak -1
+2|6|7p||||||7dh -1 -1 -1
+l|6|7u||||||2v 7ar -1 -1 -1 -1
+g|6|82||||||2x 7aq
+5|6|8h||||||7dy -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+f|6|8r||||||7e5 -1 -1 -1 -1 -1 -1
+i|6|9h|||||8=concrete|7e8 838 -1 -1 -1 -836 83a -83b
+l|6|9u||||||7ed -1 -1 -1
+1|6|9v||||||7eh -1 -1 -1
+6|6|a0||||||7ej -1
+1|6|a3||||||7em -1 -1
+1|6|a3||||||33 7bl -1
+m|6|as||||||35 7bo -1 821 -1 -4 -81x 81v 1 2 1 1 -821
+8|6|b7||||||37 7bo -1
+5|6|bm||||||38 7by 870 -871 870 -871 870 -1 -1 -86z 86y -1 -86y 86x -86y 86x -86y -1 -1 -1
+6|6|bt||||||7fd 863 -864 -1 868 -1 2 -3 -867 86b -86c 86d -86e -1
+j7p|5|||||||6v0 kk -1 -1 -1 7ih -7ii -1 -1 nn 1 1 6uw -6uv 6uw -6uv 1 1 6uu -6v1 8 6uu -6ut -a b -c d 6us -6ur -h 6v9 -6ur 1 1 -i -1 k 1 1 1 6um 1 -6um 1 -x6 7rs -6tz 6u0 -6u1 6u2 -6u3 6u4 -6u5 -1 6u7 -6u8 -1 6ua -6ub 6uc -6ud 6ue -6uf -1 -1 -9 8 -9 -1 9 6uk 2 -1 -6um -3 2 -3 -1 3
+1lv8f|6|bf||||||7ft -1 7db -7dc
+j|6|ax|||||8=concrete|7fv -1
+a|6|||||||s5 6o0 -1 8h0 -8h1 -1 -1 8h2 -8h3 -1
+2|6|ec||2|||8=asphalt|rt 6oe -1
+ub7e|6|8y||2|||8=asphalt|7ga 1 1 790 -78z 1 78w 1 -78w ack -aci -1
+1z9yg|5|||||||2d6 c95 -75t 1 75r -75q 75p -1 -1 -75m 1 75k -1 -75i 75h -75g 75f -75e 75d -1 -75b 75a -759 758 -757 756 -755 754 -753 1 751 -750 74z -74y 1 74w -74v 1 74t -74s 74r -74q 74p -74o 74n -74m 1
+16jvn|6|6e||2|||8=asphalt|7h8 -1 5sx -5sy
+2|6|2||||||da8 6iv -6fd -5wc 5t2 2 -1 -5t4 5sx -44e 44f -5sz 5t3 -3 -5t1 5t2 1 -5t4 -2 5vo -5vn
+1|9||1|1|50||8=asphalt|hvw 1zy -1zz -1 -1 -1 -1 -1 -1 -1 -k -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -acp -3 adt 2 1 1 1 1 206 -ce6
+1|9||1|1|50||8=asphalt|hu2 a -1a 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+2|6|bh||||||7i3 -1 -1 -1 -1 -1 -1 6o5 -6o6 8es 1 -8eu 8ev -8ew -1 -1 -2r9 2r8 -1 -2r6 b67 -8f2 -2qx -z0
+1|6|||||||e18 3r8 -1 -1 -aa1 a9z 1 -3 -9v8 5b1 -5pr 3 -4 -1 -1 -1 6ma -6mb -1 -1 -1
+1|6|||||||44p 4sf 8u1 -a8e e9 -ea -1 -1 -1 -1 ed -ee -1
+yh3p|6|3c||2|||8=asphalt|7iy -1 5ok -5ol 8dr -8ds 8dr -8ds
+2|6|3d||2|||8=asphalt|d7k -5ol 5oj 1 -5oj 3
+2|6|3g||2|||8=asphalt|7j3 1sp -1su 6 9
+2|6|3g||2|||8=asphalt|7jd -7 -1
+3|5|x||2|||8=asphalt|7jg -3 -1 -1 5o4 -5o5 -1 -1 -1 5op -5mf -7
+2|6|j||2|||8=asphalt|7ky -1g 1sb -1sc 5nz -5o0 -1 -1
+3|6|90||2|||8=asphalt|7kp -16
+1|6|91||2|||8=asphalt|7ko -14
+1|6|92||2|||8=asphalt|7kn -12
+3|6|8v||2|||8=asphalt|7k0 5pu -1 -1 -5pz
+5|6|9p||2|||8=asphalt|7jo -2
+3|6|9o||2|||8=asphalt|7kl -x
+5|6|9d||2|||8=asphalt|7ju -5
+2|6|||2|||8=asphalt|7ke -i -1 -1 -1 -1 -1 5q4 -5q5
+2|6|8t||2|||8=asphalt|7jv 2 a8a -4ip 4io -a85
+2|6|8u||2|||8=asphalt|7k1 5pk 2 -1 -5po
+2|6|8s||2|||8=asphalt|43g 964 -5pl 5pk d -5pw 1 2
+2|6|||2|||8=asphalt|7kw -r 3 -4 5pn -5po a82 -1 -4ie -5po -6
+1|6|9b||2|||8=asphalt|7kb 1 -4
+3|6|9k||2|||8=asphalt|7kt -i -1 a7p 1 -a7r a7s -4il -5oz
+4|6|9n||2|||8=asphalt|7kj -1 5ox -5ov 1 7
+2|6|9c||2|||8=asphalt|7kc a7r -a7q a7p -4il -5p3 2 -1
+1|6|||2|||8=asphalt|7ki -1 -1
+1|6|8z||2|||8=asphalt|7km 1 1 1 1 a78 -a77 -3he
+1|5|||2|||8=asphalt|7lb -7 -1 5ki h2 -h1 -5kk 5kl -5km 5kn -5ko 5kp -5kq 5kr -5ks -3hl 92e -5ku 5kv -5kw 5kx -5ky 5kz -5l0 5l1 -5l2 5l3 1 -5l5
+1|5||1|2|||8=asphalt|7lb -6 5ke -5kd 1 1 1 5k8 -5k7 8 1 5ju 3 -5hj
+1|5||1|2|||8=asphalt|7o9 5h6 -1 -5jt -1 -3 5k1 -5k2 -1 -1 -1 5k7 -5k8 -1
+1|6|ej||2|||8=asphalt|7ln -1
+1|6|5m||2|||8=asphalt|7lp -1
+2|6|eg||2|||8=asphalt|7lr -1
+2|6|6u||2|||8=asphalt|7lt -1
+1|6|eh||2|||8=asphalt|7lv -1
+1|6|7r||2|||8=asphalt|7lx -1
+1|6|ei||2|||8=asphalt|7m2 -2 -1 -1
+1|6|ef||2|||8=asphalt|7mv -18 2 2 2 2 2 5 -1
+1|6|dn||2|||8=asphalt|50i 2lo -1 -1 -1
+1|6|6o||2|||8=asphalt|7m8 -1
+1|6|4i||2|||8=asphalt|9bq -1ph
+1|6|6y||2|||8=asphalt|7mb -1
+1|6|6x||2|||8=asphalt|7mc 1 2
+1|6|6w||2|||8=asphalt|7mh -3 2
+1|6|6v||2|||8=asphalt|7mp -e 6 1
+1|6|||||||7nj -6
+1|6|60||2|||8=asphalt|7mj 1 1 1 3 -2 1
+1|6|85||2|||8=asphalt|7ms -1 -1 -3
+1|6|21||2|||8=asphalt|50j 2m9 1 5ki -5lf -4 w -10 1q2 -1ow -m 1i
+1|5|||||||7np 1
+1|6|ee||2|||8=asphalt|7mx -1 -1 -1 -c v
+1|6|bd||2|||8=asphalt|7n1 -2 -1 2
+1|5|||||||44d 3je
+1|6|bc||2|||8=asphalt|7nr -q -5
+1|5|||||||7ns -3jc
+2|5||1|2||||7na 9a 4 -a -3s2
+1|5|h|1|2|||8=asphalt|d64 -5i9 -2 -1 -1 -1 -8 5hf -5hg 5hk -5hx 5hw -5hk 5hn -5ho 5hq -5hr -1 -1 5hy 1 -2 -5i7 11
+1|5|h|1|2|||8=asphalt|7o0 -x 5i4 1 -5hx 8 1 5hm -5hl 5hj -5hi 5hd -5hu 5hx -5hf 5hb -5ha 1 -3jc 3 3je 5i5 -5i3 cgv
+1|5||1r|1|||8=asphalt|7ob 5h1 -5hf 1 1 1 1 9 -8 1 1 1 1 5jj -5ji 5 -4 1 2
+4komk|5|||||||7pw 26 -1 480 -49s e 15 -9 g -1u k 17 -l 17 -1p -8 19 -1a 14 1 -1i 1 29 -c -2 -j e -i 10 -p -5 -y 1l -1s -e -9 s -l z -1b 2b -z s -x -j l -i j -16 11 -2 -a m -q -a 1r -q -t f 4 j z -1g k r -10 d -f -r v -7 13 1 7 -28 1y -e -17 -h 29 -2b 12 -c -y 25 -20 1q -1o 2b -2c 2e -2l 1m -1p 1r -1p 2p -2k g 17 -b -x 12 -3 1r -3 2 -8 -6 1 f -b 5 7 -8 -7 b -e 4 1 -6 d -4 1
+ys|5|1h||||||7to -l 2 5 -2 6 -7 a -5 7 -f b 5 3 -5 -9 7 6 5 -e -2 a -f j 1
+3r4ff|12||1|||||7tx 1 1 1
+p7e|6|||||||7uf -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -6h1
+js6j|4|2b||2|||8=asphalt|486 b5i -b5j b8c -f32 f31 2aa -dim -2 -d -1 -4 b8r 2ae -hb2 3j h7i -hdl egn 1 -ayy et b -3rz 3ru 4 1kc -1kd -3rj 15w 2j4
+3|4|||||||h6 h8x -dhx
+5|6|4o||||||49y b5l -2 1 -f2l s 17q 8ew
+4|6|4t||||||m6 -b ey9 -f4g -2k
+8u4t|9||1|1|50||8=asphalt|45b 3pv 1 1 1 1 1
+27a|5||1|2|||8=asphalt|44h 3rs -1 -1 -7 x -r -3ru 3sb -i t -u -3ru 3rt -1 -1
+3|5||1|||||7w1 9 1 8 -7 1 f -6 -8 d 57p -581 1 1 1 -3ry
+3|5||1|||||7wn -1 a -b -9b
+2|5|||2||||7na -1 -1 5iq -5ir -1 m
+3|5||1|||||7wo 1 1 1
+2|5||1|||||7ws 1 1 1 1
+1eagh|9||1|3|||2=merge_to_right/none/none;;17=Jalan Lubok Pulau;Tanjong Maya;Telisai|e33 3 -65x 65w -65v 1 65t -65s 1 1
+1|9|||||||7y7 1
+1|9||1|1||||7y8 1 1 64g -64f 1 -7mu
+1|9||1|||||9lm -1n4 -1 -1 -1 -1 -1 69o -69t
+1|6|||||||7y7 c 1 1 1 1 1 1 1 1j -7dq
+1|6|||||||3ug 44k 1 1 1 1 1 1 1 1 1 1 9of -9oe
+1|9||1|1|||17=Lebuhraya Tutong-Telisai|7zb 1 1 1 1 1 1lz
+1|9||1|1|||17=Jalan Lubok Pulau|7zn -1 -1 -1 -1 -1 -1 -6
+1|6|a5||||||3ud 45l 1 1 1 1
+4j6|6|9n||||||3ug 44d 1 -44d 44e 1 1 -44f 1 44f 1 -44f 1 446 -7nd 7m9 15 -14 1 1 1 1 1 1 1 1 1 1 69w -69v 1 1 1 1 1 1 1 1
+2eq|5|5u||||||805 1 ax0 -awz 64f -64e 6f2 -1
+2iej|2||1|||||80f -1
+6|2||1|||||80e 5pg -1 -3li 3lh -8 1 -4 -cy7
+4|1|32|1|2|100||8=asphalt;;9=yes|80e 5pp -3 1 -9ck 5qn -4 1 1 -9cp -2 -1j
+7wi7|6|cr||||||60h -1 -1 -1
+1|6|9v||||||4cv 1 1 1 1 1 1
+1|6|9v||||||4d1 1 b -a bbg -bbf 1 1 bbc -1 -1 -1 -1 -1
+1|6|9v||||||4ch 1 1
+1|6|6l||||||1si -1 -3 -b
+1|6|7a||||||1yg e05 -96 -dsv e1q -e2e -i
+1|6|c5||||||20h -5
+1|6|c5||||||20x -g
+1|6|||||||1st -2 -1 5 4 3 6 4 5 2
+1|6|34||||||1y5 c 8 8 a 3 3 1 -3 -5 -a -5 -5
+1|6|13||||||1vb 6 dvt -dvo -7 -1 -1 dvw -dw4 5
+1|6|7c||||||1w1 -1i -2 -2
+1|6|2l||||||f1 3r 2v 8lm -8o4 7i3 1
+1|6|||||||m5 -1f -6a 50 14 -a -59
+1|6|7z||||||7ab 8n8 -8n9 82c -1 -1 -1
+1|5||||||8=asphalt|gg haf -2al -1 -64s 64r -eye h8z -1 -hd2
+2|5|||||||ep eas -8 9 -2 -e7u -46 u
+1|6|6a||||||na e4i -e5f
+1|6|6a||||||mp e52 -e4h
+4|6|||||||7ik -1 -1 5qm -5qn 5ph -5pi a9v -9va -em
+1|6|46|||||8=asphalt|43y tw eul -euk 1
+1|6|||||||jsn -ev4 eur -eup 1
+1|6|6x||2|||8=asphalt|7mf 8a2 -8a3
+1adt6|6|||||||80n -5 50x -50y -1
+1|6|||||||80n -1 -1 -1 -1
+e1f|6|d0|||||8=asphalt|81o -1 -1 -1 -1 -1 -1 -1
+3|6|5d||||||81t -1 -1
+2|6|69||||||82u -1 -1 -5 4 -5 4 -1 -1
+3pn|6|7j||||||85v -w -1 -1 -7 6 -7 6 -1 -1 -1 -1
+1|6|e0||||||85b -1 -1 -1 -1 -4 3 -4 -1 4 -1
+1|6|dv||||||a6j -20m -1 -1 -v u -1 -i h -1 -f e -b -1 b -c b -1 -1 -5 4 -5 4 -1 -1
+1|6|61||||||a52 1 1 1 1 1 1 1 1 1 1 1 1 -d e 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 4g7 -4g6 4g7 -4g6 4g7 -4g6 1 4g6 -6gb 6gc -6gd -1 -1 -1 -1 -1 -1 6gk -dn0
+1|6|5z||||||z9 775 -1 -1 -1 -1 -1 -1m 1l -1
+a9y|6|||||||1e3 6sx
+1|6|||||||fyn 1 1 1 -7rk -1 -1 6d2 1 1 -6d5
+1|6|||||||87j -1
+1|6|||||||87m 5lh -5lj
+1|6|||||||1bq chl -1 -5lp
+1|6|||||||1bn 6w8 -4 -1 4 -5 4 -1
+1|6|||||||883 -1 -1 -1 -1 -1 5l3 -1 -1 -1 -1 -1
+1|6|||||||88d -1 -1 -1 -1 -4 3 -4 3 -1
+1|6|||||||88g -1 -1 7q8
+1|6|||||||89e -1 -1 -1 -t s -1 -o n -o -1 o -1 -1 -1 -h -1 h -1 -1 -1 -1 -1 -9 8 -9 8 -6 5 -1 -1 -1 -1
+1|6|||||||1cy d7p -6b3 -1 -4 3 6b6 -6b7
+1|6|||||||89s -1 -4 -1 4 -5 4 -1
+1|6|||||||8a5 -a -1 -1 aot -1 -1 -1 -1 -1
+1|6|||||||89w 5hq -1 -1 -1 -1 -1
+1|4|2m||2|||8=asphalt|8a7 -5jn -6 a87 -a89 a88 -a8c -2 a8d -a8e -5 a8i -a8j -2 a8k -1 -a8i 4 a8d -a8c 1 a8a -a87 b1z -b1x bug -bue 2 3 2 3
+1|4|2m|b|2||1|8=asphalt|8a6 1
+1|6|d5||||||8ad -1 -1 6vs 1 -6vu -1 j
+1|6|es||||||8al 6vh -6vi -1 -1 -1 -1 -1 -1
+1|6|1r||||||f65 -6vc -1 -1 -1 -1 -b a 6vd -6ve -1
+1|6|1r||||||690 8t1 -7tp -1 7tp -7tq -1 7y2 -4c -1 -7tq 7tp h -7u7
+1|6|9j||||||7d7 y5 -1 2 -3 4 1 1
+1|6|1q||||||7d1 yu -1 -1 -1 -4 3 -4 -1 4 -1
+1|6|||||||8cp amv 1 -amx -1 -h g -h -1 h -1 -b a -b -1 b -1 -7 6 -1 -1 -b a -1 -1
+qd|6|5l||||||1iw 6u0 529 1 1 -52a 52d -1 -1 -52a 52e -52d 52c -52b 52d 1 -52d 52e 1 -52e 52f -52e
+1|6|3r||||||8d9 -1 -1 -1 -1 6fh -1 -6fh 6fg 3
+2mi|6|bf||||||1i5 6w1 -a -1 a -b a -1 -5 4 -5 4 -1 -1
+40c|6|||||||361 58q -1 -e d -e d -1 -8 7 -8 -1 8 -1 -1 -1 -1 -1
+1|6|||||||8eu -1 -1
+4|4||b|||1||8ey -1
+1|4|28||||||3ku -2 aov -aox -4 -4 55f -55i aoj -aor -a ap2 -ap4 4v3
+1|6|v||||||8fk -1 -1 -1 -1 -1 -1 -1 -1 960 -961 -1 -1 -1 -1 -1 -1 -1 -1 -1
+1|6|dd||||||8g5 -1 -1 5tm -5tn -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 7jh -7ji -1
+2|6|8i||||||8g8 -1
+1|3||b|2|65|1||8ga -1
+1|6|co||||||8ir -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 4zk -4zl 4zm 1 -4zo -4xc 4xb 8p -8q -1 -1 8r -8s -1 -1 -1 -1 -1 -1 -1 -1 8z -90 8z -90 -1 -1 -1 -v u -1 -1 -1 -s r -1 -1 -1 -1 -1 -1 -i h
+2|6|bo||||||8kp -1q -1 -1 -1
+1|6|bp||||||8kr -1m -1 -1 -1 -1 -1
+1|6|dh||||||8jj -1 -1 -1 -1 -1 -1 -1 -1 -1
+2|6|dg||||||8k7 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -d 1 b -1 -1 -1 6a -6b -1 -1 -1 -1 -1 6l -1 -1 -6k 6j -1 5 1 1 1 1 1 1 1
+4|6|15||||||3m0 4z8 5k -5l -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 4vx -4vy -1 -1x 1w -1 -1 -1 -1q 1p -1 -1 -1o 1n -1o 1n -1 -1 -1 -1 -1l 1k -1 -1 -1
+5in4|6|||||||8ra -4p -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+1|6|1v||||||3es 5b9 -1 -1 -1
+1|6|cn||||||8qk -1
+1|6|bq||||||8qs -4 3 -4
+1|6|z||||||8mn 5 -1 -1 -1 -1 w 1 1 1 1 1 1 1 1 1 1 4rs -4rr 4rx -4rw 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 27 -1 -1 -1 -1 -1 -4o 4n -1 -1 -5l -1 5l -5m 5l -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -54h
+1|6|a8||||||3mn 55i -m -1 m -n -1 7 -1 -1 i -j i -1 -b a -b -1 b -1 -1 -1 -1 -1 -1 -1 -1
+2|6|73||||||8sj -1 -1 -1 -1 -1 h
+1|6|72||||||8t3 8ym 1 5 1 -8yu 8ym -8yn -1 8yu -8yv -1 -1 4nd -4ne -1 -1 -1 -1 -1 -1 -1 -1 -1 5g1 -1 -5g1 -1 -1
+3|6|18||2|||3=left;right|3oc 54w -54y 6f4 45i -akq 15m -15r 170 9dw -9e7 58p 1 -6fu 55j -1 -55l 1
+1vx|6|3r||||||8tg -1
+1|6|3s||||||8tm -1 4l -4m -4 3 -1 -1
+1|6|d1||||||8u8 -1 -1 -1 -1 -1 -9 8 -1 -1 -1 -1 -1 -1 -1
+1|6|||||||8ue -1 -1 -1 -1 -1
+1|6|cy||||||8uw -1 -1 -1 -1 -1 -1 -1 -1 -f e -1 -1 -1 -1 -1 -5l3
+1|3||b|||1||8ux 1
+1|3|||||||4kw cxc -ei5 3 ei0 -2 -ehh 9 3 7 egw -egd 9 3 1mx -1ms 6 1jo -1jc 2 1 1jk -1je 2 1jj -1ji 2 2 8 c 5 4 7 6 5 3 edi -2 -ed5 ed2 -4 -8mu
+1|6|||||||8v5 -1 -1 -1 -1 -1
+1|6|||||||8vr -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+1ac|6||1|||||8x1 1 1 1
+1|6|||||||8x8 -1 -1 -1
+2|6|4d|||||8=asphalt|8xa -2 1
+1|6|||||||51w 1 3vh
+1|6|4g|||||8=asphalt|44b 4t5
+1|6|||||||8xi 1 -2
+1|6|||||||51a 3w9
+2|6|||||||8xt -1 -1 -3wf 3we
+1|6|||||||8xz -d c -1 -8 -1 8 -9 8 -1 -a 9
+2|6|||||||8y1 -3wz
+1|6|44|||||8=asphalt|8y2 -3x2
+1|6|||||||51g 3wp -1 -1
+h0v|6|bh||||||6ud 24b -1 -1 -1 -1 -1
+1|6|bb|b|||1||8z0 -1
+1|6|bb||||||72s 1w8
+1|6|bu||2||||8zl 8xq -8y8
+5|6|bu||2||||39 fin -2 1 -8jb 1wx -1wy 1x3 -1
+30z|6|||||||90s -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -4wv
+1|6|||||||922 -f -1 -1 -1 -1 8a2 -8a3 8a2 -8a3 89z -8am m -n m -1 -1 -1 -1 -1 -1 -1 -a 9 -a -1 a -1 -a 9 -1 -1 8ak -8al -1 -1
+1|6|||||||92o -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 89o -89p 89o -89p -1 -1 -1 -1 89s -89t -1n -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+1|6||1|||||93a -1 -1 5
+1|6||1|||||93d -1 -1
+1|6|1l||2|50||8=asphalt|6t5 2al -1 -1 -1 jy -jz 4b3 -4b4 -1 4b4 -4b5 -1 4b5 -4b6 4b5 -4b6 4b5 -4b6 4b5 -4b6 -1
+2|6|||||||94a -1 -1 -1 -1 -1 -1 4bf -4bg 4bf -4bg -1 -1 -1 -1 4bm -4bn -1 -1 4bq -4br -1 -1 -1 -7k7
+16j|6||p||||19=private|94l 1 -8yl
+1|6||p||||19=private|94n 5ri -5ro 1 1 1 5rk -5rj
+1|6||p||||19=private|94f -4 a
+1|6||p||||19=private|61 8yf -1 -1 -1 -1
+53q|6|a||||||95i 3dh -3di 3dh -3di 3dh -3di 3dh -3di -1 3di -3dj 3di -3dj 3di -3dj 3di -3dj -1 761 -3si -3dk -1 -1 -1 781 -782 781 -3si 3sh -781 768 -3qp -3fk 73v -1 -73v 3fk -3fl -1 -1 -1
+sdj1|4|1h||2|||8=asphalt|16w bb1 -8bj 8bk -8bl 8bm -c9j c9k -8bo -1 -2py b1o -cay caz 1 1 l -k -cam cao 3e1 -3e0 -2 -c9p c9s h -g -c9e c9g 1 b -d -car cau 1 1 1 -2d -1 -1 -1 -1 -1 -c7z c85 1 1 1 1 -c7y
+glj|6|2|1|||||7h9 1oq -2 1
+1|6|2|1|||||960 1 -1os
+1|6|||||||7hi 1
+1|3|1o|1|2|||8=asphalt|96b -8 3x7 -3x5
+1|3|1o|1|2|||8=asphalt|965 3x6 -3x7 e
+4q3x|6|||||||4yq 881 -402 -1
+1|6|4f|||||8=asphalt|96u -1
+1|6|6n||||||8t9 dn 51t -51u
+1ca|6|5u||||||972 avc -avd -1 9qd -9qe -1 -1
+2|6|4||||||979 -1 -1 -1 -1 -1
+4roz|4|2p||||||6ib -46 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 75o -4a0 49z -4a0 -1 4a0 -1 -4a0 -1 4a0 -4a1 -1 4a1 -n m -1 -4a0 49z -1 -49z 49y -1 -1 -3 -49u 49v 1 -49x 49t 1 -49v 49t -1 -49t 49s -49t 49q 1 1 -49t 49p -49q 49r -2 -49q -1 49q -49r -1 49q -49r -1 49r -49s -1 -1 awa -awb 49u -49v -1 -1 49w -49x 49w 6mk -awh awi 1 -awk -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 8ha -8hb 8hc -8hd -1 -1 -1 -1 -1
+1|5|||||||5ig 2d 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 2k 1 1 1 1 1 1 78i -78h 1 1 1 1 1 1 1 1 1 1 1 1 1 53 -52
+1|5|||||||2wi -2 -2 h6b -h6a h69 -h67 h66 -2 1 -h63 1 1 1 1 6cn 1
+1|3|1k||2|65|||3ck 66i 98f 1 -1aw -e3g 65x
+1|6|||||||99a -1 -1 -1 -1 -1 -1 -1 -1 -1
+3cm|9||1||||17=Kuala Belait; Seria; Labi; Telisai; Tanjong Maya|9aw -3 2 -3 2
+1|9||1|||||9b3 -3 -2 4 -5 2 2
+1|9||1|||||9b7 -2 1 -2 6
+1|9||1|||||9ba -2 3 -2 3
+1|5||||50|||21b 5 2 5 h f9b -f8r 5 y n 11
+9ewi|7|||||||9bg -1 -1
+1|7|c0||||||9be 64t -64u -8ui 8up -8ts
+157s8|6|dw|||||8=asphalt|9bp 6ku -6kx
+1|6|e1|||||8=asphalt|9br -4
+1|6|dx|||||8=asphalt|9bl 3
+1|6|dv|||||8=asphalt|7oe 1na 3 -2 -1si
+bg|6|94|||||8=asphalt|9bm 6kw -6kv -2 -1n5
+1bn|6|9q||2|||8=asphalt|7jo -1
+1|6|9m||2|||8=asphalt|7ks -6
+1|6|9e||2|||8=asphalt|7k8 5ph -1 -5ph -1
+1|6||||||8=asphalt|9bt -1
+1|6|3e||2|||8=asphalt|7j3 -1 -1
+2vs|6|4a||2|||8=asphalt|43j 92z -1 2w -95t fsy -6po 6q5 -fte ft1 3 -ft1 ft6 -6pz -936 1
+1cz|6|4e|||||8=asphalt|9bu -57g
+2nt|6|8l|||||8=asphalt|1m8 2 47l -1 -47h -c
+5mu|6|cv|||||8=asphalt|1m9 2mq 2 -2n1
+1|6|5f||2|||8=asphalt|fo 6b -7q 6m5 7pm -7pl 1 7pj -d1v d1x -d21 d22 -d28
+1|6|4r|||||8=asphalt|a08 -1 5jr -f4f 62 eye -ey8 ey9 -f5a f5b -f13 ffz -fcr
+1|6|2g||2|||8=asphalt|1nu d29 -d2c -6 2jx anb -d7g -4 5d2 -5d8 5da -1 7ui -d7v d7w -d7y d7z -d84
+2|6|5d||||||9bx 2
+dgqd|6|64||||||9ci -1 -1 -1 2tg
+5bzn0|9|||2|||8=asphalt;;9=yes;;19=yes;;20=yes|v7 9 -1 -6 5 -3 2 egm 1 1 -ejf
+1|1|32|1|2|||8=asphalt;;9=yes;;19=yes|9ek 47k -dk8
+1|1|32|1|2|100||8=asphalt;;9=yes;;19=yes|9ej -92g yu 6kq -7jo d7d -d74 d6t 6w -2k -dbc dax -cx8 4 3 -dr dq 5
+1|1|32|1|3|||2=slight_left/through/through;;8=asphalt;;9=yes;;19=yes|9ei -92e
+1|1|32|1|3|100||2=through/through/reverse;;8=asphalt;;9=yes;;19=yes|e0p -d9o -p1 op d9s -d9i d9l -d9o d9p -4dn 8 -9l5 dzn -96d 4s2 -d 4dg -4dm -1 4dm -dyd dyb -4e0 1 4dw -4dv
+1|9||1|2|||8=asphalt|460 9g6 -3ia -5xu 5xs -1 3ia -dk7
+1|9||1|1|50||8=asphalt|46i 9f4 -9f1 -1 -1 9f2 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+1|9||1|1|50||8=asphalt|45t 5xw -5xy -3 5y2 -5y4 9fa -3h5 3h4 -9fd 5ya -5yb 2 9fe -9fd
+1|9||1|1|||8=asphalt|45k 3 2 9gk -1 2 -9gi
+1|9||1|1|50||8=asphalt|7vb 1 1 1 1 1 1 1 1
+1|9||1|1|||8=asphalt|7vj 1 1 1 1
+1|9||1|1|50||8=asphalt|465 -2 9gb -9gh 9gi -9gl 9gm -9gq 9gr -9gw 9gx -9h2
+1|9||1|1|50||8=asphalt|45g 9h3 -9h5 9h6 -9h7 9h8 -9hb -1
+1|2|||2|70||8=asphalt;;9=yes;;19=yes|1t a2r -9cw
+2befy|4|||||||2d7 71g 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 20n -20m 1 1 1 1 1 1 1 1 1 1 20d -20c 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1zx -1zw 1 1 1tx -1tw 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+2k33v|1|30|1|2|100||8=asphalt;;9=yes;;17=Tutong;;19=yes;;20=yes|a0 8vn -94r 94x -1 -92a 929 -94w 1a0 83m 2v -9gi eu4 5 -erk erh -eu7 -1 16x -16y 98 -2 -2 -6b -2u 2v -2w -1 2y 8ze 2 -8zf 66 -96 ftb -6qt -50k bra -fsv 2o hrh -gnq -16t d3q 4ko 5
+b|1|30|1|2|100||8=asphalt;;9=yes;;17=Muara;;19=yes;;20=yes|933 -7vs -1 ghp -hju hjw 2 -1 -hjw hjy -ghj 3 em8 -bra bqw -fob fos -6qt -8xy 8xz -8xy 8xs -8xr 1 1 1 4h -4g 4i 2 -4j 8za -1 -8z8 1 j -i 1 1 eph -epg eph -3 -arn 5dz -9bp 158 7uv 1 -903 1 2 -1 8zz -8zx 4a
+49itt|4|y||2|45||0=1;;1=1;;8=paved|3x6 93e -3ho 3hn -93e 5lq 7tz -7u0 -1 -1 7u5 -7u6 -1 -5ln 5lm -5ln 5lm -1 -1 -1 -1 -1 -5li 5lh -5li 5lg 1 -5lk 5li -5lh 5lg -1 -5le -2hl
+1|4|2z|b|2|30|1||9iy -1 -5lr
+2|4|y||2|45||0=1;;1=1;;8=asphalt|1e0 hqr -9mi -841 842 -838 83a -1 -82x
+3|4|8||2|60||0=1;;1=1;;8=asphalt|86f 6d9 -7n0 34v -jw -2l0 7n2 1 -7n4 -1 -5i2 8n1 -jw -82d 8ma -8n8 83c -845 d68 -6cv -6ri 82b -1as 1at -82e 82f -84a 6zd 14y -14z 150 -845 846 -83l 83m -153 -6yu 83z -1 -155 -1
+5ugw|3|1k||2|65|||9j4 -65n ajv 4x4 xd -gdu ajl -3xj 3z8 3hb -e1z m akg 2 7 -i -ajh akc -ajw gb8 -gay bei -yw -afi 5 9 9jr -1 6qp -g8x cej -cec ceb -cea 4 6qu 76d -8 6 -dww cdz -cdw cdy -cdv cdu -cdq 7 7
+1|3||b|2|45|1||9j3 -65o 65p
+1|3|2j||2|60||0=1;;1=1|3s8 aoe -1 -4w1 -5sa du6 -9mb -47u 5sa -5s9 ao8 -ao7 ao6 -ao5 1
+1|9||1|1|||2=merge_to_right/none/none;;8=asphalt;;17=Lebuhraya Tutong-Telisai|3tt 5qu 4hp -4ho 9 -8
+1|1|32|1|3|100||2=slight_left/through/through;;8=asphalt;;9=yes;;19=yes|9kr -5qv
+1|1|32|1|2|100||2=through/through;;8=asphalt;;9=yes;;19=yes|3tw a8k -4hr
+9jhw|9||1|1|||17=Tutong;Bandar Seri Begawan|e27 -4h7 1 4ha -1 -1 -1 -4h6 1 3 1
+3|9||1||||17=Bukit Udal|e1x -1 -4fd 1 4fb -4fa 4f9 -4f8 -c
+2|3||1||||17=Bukit Udal|e0e -4dp 1 4f3 -4f2 1 -4
+3|3||1|3|||2=merge_to_right/none/none|9mo d 1 1 1 4en 1
+1|5||1|||||e1o -4eh 1 4eh -4eg -c
+3|5||1|||||9mx d 4eg -4ef 1 1
+tytq|6|ai||2|||8=asphalt|93p ju
+6e|6|aj||2|||8=asphalt|9nj 1 3ra -3ol 3ok -3oj -2 -1 -1 -1 -1 3or -3os 3ou -1 -3ou -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+o2u8|5|||||||9nv -1 2t1 -2t2 2t3 -2t4 2t5 1 -2t7 2t8 -2t9 2ta 1 1 1 -2te 2tf -2tg
+n|5|5a||||||9o9 2sw 1 -2sy -c b 2t0 -2t1 2t2 1 -2t4 2t5 1 -2t7 2t8 -2t9 2ta -2tb -1 -1 2te -2tf 2tg -2th 2ti -2tj
+3sofh|6|||||||9od 282 1 1 -283 284 1 -284 27e -bnu
+1|6|2k||||||7z bnw 1 -27g
+38you|6|ax||2|||8=asphalt|93p ks n
+2|6|b6||2|||8=asphalt|9oo 9
+4|6|b3||2|||8=asphalt|9ok -1 g
+3|6|b4||2|||8=asphalt|9om -1 d
+2|6|b2||2|||8=asphalt|9p4 -1 -3 2 -1 -2 -1 n -o -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+4|6|az||2|||8=asphalt|9p9 -1
+3|6|b0||2|||8=asphalt|9pb -1
+1|6|ay||2|||8=asphalt|9p4 1 3pl 1 -3pl -m 2 -4 p f -d 2 9 -1 -1 -1
+2|6|b5||2|||8=asphalt|9pn -1 -a -p y
+1557l|6|||2|||8=asphalt|6t6 2wi 7
+2|6|an||2|||8=asphalt|9px 8
+2|6|am||2|||8=asphalt|9pw a
+1|6|al||2|||8=asphalt|9pu d
+3|6|ak||2|||8=asphalt|9pt f
+o8i8|6|5n||||||1ix 87f -1
+1|3|1o||2|50||8=asphalt|9qd -87k -1 -1 -1 -1 -1 -1 -1 87s -1d5 -6uo -1 -1 -1 bjr -bjs -1 -1 -1 -1 -1 -1 -1 -1 6vj -6vl bk1 -bk3 -6 -1 -3 6wc 4nw -bka bkb -bk8 1 bk5 -4nu 4nt -bk7 -2 bk5 -bk6 -1 -1 bk9 1 -bkb -1 bkd -bke bka -cp9
+1|3|1o|b|2||1|8=asphalt|1iu 87j
+3|6|5i||||||1it 87o -1
+2|6|58||||||1iq bjk 1 -3bp -1 -1 3bs -3bt 3bu -3bv
+1|6|bh||||||1i5 6vo 4oe -1 -1 -3bg -1 -1
+3rjho|5|||||||9qv p 1 -p q 1 1 -r s 1 1 1 1 1 1 1 1 -z 244 -234 1 1 1 -12 13 1 1 -14 15 1 1 -16 17 1 22s -22r 22q -1 -22o -19 1a 1 1 1 1 -1d 23v -22h 1 22f -23t 1f 1 1 1 1 1 -1j 1k 1 1 225 -224 1 -1n 1o 1 1 21z -21y 1 1 1 1 1 -1v 1w 1 1 1 1 1 21m -1 -1 -23k 21 1 21h -21g -22 23 1 21d -1 -21b 1 1 1 1 -28 29 1 1 1 -2b 2c 211 -210 1 20y -23b 2e 20w -1 -20u 1 1 20r -1 -20p 1 -2i 2j 1 1 20k -20j 20i -20h 20g -20f 1 1 1 -2q 231 -1 -1 -208 1 206 -1 -1 -1 -1 -201 1 1 1 1zx -1 -1zv 1 -2x 2y 1 1 1 1 1 1 1 1 -35 36 1 1 1 1 1 -3a 3b 1 -3b 3c 1 1 -3d 3q 1 1 1 1 1 1 -i j 1 1 1 1 1 -n o 1 1 1 1 1 1 1 1 1 -w x 1 1 1 -z 10 1 1 1 1 1 1 1 1 -17 18 1 -18 19 1 1 -1a 1b 1 1 -1c 1d 1 1 1 -1f 1g 1 1 1 1 1 -1k 1l 1 1 -1m 1n 1 1 1 -1p 1q 1x7 -1x6 -5xn
+d|5|1i||||||9y8 b -a b 1 1 1 20c -20p e -d 22z -22l 1 22l -22z f 1 -f g 1 1 1 -i 22y -22f 22c -22b 22f -22e -k l 1 1 1 1 1 1 1 -r s 1 21k -21j 1 223 -222 -v w 1 1 1 21z -21y 1 1 1 21w -22y 13 1 1 1 1 1 1 1 1
+2lups|6|eb||||||9zy 1
+1|1|32|1|2|100||8=asphalt;;9=yes;;19=yes|9lh -9j7 e12 -65v -d 6aw -6au -1 665 -e29 e20 l -k -crx -px -k6 cg 7j e3u -3 -enp eno -eis eiq -enl enj -e2q -c7 eer -eb7 eb5 -e77 e74 -eb1 eaz -en5
+1|1|32|1|2|100||8=asphalt;;9=yes;;19=yes|7zn 2 -1 1lr -9a3 ds8 -4i7 -1 -3 -99w 99f 4hn -4ho
+1|1|32|1|3|100||2=slight_left/through/through;;8=asphalt;;9=yes;;19=yes|bx 5 dqg -4gr -1 -99l 99s 1 2 -1 3 -1 -9a5 9a8 4gl -4gg 4ge -q -4fp -9ae 9ag 1 4e0 3c -4hb 4e0 -4dp
+1|1|32|1|3|100||2=through/through/reverse;;8=asphalt;;9=yes;;19=yes|23 9k3 4gg -4gf 4gh -4gj 4fu -dzv 9jz 4gi -4gp 4go -4gp -1 -9jp 9jn 1 4gq -626 61u a -4hd 3 1 -9j2 9ik 6 -1 -1 -1 -9im 9j3 1 3 4i7 -e1d e1b -2 1 -63m 1 63j -63m 1 -7xm e10 -65n 65s 1 -4hy
+1|1|32|1|3|100||2=merge_to_right/through/through;;8=asphalt;;9=yes;;19=yes|9mn 4dr -4d9 -5uw a9j -dpx 9b0
+un8t2|9|eu|1|||||a03 4mm -4ml 1 1
+1|1|32|1|3|100||2=slight_left/through/through;;8=asphalt;;9=yes;;19=yes|7xe 6 -1 -7m3 7m2 2b -1 -1 -1 1lq -1lt
+hqdoy|5|1m||||||3gv dox -9b4 -4dq 4dr 1 -4do 4dp -4dn 4do -4de 6
+1|5|1m||||||a2a -1 -6md 4 3 4ee -4ec 4ed -4eb 4ec -4ea 4eb -4e8 4e9 -4e6 4e7 -4dy 6lk -27l -4ds
+1|5|1m|b|||1||3fn 6mn
+3|1|32|1|3|100||2=slight_left/through/through;;8=asphalt;;9=yes;;19=yes|9kp a73
+3na|1|32|1|2|100||2=through/through;;8=asphalt;;9=yes;;19=yes|9mv 1 -9aw -2 9b1 4dn -d9r d9o -d9j d9i -d9r -3 da2
+1|3|n|||60|||a31 1 -6d3 154 -15d 9r3 -9rd -5 -1 -9 6e2 1 3dq -9rz 6ea -6ec -2 6ef -6eh 9s6 -9s8 -2 6em -6eq 9sf 1 -3dp -6ez 6f0 -6f2 -2 -2 -1 -2 6fa -6fl -7 9tg -9ti 9sv -9sx 9tl -9tn -1 9tp -9tq -1 9ts -9tu e4g -e4h 566 -567 9tx 1 -9u0 -3 -1 9u5 -9u6 -1 -2 56i 4ns -9uc 56l -56n 9uf -9uh -2 55j 1 1 1 -55r 55s 3 -1 -1 -55x -2 -2 4z9 -4za -4 9v2 -9v5 -1 9v7 -9v8 9v9 -9va -7 9vi -9vq -2 4uy -4v0 556 -558 -1 558 -55a -1 -1 -4 -2 9w8 -9w9 9wa -9wd -2 9wh -1 -9wk 9wm -9wo -4 9wt -9wx 9x1 -9x3 9x4 -9x7 9x8 -9xa -2 -2 4yy -4z0 9xh -1m -9vy -9 -1 -1 -2 -2 4zj -4zl -1 4zo -4zp 4zo -4zp -3 -4 -3 50y -511 -2 -1 -2 -8 -a -4 -5 -4 -2 -3 -4 -1 -3 -2 9zx
+1|3|n|b|1|20|1||3q6 6cv
+1|3|2v||2|80||4=left;through|3nk -3 6g0 -6g2 -2 e22 -854 855 -856 -2 1 -5x1 5wz -1 -5x2 5x1 -1 -5x3 amp -5u6 -4so 4s3 -4s5 5x9 -153 -4s8 5xa -151 150 -5xb 4sc -4se dyk -818 -u5 8vb -dyl 5xe -5xf dyk -3 -813 80y -dyd 53d -53f 5xg -5xh 5xg 80w -dyf dyh -1lt -ccu dyh -1ll 1lj -6 -dyi 5xx -5ya 4uk -4uz 5yo -5yu 5yt -5yx aos -aou 4vf
+142n1|1|32|1|2|100||8=asphalt;;9=yes;;19=yes|46g -2vi 83m
+1|1|32|1|3|100||3=slight_left/through/through;;8=asphalt;;9=yes;;19=yes|1aw 2vk
+1|1|32|1|2|||8=asphalt;;9=yes;;19=yes|c4 9re 3 -p2
+1|1|32|1|3|100||2=through/through/right;;8=asphalt;;9=yes|rl 1 1 -7 cym -cyk 78x
+1|1|31|1|2|100||8=asphalt;;9=yes|qk czk -cys 792
+1|1|31|1|3|100||2=slight_left/through/through;;8=asphalt;;9=yes|qd czs -3lp -9dw
+1|2|||2|70||8=asphalt;;9=no;;19=yes|d0u -2vw -242 50p 4pq -9qg -1 -7cu mm 1 elr -2uu 2uv -7vm 9qj -4q5 35i 1kh -4pn -2wm -7w1 1 -10w 1x brj 2uu 5 -3 -1 -eml 8v5 -8uq 8up -a2k hp9 -gi0 3 -5 gi3 -hp7 hp8 -ghy 2r1 -2r4 1 8v8 -9v5 10b g -x -zv
+3w1d0|6||1|||||85y 6h2 1 -4gi
+1|6||1|||||a6j 4gj 1 -4gl
+e1x|5|||||||28u 807 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+1|6|||||||aa9 -14 n -1 -1 -k j -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+hea0|6|||||||aau -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 b4
+3|5|||||||aly -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 of -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -4m
+5gq|5|||||||aob -c -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+1|5|||||||ap2 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 95q a
+1|5|||||||jts -1 6 6 -1 -7 a -g -94f -1 -1 -1 -1 -1 -1 -1 2e
+1|4|||||||ape 4l -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 8c -8d -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 8z -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 6n -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 6d -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+1|5|||||||api -5 -1 -1 4r
+1|5|||||||jtu 2 a -d -5 -91j -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 92a -92b -1 -1 -1 -1 -1 -1 -1 92f -92g -1 -1 -1 -1 -1 -1 -1 -1 -1 -2a 29 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+1fs|5|||||||b3h -1 -1 -1 5om -5on -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+t8|4|||||||b6h -1 -1 -1 -1 -1 -1 8n -8o -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1op
+1|4||b|||1||b6i -1
+1|5|||||||bex -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+1g|6|||||||bf8 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+ms|3||||65||8=paved|cn1 -8k -b9g bhz -bi2 bhn e -1 -bi2 bi1 -bi3 -3 bi5 -1 -bi9 bi8 -bi9 4 -2 -3 -8 -3 2 2 i0w -6bw -bon 2 3 boh -bof 7 bo7 -bo3 bo2 -bnz 4pa -4p9 bnx -bnz -4 bo2 -1 -bo5 bo4 -11 -bnh boh -bon bom -boq bop -bow -1 -1 box -boz boy -bp2 bla -1 -bla bl9 -bla bl9 -1 -bla i1j -6ga -blb bla -bld -3 -2 blh -bli blh -blk blj -1 -bln blm -bll 1 2 blu -d -ble f2q -3hd -blh blg -bld f2t -1 -f2o bl8 -bl6 bl5 -bl4 2 bl1 -bl0 bkz 3hh -f2e bkw -1 -1 -bks bkr -bkn 1 1 2 b bqq -bqm bql -bqn -9 bqv -bqt bqs -bqm bql -1 -bq7 bq6 -1 -bpt bps -bpo bpn y -bqe bqg -1 -bqd
+4hs|4||||||8=paved|h7z -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -5ne
+1|4||||||8=paved|bi4 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+1|4||b|||1|8=paved|bi5 -1
+1|4||||||8=paved|bin -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+1|4||b|||1|8=paved|bio -1
 1|4||b|||1|8=paved|bjt -1
-1|4||b|||1|8=paved|bky -1
-2|4||||||8=paved|bkx -1 8mv -8mw -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
-4sqn|4||||||8=paved|bla 5ri -1 13 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -5s8
-2|4||||||8=paved|bl6 5rb -1 -1 -1 -1 -1 -1 -1 -1 -1 -5r3
-1|4|||||||bm4 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
-1|4||b|||1|8=paved|bl5 -1
-2|4||||||8=paved|bl8 5s8 -1 -1 -1 -1 -1 -l -1 -1 -1 -1 -1 -1 -1 -1 -5rb
-ts|4|||||||bll -1 -1 -1 -1 -1 -1 -1 -1 -1 4vs -4qx -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
-1|4||b|||1||blm -1
-1|4||b|||1||bm5 -1
-tu|5|1y||||||2xx 7 q 8 6 6 j h m 8 7 9 a 9 j h7d -h7a 3 65j
-1zu|4|||||||bmh -1 -1 -1 -1 -1 -1 73 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
-1|4||b|||1||bmi -1
-1|4|||||||bno -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
-1|4||b|||1||bnp -1
-2|4|||||||bnx -1 -1 -1 -1 -1 -1 -1 -1
-2|4||b|||1||bny -1
-2|4|||||||bp2 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
-4|4||b|||1||bp3 -1
-3|4|||||||bpi -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
-2|4||b|||1||bpj -1
-3|4|||||||bpt -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
-2|4||b|||1||bpu -1
-ql|4|||||||bql -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 37 1 1 1 1 1 1 1 1 1 1 1 1
-1|4||b|||1||bqm -1
-1|4|||||||bso -1 -1 -1 -1 -1 -1 -1 -1 -1
-1|4||b|||1||bsp -1
-1|4|||||||bse -1 -1 -1 -1 -1 -1 -1 -1
-1|4||b|||1||bsf -1
-1|4|||||||bs5 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
-1|4||b|||1||bs6 -1
-1|4|||||||brd -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
-1|4||b|||1||bre -1
-mc|4||b|||1||btr 1
-412|3|1h||2|||8=asphalt|970 -38w 73q -3uv 3uw -ct6 ct7 -3uy 3uz 1 -3v2 1 3v2 -3v4 3v8 -3 2 -1 -cu1 yu
-bg4|4|1h|b|||1||bxc -bow
-2|4|1h||||||8t c89 -2 1 -c9p c9r 1 3 -1 -1 -c9d c9g 1 1 2 -1 -car cau -1 -cah caj -2so 2sp -2so -9gz c9o -2sh -9gr c99 2 -1 -cam 9ih 2st 5 -1 -1 -1 -1 -cav cb0 5 -1 -1 -1 -1 -cbp f cbf 1 1 1 -6x 1 2 -1 2 1 -c34 c36 1 -2 -c2r c2v 1 1 -c4w c4t 4 5q9 -5q8 5q9 1 -5q9 1 1 1 1 2 1 -c4q c4r -3 4 1 -c39 c3a 1 -c5q c5r 1 1 1 -c3l c3m 1 1 1 1 1 1 1 -c67 c3w 2c 1 -c4s c4t -2zq 2zr -c4d c4e -2zr 2 2zq -2zr -96l c6d -c61 c62 -2zr 2zs 1 -2zs 2zt -c4j 94r 2zt 1 3lv -3lu -2zt -94d 94c 2zv -2zs -1 4 2zq -c4y c4z -2zq 6ye -3yn -c4j c4k -2zv 2zw -2zv 6yf -3yj -c5z c60 1 1 1 1 1 1 1 -c5r c5s 1 1 1 1 1 1 1 1 -c52 c53 1 1 1 1 1 -c4u c4v 1 -c67 c68 1 1 1 -c5v c5w 1 1 1 1 -c6p c6q 1 1 -c6b c6c 1 -c7p c7q 1 1 1 1 -c7f c7g 1 1 1 1 1 1 1 1 1 -c5o c5q 1 1 1 -c88 by3 1 1 1 -bwl bwm 1 -bw6 bw7 2 -1 -bwy bx3 -1 -1 -1 -bwj bwn 1 1 2 -1 -by4 by6 1 1 -bxs 963 n -o 2tb -2tc -952 bwu -2rm 2rn -2ro -94s 94r 3 -4 n -96q bxu -2r3 2r4 -bxe bxf 1 -by6 971 1 2r5 -bxq bxr -bz0 bz1 -2r6 2r7 -2r6 3 2r4 -2r5 -1 2r7 1a -9yg 9x7 -2r4 2r5 -2r6 2r7 -byv byw -2r6 -96s bxz -2r0 -1 -1 3 -96j 96e -1 2 5 2qz -2qx -a 9 -97z byy -2qx 2qy -byj 97m 2qy -2qw 2qx -2qy 3 -1 4 2qt -2qu -1 3 2qt -2qs 1 -1f -974 973 1h 2qr 1 -2qr 2qy -bz4 987 2qz -9y4 9y3 -2qx 2qz 1 -2qz 2r0 -bxm bxn -2r0 2r1 1 -3d -btz bxd 2 -1 -bzd bzf 1 5 -1 -1 -1 -2r8 2r7 5 f -bzl 969 1 3 -1 -1 c -9 1 -94v bxn -2sr 2ss -2sm -1 2so -c04 c05 -2sq -957 bs5 -2mz 2n0 1 1 -bum buo -2n5 2n4 -2n5 2na -3 -bt7 bt8 1 -2lv 2lx 1 -bsv bsx 1 -9td 9uu 1 1 1 -bw4 bw5 -1j 18p -18q 18j -17j 1 -21p 20r -20q 20s 8 -bsw btl 2 -1 2 3 -1 -1 -bud buh -1 -btz bu1 4 -3 2 -1 -bvi 7je 461 -1 -2 -bov bow 3z -1zt 1vx -bo0 9s4 -9ui btm -20s 6c8 -8gy 8gz -4ce 1au -1 -1d2 -bp0 bp3 1 1 1 t -n -1 -4 3 -2 1 4
-7|6|||||||bxx -1 -1 -1 -1 -1 -1 -1 -1
-2|5|||||||c03 4bk 1 1 1 1 1 1 1 -4cn -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
-3|5|||||||c03 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
-4|6|||||||c0s -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
-3|6|||||||c15 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
-6r6|5|96||||||c1o -1
-2|5|7c||||||c1q -1
-1|5|||||||c1y -1 -1 -1 -1 -1 -1 -1
-2|5|12||||||c2e -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
-2i1|5|||||||c4u -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 3u -3v
-4rd|5|1h||||||c79 -1 -1 -1 -1 -1 -1 -1
-2|6|8o||||||c7f -1 -1 -1 -1 -1
-8us|6|||||||c7p -1 -1 -1 -1 -1 -1 -1 -1 -1
-2sa|6|5j||||||cag -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
-1|6|5i||||||cbo -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1j 1i -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
-1k5|5|||||||cg4 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 9i -9j -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
-8uv|6|||||||cjt -1 -1 -1 -1 -1 d
-1|6|||||||ck8 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -2 1
-1|6|||||||ckr -1 -1 -1 -1 -3 2 -1 -2 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
-1|6|||||||cmc -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
-1ad|5|||||||cmy -1 -1 -1 -1 -1 -1 -1 -1 3uk -3ul -1 -1 -1
-1|6|||||||cn8 4w5 -4w6 -1 -1 -1 -1 -1 -1 -1 -1 h
-1|6|||||||cns -1 -1 -1
-3i6|5|||||||cpv -e -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
-1|5|||||||cq6 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
-1|5|||||||cqf -1 -1 -1 -1 -1 -1 -1 -1
-1|3||b|||1|8=paved|153 blk
-1|3||||||8=paved|cr7 1 -2 -blm bll -1 -bll -1 blk 1 -blm blk -bll blk -bll blk -1 -bll blk -1 -bli blh -blj bli -1 -1 -1a -bk7 blg -blh 1jd a23 -bli 1je -1ji bll -1 -bll
-1|3||b|||1|8=paved|15l blm
-1|3||||65||8=paved|16k -1 -1 -1 bcw -bcx -1 bcx -bcy -1 bcy -bcz bcy -bd3 -6 bd8 -bda bd9 -bdb bmb -bmc bmb -1 -bm6 bm5 -bm3 bm2 -blz 1 blx -1 -blt bls -1 -blp -1 blp -1 -blq blp -blt bls -1 -bls blr -blw blv -bly blx -1 -blx blw -blx -1 blx -bly blx -1 -blx blw -1 -blw blv -1 -1 -1 -blt bls -blt blq 1 -2 3 -5 1 -2 -bln -1
-18w|5|||||||cuf -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
-fg|5|||||||cwm -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
-5i7h|6|||||||d1t -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
-863|6|||||||d29 -1 -1 -1 -1 -1
-3c9|6|||||||d2r -1 -1 -1
-2|6|||||||d3p -1 -1 -1 -1 -1
-1|6|||||||d3r tp -tq
-2|6|||||||d3y -6 5 -1 -1 -1 -1
-2|6|||||||d46 -1 -1 -1 -1 -1 -1
-1|6|||||||d4b -1 -1 -1 -1
-2|3|1k||2|65||8=asphalt|d4i -97g 975 t5 1 -t1 -4vw 99k -3kq 3ko -3kn 3kl -2 -g3c 6u0 3 4vt -4vs -6we cl0 -sv -bsp g5y -3kh -5oi 4ux -4up -6xa 6xb -6xc y1 5zh 5no -cl9 cla -5nf 3 auj -4ex c -dc1 6w4 -6ua 6v7 7le -1 -16e -dcg dcf -1 16f -1zq -b5f b4z -5ks d -6z1 6z0 6e2 -tv -5k8 5k9 -5ka 5k8 -5k9 -6yr dvx -duy dux -6uh 6uj -3
-1|3|1k|b||45|1|8=asphalt|d4h 1
-bgmm|6|||||||2b8 atn 2y3 -2y4 -1
-1|6|||||||d4y 2yf -1 -2yf -1 64i -1 -1 -1 -1 -1 -1
-1|6|||||||d50 -1
-6p|5|||||||d55 -1
-3|6|||||||195 6sl -1 -1 -1
-22j|1|30|1|2|100||2=slight_left;through/through;;8=asphalt;;9=yes|p8 cyu -cyy -d 3 8 d5z -d5y d5w -d67 d65 -d68 d66 -d5q d5o -d5i d5g c -e -d61 d5z -d4w d4u -d5l cz1 -cy4 9
-1|1|30|1b|2|100|1|2=slight_left;through/through;;8=asphalt;;9=yes|d5o -1
-1|1|30|1b|2|100|1|8=asphalt;;9=yes|d5m 3
-1|1|30|1|2|100||8=asphalt;;9=yes|q3 -b cy8 -cz1 cyp 6y -d4q d4s -d5q d5s e -c -d5g d5i -d5h d5j -d5n d5p -d5s d5u -d63 d65 -d67 c 3 -e -9 -6
-3ba|11||1|||||d6u -5 1 1
-3|11||1|||||d6t -1 2
-2|11||1|||||d7g -1 -1 -1 -1 -1 -1
-2|6|1d|||50|||d7j -3 -6ef 2mk -2ml -14 2yw -2xt -1
-2|6|1d|1|||||d7j -2 -406
-64v|6|||||||c35 16y
-3|6|1h||||||da5 -1
-1|6|1h||||||c1m 18m -1 -1
-1|6|||||||dac -1 -1 -1
-115|6|||||||dal -1
-1|6|||||||dau -8bx
-3|6|||||||daw -1
-1|6|||||||db1 -1 -1 -1 -1
-3|6|||||||db3 -1
-7|6|||||||43b 97t
-2|6|||||||dba -1
-2|6||1|||||dbq -1 -1 -1 -1 -5me
-2|6||1|||||dbl -1 -1 -1 -1 9
-1|6|||||||dbt -1
-f2f|6|||||||dby -1 -1 -1 -1
-1|6|||||||dcz -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
-1|6|||||||7if 5up -1 -1 -1
-1|6|||||||dd6 -1
-1|6|||||||dd8 -1
-1|6|||||||dda 6p8 -6p9
-27v|6|6e||2|||8=asphalt|7h2 60l s -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -614
-3|6|2|||||8=unpaved|977 avd -1 k q -6q0 -5wf 5wi -1 -1 -5wi -1 5wm 1 1 4 -1
-1|6|||||||dee 19
-1|6|8d||||||dfj -x
-1|6|86||2|||8=asphalt|deq -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 18 1 1 1 1 1 -g h 1 1
-1|6|||||||dg7 -11 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
-1|6|89||2|||8=asphalt|dfi -b 15
-1|6|8c||||||dgd -15 c
-1|6|87||2|||8=asphalt|dgg -13 -2 -1 -1 3
-1|6|84||||||dfg -1 -1 h -1k
-1|6|8f||||||dfz o
-1|6|||||||dgo -o
-1|6|88||||||dfr -5 -1 -1 -1 -1 -1 q
-1|6|8e||||||dgp -j -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
-1|6|8b||||||dh7 -i -1 -1 -1 -1 -1 -14 13 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
-1|6|||||||dgq j -1 -1 -1 -1 -1
-1|6|dx||2|||8=asphalt|dh4 -1 -1 -1 -1
-1|6|dz||2|||8=asphalt|dh0 -1 -1 -1 -1 -1 n
-1|6|dy||2|||8=asphalt|dhc -l a
-1|6|dv||2|||8=asphalt|dhd -j -1 7 -8
-1|6|||||||dhl -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -k
-1|6|||||||dhw -a
-1|6|||||||di6 8
-1|6|6f||2|||8=asphalt|di5 -44 3m
-1|6|6h||2|||8=asphalt|di1 4k3 -4ke
-1|6|6i||2|||8=asphalt|dho g
-1|6|6g||||||7h1 613 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -60m
-6qo|6|||||||djn -1 -1 -1 -1 -1
-1|6|||||||8pk -12 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
-1|6|cn||||||8i0 -i h -1 51r -51s -1 51u -51v 51w -51x -1 51z -520 -1 525 -3 -523 -1 525 -526 -1 -1 529 -52a -1
-1|6|cy||||||dk5 -1 -1 -1 -1 -1 -1 -1 -1
-1|6|95||||||dke -1 -1 -1 -1 -1 -1 -1
-1|6|bp||||||8rm 4sx -1 -1 -1 -1
-1|6|||||||dkn -1 -1 -1
-1|6|1w||||||dko -a2t
-1|3|n|||60|||3h5 -7 -1 -2 -3 -5 -3 -2 -g -2 -3 -5 -4 -4 -2 -4 -4 -6 -4 -8 -2 -2 -4 -4 -3 -1 -1 -3 -1 -2 -1 -5 -3 -a -3 -2 -3 -5 -4 -2 -3 -2 -4 -2 -e -c
-1|3|n|b||60|1||dlk -a4f
-5k6|1|31|1|2|100||2=through/through;;8=asphalt;;9=yes;;19=yes|dmu -cbw -1 -z1 93r
-1|1|31|1b|2|100|1|2=through/through;;8=asphalt;;9=yes;;19=yes|dmt 1
-1|1|31|1b|3|100|1|2=through/through/reverse;;8=asphalt;;9=yes;;19=yes|dmv 1
-1|1|31|1|3|100||2=through/through/reverse;;8=asphalt;;9=yes;;19=yes|1w 1 192 cbw
-1|9||1|||||dn8 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
-1|9||1|||||dnm -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -cx6
-1|9||1|||||do0 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
-1|9||1|||||dof -1 -1 -1 -1 4e3
-1|9||1|||||i2h -4e0 1 1 1 1 1
-1|9||1|1|50||8=asphalt|doz -1 -1 -1 -1 -1 1o
-1|9||1b|1|50|1|8=asphalt|dp0 -1
-1|9||1|2|50||8=asphalt|dqi -a -1 2 -9l8 7
-2|5||1|||||dqs -5 -1 -1 -1
-1|5||1|||||dqr -1 -1 -1 4
-1|5|||||||dqt -1
-1|5||1|||||dra -9 -1 -1 -1 -1 -1 -1 -1
-1|5||1|||||dr9 -1 -1 -1 -1 -1 -1 -1 8
-1|5|||||||drz -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
-1|6|||||||ds6 -1 -1 -1 -1 -1 -1
-1|6|9h||||||dsi -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
-1|6|||||||dsk -1
-1|6|||||||dsn -3 2 -1
-1|6|||||||dsz -1 -1 -1 -1 -1 -1 -1 54e -54f 54e -54f -1 54i 1 -4 -54g
-1|1|30|1|2|100||2=slight_left;through/through;;8=asphalt;;9=yes|duj -3 -d4i d4f -d45 d43 -d4b d49 -d4g cxt 6k -d42 d41 -1 -1 -d41
-1|1|30|1b|2|100|1|2=slight_left;through/through;;8=asphalt;;9=yes|q6 d4c -d4h d4i
-1|1|30|1b|2|100|1|8=asphalt;;9=yes|duk -d48 d45 -d4e
-1|1|30|1|2|100||8=asphalt;;9=yes|81e -7a8 -11 9fj 3oe -d48 9fs 1 -9fs d4f -3 -6k -cxd d3y -d41 d45 -d41 d43 -d4f d4g 5
-er|6|||||||1c9 ciw 1
-2|6|||||||dv9 -1 -1
-8|6|||||||8av 5kh
-2|6|||||||1c3 6yw -1 -1 -1 -1
-6|6|||||||2r2 b4k -1 -1
-2|6|||||||dvp -1 2 -3
-2|6|||||||dvv -1 -1 -1 -1 -1
-2|6|||||||dvz -1 st -1 -st -1
-1|6|||||||dw2 -1 -1
-1|4|2l||2|||8=asphalt|dw3 -b5i by1 -by0 1 b5h -b5g 3 1 3 4 2 2 bxk -bxj bxk -bxm -4 -1 -1 b4t -b4v -1 -3 bxz -by0 -5
-3|4|2l|b|2||1|8=asphalt|2qj b5k
-2|6|||||||2re b4u -1 -1 -1
-5|5|||||||2rj b56 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
-8|6|||||||dx5 -1 -1 -1 -1 -1
-8|6|||||||1c8 cl1
-9|6|||||||dxg -1 -1
-2|6|||||||d4v 2y4 ec -2jt -1
-2|6|||||||29y bnl
-1|6|||||||dxp -1 -1 -1 -1 -1
-2ph|6|||||||dxw -9x2
-1|6||b|||1||dxx -1
-1|6|||||||dy8 -1 -9
-2|6|||||||dyf -1
-1|6|||||||dyj -1 -1 -1
-1|6|||||||dym -1 -1
-1|5|||||||dyq -1 -1 -1
-1|5|||||||dyz -1 -1 -1 -1 -1 -1 -1 -1
-1|6|||||||dz3 -1 -1 -1
-1|5|||2|50||8=gravel;;10=no;;19=yes;;20=yes|196 -r cqy -cra crb -cr0 t -15 2 1 -c 13 -n -3 o -h cr2 1
-1|5|||||||dzg -4 -1 -1 -1 -1 -1 -1 -1 -1
-n5|4|9||||||9fr -1 -9x 7f4 1 -f6j 7rf 7f1 1 -1xr 1 1xn 1 -f6u 7rs 5hc -d7p d7o 1xp -7e8 3hl 3wm -1 41 -43 -f5k 7rh -2 7e6 -7eu -7rr 7se 7e5 -8d5 3 6fm -6fn 6fo 1xe -f5c d7z 1xc -1 -8d1 8cz 1 -f5q f5o -7dn 7dl 1 -2 -1 -70 -85r 8cq -8cp 6fn -d9h
-4bc|6|||||||dzq -1 -1 -1 -1
-1|6|||||||dzt -1 -1
-1|6|||||||dzy -1
-1|6|||||||3en alh -1 -1 -1 -1 -1
-3|6|||||||e0e -1 -1 -1 -1 -1 -1
-1|6|||||||e18 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 5x5 1 1 1 1 1 1
-1|6|||||||e1g -1 -1 -1 -1 -1 -1 -1
-1|6|||||||e35 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
-1|6|||||||e3a -1 -1 -1 -1
-1|6|||||||e3k -2 -1 -1 -1 -1 -1 3ie -1 -3ie 3i9 -3ia
-1|6|||||||e3l -1
-1|6|||||||3f5 aom -1 -1 -1 -1 -1
-1|6|||||||e45 -b -1 b -1 -1 -7 6 -1 -1 -1 -1 -1
-cwmm|6||1|||||e4v -1 -1 -1 -1 -1 -1 -1 g
-1|6||1|||||e54 -1 -1 -1 -1 -1 -1 -1 -1
-1|5|||||||e62 -1 -1 -1 -1 -1 -1 -1
-503|1|31|1|2|100||2=through/through;;8=asphalt;;9=yes;;19=yes|qf -ez -2 dt5 -de0 dec -6mm 6mn -dte -1 dbc
-7|1|31|1b|2|100|1|2=through/through;;8=asphalt;;9=yes;;19=yes|e4m -de7
-5|1|31|1b|3|100|1|2=through/through/reverse;;8=asphalt;;9=yes;;19=yes|qh de4
-6|1|31|1|3|100||2=through/through/reverse;;8=asphalt;;9=yes;;19=yes|dmw -dky op de0 -de5 de2 -ddy -on oi
-7|5|||||||e7x -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
-2|5|||||||e7n -2 -1 -1
-1|5|||||||e8d -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
-4|6|||||||e8e 1 1 1
-1|6|||||||4q2 1 1 1 1 2 1 1 1
-4|5|||||||4q2 9jv -1 -1 -1 -1 -9jh 9jg -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
-5|6|bi||||||ea5 -1 -1 -1 -1 -1 -1 -1
-1|6|bx||||||ea7 -1
-2|6|7q||||||eal -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
-3|5|7q||||||ebl -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -10 z -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -2e 2d -1 -1 -1 -1
-1|5|||||||ebv -1 -1 -1 -1 -1
-41x|6|bz||||||ec6 -1 -1 -1 -1 -1 -1 -1 -1
-1|6|5|b|||1||3pn amn
-1|6|5||||||3qn -1 au9 1 -5 -auf aul 1 -auv auw -auz am6 -ama amb -amd -2 amg -amj amk -amm
-2|6|ae||||||edc -1 -1 -1 -1
-1|6|as||||||edg -1 -1 -1
-1|6|1m||||||4p8 1 1 1 1 1 1
-3je|6|7z||||||edq -1 -1 -1
-1|6|7p||||||ee4 -1 -1 -1 1qg -1qh -1 -1 -1 -1 -1 -8 7 -1 -1 -1
-1|6|81||||||eed -1 -1 4o8 2 -1 -4oa -1 -1 -1 -1 -1
-1|6|83||||||eeu -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
-1|6|6z||||||eey -1 -1 -1
-1|6|7n||||||ef9 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
-1|6|1n||||||egl -1 -1 -1 -1 -1 3b3 -3b4 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -m l -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
-1|6|1m||||||egu -1 -1 -1 -1
-1|5|5o||||||ehk -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -aml
-1|6|70||||||ei2 -1 -1 -1 -1 -1
-1|6|71||||||iwa -4e7 4e6 -1 -1 -1 -1 -1 -1 -f31
-1|6|74||||||eia 5lr 1 -2 -2c6 2c9 -5lu -1 -1 -1 -1 -1
-1|6|er||||||ej1 -1 -1 -1 -1 -1
-1|6|||||||eje -1 -1 -1 -1 -1 -1 -1
-1|6|d5||||||ejn -1 -1 -1 -1 -1 c -d -1 -1
-1|6|||||||ejp -1
-1|6|d5||||||ekb -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -8 7 -1 -1
-1|6|5u||||||eks -1
-568|5|||||||1f7 d7d -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
-1|6|||||||en2 -6fo
-2|6|||||||8ag -1
-1|6|||||||ep0 -1 -1 -1 -1 -1 -1 -1 -1
-1|6|||||||ep4 -4 3 -1 -1
-1|6|||||||ep9 -1 -1 -1 -1
-rp5|4|25|b|||1||eph -ctr cts
-1|4|25|||50|||219 ff7 -fg4 -8 -8 -f -h -15 -9 -e ct1 -cta -j -j ctk
-3gt|6|50||||||eqg -8mv
-1|1|2z|1b|2|100|1|8=asphalt;;9=yes;;17=Muara|erc -dg7
-1|1|2z|1|2|100||8=asphalt;;9=yes;;17=Muara|fqr -7ns 7nq -7np 7nn -7np 7nn -7no -81b fr5 -1 -e26 e24 -e23 2 -1p0 1p2 2 e1v -e1t 2 -1p7 fqu 1 -3 -fqr epp -dga dg6 2
-1|1|2z|1|2|100||8=asphalt;;9=yes;;17=Tutong|ag egv -eh4 eh6 -ehg fik -fht fhw -fi6 1ge -1gj fic -e1v -2 -1gv 1gt -1gs fit -e24 e26 3 -fid -2 fg9 -7nl 7nn -7nm 7no -fgf fgh
-1|1|2z|1b|2|100|1|8=asphalt;;9=yes;;17=Tutong|er9 -egt
-1k6|6|9y||||||erk -1 -1
-5g5|5|||||||et3 -1 -1 -1 -1 1b6 -1b7 -1 -1 -1 -6rs
-1|5|||||||etb -1
-2|6|bj||||||eu9 -1 -1 -1 -1 -1 -1 -1 -1 -1
-1|6|4h||||||5tf 1 1 1
-1|6|6o||||||euo -1
-1|6|||||||1mb d8u
-1|6|||||||evf -1
-zw|6|||||||1ib ded -1 -1 -1 -1
-1|6|ed||||||1ih de8
-lc|12||1|||||exm 2yj -2yk -1 -1 -1
-3lti|6|||||||e05 yx 5 -1 -6 5 -1 -1
-3|6|||||||ezi -a 1 1 7 -1 -1
-3|6|||||||ezn -1 -1 -7 6 -7 6
-3|6|||||||ezz -1 -1 -1 2mf -2mg -1 -1 -1 -1 -1 -f e -d c
-8jz|1|2z|1b|2|100|1|8=asphalt;;9=yes;;17=Tutong|f3h -2
-3|1|2z|1b|2|100|1|8=asphalt;;9=yes;;17=Muara|f3g 2
-1|9||1|||||f4b -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
-7bv|6|k|b|||1||f5g -1
-1|6|k||||||12j e6q -81j 7xq
-1|6|3h||||||fac 1 -44 -1 -1 -1 -1 -1 -1 -1 -1
-1|6|3j||||||68q 8xs 1
-2|10||1|||||f7u -y -1 -1 -1 -1 -1 c
-1|10||1|||||f7z -z -1 -1 -1 -e5j
-1|3|1k|||65||8=asphalt|1d4 -5 et1 -1 -et8 dvz 3wb -3w6 -s -dvf dve
-1|3|1k|1||45||8=asphalt|f77 -1 -1 -1 -1 -1 -1 11
-1|3|1k|1||45||8=asphalt|f82 -1 -1 -1 -1 -1 -e59
-1|3|1k|b||45|1|8=asphalt|f84 -dv0
-6ag|6|||||||f8p -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
-2|6|5s||||||f8u -1 -1 -1 -1
-1|6|5g||||||f90 -1 -1 -1 -1 -1
-1|6|40||||||fbk -802
-1|6|40|b|||1||f91 2j
-1|6|3x||||||7bg blm -1 2 -3o0
-1|6|3x|b|||1||f92 -7xm
-1|6|3w||||||f95 -1
-1|6|3w|b|||1||f96 -1
-1|6|3w||||||7bh 7xr -1 -1
-1|10||1|||||g5t -wf -1 -1 -1 -1
-1|10||1|||||12a e79 -1 -1 -1 wi
-1|6|3e||||||f9o -1 -1 -1 -1
-1|6||b|||1||8bt 6y8
-1|6|1r||||||782 13u -1 -1 -1
-1|6|5u||||||fab -1 -1 -1 -1
-2|2|2w|b|2|65|1|8=asphalt;;9=yes;;19=yes|fbm -e9a
-1|2|2w||2|65||8=asphalt;;9=yes;;19=yes|cf -2 -e 7 -8u 6tv -6tw 7bx -di -6yg 6yk 2 3 3 6 5 -6z4 92 -93 6zb c8 -c4 2 -6zi -1 6sq -6sr 8xh -1m2 -7bg 6q8 -6q9 6zr bn -3 -bh bf -4 -az av -7b2 7b1 -7b2 k75 -dgc 25i -8wc 70c -9h -6qw 6qu k7 -7b2 6qk kb -7aw -1 fim -8hx -70q 71s 3 8m -7ai -1 7ad -7ae 8wj -8wk 723 -724 -1 f4l -f4m f4n -8ds -6qw f4x -f4y f4z -f50 f51 -82o c06 -c02 3 -2 -72j j1n -7k -iu4 f55 1 3x5 -j2c 18w hsv -1 -j1r 79h -79i j22 -j23 zm -10 8 1d 8 e50 -e6s e6t -o -e4j e58 -e6i -8 2 y -17 1f -1e 7 hvq -huu 63b 851 -e92 5 1e 4 e7g -e8k -r 7 e95 -e89 -s 640 85b -9 -e7q e80 -e8s e8u -e9w 11 e8w -e85 1 e85 -e89 e8c -85f 67 -4 -1 7zi -7zk -1 -6ag ea4 -e9n 2 -q w 5 -a h e9d -e8s -i -w ea7 -85m -63j -13 1a -u r i -q 9 e94
-23m|6|1q|b|||1||7c9 801
-2|6|1q||||||7d1 -p -1 800 -801 -1
-2|5|1q|b|||1||fct -1
-2|5|1q||||||2q f9q -7zb 7zc -7zd -1 -1 -1 7zh -702 -zg -1 zl 6zz -7zm zm -1 -1ba 8bc -703 -1b8 bp 7zn -7zp zz -100 7zr -7zs -1 7zu 1 -7zw 7zx -7zy 7zz -800 801 -802 804
-3|5|1q||||||fd8 -9ec 2e0 -2dz 1 1 1 2dx -2dw 1 2dz -1 -2dx 2dw -1 -2du 9e0 -9dz 1 1 -4mg
-1|5|1q|b|||1||5yv 9ed
-1|5|||||||5y5 9f6 1 -9f6 9f4 -9f3 1 1 1 1 h
-67|6|||||||fdd -95o
-1|6||b|||1||fde -1
-gxp|12||1|||||s9 eni -1 -1 -1 8
-1|12||1|||||ffw -2 -1 -1 9
-52n|12||1|||||fhk -1 -1 -1 -1 -8jj
-1|12||1|||||fig 3d9 -3e3 -1 -7mi
-1xh|6|4p||||||fjy -1 -1 -1 -1
-1|7|c0||||||9cj 5
-3|12||1|||||fkc -1 -1 -1 8
-1|12||1|||||fkh -1 -1 -1 -1
-2j2|6|8l||||||fq6 -1 -1 -1
-1|6|d2||||||fq8 -1
-1|6|7k||||||fqb -1 -1
-5g|1|2z|1|2|100||8=asphalt;;9=yes;;17=Tutong|a4 ip -7 -ir
-1|1|2z|1b|2|100|1|8=asphalt;;9=yes;;17=Tutong|fqs -fgo
-1|1|2z|1b|2|100|1|8=asphalt;;9=yes;;17=Muara|1l fp6
-1|1|2z|1|2|100||8=asphalt;;9=yes;;17=Muara|1k 81j -77x -e -t7
-o5|6|9v||||||fr6 bo -1 -bo -1 -1 -1 -1 -1
-1|2|2w||2|65||8=asphalt;;9=yes;;19=yes|sv e -k 2 9 enn -eoa o enn -eo7 eo8 -enr ens -ene enf -enm 6gz -4 -6hk eoc -eny 9 enq 1 -enj -5 -2 -m eof 1 -eo6 eo4 -eoc eob -eo8 eoc -87a -6hs ep3 -epe 6i4 -6ib 6ie -6i6 e5e -1 -e59 7 e56 -2 1 -e53 e55 -e54 e55 1 1 -e5j a
-1|2|2w|b|2|65|1|8=asphalt;;9=yes;;19=yes|frb -ey1
-1|6|ac||||||fri -1 -1 -1 -1 bd -be -1
-1|6|||||||fro -1 -1
-sw|6|bf||||||fs0 -1 -1
-3|6|af||||||fs7 -5 4 -1 -1 -1
-4u|6|24||2|65||8=asphalt;;9=no|tf z -3 159 -166 15k -14j -b f14 -f0r 2 -y b -d fa4 1 -e7i
-2e3|6|||||||ft2 -1 -1 -1 -1 -1 -1 -1 -1 -1
-1|6|ac||||||ft8 -1 -1 -1 -1 -1 -dws
-1|6|7a||||||ftc -1
-1|6|1x||||||1yy e4o -1 -a0 9z -e42 a 6 dtm -dtk dto -dtn dti -1 -1 -dte dtd -dta 8 4 1 3 dss 1 -dsp 5 dsr
-1|6|c4||||||20f dt8
-1|6|5b||||||ftp -1
-1|6|5b||||||ftv -1 -1 -1 -1 -1
-1|6|e||||||fu2 -1 -1 -1 -1 -1 -1
-1|6|||||||fua -1 -1 -1 -1 -1 -1 -1
-1|6|5o||||||fuc -1
-1|6|3v||||||fus -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
-1|6|76||||||1ud e0u
-9yfs|9||1|||||f4e -1 -1 -1
-iqpc|6|||||||fvp -1 -1 -1 -1 -1 -1 -1 -1 -1
-3hwit|6|||||||fwu -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -5nk
-6yqe|1|2z|1|2|100||8=asphalt;;9=yes;;17=Muara;Bandar Seri Begawan;Jerudong;;19=yes;;20=yes|js eud -1 -7ao 7am -fck 81x -4 7ao -7am 7ak -7ao 7al -fcb fcc -7an 7ak -ekt ekr -7ak 7ai -ekr
-3p5|2|2w||2|65||8=asphalt;;9=yes;;19=yes|ta exz -aq -eno
-4c13|2|2m||2|65||8=asphalt;;9=yes|cg 1
-ynma|9||1|||||fxt -a -1 -1 -1 -1 -1
-1|9||1|||||fxs -2 -1 -1 -1 -1 -1 -1
-ackt|9||1|1|||8=asphalt|om f9s 1 1 1 1 1 1 1 1 -fa5
-2|1|30|1|2|100||8=asphalt;;9=yes|oh f9h -2sc
-3|1|30|1|2|100||2=slight_left;through/through;;8=asphalt;;9=yes|d5n -ch1 m
-3|9||1|1|||8=asphalt|on fa4 1 1 1 1 1 1 1 -f9q
-2|1|30|1|2|100||2=slight_left;through/through;;8=asphalt;;9=yes|od fam -fas d -b 2 3p1 35b -6u2 -3 -2 ch3 -cgq cgr -cgu cgy
-7|1|30|1|2|100||8=asphalt;;9=yes|d5p -cgo cgk -cg7 cg4 -ch3 f9h 1 -f9n 9 -7 che -chi -2 8
-i2s7|5|ci||||||fz0 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
-nx|5|||||||g04 1 1 1 1 1 1 1 1 1
-6|5|||||||45q buo 1 1 1 1 1 1 1 1 1 1 1 1 1
-1|5|||||||g0s 1 1 1 1 1 1 1 1 1 1 1
-1|5|||||||g14 1 1 1 1 1 1 1 1 1 1 1 1 1
-2mtrw|9||1|1|||8=asphalt|a7q 65i -1 -1 -1 -1 -1 -1 -1 -1
-9c8m|6|||||||g3a -1 -1 -1 -1 -1 -1 -1 -1
-3kw|6|||||||g44 -1 -1 -1 -1
-4em8|6|55||||||64e a0n -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
-4nl|4|3p|1|2|||8=asphalt|g5w -2 3 1 -wj
-3|4|3p|1|2|||8=asphalt|f9f we 2 -esu
-123q|6|||||||g88 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -15 14 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
-1|6|||||||gaj -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 2b
-14v|6|dk||||||gbf -1 -1 -1 -1 -1
-4rk6|6|||||||gc4 a -1 -1 -1 -1 -1
-p9ev4|4|||2|65||8=asphalt;;10=no;;19=yes;;20=yes|18v bwh -bxm 2sd -2qy -m 6t8 -6tu 2s0 -2s2 bws -bw3 bwu -q -bwo -1
-1|9|||2|||8=asphalt|dof 7 4e5 -dya
-1u54v|3|1o||2|50||8=asphalt|9rk -1d8 4sr -bnc -1 bnc -bnd bnc -bnd bnc -bnd -1 -1 -1 -1 bng -bni bnh -bni bnh -bni bnh -1 -bnh bnd -bne bng -bnh -1 -1 -1 bn7 -bn8 bn7 -bn8 -1 -1 -1 bna -1 -bna bn9 -bna -1 -1 6va -6vb -1 -1 -1 bnf -bng -1 6vf -6vg bnh -bni
-1|3||1r|||||gcs 1 1 1 -g h -f 1 1 -9j9 9jc 1 1 1 1 1 -7 1 c -h c
-3s70m|9||1|||||dnn -1
-1|9||1|||||do1 -1
-2p5|9||1|||||dn9 -1
-oyg3|3|1o|1|2|||8=asphalt|gci -7y7
-1|3|1o|1|2|||8=asphalt|8eb -1l1
-1|3|1o|1|2|||8=asphalt|gck -6l0
-1|3|1o|1|2|||8=asphalt|9rk 6kw
-ctu|9|eu|1|||||a1b 4p9 -1 -1
-2ht|9||1|1|||8=asphalt|a7p 65n -3 -65j
-hr|9||1|1|||8=asphalt|6r7 7zw -dfx 2
-22g|9||1|1|||17=Tutong;Bandar Seri Begawan|bm 9ah 7 -6 4jz
-1|9||1|3|||2=merge_to_right/none/none;;17=Jalan Lubok Pulau;Tanjong Maya;Telisai;Lumut;Seria;Mumong;Kuala Belait;Sungai Tujoh|9mm 1 1 2 4ke -1 -4
-1|9||1|1|100||8=asphalt;;17=Kg Kandang;Tutong;Bandar Seri Begawan|e6n -4jt 4ju 1 -4jw 4jx s
-1|9||1|||||d7 to 1 -ks kt 3p
-75x|9||1|1|||8=asphalt;;9=yes;;19=yes;;20=yes|qg df3 -1 -1 -1 -df2
-1|9||1||||17=Bukit Udal;Telisai;Lumut;Seria;Mumong;Kuala Belait;Sungai Tujoh|23 9li 1 1 4i7 -1
-7pebr|6||||||8=unpaved|ci g1k ao -an -o 1 b9 -1 -b7 b6 -b5 1 1 1 1 e -d e 5t -5v 5w 1 1 -5z -a ay -ax 1 1 1 1 3 -2 3 -2
-1pb6y|6|||||||6qh 9nz -8 1 1
-1|6|||||||geb 1 1 -9nx
-1|6|||||||6qa 9o4 1
-591z|6|||||||gek 1 1 1 2s 2 -2t 1 2r -1ue
-10mvj|6|||||||geq -9qx
-1|6|||||||ger e -d 26 -1u -b 1 c 1 1q -22 1 1 1 1 1 b -1 -9 1 7 -1 4 -9 a 1 1 1 1 1 1 1d -1c 1 1 1 1 1 1 1 1 1 1 1
-1|6|||||||gg8 -1 3 -4 -4
-1|6|||||||gfw 7 i -g -1 j -1 -l 8 -7 -5 r -q r -q r -q
-ipix|6|de||||||96h 79y 1 1
-4r2y7|6|||||||6qz -1 -1 5wg -5wh -1 5wj -5wk -1 -1 5wn -5wo 5wp -5wq -1 5ws -5wt -1 5wv -5ww 5wx -5wy 5wz -5x0 -1 -1 -1 5x4 -5x5 5x6 -5x7 -1 -1 at1 -at2 at4 -at5 5xc -5xd -1 5xf -5xg -1 -1
-1|5||||||8=unpaved|1d6 1w eoe -609 -8oi 8oh -8oz 8oy -7tc -uf u9 -vz 8pg -8oc 8ob -8p1 8p0 -1 -1 -1 -8pf 8pe 6ea -f3i 8p7 -8np g40 -7gc 6eb -9q4
-8x52l|6|||||||ggb 4r
-1|6|||||||ggb 4t -1 2
-1|6|||||||gl9 -1 -1 -1
-1|6|||||||6nz 9xf -1 -7 6 -1 -1
-1|6|||||||glg -1
-1|6|||||||glj -3 -6q 6s -1
-3qda7|6|bu||2||||gm9 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -7lu
-22g9l|6|||||||gmc 1 1 1 2 -1
-1|6|||||||gmi 1 1 1 2 -1
-1|6|||||||431 cjn
-1|6|||||||430 cjr -1 -1
-enj1p|6|34||||||22d 3 -2 -6 -1
-1|6|34||||||227 -7 -2 1 6 a 8 a 5 7 2
-a46|6|76||||||1ud w
-1|6|13||||||1v8 g a 7 dyz -1 -1 8o
-1|6|1s||||||em 5d -5e 3f
-5ka|6|1||||||iq 2x -8y 4x 20 -5f 1 1w
-1|6|s||||||kj c
-1|6|s||||||li -6r 5s
-1|6|s||||||h8 4a
-be5|6|6b||||||1p1 3
-chu|6|bh||||||4qe 1
-3iw|6|bq||||||8rm 3 -1
-wz|6|7j||||||4uq 1 1 1 1
-uu|6|3s||||||eju -1 -1 -1 -1
-1gk|6|e3||||||g5j -1 -1 -1 -1 -1
-1|6|cb||||||5zz aom
-173u8|6|98||||||6rm 9
-iwds0|6|||||||h35 -1 -1 -1 -1 -1 -1 -e7 e6 -1 -1 -1 -1 -dz -1 -1 -e8z
-s|5|||||||gsx -1 -1 -1 2e -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 cd -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -a4 -71 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 av -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 33 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -9u -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 7d -1 -1 -1 -1 -1 -1 -1 -2j 2i -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -4j -1 -1 -1 -1 -1 -1 -1
-1|5|||||||7ts 8z6 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 35 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 -73 1 1 1 1 1 1 gz 1 1 1 1 1 1 1 1 1 1 1 1 -eo 1 1 en 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 -32 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 -en 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 93 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 2v 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 -cz 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 3q 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 6a 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 54 1 -hs 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 f9 1 1 1 1 1 -d6 d7 1 1 1 1 1 1 1 1 1 1 1 1 1 -6p 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 l 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 -5v -1 -1 -1 -1 -1 -1 -1 -1 -1 da -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -by -1 -1 -1 -1 -1 5c -1
-b|6|||||||gx5 -632
-1|6|||||||gx8 -1 -1 -1 -634
-3|5|||||||b4m 63j -1 -1 -1 -1 -1 -1
-3|5|||||||gyi -67 -1 -1 -1 -1
-6|5|||||||gps -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
-1|5|||||||h4a 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 -3d 1 1 1 1 1 -bt bu 1 1 1 1 1 1 1 1 1 1 1 1 1 -8l 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 bh 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 -8n -75 76 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 85 1 -7w -1 -1 -1 -1 -1 -1 -1 -1 -1 b9 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 1o -g4 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 gl -1 -1 -1 -1 -hx -1 -1 -1 -1 -1 -1 -1 -1 -1 -5cf
-5|5|||||||bg2 5ce -1 -1 -1 -1 hv -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 y -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -kb -1 -1 -1 -1 dw -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 5x -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -c5 -1 -1 -1 -1 -1 -1
-7qp|6|||||||hb4 -1
-4|6|||||||7vr 9ff
-1|6|||||||7vo 9fl -1 -1 -3 -4 6 -1
-1s|5||b|||1||hax -2z2
-3|5|||||||7vs 9f4 -1 -1 4 -1
-7lm|6|||||||hbm -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
-m|4||b|||1|8=paved|hd9 -1
-1|4||||||8=paved|hdx -1 -1 -l -1
-1|4||b|||1|8=paved|hdy -1
-1|4||||||8=paved|hec -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
-1|4||b|||1|8=paved|hed -1
-1|4||||||8=paved|hbt -1 -1 -1 -1 -1 -1 2r -1
-1|4||b|||1|8=paved|hbu -1
-1|4||||||8=paved|hbz -1 -1 -1 -1 -1
-1|4||b|||1|8=paved|hc0 -1
-1|4||||||8=paved|biy 5t5 -1 -1 -1
-1|4||b|||1|8=paved|biz -1
-1|4||b|||1|8=paved|blb -1
-1|4||b|||1|8=paved|bl9 -1
-1|4||b|||1|8=paved|bl7 -1
-1|4||||||8=paved|bl4 5r0 3 -1 -1 -5r2
-1|4|||||||bl3 -1 -1 -1 -1 1b -1 -1 -1 -1 -1
-3x3|5|||||||hey 1 1 1 -m 1 1 1 1 1 1 1 1 8 -1 -1 3 -4 -1 -1 -1 -1 -4yk
-1|6|||||||hex -1
-278rx|6|||||||hf2 1nk 1 -1nk
-3|6|||||||hf6 1
-1|6|||||||hf8 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
-1|6|||||||hfq a 1 1 1 1 1 -s
-4|5|||||||7gf 9zs 1 1 1 1 1 1 1 1
-1|6|||||||hgg 1 1 1 1 1 1 1
-c6yu7|6|||||||hgy 5 1 -5
-4|5|||||||hh0 1 1
-2|6|||||||hha 1 1 1 1
-614lr|5|||||||hhm 1 1 1 1 3 -2 1
-1|5|||||||hhu 1
-1|5|||||||hhw 1
-1|6|||||||hhy 1 1lm -1 -1 -1
-1|5|||||||hi0 1 1
-1|5|||||||hi3 1 1
-1|5|||||||hi6 1 4 -3 1 1
-1|5|||||||hic 1
-1|5|||||||hie 1 1
-1|5|||||||hih 1 1 1 1
-1|5|||||||him 1
-1|5|||||||hio 1 1 1 3 -2 3 -2
-1|5|||||||hiw 1
-1|5|||||||hiy 1
-1|5|||||||hj0 1 1 1 1
-1|5|||||||hj5 1
-1|5|||||||2ay f89
-1|5|||||||hj8 1 1 2 -1
-1|5|||||||hje 1
-1|5|||||||hjg 1 1 1
-1|5|||||||hjk 1 1 1
-1|5|||||||hjo 1 1 1 1
-1|5|||||||aa5 79o 9 -8 1 1 1 1 1 4 -3 1
-1|5|||||||hk4 1 1 1
-1|5|||||||hk8 2 -1
-1|5|||||||hkb 1 1 1 1 1 1
-1|6|||||||hki 1
-1|5|||||||hkk 1 1 1 1 1 1 1
-1|5|||||||hks 1 1 1
-1|5|||||||1de g7i 1
-1|5|||||||hky 1 1 1 1 1
-1|5|||||||3ki e0m 1 1
-1|5|||||||hl7 1 1 1 1 1
-1|5|||||||hld 1
-1|5|||||||hlf 1 1 1
-1|5|||||||9a3 8bg 1
-1|5|||||||hll 1 1 1
-1|5|||||||hlp 1
-1|5|||||||hlr 1
-1|5|||||||hlt 1
-1|6|||||||hlv 1 1 1 1
-1|5|||||||hm0 1 1 1 1 1 1
-1|5|||||||hm7 1
-1|5|||||||hm9 1
-1|5|||||||hmb 1 1 1 1 1 1
-1|5|||||||ezd 2n5 1
-1|5|||||||hmk 1 1 1 -8qo 8qp 1 1
-1|5|||||||hmr 1 1 1 1 1 1 1 1
-1|5|||||||hn0 1 1 1
-1|5|||||||hn4 1 1
-1|5|||||||hn7 1
-1|5|||||||hn9 1
-1|5|||||||hnb 1
-1|5|||||||hnd 1
-1|5|||||||hnf 1
-1|5|||||||hnh 1 1
-2|5|||||||hnk 1
-1|5|||||||2z1 eol 1
-1|5|||||||hno 1 1
-1|5|||||||hnr 1
-1|5|||||||hnt 1 1 1 1
-3zd7m|6||||||8=ground|hok 1 1 1 1 1 1 1 1 1 1 1
-1|6|||||||how 1 1
-1|6||||||8=ground|hoz 1
-1|6|||||||hp1 5 -4
-1|6|||||||hp3 1 1 1
-1|6|||||||hp7 1 1 1 1
-1|6|||||||hpc 1
-1|6|||||||hpe 1
-1|6|||||||hpg 1
-1|6|||||||hpi 1 1
-1|6|||||||hpl 1 1 1
-1|6|||||||hpp 1 1 1
-1|6|||||||hpq 3 1
-1|6|||||||hpv 1
-1|6|||||||hpx 1 1 1
-1|6|||||||hq1 1
-1|6|||||||hq3 1
-1|6|||||||hq5 1 1 1 1 -e3s
-1|6|||||||hqa 1 1
-1|6|||||||hqd 1
-1|6|||||||hqf 1
-1|6|||||||hqh 1 1 1
-1|6|||||||hql 1 1 1
-1|6|||||||hqn 2
-1|6|||||||hup -3z 1
-1|6|||||||huo -3w
-1|6|||||||hqt 1 1
-2|6|||||||hqw 1 1 1 1 1
-1|6|||||||hum 1 -3l 1 1 1 1 1
-1|6|||||||huk 1 -3d 1 3a -39 1 1
-1|6|||||||ekv 36i 1
-1|6|||||||hrf 1 1 1
-1|6|||||||hrj 1 1 1
-1|6|||||||hrn 1
-1|6|||||||hrp 1
-1|6|||||||hrr 2c8 -2c7 1 1
-1|6|||||||hrv 1 -39n
-1|6|||||||3t0 dyx 1 1 1
-1|6|||||||hs1 1 1 1 1 1
-1|6|||||||hs7 1 1
-1|6|||||||hsa 1 1
-1|6|||||||hsd 1 1 1
-1|6|||||||hsh 1 1 1 1 1 1
-1|6|||||||hso 1
-1|6|||||||hsq 1 1 1
-1|6|||||||7zw 9sy 1 1 1 1 1
-1|6|||||||ht0 1 1
-1|6|||||||ht3 1 1
-1|6|||||||nk h5m 1 1
-1|6|||||||huh -18
-1|6|||||||hug -16
-1|6|||||||huf -14
-1|6|||||||6y9 av3
-1|6|||||||htd 1 1 1
-1|6|||||||hth 1 1
-1|6|||||||htk 1 1 1 1 1
-1|6|||||||htq 1 1 1 1 -fub
-1|6|||||||21j fsd 1 1
-im|6|||||||na h7g 1 1 1 -6v 1 1 1 1 1 1
-1|6||||||8=ground|ho0 5 1 1 1 1 1 1 1 1 1 1 1 1
-1n9fke|6|an||2|||8=asphalt|9qw -1 -1 -26
-2umcr|6|||||||g3t 1r8 -1 -1 -1
-2954y|6|b0||2|||8=asphalt|9qm -1 -1 -1 -1 3s6 -3s9 -2 4
-5ha58|6|8a||2|||8=asphalt|dfh -n -1 -1 -1 -1
-4x6ov|5|4m|1|2|||8=asphalt|480 2px ay0
-1|5|4m|1|2|||8=asphalt|hvx 1
-1|5|4m|1|2|||8=asphalt|hvz -4 6c -2jr -f1l
-1|5|4m|1|2|||8=asphalt|hw0 -1
-3bu4t|6|||||||hy2 1 1 1 1 1 1 1 1 1 1
-80nck|6||||||8=concrete|7g5 ai8 3 -2
-1|6||||||8=concrete|hyf 1
-1|6|8x||2|||8=asphalt|7g3 1 7d5 -7d4
-12g|5|||||||et5 -1 -1
-1|5|||||||et3 -7cr
-7i2v3|1|2z|1|2|100||8=asphalt;;9=yes;;17=Muara;;19=yes;;20=yes|f3i 1 -eyu 8vk -8vj 1 129 -1 -127 1 1 1 8z1 -8z0 1 1 1 1 1 1 1 hwb -8xb 8q4 -5 2 -hp0 huf -gs1 -7
-1|1|2z|1b|2|100|1|8=asphalt;;9=yes;;17=Muara;;19=yes;;20=yes|17b 7wr
-1|1|2z|1|2|100||8=asphalt;;9=yes;;17=Tutong;;19=yes;;20=yes|hu3 -gmo -9 e gml 1 -htl -1 35 -2q 92w 794 -gcg gcf -g98 1 1 905 -93f 8zl -8zm 90 8uh -905 8wf 2 -8zu f2y 6 -3
-1|1|2z|1b|2|100|1|8=asphalt;;9=yes;;17=Tutong;;19=yes;;20=yes|hue -b
-1|9||1|1|||8=asphalt|hzk 21o 1 -21o 21p -21o 1 1 1 1 1 1 -gs8
-1|9||1|1|||8=asphalt|3o hx0 1 q 1zl 1 1 1 -1zn 1zo -20e r 1 -r 20e -1zm 1zn -1zm -s 1 1 1 2 6 1 1 -ajq
-1|6|3|||||8=unpaved|jxf -1vu 1 1 1 1 -4nt
-1|6||||||8=unpaved|i1n tc -t9 1 1 1 1 1 1
-1|6||||||8=unpaved|iv4 -te 7 tk -1 -ti 1 1 1 1 td -1 -1 -th
-1|6||||||8=unpaved|ddu 5hb -te 7
-1|6|85|||||8=unpaved|iv6 -te 7
-1|6||||||8=unpaved|iv7 -te 7
-1|6||||||8=unpaved|ddy 5ha -te 7
-1|6||||||8=unpaved|iv9 -te 7
-b9p|4|25|1|||||1qu g7o -g7m 7lj
-7q1re|9|||2|||8=asphalt|44d 9ka -8
-1|5||1|2|||8=asphalt|44c dy9 -1 2 -5 2 8
-1|5|||2|||8=asphalt|44c -1
-1|5||1|||||i2r -d c -1 -1 -1 5
-1|5|||||||i2s -69 -dq2 dq1 -dq9
-olya1|5|||||||2kx fhy 1 1 1 1 1 1 1 1
-1|5|||||||i34 1 1 1 1 1 1 1 1 1 1 1 1 -d e 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
-1|5|||||||i42 2 1 1 1 1 1 1 1 1 1
-1|5|||||||i48 6 1 1 1
-1|5|||||||i41 h 1 1 1 1 1 1 1
-1|5|||||||i3x t 1 1 1 1 1
-1|5|||||||i3t 13 1 1 1 1
-1|5|||||||i51 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 -2c 2d 1 1 1 1 1 1 1 1
-1|5|||||||2le fkc 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
-1|5|||||||brz 6kq 29 -28 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 -1k 1l 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
-1|5|||||||2ih fwi 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
-1|5|||||||igo 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 -1h 1i 1 1b9 -1b8 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1b7 -1b6 1 1 1 1 1 1 1 1 1 1 1 1 1
-1|5|||||||ijn 1 1 1 1 1 1 1 16x -16w 16x -16w 1 1 1 1 1 1 1 1 1 1 1 1 1 1 -1x
-lhwgi|5|||||||gvj 1os 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 e -d 1 1 1 1 1 1 1 1 1 1 1 1
-3|5|||||||bc1 7bc 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 27 -26 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 2 -1
-3|5|||||||iqh 1 1 1 1 m 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 2 -1 2 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
-1|5|||||||iqk 2 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
-1ds9ue|6|2|1||||8=unpaved|7ha bc0 -5f8
-1|6|2|1||||8=unpaved|de2 5f9 8
-1|6||1r|||||7ha bbz a -1 -1 -1 -5fc 5fb 156 -157 -1 15a -15b -bc2
-1|6|||||||ium -1 -1 -1 -1 -s r
-1|6|||||||iup -1 -c -1 m -1c 1 1c -j -1 2 -t 1 1 y -1
-1|6|||||||ius -1 -1 -1
-1|6|||||||itv 1 1 1
-1|6|||||||iuh -q 1 1 -9 1ae -1a4 1
-1|6|||||||iu0 -g
-1|6|||||||iua -p
-1|6|||||||iu9 -n
-1|6|||||||iu7 8
-1|6|||||||iu6 a
-1|6|||||||iu5 -i
-1|6|||||||ddt 5gb -g
-1|6|||||||iu3 -e
-1|6|||||||iu2 -c
-1|6|||||||iuh -g 18i
-1|6|||||||iuv -k
-1|6|||||||iuu -i
-1|6|||||||iue -1
-1|6|||||||ity 1 19y -1 -19w 1 1 1 1 1 1 7 -6 1 1 1 m -1 -1 -1 -1
-1|6|||||||7hb bdl 1
-1|6|||||||ddv 5gd q
-1|6|||||||i1w tg -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
-9mg78|6|||||||4cp eiy -1 -1 -1 -1 -1
-d4s|6|||||||3sj f3g -1
-1|6|||||||3sp f3d -1 -1
-27d|6|||||||ivx -1 -1 -1 -9at
-273|6|||||||hxw yp -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
-7if2|6|||||||iwp -1
-1|6|||||||iwv -1 -1 -1 -1 -1
-1|6|||||||1qy h5x -6 7
-qy4|3|1g|b|||1||3bk fle
-1|3|1g||||||iwy -4ws 1 -anp
-aux|6|||||||dsq 54p -1 -1 -1 -1 -1 -1
-19w|6|||||||fm ihy -1 -1 -1 -1
-f83|6|||||||c2u 6v4 -1 -1 -1 -1 -1 -1 -1 -1 -1
-jsvz|6|||||||xi i0q -1 -1 -1 -1 -1 -1 -1 -1 -1
-6oid|6|16|b|||1||ab3 1
-1|6|16||||||aay 1 1 1 1 1
-3|6|||||||abc 8nn -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
-3oz|6|||||||izy -1 -1 -1 -1 -1 -1 -1 xs -xt
-18|6|||||||39i fps -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
-r3|6|||||||3b4 fnk -1 -1 -1 -1 -1 -1 -2 1
-b|6|||||||e30 4xi -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
-qc|6|||||||3df fnm -1 -1 -1 -1
-k7|6|||||||4xu e28 -1 -1 -1
-n3|6|||||||j0v -1 -1 -1 -e0y e0x -1 -1 -1 -1 -1 -1 -1 -1
-8v|6|||||||izp -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
-63|6|||||||4xs e34
-5cv|6|||||||eho 4jj -1 -1 -1 -1
-6zd|6|||||||3d5 fob -1 -1 -1 -1 -1 -1 -1 -1
-v3|4|26||||||a96 -4xh 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 4 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 4sj -4si 1 1 1 1 1 1 1 1 -wf -1 -1 -1 -1 -1 -1 bcv -bcw -1 -1 -1 -1 -1 -1 -1 be2 -be3 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 bef -beg -1 -1 -1 -1 bel -2 -bek -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1w -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 c -d -1 -1 -1 -1 -1 -1 -1 -1 -1 bhv -d0r d0p 4 -bhy -1 bhy -bhz -1 -1 -1 -1 -1 -1 -1 bi9 -bia bic -bid -1 bib -bic -1is
-1|4|26|b|||1||5bo 4xi
-yi|6|||||||ua i79
-1ow|6|4r||||||in f5b -f5p f5q -f6m
-148|6|||||||79s bso
-1|6|||||||j2h -1 -1 -1 -1
-2z|6|||||||9kd 9hr -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
-1nt|6|||||||j2j -1
-3e5|6|||||||h8 ilh
-1|6|||||||li ih8
-5rm|6|||||||j2u -1
-2w6|6|||||||j2w -1
-1|6|||||||983 9uu
-1|6|||||||j2x c -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
-4z92|6|||||||j3y -1 -1 -1 -1 -1 -1
-bo|6|||||||epd 4ee -1 -1 -1 -1 -1
-2s|6|||||||8ag atq -1 -o -1 -1 -1
-3dt|6|||||||j51 -1 -1 -1 -1 -1 -1
-115|6|||||||j4i -1 -1 -1 -1 -1 -1 -1 -1
-ao|6|||||||j4u -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
-5cv|6|||||||4cd esy -1 -1 -1 -1 -1
-1uc|6|||||||j5p -1
-1|6|||||||gm4 2jl 4 -1 -1 -1
-4t|6|||||||fmk 3je -1 -1 -1 -1
-3m|6|||||||62o d2p -1 2 4 -1
-1|6|||||||62q d2u -5 1 3
-215|6|||||||wn i9g -4 3 -2 1
-r4|6|||||||624 d4b 8
-1|6|||||||j6m -1 -1 -1 -3 2 -1
-1|6|||||||g54 31l -1 -2 -9 -1 2 9
-2be|6|||||||cnq 6ik -1 -1 3
-af|6|||||||fm2 3k5 -1 -1 -1
-9ru|6|||||||j5n -2 1 -d4b
-vg|6|||||||60q d60 15 -14 13 -12 1 1 1 y
-1|6|||||||j7s -1 -1 -1 -1 -1 -1 -1 -1 -1
-fz|6|||||||60f d85 6 -1 -1 -3 2 -1
-1|6|||||||60g d83 9 -a 9
-1df|6|||||||4au ex6 1 b -a -4 5 8 -c 5 -7 8 1 4 -3 -b d -1 -exj
-px|5|||||||eb0 4wa -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -4z8
-1|5|||||||e8b 4z0 7
-1|5|||||||e8a 4z2 5
-1|5|||||||eam 4wr 5 -1 -1 -1 -1 -4za
-2l2|6|||||||db6 5xq -1 -1 -1
-2r|6|||||||j8h -1 -1 -1 -1
-87b|6|||||||j8y -1
-1|6|||||||a3v 95c -1 -1 -1 -1 -1 -4 3 -1 -1 -952
-fz9|6|||||||68s d0x -1 -1 -1
-51pp|6|||||||ja5 -1 -1 -1 -1
-3qu|6|||||||ja8 -1 -1
-64ymd|6|||||||jao -e 1 1 1 1 1 1 -i62
-3|6|||||||jah 1 1 1 1 1 1 1
-2|6|||||||jap 1 1
-3|6|||||||jaz -1 -1 -5 1 1 1 1
-9|6|||||||133 i7x 1 1 1 1
-d|6|||||||jb5 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
-1|6|||||||jbn q 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
-1|6|||||||jc1 1o 1
-2|6|||||||2m7 grk 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
-1|6|||||||jfz 1 1 1 1 1 1 1 1 1 1 1 1 1 1
-1|6|||||||jfi w 1 1 -g
-1|6|||||||jgw -f 1 1 1 1 1 1 1 1 1 1 1 1 1 -p
-1|6|||||||jgv 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
-1|6|||||||jh7 e 1 1 1 1
-1|6|||||||jhq 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
-1|6|||||||jih 1 1 1 1 1 1 1 1 1 1 1 1 ef -1 -1 -1 -1 -eu
-1|6|||||||jiu 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 -v
-1|6|||||||jjn 1 1 1 1 -m
-22y|6|||||||jjs 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 -14 15 1 1 1 1 1 1 1
-1|6|||||||jkm e 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
-1|6|||||||jkz i 1 1
-1|6|||||||if4 16g 1 1 1 1 1 1 1 1 -20
-1|6|||||||2im h37 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 23 -22 1 1 1 1 1 1 1 1 1 1 1 1
-1|6|||||||jmr 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
-1|6|||||||jnl 1 1 -q
-1|6|||||||jog -1 -1 -1 -p 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
-1|6|||||||jnb 1f -1 -1 -1 -1 -5 1 1 1 1 -1x
-1|6|||||||jor 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
-1|6|||||||jp9 1 -h
-1|5|||||||igo 18n 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 -m
-1|6|||||||jpv 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
-1|6|||||||jq0 b 1 1 1 1 1 1 1 1
-1|6|||||||jq2 i 1 1 1 1 1 1 1
-1|6|||||||jqt 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
-1|6|||||||jvl -25 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
-1|6|||||||jug 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
-1|6|||||||juz n
-1|6|||||||juj 14 1 1
-1|6|||||||jwr -11 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
-1|6|||||||jwo 1 1 -n
-1|6|||||||jwr 1
-gk705|1|31|1|3|100||2=through/through/right;;8=asphalt;;9=yes;;19=yes|jx9 -jln
-1|1|31|1|2|100||8=asphalt;;9=yes;;19=yes|jxa -jlv jlu
-5q|1|31|1|3|100||2=through/through/right;;8=asphalt;;9=yes;;19=yes|9nk -9lh
-1hw|3|2i||2|60||0=1;;1=1;;3=slight_left;;4=left;through;;8=asphalt|ekb -ar7 6af 1 -ht 4py -aid aic -ai6 ai5 -482 -69x ahy -480 -69v
-1|3|2i||2|||0=1;;1=1;;3=through;right;;4=left;through|ejo n
-1|3|2i||2|60||0=1;;1=1;;3=through;right;;4=left;through|ej7 -aqf aqw
-1|3|2i||2|65||0=1;;1=1;;3=through;right;;4=left;through|3sd 2 6b3 -1 4fq
-1|4|8||2|60||3=through;right;;4=left;through;;8=asphalt|6x4 2m2 1 1 54h -7r5 -5i1 d97 -d95 d97 -7r7 7r8 -d8u d8s -7r5 2mn -2mm 2mn -859 d9u -6fx -6t0 84d -2mn 7r6 -7r5 2mn -857 858 -85f
-1|4|8||2|45||0=1;;1=1;;3=through/right;;8=asphalt|8dq 15e 1 -84a ckn -5lt -1gl
-1|4|8||2|45||0=1;;1=1;;3=left;through;;4=left;through;;8=asphalt|1dt d9i 1 -6fk 1ar -84s 6u0 -6tz 6tw 6fp -54t -848 8o8 -8o6 8o7 -1uv 6fo -d8u 841 -1aw -6sz 83w 1 54s -d8l 83u 1 jx 1 -8oa d93 -54q -1b9 6g0 -6g2 6g3 -6g2 -6tx da0 -54s -1bd
-1|4|2x||2|45||0=1;;1=1;;4=left;right;;8=asphalt|1dt 5z
-ojaff|6|3|||||8=unpaved|d81 -6fp
-1|6|3|||||8=unpaved|jxf -6pe
-1|11||1|||||jxf -2 1 -6pe
-1|11||1|||||6sa d57 -1 -1
-5pa20|5|||||||jxr 1 1 1 1
-1ve9|6|||||||jxw 1 1 1
-6|6|47|||||8=asphalt|jy0 -fuy
-1|6|47|b|||1|8=asphalt|jy1 -1
-1|6|46|b|||1|8=asphalt|jy3 -1
-1|6|46|||||8=asphalt|433 fv0
-1|6|||||||4xe f0r
-1|6||b|||1||jy5 -1
-fz4|11||1|||||jye -1 -1 -1 -1 -1 -1 -1 -1
-1|6||1|||||jyk -1 -1 -1 -1 -1
-1|6||1|||||jyl -6 7
-1|6||1|||||6sk d5m h
-bsao|6||b|2||1|8=asphalt|jyt 6
-1|6||b|2||1|8=asphalt|jyu -1
-1|6|||||||jyx -1
-1|6||b|||1||jyy -1
-1|6|||||||jyv 3
-2|6|||2|||8=asphalt|jyz -fvu
-1|6|4a|||||8=asphalt|jz0 -ezc
-1|6|4a|b|||1|8=asphalt|jz1 -1
-1|6|4a|b|||1|8=asphalt|jz3 -1
-1|6|4a|||||8=asphalt|4z9 ezu
-fiy5p|5|||||||jzl -5 -c b -7
-fmbrx|6|||||||jzp 1
-1|6|||||||3cj gn8 -3
-2|6|||||||jzs 1 1 1 1 1 1
-1|6|||||||jzt 6 1 4 -3 1 1
-1|6|||||||k05 1 1 1 1
-1|6|||||||k0a 1 1
-1|6|||||||k0d 1
-56i|6|||||||3cb go4
-1|6|||||||3cf go1 1 1 1 1 1
-acs|6|||||||k0m 1 1 1 1 1 1 1 1
-9|6|||||||k0v 1 1 1
-qjowe|6||1|||||k1r 1 1
-1|9||1|||||k1d 1 1 1 1 1 9 -8 5 -4 1 1 1 -k0c
-g2|6|||||||k1t -h
-1|6||1|||||k1t -3 -1 -1
-10gtk|6|||||||dar 6r3
-1|6|||||||k1w -1
-1|6|||||||k1z -1
-1|6|||||||k20 -6ra
-1|6|||||||42u fz7
-1|6|||||||k23 -1
-1|6|||||||k24 2
-1|6|||||||k26 -1
-1|6|||||||k1x -fz0 fza
-5d9|6|||||||k2g -1
-1|6|||||||k2i -1
-68|6|||||||4z4 f34
-1|6|||||||97x auc
-8ytr|6|bk||||||8es -1e3
-awkfl|6|||||||k2k o -n 1a -19 1 1 1 1 w -v 1 d -c 1 c -b 1 s -r 1 1 1 1 k -j 7 -6
-1|6|||||||k34 j -i
-1|6|||||||k36 1
-1|6|||||||k38 m -n i -g i -h 1 1 1 1 e -d 1 1 1 1 1 6 -5
-2supq|6|||||||k43 1
-v9|6|||||||k45 1
-3r2il|5|||||||k5j 1b -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -a -1 2 1 1 1 1 1 -2r1 2ps 1a 1 1 1m 1 -3i 1 1 1 1 1 1 2 -1
-1|5|||||||k4f 1 1 1 1 1 1 1 1 1 -7e7
-2|5|||||||k4e 3c -2z 2q 1 -7 -2l
-1|5|||||||k4r 1 1 1 1 1 1 1 27 1 -2 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1w 2h -2g 1 1 1 1 1 1 1 1 1 1 1 1 1 21 -20 1 1 1 1 1 1 1 1 1 1 1 1q -1p 1 1
-1|5|||||||k76 1 1 1 1 2 -1f
-1|5|||||||k7f -2 3
-1|5|||||||k7h -7
-1|5|||||||k7i 1 1 1 1 1 1
-1|5|||||||k7p 1
-dfk0q|6|||||||k7v -1 2 -3
-1|6|||||||k7x -1
-1|12|||||||tx je3 -1 -1 -igw
-d2e52|5|||1|||8=sand|183 j04 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
-ii|5|||1|||8=gravel|196 j0g 1 1 1 1 1 1
-f6pw|6|||||||k9t 2 -1
-11dc95|6|||||||6md dnu`,
+2|4||||||8=paved|bjs -1 8ij -8ik -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+4sqn|4||||||8=paved|bk5 5ne -1 13 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -5o4
+2|4||||||8=paved|bk1 5n7 -1 -1 -1 -1 -1 -1 -1 -1 -1 -5mz
+1|4|||||||bkz -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+1|4||b|||1|8=paved|bk0 -1
+2|4||||||8=paved|bk3 5o4 -1 -1 -1 -1 -1 -l -1 -1 -1 -1 -1 -1 -1 -1 -5n7
+ts|4|||||||bkg -1 -1 -1 -1 -1 -1 -1 -1 -1 4ro -4mt -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+1|4||b|||1||bkh -1
+1|4||b|||1||bl0 -1
+tu|5|1z||||||2xz 7 q 8 6 6 j h m 8 7 9 a 9 j h1u -h1r 3 64c
+1zu|4|||||||blc -1 -1 -1 -1 -1 -1 73 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+1|4||b|||1||bld -1
+1|4|||||||bmj -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+1|4||b|||1||bmk -1
+2|4|||||||bms -1 -1 -1 -1 -1 -1 -1 -1
+2|4||b|||1||bmt -1
+2|4|||||||bnx -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+4|4||b|||1||bny -1
+3|4|||||||bod -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+2|4||b|||1||boe -1
+3|4|||||||boo -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+2|4||b|||1||bop -1
+ql|4|||||||bpg -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 37 1 1 1 1 1 1 1 1 1 1 1 1
+1|4||b|||1||bph -1
+1|4|||||||brj -1 -1 -1 -1 -1 -1 -1 -1 -1
+1|4||b|||1||brk -1
+1|4|||||||br9 -1 -1 -1 -1 -1 -1 -1 -1
+1|4||b|||1||bra -1
+1|4|||||||br0 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+1|4||b|||1||br1 -1
+1|4|||||||bq8 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+1|4||b|||1||bq9 -1
+mc|4||b|||1||bsm 1
+fh6|4|1h|b|||1||bw7 -bns
+2|4|1h||||||8r c7l -2 1 -c8z c91 1 3 -1 -1 -c8n c8q 1 1 2 -1 -ca1 ca4 -1 -c9r c9t -2t3 2t4 -2t3 -9fu c8y -2sw -9fn c8k 2 -1 -c9w 9hc 2t8 5 -1 -1 -1 -1 -ca5 caa 5 -1 -1 -1 -1 -caz f cap 1 1 1 -6r 1 2 -1 2 1 -c2m c2o 1 -2 -c29 c2d 1 1 -c4c c49 4 5lb -5la 5lb 1 -5lb 1 1 1 1 2 1 -c46 c47 -3 4 1 -c2r c2s 1 -c56 c57 1 1 1 -c33 c34 1 1 1 1 1 1 1 -c5n c3c 2c 1 -c49 c4a -30b 30c -c3u c3v -30c 2 30b -30c -95g c5t -c5h c5i -30c 30d 1 -30d 30e -c40 93n 30e 1 3ij -3ii -30e -93a 939 30g -30d -1 4 30b -c4f c4g -30b 6ua -3ty -c41 c42 -30g 30h -30g 6ub -3tu -c5f c5g 1 1 1 1 1 1 1 -c57 c58 1 1 1 1 1 1 1 1 -c4k c4l 1 1 1 1 1 -c4c c4d 1 -c5n c5o 1 1 1 -c5c c5d 1 1 1 1 -c65 c66 1 1 -c5s c5t 1 -c75 c76 1 1 1 1 -c6v c6w 1 1 1 1 1 1 1 1 1 -c56 c58 1 1 1 -c7o bwy 1 1 1 -bvh bvi 1 -bv3 bv4 2 -1 -bvu bvz -1 -1 -1 -bvf bvj 1 1 2 -1 -bwz bx1 1 1 -bwn 94y n -o 2tb -2tc -93y bvq -2rm 2rn -2ro -93p 93o 3 -4 n -95l bwp -2r3 2r4 -bwa bwb 1 -bx1 95w 1 2r5 -bwl bwm -bxv bxw -2r6 2r7 -2r6 3 2r4 -2r5 -1 2r7 1a -9x9 9w0 -2r4 2r5 -2r6 2r7 -bxq bxr -2r6 -95n bwu -2r0 -1 -1 3 -95f 95a -1 2 5 2qz -2qx -a 9 -96u bxt -2qx 2qy -bxe 96h 2qy -2qw 2qx -2qy 3 -1 4 2qt -2qu -1 3 2qt -2qs 1 -1f -95z 95y 1h 2qr 1 -2qr 2qy -bxz 972 2qz -9wx 9ww -2qx 2qz 1 -2qz 2r0 -bwj bwk -2r0 2r1 1 -3d -bsw bwa 2 -1 -by8 bya 1 5 -1 -1 -1 -2r8 2r7 5 f -byg 954 1 3 -1 -1 c -9 1 -93s bwk -2sr 2ss -2sm -1 2so -byz bz0 -2sq -944 br2 -2mz 2n0 1 1 -bth btj -2n5 2n4 -2n5 2na -3 -bs3 bs4 1 -2lv 2lx 1 -brr brt 1 -9s6 9tn 1 1 1 -buz bv0 -1j 15y -15z 15s -14s 1 -21p 20r -20q 20s 8 -brt bsi 2 -1 2 3 -1 -1 -bt9 btd -1 -bsw bsy 4 -3 2 -1 -bud 7if 45v -1 -2 -bnq bnr 3z -1zt 1vx -bmx 9r1 -9td bsh -20s 684 -8co 8cp -48a 183 -1 -1ab -bnv bny 1 1 1 t -n -1 -4 3 -2 1 4
+7|6|||||||bws -1 -1 -1 -1 -1 -1 -1 -1
+2|5|||||||byy 47g 1 1 1 1 1 1 1 -48j -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+3|5|||||||byy -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+4|6|||||||bzn -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+3|6|||||||c00 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+6r6|5|97||||||c0j -1
+2|5|7d||||||c0l -1
+1|5|||||||c0t -1 -1 -1 -1 -1 -1 -1
+2|5|12||||||c19 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+2i1|5|||||||c3p -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 3u -3v
+4rd|5|1h||||||c64 -1 -1 -1 -1 -1 -1 -1
+2|6|8p||||||c6a -1 -1 -1 -1 -1
+8us|6|||||||c75 -1 -1 -1 -1 -1 -1 -1 -1 -1
+2sa|6|5k||||||c9w -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+1|6|5j||||||cb4 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1j 1i -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+1k5|5|||||||cfk -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 6g -6h -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+a5b|5|||||||cjc -1 -1 -1 -1 -1 -1 -1 -1 3sx -3sy -1 -1 -1
+1|6|||||||cjm 4ui -4uj -1 -1 -1 -1 -1 -1 -1 -1 h
+1|6|||||||ck6 -1 -1 -1
+3i6|5|||||||cm9 -e -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+1|5|||||||cmk -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+1|5|||||||cmt -1 -1 -1 -1 -1 -1 -1 -1
+1|3||b|||1|8=paved|15e bhn
+1|3||||||8=paved|cnl 1 -2 -bhp bho -1 -bho -1 bhn 1 -bhp bhn -bho bhn -bho bhn -1 -bho bhn -1 -bhl bhk -bhm bhl -1 -1 -1a -bga bhj -bhk 1j4 9yf -bhl 1j5 -1j9 bho -1 -bho
+1|3||b|||1|8=paved|15w bhp
+1|3||||65||8=paved|16v -1 -1 -1 bbv -bbw -1 bbw -bbx -1 bbx -bby bbx -bc2 -6 bc7 -bc9 bc8 -bca bie -bif bie -1 -bi9 bi8 -bi6 bi5 -bi2 1 bi0 -1 -bhw bhv -1 -bhs -1 bhs -1 -bht bhs -bhw bhv -1 -bhv bhu -bhz bhy -bi1 bi0 -1 -bi0 bhz -bi0 -1 bi0 -bi1 bi0 -1 -bi0 bhz -1 -bhz bhy -1 -1 -1 -bhw bhv -bhw bht 1 -2 3 -5 1 -2 -bhq -1
+18w|5|||||||cqt -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+fg|5|||||||ct0 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+5i7h|6|||||||cy7 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+863|6|||||||cyd -1 -1 -1 -1 -1
+3c9|6|||||||cyv -1 -1 -1
+2|6|||||||czt -1 -1 -1 -1 -1
+1|6|||||||czv tp -tq
+2|6|||||||d02 -6 5 -1 -1 -1 -1
+2|6|||||||d0a -1 -1 -1 -1 -1 -1
+1|6|||||||d0f -1 -1 -1 -1
+2|3|1k||2|65||8=asphalt|d0m -93i 937 t5 1 -t1 -4sz 95a -3jd 3jb -3ja 3j8 -2 -fy1 6sz 3 4sw -4sv -6vd ch2 -sv -bor g0n -3j4 -5ll 4s0 -4rs -6w9 6wa -6wb y1 5yg 5kr -chb chc -5ki 3 aq0 -4db c -d83 6v3 -6t9 6u6 7ih -1 -16e -d8i d8h -1 16f -1zq -b1h b11 -5hv d -6y0 6xz 6b5 -tv -5hb 5hc -5hd 5hb -5hc -6xq drz -dr0 dqz -6rk 6rm -3
+1|3|1k|b||45|1|8=asphalt|d0l 1
+bgmm|6|||||||2ba app 2wq -2wr -1
+1|6|||||||d12 2x2 -1 -2x2 -1 62w -1 -1 -1 -1 -1 -1
+1|6|||||||d14 -1
+6p|5|||||||d19 -1
+3|6|||||||197 6rk -1 -1 -1
+22j|1|31|1|2|100||2=slight_left;through/through;;8=asphalt;;9=yes|pj cun -cur -d 3 8 d1s -d1r d1p -d20 d1y -d21 d1z -d1j d1h -d1b d19 c -e -d1u d1s -d0p d0n -d1e cuu -ctx 9
+1|1|31|1b|2|100|1|2=slight_left;through/through;;8=asphalt;;9=yes|d1s -1
+1|1|31|1b|2|100|1|8=asphalt;;9=yes|d1q 3
+1|1|31|1|2|100||8=asphalt;;9=yes|qe -b cu1 -cuu cui 6y -d0j d0l -d1j d1l e -c -d19 d1b -d1a d1c -d1g d1i -d1l d1n -d1w d1y -d20 c 3 -e -9 -6
+3ba|11||1|||||d2y -5 1 1
+3|11||1|||||d2x -1 2
+2|11||1|||||d3k -1 -1 -1 -1 -1 -1
+2|6|1d|||50|||d3n -3 -6ae 2la -2lb -14 2xm -2wj -1
+2|6|1d|1|||||d3n -2 -3xf
+64v|6|||||||c20 147
+3|6|1h||||||d69 -1
+1|6|1h||||||c0h 15v -1 -1
+1|6|||||||d6g -1 -1 -1
+115|6|||||||d6p -1
+1|6|||||||d6y -87v
+3|6|||||||d70 -1
+1|6|||||||d75 -1 -1 -1 -1
+3|6|||||||d77 -1
+7|6|||||||442 936
+2|6|||||||d7e -1
+2|6||1|||||d7u -1 -1 -1 -1 -5ji
+2|6||1|||||d7p -1 -1 -1 -1 9
+1|6|||||||d7x -1
+f2f|6|||||||d82 -1 -1 -1 -1
+1|6|||||||d93 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+1|6|||||||7ik 5qo -1 -1 -1
+1|6|||||||d9a -1
+1|6|||||||d9c -1
+1|6|||||||d9e 6nn -6no
+27v|6|6f||2|||8=asphalt|7h7 5wk s -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -5x3
+3|6|2|||||8=unpaved|962 ar1 -1 k q -6of -5se 5sh -1 -1 -5sh -1 5sl 1 1 4 -1
+1|6|||||||dai 19
+1|6|8e||||||dbn -x
+1|6|87||2|||8=asphalt|dau -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 18 1 1 1 1 1 -g h 1 1
+1|6|||||||dcb -11 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+1|6|8a||2|||8=asphalt|dbm -b 15
+1|6|8d||||||dch -15 c
+1|6|88||2|||8=asphalt|dck -13 -2 -1 -1 3
+1|6|85||||||dbk -1 -1 h -1k
+1|6|8g||||||dc3 o
+1|6|||||||dcs -o
+1|6|89||||||dbv -5 -1 -1 -1 -1 -1 q
+1|6|8f||||||dct -j -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+1|6|8c||||||ddb -i -1 -1 -1 -1 -1 -14 13 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+1|6|||||||dcu j -1 -1 -1 -1 -1
+1|6|dx||2|||8=asphalt|dd8 -1 -1 -1 -1
+1|6|dz||2|||8=asphalt|dd4 -1 -1 -1 -1 -1 n
+1|6|dy||2|||8=asphalt|ddg -l a
+1|6|dv||2|||8=asphalt|ddh -j -1 7 -8
+1|6|||||||ddp -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -k
+1|6|||||||de0 -a
+1|6|||||||dea 8
+1|6|6g||2|||8=asphalt|de9 -44 3m
+1|6|6i||2|||8=asphalt|de5 4ih -4is
+1|6|6j||2|||8=asphalt|dds g
+1|6|6h||||||7h6 5x2 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -5wl
+6qo|6|||||||dfr -1 -1 -1 -1 -1
+1|6|||||||8ol -12 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+1|6|co||||||8h1 -i h -1 4yu -4yv -1 4yx -4yy 4yz -4z0 -1 4z2 -4z3 -1 4z8 -3 -4z6 -1 4z8 -4z9 -1 -1 4zc -4zd -1
+1|6|cz||||||dg9 -1 -1 -1 -1 -1 -1 -1 -1
+1|6|96||||||dgi -1 -1 -1 -1 -1 -1 -1
+1|6|bq||||||8qn 4q0 -1 -1 -1 -1
+1|6|||||||dgr -1 -1 -1
+1|6|1x||||||dgs -9yv
+1|3|n|||60|||3h7 -7 -1 -2 -3 -5 -3 -2 -g -2 -3 -5 -4 -4 -2 -4 -4 -6 -4 -8 -2 -2 -4 -4 -3 -1 -1 -3 -1 -2 -1 -5 -3 -a -3 -2 -3 -5 -4 -2 -3 -2 -4 -2 -e -c
+1|3|n|b||60|1||dho -a0h
+5k6|1|32|1|2|100||2=through/through;;8=asphalt;;9=yes;;19=yes|diy -c7y -1 -ys 92b
+1|1|32|1b|2|100|1|2=through/through;;8=asphalt;;9=yes;;19=yes|dix 1
+1|1|32|1b|3|100|1|2=through/through/reverse;;8=asphalt;;9=yes;;19=yes|diz 1
+1|1|32|1|3|100||2=through/through/reverse;;8=asphalt;;9=yes;;19=yes|1w 1 194 c7y
+1|9||1|||||djc -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+1|9||1|||||djq -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -csz
+1|9||1|||||dk4 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+1|9||1|||||dkj -1 -1 -1 -1 4ch
+1|9||1|||||hwz -4ce 1 1 1 1 1
+1|9||1|1|50||8=asphalt|dl3 -1 -1 -1 -1 -1 1o
+1|9||1b|1|50|1|8=asphalt|dl4 -1
+1|9||1|2|50||8=asphalt|dmm -a -1 2 -9gl 7
+2|5||1|||||dmw -5 -1 -1 -1
+1|5||1|||||dmv -1 -1 -1 4
+1|5|||||||dmx -1
+1|5||1|||||dne -9 -1 -1 -1 -1 -1 -1 -1
+1|5||1|||||dnd -1 -1 -1 -1 -1 -1 -1 8
+1|5|||||||do3 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+1|6|||||||doa -1 -1 -1 -1 -1 -1
+1|6|9i||||||dom -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+1|6|||||||doo -1
+1|6|||||||dor -3 2 -1
+1|6|||||||dp3 -1 -1 -1 -1 -1 -1 -1 52s -52t 52s -52t -1 52w 1 -4 -52u
+1|1|31|1|2|100||2=slight_left;through/through;;8=asphalt;;9=yes|dqn -3 -d0b d08 -czy czw -d04 d02 -d09 ctm 6k -czv czu -1 -1 -czu
+1|1|31|1b|2|100|1|2=slight_left;through/through;;8=asphalt;;9=yes|qh d05 -d0a d0b
+1|1|31|1b|2|100|1|8=asphalt;;9=yes|dqo -d01 czy -d07
+1|1|31|1|2|100||8=asphalt;;9=yes|80f -78y -11 9e3 3ln -d01 9ec 1 -9ec d08 -3 -6k -ct6 czr -czu czy -czu czw -d08 d09 5
+er|6|||||||1cb cey 1
+2|6|||||||drd -1 -1
+8|6|||||||89w 5hk
+2|6|||||||1c5 6xv -1 -1 -1 -1
+6|6|||||||2r4 b0m -1 -1
+2|6|||||||drt -1 2 -3
+2|6|||||||drz -1 -1 -1 -1 -1
+2|6|||||||ds3 -1 st -1 -st -1
+1|6|||||||ds6 -1 -1
+1|4|2m||2|||8=asphalt|ds7 -b1k bu3 -bu2 1 b1j -b1i 3 1 3 4 2 2 btm -btl btm -bto -4 -1 -1 b0v -b0x -1 -3 bu1 -bu2 -5
+3|4|2m|b|2||1|8=asphalt|2ql b1m
+2|6|||||||2rg b0w -1 -1 -1
+5|5|||||||2rl b18 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+8|6|||||||dt9 -1 -1 -1 -1 -1
+8|6|||||||1ca ch3
+9|6|||||||dtk -1 -1
+2|6|||||||d0z 2wr ec -2ig -1
+2|6|||||||2a0 bjn
+1|6|||||||dtt -1 -1 -1 -1 -1
+2ph|6|||||||du0 -9sf
+1|6||b|||1||du1 -1
+1|6|||||||duc -1 -9
+2|6|||||||duj -1
+1|6|||||||dun -1 -1 -1
+1|6|||||||duq -1 -1
+1|5|||||||duu -1 -1 -1
+1|5|||||||dv3 -1 -1 -1 -1 -1 -1 -1 -1
+1|6|||||||dv7 -1 -1 -1
+1|5|||2|50||8=gravel;;10=no;;19=yes;;20=yes|198 -r cn0 -cnc cnd -cn2 t -15 2 1 -c 13 -n -3 o -h cn4 1
+1|5|||||||dvk -4 -1 -1 -1 -1 -1 -1 -1 -1
+n5|4|9||||||9em -1 -9r 7au 1 -f18 7qe 7ar 1 -1we 1 1wa 1 -f1j 7qr 5ef -d3r d3q 1wc -79y 3ey 3uz -1 41 -43 -f09 7qg -2 79w -7ak -7qq 7rd 79v -88v 3 6cp -6cq 6cr 1w1 -f01 d41 1vz -1 -88r 88p 1 -f0f f0d -79d 79b 1 -2 -1 -70 -81h 88g -88f 6cq -d5j
+4bc|6|||||||dvu -1 -1 -1 -1
+1|6|||||||dvx -1 -1
+1|6|||||||dw2 -1
+1|6|||||||3ep ahj -1 -1 -1 -1 -1
+3|6|||||||dwi -1 -1 -1 -1 -1 -1
+1|6|||||||dxc -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 5vk 1 1 1 1 1 1
+1|6|||||||dxk -1 -1 -1 -1 -1 -1 -1
+1|6|||||||dz9 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+1|6|||||||dze -1 -1 -1 -1
+1|6|||||||dzo -2 -1 -1 -1 -1 -1 3h1 -1 -3h1 3gw -3gx
+1|6|||||||dzp -1
+1|6|||||||3f7 ako -1 -1 -1 -1 -1
+1|6|||||||e09 -b -1 b -1 -1 -7 6 -1 -1 -1 -1 -1
+cwmm|6||1|||||e0z -1 -1 -1 -1 -1 -1 -1 g
+1|6||1|||||e18 -1 -1 -1 -1 -1 -1 -1 -1
+1|5|||||||e26 -1 -1 -1 -1 -1 -1 -1
+503|1|32|1|2|100||2=through/through;;8=asphalt;;9=yes;;19=yes|qq -ez -2 doy -d9t da5 -6il 6im -dp7 -1 d75
+7|1|32|1b|2|100|1|2=through/through;;8=asphalt;;9=yes;;19=yes|e0q -da0
+5|1|32|1b|3|100|1|2=through/through/reverse;;8=asphalt;;9=yes;;19=yes|qs d9x
+6|1|32|1|3|100||2=through/through/reverse;;8=asphalt;;9=yes;;19=yes|dj0 -dh2 p0 d9t -d9y d9v -d9r -oy ot
+7|5|||||||e41 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+2|5|||||||e3r -2 -1 -1
+1|5|||||||e4h -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+4|6|||||||e4i 1 1 1
+1|6|||||||4q8 1 1 1 1 2 1 1 1
+4|5|||||||4q8 9ft -1 -1 -1 -1 -9ff 9fe -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+5|6|bj||||||e69 -1 -1 -1 -1 -1 -1 -1
+1|6|by||||||e6b -1
+2|6|7r||||||e6p -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+3|5|7r||||||e7p -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -10 z -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -2e 2d -1 -1 -1 -1
+1|5|||||||e7z -1 -1 -1 -1 -1
+41x|6|c0||||||e8a -1 -1 -1 -1 -1 -1 -1 -1
+1|6|5|b|||1||3pp aip
+1|6|5||||||3qp -1 aqb 1 -5 -aqh aqn 1 -aqx aqy -ar1 ai8 -aic aid -aif -2 aii -ail aim -aio
+2|6|af||||||e9g -1 -1 -1 -1
+1|6|at||||||e9k -1 -1 -1
+1|6|1m||||||4pe 1 1 1 1 1 1
+3je|6|80||||||e9u -1 -1 -1
+1|6|7q||||||ea8 -1 -1 -1 1p3 -1p4 -1 -1 -1 -1 -1 -8 7 -1 -1 -1
+1|6|82||||||eah -1 -1 4mm 2 -1 -4mo -1 -1 -1 -1 -1
+1|6|84||||||eay -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+1|6|70||||||eb2 -1 -1 -1
+1|6|7o||||||ebd -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+1|6|1n||||||ecp -1 -1 -1 -1 -1 39q -39r -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -m l -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+1|6|1m||||||ecy -1 -1 -1 -1
+1|5|5p||||||edo -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -ain
+1|6|71||||||ee6 -1 -1 -1 -1 -1
+1|6|72||||||iqs -4cl 4ck -1 -1 -1 -1 -1 -1 -exh
+1|6|75||||||eee 5k6 1 -2 -2by 2c1 -5k9 -1 -1 -1 -1 -1
+1|6|er||||||ef5 -1 -1 -1 -1 -1
+1|6|||||||efi -1 -1 -1 -1 -1 -1 -1
+1|6|d5||||||efr -1 -1 -1 -1 -1 c -d -1 -1
+1|6|||||||eft -1
+1|6|d5||||||egf -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -8 7 -1 -1
+1|6|5v||||||egw -1
+568|5|||||||1f9 d3f -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+1|6|||||||ej6 -6cr
+2|6|||||||89h -1
+1|6|||||||el4 -1 -1 -1 -1 -1 -1 -1 -1
+1|6|||||||el8 -4 3 -1 -1
+1|6|||||||eld -1 -1 -1 -1
+rp5|4|26|b|||1||ell -cpt cpu
+1|4|26|||50|||21b f9w -fat -8 -8 -f -h -15 -9 -e cp3 -cpc -j -j cpm
+3gt|6|51||||||emk -8iu
+1|1|30|1b|2|100|1|8=asphalt;;9=yes;;17=Muara|eng -dc9
+1|1|30|1|2|100||8=asphalt;;9=yes;;17=Muara|fmv -7kv 7kt -7ks 7kq -7ks 7kq -7kr -80c fn9 -1 -dy8 dy6 -dy5 2 -1p2 1p4 2 dxx -dxv 2 -1p9 fmy 1 -3 -fmv elt -dcc dc8 2
+1|1|30|1|2|100||8=asphalt;;9=yes;;17=Tutong|ar eco -ecx ecz -ed9 fed -fdm fdp -fdz 1g5 -1ga fe5 -dxx -2 -1gm 1gk -1gj fem -dy6 dy8 3 -fe6 -2 fc2 -7ko 7kq -7kp 7kr -fc8 fca
+1|1|30|1b|2|100|1|8=asphalt;;9=yes;;17=Tutong|end -ecm
+1k6|6|9z||||||eno -1 -1
+5g5|5|||||||ep7 -1 -1 -1 -1 19t -19u -1 -1 -1 -6ov
+1|5|||||||epf -1
+2|6|bk||||||eqd -1 -1 -1 -1 -1 -1 -1 -1 -1
+1|6|4i||||||5tl 1 1 1
+1|6|6p||||||eqs -1
+1|6|||||||1md d4w
+1|6|||||||erj -1
+zw|6|||||||1id daf -1 -1 -1 -1
+1|6|ed||||||1ij daa
+lc|12||1|||||etq 2wx -2wy -1 -1 -1
+3lti|6|||||||dw9 yx 5 -1 -6 5 -1 -1
+3|6|||||||evm -a 1 1 7 -1 -1
+3|6|||||||evr -1 -1 -7 6 -7 6
+3|6|||||||ew3 -1 -1 -1 2l2 -2l3 -1 -1 -1 -1 -1 -f e -d c
+8jz|1|30|1b|2|100|1|8=asphalt;;9=yes;;17=Tutong|ezl -2
+3|1|30|1b|2|100|1|8=asphalt;;9=yes;;17=Muara|ezk 2
+1|9||1|||||f0f -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+7bv|6|k|b|||1||f1k -1
+1|6|k||||||12u e2j -7xi 7tp
+1|6|3i||||||f6g 1 -44 -1 -1 -1 -1 -1 -1 -1 -1
+1|6|3k||||||68v 8tr 1
+2|10||1|||||f3y -y -1 -1 -1 -1 -1 c
+1|10||1|||||f43 -z -1 -1 -1 -e1c
+1|3|1k|||65||8=asphalt|1d6 -5 enq -1 -enx ds1 3up -3uk -s -drh drg
+1|3|1k|1||45||8=asphalt|f3b -1 -1 -1 -1 -1 -1 11
+1|3|1k|1||45||8=asphalt|f46 -1 -1 -1 -1 -1 -e12
+1|3|1k|b||45|1|8=asphalt|f48 -dr2
+6ag|6|||||||f4t -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+2|6|5t||||||f4y -1 -1 -1 -1
+1|6|5h||||||f54 -1 -1 -1 -1 -1
+1|6|41||||||f7o -7w1
+1|6|41|b|||1||f55 2j
+1|6|3y||||||7bl bfz -1 2 -3me
+1|6|3y|b|||1||f56 -7tl
+1|6|3x||||||f59 -1
+1|6|3x|b|||1||f5a -1
+1|6|3x||||||7bm 7tq -1 -1
+1|10||1|||||g0k -v2 -1 -1 -1 -1
+1|10||1|||||12l e32 -1 -1 -1 v5
+1|6|3f||||||f5s -1 -1 -1 -1
+1|6||b|||1||8au 6vb
+1|6|1r||||||787 12q -1 -1 -1
+1|6|5v||||||f6f -1 -1 -1 -1
+2|2|2x|b|2|65|1|8=asphalt;;9=yes;;19=yes|f7q -e53
+1|2|2x||2|65||8=asphalt;;9=yes;;19=yes|cq -2 -e 7 -95 6u0 -6u1 7c2 -di -6yl 6yp 2 3 3 6 5 -6z9 9d -9e 6zg c8 -c4 2 -6zn -1 6sv -6sw 8wi -1ky -7bl 6qd -6qe 6zw bn -3 -bh bf -4 -az av -7b7 7b6 -7b7 k1o -daq 24e -8vd 70h -9h -6r1 6qz k7 -7b7 6qp kb -7b1 -1 feq -8dw -70v 71x 3 8m -7an -1 7ai -7aj 8vk -8vl 728 -729 -1 f0p -f0q f0r -89r -6r1 f11 -f12 f13 -f14 f15 -7yn buj -buf 3 -2 -72o iw5 -7k -iom f19 1 3vj -iwu 18y hnb -1 -iw9 79m -79n iwk -iwl zx -10 8 1d 8 e0t -e2l e2m -o -e0c e11 -e2b -8 2 y -17 1f -1e 7 hpx -hp1 635 810 -e4v 5 1e 4 e39 -e4d -r 7 e4y -e42 -s 63u 81a -9 -e3j e3t -e4l e4n -e5p 11 e4p -e3y 1 e3y -e42 e45 -81e 67 -4 -1 7vh -7vj -1 -6aa e5x -e5g 2 -q w 5 -a h e56 -e4l -i -w e60 -81l -63d -13 1a -u r i -q 9 e4x
+23m|6|1q|b|||1||7ce 7w0
+2|6|1q||||||7d6 -p -1 7vz -7w0 -1
+2|5|1q|b|||1||f8x -1
+2|5|1q||||||2q f5u -7va 7vb -7vc -1 -1 -1 7vg -6x5 -yc -1 yh 6x2 -7vl yi -1 -1a6 87b -6x6 -1a4 bp 7vm -7vo yv -yw 7vq -7vr -1 7vt 1 -7vv 7vw -7vx 7vy -7vz 7w0 -7w1 7w3
+3|5|1q||||||f9c -9ab 2cw -2cv 1 1 1 2ct -2cs 1 2cv -1 -2ct 2cs -1 -2cq 99z -99y 1 1 -4mj
+1|5|1q|b|||1||5z0 9ac
+1|5|||||||5ya 9b5 1 -9b5 9b3 -9b2 1 1 1 1 h
+67|6|||||||f9h -91n
+1|6||b|||1||f9i -1
+gxp|12||1|||||sk ejb -1 -1 -1 8
+1|12||1|||||fc0 -2 -1 -1 9
+52n|12||1|||||fdo -1 -1 -1 -1 -8fi
+1|12||1|||||fek 3bn -3ch -1 -7jl
+1xh|6|4q||||||fg2 -1 -1 -1 -1
+1|7|c1||||||9be 5
+3|12||1|||||fgg -1 -1 -1 8
+1|12||1|||||fgl -1 -1 -1 -1
+2j2|6|8m||||||fma -1 -1 -1
+1|6|d2||||||fmc -1
+1|6|7l||||||fmf -1 -1
+5g|1|30|1|2|100||8=asphalt;;9=yes;;17=Tutong|af ip -7 -ir
+1|1|30|1b|2|100|1|8=asphalt;;9=yes;;17=Tutong|fmw -fch
+1|1|30|1b|2|100|1|8=asphalt;;9=yes;;17=Muara|1l fla
+1|1|30|1|2|100||8=asphalt;;9=yes;;17=Muara|1k 80k -76n -e -ti
+o5|6|9w||||||fna ab -1 -ab -1 -1 -1 -1 -1
+1|2|2x||2|65||8=asphalt;;9=yes;;19=yes|t6 e -k 2 9 ejg -ek3 o ejg -ek0 ek1 -ejk ejl -ej7 ej8 -ejf 6gt -4 -6he ek5 -ejr 9 ejj 1 -ejc -5 -2 -m ek8 1 -ejz ejx -ek5 ek4 -ek1 ek5 -839 -6hm ekw -el7 6hy -6i5 6i8 -6i0 e17 -1 -e12 7 e0z -2 1 -e0w e0y -e0x e0y 1 1 -e1c a
+1|2|2x|b|2|65|1|8=asphalt;;9=yes;;19=yes|fnf -etu
+1|6|ad||||||fnm -1 -1 -1 -1 a0 -a1 -1
+1|6|||||||fns -1 -1
+sw|6|bg||||||fo4 -1 -1
+3|6|ag||||||fob -5 4 -1 -1 -1
+4u|6|25||2|65||8=asphalt;;9=no|tq z -3 150 -15x 15b -14a -b ewx -ewk 2 -y b -d f4k 1 -e27
+2e3|6|||||||fp6 -1 -1 -1 -1 -1 -1 -1 -1 -1
+1|6|ad||||||fpc -1 -1 -1 -1 -1 -dsu
+1|6|7b||||||fpg -1
+1|6|1y||||||1z0 dzd -1 -8n 8m -dyr a 6 dpo -dpm dpq -dpp dpk -1 -1 -dpg dpf -dpc 8 4 1 3 dou 1 -dor 5 dot
+1|6|c5||||||20h dpa
+1|6|5c||||||fpt -1
+1|6|5c||||||fpz -1 -1 -1 -1 -1
+1|6|e||||||fq6 -1 -1 -1 -1 -1 -1
+1|6|||||||fqe -1 -1 -1 -1 -1 -1 -1
+1|6|5p||||||fqg -1
+1|6|3w||||||fqw -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+1|6|77||||||1uf dww
+9yfs|9||1|||||f0i -1 -1 -1
+iqpc|6|||||||frt -1 -1 -1 -1 -1 -1 -1 -1 -1
+3hwit|6|||||||fsy -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -5kt
+6yqe|1|30|1|2|100||8=asphalt;;9=yes;;17=Muara;Bandar Seri Begawan;Jerudong;;19=yes;;20=yes|k3 eq6 -1 -77r 77p -f8o 80y -4 77r -77p 77n -77r 77o -f8f f8g -77q 77n -egm egk -77n 77l -egk
+3p5|2|2x||2|65||8=asphalt;;9=yes;;19=yes|tl ets -aq -ejh
+4c13|2|2n||2|65||8=asphalt;;9=yes|cr 1
+ynma|9||1|||||ftx -a -1 -1 -1 -1 -1
+1|9||1|||||ftw -2 -1 -1 -1 -1 -1 -1
+ackt|9||1|1|||8=asphalt|ox f5l 1 1 1 1 1 1 1 1 -f5y
+2|1|31|1|2|100||8=asphalt;;9=yes|os f5a -2sc
+3|1|31|1|2|100||2=slight_left;through/through;;8=asphalt;;9=yes|d1r -ccu m
+3|9||1|1|||8=asphalt|oy f5x 1 1 1 1 1 1 1 -f5j
+2|1|31|1|2|100||2=slight_left;through/through;;8=asphalt;;9=yes|oo f6f -f6l d -b 2 3ow 35a -6tw -3 -2 ccw -ccj cck -ccn ccr
+7|1|31|1|2|100||8=asphalt;;9=yes|d1t -cch ccd -cc0 cbx -ccw f5a 1 -f5g 9 -7 cd7 -cdb -2 8
+i2s7|5|cj||||||fv4 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+2mug1|9||1|1|||8=asphalt|a6l 61e -1 -1 -1 -1 -1 -1 -1 -1
+9c8m|6|||||||fy1 -1 -1 -1 -1 -1 -1 -1 -1
+3kw|6|||||||fyv -1 -1 -1 -1
+4em8|6|56||||||64j 9v9 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+4nl|4|3q|1|2|||8=asphalt|g0n -2 3 1 -v6
+3|4|3q|1|2|||8=asphalt|f5j v1 2 -enj
+123q|6|||||||g2z -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -15 14 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+1|6|||||||g5a -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 2b
+14v|6|dk||||||g66 -1 -1 -1 -1 -1
+4rk6|6|||||||g6v a -1 -1 -1 -1 -1
+p9ev4|4|||2|65||8=asphalt;;10=no;;19=yes;;20=yes|18x bsj -bto 2t2 -2rn -m 6s7 -6st 2sp -2sr bsu -bs5 bsw -q -bsq -1
+1|9|||2|||8=asphalt|dkj 7 4cj -ds1
+1u54v|3|1o||2|50||8=asphalt|9qf -1d2 4pu -bje -1 bje -bjf bje -bjf bje -bjf -1 -1 -1 -1 bji -bjk bjj -bjk bjj -bjk bjj -1 -bjj bjf -bjg bji -bjj -1 -1 -1 bj9 -bja bj9 -bja -1 -1 -1 bjc -1 -bjc bjb -bjc -1 -1 6u9 -6ua -1 -1 -1 bjh -bji -1 6ue -6uf bjj -bjk
+1|3||1r|||||g7j 1 1 1 -g h -f 1 1 -9dv 9dy 1 1 1 1 1 -7 1 c -h c
+3s70m|9||1|||||djr -1
+1|9||1|||||dk5 -1
+2p5|9||1|||||djd -1
+oyg3|3|1o|1|2|||8=asphalt|g79 -7tx
+1|3|1o|1|2|||8=asphalt|8dc -1jx
+1|3|1o|1|2|||8=asphalt|g7b -6gw
+1|3|1o|1|2|||8=asphalt|9qf 6gs
+ctu|9|eu|1|||||a06 4mi -1 -1
+2ht|9||1|1|||8=asphalt|a6k 61j -3 -61f
+hr|9||1|1|||8=asphalt|6rc 7vv -dbz 2
+22g|9||1|1|||17=Tutong;Bandar Seri Begawan|bx 991 7 -6 4h8
+1|9||1|3|||2=merge_to_right/none/none;;17=Jalan Lubok Pulau;Tanjong Maya;Telisai;Lumut;Seria;Mumong;Kuala Belait;Sungai Tujoh|9lh 1 1 2 4hn -1 -4
+1|9||1|1|100||8=asphalt;;17=Kg Kandang;Tutong;Bandar Seri Begawan|e2r -4h2 4h3 1 -4h5 4h6 s
+1|9||1|||||di tf 1 -kj kk 3p
+75x|9||1|1|||8=asphalt;;9=yes;;19=yes;;20=yes|qr daw -1 -1 -1 -dav
+1|9||1||||17=Bukit Udal;Telisai;Lumut;Seria;Mumong;Kuala Belait;Sungai Tujoh|23 9kd 1 1 4fg -1
+7pebr|6||||||8=unpaved|ct fw0 ao -an -o 1 b9 -1 -b7 b6 -b5 1 1 1 1 e -d e 5t -5v 5w 1 1 -5z -a ay -ax 1 1 1 1 3 -2 3 -2
+1pb6y|6|||||||6qm 9il -8 1 1
+1|6|||||||g92 1 1 -9ij
+1|6|||||||6qf 9iq 1
+591z|6|||||||g9b 1 1 1 2s 2 -2t 1 2r -1t1
+10mvj|6|||||||g9h -9lj
+1|6|||||||g9i e -d 26 -1u -b 1 c 1 1q -22 1 1 1 1 1 b -1 -9 1 7 -1 4 -9 a 1 1 1 1 1 1 1d -1c 1 1 1 1 1 1 1 1 1 1 1
+1|6|||||||gaz -1 3 -4 -4
+1|6|||||||gan 7 i -g -1 j -1 -l 8 -7 -5 r -q r -q r -q
+ipix|6|de||||||95i 75o 1 1
+4r2y7|6|||||||6r4 -1 -1 5sp -5sq -1 5ss -5st -1 -1 5sw -5sx 5sy -5sz -1 5t1 -5t2 -1 5t4 -5t5 5t6 -5t7 5t8 -5t9 -1 -1 -1 5td -5te 5tf -5tg -1 -1 ann -ano anq -anr 5tl -5tm -1 5to -5tp -1 -1
+1|5||||||8=unpaved|1d8 1w ej3 -5w5 -8nb 8na -8ns 8nr -7s5 -uf u9 -vz 8o9 -8n5 8n4 -8nu 8nt -1 -1 -1 -8o8 8o7 6a6 -ey7 8o0 -8mi fyp -7c8 6a7 -9kq
+8x52l|6|||||||gb2 4r
+1|6|||||||gb2 4t -1 2
+1|6|||||||gg0 -1 -1 -1
+1|6|||||||6o4 9s1 -1 -7 6 -1 -1
+1|6|||||||gg7 -1
+1|6|||||||gga -3 -6q 6s -1
+3qda7|6|bv||2||||gh0 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -7hk
+22g9l|6|||||||gh3 1 1 1 2 -1
+1|6|||||||gh9 1 1 1 2 -1
+1|6|||||||43s cdn
+1|6|||||||43r cdr -1 -1
+enj1p|6|35||||||22f 3 -2 -6 -1
+1|6|35||||||229 -7 -2 1 6 a 8 a 5 7 2
+a46|6|77||||||1uf w
+1|6|13||||||1va g a 7 dv1 -1 -1 7b
+1|6|1s||||||ex 5d -5e 3f
+5ka|6|1||||||j1 2x -8y 4x 20 -5f 1 1w
+1|6|s||||||ku c
+1|6|s||||||lt -6r 5s
+1|6|s||||||hj 4a
+be5|6|6c||||||1p3 3
+chu|6|bi||||||4qk 1
+3iw|6|br||||||8qn 3 -1
+wz|6|7k||||||4uw 1 1 1 1
+uu|6|3t||||||efy -1 -1 -1 -1
+1gk|6|e3||||||g0a -1 -1 -1 -1 -1
+1|6|cc||||||604 aj8
+173u8|6|99||||||6rr 9
+iwds0|6|||||||gxw -1 -1 -1 -1 -1 -1 -e7 e6 -1 -1 -1 -1 -dz -1 -1 -e3o
+s|5|||||||gno -1 -1 -1 2e -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 cd -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -a4 -71 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 av -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 33 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -9u -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 7d -1 -1 -1 -1 -1 -1 -1 -2j 2i -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -4j -1 -1 -1 -1 -1 -1 -1
+1|5|||||||7st 8uw 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 35 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 -73 1 1 1 1 1 1 gz 1 1 1 1 1 1 1 1 1 1 1 1 -eo 1 1 en 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 -32 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 -en 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 93 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 2v 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 -cz 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 3q 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 6a 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 54 1 -hs 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 f9 1 1 1 1 1 -d6 d7 1 1 1 1 1 1 1 1 1 1 1 1 1 -6p 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 l 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 -5v -1 -1 -1 -1 -1 -1 -1 -1 -1 da -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -by -1 -1 -1 -1 -1 5c -1
+b|6|||||||grw -5yy
+1|6|||||||grz -1 -1 -1 -5z0
+3|5|||||||b3h 5zf -1 -1 -1 -1 -1 -1
+3|5|||||||gt9 -67 -1 -1 -1 -1
+6|5|||||||gkj -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+1|5|||||||gz1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 -3d 1 1 1 1 1 -bt bu 1 1 1 1 1 1 1 1 1 1 1 1 1 -8l 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 bh 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 -8n -75 76 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 85 1 -7w -1 -1 -1 -1 -1 -1 -1 -1 -1 b9 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 1o -g4 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 gl -1 -1 -1 -1 -hx -1 -1 -1 -1 -1 -1 -1 -1 -1 -58b
+5|5|||||||bex 58a -1 -1 -1 -1 hv -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 y -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -kb -1 -1 -1 -1 dw -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 5x -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -c5 -1 -1 -1 -1 -1 -1
+7qp|6|||||||h5v -1
+4|6|||||||7us 9b5
+1|6|||||||7up 9bb -1 -1 -3 -4 6 -1
+1s|5||b|||1||h5o -2xp
+3|5|||||||7ut 9au -1 -1 4 -1
+7lm|6|||||||h6d -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+m|4||b|||1|8=paved|h80 -1
+1|4||||||8=paved|h8o -1 -1 -l -1
+1|4||b|||1|8=paved|h8p -1
+1|4||||||8=paved|h93 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+1|4||b|||1|8=paved|h94 -1
+1|4||||||8=paved|h6k -1 -1 -1 -1 -1 -1 2r -1
+1|4||b|||1|8=paved|h6l -1
+1|4||||||8=paved|h6q -1 -1 -1 -1 -1
+1|4||b|||1|8=paved|h6r -1
+1|4||||||8=paved|bht 5p1 -1 -1 -1
+1|4||b|||1|8=paved|bhu -1
+1|4||b|||1|8=paved|bk6 -1
+1|4||b|||1|8=paved|bk4 -1
+1|4||b|||1|8=paved|bk2 -1
+1|4||||||8=paved|bjz 5mw 3 -1 -1 -5my
+1|4|||||||bjy -1 -1 -1 -1 1b -1 -1 -1 -1 -1
+3x3|5|||||||h9p 1 1 1 -m 1 1 1 1 1 1 1 1 8 -1 -1 3 -4 -1 -1 -1 -1 -4tv
+1|6|||||||h9o -1
+278rx|6|||||||h9t 1nb 1 -1nb
+3|6|||||||h9x 1
+1|6|||||||h9z 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+1|6|||||||hah a 1 1 1 1 1 -s
+4|5|||||||7gk 9ue 1 1 1 1 1 1 1 1
+1|6|||||||hb7 1 1 1 1 1 1 1
+c6yu7|6|||||||hbp 5 1 -5
+4|5|||||||hbr 1 1
+2|6|||||||hc1 1 1 1 1
+614lr|5|||||||hcd 1 1 1 1 3 -2 1
+1|5|||||||hcl 1
+1|5|||||||hcn 1
+1|6|||||||hcp 1 1ld -1 -1 -1
+1|5|||||||hcr 1 1
+1|5|||||||hcu 1 1
+1|5|||||||hcx 1 4 -3 1 1
+1|5|||||||hd3 1
+1|5|||||||hd5 1 1
+1|5|||||||hd8 1 1 1 1
+1|5|||||||hdd 1
+1|5|||||||hdf 1 1 1 3 -2 3 -2
+1|5|||||||hdn 1
+1|5|||||||hdp 1
+1|5|||||||hdr 1 1 1 1
+1|5|||||||hdw 1
+1|5|||||||2b0 f2y
+1|5|||||||hdz 1 1 2 -1
+1|5|||||||he5 1
+1|5|||||||he7 1 1 1
+1|5|||||||heb 1 1 1
+1|5|||||||hef 1 1 1 1
+1|5|||||||a90 75k 9 -8 1 1 1 1 1 4 -3 1
+1|5|||||||hev 1 1 1
+1|5|||||||hez 2 -1
+1|5|||||||hf2 1 1 1 1 1 1
+1|6|||||||hf9 1
+1|5|||||||hfb 1 1 1 1 1 1 1
+1|5|||||||hfj 1 1 1
+1|5|||||||1dg g27 1
+1|5|||||||hfp 1 1 1 1 1
+1|5|||||||3kk dvb 1 1
+1|5|||||||hfy 1 1 1 1 1
+1|5|||||||hg4 1
+1|5|||||||hg6 1 1 1
+1|5|||||||98y 87c 1
+1|5|||||||hgc 1 1 1
+1|5|||||||hgg 1
+1|5|||||||hgi 1
+1|5|||||||hgk 1
+1|6|||||||hgm 1 1 1 1
+1|5|||||||hgr 1 1 1 1 1 1
+1|5|||||||hgy 1
+1|5|||||||hh0 1
+1|5|||||||hh2 1 1 1 1 1 1
+1|5|||||||evh 2ls 1
+1|5|||||||hhb 1 1 1 -8me 8mf 1 1
+1|5|||||||hhi 1 1 1 1 1 1 1 1
+1|5|||||||hhr 1 1 1
+1|5|||||||hhv 1 1
+1|5|||||||hhy 1
+1|5|||||||hi0 1
+1|5|||||||hi2 1
+1|5|||||||hi4 1
+1|5|||||||hi6 1
+1|5|||||||hi8 1 1
+2|5|||||||hib 1
+1|5|||||||2z3 eja 1
+1|5|||||||hif 1 1
+1|5|||||||hii 1
+1|5|||||||hik 1 1 1 1
+3zd7m|6||||||8=ground|hjb 1 1 1 1 1 1 1 1 1 1 1
+1|6|||||||hjn 1 1
+1|6||||||8=ground|hjq 1
+1|6|||||||hjs 5 -4
+1|6|||||||hju 1 1 1
+1|6|||||||hjy 1 1 1 1
+1|6|||||||hk3 1
+1|6|||||||hk5 1
+1|6|||||||hk7 1
+1|6|||||||hk9 1 1
+1|6|||||||hkc 1 1 1
+1|6|||||||hkg 1 1 1
+1|6|||||||hkh 3 1
+1|6|||||||hkm 1
+1|6|||||||hko 1 1 1
+1|6|||||||hks 1
+1|6|||||||hku 1
+1|6|||||||hkw 1 1 1 1 -dyh
+1|6|||||||hl1 1 1
+1|6|||||||hl4 1
+1|6|||||||hl6 1
+1|6|||||||hl8 1 1 1
+1|6|||||||hlc 1 1 1
+1|6|||||||hle 2
+1|6|||||||hpg -3z 1
+1|6|||||||hpf -3w
+1|6|||||||hlk 1 1
+2|6|||||||hln 1 1 1 1 1
+1|6|||||||hpd 1 -3l 1 1 1 1 1
+1|6|||||||hpb 1 -3d 1 3a -39 1 1
+1|6|||||||egz 355 1
+1|6|||||||hm6 1 1 1
+1|6|||||||hma 1 1 1
+1|6|||||||hme 1
+1|6|||||||hmg 1
+1|6|||||||hmi 2c0 -2bz 1 1
+1|6|||||||hmm 1 -38a
+1|6|||||||3t2 dtm 1 1 1
+1|6|||||||hms 1 1 1 1 1
+1|6|||||||hmy 1 1
+1|6|||||||hn1 1 1
+1|6|||||||hn4 1 1 1
+1|6|||||||hn8 1 1 1 1 1 1
+1|6|||||||hnf 1
+1|6|||||||hnh 1 1 1
+1|6|||||||7yx 9oo 1 1 1 1 1
+1|6|||||||hnr 1 1
+1|6|||||||hnu 1 1
+1|6|||||||nv h02 1 1
+1|6|||||||hp8 -18
+1|6|||||||hp7 -16
+1|6|||||||hp6 -14
+1|6|||||||6ye app
+1|6|||||||ho4 1 1 1
+1|6|||||||ho8 1 1
+1|6|||||||hob 1 1 1 1 1
+1|6|||||||hoh 1 1 1 1 -fp0
+1|6|||||||21l fn2 1 1
+im|6|||||||nl h1w 1 1 1 -6v 1 1 1 1 1 1
+1|6||||||8=ground|hir 5 1 1 1 1 1 1 1 1 1 1 1 1
+1n9fke|6|ao||2|||8=asphalt|9pr -1 -1 -26
+2umcr|6|||||||fyk 1r8 -1 -1 -1
+2954y|6|b1||2|||8=asphalt|9ph -1 -1 -1 -1 3pf -3pi -2 4
+5ha58|6|8b||2|||8=asphalt|dbl -n -1 -1 -1 -1
+4x6ov|5|4n|1|2|||8=asphalt|486 2pw asd
+1|5|4n|1|2|||8=asphalt|hqf 1
+1|5|4n|1|2|||8=asphalt|hqh -4 6c -2i5 -exe
+1|5|4n|1|2|||8=asphalt|hqi -1
+3bu4t|6|||||||hsk 1 1 1 1 1 1 1 1 1 1
+80nck|6||||||8=concrete|7ga acl 3 -2
+1|6||||||8=concrete|hsx 1
+1|6|8y||2|||8=asphalt|7g8 1 794 -793
+12g|5|||||||ep9 -1 -1
+1|5|||||||ep7 -78q
+7i2v3|1|30|1|2|100||8=asphalt;;9=yes;;17=Muara;;19=yes;;20=yes|ezm 1 -euy 8ul -8uk 1 12b -1 -129 1 1 1 8y2 -8y1 1 1 1 1 1 1 1 hqt -8ss 8lu -5 2 -hjr hox -gmh -7
+1|1|30|1b|2|100|1|8=asphalt;;9=yes;;17=Muara;;19=yes;;20=yes|17d 7vq
+1|1|30|1|2|100||8=asphalt;;9=yes;;17=Tutong;;19=yes;;20=yes|hou -ghd -9 e gha 1 -hoc -1 35 -2q 91x 74u -g77 g76 -g3z 1 1 8z6 -92g 8ym -8yn 9b 8t7 -8z6 8vg 2 -8yv ez2 6 -3
+1|1|30|1b|2|100|1|8=asphalt;;9=yes;;17=Tutong;;19=yes;;20=yes|hp5 -b
+1|9||1|1|||8=asphalt|hu2 21p 1 -21p 21q -21p 1 1 1 1 1 1 -gmo
+1|9||1|1|||8=asphalt|3o hri 1 q 1zm 1 1 1 -1zo 1zp -20f r 1 -r 20f -1zn 1zo -1zn -s 1 1 1 2 6 1 1 -ae3
+1|6|3|||||8=unpaved|jry -1vv 1 1 1 1 -4m7
+1|6||||||8=unpaved|hw5 tc -t9 1 1 1 1 1 1
+1|6||||||8=unpaved|ipm -te 7 tk -1 -ti 1 1 1 1 td -1 -1 -th
+1|6||||||8=unpaved|d9y 5fp -te 7
+1|6|86|||||8=unpaved|ipo -te 7
+1|6||||||8=unpaved|ipp -te 7
+1|6||||||8=unpaved|da2 5fo -te 7
+1|6||||||8=unpaved|ipr -te 7
+b9p|4|26|1|||||1qw g24 -g22 7kc
+7q1re|9|||2|||8=asphalt|454 9fn -8
+1|5||1|2|||8=asphalt|453 ds0 -1 2 -5 2 8
+1|5|||2|||8=asphalt|453 -1
+1|5||1|||||hx9 -d c -1 -1 -1 5
+1|5|||||||hxa -69 -dke dkd -dkl
+olya1|5|||||||2kz fce 1 1 1 1 1 1 1 1
+1|5|||||||hxm 1 1 1 1 1 1 1 1 1 1 1 1 -d e 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+1|5|||||||hyk 2 1 1 1 1 1 1 1 1 1
+1|5|||||||hyq 6 1 1 1
+1|5|||||||hyj h 1 1 1 1 1 1 1
+1|5|||||||hyf t 1 1 1 1 1
+1|5|||||||hyb 13 1 1 1 1
+1|5|||||||hzj 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 -2c 2d 1 1 1 1 1 1 1 1
+1|5|||||||2lg fes 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+1|5|||||||bqu 6gd 29 -28 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 -1k 1l 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+1|5|||||||2ij fqy 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+1|5|||||||ib6 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 -1h 1i 1 1b9 -1b8 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1b7 -1b6 1 1 1 1 1 1 1 1 1 1 1 1 1
+1|5|||||||ie5 1 1 1 1 1 1 1 16x -16w 16x -16w 1 1 1 1 1 1 1 1 1 1 1 1 1 1 -1x
+lhwgi|5|||||||gqa 1oj 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 e -d 1 1 1 1 1 1 1 1 1 1 1 1
+3|5|||||||baw 76z 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 27 -26 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 2 -1
+3|5|||||||ikz 1 1 1 1 m 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 2 -1 2 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+1|5|||||||il2 2 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+1ds9ue|6|2|1||||8=unpaved|7hf b6d -5dm
+1|6|2|1||||8=unpaved|da6 5dn 8
+1|6||1r|||||7hf b6c a -1 -1 -1 -5dq 5dp 157 -158 -1 15b -15c -b6f
+1|6|||||||ip4 -1 -1 -1 -1 -s r
+1|6|||||||ip7 -1 -c -1 m -1c 1 1c -j -1 2 -t 1 1 y -1
+1|6|||||||ipa -1 -1 -1
+1|6|||||||iod 1 1 1
+1|6|||||||ioz -q 1 1 -9 1af -1a5 1
+1|6|||||||ioi -g
+1|6|||||||ios -p
+1|6|||||||ior -n
+1|6|||||||iop 8
+1|6|||||||ioo a
+1|6|||||||ion -i
+1|6|||||||d9x 5ep -g
+1|6|||||||iol -e
+1|6|||||||iok -c
+1|6|||||||ioz -g 18j
+1|6|||||||ipd -k
+1|6|||||||ipc -i
+1|6|||||||iow -1
+1|6|||||||iog 1 19z -1 -19x 1 1 1 1 1 1 7 -6 1 1 1 m -1 -1 -1 -1
+1|6|||||||7hg b7y 1
+1|6|||||||d9z 5er q
+1|6|||||||hwe tg -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+9mg78|6|||||||4cv eda -1 -1 -1 -1 -1
+d4s|6|||||||3sl exw -1
+1|6|||||||3sr ext -1 -1
+27d|6|||||||iqf -1 -1 -1 -96g
+273|6|||||||hse yp -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+7if2|6|||||||ir7 -1
+1|6|||||||ird -1 -1 -1 -1 -1
+1|6|||||||1r0 h0d -6 7
+qy4|3|1g|b|||1||3bm ffu
+1|3|1g||||||irg -4v6 1 -ajr
+aux|6|||||||dou 533 -1 -1 -1 -1 -1 -1
+19w|6|||||||fx ic5 -1 -1 -1 -1
+f83|6|||||||c1p 6qr -1 -1 -1 -1 -1 -1 -1 -1 -1
+jsvz|6|||||||xt hux -1 -1 -1 -1 -1 -1 -1 -1 -1
+6oid|6|16|b|||1||a9y 1
+1|6|16||||||a9t 1 1 1 1 1
+3|6|||||||aa7 8ja -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+3oz|6|||||||iug -1 -1 -1 -1 -1 -1 -1 xt -xu
+18|6|||||||39k fk8 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+r3|6|||||||3b6 fi0 -1 -1 -1 -1 -1 -1 -2 1
+b|6|||||||dz4 4vw -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+qc|6|||||||3dh fi2 -1 -1 -1 -1
+k7|6|||||||4y0 dwk -1 -1 -1
+n3|6|||||||ivd -1 -1 -1 -dva dv9 -1 -1 -1 -1 -1 -1 -1 -1
+8v|6|||||||iu7 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+63|6|||||||4xy dxg
+5cv|6|||||||eds 4hx -1 -1 -1 -1
+6zd|6|||||||3d7 fir -1 -1 -1 -1 -1 -1 -1 -1
+v3|4|27||||||a81 -4w6 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 4 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 4r8 -4r7 1 1 1 1 1 1 1 1 -wf -1 -1 -1 -1 -1 -1 b8t -b8u -1 -1 -1 -1 -1 -1 -1 ba0 -ba1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 bad -bae -1 -1 -1 -1 baj -2 -bai -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1w -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 c -d -1 -1 -1 -1 -1 -1 -1 -1 -1 bdt -cwt cwr 4 -bdw -1 bdw -bdx -1 -1 -1 -1 -1 -1 -1 be7 -be8 bea -beb -1 be9 -bea -1iw
+1|4|27|b|||1||5bu 4w7
+yi|6|||||||ul i1g
+1ow|6|4s||||||iy f14 -f1i f1j -f2f
+148|6|||||||79x bn1
+1|6|||||||iwz -1 -1 -1 -1
+2z|6|||||||9j8 9de -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+1nt|6|||||||ix1 -1
+3e5|6|||||||hj ifo
+1|6|||||||lt ibf
+5rm|6|||||||ixc -1
+2w6|6|||||||ixe -1
+1|6|||||||96y 9qh
+1|6|||||||ixf c -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+4z92|6|||||||iyg -1 -1 -1 -1 -1 -1
+bo|6|||||||elh 4cs -1 -1 -1 -1 -1
+2s|6|||||||89h ap7 -1 -o -1 -1 -1
+3dt|6|||||||izj -1 -1 -1 -1 -1 -1
+115|6|||||||iz0 -1 -1 -1 -1 -1 -1 -1 -1
+ao|6|||||||izc -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+5cv|6|||||||4cj ena -1 -1 -1 -1 -1
+1uc|6|||||||j07 -1
+1|6|||||||ggv 2jc 4 -1 -1 -1
+4t|6|||||||fio 3hs -1 -1 -1 -1
+3m|6|||||||62t cx2 -1 2 4 -1
+1|6|||||||62v cx7 -5 1 3
+215|6|||||||wy i3n -4 3 -2 1
+r4|6|||||||629 cyo 8
+1|6|||||||j14 -1 -1 -1 -3 2 -1
+1|6|||||||fzv 31c -1 -2 -9 -1 2 9
+2be|6|||||||ck4 6go -1 -1 3
+af|6|||||||fi6 3ij -1 -1 -1
+9ru|6|||||||j05 -2 1 -cyo
+vg|6|||||||60v d0d 15 -14 13 -12 1 1 1 y
+1|6|||||||j2a -1 -1 -1 -1 -1 -1 -1 -1 -1
+fz|6|||||||60k d2i 6 -1 -1 -3 2 -1
+1|6|||||||60l d2g 9 -a 9
+1df|6|||||||4b0 eri 1 b -a -4 5 8 -c 5 -7 8 1 4 -3 -b d -1 -erv
+px|5|||||||e74 4uo -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -4xm
+1|5|||||||e4f 4xe 7
+1|5|||||||e4e 4xg 5
+1|5|||||||e6q 4v5 5 -1 -1 -1 -1 -4xo
+2l2|6|||||||d7a 5w4 -1 -1 -1
+2r|6|||||||j2z -1 -1 -1 -1
+87b|6|||||||j3g -1
+1|6|||||||a2q 90z -1 -1 -1 -1 -1 -4 3 -1 -1 -90p
+fz9|6|||||||68x cva -1 -1 -1
+51pp|6|||||||j4n -1 -1 -1 -1
+3qu|6|||||||j4q -1 -1
+64ymd|6|||||||j56 -e 1 1 1 1 1 1 -i09
+3|6|||||||j4z 1 1 1 1 1 1 1
+2|6|||||||j57 1 1
+3|6|||||||j5h -1 -1 -5 1 1 1 1
+9|6|||||||13e i24 1 1 1 1
+d|6|||||||j5n 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+1|6|||||||j65 q 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+1|6|||||||j6j 1o 1
+2|6|||||||2m9 gm0 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+1|6|||||||jah 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+1|6|||||||ja0 w 1 1 -g
+1|6|||||||jbe -f 1 1 1 1 1 1 1 1 1 1 1 1 1 -p
+1|6|||||||jbd 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+1|6|||||||jbp e 1 1 1 1
+1|6|||||||jc8 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+1|6|||||||jcz 1 1 1 1 1 1 1 1 1 1 1 1 ef -1 -1 -1 -1 -eu
+1|6|||||||jdc 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 -v
+1|6|||||||je5 1 1 1 1 -m
+22y|6|||||||jea 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 -14 15 1 1 1 1 1 1 1
+1|6|||||||jf4 e 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+1|6|||||||jfh i 1 1
+1|6|||||||i9m 16g 1 1 1 1 1 1 1 1 -20
+1|6|||||||2io gxn 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 23 -22 1 1 1 1 1 1 1 1 1 1 1 1
+1|6|||||||jh9 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+1|6|||||||ji3 1 1 -q
+1|6|||||||jiy -1 -1 -1 -p 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+1|6|||||||jht 1f -1 -1 -1 -1 -5 1 1 1 1 -1x
+1|6|||||||jj9 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+1|6|||||||jjr 1 -h
+1|5|||||||ib6 18n 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 -m
+1|6|||||||jkd 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+1|6|||||||jki b 1 1 1 1 1 1 1 1
+1|6|||||||jkk i 1 1 1 1 1 1 1
+1|6|||||||jlb 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+1|6|||||||jq3 -25 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+1|6|||||||joy 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+1|6|||||||jph n
+1|6|||||||jp1 14 1 1
+1|6|||||||jr9 -11 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+1|6|||||||jr6 1 1 -n
+1|6|||||||jr9 1
+gk705|1|32|1|3|100||2=through/through/right;;8=asphalt;;9=yes;;19=yes|jrr -jfu
+1|1|32|1|2|100||8=asphalt;;9=yes;;19=yes|jrs -jg2 jg1
+5q|1|32|1|3|100||2=through/through/right;;8=asphalt;;9=yes;;19=yes|9mf -9kc
+1hw|3|2j||2|60||0=1;;1=1;;3=slight_left;;4=left;through;;8=asphalt|egf -an9 698 1 -ht 4n7 -aef aee -ae8 ae7 -45b -68q ae0 -459 -68o
+1|3|2j||2|||0=1;;1=1;;3=through;right;;4=left;through|efs n
+1|3|2j||2|60||0=1;;1=1;;3=through;right;;4=left;through|efb -amh amy
+1|3|2j||2|65||0=1;;1=1;;3=through;right;;4=left;through|3sf 2 69w -1 4cz
+1|4|8||2|60||3=through;right;;4=left;through;;8=asphalt|6x9 2ks 1 1 51q -7n4 -5i4 d59 -d57 d59 -7n6 7n7 -d4w d4u -7n4 2ld -2lc 2ld -842 d5w -6d0 -6rz 836 -2ld 7n5 -7n4 2ld -840 841 -848
+1|4|8||2|45||0=1;;1=1;;3=through/right;;8=asphalt|8cr 158 1 -833 cgp -5iw -1fh
+1|4|8||2|45||0=1;;1=1;;3=left;through;;4=left;through;;8=asphalt|1dv d5k 1 -6cn 1al -83l 6sz -6sy 6sv 6cs -522 -831 8n1 -8mz 8n0 -1up 6cr -d4w 82u -1aq -6ry 82p 1 521 -d4n 82n 1 jx 1 -8n3 d55 -51z -1b3 6d3 -6d5 6d6 -6d5 -6sw d62 -521 -1b7
+1|4|2y||2|45||0=1;;1=1;;4=left;right;;8=asphalt|1dv 5z
+ojaff|6|3|||||8=unpaved|d45 -6bo
+1|6|3|||||8=unpaved|jry -6nt
+1|11||1|||||jry -2 1 -6nt
+1|11||1|||||6sf czl -1 -1
+5pa20|5|||||||jsa 1 1 1 1
+1ve9|6|||||||jsf 1 1 1
+6|6|48|||||8=asphalt|jsj -foq
+1|6|48|b|||1|8=asphalt|jsk -1
+1|6|47|b|||1|8=asphalt|jsm -1
+1|6|47|||||8=asphalt|43u fos
+1|6|||||||4xk ev4
+1|6||b|||1||jso -1
+fz4|11||1|||||jsx -1 -1 -1 -1 -1 -1 -1 -1
+1|6||1|||||jt3 -1 -1 -1 -1 -1
+1|6||1|||||jt4 -6 7
+1|6||1|||||6sp d00 h
+bsao|6||b|2||1|8=asphalt|jtc 6
+1|6||b|2||1|8=asphalt|jtd -1
+1|6|||||||jtg -1
+1|6||b|||1||jth -1
+1|6|||||||jte 3
+2|6|||2|||8=asphalt|jti -fpm
+1|6|4b|||||8=asphalt|jtj -etp
+1|6|4b|b|||1|8=asphalt|jtk -1
+1|6|4b|b|||1|8=asphalt|jtm -1
+1|6|4b|||||8=asphalt|4zf eu7
+fiy5p|5|||||||ju4 -5 -c b -7
+fmbrx|6|||||||ju8 1
+1|6|||||||3cl ghp -3
+2|6|||||||jub 1 1 1 1 1 1
+1|6|||||||juc 6 1 4 -3 1 1
+1|6|||||||juo 1 1 1 1
+1|6|||||||jut 1 1
+1|6|||||||juw 1
+56i|6|||||||3cd gil
+1|6|||||||3ch gii 1 1 1 1 1
+acs|6|||||||jv5 1 1 1 1 1 1 1 1
+9|6|||||||jve 1 1 1
+qjowe|6||1|||||jwa 1 1
+1|9||1|||||jvw 1 1 1 1 1 9 -8 5 -4 1 1 1 -juv
+g2|6|||||||jwc -h
+1|6||1|||||jwc -3 -1 -1
+10gtk|6|||||||d6v 6pi
+1|6|||||||jwf -1
+1|6|||||||jwi -1
+1|6|||||||jwj -6pp
+1|6|||||||43l fsz
+1|6|||||||jwm -1
+1|6|||||||jwn 2
+1|6|||||||jwp -1
+1|6|||||||jwg -fss ft2
+5d9|6|||||||jwz -1
+1|6|||||||jx1 -1
+68|6|||||||4za exh
+1|6|||||||96s aq0
+8ytr|6|bl||||||8dt -1cz
+awkfl|6|||||||jx3 o -n 1a -19 1 1 1 1 w -v 1 d -c 1 c -b 1 s -r 1 1 1 1 k -j 7 -6
+1|6|||||||jxn j -i
+1|6|||||||jxp 1
+1|6|||||||jxr m -n i -g i -h 1 1 1 1 e -d 1 1 1 1 1 6 -5
+2supq|6|||||||jym 1
+v9|6|||||||jyo 1
+3r2il|5|||||||k02 1b -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -a -1 2 1 1 1 1 1 -2qt 2pk 1a 1 1 1m 1 -3i 1 1 1 1 1 1 2 -1
+1|5|||||||jyy 1 1 1 1 1 1 1 1 1 -7cc
+2|5|||||||jyx 3c -2z 2q 1 -7 -2l
+1|5|||||||jza 1 1 1 1 1 1 1 27 1 -2 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1w 2h -2g 1 1 1 1 1 1 1 1 1 1 1 1 1 21 -20 1 1 1 1 1 1 1 1 1 1 1 1q -1p 1 1
+1|5|||||||k1p 1 1 1 1 2 -1f
+1|5|||||||k1y -2 3
+1|5|||||||k20 -7
+1|5|||||||k21 1 1 1 1 1 1
+1|5|||||||k28 1
+dfk0q|6|||||||k2e -1 2 -3
+1|6|||||||k2g -1
+1|12|||||||u8 j8b -1 -1 -ibd
+d2e52|5|||1|||8=sand|185 iul 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+ii|5|||1|||8=gravel|198 iux 1 1 1 1 1 1
+f6pw|6|||||||k4c 2 -1
+11dc95|6|||||||6mi di8`,
 rules: `7434717|no_right_turn|512037189|n5007262421|512037199||
 7434718|no_left_turn|655981284|n5007262421|512037195||
 9095302|no_u_turn|387997666|n3912172159|387997666||
