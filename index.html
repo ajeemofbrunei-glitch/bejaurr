@@ -265,6 +265,8 @@ body.ingarage .hud,body.ingarage #lp,body.ingarage #lookB,body.ingarage #rtbCard
 #qNames .slash{display:none}#qNames[aria-pressed="false"] .slash{display:inline}
 /* short landscape phones: smaller quick settings, cruise box and pedals, so the open panels and the speedometer fit beside the pedals */
 @media(orientation:landscape) and (max-height:430px){#qs{padding:5px}#qs button{height:46px}#qs button svg{width:21px;height:21px}#cruiseBox{padding:6px 12px;gap:6px}#bCru{height:34px}.ped.gas{height:150px!important}.ped.brk{height:76px!important}.ped.hbk{height:56px!important}}
+/* landscape: quick settings and cruise speed as small panels at the right, not the full width of the column */
+@media(orientation:landscape){#qs,#cruiseBox{align-self:flex-end}#qs{padding:4px;gap:3px}#qs button{flex:0 0 46px;height:44px;border-radius:10px}#qs button svg{width:19px;height:19px}#qs button i{font-size:9px}#cruiseBox{width:min(290px,100%);padding:6px 10px;gap:6px}#cruiseBox div{font-size:11px}#cruR{height:22px}#bCru{height:32px;padding:0 12px;font-size:13px}}
 </style>
 </head>
 <body class="ingarage">
