@@ -8,7 +8,7 @@ await pg.goto(L + '&route=' + rt + '&drive=1&auto=1', { waitUntil: 'load', timeo
 const t0 = Date.now(); let last = null, shotEnd = false, maxV = 0, accidents = [], done = false, endSeen = false;
 while (Date.now() - t0 < MIN * 60000) {
   await pg.waitForTimeout(15000);
-  const s = await pg.evaluate(() => { const d = window.__apDbg ? window.__apDbg() : {}; const acc = document.getElementById('acc'); return { ...d, road: document.getElementById('rname') && document.getElementById('rname').textContent, nav: document.getElementById('navName') && document.getElementById('navName').textContent, acc: acc && acc.classList.contains('show') ? document.getElementById('accT').textContent : '', auto: document.body.innerText.includes('AUTO') }; });
+  const s = await pg.evaluate(() => { let d = {}; try { d = window.__apDbg ? window.__apDbg() : {}; } catch (_) { d = { pos: [Math.round(window.__S ? window.__S.x : 0), 0] }; } const acc = document.getElementById('acc'); return { ...d, road: document.getElementById('rname') && document.getElementById('rname').textContent, nav: document.getElementById('navName') && document.getElementById('navName').textContent, acc: acc && acc.classList.contains('show') ? document.getElementById('accT').textContent : '', auto: document.body.innerText.includes('AUTO') }; });
   const min = ((Date.now() - t0) / 60000).toFixed(1); maxV = Math.max(maxV, s.v || 0);
   console.log(min, 'min', JSON.stringify(s.pos), (s.v || 0) + ' km/h', '|', s.road, '|', s.nav, s.acc ? '| ACCIDENT: ' + s.acc : '');
   if (s.acc && !accidents.includes(s.acc)) accidents.push(s.acc);
