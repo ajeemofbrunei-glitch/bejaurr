@@ -1,0 +1,233 @@
+Kept 835 landmarks already in the game, dropped 149 outside Brunei, added 77 new from OpenStreetMap and 2 confirmed mosques.
+
+Dropped (outside Brunei):
+bank|Agrobank|76528,-16807
+bank|Amanah Saham Nasional Berhad (Limbang)|76415,-17029
+bank|Bank Rakyat|76897,-16496
+bank|Bank Simpanan Nasional|76476,-17136
+bank|Hong Leong Bank|76494,-16854
+bank|Maybank|76750,-16464
+bank|Public Bank|76551,-16784
+bank|RHB (Limbang) Bank|76675,-16248
+fuel|Petronas Limbang|76624,-16670
+fuel|Petronas|74120,-7055
+fuel|Shell Limbang|76066,-15109
+hospital|Care Medical Clinic|76923,-16505
+hospital|Gum Clinic|76518,-15983
+hospital|Hospital Limbang|77860,-17756
+hospital|Jabatan Kecemasan dan Ambulan|77816,-17646
+hospital|Limbang Family Clinic|76534,-16801
+hospital|Limbang Medical Clinic (Dr. Lau & Dr. Ong)|76713,-16404
+hospital|Pusat Dialisis Hospital Limbang|77876,-17687
+mall|99 Speedmart|77446,-17253
+mall|Anang Minimart|76765,-16261
+mall|Choon Cheong|76774,-16460
+mall|Choon Cheong|76992,-16521
+mall|Friendly Mart (Pork)|77819,-17565
+mall|Golden Chicks|76877,-16448
+mall|Hua Ho Trading|75955,-17794
+mall|Hua Hock Trading Company|75467,-20032
+mall|M.K. Hypermarket|77499,-17214
+mall|M.K. Mini Mart|78467,-17568
+mall|Soon Lee Enterprise|75915,-17850
+mall|Soon Seng (Desa Pabahanan)|75438,-20000
+mall|Soon Seng Department Store (Limbang Town Branch)|76967,-16711
+mall|Super Save|76843,-16617
+mall|Taib Mahmud|75960,-18429
+mall|Yi Mart|74280,-11732
+market|Limbang Pasar|76795,-16427
+market|Limbang Tamu Jumaat|76575,-16849
+market|Pasar Malam Limbang|76545,-16898
+market|Pasar Tani Pelancongan Tedungan|54670,-14538
+market|Perusahaan Kulit Ayam|76051,-20656
+market|Pusat Penjaja Medan Bangkita|76948,-16530
+market|Tamu Limbang|76682,-16507
+mosque|Limbang New Mosque|76951,-18288
+mosque|Masjid Al-Muhtadeen|78527,-8890
+mosque|Masjid Al-kurnia|65744,-21072
+mosque|Masjid Baitul Iman|76698,-16685
+mosque|Masjid Darul Taqwa|70616,-5942
+mosque|Masjid Kg.Gadong|68607,-18190
+mosque|Surau Al-Muqarrabin|78179,-17390
+mosque|Surau Baitur Rahim|77783,-20119
+mosque|Surau Darul Ehsan|76634,-17204
+mosque|Surau Darul Faizin|78960,-19317
+mosque|Surau Darul Hidayah Kampung Patiambun|75925,-20619
+mosque|Surau Darul Hikmah|54849,-7207
+mosque|Surau Darul Iman|77645,-8926
+mosque|Surau Hospital Limbang|77891,-17722
+mosque|Surau Itqan RPR Ranggau|75432,-21734
+mosque|Surau Nurul Ihsan|77261,-13222
+mosque|Surau Syurfatul Jannah|75498,-19530
+mosque|Surau|54679,-14722
+mosque|دايڠ حاجه راويه|73820,-9979
+park|Area Pokok Buluh|57269,-16521
+park|Jabatan Pertanian Limbang (Getah)|56860,-15921
+park|Jeti Santaba Kampung Patiambun|76179,-20712
+park|Kompleks Sukan Limbang|77149,-16901
+park|Lapangan Rekreasi Limbang|77659,-15792
+park|Taman Rekreasi Bakol|71561,-5391
+public|ABX EXPRESS Bandar Limbang|76439,-17092
+public|Agensi Anti-Dadah Kebangsaan (A.A.D.K.) Limbang|77377,-17351
+public|Balai Polis Limbang|76671,-16179
+public|Balai Raya Kampung Pendam|65737,-20945
+public|DHL e-Commerce RPR Ranggau|75690,-21568
+public|Dewan Kampung Bunga Raya|76640,-17168
+public|Dewan Serbaguna Batu Biah|78114,-18034
+public|Dewan Serbaguna Kampung Batu Bakarang|73829,-10011
+public|Dewan Serbaguna Kampung Limpaki|77773,-20150
+public|Dewan Serbaguna Kampung Pabahanan|75518,-19629
+public|Dewan Serbaguna Kampung Patiambun|75860,-20717
+public|Dewan St. Edmund|75913,-15028
+public|Dewan Suarah Limbang|77219,-17091
+public|Global Advanced Services (GAS)|76431,-16877
+public|Jabatan Bomba dan Penyelamat Limbang|77381,-17230
+public|Kuarters Bomba Dan Penyelamat Limbang|77333,-17281
+public|Limbang Division Police Headquaters|76662,-18276
+public|Limbang Post Office|76616,-16817
+public|Markas Taktikal Pasukan Polis Marin Limbang|75265,-15051
+public|Pasukan Gerakan Am (PGA) Limbang|76884,-17092
+public|Pejabat Bomba Dan Penyelamat Limbang|77379,-17267
+public|Pejabat Daerah Pertahanan Awam Limbang|77069,-17445
+public|Perpustakaan Desa Kampung Pahlawan|78474,-8956
+public|Pondok Polis Pendam|65718,-20998
+public|Pusat Internet Komuniti Merasam|61068,-14013
+school|GIAT MARA Limbang|77554,-18651
+school|KEMAS Kampung Pabahanan|75443,-19465
+school|KEMAS Pusat Bahagian Limbang|77425,-17116
+school|SJK (C) Chung Hwa Limbang|77856,-16594
+school|SK Batu Empat|77379,-13130
+school|SK Kampung Pahlawan|78598,-9140
+school|SMK Kubong|73546,-13425
+school|SMK Limbang|77905,-16179
+school|SMKA Limbang|77272,-8891
+school|Sekolah Jenis Kebangsaan Cina (S.J.K.C.) Yuk Hin|79097,-17203
+school|Sekolah Kebangsaan (S.K.) R.C. Kubong|77089,-4592
+school|Sekolah Kebangsaan (S.K.) Tanjong|62862,-1361
+school|Sekolah Kebangsaan (SK) Sungai Poyan|74613,-13253
+school|Sekolah Kebangsaan (SK) Telahak|61927,-18861
+school|Sekolah Kebangsaan Bandar Limbang|77746,-18118
+school|Sekolah Kebangsaan Batu Danau|56635,-5243
+school|Sekolah Kebangsaan Gadong|68639,-18265
+school|Sekolah Kebangsaan Gadong|68643,-18283
+school|Sekolah Kebangsaan Gadong|68658,-18265
+school|Sekolah Kebangsaan Gadong|68660,-18304
+school|Sekolah Kebangsaan Gadong|68692,-18244
+school|Sekolah Kebangsaan Gadong|68696,-18262
+school|Sekolah Kebangsaan Gadong|68701,-18279
+school|Sekolah Kebangsaan Kampung Meritam|60434,-14649
+school|Sekolah Kebangsaan Limbang|78740,-19653
+school|Sekolah Kebangsaan Limpaki|77749,-20020
+school|Sekolah Kebangsaan Melayu Pusat|76669,-16762
+school|Sekolah Kebangsaan Menuang|67043,-3329
+school|Sekolah Kebangsaan Saint Edmund|75909,-15062
+school|Sekolah Menengah Kebangsaan Seri Patiambun|76223,-20424
+school|Tabika Perpaduan Kampung Sungai Poyan|75345,-14168
+school|Tadika Sedidik|78539,-17953
+school|Tadika Sinaran Kasih|75030,-13898
+school|Taska Perpaduan (Ranggau)|75863,-21780
+school|Taska Perpaduan Desa Pabahanan|75443,-20077
+sight|Abandoned Shop Lot 1|77418,-18672
+sight|Abandoned Shop Lot 2|77370,-18666
+sight|Abandoned Shop Lot 3|77427,-18628
+sight|Abandoned Shop Lot 4|77477,-18578
+sight|Abandoned Shop Lot 5|77383,-18574
+sight|Bebuak Meritam (Entrance)|61074,-13749
+sight|Buffalo #2|76534,-16671
+sight|Buffalo #3|76369,-16928
+sight|Bulatan Hospital|78077,-17756
+sight|Meritam Volcanic Mud|61437,-13651
+sight|Pasar Tani & Ikan Batu 4 (Discontinued)|74556,-12199
+sight|Patung Kerbau|76463,-16998
+sight|Viewing Tower|76433,-16804
+tower|Bukit Mas Com Tower No.1|76870,-15343
+tower|Bukit Mas Com Tower No.2|76704,-15037
+tower|Bukit Mas Com Tower No.3|76828,-15069
+tower|LAKU Balancing Tank|76795,-17646
+tower|LMN 5G DNB (P826)|75809,-18595
+worship|BEM Sungai Parit Merasam|62547,-8863
+worship|Gereja Katolik Saint John The Baptist|54847,-7314
+worship|Limbang Methodist Church|76350,-15375
+worship|Saint Edmund's Catholic Church|75903,-14972
+worship|Saint Mark's Church|76236,-15242
+
+Added:
+bank|BIBD|83760,-11451
+bank|Baiduri Bank|83318,-46627
+bank|Bank Bibd|82831,-46850
+bank|Bibd|82831,-46849
+bus|Muara Town Terminal|83584,-46546
+bus|Terminal BSB Brunei|83881,-11382
+fuel|KMMBT Petrol Station|84033,-10726
+fuel|Stesen Minyak Dan Perkhidmatan Pengalayan|79767,-45546
+fuel|Stesen Minyak Dayang Masni POK Seri Diraja Haji Abdulah Dan Anak-Anak|83426,-46576
+fuel|Stesen Minyak Koperasi Peladang Kampung Sungai Teraban|-17787,2476
+fuel|Stesen Minyak Negalang Maju|90300,-13777
+hospital|Muara Health Centre|83129,-46916
+hospital|Pengiran Isteri Hajah Mariam Hospital|84288,-11706
+hospital|klinik lama bukit sawat|26304,9332
+mall|Soon Lee Megamart Kg Sabun|82224,-47068
+mall|Ya-Nur Trading Company Sdn Bhd|85642,-11905
+mosque|Balai Ibadat Kampong Sibut|87688,-882
+mosque|Kampong Labu Estate Mosque|96341,-17541
+mosque|Masjid Hassanal Bolkiah|79063,-40001
+mosque|Masjid Kampong Batu Apoi|87953,-12128
+mosque|Masjid Kampong Belais|80362,-7462
+mosque|Masjid Kampong Puni|80375,-9347
+mosque|Masjid Kampong Selangan|86599,-4459
+mosque|Masjid Kg. Batu Marang|79411,-41650
+mosque|Masjid Kg. Kapok|80667,-46054
+mosque|Masjid Pengiran Haji Abu Bakar|81459,-4870
+mosque|Masjid Rancangan Perumahan Negara Kampung Rataie|82590,-5883
+mosque|Masjid Rancangan Perumahan Negara Kg Perpindahan Serasa|81529,-44011
+mosque|Masjid Utama Mohammad Salleh|83585,-11352
+mosque|Setia Ali Mosque|82533,-46894
+park|Peliunan Park|87267,-12531
+park|Taman Aie Tenab|99019,-8656
+park|Taman Mini Belalong|84614,-11775
+public|Balai Bomba Bangar|83722,-11612
+public|Dewan Kemasyarakatan Rataie|82599,-5754
+public|Kompleks Dewan Kemasyarakatan Belalong|84454,-11885
+public|Labi Fire Station|16217,24516
+public|Mentiri Fire Station|79452,-40651
+public|Muara Fire Station|83014,-46765
+public|Muara Library|83088,-46823
+public|Muara Post Office|83155,-46799
+public|Pejabat Pos Bangar|83956,-11482
+public|Pos Kawalan Polis Negara Brunei Darussalam|-26691,2097
+public|Pos Polis Puni|80915,-10330
+public|Temburong District Library|84680,-11645
+public|家|83303,-46621
+school|Chung Hwa Labi School|16450,22188
+school|Labu Estate Primary School|96168,-17624
+school|Meragang Sixth Form Centre|80328,-47658
+school|Negalang Primary School|90186,-13859
+school|Pai Yuek School|82472,-10806
+school|Pengiran Isteri Hajjah Mariam Secondary School|82138,-46451
+school|Piasau-Piasau Primary School|97480,-20125
+school|Sekolah Persediaan Arab Temburong|83335,-11462
+school|Sekolah Rendah Amo|87535,-1908
+school|Sekolah Rendah Puni|80824,-10337
+school|Sekolah Rendah Rataie|83054,-5833
+school|Sekolah Rendah Selangan|86531,-4330
+school|Sekolah Rendah Semabat|83952,4124
+school|Sekolah Rendah Sultan Hassan|83554,-11523
+school|Sekolah Ugama Bokok|81395,-5206
+school|Sekolah Ugama Pengiran Muda Abdul Azim|82020,-46349
+school|Serasa Primary School|82279,-45994
+school|Sultan Hashim primary school, Batu Apoi|87832,-12286
+school|Sultan Hassan Secondary School|84203,-11845
+school|Sultan Umar Ali Saifuddin Primary School|83317,-46796
+sight|Canopy Viewing Tower|93457,5850
+sight|Hanging Bridge|93170,5727
+sight|Hiking Trail|93122,5829
+sight|Kg Bukit Puan|16671,7415
+sight|Kg Bukit Sawat|26264,8831
+sight|Kg Kuala Balai|375,16572
+sight|Kg Merugi Bungkok|26279,9646
+sight|Kg Ubok-Ubok|27377,10701
+sight|Luagan Lalak Main Viewpoint|17507,9915
+sight|Luagan Lalak North Viewpoint|17524,9868
+sight|Luagan Lalak South Viewpoint|17469,9959
+sight|Miri-Belait|-26811,2121
+sight|Poni Divers|83158,-42836
