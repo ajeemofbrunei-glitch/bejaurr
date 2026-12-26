@@ -1,5 +1,5 @@
 // Finds a good line for the edge of an area: where today's roads and the new roads can be joined with the fewest crossings, square on, on the ground and away from junctions.
-// usage: node tools/find_edge.js [bsb]   (writes "edge" into stage3/areas.json and copies it into roads3-game.js). The boxes that say which roads are in the road file stay as they are; the edge runs up to 800 m inside them.
+// usage: node tools/find_edge.js [bsb|belait]   (writes "edge" into stage3/areas.json and copies it into roads3-game.js). The boxes that say which roads are in the road file stay as they are; the edge runs up to 800 m inside them.
 'use strict';
 const fs = require('fs'), path = require('path'), ROOT = path.join(__dirname, '..'), area = process.argv[2] || 'bsb', R = require('../road-engine.js'); global.window = {};
 require(`../data-${area}-topology.js`); require(`../data-${area}-heights.js`);
@@ -24,7 +24,10 @@ function walk(ok, starts, ends) { const D = new Map(), P = new Map(), Q = starts
     const a = k.split(',').map(Number); for (const [dx, dy] of [[50, 0], [-50, 0], [0, 50], [0, -50], [50, 50], [50, -50], [-50, 50], [-50, -50]]) { const b = [a[0] + dx, a[1] + dy]; if (!ok(b[0], b[1])) continue; const n = c + price(a, b) + Math.hypot(dx, dy) / 5000; const kb = b + ''; if (n < (D.get(kb) ?? 1e9)) { D.set(kb, n); P.set(kb, k); Q.push([n, kb]); } } } return null; }
 const simple = L => { const o = [L[0]]; let i = 0; while (i < L.length - 1) { let j = Math.min(L.length - 1, i + 60); for (; j > i + 1; j--) { let sum = 0; for (let k = i; k < j; k++) sum += price(L[k], L[k + 1]); if (price(L[i], L[j]) <= sum + .3) break; } o.push(L[j]); i = j; } return o; };
 module.exports = { price, walk, simple, N };
-if (require.main === module) {
+if (require.main === module) (() => {
+  if (area === 'belait') { // the east side in one line from the hills up into the sea, west of Telisai. West is the border, south is past the last roads that the game has
+    const w = -16300, s = 6200, n = -14500, g = []; const st = [], en = []; for (let x = 21900; x <= 25400; x += 50) { st.push([x, s]); en.push([x, n]); }
+    const e = walk((x, y) => x >= 21900 && x <= 25400 && y <= s && y >= n, st, en); console.log('east', e.c.toFixed(1), e.line.length); save([[w, n], [w, s], ...simple(e.line)], []); return; }
   // Bandar and Muara: the west side in one line up into the sea, and the south side of the western half. The other sides run through water and forest with no roads
   const x0 = 62970, x1 = 75842, x2 = 93500, yn = -44600, top = -50000, ys = -26980, xm = 82350, y2 = -30961, W = 850, g = v => Math.round(v / 50) * 50, st = [], en = [], south = [], southEnd = [];
   for (let x = g(x0 + 50); x <= x0 + W; x += 50) { st.push([x, g(ys - 50)]); en.push([x, yn]); }
@@ -34,7 +37,10 @@ if (require.main === module) {
   const a = simple(wn.line), b = simple(so.line);
   // close the shape: the line, over the sea, down the east side of Muara and of Mentiri, along the bottom of the eastern half, and back along the south line
   const edge = [...a, [a[a.length - 1][0], top], [x2, top], [x2, -41550], [xm, -41550], [xm, y2 - 50], [g(x1), y2 - 50], [g(x1), b[b.length - 1][1]], ...b.reverse()]; if (edge[0][1] !== edge[edge.length - 1][1]) edge.push([edge[edge.length - 1][0], edge[0][1]]);
-  let c = 0; for (let i = 0; i < edge.length; i++) c += price(edge[i], edge[(i + 1) % edge.length]); console.log('points', edge.length, 'price', c.toFixed(1)); A.edge = edge; A.keep = [[77568, -35375, 900]];
+  save(edge, [[77568, -35375, 900]]);
+})();
+function save(edge, keep) {
+  let c = 0; for (let i = 0; i < edge.length; i++) c += price(edge[i], edge[(i + 1) % edge.length]); console.log('points', edge.length, 'price', c.toFixed(1)); A.edge = edge; A.keep = keep;
   AJ.note = AJ.note.replace(/ The new roads take over inside.*$/, '') + ' The new roads take over inside "edge" (game metres), except within the "keep" circles [x, y, metres] and on bridges longer than 3 km, where the game\'s own roads stay.';
   fs.writeFileSync(path.join(ROOT, 'stage3/areas.json'), JSON.stringify(AJ, null, 1).replace(/\[\s+(-?[\d.]+),\s+(-?[\d.]+)(?:,\s+(-?[\d.]+))?(?:,\s+(-?[\d.]+))?\s+\]/g, (m, ...v) => '[' + v.slice(0, 4).filter(q => q !== undefined).join(', ') + ']') + '\n');
   const G = path.join(ROOT, 'roads3-game.js'); if (fs.existsSync(G)) { const t = fs.readFileSync(G, 'utf8'), re = new RegExp(`(\\n    ${area}: )\\{.*\\}`); if (!re.test(t)) throw new Error('no place for this area in roads3-game.js'); fs.writeFileSync(G, t.replace(re, (m, a) => a + `{ edge: ${JSON.stringify(A.edge)}, keep: ${JSON.stringify(A.keep)} }`)); } }
