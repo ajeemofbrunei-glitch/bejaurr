@@ -56,3 +56,5 @@ The files in `places/` and here are shared under the ODbL 1.0.
 ## To build again
 
 Run the scripts in `tools/places/collect/` from a scratch folder that has a `data` folder and `game.txt` (roads, boxes and store car parks printed out of the running game), in the order `ov`, `near`, `gobh`, `s2`, `prep`, `maps`, `park`. Then `python3 tools/places/build_places.py <data folder> <store> ...`. If a road near a store changes, print `game.txt` again and rebuild that store, so its buildings are cut to the new road.
+
+Jerudong Park, the hospitals and BRIDEX: see [JERUDONG-PARK.md](JERUDONG-PARK.md).
