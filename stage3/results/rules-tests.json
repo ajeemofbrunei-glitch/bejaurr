@@ -1,0 +1,65 @@
+[
+ {
+  "test": "At every joint the engine offers exactly the turns the map allows",
+  "checked": 16857,
+  "wrong": 0,
+  "examples": [],
+  "note": "| turns offered: 28503, turns stopped by a rule at one point: 242"
+ },
+ {
+  "test": "Rules that run over a road in between: same drives stopped",
+  "checked": 198,
+  "wrong": 0,
+  "examples": [],
+  "note": ""
+ },
+ {
+  "test": "Every turn rule is accounted for",
+  "checked": 607,
+  "wrong": 0,
+  "examples": [],
+  "note": "| in use: 578, waiting for a road of the next area: 26, not a ban (U-turn allowed): 3"
+ },
+ {
+  "test": "Roundabout exits: every entrance counts the same exits in the same order",
+  "checked": 154,
+  "wrong": 0,
+  "examples": [],
+  "note": "| exit numbers compared: 527"
+ },
+ {
+  "test": "Every roundabout runs clockwise on the map (traffic keeps left)",
+  "checked": 49,
+  "wrong": 0,
+  "examples": [],
+  "note": ""
+ },
+ {
+  "test": "Lanes are the map's own count, and blank where the map is blank",
+  "checked": 17014,
+  "wrong": 0,
+  "examples": [],
+  "note": "| from the map: 3585, a two-way total shared equally: 8290, left blank: 5139"
+ },
+ {
+  "test": "Speed limits are the map's own, and blank where the map is blank",
+  "checked": 17014,
+  "wrong": 0,
+  "examples": [],
+  "note": "| given: 2839, left blank: 14175"
+ },
+ {
+  "test": "Painted arrows are the map's own, lane by lane",
+  "checked": 17014,
+  "wrong": 0,
+  "examples": [],
+  "note": "| stretches with arrows: 357"
+ },
+ {
+  "test": "Faults put in on purpose are all noticed",
+  "checked": 7,
+  "wrong": 0,
+  "examples": [],
+  "note": ""
+ }
+]

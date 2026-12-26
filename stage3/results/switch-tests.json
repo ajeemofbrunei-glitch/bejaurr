@@ -1,87 +1,104 @@
 {
- "switchOffJourneys": {
-  "journeys": 484,
-  "different": 0,
-  "how": "planned by the game with the switch patch in, compared with the live game byte for byte"
+ "live": {
+  "readyMs": 25102,
+  "files": 113,
+  "zippedMB": 21.15,
+  "stage3Files": [],
+  "globals": [],
+  "roads3": null,
+  "buildMs": 0,
+  "heapMB": 631.8,
+  "errors": [],
+  "logs": []
  },
- "browser": {
-  "live": {
-   "readyMs": 24081,
-   "files": 85,
-   "zippedMB": 14.93,
-   "stage3Files": [],
-   "globals": [],
-   "roads3": null,
-   "buildMs": 0,
-   "heapMB": 636.8,
-   "errors": [],
-   "logs": []
+ "off": {
+  "readyMs": 23198,
+  "files": 113,
+  "zippedMB": 21.15,
+  "stage3Files": [],
+  "globals": [],
+  "roads3": null,
+  "buildMs": 0,
+  "heapMB": 631.3,
+  "errors": [],
+  "logs": []
+ },
+ "on": {
+  "readyMs": 22582,
+  "files": 116,
+  "zippedMB": 21.47,
+  "stage3Files": [
+   "/road-engine.js",
+   "/data-bsb-topology.js",
+   "/data-bsb-heights.js"
+  ],
+  "globals": [
+   "BejRoads",
+   "BEJ_TOPO",
+   "BEJ_HEIGHTS",
+   "__roads3",
+   "__roads3ms"
+  ],
+  "roads3": {
+   "roads": 6245,
+   "points": 37320,
+   "km": 1219.4,
+   "joints": 8689,
+   "junctions": 5130,
+   "links": 17014,
+   "oneWay": 2448,
+   "bridges": 164,
+   "tunnels": 4,
+   "rules": 607
   },
-  "off": {
-   "readyMs": 20845,
-   "files": 85,
-   "zippedMB": 14.93,
-   "stage3Files": [],
-   "globals": [],
-   "roads3": null,
-   "buildMs": 0,
-   "heapMB": 636.8,
-   "errors": [],
-   "logs": []
-  },
-  "on": {
-   "readyMs": 29618,
-   "files": 101,
-   "zippedMB": 18.8,
-   "stage3Files": [
-    "/road-engine.js",
-    "/data-bsb-topology.js"
-   ],
-   "globals": [
-    "BejRoads",
-    "BEJ_TOPO",
-    "__roads3",
-    "__roads3ms"
-   ],
-   "roads3": {
-    "roads": 6245,
-    "points": 37320,
-    "km": 1219.4,
-    "joints": 8689,
-    "junctions": 5130,
-    "links": 17014,
-    "oneWay": 2448,
-    "bridges": 164,
-    "tunnels": 4,
-    "rules": 607
-   },
-   "buildMs": 132,
-   "heapMB": 647.4,
-   "graphMB": 0,
-   "errors": [],
-   "logs": [
-    "roads3 bsb 132 ms {\"roads\":6245,\"points\":37320,\"km\":1219.4,\"joints\":8689,\"junctions\":5130,\"links\":17014,\"oneWay\":2448,\"bridges\":164,\"tunnels\":4,\"rules\":607}"
-   ]
-  },
-  "broken": {
-   "readyMs": 29270,
-   "files": 100,
-   "zippedMB": 18.49,
-   "stage3Files": [
-    "/road-engine.js",
-    "/data-bsb-topology.js"
-   ],
-   "globals": [
-    "BejRoads",
-    "__roads3"
-   ],
-   "roads3": null,
-   "buildMs": 0,
-   "heapMB": 637,
-   "errors": [],
-   "logs": [
-    "roads3 stays off: data-bsb-topology.js did not load"
-   ]
-  }
+  "buildMs": 203,
+  "heapMB": 648.8,
+  "graphMB": 0,
+  "errors": [],
+  "logs": [
+   "roads3 bsb 203 ms {\"roads\":6245,\"points\":37320,\"km\":1219.4,\"joints\":8689,\"junctions\":5130,\"links\":17014,\"oneWay\":2448,\"bridges\":164,\"tunnels\":4,\"rules\":607}"
+  ]
+ },
+ "broken": {
+  "readyMs": 23725,
+  "files": 114,
+  "zippedMB": 21.16,
+  "stage3Files": [
+   "/road-engine.js",
+   "/data-bsb-topology.js"
+  ],
+  "globals": [
+   "BejRoads",
+   "__roads3"
+  ],
+  "roads3": null,
+  "buildMs": 0,
+  "heapMB": 630.5,
+  "errors": [],
+  "logs": [
+   "roads3 stays off: data-bsb-topology.js did not load"
+  ]
+ },
+ "noheights": {
+  "readyMs": 20132,
+  "files": 115,
+  "zippedMB": 21.47,
+  "stage3Files": [
+   "/road-engine.js",
+   "/data-bsb-topology.js",
+   "/data-bsb-heights.js"
+  ],
+  "globals": [
+   "BejRoads",
+   "BEJ_TOPO",
+   "__roads3"
+  ],
+  "roads3": null,
+  "buildMs": 0,
+  "heapMB": 632.9,
+  "errors": [],
+  "logs": [
+   "roads3 stays off: data-bsb-heights.js did not load"
+  ]
  }
 }

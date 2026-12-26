@@ -1,0 +1,29 @@
+road id,name,lanes on the map,lanes with arrows on the map,arrows from the left
+46623445,Jalan Datu Mahawangsa,2,3,left | through | right
+157246892,Jalan Telanai,2,3,through | through | right
+157247004,Jalan Datu Ratna,2,3,none | none | right
+313513058,Jalan Gadong,3,4,left | through | through or right | right
+376674271,Jalan Pengiran Babu Raja,2,3,through | through | right
+522566608,Lebuhraya Sultan Hassanal Bolkiah,3,4,left | through | through | through
+522566614,Lebuhraya Sultan Hassanal Bolkiah,4,5,left | left | through | through | through
+522573955,no name,1,2,left | through
+523904679,Jalan Gadong,2,3,right | right | right
+523904690,Jalan Perdana Menteri,2,3,through | through | right
+524202478,Jalan Subok,1,2,through | right
+524260211,Simpang 355,2,3,left | none | none
+524762985,Jalan Muara,2,3,left | through | through
+524999551,Jalan Beribi,2,3,none | none | right
+524999553,Jalan Pengiran Babu Raja,2,3,none | none | right
+524999554,Jalan Pengiran Babu Raja,2,3,none | none | right
+665717783,Jalan Pretty,2,3,through | through | right
+667287132,Jalan 50,2,3,through | through | merge_to_left
+667287134,Jalan 10 Utara,2,3,through | through | merge_to_left
+667287135,Jalan 10 Utara,2,3,through | through | slight_right
+667287138,Jalan 10 Utara,2,3,through | through | merge_to_left
+667287142,Jalan 10 Selatan,2,3,through | through | slight_right
+667287143,Jalan 10 Selatan,2,3,through | through | merge_to_left
+667287144,Jalan 10 Selatan,2,3,through | through | merge_to_left
+667287145,Jalan 10 Selatan,2,3,through | through | slight_right
+667287146,Jalan 10 Selatan,2,3,through | through | merge_to_left
+667287147,Jalan 10 Selatan,2,3,through | through | slight_right
+1053810244,Jalan Gadong,2,3,right | right | right

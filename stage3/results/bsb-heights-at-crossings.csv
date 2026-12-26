@@ -1,0 +1,97 @@
+lat,lon,road on top,its id,its height m,road below,its id,its height m,gap m,clearance sign m,from
+4.91517,114.92157,Lebuhraya Tungku,38982092,7.3,Lebuhraya Sultan Hassanal Bolkiah,515938395,0.0,7.3,,estimate
+4.91510,114.92169,Lebuhraya Tungku,38982092,7.0,Lebuhraya Sultan Hassanal Bolkiah,515938396,0.0,7.0,,estimate
+4.91509,114.92172,Lebuhraya Tungku,38982092,6.8,Lebuhraya Tungku,528611734,0.0,6.8,,estimate
+4.91524,114.92144,Lebuhraya Tungku,38982092,6.8,no name,528611753,0.0,6.8,,estimate
+4.88955,114.93183,Lebuhraya Sultan Hassanal Bolkiah,45820202,6.8,no name,87026978,0.0,6.8,,estimate
+4.88971,114.93166,Lebuhraya Sultan Hassanal Bolkiah,45820202,6.8,Jalan Raja Isteri Pengiran Anak Saleha,376623349,0.0,6.8,4.5,"estimate, at least the signed clearance plus the deck"
+4.88954,114.93184,Lebuhraya Sultan Hassanal Bolkiah,45820202,6.8,Jalan Raja Isteri Pengiran Anak Saleha,522566636,0.0,6.8,4.5,"estimate, at least the signed clearance plus the deck"
+4.89214,114.92966,Jalan Putera Al-Muhtadee Billah,45895207,6.8,Lebuhraya Sultan Hassanal Bolkiah,45897574,0.0,6.8,,estimate
+4.89222,114.92974,Jalan Putera Al-Muhtadee Billah,45895207,6.8,Lebuhraya Sultan Hassanal Bolkiah,316484489,0.0,6.8,,estimate
+4.90839,114.92072,Lebuhraya Sultan Hassanal Bolkiah,45897630,6.8,no name,87026810,0.0,6.8,,estimate
+4.90965,114.92093,Lebuhraya Sultan Hassanal Bolkiah,45897630,7.1,Jalan Gadong,525713124,0.0,7.1,,estimate
+4.90979,114.92095,Lebuhraya Sultan Hassanal Bolkiah,45897630,6.8,Jalan Gadong,537306418,0.0,6.8,,estimate
+4.90840,114.92062,Lebuhraya Sultan Hassanal Bolkiah,45897632,6.8,no name,87026810,0.0,6.8,,estimate
+4.90967,114.92084,Lebuhraya Sultan Hassanal Bolkiah,45897632,7.1,Jalan Gadong,525713124,0.0,7.1,,estimate
+4.90980,114.92086,Lebuhraya Sultan Hassanal Bolkiah,45897632,6.8,Jalan Gadong,537306418,0.0,6.8,,estimate
+4.95081,114.94458,Lebuhraya Sultan Hassanal Bolkiah,45897952,6.8,no name,375042756,0.0,6.8,,estimate
+4.95074,114.94431,Lebuhraya Sultan Hassanal Bolkiah,45897952,7.3,Jalan Utama Berakas,524809076,0.0,7.3,,estimate
+4.95067,114.94407,Lebuhraya Sultan Hassanal Bolkiah,45897952,6.8,Jalan Utama Berakas,524809078,0.0,6.8,,estimate
+4.95092,114.94461,Lebuhraya Sultan Hassanal Bolkiah,87026710,6.8,no name,375042756,0.0,6.8,,estimate
+4.95079,114.94411,Lebuhraya Sultan Hassanal Bolkiah,87026710,6.8,no name,376623501,0.0,6.8,,estimate
+4.95086,114.94438,Lebuhraya Sultan Hassanal Bolkiah,87026710,7.3,Jalan Utama Berakas,524809076,0.0,7.3,,estimate
+4.95080,114.94416,Lebuhraya Sultan Hassanal Bolkiah,87026710,7.0,Jalan Utama Berakas,524809078,0.0,7.0,,estimate
+4.88950,114.93171,Lebuhraya Sultan Hassanal Bolkiah,87026987,7.0,no name,87026978,0.0,7.0,,estimate
+4.88962,114.93158,Lebuhraya Sultan Hassanal Bolkiah,87026987,6.8,Jalan Raja Isteri Pengiran Anak Saleha,376623349,0.0,6.8,4.5,"estimate, at least the signed clearance plus the deck"
+4.88946,114.93175,Lebuhraya Sultan Hassanal Bolkiah,87026987,6.8,Jalan Raja Isteri Pengiran Anak Saleha,522566636,0.0,6.8,4.5,"estimate, at least the signed clearance plus the deck"
+4.92019,114.91156,Jalan Estet Gadong,157204565,6.8,no name,528611714,0.0,6.8,,estimate
+4.92026,114.91169,Jalan Estet Gadong,157204565,6.8,Lebuhraya Tungku,528680840,0.0,6.8,,estimate
+4.92021,114.91160,Jalan Estet Gadong,157204565,6.9,Lebuhraya Tungku,528680841,0.0,6.9,,estimate
+4.96817,114.88529,Jalan Universiti,157204567,6.6,Lebuhraya Tungku,524510037,0.0,6.6,4.5,"estimate, at least the signed clearance plus the deck"
+4.96826,114.88540,Jalan Universiti,157204567,6.8,Lebuhraya Tungku,524510041,0.0,6.8,4.5,"estimate, at least the signed clearance plus the deck"
+4.94253,114.90903,Lebuhraya Rimba,157204568,6.8,Lebuhraya Tungku,528679689,0.0,6.8,,estimate
+4.94248,114.90892,Lebuhraya Rimba,157204568,6.8,Lebuhraya Tungku,528679691,0.0,6.8,,estimate
+4.92029,114.91151,Jalan Estet Gadong,157204569,6.8,no name,528611714,0.0,6.8,,estimate
+4.92036,114.91163,Jalan Estet Gadong,157204569,6.8,Lebuhraya Tungku,528680840,0.0,6.8,,estimate
+4.92031,114.91155,Jalan Estet Gadong,157204569,6.9,Lebuhraya Tungku,528680841,0.0,6.9,,estimate
+4.95388,114.90187,Jalan Dang Kumala,157204570,7.2,Lebuhraya Tungku,528679686,0.0,7.2,,estimate
+4.95391,114.90198,Jalan Dang Kumala,157204570,6.8,Lebuhraya Tungku,528679687,0.0,6.8,,estimate
+4.94244,114.90909,Lebuhraya Rimba,157204571,6.8,Lebuhraya Tungku,528679689,0.0,6.8,,estimate
+4.94239,114.90897,Lebuhraya Rimba,157204571,6.8,Lebuhraya Tungku,528679691,0.0,6.8,,estimate
+4.90010,114.91955,Pusing Keliling Kiarong,157246940,0.0,Lebuhraya Sultan Hassanal Bolkiah,45897575,-6.8,6.8,,estimate
+4.90155,114.91950,Pusing Keliling Kiarong,157246940,0.0,Lebuhraya Sultan Hassanal Bolkiah,45897575,-6.8,6.8,,estimate
+4.90012,114.91965,Pusing Keliling Kiarong,157246940,0.0,Lebuhraya Sultan Hassanal Bolkiah,87026844,-6.8,6.8,,estimate
+4.90153,114.91960,Pusing Keliling Kiarong,157246940,0.0,Lebuhraya Sultan Hassanal Bolkiah,87026844,-6.8,6.8,,estimate
+4.90965,114.92094,no name,179076295,7.1,Jalan Gadong,525713124,0.0,7.1,,estimate
+4.90978,114.92098,no name,179076295,6.8,Jalan Gadong,537306418,0.0,6.8,,estimate
+4.92880,114.92411,Jalan Menteri Besar,263778902,6.8,Lebuhraya Sultan Hassanal Bolkiah,524954292,0.0,6.8,4.5,"estimate, at least the signed clearance plus the deck"
+4.92885,114.92401,Jalan Menteri Besar,263778902,6.8,Lebuhraya Sultan Hassanal Bolkiah,524954294,0.0,6.8,4.5,"estimate, at least the signed clearance plus the deck"
+4.90986,115.04321,Jambatan Temburong,286461738,12.0,no name,749047016,0.0,12.0,,estimate
+4.94323,114.93750,Lebuhraya Sultan Hassanal Bolkiah,311416700,6.8,Jalan Lapangan Terbang Antarabangsa,179933994,0.0,6.8,,estimate
+4.94309,114.93745,Lebuhraya Sultan Hassanal Bolkiah,311416700,6.8,Jalan Lapangan Terbang Antarabangsa,524812481,0.0,6.8,,estimate
+4.94327,114.93740,Lebuhraya Sultan Hassanal Bolkiah,311416701,6.8,Jalan Lapangan Terbang Antarabangsa,179933994,0.0,6.8,,estimate
+4.94313,114.93735,Lebuhraya Sultan Hassanal Bolkiah,311416701,6.8,Jalan Lapangan Terbang Antarabangsa,524812481,0.0,6.8,,estimate
+4.88213,114.89286,Jalan Gadong,313268938,7.2,Jalan Telanai,157246892,0.0,7.2,4.5,"estimate, at least the signed clearance plus the deck"
+4.88211,114.89275,Jalan Gadong,313268938,7.3,Jalan Telanai,313513066,0.0,7.3,4.5,"estimate, at least the signed clearance plus the deck"
+4.88217,114.89305,Jalan Gadong,313268938,6.8,no name,524813575,0.0,6.8,,estimate
+4.88207,114.89254,Jalan Gadong,313268938,6.8,no name,525385146,0.0,6.8,,estimate
+4.88220,114.89285,Jalan Gadong,313268950,7.2,Jalan Telanai,157246892,0.0,7.2,4.5,"estimate, at least the signed clearance plus the deck"
+4.88217,114.89274,Jalan Gadong,313268950,7.2,Jalan Telanai,313513066,0.0,7.2,4.5,"estimate, at least the signed clearance plus the deck"
+4.88224,114.89302,Jalan Gadong,313268950,6.8,no name,524813575,0.0,6.8,,estimate
+4.88214,114.89254,Jalan Gadong,313268950,6.8,no name,525385146,0.0,6.8,,estimate
+4.96742,115.00139,Jalan Penghubung Tanah Jambu,397968875,6.8,Jalan Utama Mentiri,46102068,0.0,6.8,,estimate
+4.96754,115.00137,Jalan Penghubung Tanah Jambu,397968875,6.8,Jalan Utama Mentiri,524726242,0.0,6.8,,estimate
+4.96740,115.00127,Jalan Penghubung Tanah Jambu,397968889,6.8,Jalan Utama Mentiri,46102068,0.0,6.8,,estimate
+4.96752,115.00125,Jalan Penghubung Tanah Jambu,397968889,6.8,Jalan Utama Mentiri,524726242,0.0,6.8,,estimate
+4.87632,114.95123,Jambatan Raja Isteri Pengiran Anak Hajah Saleha,421220165,6.0,Jalan Residency,514031026,0.0,6.0,,estimate
+4.87634,114.95104,Jambatan Raja Isteri Pengiran Anak Hajah Saleha,421220165,6.9,Jalan Residency,514031036,0.0,6.9,,estimate
+4.88094,114.92183,Jalan Pengiran Babu Raja,491073491,6.9,Jalan Raja Isteri Pengiran Anak Saleha,179074513,0.0,6.9,,estimate
+4.88099,114.92173,Jalan Pengiran Babu Raja,491073491,6.8,no name,491073488,0.0,6.8,,estimate
+4.88090,114.92189,Jalan Pengiran Babu Raja,491073491,6.8,Jalan Raja Isteri Pengiran Anak Saleha,723923864,0.0,6.8,,estimate
+4.87643,114.95119,Jambatan Raja Isteri Pengiran Anak Hajah Saleha,528125334,6.0,Jalan Residency,514031026,0.0,6.0,,estimate
+4.87645,114.95099,Jambatan Raja Isteri Pengiran Anak Hajah Saleha,528125334,7.0,Jalan Residency,514031036,0.0,7.0,,estimate
+4.87690,114.94577,no name,528125339,6.8,no name,1010147492,0.0,6.8,,estimate
+4.87697,114.94577,no name,528125340,6.8,no name,1010147492,0.0,6.8,,estimate
+4.87506,114.95289,no name,528125368,6.8,Jalan Kota Batu,723972877,0.0,6.8,,estimate
+4.91510,114.92157,Lebuhraya Tungku,528611742,7.5,Lebuhraya Sultan Hassanal Bolkiah,515938395,0.0,7.5,,estimate
+4.91503,114.92169,Lebuhraya Tungku,528611742,6.9,Lebuhraya Sultan Hassanal Bolkiah,515938396,0.0,6.9,,estimate
+4.91503,114.92170,Lebuhraya Tungku,528611742,6.8,Lebuhraya Tungku,528611734,0.0,6.8,,estimate
+4.91520,114.92136,Lebuhraya Tungku,528611742,6.8,no name,528611753,0.0,6.8,,estimate
+4.94938,114.96406,no name,542398713,6.0,Lebuhraya Sultan Hassanal Bolkiah,45897946,0.0,6.0,,estimate
+4.94945,114.96415,no name,542398713,6.0,Lebuhraya Sultan Hassanal Bolkiah,376623484,0.0,6.0,,estimate
+4.95017,114.96305,no name,542398714,6.0,Lebuhraya Sultan Hassanal Bolkiah,45897946,0.0,6.0,,estimate
+4.95025,114.96312,no name,542398714,6.0,Lebuhraya Sultan Hassanal Bolkiah,376623484,0.0,6.0,,estimate
+4.88960,114.93192,no name,666804884,6.9,no name,87026978,0.0,6.9,,estimate
+4.88979,114.93173,no name,666804884,6.8,Jalan Raja Isteri Pengiran Anak Saleha,376623349,0.0,6.8,4.5,"estimate, at least the signed clearance plus the deck"
+4.88959,114.93192,no name,666804884,6.8,Jalan Raja Isteri Pengiran Anak Saleha,522566636,0.0,6.8,4.5,"estimate, at least the signed clearance plus the deck"
+4.98202,114.99190,no name,690727391,6.8,Jalan Muara,398705327,0.0,6.8,,estimate
+4.98212,114.99188,no name,690727391,6.8,Jalan Muara,524475502,0.0,6.8,,estimate
+4.98203,114.99204,no name,690727392,6.8,Jalan Muara,398705327,0.0,6.8,,estimate
+4.98213,114.99202,no name,690727392,6.8,Jalan Muara,524475502,0.0,6.8,,estimate
+4.90997,115.04326,Jambatan Temburong,781980475,12.0,no name,749047016,0.0,12.0,,estimate
+4.88088,114.92179,Jalan Pengiran Babu Raja,1038692247,6.9,Jalan Raja Isteri Pengiran Anak Saleha,179074513,0.0,6.9,,estimate
+4.88094,114.92168,Jalan Pengiran Babu Raja,1038692247,6.8,no name,491073488,0.0,6.8,,estimate
+4.88084,114.92185,Jalan Pengiran Babu Raja,1038692247,6.8,Jalan Raja Isteri Pengiran Anak Saleha,723923864,0.0,6.8,,estimate
+4.96803,115.00500,no name,1436705293,7.0,Jalan Utama Mentiri,46102068,0.0,7.0,,estimate
+4.96796,115.00498,no name,1436705293,6.8,Jalan Penghubung Tanah Jambu,397968892,0.0,6.8,,estimate
+4.96816,115.00502,no name,1436705293,6.8,Jalan Utama Mentiri,524726242,0.0,6.8,,estimate

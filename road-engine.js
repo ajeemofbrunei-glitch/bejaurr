@@ -1,5 +1,7 @@
-// Bejaurr Stage 3 road engine, Phase 2: the road graph. It runs beside the game's own navigation and drives nothing yet.
+// Bejaurr Stage 3 road engine. Phase 2: the road graph. Phase 3: levels and heights, turn rules, junctions, roundabouts, lanes and speed limits.
+// It runs beside the game's own navigation and drives nothing yet.
 // Two roads are joined only when OpenStreetMap gives them the same point (node id). Nothing is joined because it is near.
+// What the map doesn't say stays null. What the engine works out by itself is marked with how: 'derived' or 'estimate'.
 // Works in the page (window.BejRoads) and in Node (require), so the tests run the same code as the game.
 (function (root, make) { if (typeof module === 'object' && module.exports) module.exports = make(); else root.BejRoads = make(); })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
@@ -24,8 +26,17 @@
   // which storey a road is on. known = OpenStreetMap says it; otherwise it follows OpenStreetMap's own reading of bridge (+1) and tunnel (-1)
   const levelOf = w => w.layer !== null ? { n: w.layer, known: true } : w.bridge ? { n: 1, known: false } : w.tunnel ? { n: -1, known: false } : { n: 0, known: false };
 
+  // one area's heights (window.BEJ_HEIGHTS.<area>): road surface above the ground along each road that leaves it. They are estimates; the file says how each was made
+  function decodeHeights(H) {
+    if (!H || H.v !== 1) throw new Error('unknown heights file version');
+    const roads = new Map(), crossings = [];
+    for (const l of H.roads.split('\n')) { const [i, p] = l.split('|'), s = [], h = []; for (const q of p.split(' ')) { const [a, b] = q.split(':'); s.push(a / 10); h.push(b / 100); } roads.set(+i, { s, h }); }
+    if (H.crossings) for (const l of H.crossings.split('\n')) { const [a, as, b, bs, g, sign] = l.split('|'); crossings.push({ over: +a, overAt: as / 10, under: +b, underAt: bs / 10, least: g / 100, sign: sign ? +sign : null }); }
+    return { area: H.area, roads, crossings, given: H.given || [] };
+  }
+
   // the graph of one or more areas. Areas meet at the points they share, by id, so nothing has to be matched by distance.
-  function build(files) {
+  function build(files, heights = []) {
     const N = new Map(), W = new Map(), R = new Map();
     for (const f of files) {
       for (const n of f.nodes) if (!N.has(n.id)) N.set(n.id, { id: n.id, x: n.x, y: n.y, marks: n.marks, ways: [], out: [], in: [] });
@@ -42,11 +53,13 @@
         for (let i = a + 1; i <= k; i++) { const p = N.get(w.nodes[i - 1]), q = N.get(w.nodes[i]); len += Math.hypot(q.x - p.x, q.y - p.y); }
         for (const d of [1, -1]) { if (w.dir && w.dir !== d) continue; const l = { i: links.length, way: w.id, dir: d, a: w.nodes[d > 0 ? a : k], b: w.nodes[d > 0 ? k : a], from: d > 0 ? a : k, to: d > 0 ? k : a, len }; links.push(l); N.get(l.a).out.push(l.i); N.get(l.b).in.push(l.i); }
         a = k; } }
-    return new Net(N, W, R, links);
+    return new Net(N, W, R, links, heights);
   }
 
   class Net {
-    constructor(nodes, ways, rules, links) { this.nodes = nodes; this.ways = ways; this.rules = rules; this.links = links; }
+    constructor(nodes, ways, rules, links, heights) { this.nodes = nodes; this.ways = ways; this.rules = rules; this.links = links; this.H = new Map(); this.crossings = [];
+      for (const h of heights) { for (const [k, v] of h.roads) this.H.set(k, v); this.crossings.push(...h.crossings); } this.hasHeights = heights.length > 0;
+      this.setRules(); this.setRings(); }
     open(l) { return !this.ways.get(l.way).priv; } // private roads are kept in the file, but not used for driving
     waysAt(node) { return [...new Set(this.nodes.get(node).ways.map(q => q.way))]; }
     joined(a, b) { const s = new Set(this.ways.get(a).nodes); return this.ways.get(b).nodes.filter(n => s.has(n)); } // the shared points of two roads
@@ -71,6 +84,86 @@
       return out.sort((a, b) => b.length - a.length); }
     km(f) { let s = 0; for (const l of this.links) if ((l.dir > 0 || this.ways.get(l.way).dir) && (!f || f(this.ways.get(l.way)))) s += l.len; return s / 1000; }
     summary() { const W = [...this.ways.values()], J = [...this.nodes.values()].filter(n => n.joint); return { roads: W.length, points: this.nodes.size, km: +this.km().toFixed(1), joints: J.length, junctions: J.filter(n => this.arms(n.id) > 2).length, links: this.links.length, oneWay: W.filter(w => w.dir).length, bridges: W.filter(w => w.bridge).length, tunnels: W.filter(w => w.tunnel).length, rules: this.rules.size }; }
+
+    // ---- levels and heights ----
+    along(way) { const w = this.ways.get(way); if (!w.at) { w.at = [0]; for (let k = 1; k < w.nodes.length; k++) { const p = this.nodes.get(w.nodes[k - 1]), q = this.nodes.get(w.nodes[k]); w.at.push(w.at[k - 1] + Math.hypot(q.x - p.x, q.y - p.y)); } } return w.at; } // how far along its road each point is (metres)
+    heightAt(way, s) { if (!this.hasHeights) return null; const p = this.H.get(way); if (!p) return 0; const S = p.s, h = p.h; let a = 0, b = S.length - 1; if (s <= S[0]) return h[0]; if (s >= S[b]) return h[b]; while (b - a > 1) { const m = (a + b) >> 1; if (S[m] <= s) a = m; else b = m; } return h[a] + (h[b] - h[a]) * (s - S[a]) / ((S[b] - S[a]) || 1); } // metres above the ground; null when no heights are loaded
+    height(l, d) { const A = this.along(l.way); return this.heightAt(l.way, A[l.from] + l.dir * d); } // d metres after the start of a link
+    slope(l, d, e = 4) { const a = Math.max(0, d - e), b = Math.min(l.len, d + e); return b > a && this.hasHeights ? (this.height(l, b) - this.height(l, a)) / (b - a) : this.hasHeights ? 0 : null; }
+    kind(way, s) { const w = this.ways.get(way), h = this.heightAt(way, s); if (w.bridge) return 'bridge'; if (w.tunnel) return 'tunnel'; return h === null ? null : h > .05 ? 'ramp' : h < -.05 ? 'cutting' : 'ground'; }
+
+    // ---- turns ----
+    aim(l, end) { const P = this.points(l), q = end ? P.slice().reverse() : P; let k = 1, d = Math.hypot(q[1].x - q[0].x, q[1].y - q[0].y); while (d < 12 && k < q.length - 1) { k++; d = Math.hypot(q[k].x - q[0].x, q[k].y - q[0].y); } const s = end ? -1 : 1; return [s * (q[k].x - q[0].x), s * (q[k].y - q[0].y)]; } // the way a link points where it starts or ends, over about 12 m
+    angle(a, b) { const u = this.aim(a, true), v = this.aim(b, false); return Math.atan2(u[0] * v[1] - u[1] * v[0], u[0] * v[0] + u[1] * v[1]) * 180 / Math.PI; } // degrees from link a to link b, left is minus and right is plus (y runs south)
+    back(l) { return this.nodes.get(l.b).out.find(i => { const m = this.links[i]; return m.way === l.way && m.dir === -l.dir && m.from === l.to && m.to === l.from; }); } // the same stretch the other way, if it may be driven
+    // turn rules (restriction relations) as links: ban and only for rules at one point, chain for rules that run over a road in between
+    setRules() {
+      this.ban = new Map(); this.only = new Map(); this.chains = []; this.chainAt = new Map(); this.ruleUse = new Map(); const L = this.links, by = new Map(), add = (m, k, v) => m.has(k) ? m.get(k).add(v) : m.set(k, new Set([v]));
+      for (const l of L) by.has(l.way) ? by.get(l.way).push(l) : by.set(l.way, [l]);
+      const side = (r, a, list) => { if (list.length < 2) return list; const t = r.type, g = list.map(b => ({ b, d: this.angle(L[a], L[b]) })); // the road carries on both ways past the point: the rule's own word says which
+        const f = t.endsWith('left_turn') || t === 'only_left' ? q => q.d < 0 : t.endsWith('right_turn') || t === 'only_right' ? q => q.d > 0 : null; if (f) return g.filter(f).map(q => q.b); g.sort((p, q) => Math.abs(p.d) - Math.abs(q.d)); return [t.includes('u_turn') ? g[g.length - 1].b : g[0].b]; };
+      for (const r of this.rules.values()) {
+        const use = { ban: [], only: [], chains: [], note: '' }; this.ruleUse.set(r.id, use);
+        if (!/^(no|only)_/.test(r.type)) { use.note = 'not a ban'; continue; }
+        if (/\b(motorcar|motor_vehicle|vehicle)\b/.test(r.except || '')) { use.note = 'not for cars'; continue; }
+        if ([...r.from, ...r.to, ...r.via.filter(v => v.kind === 'way').map(v => v.id)].some(w => !this.ways.has(w))) { use.note = 'needs a road of the next area'; continue; }
+        const no = r.type.startsWith('no_');
+        for (const f of r.from) for (const t of r.to) {
+          if (r.via.length === 1 && r.via[0].kind === 'node') { const n = this.nodes.get(r.via[0].id); if (!n) continue;
+            for (const a of n.in) { if (L[a].way !== f) continue; const to = f === t ? [this.back(L[a])].filter(b => b !== undefined) : side(r, a, n.out.filter(b => L[b].way === t)); for (const b of to) { add(no ? this.ban : this.only, a, b); use[no ? 'ban' : 'only'].push([a, b]); } if (!no && !to.length) { this.only.has(a) || this.only.set(a, new Set()); } } }
+          else { // from one road, over the roads in between, to the last road: every stretch in order
+            let S = []; const v = r.via.map(q => q.id), w1 = new Set(this.ways.get(v[0]).nodes); for (const l of by.get(f) || []) if (w1.has(l.b)) S.push([l.i]);
+            v.forEach((w, k) => { const nx = new Set(this.ways.get(k + 1 < v.length ? v[k + 1] : t).nodes), o = []; for (const c of S) { const st = L[c[c.length - 1]].b; for (const d of [1, -1]) { let at = st, q = c, g = 0; while (g++ < 200) { const m = this.nodes.get(at).out.find(i => L[i].way === w && L[i].dir === d); if (m === undefined || q.includes(m)) break; q = q.concat(m); at = L[m].b; if (nx.has(at)) { o.push(q); break; } } } } S = o; });
+            for (const c of S) for (const b of side(r, c[c.length - 1], this.nodes.get(L[c[c.length - 1]].b).out.filter(i => L[i].way === t && i !== this.back(L[c[c.length - 1]])))) { const q = c.concat(b), id = this.chains.length; this.chains.push({ rule: r.id, no, path: q }); add(this.chainAt, q[0], id); use.chains.push(id); } } }
+        if (!use.ban.length && !use.only.length && !use.chains.length) use.note = 'its turn can\'t be driven anyway'; } }
+    // where a car may go from the end of a link. state remembers a rule that began on an earlier road; pass back the state that came with the last move
+    moves(i, state = '') {
+      const L = this.links, l = L[i], back = this.back(l), ban = this.ban.get(i), only = this.only.get(i), on = state ? state.split(' ').map(s => s.split('.').map(Number)) : [], out = [];
+      const stop = b => (ban && ban.has(b)) || (only && !only.has(b)) || on.some(([c, k]) => { const C = this.chains[c]; return k === C.path.length - 2 && (C.path[k + 1] === b) === C.no; });
+      const next = b => { const o = []; for (const [c, k] of on) if (this.chains[c].path[k + 1] === b && k + 1 < this.chains[c].path.length - 1) o.push(c + '.' + (k + 1)); for (const c of this.chainAt.get(i) || []) if (this.chains[c].path[1] === b) o.push(c + '.1'); return [...new Set(o)].sort().join(' '); };
+      for (const b of this.nodes.get(l.b).out) if (b !== back && this.open(L[b]) && !stop(b)) out.push({ link: b, state: next(b), turn: this.angle(l, L[b]) });
+      if (!out.length && back !== undefined && !stop(back)) out.push({ link: back, state: next(back), turn: 180 }); // turning round on the spot: only where there is no other way on. The engine's own rule, not the map's
+      return out; }
+    // is this list of links a drive that obeys every one-way road and turn rule?
+    legal(path) { let st = ''; for (let k = 1; k < path.length; k++) { const m = this.moves(path[k - 1], st).find(q => q.link === path[k]); if (!m) return { ok: false, at: k, why: this.links[path[k - 1]].b !== this.links[path[k]].a ? 'not joined' : 'turn not allowed' }; st = m.state; } return { ok: true }; }
+    static turnName(d) { const a = Math.abs(d), s = d < 0 ? 'left' : 'right'; return a < 25 ? 'straight' : a < 50 ? 'slight ' + s : a < 135 ? s : a < 165 ? 'sharp ' + s : 'u-turn'; }
+
+    // ---- junctions ----
+    static rank(cls) { const k = ['residential', 'living_street', 'unclassified', 'tertiary', 'secondary', 'primary', 'trunk', 'motorway'].indexOf(cls.replace('_link', '')); return k <= 1 ? 0 : k - (cls.endsWith('_link') ? .5 : 0); }
+    // what the map says stands at the end of a link: 's' lights, 'p' stop, 'g' give way; it can stand on the joint or up to 40 m before it
+    control(l, d = 0) { const P = this.points(l); for (let k = P.length - 1; k >= 0; k--) { if (k < P.length - 1) d += Math.hypot(P[k + 1].x - P[k].x, P[k + 1].y - P[k].y); if (d > 40 || k === 0) break; for (const c of 'spg') if (P[k].marks.includes(c)) return c === 's' ? 'signals' : c === 'p' ? 'stop' : 'give way'; }
+      if (d > 40 || this.arms(l.a) !== 2) return null; const back = this.back(l), f = this.nodes.get(l.a).in.filter(i => i !== back); return f.length === 1 ? this.control(this.links[f[0]], d) : null; } // the road is only cut here, not joined: look further back
+    junction(id) {
+      const n = this.nodes.get(id), L = this.links, W = this.ways, I = n.in.filter(i => this.open(L[i])), O = n.out.filter(i => this.open(L[i])), arms = this.arms(id), ring = this.ringAt.get(id), ringIn = I.filter(i => W.get(L[i].way).ring), side = I.filter(i => !ringIn.includes(i));
+      const kind = ring ? 'roundabout' : arms <= 1 ? (n.marks.includes('o') ? 'next area' : 'end') : arms === 2 ? 'carries on' : n.marks.includes('m') ? 'mini roundabout' : arms === 3 && I.length === 2 && O.length === 1 ? 'merge' : arms === 3 && I.length === 1 && O.length === 2 ? 'split' : arms === 3 ? 'three-way' : arms === 4 ? 'crossroads' : 'many ways';
+      const con = I.map(i => ({ link: i, control: this.control(L[i]) })), sig = con.some(c => c.control === 'signals'), sign = con.filter(c => c.control === 'stop' || c.control === 'give way').map(c => c.link);
+      let how = null, giveWay = [];
+      if (arms > 2 && I.length > 1) {
+        if (sig) how = 'signals'; else if (ring) { how = 'roundabout'; giveWay = side; } else if (kind === 'mini roundabout') { how = 'mini roundabout'; giveWay = I.slice(); } else if (sign.length) { how = 'signs'; giveWay = sign; }
+        else { how = 'derived'; const rk = i => Net.rank(W.get(L[i].way).cls), top = Math.max(...I.map(rk)); giveWay = I.filter(i => rk(i) < top); // the bigger road goes first; on equal roads, the one that ends here gives way
+          if (!giveWay.length) giveWay = I.filter(i => { const w = W.get(L[i].way), k = L[i].to; return (k === 0 || k === w.nodes.length - 1) && !O.some(b => b !== this.back(L[i]) && Math.abs(this.angle(L[i], L[b])) < 30); }); if (giveWay.length === I.length) giveWay = []; } }
+      return { id, kind, arms, in: I, out: O, control: con, how, giveWay }; }
+
+    // ---- roundabouts ----
+    setRings() { this.rings = []; this.ringAt = new Map(); const L = this.links, step = new Map(); for (const l of L) if (this.ways.get(l.way).ring) step.set(l.a, step.has(l.a) ? -1 : l.i);
+      for (const [a, i] of step) { if (this.ringAt.has(a) || i < 0) continue; const loop = [i]; let n = L[i].b; while (n !== a && step.get(n) >= 0 && loop.length < 500) { loop.push(step.get(n)); n = L[loop[loop.length - 1]].b; } if (n !== a) continue; // not a closed circle: left out, and the tests report it
+        let A = 0, len = 0; const P = loop.flatMap(q => this.points(L[q]).slice(1)); P.forEach((p, k) => { const q = P[(k + 1) % P.length]; A += p.x * q.y - q.x * p.y; len += Math.hypot(q.x - p.x, q.y - p.y); });
+        const R = { id: this.rings.length, ways: [...new Set(loop.map(q => L[q].way))], loop, len, clockwise: A > 0, x: P.reduce((s, p) => s + p.x, 0) / P.length, y: P.reduce((s, p) => s + p.y, 0) / P.length }; this.rings.push(R); loop.forEach((q, k) => this.ringAt.set(L[q].a, { ring: R.id, k })); } }
+    // the exits in the order a car passes them after coming in by a link, numbered from 1. The road it came by, when it can also leave there, is the last
+    exits(i) { const L = this.links, l = L[i], at = this.ringAt.get(l.b), leave = n => this.nodes.get(n).out.filter(b => this.open(L[b]) && !this.ways.get(L[b].way).ring), out = [];
+      if (!at) { if (!this.nodes.get(l.b).marks.includes('m')) return null; const back = this.back(l); // a mini roundabout is one point: the exits go round clockwise from the left
+        const o = this.nodes.get(l.b).out.filter(b => b !== back && this.open(L[b])).map(b => ({ b, d: this.angle(l, L[b]) })).sort((p, q) => p.d - q.d).map(q => q.b); if (back !== undefined) o.push(back); return o.map((b, k) => ({ n: k + 1, link: b, path: [i, b] })); }
+      const R = this.rings[at.ring], path = [i]; for (let k = 0; k < R.loop.length; k++) { const q = R.loop[(at.k + k) % R.loop.length]; path.push(q); for (const b of leave(L[q].b).sort((p, r) => this.angle(L[q], L[p]) - this.angle(L[q], L[r]))) out.push({ n: out.length + 1, link: b, path: path.concat(b) }); }
+      return out; }
+
+    // ---- lanes and speed limits: only what the map gives ----
+    lanes(l) { const w = this.ways.get(l.way), g = w.tags, f = intOr(g[l.dir > 0 ? 'lanes:forward' : 'lanes:backward'] || ''), o = intOr(g[l.dir > 0 ? 'lanes:backward' : 'lanes:forward'] || '');
+      if (w.dir) return { here: w.lanes, how: w.lanes === null ? null : 'map' }; if (f !== null) return { here: f, how: 'map' };
+      if (w.lanes === null) return { here: null, how: null }; if (o !== null && w.lanes > o) return { here: w.lanes - o, how: 'map' };
+      if (w.lanes === 1) return { here: 1, how: 'map', shared: true }; return w.lanes % 2 ? { here: null, how: null, both: w.lanes } : { here: w.lanes / 2, how: 'derived' }; } // an even total for both directions, shared out equally; an odd one can't be, so it stays blank
+    arrows(l) { const w = this.ways.get(l.way), t = w.tags[w.dir ? 'turn:lanes' : l.dir > 0 ? 'turn:lanes:forward' : 'turn:lanes:backward'] || (w.dir ? w.tags['turn:lanes:' + (w.dir > 0 ? 'forward' : 'backward')] : undefined); if (t === undefined) return null; // painted arrows per lane, from the left
+      const a = t.split('/').map(s => s.split(';').filter(q => q && q !== 'none')), n = this.lanes(l); return { lanes: a, fits: n.here === null || n.how === 'derived' ? null : n.here === a.length }; }
+    speed(l) { const w = this.ways.get(l.way), v = intOr(w.tags[l.dir > 0 ? 'maxspeed:forward' : 'maxspeed:backward'] || ''); return v !== null ? v : w.speed; } // km/h, or null
   }
-  return { version: 'phase2', decode, build, load: list => build(list.map(decode)), levelOf };
+  return { version: 'phase3', decode, decodeHeights, build, load: (list, heights = []) => build(list.map(decode), heights.map(decodeHeights)), levelOf, turnName: Net.turnName };
 });

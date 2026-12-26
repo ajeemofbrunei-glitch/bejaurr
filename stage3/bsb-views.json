@@ -1,0 +1,8 @@
+[
+ {"name": "roundabout-muara", "title": "Raised roundabout at Jalan Muara", "note": "Lebuhraya Sultan Hassanal Bolkiah runs underneath.", "x": 71700, "y": -38120, "r": 230, "az": 150, "el": 32, "d": 330},
+ {"name": "kiarong", "title": "Kiarong underpass", "note": "The highway goes down and under the roundabout.", "x": 66815, "y": -32690, "r": 230, "az": 25, "el": 34, "d": 300, "ly": 20},
+ {"name": "raja-isteri", "title": "Highway over Jalan Raja Isteri Pengiran Anak Saleha", "note": "", "x": 68170, "y": -31490, "r": 300, "az": 60, "el": 28, "d": 330},
+ {"name": "tungku", "title": "Lebuhraya Tungku over Lebuhraya Sultan Hassanal Bolkiah", "note": "", "x": 67040, "y": -34290, "r": 330, "az": 200, "el": 30, "d": 360},
+ {"name": "sungai-kebun", "title": "Raja Isteri Pengiran Anak Hajah Saleha Bridge, town end", "note": "Down from the bridge, over Jalan Residency, then into the tunnel.", "x": 70340, "y": -30000, "r": 260, "az": 160, "el": 26, "d": 270},
+ {"name": "gadong", "title": "Jalan Estet Gadong over Lebuhraya Tungku", "note": "", "x": 65930, "y": -34860, "r": 300, "az": 200, "el": 32, "d": 360}
+]

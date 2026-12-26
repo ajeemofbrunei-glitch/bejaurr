@@ -1,0 +1,23 @@
+{
+ "note": "Heights that don't come from working out a road's own climb. Every number says where it comes from. All heights are metres of road surface above the game's ground.",
+ "gap": {"m": 6.8, "from": "estimate", "why": "Road surface to road surface where one road passes over another. It is the height the live game already uses for its raised flyovers. OpenStreetMap has no deck heights."},
+ "least": {"m": 6.0, "from": "estimate", "why": "The least gap allowed anywhere: a 4.5 m clearance, which is the one signed on the Bandar underpasses in OpenStreetMap, plus 1.5 m of deck. Used only where the real road is too short to climb to the usual gap."},
+ "deck": {"m": 1.5, "from": "estimate", "why": "Thickness of a deck. A clearance sign plus this is the least a gap may be."},
+ "fixed": [
+  {"ways": [286461738, 781980475], "what": "Temburong Bridge, sea viaduct", "base": 12, "climb": 600, "from": "estimate", "why": "The game's own estimate, on the live bridge since 26 December 2026."},
+  {"ways": [286461738, 781980475], "what": "Brunei Channel Bridge", "at": [77568, -35375], "top": 26, "flat": 40, "run": 430, "from": "published clearance", "why": "About 23 m clear above the sea in the published figures, plus the girder. The same as on the live bridge.", "ground": true},
+  {"ways": [286461738, 781980475], "what": "Eastern Channel Bridge", "at": [84995, -31118], "top": 36, "flat": 130, "run": 800, "from": "published clearance", "why": "About 33 m clear above the sea in the published figures, plus the girder. The same as on the live bridge."},
+  {"ways": [421220165, 528125334], "what": "Raja Isteri Pengiran Anak Hajah Saleha Bridge, middle", "middle": 60, "least": 16, "from": "estimate", "why": "The game's own estimate for the Sungai Kebun bridge on the test copy."}
+ ],
+ "underServiceRoads": [
+  {"tunnel": 528125376, "road": 528125385, "why": "A service road, which isn't in the road file, passes over this tunnel on the map. There are only 37 m of road between the bridge's end and the tunnel's mouth, too short to go down 6 m, so the tunnel goes 3 m down and the service road would have to rise 3 m if it is ever drawn.", "down": 3.0, "from": "estimate"},
+  {"tunnel": 528125379, "road": 528125385, "why": "A service road, which isn't in the road file, passes over this tunnel on the map. There are only 37 m of road between the bridge's end and the tunnel's mouth, too short to go down 6 m, so the tunnel goes 3 m down and the service road would have to rise 3 m if it is ever drawn.", "down": 3.0, "from": "estimate"}
+ ],
+ "steepest": 0.08,
+ "steep": [
+  {"way": 421220165, "max": 0.13, "why": "Raja Isteri Pengiran Anak Hajah Saleha Bridge: its east end is only about 60 m of road from the highway it must clear."},
+  {"way": 528125334, "max": 0.13, "why": "The other half of the same bridge."},
+  {"way": 286461738, "max": 0.092, "why": "Temburong Bridge: the climb to the Brunei Channel span is the one on the live bridge."},
+  {"way": 781980475, "max": 0.092, "why": "The other half of the same bridge."}
+ ]
+}

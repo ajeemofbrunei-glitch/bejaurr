@@ -1,0 +1,178 @@
+road id,name,type,what,level,length m,highest m,lowest m,steepest %,from
+528125334,Jambatan Raja Isteri Pengiran Anak Hajah Saleha,secondary,bridge,2,581,16.2,0.5,12.5,estimate
+421220165,Jambatan Raja Isteri Pengiran Anak Hajah Saleha,secondary,bridge,2,583,16.2,0.8,12.4,estimate
+781980475,Jambatan Temburong,trunk,bridge,2,25963,36.0,0.0,9.0,estimate
+286461738,Jambatan Temburong,trunk,bridge,2,25958,36.0,0.0,9.0,estimate
+157489410,no name,motorway_link,ramp,0,332,2.3,0.0,7.1,estimate
+376641695,Lebuhraya Tungku,motorway_link,ramp,0,212,1.7,0.0,7.1,estimate
+157489420,Jalan Manggis Dua,unclassified,ramp,0,495,2.9,0.0,7.1,estimate
+1039385418,Jalan Putera Al-Muhtadee Billah,unclassified,ramp,0,3,2.2,2.0,7.0,estimate
+38975019,Lebuhraya Tungku,motorway_link,ramp,0,268,2.1,0.0,7.0,estimate
+38981591,no name,motorway_link,ramp,0,292,3.2,0.0,7.0,estimate
+38978431,no name,primary_link,ramp,0,208,2.3,0.0,7.0,estimate
+38978435,no name,primary_link,ramp,0,50,6.0,2.9,7.0,estimate
+316484499,Jalan Putera Al-Muhtadee Billah,unclassified,ramp,0,15,5.2,4.1,7.0,estimate
+157204560,Jalan Universiti,unclassified,ramp,0,127,3.8,0.0,7.0,estimate
+438154095,Jalan Universiti,unclassified,ramp,0,127,3.8,0.0,7.0,estimate
+38978433,Jalan Manggis Dua,unclassified,ramp,0,53,6.0,2.9,7.0,estimate
+528125345,no name,secondary_link,ramp,0,267,4.3,0.0,7.0,estimate
+376623642,no name,primary_link,ramp,0,347,4.3,0.0,7.0,estimate
+45895207,Jalan Putera Al-Muhtadee Billah,unclassified,bridge,1,47,6.8,5.2,7.0,estimate
+157204580,Jalan Universiti,unclassified,ramp,0,63,4.4,0.0,7.0,estimate
+528611742,Lebuhraya Tungku,motorway_link,bridge,1,138,7.6,2.1,7.0,estimate
+524463495,no name,primary_link,bridge,1,120,6.1,0.0,7.0,estimate
+398340671,Jalan Universiti,unclassified,ramp,0,14,4.8,3.8,7.0,estimate
+376623655,no name,motorway_link,ramp,0,267,4.3,0.0,7.0,estimate
+666802057,no name,motorway_link,ramp,0,66,2.9,0.3,7.0,estimate
+179076295,no name,motorway_link,bridge,1,143,7.2,0.0,7.0,estimate
+87026872,no name,motorway_link,ramp,0,184,4.1,0.0,7.0,estimate
+524455852,Jalan Putera Al-Muhtadee Billah,unclassified,ramp,0,122,2.0,0.0,7.0,estimate
+666804884,no name,motorway_link,bridge,1,201,7.2,0.0,7.0,estimate
+38978445,no name,motorway_link,ramp,0,83,6.0,1.3,7.0,estimate
+988355611,no name,trunk_link,bridge,2,251,12.1,0.0,7.0,estimate
+666001328,no name,secondary_link,ramp,0,211,4.5,0.0,7.0,estimate
+666804885,no name,motorway_link,ramp,0,107,3.2,0.0,7.0,estimate
+38978432,no name,motorway_link,ramp,0,341,6.0,0.0,7.0,estimate
+528611745,Lebuhraya Tungku,motorway_link,bridge,1,154,4.0,0.0,7.0,estimate
+988355610,no name,trunk_link,bridge,2,201,12.2,1.9,7.0,estimate
+286450255,no name,trunk_link,bridge,2,468,19.1,0.0,7.0,estimate
+781980473,no name,trunk_link,bridge,2,459,21.8,0.0,7.0,estimate
+1038692244,no name,primary_link,bridge,1,196,6.3,0.0,7.0,estimate
+157204567,Jalan Universiti,unclassified,bridge,1,78,7.1,4.4,7.0,estimate
+157489395,Jalan Manggis Dua,unclassified,ramp,0,49,6.0,2.9,7.0,estimate
+988355609,no name,trunk_link,bridge,2,201,12.2,2.0,7.0,estimate
+988355612,no name,trunk_link,bridge,2,250,12.1,0.0,7.0,estimate
+38982092,Lebuhraya Tungku,motorway_link,bridge,1,148,7.3,1.7,7.0,estimate
+1436705293,no name,primary_link,bridge,1,180,7.0,1.1,7.0,estimate
+525734068,no name,primary_link,ramp,0,64,6.0,2.3,7.0,estimate
+157247002,Jalan Putera Al-Muhtadee Billah,unclassified,ramp,0,24,6.0,4.3,7.0,estimate
+260071646,Lebuhraya Tungku,motorway_link,bridge,1,190,4.8,0.0,7.0,estimate
+528125351,no name,secondary_link,bridge,2,115,3.9,0.0,7.0,estimate
+522566590,no name,motorway_link,ramp,0,229,4.1,0.0,7.0,estimate
+376623626,no name,primary_link,ramp,0,81,2.9,0.0,7.0,estimate
+524484377,Simpang 278,residential,ramp,0,121,3.4,0.0,7.0,estimate
+749047017,no name,trunk_link,bridge,1,454,2.0,0.0,7.0,estimate
+316484493,Jalan Putera Al-Muhtadee Billah,unclassified,ramp,0,27,4.1,2.2,7.0,estimate
+749047018,no name,trunk_link,bridge,1,454,1.9,0.0,7.0,estimate
+528125349,no name,secondary_link,bridge,2,115,3.3,0.0,6.9,estimate
+38981592,no name,motorway_link,ramp,0,382,4.3,0.0,6.9,estimate
+1436705296,no name,primary_link,ramp,0,806,1.1,0.0,6.9,estimate
+376623620,no name,primary_link,ramp,0,91,4.1,2.9,6.9,estimate
+528611728,no name,motorway_link,ramp,0,186,1.7,0.0,6.9,estimate
+672351952,no name,motorway_link,ramp,0,33,1.1,0.0,6.8,estimate
+524451279,Jalan Putera Al-Muhtadee Billah,unclassified,ramp,0,290,2.0,0.0,6.8,estimate
+1436705294,no name,primary_link,ramp,0,75,1.8,0.0,6.7,estimate
+38977788,no name,motorway_link,ramp,0,153,2.9,0.0,6.4,estimate
+516484548,Simpang 10,residential,ramp,0,96,1.2,0.0,6.4,estimate
+157204557,no name,motorway_link,ramp,0,63,2.3,0.0,6.4,estimate
+38981198,no name,motorway_link,ramp,0,239,1.7,0.0,6.2,estimate
+1289311662,no name,motorway_link,ramp,0,41,3.0,1.1,6.2,estimate
+524955170,Jalan Dang Kumala,tertiary,ramp,0,203,3.0,0.0,6.1,estimate
+528125379,no name,secondary,tunnel,-1,43,-1.7,-3.0,6.1,estimate
+376641715,Jalan Dang Kumala,tertiary,ramp,0,244,3.0,0.0,6.0,estimate
+690727391,no name,secondary,bridge,1,50,7.0,5.5,6.0,estimate
+528125363,no name,secondary,cutting,0,37,0.5,-1.7,6.0,estimate
+528125368,no name,secondary,bridge,1,76,6.9,4.2,6.0,estimate
+690727392,no name,secondary,bridge,1,52,7.0,5.5,6.0,estimate
+157204570,Jalan Dang Kumala,tertiary,bridge,1,274,7.3,0.0,6.0,estimate
+528616121,Jalan Penghubung Tanah Jambu,secondary,ramp,0,39,5.0,2.6,6.0,estimate
+528125373,no name,secondary,cutting,0,37,0.8,-1.4,6.0,estimate
+528125359,no name,secondary,cutting,0,124,0.0,-1.7,6.0,estimate
+528125340,no name,secondary,bridge,2,131,6.8,2.8,6.0,estimate
+46136798,Jalan Utama Tanah Jambu,secondary,ramp,0,1707,5.5,0.0,6.0,estimate
+397968875,Jalan Penghubung Tanah Jambu,secondary,bridge,1,74,7.0,4.9,6.0,estimate
+528125339,no name,secondary,bridge,2,101,6.9,4.0,6.0,estimate
+528125366,no name,secondary,ramp,0,99,4.2,-0.3,6.0,estimate
+528125371,no name,secondary,ramp,0,153,5.2,0.0,6.0,estimate
+690727386,Jalan Penghubung Tanah Jambu,secondary,ramp,0,144,4.9,0.0,6.0,estimate
+46136799,Jalan Utama Tanah Jambu,secondary,ramp,0,1683,5.5,0.0,6.0,estimate
+397968894,Jalan Penghubung Tanah Jambu,secondary,ramp,0,40,5.0,2.6,6.0,estimate
+528125376,no name,secondary,tunnel,-1,53,-1.4,-3.0,6.0,estimate
+690727394,Jalan Penghubung Tanah Jambu,secondary,ramp,0,1444,6.0,0.0,6.0,estimate
+397968961,Jalan Penghubung Tanah Jambu,secondary,ramp,0,146,5.0,0.0,6.0,estimate
+690727390,Jalan Penghubung Tanah Jambu,secondary,ramp,0,1453,5.9,0.0,6.0,estimate
+528616120,Jalan Penghubung Tanah Jambu,secondary,ramp,0,413,2.6,0.0,6.0,estimate
+397968889,Jalan Penghubung Tanah Jambu,secondary,bridge,1,75,6.9,5.0,6.0,estimate
+665682084,no name,secondary,cutting,0,26,-0.3,-1.9,6.0,estimate
+376641701,Jalan Dang Kumala,tertiary,ramp,0,22,4.3,3.0,6.0,estimate
+528616122,Jalan Penghubung Tanah Jambu,secondary,ramp,0,423,2.6,0.0,5.9,estimate
+781980474,no name,trunk_link,bridge,2,52,21.9,19.1,5.3,estimate
+516474100,Simpang 13,residential,ramp,0,191,1.2,0.0,5.1,estimate
+87026844,Lebuhraya Sultan Hassanal Bolkiah,motorway,tunnel,-1,179,-6.0,-7.9,5.0,estimate
+1282178750,Jalan Estet Gadong,primary,ramp,0,86,3.0,0.0,5.0,estimate
+311416700,Lebuhraya Sultan Hassanal Bolkiah,motorway,bridge,1,76,7.1,5.2,5.0,estimate
+157204565,Jalan Estet Gadong,primary,bridge,1,92,6.9,4.6,5.0,estimate
+263778903,Jalan Menteri Besar,primary,ramp,0,149,5.1,0.0,5.0,estimate
+157204575,Jalan Estet Gadong,primary,ramp,0,232,5.2,0.0,5.0,estimate
+310782512,Jalan Estet Gadong,primary,ramp,0,408,5.2,0.0,5.0,estimate
+87026710,Lebuhraya Sultan Hassanal Bolkiah,motorway,bridge,1,171,7.3,3.1,5.0,estimate
+310782574,Jalan Estet Gadong,primary,ramp,0,121,4.6,0.0,5.0,estimate
+988355615,Jambatan Temburong,trunk,bridge,2,52,21.9,19.3,5.0,estimate
+45897953,Lebuhraya Sultan Hassanal Bolkiah,motorway,ramp,0,1053,5.2,0.0,5.0,estimate
+157204568,Lebuhraya Rimba,trunk,bridge,1,111,6.9,4.0,5.0,estimate
+376778399,Lebuhraya Rimba,trunk,ramp,0,130,4.7,0.0,5.0,estimate
+45897632,Lebuhraya Sultan Hassanal Bolkiah,motorway,bridge,1,473,7.1,0.0,5.0,estimate
+45820202,Lebuhraya Sultan Hassanal Bolkiah,motorway,bridge,1,314,7.0,0.0,5.0,estimate
+87026987,Lebuhraya Sultan Hassanal Bolkiah,motorway,bridge,1,318,7.0,0.0,5.0,estimate
+988355616,Jambatan Temburong,trunk,bridge,2,54,21.8,19.1,5.0,estimate
+38978434,Jalan Muara,primary,ramp,0,58,6.0,3.6,5.0,estimate
+157204569,Jalan Estet Gadong,primary,bridge,1,90,7.0,4.7,5.0,estimate
+45897575,Lebuhraya Sultan Hassanal Bolkiah,motorway,tunnel,-1,183,-6.1,-7.7,5.0,estimate
+157204587,Lebuhraya Rimba,trunk,ramp,0,44,4.0,1.8,5.0,estimate
+157204599,Jalan Estet Gadong,primary,ramp,0,35,4.7,3.0,5.0,estimate
+311416701,Lebuhraya Sultan Hassanal Bolkiah,motorway,bridge,1,76,7.1,5.2,5.0,estimate
+673509007,Jalan Muara,primary,ramp,0,47,6.0,4.2,5.0,estimate
+286446186,Temburong Bridge,trunk,bridge,2,158,19.3,11.4,5.0,estimate
+311416699,Lebuhraya Sultan Hassanal Bolkiah,motorway,ramp,0,353,5.2,0.0,5.0,estimate
+311416702,Lebuhraya Sultan Hassanal Bolkiah,motorway,ramp,0,1579,5.4,0.0,5.0,estimate
+524495530,Jalan Muara,primary,ramp,0,65,2.7,0.1,5.0,estimate
+524495532,Jalan Muara,primary,ramp,0,33,3.6,1.9,5.0,estimate
+781980476,Temburong Bridge,trunk,bridge,2,155,19.1,11.4,5.0,estimate
+376623320,Jalan Muara,primary,ramp,0,73,6.0,2.7,5.0,estimate
+157246902,Lebuhraya Sultan Hassanal Bolkiah,motorway,cutting,0,608,0.1,-6.4,5.0,estimate
+45897630,Lebuhraya Sultan Hassanal Bolkiah,motorway,bridge,1,474,7.2,0.0,5.0,estimate
+491073491,Jalan Pengiran Babu Raja,primary,bridge,1,214,6.9,0.0,5.0,estimate
+376623486,Lebuhraya Sultan Hassanal Bolkiah,motorway,cutting,0,374,0.0,-6.1,5.0,estimate
+316484490,Lebuhraya Sultan Hassanal Bolkiah,motorway,cutting,0,283,0.0,-6.0,5.0,estimate
+313268938,Jalan Gadong,primary,bridge,1,465,7.3,0.0,5.0,estimate
+1038692247,Jalan Pengiran Babu Raja,primary,bridge,1,204,6.9,0.0,5.0,estimate
+45897631,Lebuhraya Sultan Hassanal Bolkiah,motorway,ramp,0,1573,5.5,0.0,5.0,estimate
+525004068,Jalan Muara,primary,ramp,0,92,6.0,1.5,5.0,estimate
+38981597,Jalan Menteri Besar,primary,ramp,0,272,5.0,0.0,5.0,estimate
+87026706,Lebuhraya Sultan Hassanal Bolkiah,motorway,ramp,0,351,4.8,0.0,5.0,estimate
+376623477,Lebuhraya Sultan Hassanal Bolkiah,motorway,ramp,0,2119,4.5,0.0,5.0,estimate
+45897952,Lebuhraya Sultan Hassanal Bolkiah,motorway,bridge,1,170,7.3,3.5,5.0,estimate
+157204592,Lebuhraya Rimba,trunk,ramp,0,47,4.7,2.3,5.0,estimate
+157204571,Lebuhraya Rimba,trunk,bridge,1,112,7.0,4.0,5.0,estimate
+376623485,Lebuhraya Sultan Hassanal Bolkiah,motorway,ramp,0,477,3.1,0.0,5.0,estimate
+263778902,Jalan Menteri Besar,primary,bridge,1,83,6.8,5.0,5.0,estimate
+313268950,Jalan Gadong,primary,bridge,1,464,7.2,0.0,5.0,estimate
+45897629,Lebuhraya Sultan Hassanal Bolkiah,motorway,cutting,0,607,0.0,-6.4,5.0,estimate
+376778400,Lebuhraya Rimba,trunk,ramp,0,135,4.0,0.0,5.0,estimate
+46620960,Jalan Muara,primary,ramp,0,282,4.2,0.0,5.0,estimate
+438154093,no name,motorway_link,ramp,0,150,0.6,0.0,4.9,estimate
+526211131,Jalan Muara,primary,ramp,0,66,1.9,0.0,4.9,estimate
+524432605,Lebuhraya Rimba,trunk,ramp,0,85,2.3,0.0,4.9,estimate
+666780065,Lebuhraya Rimba,trunk,ramp,0,90,1.8,0.0,4.8,estimate
+524762985,Jalan Muara,primary,ramp,0,67,1.5,0.0,4.7,estimate
+1289311664,no name,motorway_link,ramp,0,23,1.9,1.4,4.5,estimate
+1289311663,no name,motorway_link,ramp,0,26,2.2,1.7,4.2,estimate
+528125337,no name,secondary,bridge,2,27,4.0,3.2,4.0,estimate
+261671042,no name,motorway_link,ramp,0,27,1.5,1.1,3.3,estimate
+665682055,no name,secondary_link,cutting,0,12,-0.4,-0.8,3.3,estimate
+528125381,no name,primary_link,cutting,0,209,0.0,-0.3,3.2,estimate
+45820201,Lebuhraya Sultan Hassanal Bolkiah,motorway,ramp,0,41,0.6,0.0,3.2,estimate
+491073490,Jalan Pengiran Babu Raja,primary,bridge,1,9,6.6,6.3,2.9,estimate
+528616123,Lebuhraya Sultan Hassanal Bolkiah,motorway,ramp,0,255,0.5,0.0,2.9,estimate
+1038692246,no name,primary_link,bridge,1,10,6.4,6.1,2.5,estimate
+516474079,no name,residential,ramp,0,81,0.1,0.0,0.7,estimate
+524495529,Jalan Muara,primary,ramp,0,163,0.1,0.0,0.7,estimate
+1038692245,no name,primary_link,bridge,1,8,6.4,6.3,0.4,estimate
+516484550,no name,primary,ramp,0,99,6.0,6.0,0.0,estimate
+542398712,no name,primary,ramp,1,140,6.0,6.0,0.0,estimate
+542398713,no name,primary,bridge,1,36,6.0,6.0,0.0,estimate
+542398714,no name,primary,bridge,1,34,6.0,6.0,0.0,estimate
+542398715,no name,primary,ramp,1,21,6.0,6.0,0.0,estimate
+1489110424,no name,primary,ramp,0,42,6.0,6.0,0.0,estimate
+1489110425,no name,primary,ramp,1,64,6.0,6.0,0.0,estimate
+1491768228,no name,primary,ramp,0,28,6.0,6.0,0.0,estimate
