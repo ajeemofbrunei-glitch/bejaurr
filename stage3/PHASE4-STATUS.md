@@ -10,7 +10,7 @@
 - No invented lane counts, speed limits or heights. Heights of flyovers and underpasses are estimates and stay marked as such.
 - Free sources only. Nothing from the owner's patch zips is merged or uploaded.
 - Order of areas: Bandar and the Temburong Bridge, Belait, Tutong, the rest of Brunei-Muara, Temburong.
-- Look of the new Bandar: "The rest looks right" (9:07 PM, on the six pictures). Kiarong was to be closed on top; that is redrawn, and the owner has not yet said yes to it.
+- Look of the new Bandar: "The rest looks right" (9:07 PM, on the six pictures). Kiarong was to be closed on top; that is redrawn, and the owner said "Looks right" (9:27 PM). So the look is settled. That is not a yes to go live.
 
 ## What is built
 | File | What it does |
