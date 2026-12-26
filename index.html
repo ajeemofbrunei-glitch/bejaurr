@@ -3461,7 +3461,7 @@ function clearGauge() { const obs = ['gauge', 'rp', 'lookB', 'sp'].map(id => $(i
   const shortLand = innerWidth > innerHeight && innerHeight < 500, rpR = $('rp') && $('rp').getBoundingClientRect();
   for (const id of ['roadBar', 'navCard', 'card', 'qs', 'cruiseBox']) { const el = $(id); if (!el) continue; el.style.marginRight = ''; let mr = 0;
     if (id === 'card') { el.style.maxHeight = ''; const c = el.getBoundingClientRect(); // the road card scrolls, so it ends above the pedals on short phones, and above the speedometer and pedals elsewhere
-      if (c.height) { let lim = innerHeight - 10; if (shortLand && rpR && rpR.height) lim = rpR.top - 8; else for (const o of obs) if (o.top > c.top && o.left < c.right && o.right > c.left) lim = Math.min(lim, o.top - 8);
+      if (c.height) { let lim = innerHeight - 10; if (shortLand && rpR && rpR.height) lim = Math.min(rpR.top - 8, innerHeight * .54); else for (const o of obs) if (o.top > c.top && o.left < c.right && o.right > c.left) lim = Math.min(lim, o.top - 8);
         el.style.maxHeight = Math.max(shortLand ? 70 : 90, Math.floor(lim - c.top)) + 'px'; } }
     for (let k = 0; k < 3; k++) { const r = el.getBoundingClientRect(); if (!r.width) break; let m = 0; // a narrowed panel can wrap and grow taller, so look again
       for (const o of obs) if (r.right > o.left - 6 && r.left < o.right && r.bottom > o.top - 6 && r.top < o.bottom + 6) m = Math.max(m, Math.ceil(r.right - o.left + 10));
