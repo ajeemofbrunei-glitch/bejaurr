@@ -6,6 +6,7 @@ This folder holds the buildings, yards and name signs within 350 m of each store
 |---|---|
 | `<store>.js` | What the game loads for one store. Made by the builder: do not edit by hand. |
 | `inventory/<store>.csv` | Every building found: name, kind, latitude and longitude, height, floors, where each fact comes from, and why it was left out if it was. |
+| `inventory/landmarks.csv` | Named places (shops, schools, mosques, clinics, banks) within 1 km of each store. |
 | `looks/<store>.json` | Hand notes for single buildings (wall and roof colour, sign, style, source), by OpenStreetMap number. Edit this, then run the builder. |
 | `../places-game.js` | Puts the buildings in the game. |
 | `../tools/places/build_places.py` | The builder. |

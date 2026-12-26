@@ -121,6 +121,7 @@ def build(k):
         if not osm and (g.area < 40 or (b['pr'] or 0) < .5 or not b['h'] or b['h'][0] < 2.5): drop('machine-made outline that the 2023 height data does not confirm, or under 40 m2'); continue
         if used and any(u.intersects(g) and u.intersection(g).area > .25 * g.area for u in used): drop('overlaps a building already placed'); continue
         full = g.area; g = g.difference(clear); g = g.difference(unary_union([u for u in used if u.intersects(g)]).buffer(.05)) if any(u.intersects(g) for u in used) else g
+        if 'cut' in L: a0, b0, a1, b1 = L['cut']; g = g.difference(Polygon([(X0 + a0, Y0 + b0), (X0 + a1, Y0 + b0), (X0 + a1, Y0 + b1), (X0 + a0, Y0 + b1)]))  # a part taken out by hand, metres from the store
         g = g.buffer(-.9, join_style=2).buffer(.9, join_style=2) if g.geom_type != 'Polygon' or g.area < full * .995 else g
         ps = [q for q in polys(g) if q.area > max(14, .06 * full)]
         if not ps or sum(q.area for q in ps) < (.3 if osm else .7) * full: drop('stands on a road, footpath or store site in the game'); continue
