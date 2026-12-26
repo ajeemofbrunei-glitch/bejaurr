@@ -266,7 +266,7 @@ body.ingarage .hud,body.ingarage #lp,body.ingarage #lookB,body.ingarage #rtbCard
 /* landscape phones: the road name and the next turn are two slim lines at the top, between the map and the buttons, so nothing hides the road ahead */
 @media(orientation:landscape) and (max-height:500px) and (min-width:800px){#roadBar,#navCard{position:fixed;left:calc(max(10px,env(safe-area-inset-left)) + 268px);right:calc(max(10px,env(safe-area-inset-right)) + 282px);border-radius:12px;box-sizing:border-box}
 #roadBar{top:max(10px,env(safe-area-inset-top));height:32px;padding:0 10px;gap:7px}#rname{font-size:15px}#rchip{font-size:12px;padding:0 6px}#rnext{font-size:12px}
-#navCard{top:calc(max(10px,env(safe-area-inset-top)) + 37px);height:36px;padding:0 10px;gap:7px}#navArr{width:26px;height:26px}#navCard>div{display:flex;align-items:baseline;gap:8px;min-width:0;flex:1}#navCard b{font-size:17px;flex:none;white-space:nowrap}#navCard span{font-size:13px;min-width:0}}
+#navCard{top:calc(max(10px,env(safe-area-inset-top)) + 37px);height:36px;padding:0 10px;gap:7px}#navArr{width:26px;height:26px}#navCard>div{display:flex;align-items:baseline;gap:8px;min-width:0;flex:1}#navCard b{font-size:17px;flex:none;white-space:nowrap}#navCard span{font-size:13px;min-width:0}#btnRow{margin-bottom:20px}#card{margin-right:152px;max-height:calc(100vh - 100px);overflow-y:auto;box-sizing:border-box}}
 </style>
 </head>
 <body class="ingarage">
@@ -2612,6 +2612,8 @@ const BOARD = {}; // where the red name board stands, for the stores that have a
 let route = null, routeDirty = true; document.body.classList.add('ingarage');
 // what's new: newest first; a dot shows on the front page until the latest one has been read
 const NEWS = [
+  { v: '2026-12-26g', date: '26 Dec 2026, night', title: 'A clearer view of the road', items: [
+    'With the phone held sideways, the road name and the next turn are now two slim lines at the top, so they no longer cover the road ahead.'] },
   { v: '2026-12-26f', date: '26 Dec 2026, evening', title: 'Temburong Bridge trips are back', items: [
     'The two Temburong Bridge trips are open again.',
     'From Jalan Kota Batu a one-lane slip road now climbs up onto the bridge, as the real one does, and joins it smoothly.',
