@@ -1,2 +1,0 @@
-after 864x347 (your phone, landscape) PROBLEM: roadBar covers gauge, gauge covers top buttons  
-after 780x360 (small phone, landscape) clear  
