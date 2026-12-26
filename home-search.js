@@ -1,8 +1,8 @@
 // Find a place, and a saved home. Opens from the "Find" button on the big map (tap the small map to open it).
 // Data: data-homes.js (housing areas, kampongs, named roads in them, and the house numbers OpenStreetMap has), loaded only when the search first opens.
 // The saved home stays on this phone (localStorage 'bejaurr.home'). In online play the car's position is not sent within HIDE_M of the saved home, so other players can't see where a player lives.
-(() => {
-  const G = window.BEJ_GAME; if (!G) return;
+(function start() {
+  const G = window.BEJ_GAME; if (!G) { setTimeout(start, 300); return; } // the game sets BEJ_GAME once it has loaded
   const HIDE_M = 300, KEY = 'bejaurr.home', $ = id => document.getElementById(id);
   let home = null; try { home = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (_) {}
   const keep = () => { try { home ? localStorage.setItem(KEY, JSON.stringify(home)) : localStorage.removeItem(KEY); } catch (_) {} };

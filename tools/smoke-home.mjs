@@ -6,8 +6,13 @@ for (const [tag, vp] of [['portrait', { width: 412, height: 915 }], ['landscape'
   const page = await browser.newPage({ viewport: vp, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
   const errs = []; page.on('pageerror', e => errs.push('pageerror: ' + e.message)); page.on('console', m => { if (m.type() === 'error') errs.push('error: ' + m.text().slice(0, 300)); });
   const shot = n => page.screenshot({ path: `shot-home-${tag}-${n}.png` });
-  await page.goto(base, { waitUntil: 'load', timeout: 120000 }); await page.waitForTimeout(12000);
-  await page.evaluate(() => document.getElementById('go').click()); await page.waitForTimeout(6000);
+  await page.goto(base, { waitUntil: 'load', timeout: 120000 });
+  await page.waitForFunction(() => !document.getElementById('mFree').disabled, null, { timeout: 120000 });
+  await page.evaluate(() => document.getElementById('mFree').click()); await page.waitForTimeout(1200);
+  await page.evaluate(() => document.getElementById('next2').click()); await page.waitForTimeout(1500);
+  await page.waitForFunction(() => !document.getElementById('go').disabled, null, { timeout: 120000 });
+  await page.evaluate(() => document.getElementById('go').click()); await page.waitForTimeout(8000);
+  await page.waitForFunction(() => !!document.getElementById('hmFind'), null, { timeout: 60000 });
   await page.evaluate(() => document.getElementById('map').click()); await page.waitForTimeout(1500); await shot('1-bigmap');
   await page.evaluate(() => document.getElementById('hmFind').click()); await page.waitForTimeout(4000);
   await page.fill('#hmIn', 'lorong tengah'); await page.waitForTimeout(800); await shot('2-search-area');
