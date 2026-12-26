@@ -1,0 +1,25 @@
+{
+ "buildings": {
+  "w45840473": {"own": "mosque", "style": "mosque", "h": 17, "source": "photo of the stone barge by Flickr user in Wikimedia Commons (17970479693), for looking at only; heights from Wikipedia and the 2.5D data", "note": "Omar 'Ali Saifuddien Mosque: 69 x 26 m, gold dome 52 m, main minaret 51 m"},
+  "w45820311": {"own": "regalia", "note": "Royal Regalia Museum: crescent plan, rotunda with a white dome, gold flowers and a 13.5 m umbrella spire (Wikipedia, UBD heritage page)"},
+  "w157650911": {"own": "secretariat", "note": "Secretariat Building: E-shaped, white, brick-red roofs, verandah with three pylon entrances (UBD heritage page)"},
+  "w438390409": {"own": "library", "note": "Dewan Bahasa dan Pustaka Library: flat-roofed block with a 30 x 6 m mosaic over the front (Wikipedia, UBD heritage page). The picture in the game is our own simple one, not a copy"},
+  "w45984870": {"own": "lapau", "note": "Lapau: roof colour from Sentinel-2, columns and front are a guess"},
+  "w45984853": {"own": "dewan", "note": "Dewan Majlis: columns and front are a guess"},
+  "w283622314": {"own": "temple", "note": "Teng Yun Temple: red walls and pillars, Chinese roof with raised corners (seasia.co)"},
+  "w283084540": {"own": "yayasan", "note": "Yayasan complex, east block: three taller parts from the 2.5D data, roof colour from Sentinel-2; arches are a guess"},
+  "w283084539": {"own": "yayasan", "note": "Yayasan complex, west block: as the east block"},
+  "w157650913": {"own": "stand", "name": "Grandstand, Taman Haji Sir Muda Omar 'Ali Saifuddien (north)"},
+  "w157650912": {"own": "stand", "name": "Grandstand, Taman Haji Sir Muda Omar 'Ali Saifuddien (south)"},
+  "w546294139": {"name": "Tamu Kianggeh", "signText": "TAMU KIANGGEH", "style": "shop", "roof": "#c9ccca", "h": 7, "floors": 2},
+  "w201875194": {"name": "Terminal Bas Bandar Seri Begawan", "signText": "TERMINAL BAS", "style": "shop"},
+  "w314217096": {"style": "office"},
+  "w431333375": {"style": "office"},
+  "w167974922": {"style": "hotel"},
+  "w157650914": {"style": "office", "note": "Ministry of Home Affairs tower"},
+  "w283622319": {"style": "office"},
+  "w438393398": {"style": "office"},
+  "w201875200": {"style": "office"},
+  "w167974931": {"style": "office"}
+ }
+}
