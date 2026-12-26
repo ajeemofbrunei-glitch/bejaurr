@@ -2474,7 +2474,7 @@ const NEWS = [
     'The two cable bridges stand where the real ones are: the Brunei Channel Bridge with one tower at the Kota Batu end, and the Eastern Channel Bridge with two towers out in the bay.',
     'White pointed-arch towers with the crescent and star on top, and both sides of the road pass through them.',
     'The road climbs over the two shipping channels and has a smoother, newer surface.',
-    'The Temburong Bridge trips are open again.'] },
+    'The Temburong Bridge trips are closed again for a while, while the join onto the bridge is rebuilt. The Bangar town drive stays open.'] },
   { v: '2026-12-26c', date: '26 Dec 2026', title: 'Free roam or Online, and downloads', items: [
     'After loading, pick Free roam to drive alone with traffic, or Online to drive with friends and other players. The game remembers your pick.',
     'Seria is in the game from the start. Other areas, like Kuala Belait, Tutong, Jerudong and Temburong, are now a one-time download: tap a route with the download arrow. It stays on your phone and works without a connection after that.',
@@ -2539,7 +2539,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.se
 const BANDAR_CLOSED = true;
 if (BANDAR_CLOSED) for (const r of ROUTES) if (r.from === 'bandar' || r.to === 'bandar') { r.soon = true; r.sub = 'Bandar is being rebuilt. Back soon.'; }
 // the two Temburong Bridge trips are closed while the bridge is improved; the Bangar town drive stays open. Set to false to open them again.
-const BRIDGE_CLOSED = false;
+const BRIDGE_CLOSED = true;
 if (BRIDGE_CLOSED) for (const r of ROUTES) if (r.id === 'bridge-bangar' || r.id === 'bangar-bridge') { r.soon = true; r.sub = 'The Temburong Bridge is being improved. Back soon.'; }
 if (ROUTES.some(r => r.id === S.route && r.soon)) S.route = 'free';
 // a route needs the downloads for the areas where it starts and ends; Seria needs none. The bridge trip starts at Mentiri but is a Temburong drive
