@@ -3460,7 +3460,13 @@ function setSig(v) { SIG.s = SIG.s === v ? 0 : v; SIG.turned = 0; SIG.straight =
 // in landscape each signal sits right over its pad button: left over the left arrow, hazard over the wheel, right over the right arrow
 // the panels under the top buttons (road name, directions, road card, quick settings, cruise speed) keep clear of the speedometer, the pedals and the look-back button:
 // each one, top to bottom, is narrowed from the right until nothing on that side sits under it
-function clearGauge() { const obs = ['gauge', 'rp', 'lookB', 'sp'].map(id => $(id) && $(id).getBoundingClientRect()).filter(r => r && r.width && r.height);
+// the look-back button sits between the steering pad and the pedals; where they leave no room for it (small phones held upright), it moves under the minimap
+function placeLook() { const b = $('lookB'); if (!b) return; for (const k of ['top', 'left', 'right', 'bottom']) b.style.removeProperty(k);
+  const r = b.getBoundingClientRect(); if (!r.width) return; const hit = q => [...document.querySelectorAll(q)].some(e => { const o = e.getBoundingClientRect(); return o.width && r.right > o.left - 4 && r.left < o.right + 4 && r.bottom > o.top - 4 && r.top < o.bottom + 4; });
+  if (!hit('#lp button, #rp button, #sig button, #gauge')) return; const m = $('map').getBoundingClientRect();
+  b.style.setProperty('top', Math.round(m.bottom + 12) + 'px', 'important'); b.style.setProperty('left', Math.round(Math.max(m.left, 10)) + 'px', 'important');
+  b.style.setProperty('bottom', 'auto', 'important'); b.style.setProperty('right', 'auto', 'important'); }
+function clearGauge() { placeLook(); const obs = ['gauge', 'rp', 'lookB', 'sp'].map(id => $(id) && $(id).getBoundingClientRect()).filter(r => r && r.width && r.height);
   const shortLand = innerWidth > innerHeight && innerHeight < 500, rpR = $('rp') && $('rp').getBoundingClientRect();
   for (const id of ['roadBar', 'navCard', 'card', 'qs', 'cruiseBox']) { const el = $(id); if (!el) continue; el.style.marginRight = ''; let mr = 0;
     if (id === 'card') { el.style.maxHeight = ''; const c = el.getBoundingClientRect(); // the road card scrolls, so it ends above the pedals on short phones, and above the speedometer and pedals elsewhere

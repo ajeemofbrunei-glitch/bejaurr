@@ -13,6 +13,7 @@ const check = page => page.evaluate(() => { const R = id => { const e = document
     for (const o of ['gauge', 'rp', 'lookB', 'sp']) { const b = R(o); if (b && a.right > b.left && a.left < b.right && a.bottom > b.top && a.top < b.bottom) out.push(p + ' covers ' + o); }
     if (a.bottom > H) out.push(p + ' runs off the screen');
     if (p !== 'roadBar' && p !== 'navCard' && a.right > mid.left && a.left < mid.right && a.bottom > mid.top && a.top < mid.bottom) out.push(p + ' covers the middle'); }
+  { const l = R('lookB'); if (l) for (const e of document.querySelectorAll('#lp button, #rp button, #sig button')) { const o = e.getBoundingClientRect(); if (o.width && l.right > o.left && l.left < o.right && l.bottom > o.top && l.top < o.bottom) { out.push('look-back button covers ' + (e.getAttribute('aria-label') || e.id)); break; } } }
   { const a = R('btnRow'), g = R('gauge'); if (a && g && a.right > g.left && a.left < g.right && a.bottom > g.top) out.push('gauge covers top buttons'); }
   const cut = []; for (const b of document.querySelectorAll('#qs button i, #cruiseBox b, #bCru')) if (b.offsetParent && b.scrollWidth > b.clientWidth + 1) cut.push(b.textContent);
   return { out, cut }; });
