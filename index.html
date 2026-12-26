@@ -3088,7 +3088,7 @@ function autoPilotCore(c, depth = 0) {
   return apSteer(c, r, h, (d, out) => { posOn(r, clamp(AP.s + AP.dir * d, 0, r.len), out); if (AP.dir < 0) out.h += Math.PI; return out; }, 5, uturn);
 }
 const quickP = { x: 0, y: 0, h: 0 };
-function apSteer(c, r, h, sample, kmax, uturn) { const v = Math.max(0, S.v); if (r.r3) R3.lane(AP, r); else if (!r.oneway) AP.lt = AP.arrive ? Math.max(r.w / 4, r.w / 2 - 2.1) : r.w / 4; else if (AP.lt > 2 || AP.lt < -3) AP.lt = 1.375; if (AP.lo === null) AP.lo = AP.lt; AP.lo += clamp(AP.lt - AP.lo, -1.15 / 60, 1.15 / 60) * (r.oneway ? 1 : 30); const lane = AP.lo;
+function apSteer(c, r, h, sample, kmax, uturn) { const v = Math.max(0, S.v); if (r.r3) R3.lane(AP, r); else if (!r.oneway) AP.lt = AP.arrive ? Math.max(r.w / 4, r.w / 2 - 2.1) : r.w / 4; else if (AP.lt > 2 || AP.lt < -3) AP.lt = 1.375; if (AP.lo === null) AP.lo = AP.lt; if (r.r3 && r.oneway) { posOn(r, AP.s, quickP); const at = (S.x - quickP.x) * Math.sin(quickP.h) - (S.y - quickP.y) * Math.cos(quickP.h), k = Math.sign(AP.lo - AP.lt); if (Math.abs(at) < 14 && (at - AP.lt) * k < (AP.lo - AP.lt) * k && Math.abs(AP.lo) > r.w / 2 - .9) AP.lo = (at - AP.lt) * k > 0 ? at : AP.lt; } /* onto a narrower road from an outer lane: the new road comes to the car, so don't hold the old lane's distance from its middle */ AP.lo += clamp(AP.lt - AP.lo, -1.15 / 60, 1.15 / 60) * (r.oneway ? 1 : 30); const lane = AP.lo;
   const tx = apP.x + Math.sin(h) * lane, ty = apP.y - Math.cos(h) * lane;
   const a0 = Math.atan2(ty - S.y, tx - S.x) - S.h, a = Math.atan2(Math.sin(a0), Math.cos(a0)), dist = Math.max(4, Math.hypot(tx - S.x, ty - S.y));
   // a target behind the car (sin near 0) would give no steer at all: turn fully toward it instead
@@ -3126,7 +3126,7 @@ function apSteer(c, r, h, sample, kmax, uturn) { const v = Math.max(0, S.v); if 
     for (const o of traffic) { if (o.under) continue; const px = o.x - S.x, py = o.y - S.y; if (px * px + py * py > 1800) continue; const ovx = Math.cos(o.h) * o.v, ovy = Math.sin(o.h) * o.v, rvx = ovx - mvx, rvy = ovy - mvy, rv2 = rvx * rvx + rvy * rvy; if (rv2 < .5) continue;
       const tc = -(px * rvx + py * rvy) / rv2; if (tc < 0 || tc > 2.5) continue; const mx = px + rvx * tc, my = py + rvy * tc; if (Math.hypot(mx, my) < 3.2 && px * Math.cos(S.h) + py * Math.sin(S.h) > -1) vt = Math.min(vt, Math.max(0, S.v - 9 * (2.6 - tc))); } }
   // red light ahead: stop at the line (on amber, only if there's room to stop)
-  { const sigD = S.quick ? Math.max(90, v * v / 6 + 20) : 90, sd = R3 && Math.abs(R3.z) > 2 ? 999 : sigStop(S.x, S.y, S.h, sigD); if (sd < sigD && (sd > S.v * S.v / (S.quick ? 13 : 8) - 1 || S.v < 4)) vt = Math.min(vt, Math.max(0, sd * .45), S.quick ? Math.sqrt(10 * Math.max(0, sd - 2)) : Infinity); }
+  { const sigD = Math.max(90, v * v / 6 + 20), sd = R3 && Math.abs(R3.z) > 2 ? 999 : sigStop(S.x, S.y, S.h, sigD); if (sd < sigD && (sd > S.v * S.v / 13 - 1 || S.v < 4)) vt = Math.min(vt, Math.max(0, sd * .45), Math.sqrt(10 * Math.max(0, sd - 2))); }
   const want0 = vt;
   if (lead) { const gap = lead.ah - 4.8, rel = S.v - lead.v, desired = 6 + Math.max(0, S.v) * 1.8;
     // adaptive cruise: ease toward the lead car's speed, closing or opening the gap gently
