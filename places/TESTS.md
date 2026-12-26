@@ -8,8 +8,8 @@ Tested in a desktop browser on a cloud machine, with software graphics. **Not te
 | The seven stores | The same place, size and direction on and off (checksums match). |
 | Buildings standing twice | None: 1,544 new building boxes, none within 3 m of an old box. |
 | New buildings on a road | None in the game. Whatever touched a road was cut away or left out when the files were made. |
-| Auto drive, new roads | 41 drives to and from the seven stores with the buildings on, up to 18 km. 40 arrived. One, near Jerudong, started off the main roads, where auto drive does not work in the live game either. |
-| The same drives with the buildings off | 24 of the 41 repeated. One got stuck for good against the old plain box beside Sg. Tilong (73032, -39502). With the new buildings it arrives. |
+| Auto drive, new roads | 43 drives to and from the seven stores with the buildings on, up to 18 km. 42 arrived. One, near Jerudong, started off the main roads, where auto drive does not work in the live game either. |
+| The same drives with the buildings off | 27 of the 43 repeated. One got stuck for good against the old plain box beside Sg. Tilong (73032, -39502). With the new buildings it arrives. |
 | Auto drive, old roads (`?roads3=off`) | Works. A drive from Sg. Tilong to Jerudong sometimes stops for good behind a waiting car at 71651, -38183. It happens with the new buildings on and off, 2 km from any store: an older fault, not fixed here. |
 | Scrapes at Gadong | Cars starting at or reaching the Gadong store rub against a building at 66454, -33357 and 66469, -33372, on and off alike. An older fault. |
 | Memory, one store area on | 1 to 4 MB more than off, of about 930 MB: KB 926 (925 off), Seria 926 (924), Jerudong 929 (928), Gadong 933 (930), Airport Mall 931 (929), Lambak 932 (930), Sg. Tilong 931 (929). |
