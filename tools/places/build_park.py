@@ -90,7 +90,7 @@ for l, w, t, nm, tr in sorted(seg, key=lambda s: -s[0].length):
     for j in range(max(1, int(l.length // 13))):
         s = (j + .5) * l.length / max(1, int(l.length // 13))
         for sd in (1, -1):
-            o = w / 2 + 3.1; x, y = x0 + ux * s - uy * o * sd, y0 + uy * s + ux * o * sd; q = Point(x, y)
+            o = w / 2 + (4.7 if t == 'R' else 3.1); x, y = x0 + ux * s - uy * o * sd, y0 + uy * s + ux * o * sd; q = Point(x, y)
             if keep.contains(q) or not zone.contains(q) or any(math.hypot(x - a, y - b) < 11.5 for a, b in put): continue
             put.append((x, y)); (lamps if len(put) % 2 else palms).append([round(x, 1), round(y, 1), round(math.atan2(uy, ux), 2)])
 # palms in the garden, along its paths
