@@ -1,9 +1,9 @@
 after 864x347 no overlap  
-after 864x392 OVERLAP: qs covers rp  
+after 864x392 no overlap  
 after 780x360 no overlap  
-after 915x412 OVERLAP: qs covers rp  
-before 864x347 OVERLAP: qs covers gauge, qs covers rp, cruiseBox covers rp, cruiseBox covers lookB  
+after 915x412 no overlap  
+before 864x347 OVERLAP: qs covers gauge, qs covers rp, cruiseBox covers rp, cruiseBox covers lookB, gauge covers top buttons  
 before 864x392 OVERLAP: qs covers gauge, cruiseBox covers rp  
-before 780x360 OVERLAP: qs covers gauge, qs covers rp, cruiseBox covers rp, cruiseBox covers lookB  
+before 780x360 OVERLAP: qs covers gauge, qs covers rp, cruiseBox covers rp, cruiseBox covers lookB, gauge covers top buttons  
 before 915x412 OVERLAP: qs covers gauge, cruiseBox covers gauge, cruiseBox covers rp  
-FAILED: 2 screen sizes still overlap
+All fixed screen sizes clear
