@@ -449,6 +449,7 @@ window.BEJ_ADM = (() => {
 <script src="data-muara-land.js"></script>
 <script src="data-tutong-land.js"></script>
 <script src="data-brunei-land.js"></script>
+<script src="data-temburong-land.js"></script>
 <script src="data-tags.js"></script>
 <script src="data-poi.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -509,7 +510,7 @@ const RY = { P: .13, S: .125, T: .12, R: .115 };
   WAYS.push(...kept); window.BEJ_RINGS_ADDED = kept.length; }
 // ---------- Stage 3 roads: one switch for each area. An area is turned on only after the owner's yes; off again brings back today's roads for that area alone ----------
 // With an area on, its new roads take the place of today's inside its edge, and routes, auto drive and traffic use them. ?roads3=bsb tries it on this phone only, ?roads3=off shows today's roads.
-const ROADS3 = { bsb: true, belait: true, tutong: true, brunei: true, temburong: false }, ROADS3_FILE = { bsb: ['data-bsb-topology.js', 'data-bsb-heights.js', 'data-bsb-ground.js'], belait: ['data-belait-topology.js', 'data-belait-heights.js', 'data-belait-ground.js'], tutong: ['data-tutong-topology.js', 'data-tutong-heights.js', 'data-tutong-ground.js'], brunei: ['data-brunei-topology.js', 'data-brunei-heights.js', 'data-brunei-ground.js'] };
+const ROADS3 = { bsb: true, belait: true, tutong: true, brunei: true, temburong: true }, ROADS3_FILE = { bsb: ['data-bsb-topology.js', 'data-bsb-heights.js', 'data-bsb-ground.js'], belait: ['data-belait-topology.js', 'data-belait-heights.js', 'data-belait-ground.js'], tutong: ['data-tutong-topology.js', 'data-tutong-heights.js', 'data-tutong-ground.js'], brunei: ['data-brunei-topology.js', 'data-brunei-heights.js', 'data-brunei-ground.js'], temburong: ['data-temburong-topology.js', 'data-temburong-heights.js', 'data-temburong-ground.js'] };
 let R3 = null; // the new roads, or null: then every Stage 3 line below is passed over
 { const ask = (new URLSearchParams(location.search).get('roads3') || '').split(','), on = Object.keys(ROADS3).filter(k => (ROADS3[k] = !ask.includes('off') && (ROADS3[k] || ask.includes(k))) && ROADS3_FILE[k]);
   if (on.length) { const js = u => new Promise((ok, no) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = () => no(new Error(u + ' did not load')); document.head.appendChild(s); });
@@ -2699,6 +2700,8 @@ const BOARD = {}; // where the red name board stands, for the stores that have a
 let route = null, routeDirty = true; document.body.classList.add('ingarage');
 // what's new: newest first; a dot shows on the front page until the latest one has been read
 const NEWS = [
+  { v: '2026-12-27j', date: '27 Dec 2026', title: 'New roads in Temburong', items: [
+    'Bangar, Puni, Labu and Batang Duri have rebuilt roads, joined to the Temburong Bridge.'] },
   { v: '2026-12-27i', date: '27 Dec 2026', title: 'New roads from Jerudong to Lumapas', items: [
     'Jerudong, Sengkurong, Kilanas, Lumapas and Pengkalan Batu have rebuilt roads, joined to Tutong and Bandar.'] },
   { v: '2026-12-27h', date: '27 Dec 2026', title: 'New roads in Tutong', items: [
