@@ -1,0 +1,22 @@
+// Every road that crosses the edge of a rebuilt area: is it joined on both sides, does it run the same way, is there a step in height?
+// usage: node tools/check_edges.cjs <game folder> bsb,belait[,tutong] [out.csv]
+'use strict';
+const fs = require('fs'), path = require('path'), D = path.resolve(process.argv[2]), A = process.argv[3].split(','), OUT = process.argv[4]; global.window = {};
+const R = require(D + '/road-engine.js'), G = require(D + '/roads3-game.js'); for (const a of A) for (const f of ['topology', 'heights']) require(`${D}/data-${a}-${f}.js`);
+new Function('window', fs.readFileSync(D + '/data-bn.js', 'utf8'))(window);
+const W = window.SERIA_WAYS.trim().split('\n').map(l => { const r = l.split('|'); return { t: r[0], p: r[1].trim().split(' ').map(s => s.split(',').map(Number)), name: r[2] || '', trunk: r[3] === '1', bridge: /b/.test(r[4] || '') }; });
+const N = R.load(A.map(a => window.BEJ_TOPO[a]), A.map(a => window.BEJ_HEIGHTS[a])), game = G.start(N, A); game.swap(W);
+const hyp = Math.hypot, dist = (x, y, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy || 1))); return hyp(x - a[0] - dx * t, y - a[1] - dy * t); };
+const E = A.map(a => G.AREAS[a].edge), onEdge = (x, y) => E.some(P => P.some((p, i) => dist(x, y, p, P[(i + 1) % P.length]) < 1.5)), today = W.filter(w => 'PSTR'.includes(w.t) && !w.r3), rows = [], bad = [];
+for (const g of N.gates) { const w = N.ways.get(g.way), big = /motorway|trunk|primary|secondary|tertiary/.test(w.cls), h = N.heightAt(g.way, g.s) || 0; let state = 'joined', note = '';
+  if (!g.old) { // no road of today's to join: is there one close by that should have been?
+    let near = null; for (const o of today) for (let i = 1; i < o.p.length; i++) { const d = dist(g.x, g.y, o.p[i - 1], o.p[i]); if (d < 30 && (!near || d < near.d)) near = { d, o }; } state = near ? 'NOT JOINED' : 'ends here'; note = near ? `today's road ${near.o.name || 'without a name'} is ${near.d.toFixed(0)} m away` : 'the game has no road beyond the edge'; }
+  else { const e = g.old, out = w.dir === g.dir; if (e.w.trunk && w.dir && (e.e === 0) !== out) state = 'WRONG WAY'; if (e.w.trunk !== !!w.dir && e.w.trunk) note = 'one way outside, both ways inside'; const p = e.w.p[e.e ? e.w.p.length - 1 : 0]; if (hyp(p[0] - g.x, p[1] - g.y) > .5) state = 'GAP'; if (Math.abs(h) > .1 && !e.w.bridge) { state = 'STEP'; note = `new road is ${h.toFixed(1)} m up`; } }
+  rows.push([g.way, w.name || '', w.cls, Math.round(g.x), Math.round(g.y), w.dir ? 'one way' : 'both ways', h.toFixed(2), state, note, big ? 'main' : 'small']); if (/^[A-Z]/.test(state)) bad.push(rows[rows.length - 1]); }
+// today's roads that were cut at an edge and found no new road
+const G0 = N.gates.map(g => [g.x, g.y]); let cut = 0; for (const o of today) for (const p of [o.p[0], o.p[o.p.length - 1]]) if (onEdge(p[0], p[1]) && !G0.some(q => hyp(q[0] - p[0], q[1] - p[1]) < .5)) { cut++; const r = ['', o.name, 'today ' + o.t, Math.round(p[0]), Math.round(p[1]), o.trunk ? 'one way' : 'both ways', '', 'NOT JOINED', "today's road ends at the edge", 'PS'.includes(o.t) ? 'main' : 'small']; rows.push(r); bad.push(r); }
+// where two rebuilt areas touch, the same map points are used on both sides: no road may be cut there
+let through = 0; const S = A.map(a => G.AREAS[a].edge), inP = (x, y, P) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const a = P[i], b = P[j]; if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
+for (const w of N.ways.values()) { const k = new Set(w.nodes.map(n => { const q = N.nodes.get(n); return S.findIndex(P => inP(q.x, q.y, P)); })); if ([...k].filter(i => i >= 0).length > 1) { through++; if (w.in.length !== 1) bad.push([w.id, w.name, w.cls, 'cut between two rebuilt areas']); } }
+const c = {}; for (const r of rows) c[r[7]] = (c[r[7]] || 0) + 1; console.log(A.join('+'), 'crossings', rows.length, c, 'roads that run from one rebuilt area into another', through); for (const r of rows) if (r[7] === 'ends here' && r[9] === 'main') console.log('  ends here (main):', r[1] || '-', r[2], r[3], r[4]); for (const b of bad) console.log('  PROBLEM', b.join(' | '));
+if (OUT) fs.writeFileSync(OUT, 'osm_way,name,class,x,y,direction,height_above_ground_m,result,note,size\n' + rows.map(r => r.map(v => /[",]/.test(v) ? '"' + String(v).replace(/"/g, '""') + '"' : v).join(',')).join('\n') + '\n');

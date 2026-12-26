@@ -1,5 +1,5 @@
 // Finds a good line for the edge of an area: where today's roads and the new roads can be joined with the fewest crossings, square on, on the ground and away from junctions.
-// usage: node tools/find_edge.js [bsb|belait]   (or: bsb keep, after moving points by hand)   (writes "edge" into stage3/areas.json and copies it into roads3-game.js). The boxes that say which roads are in the road file stay as they are; the edge runs up to 800 m inside them.
+// usage: node tools/find_edge.js [bsb|belait|tutong]   (or: bsb keep, after moving points by hand)   (writes "edge" into stage3/areas.json and copies it into roads3-game.js). The boxes that say which roads are in the road file stay as they are; the edge runs up to 800 m inside them.
 'use strict';
 const fs = require('fs'), path = require('path'), ROOT = path.join(__dirname, '..'), area = process.argv[2] || 'bsb', R = require('../road-engine.js'); global.window = {};
 require(`../data-${area}-topology.js`); require(`../data-${area}-heights.js`);
@@ -30,6 +30,9 @@ if (require.main === module) (() => {
   if (area === 'belait') { // the east side in one line from the hills up into the sea, at Telisai, where the game's coast road carries on. West is the border, south is past the last roads that the game has
     const w = -16300, s = 6200, n = -16500; const st = [], en = []; for (let x = 25900; x <= 27900; x += 50) { st.push([x, s]); en.push([x, n]); }
     const e = walk((x, y) => x >= 25900 && x <= 27900 && y <= s && y >= n, st, en); console.log('east', e.c.toFixed(1), e.line.length); save([[w, n], [w, s], ...simple(e.line)], []); return; }
+  if (area === 'tutong') { // the north-east side, from the sea to the hills, where the game's coast highway and Jalan Tutong carry on. The other sides are Belait's edge and the border, set by hand in stage3/areas.json
+    const E = A.edge, i = E.findIndex(p => p[1] <= -38000), top = E[i][1], j = E.findIndex((p, k) => k > i && p[1] >= -20800), low = Math.round(E[j][1] / 50) * 50, st = [], en = []; for (let x = 50800; x <= 54600; x += 50) { st.push([x, top]); if (x <= 53000) en.push([x, low]); }
+    const e = walk((x, y) => x >= 50800 && x <= 54600 && y >= top && y <= low, st, en); console.log('north-east', e.c.toFixed(1), e.line.length); save([...E.slice(0, i), ...simple(e.line), ...E.slice(j + 1)], []); return; }
   // Bandar and Muara: the west side in one line up into the sea, and the south side of the western half. The other sides run through water and forest with no roads
   const x0 = 62970, x1 = 75842, x2 = 93500, yn = -44600, top = -50000, ys = -26980, xm = 82350, y2 = -30961, W = 850, g = v => Math.round(v / 50) * 50, st = [], en = [], south = [], southEnd = [];
   for (let x = g(x0 + 50); x <= x0 + W; x += 50) { st.push([x, g(ys - 50)]); en.push([x, yn]); }

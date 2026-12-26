@@ -1,0 +1,33 @@
+osm_way,name,class,x,y,direction,height_above_ground_m,result,note,size
+38929441,Jalan Lumapas,secondary,67214,-27194,both ways,0.00,joined,,main
+38929454,Jalan Kasat,tertiary,70623,-27150,both ways,0.00,ends here,the game has no road beyond the edge,main
+45768613,Jalan Kota Batu,primary,77602,-36274,both ways,0.00,joined,,main
+45768613,Jalan Kota Batu,primary,76748,-35005,both ways,0.00,joined,,main
+46103494,Simpang 206,residential,63479,-36679,both ways,0.00,ends here,the game has no road beyond the edge,small
+46129858,Simpang 74-41-31-17,residential,63531,-32189,both ways,0.00,ends here,the game has no road beyond the edge,small
+46129867,Simpang 74-59,unclassified,63587,-32809,both ways,0.00,ends here,the game has no road beyond the edge,small
+157197470,Jalan Dang Kumala,unclassified,63713,-37519,one way,0.00,ends here,the game has no road beyond the edge,small
+157246990,Lebuhraya Pengiran Muda Al-Muhtadee Billah,trunk,63455,-31165,one way,0.00,joined,,main
+157246994,Lebuhraya Pengiran Muda Al-Muhtadee Billah,trunk,63454,-31149,one way,0.00,joined,,main
+379861262,Lebuhraya Muara–Tutong,trunk,60900,-40148,one way,0.00,joined,,main
+379861263,Lebuhraya Muara–Tutong,trunk,60900,-40163,one way,0.00,joined,,main
+508166215,Simpang 342,unclassified,63400,-35922,both ways,0.00,joined,,small
+514012560,Jalan Tungku,secondary,63398,-35048,both ways,0.00,joined,,main
+514569268,,unclassified,63780,-27150,both ways,0.00,ends here,the game has no road beyond the edge,small
+518165883,Jalan Dang Kumala,unclassified,63712,-37532,one way,0.00,ends here,the game has no road beyond the edge,small
+523838399,Jalan Tutong,primary,63564,-27686,one way,0.00,ends here,the game has no road beyond the edge,main
+523875071,Jalan Tutong,primary,63555,-27695,one way,0.00,ends here,the game has no road beyond the edge,main
+524264155,Jalan Rakyat Jati Rimba,trunk,63450,-36189,one way,0.00,joined,,main
+666768962,Jalan Rakyat Jati Rimba,trunk,63450,-36197,one way,0.00,joined,,main
+668344143,Jalan Dadap,tertiary,63526,-29807,both ways,0.00,ends here,the game has no road beyond the edge,main
+938470881,Jalan Gadong,primary,63450,-30524,one way,0.00,ends here,the game has no road beyond the edge,main
+938470882,Jalan Gadong,primary,63450,-30510,one way,0.00,ends here,the game has no road beyond the edge,main
+157188797,Jalan Mumong,tertiary,-3726,6200,both ways,0.00,ends here,the game has no road beyond the edge,main
+271672846,Jalan Rasau–Sungai Tujoh,trunk,-16300,2879,both ways,0.00,ends here,the game has no road beyond the edge,main
+271672848,Jalan Kampung Teraban,tertiary,-16300,1977,both ways,0.00,ends here,the game has no road beyond the edge,main
+297388983,,tertiary,27050,-14820,both ways,0.00,joined,,main
+516235580,Jalan Labi,tertiary,18304,6200,both ways,0.00,ends here,the game has no road beyond the edge,main
+655981286,,primary,27100,-14421,both ways,0.00,joined,,main
+663664935,,secondary,24233,6200,both ways,0.00,ends here,the game has no road beyond the edge,main
+675300545,Lebuhraya Telisai–Lumut,trunk,27100,-9720,one way,0.00,joined,,main
+675300552,Lebuhraya Telisai–Lumut,trunk,27100,-9697,one way,0.00,joined,,main
