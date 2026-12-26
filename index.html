@@ -2322,7 +2322,7 @@ const ROUTES = [
 PLACES.kbTown = { name: 'Kuala Belait', x: -13700, y: 2150 };
 PLACES.bandar = { name: 'Bandar Seri Begawan', x: 69350, y: -31350 };
 PLACES.bangar = { name: 'Bangar', x: 83720, y: -11500 }; // Pekan Bangar, Temburong
-PLACES.mentiri = { name: 'the Temburong Bridge at Mentiri', x: 77089, y: -35296 }; // the road onto the bridge, just before it leaves the shore
+PLACES.mentiri = { name: 'the Temburong Bridge at Mentiri', x: 77292, y: -35576, trunk: true } /* on the slip road that goes up onto the bridge, not on the one coming off it */; // the road onto the bridge, just before it leaves the shore
 PLACES.seriaHw = { name: 'Seria', x: 1400, y: 1100, trunk: true };
 PLACES.jerHw = { name: 'Jerudong', x: 54530, y: -35470, trunk: true };
 PLACES.jerPark = { name: 'Jerudong Park', x: 57440, y: -36668 }; // Simpang 591 by the Jerudong Park Playground (OpenStreetMap)
@@ -2842,7 +2842,8 @@ function autoPilotCore(c, depth = 0) {
   if (AP.plan) return apDrive(c, r, v, la);
   if (st > r.len || st < 0) { const nx = apNext(); if (nx && depth < 2 && Math.abs((AP.dir > 0 ? r.len : 0) - AP.s) < 25) { AP.r = nx.r; AP.s = nx.s; AP.dir = nx.dir; return autoPilotCore(c, depth + 1); } if (Math.abs((AP.dir > 0 ? r.len : 0) - AP.s) < 6) { if (r.oneway) { const f = apFindFrom(r); if (f && depth < 2) { AP.r = f.r; AP.s = f.s; AP.dir = f.dir; return autoPilotCore(c, depth + 1); } if (Math.abs(S.v) < .4) { toast('Auto drive stopped at the end of this road'); setAuto(false, true); } return { gas: 0, brake: .6, steer: 0 }; } AP.dir = -AP.dir; uturn = true; } st = clamp(st, 0, r.len); }
   // driving free (no planned way): slow down before the end of the street for the turn onto the next one, which the bend check cannot see
-  AP.capV = Infinity; { const toEnd = AP.dir > 0 ? r.len - AP.s : AP.s; if (toEnd < 90) { if (AP.nxFor !== r || AP.nxDir !== AP.dir) { AP.nxFor = r; AP.nxDir = AP.dir; AP.nxC = apNext(); } const nq = AP.nxC; if (nq) { posOn(r, AP.dir > 0 ? r.len : 0, apQ); const h1 = AP.dir > 0 ? apQ.h : apQ.h + Math.PI; posOn(nq.r, clamp(nq.s + nq.dir * 8, 0, nq.r.len), apQ); const h2 = nq.dir > 0 ? apQ.h : apQ.h + Math.PI, dh = Math.abs(Math.atan2(Math.sin(h2 - h1), Math.cos(h2 - h1))); if (dh > .25) { const vc = Math.sqrt((r.w <= 8 ? 2.3 : 3.3) * 12 / dh); AP.capV = Math.sqrt(vc * vc + 2 * 3.5 * Math.max(0, toEnd - 4)); } } } }
+  AP.capV = Infinity; { const toEnd = AP.dir > 0 ? r.len - AP.s : AP.s; if (toEnd < 90) { if (AP.nxFor !== r || AP.nxDir !== AP.dir) { AP.nxFor = r; AP.nxDir = AP.dir; AP.nxC = apNext(); } const nq = AP.nxC; if (!nq && !r.oneway) { const vc = 3; AP.capV = Math.sqrt(vc * vc + 2 * 3.5 * Math.max(0, toEnd - 4)); } // a dead end: slow right down to turn round
+      if (nq) { posOn(r, AP.dir > 0 ? r.len : 0, apQ); const h1 = AP.dir > 0 ? apQ.h : apQ.h + Math.PI; posOn(nq.r, clamp(nq.s + nq.dir * 8, 0, nq.r.len), apQ); const h2 = nq.dir > 0 ? apQ.h : apQ.h + Math.PI, dh = Math.abs(Math.atan2(Math.sin(h2 - h1), Math.cos(h2 - h1))); if (dh > .25) { const vc = Math.sqrt((r.w <= 8 ? 2.3 : 3.3) * 12 / dh); AP.capV = Math.sqrt(vc * vc + 2 * 3.5 * Math.max(0, toEnd - 4)); } } } }
   posOn(r, st, apP); const h = AP.dir > 0 ? apP.h : apP.h + Math.PI;
   return apSteer(c, r, h, (d, out) => { posOn(r, clamp(AP.s + AP.dir * d, 0, r.len), out); if (AP.dir < 0) out.h += Math.PI; return out; }, 5, uturn);
 }
