@@ -560,6 +560,14 @@ window.BEJ_FILES = /*files*/
 "data-tutong-heights.js":"ec92ec2e02f3",
 "data-tutong-land.js":"a8921f763758",
 "data-tutong-topology.js":"23153e21c924",
+"places-game.js":"29bd28e82e1f",
+"places/airport.js":"43ab5fb71a71",
+"places/gadong.js":"c582170fc270",
+"places/jerudong.js":"f1514e04d990",
+"places/kb.js":"4f5000975693",
+"places/lambak.js":"bffb83c8bcd4",
+"places/seria.js":"3339138141a4",
+"places/tilong.js":"b736fed84291",
 "road-engine.js":"c25486f3227e",
 "roads3-game.js":"e9676edc70e8",
 "terrain.bin":"6515d36523fd",
@@ -673,6 +681,13 @@ let R3 = null; // the new roads, or null: then every Stage 3 line below is passe
   if (on.length) { const js = u => new Promise((ok, no) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = () => no(new Error(u + ' did not load')); document.head.appendChild(s); });
     try { const t = performance.now(); await Promise.all(['road-engine.js', 'roads3-game.js', ...on.flatMap(k => ROADS3_FILE[k])].map(js)); R3 = window.BejRoads3.start(window.BejRoads.load(on.map(k => window.BEJ_TOPO[k]), on.map(k => window.BEJ_HEIGHTS[k])), on).swap(WAYS); window.__roads3 = R3; window.__roads3ms = Math.round(performance.now() - t); console.log('roads3', on.join(' '), window.__roads3ms + ' ms'); }
     catch (e) { R3 = null; window.__roads3 = null; console.warn('roads3 stays off:', e.message); } } }
+// ---------- real buildings round the seven McDonald's (places-game.js, places/<store>.js): one switch for each store, turned on only after the owner's yes ----------
+// ?places=gadong or ?places=all tries them on this phone only, ?places=off shows the plain map boxes. Needs the area's download, like the other buildings there.
+const PLACES_ON = { kb: false, seria: false, jerudong: false, gadong: false, airport: false, lambak: false, tilong: false }, PLACES_PACK = { kb: 'kb', seria: 'seria', jerudong: 'jerudong', gadong: 'bandar', airport: 'bandar', lambak: 'bandar', tilong: 'bandar' };
+let NEARB = null; // the new buildings, or null: then every line about them is passed over
+{ const ask = (new URLSearchParams(location.search).get('places') || '').split(','), on = Object.keys(PLACES_ON).filter(k => !ask.includes('off') && (PLACES_ON[k] || ask.includes(k) || ask.includes('all')) && PK.ok(PLACES_PACK[k]));
+  if (on.length) { const js = u => new Promise((ok, no) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = () => no(new Error(u + ' did not load')); document.head.appendChild(s); });
+    try { await Promise.all(['places-game.js', ...on.map(k => 'places/' + k + '.js')].map(js)); NEARB = window.BejPlaces; NEARB.names = on; } catch (e) { NEARB = null; console.warn('places stay off:', e.message); } } }
 const roads = WAYS.filter(w => (w.rw || RW[w.t]));
 const meanY = p => p.reduce((a, q) => a + q[1], 0) / p.length;
 const isTrunk = w => NAMED ? w.trunk : w.t === 'P' && Math.min(...w.p.map(q => q[1])) > -50 && Math.min(...w.p.map(q => q[0])) > 800;
@@ -865,9 +880,10 @@ for (const [k, name, x, y] of MCD) { if (x < WB.x0 || x > WB.x1 - 300 || y < WB.
 const BIGM = [['omar', 68984, -31450, 60], ['jame', 67066, -32396, 70], ['supa', -3380, 503, 50], ['pandan', -9438, 2067, 45], ['regalia', 69206, -31823, 45], ['secretariat', 69265, -31584, 45], ['clock', 69346, -31551, 6]].filter(([k, x, y]) => PK.ok(areaOf(x, y)) && (BANDAR_V2 || !['regalia', 'secretariat', 'clock'].includes(k))).map(([k, x, y, r]) => { let main = null;
   for (const o of bgrid.near(x, y, 2)) if (Math.hypot(o.x - x, o.y - y) < r) { o.lm = true; if (!main || o.w * o.d > main.w * main.d) main = o; }
   return { k, x: main ? main.x : x, y: main ? main.y : y, a: main ? main.a : 0, w: main ? main.w : 40, d: main ? main.d : 30 }; });
+if (NEARB) NEARB.swap({ boxes, bgrid, segs, segDist, names: NEARB.names }); // the real outlines take the place of the plain boxes round each store; the stores and the landmarks above keep theirs
 const nearBuilding = (x, y, pad) => { for (const b of bgrid.near(x, y)) if (inBox(b, x, y, pad)) return true; return false; };
 const onWater = (x, y) => { if (y < coastY(x) + 8) return true; for (const P of waterPolys) if (x >= P.bb[0] && x <= P.bb[2] && y >= P.bb[1] && y <= P.bb[3] && inPoly(x, y, P)) return true; const r = nearest(wsegs, x, y); return !!(r && r.d < 12); };
-const clearSpot = (x, y, road, bpad) => { if (onWater(x, y)) return false; const r = nearest(segs, x, y); if (r && r.d < r.s.w / 2 + road) return false; return !nearBuilding(x, y, bpad); };
+const clearSpot = (x, y, road, bpad) => { if (onWater(x, y) || (NEARB && NEARB.paved(x, y))) return false; const r = nearest(segs, x, y); if (r && r.d < r.s.w / 2 + road) return false; return !nearBuilding(x, y, bpad); };
 
 $('lfill').style.width = '15%'; $('load').textContent = 'Reading the hills…'; await new Promise(r => setTimeout(r, 0));
 // ---------- terrain (AWS Terrain Tiles, smoothed; flat if the file is missing) ----------
@@ -1345,7 +1361,7 @@ const domes = [], pillars = [], fences = [], stilts = [], arcades = [];
   const porchMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .7 });
   const flatG = new THREE.BoxGeometry(1, 1, 1); flatG.translate(0, .5, 0);
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), zero = new THREE.Matrix4().makeScale(0, 0, 0), V = (x, y, z) => new THREE.Vector3(x, y, z);
-  const groups = new Map(); for (const b of boxes) { if (b.mcd || b.lm) continue; const key = Math.floor(b.x / 1500) + ',' + Math.floor(b.y / 1500); if (!groups.has(key)) groups.set(key, []); groups.get(key).push(b); }
+  const groups = new Map(); for (const b of boxes) { if (b.mcd || b.lm || b.nb) continue; const key = Math.floor(b.x / 1500) + ',' + Math.floor(b.y / 1500); if (!groups.has(key)) groups.set(key, []); groups.get(key).push(b); }
   seed = 31;
   for (const [key, list] of groups) {
     const n = list.length, face = new Float32Array(n * 4), wg = new THREE.BufferGeometry(); for (const k in wallG.attributes) wg.setAttribute(k, wallG.attributes[k]); wg.setIndex(wallG.index); wg.setAttribute('iFace', new THREE.InstancedBufferAttribute(face, 4));
@@ -1424,6 +1440,7 @@ const domes = [], pillars = [], fences = [], stilts = [], arcades = [];
     pillars.forEach(([x, y, h0, h1], i) => { m.compose(V(x, h0, y), new THREE.Quaternion(), V(1, h1 - h0, 1)); im.setMatrixAt(i, m); }); im.frustumCulled = false; scene.add(im); }
 }
 
+if (NEARB) NEARB.draw({ THREE, scene, H, L, texOf, cnv, wallMat, chunks: bldChunks });
 $('lfill').style.width = '55%'; $('load').textContent = 'Planting the trees…'; await new Promise(r => setTimeout(r, 0));
 // ---------- trees ----------
 const plantMats = [];
@@ -2316,13 +2333,13 @@ const POI = (window.BEJ_POI || '').trim().split('\n').filter(Boolean).map(l => {
     g.position.set(m.x, H(m.x, m.y) - .2, m.y); g.rotation.y = m.face !== undefined ? m.face : -along; g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); scene.add(g); }
   window.BEJ_BIGM = BIGM.map(m => m.k + '@' + Math.round(m.x) + ',' + Math.round(m.y)); }
 // ---------- the Ferris wheel inside Jerudong Park Playground: a white wheel on A-frame legs, seen from the highway (own model; place from OpenStreetMap and a street photo) ----------
-if (PK.ok('jerudong')) { const R = 15, wx0 = 57590, wy0 = -36655; let wx = wx0, wy = wy0;
+if (PK.ok('jerudong')) { const wh = NEARB && NEARB.wheel, R = wh ? 12.5 : 15, [wx0, wy0] = wh || [57590, -36655]; let wx = wx0, wy = wy0; // wh: its place read from two street photos and the satellite picture, with the new Jerudong buildings on
   const ok = (x, y) => ![...segs.near(x, y, 2)].some(sg => segDist(sg, x, y).d < sg.w / 2 + 12) && !nearBuilding(x, y, 6) && !onWater(x, y);
-  if (!ok(wx, wy)) { outer: for (let d = 8; d < 160; d += 8) for (let k = 0; k < 16; k++) { const a = k / 8 * Math.PI, px = wx0 + Math.cos(a) * d, py = wy0 + Math.sin(a) * d; if (ok(px, py)) { wx = px; wy = py; break outer; } } }
+  if (!wh && !ok(wx, wy)) { outer: for (let d = 8; d < 160; d += 8) for (let k = 0; k < 16; k++) { const a = k / 8 * Math.PI, px = wx0 + Math.cos(a) * d, py = wy0 + Math.sin(a) * d; if (ok(px, py)) { wx = px; wy = py; break outer; } } }
   const g = new THREE.Group(), white = new THREE.MeshStandardMaterial({ color: L(0xf2f2ee), roughness: .5, metalness: .3 }), grey = new THREE.MeshStandardMaterial({ color: L(0xb8bcc2), roughness: .6, metalness: .4 });
   const hubY = R + 4, rot = new THREE.Group(); rot.position.y = hubY;
   for (const z of [-1.1, 1.1]) { for (const r of [R, R - 1.2]) { const t = new THREE.Mesh(new THREE.TorusGeometry(r, .22, 6, 64), white); t.position.z = z; rot.add(t); } }
-  const N = 24, cabs = [], cols = [0xd8423a, 0xf0b429, 0x2f7fd0, 0x3aa86b];
+  const N = 24, cabs = [], cols = wh ? [0xf2f2ee, 0xe4e6e8, 0xf2f2ee, 0xe4e6e8] : [0xd8423a, 0xf0b429, 0x2f7fd0, 0x3aa86b]; // white cabins in the photos
   for (let i = 0; i < N; i++) { const a = i / N * Math.PI * 2;
     for (const z of [-1.1, 1.1]) { const sp = new THREE.Mesh(new THREE.CylinderGeometry(.09, .09, R, 4), white); sp.position.set(Math.cos(a) * R / 2, Math.sin(a) * R / 2, z); sp.rotation.z = a - Math.PI / 2; rot.add(sp); }
     const cab = new THREE.Group(), body = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.6, 1.5), new THREE.MeshStandardMaterial({ color: L(cols[i % 4]), roughness: .5 })); body.position.y = -1.3; const roof = new THREE.Mesh(new THREE.ConeGeometry(1.1, .6, 4), white); roof.position.y = -.25; roof.rotation.y = Math.PI / 4;
