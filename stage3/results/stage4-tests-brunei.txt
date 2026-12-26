@@ -1,0 +1,7 @@
+== brunei
+PASS 1. Roads that share a map point are joined there | checked 3590 | wrong 0
+PASS 2-4. Roads that cross without a shared point aren't joined (0 of them at a tunnel) | checked 16 | wrong 0
+PASS 5. Roundabouts can be driven one way only | checked 22 | wrong 0
+PASS 6. Every arm of a roundabout is on its own map point, none missing or double | checked 411 | wrong 0
+PASS 7. U-turns only where the map joins the roads, never back along a one-way road | checked 2026 | wrong 0
+PASS 9. A road with missing facts (lanes, speed, width) still gets a sound shape | checked 3396 | wrong 0

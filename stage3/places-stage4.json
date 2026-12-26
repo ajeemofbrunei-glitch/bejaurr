@@ -140,6 +140,132 @@
    "lon": 115.18494,
    "lat": 4.76394,
    "by": "OpenStreetMap place point"
+  },
+  {
+   "district": "Brunei-Muara",
+   "place": "Jerudong",
+   "lon": 114.84172,
+   "lat": 4.93783,
+   "by": "OpenStreetMap place point"
+  },
+  {
+   "district": "Brunei-Muara",
+   "place": "Sengkurong",
+   "lon": 114.8411,
+   "lat": 4.88733,
+   "by": "OpenStreetMap place point"
+  },
+  {
+   "district": "Brunei-Muara",
+   "place": "Kilanas",
+   "lon": 114.863,
+   "lat": 4.86929,
+   "by": "OpenStreetMap place point"
+  },
+  {
+   "district": "Brunei-Muara",
+   "place": "STKRJ Lumapas",
+   "lon": 114.91276,
+   "lat": 4.83974,
+   "by": "OpenStreetMap place point"
+  },
+  {
+   "district": "Brunei-Muara",
+   "place": "Tungku",
+   "lon": 114.88785,
+   "lat": 4.92405,
+   "by": "OpenStreetMap place point"
+  },
+  {
+   "district": "Brunei-Muara",
+   "place": "Junjongan",
+   "lon": 114.85345,
+   "lat": 4.81036,
+   "by": "OpenStreetMap place point"
+  },
+  {
+   "district": "Brunei-Muara",
+   "place": "Masin",
+   "lon": 114.84489,
+   "lat": 4.83012,
+   "by": "OpenStreetMap place point"
+  },
+  {
+   "district": "Brunei-Muara",
+   "place": "Bebuloh",
+   "lon": 114.78851,
+   "lat": 4.74227,
+   "by": "OpenStreetMap place point"
+  },
+  {
+   "district": "Brunei-Muara",
+   "place": "Mulaut",
+   "lon": 114.84756,
+   "lat": 4.86905,
+   "by": "OpenStreetMap place point"
+  },
+  {
+   "district": "Brunei-Muara",
+   "place": "Limau Manis",
+   "lon": 114.82358,
+   "lat": 4.76831,
+   "by": "OpenStreetMap place point"
+  },
+  {
+   "district": "Brunei-Muara",
+   "place": "Bengkurong",
+   "lon": 114.8708,
+   "lat": 4.84706,
+   "by": "OpenStreetMap place point"
+  },
+  {
+   "district": "Brunei-Muara",
+   "place": "Tanjong Bunut",
+   "lon": 114.85499,
+   "lat": 4.89158,
+   "by": "OpenStreetMap place point"
+  },
+  {
+   "district": "Brunei-Muara",
+   "place": "Pengkalan Batu",
+   "lon": 114.82835,
+   "lat": 4.79939,
+   "by": "OpenStreetMap place point"
+  },
+  {
+   "district": "Brunei-Muara",
+   "place": "Kuala Lurah",
+   "lon": 114.81717,
+   "lat": 4.75084,
+   "by": "OpenStreetMap place point"
+  },
+  {
+   "district": "Brunei-Muara",
+   "place": "Kasat",
+   "lon": 114.94712,
+   "lat": 4.82306,
+   "by": "OpenStreetMap place point"
+  },
+  {
+   "district": "Brunei-Muara",
+   "place": "Wasan",
+   "lon": 114.80205,
+   "lat": 4.7737,
+   "by": "OpenStreetMap place point"
+  },
+  {
+   "district": "Brunei-Muara",
+   "place": "Batong",
+   "lon": 114.8168,
+   "lat": 4.81969,
+   "by": "OpenStreetMap place point"
+  },
+  {
+   "district": "Brunei-Muara",
+   "place": "Panchor Murai",
+   "lon": 114.81061,
+   "lat": 4.80365,
+   "by": "OpenStreetMap place point"
   }
  ]
 }

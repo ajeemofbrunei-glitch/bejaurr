@@ -1,0 +1,39 @@
+district,place,game x,game y,metres to nearest rebuilt road point,that road,result,km there from the start town,km back,place taken from
+Tutong,Pekan Tutong,37946,-22299,29,Jalan Abdul Rahim,"rebuilt, can be driven to and back",0.7,0.7,OpenStreetMap place point
+Tutong,Sengkarai,36404,-22090,25,Jalan Kuala Tutong,"rebuilt, can be driven to and back",2.6,3.1,OpenStreetMap place point
+Tutong,Telisai,27239,-14452,27,no name in the map,"rebuilt, can be driven to and back",17.9,17.1,OpenStreetMap place point
+Tutong,Lamunin,44150,-8470,2,Jalan Tanjong Maya,"rebuilt, can be driven to and back",20.8,21.2,OpenStreetMap place point
+Tutong,Kiudang,46585,-15300,56,Jalan Lamunin,"rebuilt, can be driven to and back",28.4,26.4,OpenStreetMap place point
+Tutong,Tanjong Maya,38550,-15954,37,no name in the map,"rebuilt, can be driven to and back",10.0,10.4,OpenStreetMap place point
+Tutong,Bukit Bendera,38268,-23121,25,no name in the map,"rebuilt, can be driven to and back",2.1,1.2,OpenStreetMap place point
+Belait,Kuala Belait,-13790,2266,63,Jalan Bunga Simpur,"rebuilt, can be driven to and back",67.8,67.2,OpenStreetMap place point
+Belait,Seria,1406,-1013,9,Jalan Sultan Omar Ali,"rebuilt, can be driven to and back",52.1,52.1,OpenStreetMap place point
+Belait,Panaga,-3497,454,3,Jalan Tengah,"rebuilt, can be driven to and back",56.5,57.1,OpenStreetMap place point
+Belait,Mumong,-7354,2220,58,Simpang 50-14,"rebuilt, can be driven to and back",60.9,60.3,OpenStreetMap place point
+Belait,Lumut,13827,-6118,46,Jalan Kecil Lumut-Singai Bakong,"rebuilt, can be driven to and back",37.6,37.7,OpenStreetMap place point
+Belait,Sungai Liang,19748,-8000,44,Seria Bypass,"rebuilt, can be driven to and back",37.0,31.8,OpenStreetMap place point
+Belait,Sungai Tujoh,-26717,2172,9327,Jalan Kampung Teraban,outside the rebuilt roads,,,OpenStreetMap place point
+Belait,Labi,11278,35510,1,Jalan Labi,"rebuilt, can be driven to and back",78.2,86.7,southern end of Jalan Labi (no village point in the map)
+Belait,Kuala Balai,413,16665,1,Jalan Mumong,"rebuilt, can be driven to and back",89.5,82.6,"far end of Jalan Mumong, the road to Kuala Balai (no village point in the map)"
+Belait,Rasau,-15748,3068,0,Jalan Rasau-Teraban,"rebuilt, can be driven to and back",70.7,71.8,Jalan Rasau-Teraban (no place point in the map)
+Temburong,Bangar,83769,-11350,5259,Jalan Labu,outside the rebuilt roads,,,OpenStreetMap place point
+Temburong,Puni,80919,-10172,8339,Jalan Labu,outside the rebuilt roads,,,OpenStreetMap place point
+Temburong,Labu,96252,-17575,32,no name in the map,outside the rebuilt roads,,,OpenStreetMap place point
+Brunei-Muara,Jerudong,58168,-36802,50,Jalan Jerudong,"rebuilt, can be driven to and back",29.6,30.7,OpenStreetMap place point
+Brunei-Muara,Sengkurong,58099,-31218,26,Jalan Tutong,"rebuilt, can be driven to and back",35.7,36.8,OpenStreetMap place point
+Brunei-Muara,Kilanas,60529,-29224,27,Jalan Kilanas Mulaut,"rebuilt, can be driven to and back",40.6,40.2,OpenStreetMap place point
+Brunei-Muara,STKRJ Lumapas,66050,-25956,39,Simpang 46-12-37,"rebuilt, can be driven to and back",48.2,47.0,OpenStreetMap place point
+Brunei-Muara,Tungku,63286,-35279,4,Jalan Tungku,"rebuilt, can be driven to and back",38.6,43.5,OpenStreetMap place point
+Brunei-Muara,Junjongan,59469,-22707,64,Jalan Kecil Sekolah Rendah Junjongan,"rebuilt, can be driven to and back",40.7,40.1,OpenStreetMap place point
+Brunei-Muara,Masin,58520,-24892,11,Jalan Mulaut-Limau Manis,"rebuilt, can be driven to and back",35.5,35.2,OpenStreetMap place point
+Brunei-Muara,Bebuloh,52264,-15178,32,Jalan Bebuloh,"rebuilt, can be driven to and back",30.0,30.0,OpenStreetMap place point
+Brunei-Muara,Mulaut,58816,-29197,11,Jalan Mulaut-Limau Manis,"rebuilt, can be driven to and back",38.5,38.6,OpenStreetMap place point
+Brunei-Muara,Limau Manis,56155,-18058,18,no name in the map,"rebuilt, can be driven to and back",44.1,42.9,OpenStreetMap place point
+Brunei-Muara,Bengkurong,61395,-26766,15,Simpang 66,"rebuilt, can be driven to and back",44.2,44.1,OpenStreetMap place point
+Brunei-Muara,Tanjong Bunut,59640,-31688,34,Jalan Tanjung Bunut,"rebuilt, can be driven to and back",38.6,37.5,OpenStreetMap place point
+Brunei-Muara,Pengkalan Batu,56684,-21494,17,Jalan Mulaut-Limau Manis,"rebuilt, can be driven to and back",39.8,39.4,OpenStreetMap place point
+Brunei-Muara,Kuala Lurah,55444,-16126,18,no name in the map,"rebuilt, can be driven to and back",46.2,45.1,OpenStreetMap place point
+Brunei-Muara,Kasat,69863,-24112,50,Jalan Kasat,"rebuilt, can be driven to and back",60.5,60.0,OpenStreetMap place point
+Brunei-Muara,Wasan,53766,-18654,46,Simpang 191,"rebuilt, can be driven to and back",45.4,44.1,OpenStreetMap place point
+Brunei-Muara,Batong,55403,-23739,37,Jalan Panchor Murai Kulapis,"rebuilt, can be driven to and back",34.3,33.5,OpenStreetMap place point
+Brunei-Muara,Panchor Murai,54716,-21966,7,Jalan Panchor Murai Kulapis,"rebuilt, can be driven to and back",36.2,35.5,OpenStreetMap place point
