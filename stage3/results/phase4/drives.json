@@ -1,0 +1,3169 @@
+{
+"run2_95_drives_test_copy_0f9261e": [
+{
+"name": "long-1",
+"end": "arrived",
+"km": 9.42,
+"secs": 585.47,
+"wrongWay": 0,
+"offRoad": 0,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 15,
+"bad": []
+},
+{
+"name": "long-4",
+"end": "arrived",
+"km": 9.92,
+"secs": 552.6,
+"wrongWay": 0,
+"offRoad": 25.2,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 16,
+"bad": [
+[
+"off road",
+69719,
+-38461,
+0.4,
+524511178
+],
+[
+"off road",
+69656,
+-38379,
+2.1,
+524809074
+],
+[
+"off road",
+69633,
+-38344,
+2.1,
+673456539
+],
+[
+"off road",
+69529,
+-38205,
+0.3,
+516493868
+]
+]
+},
+{
+"name": "long-7",
+"end": "arrived",
+"km": 12.83,
+"secs": 712.57,
+"wrongWay": 7.9,
+"offRoad": 1.17,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 18,
+"bad": [
+[
+"off road",
+65771,
+-33409,
+0.5,
+524190060
+],
+[
+"wrong way",
+65779,
+-33397,
+524190060
+],
+[
+"wrong way",
+65785,
+-33383,
+312613370
+]
+]
+},
+{
+"name": "long-10",
+"end": "arrived",
+"km": 15.4,
+"secs": 949.73,
+"wrongWay": 9.57,
+"offRoad": 7.53,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 55,
+"bad": [
+[
+"off road",
+67852,
+-31198,
+0.6,
+178444035
+],
+[
+"off road",
+68661,
+-31938,
+0.4,
+325387819
+],
+[
+"off road",
+68675,
+-32339,
+0.6,
+179245097
+],
+[
+"off road",
+68678,
+-32358,
+0.4,
+376778383
+],
+[
+"off road",
+69025,
+-32647,
+0.3,
+314426395
+],
+[
+"off road",
+75828,
+-40274,
+0.5,
+690727387
+],
+[
+"wrong way",
+75826,
+-40289,
+690727387
+],
+[
+"wrong way",
+75820,
+-40355,
+742017122
+]
+]
+},
+{
+"name": "long-13",
+"end": "arrived",
+"km": 15.76,
+"secs": 933.57,
+"wrongWay": 0,
+"offRoad": 6.87,
+"lvl": 0,
+"hits": 1,
+"crashes": 0,
+"left": 27,
+"bad": [
+[
+"off road",
+77983,
+-39503,
+0.3,
+902899000
+],
+[
+"off road",
+70437,
+-34498,
+0.5,
+376623420
+],
+[
+"off road",
+70436,
+-34486,
+0.4,
+376623422
+],
+[
+"off road",
+69068,
+-32619,
+0.4,
+314426374
+],
+[
+"off road",
+69119,
+-32338,
+0.5,
+376623384
+],
+[
+"off road",
+69121,
+-32335,
+1,
+376623383
+],
+[
+"off road",
+69392,
+-31955,
+0.7,
+179249270
+]
+]
+},
+{
+"name": "roam-2",
+"end": "drove on",
+"km": 10.18,
+"secs": 900.03,
+"wrongWay": 0,
+"offRoad": 10.97,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": null,
+"bad": [
+[
+"off road",
+65313,
+-33997,
+0.4,
+310782560
+],
+[
+"off road",
+65448,
+-33863,
+0.5,
+310782521
+],
+[
+"off road",
+65574,
+-33696,
+0.3,
+310828212
+],
+[
+"off road",
+66108,
+-34384,
+0.5,
+1457799073
+],
+[
+"off road",
+66108,
+-34382,
+1.3,
+1457799075
+],
+[
+"off road",
+66034,
+-33618,
+0.4,
+313683097
+],
+[
+"off road",
+66877,
+-32892,
+0.4,
+958723719
+],
+[
+"off road",
+67098,
+-32804,
+0.3,
+958723715
+],
+[
+"off road",
+67387,
+-33112,
+0.3,
+157247054
+]
+]
+},
+{
+"name": "over-1",
+"end": "arrived",
+"km": 1.17,
+"secs": 71.63,
+"wrongWay": 0,
+"offRoad": 0,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 1,
+"bad": []
+},
+{
+"name": "over-2",
+"end": "arrived",
+"km": 1.12,
+"secs": 85.37,
+"wrongWay": 0,
+"offRoad": 0.93,
+"lvl": 0,
+"hits": 1,
+"crashes": 0,
+"left": 55,
+"bad": [
+[
+"off road",
+68289,
+-31528,
+0.3,
+376623481
+]
+]
+},
+{
+"name": "under-2b",
+"end": "arrived",
+"km": 0.92,
+"secs": 57.37,
+"wrongWay": 0,
+"offRoad": 2.8,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 19,
+"bad": [
+[
+"off road",
+67851,
+-31198,
+0.6,
+178444035
+]
+]
+},
+{
+"name": "over-4",
+"end": "arrived",
+"km": 1.37,
+"secs": 67.17,
+"wrongWay": 0,
+"offRoad": 0,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 6,
+"bad": []
+},
+{
+"name": "under-4b",
+"end": "arrived",
+"km": 1.04,
+"secs": 64.37,
+"wrongWay": 0,
+"offRoad": 0,
+"lvl": 0,
+"hits": 1,
+"crashes": 0,
+"left": 46,
+"bad": []
+},
+{
+"name": "over-6",
+"end": "arrived",
+"km": 1.19,
+"secs": 58.77,
+"wrongWay": 0,
+"offRoad": 0,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 18,
+"bad": []
+},
+{
+"name": "over-7",
+"end": "arrived",
+"km": 1.3,
+"secs": 90.97,
+"wrongWay": 0,
+"offRoad": 0,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 21,
+"bad": []
+},
+{
+"name": "over-8",
+"end": "arrived",
+"km": 1.54,
+"secs": 78.37,
+"wrongWay": 0,
+"offRoad": 0,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 0,
+"bad": []
+},
+{
+"name": "under-9",
+"end": "crash: You hit another car at 79 km/h. The car is damaged. Hazard lights are on.",
+"km": 2.1,
+"secs": 90.2,
+"wrongWay": 0,
+"offRoad": 0,
+"lvl": 0,
+"hits": 1,
+"crashes": 1,
+"left": 31,
+"bad": []
+},
+{
+"name": "under-11",
+"end": "arrived",
+"km": 0.93,
+"secs": 46.93,
+"wrongWay": 0,
+"offRoad": 0,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 3,
+"bad": []
+},
+{
+"name": "over-14",
+"end": "arrived",
+"km": 1.13,
+"secs": 75.57,
+"wrongWay": 0.93,
+"offRoad": 1.3,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 8,
+"bad": [
+[
+"off road",
+63570,
+-30583,
+0.4,
+491162528
+],
+[
+"off road",
+63563,
+-30591,
+0.5,
+673691132
+],
+[
+"off road",
+63553,
+-30566,
+0.4,
+491162528
+],
+[
+"wrong way",
+63551,
+-30561,
+491162529
+]
+]
+},
+{
+"name": "over-15",
+"end": "arrived",
+"km": 0.82,
+"secs": 65.77,
+"wrongWay": 9.17,
+"offRoad": 1.6,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 18,
+"bad": [
+[
+"off road",
+76021,
+-39892,
+0.4,
+528616120
+],
+[
+"wrong way",
+76011,
+-39896,
+528616120
+],
+[
+"off road",
+76013,
+-39899,
+0.3,
+528616120
+],
+[
+"wrong way",
+76018,
+-39899,
+528616120
+]
+]
+},
+{
+"name": "over-16b",
+"end": "arrived",
+"km": 1.03,
+"secs": 78.37,
+"wrongWay": 0,
+"offRoad": 0,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 33,
+"bad": []
+},
+{
+"name": "over-17",
+"end": "arrived",
+"km": 1.24,
+"secs": 93.77,
+"wrongWay": 9,
+"offRoad": 1.1,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 70,
+"bad": [
+[
+"off road",
+67006,
+-30109,
+0.4,
+522573990
+],
+[
+"wrong way",
+66996,
+-30100,
+522573990
+],
+[
+"wrong way",
+66981,
+-30089,
+522573994
+],
+[
+"wrong way",
+66976,
+-30085,
+522573992
+],
+[
+"wrong way",
+66970,
+-30080,
+522573986
+]
+]
+},
+{
+"name": "over-18",
+"end": "arrived",
+"km": 1.82,
+"secs": 160.97,
+"wrongWay": 0,
+"offRoad": 1.17,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 28,
+"bad": [
+[
+"off road",
+70682,
+-29797,
+0.4,
+665682085
+],
+[
+"off road",
+70681,
+-29799,
+2.4,
+723972877
+]
+]
+},
+{
+"name": "under-18b",
+"end": "arrived",
+"km": 1.81,
+"secs": 124.57,
+"wrongWay": 0,
+"offRoad": 0,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 19,
+"bad": []
+},
+{
+"name": "over-20",
+"end": "arrived",
+"km": 1.26,
+"secs": 79.77,
+"wrongWay": 0,
+"offRoad": 0,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 24,
+"bad": []
+},
+{
+"name": "under-21",
+"end": "arrived",
+"km": 1.39,
+"secs": 81.17,
+"wrongWay": 0,
+"offRoad": 0,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 1,
+"bad": []
+},
+{
+"name": "ring-1-2",
+"end": "arrived",
+"km": 0.82,
+"secs": 78.37,
+"wrongWay": 8.9,
+"offRoad": 0.57,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 14,
+"bad": [
+[
+"off road",
+71972,
+-38182,
+0.5,
+524495525
+],
+[
+"off road",
+71972,
+-38182,
+1,
+524480225
+],
+[
+"off road",
+71972,
+-38182,
+1.3,
+524495529
+],
+[
+"wrong way",
+71983,
+-38188,
+524480225
+],
+[
+"wrong way",
+72030,
+-38199,
+524495529
+]
+]
+},
+{
+"name": "ring-1-5",
+"end": "arrived",
+"km": 0.86,
+"secs": 67.17,
+"wrongWay": 0,
+"offRoad": 0,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 5,
+"bad": []
+},
+{
+"name": "ring-2-3",
+"end": "arrived",
+"km": 0.85,
+"secs": 89.57,
+"wrongWay": 0,
+"offRoad": 0.47,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 2,
+"bad": [
+[
+"off road",
+66845,
+-32647,
+0.4,
+38978436
+]
+]
+},
+{
+"name": "ring-3-1",
+"end": "arrived",
+"km": 2.86,
+"secs": 159.57,
+"wrongWay": 0,
+"offRoad": 0,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 7,
+"bad": []
+},
+{
+"name": "ring-3-4",
+"end": "arrived",
+"km": 1.3,
+"secs": 89.57,
+"wrongWay": 0,
+"offRoad": 0,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 17,
+"bad": []
+},
+{
+"name": "ring-4-3",
+"end": "arrived",
+"km": 0.73,
+"secs": 82.57,
+"wrongWay": 0,
+"offRoad": 0,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 34,
+"bad": []
+},
+{
+"name": "ring-5-2",
+"end": "arrived",
+"km": 0.99,
+"secs": 99.37,
+"wrongWay": 0,
+"offRoad": 0,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 27,
+"bad": []
+},
+{
+"name": "ring-6-2",
+"end": "arrived",
+"km": 0.93,
+"secs": 89.57,
+"wrongWay": 0,
+"offRoad": 0,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 18,
+"bad": []
+},
+{
+"name": "long-2",
+"end": "arrived",
+"km": 10.64,
+"secs": 745.03,
+"wrongWay": 0,
+"offRoad": 0.93,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 25,
+"bad": [
+[
+"off road",
+74105,
+-41622,
+0.4,
+518279038
+],
+[
+"off road",
+74101,
+-41630,
+3.8,
+518279028
+]
+]
+},
+{
+"name": "long-5",
+"end": "arrived",
+"km": 7.96,
+"secs": 605.77,
+"wrongWay": 0,
+"offRoad": 5.87,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 22,
+"bad": [
+[
+"off road",
+70883,
+-41485,
+0.3,
+516493539
+],
+[
+"off road",
+71732,
+-41303,
+0.4,
+515704228
+],
+[
+"off road",
+74443,
+-39240,
+0.4,
+157650917
+],
+[
+"off road",
+74451,
+-39227,
+2.1,
+517583276
+]
+]
+},
+{
+"name": "long-8",
+"end": "arrived",
+"km": 9.39,
+"secs": 704.17,
+"wrongWay": 0,
+"offRoad": 0.77,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 26,
+"bad": [
+[
+"off road",
+68806,
+-32638,
+0.3,
+523876884
+]
+]
+},
+{
+"name": "long-11",
+"end": "arrived",
+"km": 6.29,
+"secs": 429.77,
+"wrongWay": 0,
+"offRoad": 29.77,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 15,
+"bad": [
+[
+"off road",
+70490,
+-41858,
+0.3,
+1368883828
+],
+[
+"off road",
+70920,
+-41433,
+0.3,
+376623407
+],
+[
+"off road",
+69719,
+-38461,
+0.5,
+524511178
+],
+[
+"off road",
+69656,
+-38379,
+2.1,
+524809074
+],
+[
+"off road",
+69633,
+-38344,
+2.1,
+673456539
+],
+[
+"off road",
+69578,
+-36809,
+0.4,
+329798369
+]
+]
+},
+{
+"name": "long-14",
+"end": "arrived",
+"km": 10.84,
+"secs": 673.17,
+"wrongWay": 0,
+"offRoad": 26.93,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 40,
+"bad": [
+[
+"off road",
+70152,
+-39661,
+0.3,
+157489432
+],
+[
+"off road",
+69719,
+-38461,
+0.5,
+524511178
+],
+[
+"off road",
+69656,
+-38379,
+2.1,
+524809074
+],
+[
+"off road",
+69633,
+-38344,
+2.1,
+673456539
+],
+[
+"off road",
+69529,
+-38205,
+0.4,
+516493868
+]
+]
+},
+{
+"name": "roam-3",
+"end": "drove on",
+"km": 11.8,
+"secs": 900.03,
+"wrongWay": 0,
+"offRoad": 13.1,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": null,
+"bad": [
+[
+"off road",
+65735,
+-32959,
+0.3,
+667559065
+],
+[
+"off road",
+65631,
+-33503,
+0.3,
+310828214
+],
+[
+"off road",
+66877,
+-32892,
+0.3,
+958723719
+],
+[
+"off road",
+67098,
+-32804,
+0.3,
+958723715
+],
+[
+"off road",
+68688,
+-32355,
+0.3,
+179245099
+],
+[
+"off road",
+68674,
+-32002,
+0.4,
+376778429
+]
+]
+},
+{
+"name": "under-1",
+"end": "arrived",
+"km": 0.87,
+"secs": 44.33,
+"wrongWay": 0,
+"offRoad": 0,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 15,
+"bad": []
+},
+{
+"name": "over-2b",
+"end": "arrived",
+"km": 0.71,
+"secs": 55.87,
+"wrongWay": 0.43,
+"offRoad": 0.43,
+"lvl": 0,
+"hits": 1,
+"crashes": 0,
+"left": 100,
+"bad": [
+[
+"wrong way",
+68304,
+-31534,
+376623613
+],
+[
+"off road",
+68309,
+-31535,
+0.6,
+376623613
+]
+]
+},
+{
+"name": "over-3",
+"end": "arrived",
+"km": 0.8,
+"secs": 78.37,
+"wrongWay": 0,
+"offRoad": 0,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 38,
+"bad": []
+},
+{
+"name": "over-4b",
+"end": "arrived",
+"km": 0.98,
+"secs": 65.77,
+"wrongWay": 0,
+"offRoad": 0,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 5,
+"bad": []
+},
+{
+"name": "over-5",
+"end": "arrived",
+"km": 1.54,
+"secs": 75.57,
+"wrongWay": 0,
+"offRoad": 0,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 6,
+"bad": []
+},
+{
+"name": "under-6",
+"end": "arrived",
+"km": 1.17,
+"secs": 85.37,
+"wrongWay": 0,
+"offRoad": 0,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 17,
+"bad": []
+},
+{
+"name": "under-7",
+"end": "arrived",
+"km": 1.51,
+"secs": 92.37,
+"wrongWay": 0.6,
+"offRoad": 0,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 59,
+"bad": [
+[
+"wrong way",
+65869,
+-35622,
+528611702
+]
+]
+},
+{
+"name": "under-8",
+"end": "crash: You hit another car at 46 km/h. The car is damaged. Hazard lights are on.",
+"km": 1.76,
+"secs": 74.67,
+"wrongWay": 0,
+"offRoad": 0,
+"lvl": 0,
+"hits": 1,
+"crashes": 1,
+"left": 4,
+"bad": []
+},
+{
+"name": "under-10",
+"end": "arrived",
+"km": 1.69,
+"secs": 82.07,
+"wrongWay": 0,
+"offRoad": 0,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 11,
+"bad": []
+},
+{
+"name": "over-13",
+"end": "arrived",
+"km": 1.69,
+"secs": 82.57,
+"wrongWay": 0,
+"offRoad": 0,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 0,
+"bad": []
+},
+{
+"name": "under-14",
+"end": "arrived",
+"km": 0.76,
+"secs": 53.17,
+"wrongWay": 0,
+"offRoad": 2.8,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 22,
+"bad": [
+[
+"off road",
+63845,
+-30656,
+0.4,
+157246892
+],
+[
+"off road",
+63850,
+-30628,
+0.7,
+376674279
+],
+[
+"off road",
+64047,
+-30317,
+0.4,
+525081033
+]
+]
+},
+{
+"name": "under-15",
+"end": "arrived",
+"km": 1.37,
+"secs": 103.57,
+"wrongWay": 0,
+"offRoad": 0,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 18,
+"bad": []
+},
+{
+"name": "under-16",
+"end": "arrived",
+"km": 0.96,
+"secs": 68.57,
+"wrongWay": 5.83,
+"offRoad": 1.2,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 3,
+"bad": [
+[
+"off road",
+70289,
+-30103,
+0.3,
+514031026
+],
+[
+"wrong way",
+70291,
+-30089,
+514031026
+]
+]
+},
+{
+"name": "under-17",
+"end": "arrived",
+"km": 0.85,
+"secs": 55.97,
+"wrongWay": 0,
+"offRoad": 0,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 24,
+"bad": []
+},
+{
+"name": "over-18b",
+"end": "arrived",
+"km": 1.13,
+"secs": 89.57,
+"wrongWay": 3.33,
+"offRoad": 1.27,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 11,
+"bad": [
+[
+"off road",
+70272,
+-30061,
+0.5,
+514031036
+],
+[
+"wrong way",
+70268,
+-30080,
+514031036
+]
+]
+},
+{
+"name": "over-19",
+"end": "arrived",
+"km": 0.41,
+"secs": 47.57,
+"wrongWay": 0,
+"offRoad": 0,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 39,
+"bad": []
+},
+{
+"name": "under-20",
+"end": "arrived",
+"km": 0.55,
+"secs": 46.17,
+"wrongWay": 6.8,
+"offRoad": 4.47,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 8,
+"bad": [
+[
+"off road",
+74993,
+-41710,
+0.3,
+376623322
+],
+[
+"off road",
+74984,
+-41705,
+4,
+398705327
+],
+[
+"wrong way",
+74599,
+-41622,
+398705327
+],
+[
+"off road",
+74596,
+-41623,
+0.8,
+524475502
+],
+[
+"wrong way",
+74591,
+-41617,
+398705327
+]
+]
+},
+{
+"name": "under-21b",
+"end": "arrived",
+"km": 1.93,
+"secs": 123.17,
+"wrongWay": 6.9,
+"offRoad": 1.53,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 28,
+"bad": [
+[
+"wrong way",
+75922,
+-39905,
+528616122
+],
+[
+"off road",
+75922,
+-39905,
+0.5,
+528616122
+],
+[
+"wrong way",
+75915,
+-39912,
+528616122
+]
+]
+},
+{
+"name": "ring-1-3",
+"end": "arrived",
+"km": 0.99,
+"secs": 50.37,
+"wrongWay": 0,
+"offRoad": 0,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 15,
+"bad": []
+},
+{
+"name": "ring-2-1",
+"end": "arrived",
+"km": 0.69,
+"secs": 53.17,
+"wrongWay": 0,
+"offRoad": 0,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 22,
+"bad": []
+},
+{
+"name": "ring-2-4",
+"end": "arrived",
+"km": 1,
+"secs": 125.97,
+"wrongWay": 6.6,
+"offRoad": 0.8,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 17,
+"bad": [
+[
+"off road",
+66431,
+-32507,
+0.3,
+537300349
+],
+[
+"off road",
+66430,
+-32508,
+1.6,
+536909309
+],
+[
+"wrong way",
+66423,
+-32496,
+537300349
+]
+]
+},
+{
+"name": "ring-3-2",
+"end": "arrived",
+"km": 1.06,
+"secs": 78.37,
+"wrongWay": 0,
+"offRoad": 0,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 8,
+"bad": []
+},
+{
+"name": "ring-4-1",
+"end": "arrived",
+"km": 0.6,
+"secs": 57.37,
+"wrongWay": 0,
+"offRoad": 0,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 26,
+"bad": []
+},
+{
+"name": "ring-4-4",
+"end": "arrived",
+"km": 0.76,
+"secs": 78.37,
+"wrongWay": 0,
+"offRoad": 1.2,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 31,
+"bad": [
+[
+"off road",
+65394,
+-38466,
+0.5,
+525710659
+]
+]
+},
+{
+"name": "ring-5-3",
+"end": "arrived",
+"km": 0.97,
+"secs": 104.97,
+"wrongWay": 0,
+"offRoad": 0,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 31,
+"bad": []
+},
+{
+"name": "ring-6-3",
+"end": "arrived",
+"km": 1.02,
+"secs": 82.57,
+"wrongWay": 6.93,
+"offRoad": 1.37,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 20,
+"bad": [
+[
+"off road",
+64839,
+-32485,
+0.5,
+46130316
+],
+[
+"off road",
+64840,
+-32485,
+1.7,
+524522549
+],
+[
+"wrong way",
+64838,
+-32495,
+46130316
+]
+]
+},
+{
+"name": "long-3",
+"end": "arrived",
+"km": 10.83,
+"secs": 595.07,
+"wrongWay": 0,
+"offRoad": 2.03,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 41,
+"bad": [
+[
+"off road",
+69727,
+-40217,
+0.4,
+524773531
+],
+[
+"off road",
+69791,
+-39739,
+0.3,
+181711685
+]
+]
+},
+{
+"name": "long-6",
+"end": "stopped",
+"km": 1.97,
+"secs": 205.3,
+"wrongWay": 0,
+"offRoad": 2.53,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 5861,
+"bad": [
+[
+"off road",
+74010,
+-34089,
+0.4,
+524465883
+]
+]
+},
+{
+"name": "long-9",
+"end": "arrived",
+"km": 10.08,
+"secs": 827.8,
+"wrongWay": 0,
+"offRoad": 2.17,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 33,
+"bad": [
+[
+"off road",
+71804,
+-31705,
+0.4,
+524202480
+],
+[
+"off road",
+69184,
+-31943,
+0.3,
+314217093
+]
+]
+},
+{
+"name": "long-12",
+"end": "arrived",
+"km": 21.47,
+"secs": 1150.6,
+"wrongWay": 0,
+"offRoad": 1.13,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 2,
+"bad": [
+[
+"off road",
+65253,
+-34115,
+0.4,
+310782515
+],
+[
+"off road",
+66170,
+-35131,
+0.5,
+318734184
+]
+]
+},
+{
+"name": "roam-1",
+"end": "drove on",
+"km": 13.14,
+"secs": 900.03,
+"wrongWay": 0,
+"offRoad": 0,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": null,
+"bad": []
+},
+{
+"name": "roam-4",
+"end": "drove on",
+"km": 12.06,
+"secs": 900.03,
+"wrongWay": 0,
+"offRoad": 8.1,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": null,
+"bad": [
+[
+"off road",
+72328,
+-37900,
+0.3,
+524491754
+],
+[
+"off road",
+71146,
+-38425,
+0.3,
+46623054
+],
+[
+"off road",
+69785,
+-37927,
+0.4,
+668344149
+]
+]
+},
+{
+"name": "under-1b",
+"end": "arrived",
+"km": 1.12,
+"secs": 70.93,
+"wrongWay": 0,
+"offRoad": 0,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 4,
+"bad": []
+},
+{
+"name": "under-2",
+"end": "arrived",
+"km": 1.08,
+"secs": 89.57,
+"wrongWay": 6.57,
+"offRoad": 1.2,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 24,
+"bad": [
+[
+"off road",
+67851,
+-31824,
+0.5,
+376623655
+],
+[
+"wrong way",
+67846,
+-31836,
+376623655
+]
+]
+},
+{
+"name": "under-3",
+"end": "arrived",
+"km": 1.36,
+"secs": 68.57,
+"wrongWay": 0,
+"offRoad": 0,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 2,
+"bad": []
+},
+{
+"name": "under-4",
+"end": "arrived",
+"km": 0.14,
+"secs": 16.77,
+"wrongWay": 0,
+"offRoad": 2.5,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 33,
+"bad": [
+[
+"off road",
+66937,
+-33550,
+0.4,
+87026810
+]
+]
+},
+{
+"name": "under-5",
+"end": "arrived",
+"km": 1.23,
+"secs": 79.77,
+"wrongWay": 3.47,
+"offRoad": 1.07,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 76,
+"bad": [
+[
+"off road",
+67440,
+-33622,
+0.5,
+1039382406
+],
+[
+"wrong way",
+67435,
+-33617,
+157247062
+],
+[
+"off road",
+67421,
+-33620,
+0.3,
+157247062
+],
+[
+"wrong way",
+67425,
+-33625,
+1039382406
+]
+]
+},
+{
+"name": "under-6b",
+"end": "arrived",
+"km": 0.98,
+"secs": 69.97,
+"wrongWay": 0,
+"offRoad": 26.4,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 13,
+"bad": [
+[
+"off road",
+69719,
+-38461,
+0.5,
+524511178
+],
+[
+"off road",
+69656,
+-38379,
+2.1,
+524809074
+],
+[
+"off road",
+69633,
+-38344,
+2.1,
+673456539
+]
+]
+},
+{
+"name": "under-7b",
+"end": "arrived",
+"km": 2.32,
+"secs": 96.57,
+"wrongWay": 0,
+"offRoad": 0,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 12,
+"bad": []
+},
+{
+"name": "over-9",
+"end": "arrived",
+"km": 1.27,
+"secs": 114.77,
+"wrongWay": 0,
+"offRoad": 1.27,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 42,
+"bad": [
+[
+"off road",
+65158,
+-38747,
+0.4,
+376778411
+]
+]
+},
+{
+"name": "over-11",
+"end": "arrived",
+"km": 0.96,
+"secs": 71.37,
+"wrongWay": 0,
+"offRoad": 2.9,
+"lvl": 0,
+"hits": 1,
+"crashes": 0,
+"left": 50,
+"bad": [
+[
+"off road",
+67551,
+-35757,
+0.5,
+313839593
+],
+[
+"off road",
+67637,
+-35695,
+4,
+376674266
+]
+]
+},
+{
+"name": "under-13",
+"end": "arrived",
+"km": 0.96,
+"secs": 96.57,
+"wrongWay": 0,
+"offRoad": 0,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 0,
+"bad": []
+},
+{
+"name": "under-14b",
+"end": "arrived",
+"km": 0.12,
+"secs": 16.77,
+"wrongWay": 9.7,
+"offRoad": 1.17,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 123,
+"bad": [
+[
+"off road",
+64221,
+-30928,
+0.4,
+525076951
+],
+[
+"wrong way",
+64213,
+-30916,
+525076951
+],
+[
+"wrong way",
+64167,
+-30861,
+673691131
+]
+]
+},
+{
+"name": "over-16",
+"end": "arrived",
+"km": 1.14,
+"secs": 81.17,
+"wrongWay": 0,
+"offRoad": 0,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 29,
+"bad": []
+},
+{
+"name": "under-16b",
+"end": "arrived",
+"km": 0.96,
+"secs": 78.37,
+"wrongWay": 0,
+"offRoad": 0,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 29,
+"bad": []
+},
+{
+"name": "under-17b",
+"end": "arrived",
+"km": 0.21,
+"secs": 22.37,
+"wrongWay": 0,
+"offRoad": 0,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 18,
+"bad": []
+},
+{
+"name": "under-18",
+"end": "arrived",
+"km": 0.96,
+"secs": 68.57,
+"wrongWay": 5.77,
+"offRoad": 1.17,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 1,
+"bad": [
+[
+"off road",
+70289,
+-30104,
+0.4,
+514031026
+],
+[
+"wrong way",
+70291,
+-30090,
+514031026
+]
+]
+},
+{
+"name": "under-19",
+"end": "arrived",
+"km": 0.95,
+"secs": 48.97,
+"wrongWay": 0,
+"offRoad": 0,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 16,
+"bad": []
+},
+{
+"name": "over-21",
+"end": "arrived",
+"km": 1.22,
+"secs": 99.37,
+"wrongWay": 6.7,
+"offRoad": 1.13,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 32,
+"bad": [
+[
+"off road",
+75849,
+-39972,
+0.4,
+1436705296
+],
+[
+"wrong way",
+75840,
+-39982,
+1436705296
+]
+]
+},
+{
+"name": "ring-1-1",
+"end": "arrived",
+"km": 0.78,
+"secs": 81.17,
+"wrongWay": 0,
+"offRoad": 2.27,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 14,
+"bad": [
+[
+"off road",
+71739,
+-38381,
+0.4,
+157489420
+]
+]
+},
+{
+"name": "ring-1-4",
+"end": "arrived",
+"km": 0.71,
+"secs": 71.37,
+"wrongWay": 7.1,
+"offRoad": 1.3,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 33,
+"bad": [
+[
+"wrong way",
+71473,
+-38006,
+46620960
+],
+[
+"off road",
+71473,
+-38005,
+0.4,
+46620960
+],
+[
+"wrong way",
+71465,
+-37999,
+46620960
+]
+]
+},
+{
+"name": "ring-2-2",
+"end": "arrived",
+"km": 1,
+"secs": 114.77,
+"wrongWay": 4.07,
+"offRoad": 1.03,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 2,
+"bad": [
+[
+"off road",
+67028,
+-32736,
+0.3,
+537300352
+],
+[
+"off road",
+67042,
+-32740,
+3.8,
+514354437
+],
+[
+"off road",
+67042,
+-32740,
+3.3,
+537300352
+],
+[
+"wrong way",
+67046,
+-32737,
+514354437
+],
+[
+"wrong way",
+67052,
+-32735,
+537300352
+]
+]
+},
+{
+"name": "ring-2-5",
+"end": "arrived",
+"km": 0.84,
+"secs": 89.57,
+"wrongWay": 0,
+"offRoad": 1.5,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 106,
+"bad": [
+[
+"off road",
+66618,
+-32888,
+0.3,
+524682209
+],
+[
+"off road",
+66606,
+-32854,
+3.8,
+958723703
+]
+]
+},
+{
+"name": "ring-3-3",
+"end": "arrived",
+"km": 1.44,
+"secs": 109.17,
+"wrongWay": 0,
+"offRoad": 1.33,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 7,
+"bad": [
+[
+"off road",
+73634,
+-35970,
+0.3,
+157489480
+]
+]
+},
+{
+"name": "ring-4-2",
+"end": "arrived",
+"km": 0.91,
+"secs": 93.77,
+"wrongWay": 0,
+"offRoad": 1.23,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 0,
+"bad": [
+[
+"off road",
+65115,
+-38845,
+0.4,
+376778411
+]
+]
+},
+{
+"name": "ring-5-1",
+"end": "arrived",
+"km": 0.96,
+"secs": 95.17,
+"wrongWay": 0,
+"offRoad": 2.37,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 12,
+"bad": [
+[
+"off road",
+64485,
+-38662,
+0.3,
+560232327
+]
+]
+},
+{
+"name": "ring-6-1",
+"end": "arrived",
+"km": 0.91,
+"secs": 89.57,
+"wrongWay": 6.07,
+"offRoad": 1.27,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 7,
+"bad": [
+[
+"off road",
+65080,
+-32055,
+0.4,
+525076938
+],
+[
+"wrong way",
+65064,
+-32056,
+525076938
+]
+]
+}
+],
+"rerun_34_on_main_7d332bb": [
+{
+"name": "long-6",
+"end": "stopped",
+"km": 1.96,
+"secs": 203.53,
+"wrongWay": 0,
+"offRoad": 78.67,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 5870,
+"bad": [
+[
+"off road",
+74010,
+-34089,
+0.4,
+524465883
+]
+]
+},
+{
+"name": "long-11",
+"end": "arrived",
+"km": 6.19,
+"secs": 426.3,
+"wrongWay": 0,
+"offRoad": 28.53,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 29,
+"bad": [
+[
+"off road",
+70490,
+-41858,
+0.4,
+1368883828
+],
+[
+"off road",
+69719,
+-38461,
+0.4,
+524511178
+],
+[
+"off road",
+69656,
+-38379,
+2.1,
+524809074
+],
+[
+"off road",
+69633,
+-38344,
+2.1,
+673456539
+]
+]
+},
+{
+"name": "long-4",
+"end": "arrived",
+"km": 9.92,
+"secs": 546.1,
+"wrongWay": 0,
+"offRoad": 26.6,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 13,
+"bad": [
+[
+"off road",
+69719,
+-38461,
+0.5,
+524511178
+],
+[
+"off road",
+69656,
+-38379,
+2.1,
+524809074
+],
+[
+"off road",
+69633,
+-38344,
+2.1,
+673456539
+],
+[
+"off road",
+69529,
+-38205,
+0.5,
+516493868
+]
+]
+},
+{
+"name": "long-10",
+"end": "arrived",
+"km": 15.28,
+"secs": 909.23,
+"wrongWay": 0,
+"offRoad": 7.47,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 37,
+"bad": [
+[
+"off road",
+67851,
+-31198,
+0.3,
+178444035
+],
+[
+"off road",
+68661,
+-31938,
+0.4,
+325387819
+],
+[
+"off road",
+68675,
+-32339,
+0.6,
+179245097
+],
+[
+"off road",
+68678,
+-32359,
+0.5,
+376778383
+],
+[
+"off road",
+69025,
+-32647,
+0.4,
+314426395
+]
+]
+},
+{
+"name": "roam-4",
+"end": "drove on",
+"km": 9.94,
+"secs": 900.03,
+"wrongWay": 0,
+"offRoad": 146.97,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": null,
+"bad": [
+[
+"off road",
+71256,
+-38373,
+0.3,
+666789194
+],
+[
+"off road",
+70855,
+-38381,
+0.3,
+426292323
+]
+]
+},
+{
+"name": "roam-2",
+"end": "drove on",
+"km": 14,
+"secs": 900.03,
+"wrongWay": 0,
+"offRoad": 9.23,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": null,
+"bad": [
+[
+"off road",
+65313,
+-33997,
+0.4,
+310782560
+],
+[
+"off road",
+65448,
+-33863,
+0.6,
+310782521
+],
+[
+"off road",
+65304,
+-33991,
+0.4,
+310782486
+],
+[
+"off road",
+67073,
+-33173,
+0.3,
+958724199
+]
+]
+},
+{
+"name": "under-5",
+"end": "arrived",
+"km": 1.13,
+"secs": 67.1,
+"wrongWay": 0,
+"offRoad": 0,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 9,
+"bad": []
+},
+{
+"name": "under-14b",
+"end": "arrived",
+"km": 0.01,
+"secs": 2.37,
+"wrongWay": 0,
+"offRoad": 0,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 40,
+"bad": []
+},
+{
+"name": "over-21",
+"end": "arrived",
+"km": 1.12,
+"secs": 86.37,
+"wrongWay": 0,
+"offRoad": 0,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 20,
+"bad": []
+},
+{
+"name": "under-7",
+"end": "arrived",
+"km": 1.4,
+"secs": 82.77,
+"wrongWay": 0,
+"offRoad": 0,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 2,
+"bad": []
+},
+{
+"name": "under-16",
+"end": "arrived",
+"km": 0.87,
+"secs": 56.77,
+"wrongWay": 0,
+"offRoad": 0,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 12,
+"bad": []
+},
+{
+"name": "under-20",
+"end": "arrived",
+"km": 0.45,
+"secs": 33.57,
+"wrongWay": 0,
+"offRoad": 3.1,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 21,
+"bad": [
+[
+"off road",
+74993,
+-41710,
+0.3,
+376623322
+],
+[
+"off road",
+74984,
+-41705,
+4,
+398705327
+]
+]
+},
+{
+"name": "under-9",
+"end": "arrived",
+"km": 2.04,
+"secs": 82.57,
+"wrongWay": 0,
+"offRoad": 0,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 31,
+"bad": []
+},
+{
+"name": "over-15",
+"end": "arrived",
+"km": 0.71,
+"secs": 51.77,
+"wrongWay": 0,
+"offRoad": 0,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 38,
+"bad": []
+},
+{
+"name": "ring-1-4",
+"end": "arrived",
+"km": 0.61,
+"secs": 58.77,
+"wrongWay": 0,
+"offRoad": 0,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 21,
+"bad": []
+},
+{
+"name": "ring-6-1",
+"end": "arrived",
+"km": 0.79,
+"secs": 78.37,
+"wrongWay": 0,
+"offRoad": 0,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 23,
+"bad": []
+},
+{
+"name": "ring-6-3",
+"end": "arrived",
+"km": 0.92,
+"secs": 100.77,
+"wrongWay": 0,
+"offRoad": 0,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 17,
+"bad": []
+},
+{
+"name": "long-5",
+"end": "arrived",
+"km": 7.86,
+"secs": 609.43,
+"wrongWay": 0,
+"offRoad": 5,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 35,
+"bad": [
+[
+"off road",
+70883,
+-41484,
+0.3,
+516493539
+],
+[
+"off road",
+71732,
+-41303,
+0.3,
+515704228
+]
+]
+},
+{
+"name": "long-14",
+"end": "arrived",
+"km": 10.84,
+"secs": 668.67,
+"wrongWay": 0,
+"offRoad": 2.07,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 40,
+"bad": [
+[
+"off road",
+70152,
+-39661,
+0.3,
+157489432
+],
+[
+"off road",
+70428,
+-39596,
+0.4,
+524706926
+],
+[
+"off road",
+69529,
+-38205,
+0.4,
+516493868
+]
+]
+},
+{
+"name": "long-7",
+"end": "arrived",
+"km": 12.73,
+"secs": 683.17,
+"wrongWay": 0,
+"offRoad": 0,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 37,
+"bad": []
+},
+{
+"name": "long-13",
+"end": "arrived",
+"km": 15.77,
+"secs": 905.07,
+"wrongWay": 0,
+"offRoad": 3.43,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 20,
+"bad": [
+[
+"off road",
+77983,
+-39503,
+0.3,
+902899000
+],
+[
+"off road",
+70438,
+-34499,
+0.6,
+376623420
+],
+[
+"off road",
+70436,
+-34486,
+0.3,
+376623422
+]
+]
+},
+{
+"name": "roam-3",
+"end": "drove on",
+"km": 10.02,
+"secs": 900.03,
+"wrongWay": 0,
+"offRoad": 11,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": null,
+"bad": [
+[
+"off road",
+65604,
+-33591,
+0.3,
+376641667
+],
+[
+"off road",
+65633,
+-33574,
+0.7,
+376641674
+],
+[
+"off road",
+67374,
+-32960,
+0.4,
+958724203
+],
+[
+"off road",
+66877,
+-32892,
+0.4,
+958723719
+],
+[
+"off road",
+67409,
+-32668,
+0.3,
+45850497
+],
+[
+"off road",
+68688,
+-32355,
+0.4,
+179245099
+],
+[
+"off road",
+68702,
+-32341,
+0.6,
+376778415
+],
+[
+"off road",
+68674,
+-32000,
+0.5,
+376778429
+],
+[
+"off road",
+68379,
+-31695,
+0.3,
+514356551
+],
+[
+"off road",
+68073,
+-30952,
+0.3,
+376623218
+]
+]
+},
+{
+"name": "under-2",
+"end": "arrived",
+"km": 0.97,
+"secs": 71.93,
+"wrongWay": 0,
+"offRoad": 0,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 30,
+"bad": []
+},
+{
+"name": "under-6b",
+"end": "arrived",
+"km": 0.95,
+"secs": 68.37,
+"wrongWay": 0,
+"offRoad": 26.27,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 13,
+"bad": [
+[
+"off road",
+69719,
+-38461,
+0.5,
+524511178
+],
+[
+"off road",
+69656,
+-38379,
+2.1,
+524809074
+],
+[
+"off road",
+69633,
+-38344,
+2.1,
+673456539
+]
+]
+},
+{
+"name": "under-18",
+"end": "arrived",
+"km": 0.87,
+"secs": 56.37,
+"wrongWay": 0,
+"offRoad": 0,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 12,
+"bad": []
+},
+{
+"name": "over-2b",
+"end": "arrived",
+"km": 0.63,
+"secs": 44.37,
+"wrongWay": 0,
+"offRoad": 0,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 28,
+"bad": []
+},
+{
+"name": "under-8",
+"end": "arrived",
+"km": 1.73,
+"secs": 70.77,
+"wrongWay": 0,
+"offRoad": 0,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 24,
+"bad": []
+},
+{
+"name": "over-18b",
+"end": "arrived",
+"km": 1.03,
+"secs": 74.37,
+"wrongWay": 0,
+"offRoad": 0,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 16,
+"bad": []
+},
+{
+"name": "under-21b",
+"end": "arrived",
+"km": 1.82,
+"secs": 110.53,
+"wrongWay": 0,
+"offRoad": 0,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 28,
+"bad": []
+},
+{
+"name": "over-14",
+"end": "arrived",
+"km": 1.02,
+"secs": 62.97,
+"wrongWay": 0,
+"offRoad": 0,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 18,
+"bad": []
+},
+{
+"name": "over-17",
+"end": "arrived",
+"km": 1.14,
+"secs": 81.17,
+"wrongWay": 0,
+"offRoad": 0,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 12,
+"bad": []
+},
+{
+"name": "ring-2-2",
+"end": "arrived",
+"km": 0.92,
+"secs": 106.37,
+"wrongWay": 0,
+"offRoad": 0,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 8,
+"bad": []
+},
+{
+"name": "ring-2-4",
+"end": "arrived",
+"km": 0.9,
+"secs": 125.97,
+"wrongWay": 0,
+"offRoad": 0,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 23,
+"bad": []
+},
+{
+"name": "ring-1-2",
+"end": "arrived",
+"km": 0.72,
+"secs": 65.77,
+"wrongWay": 0,
+"offRoad": 0,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 20,
+"bad": []
+}
+],
+"last_3_after_two_fixes": [
+{
+"name": "long-6",
+"end": "arrived",
+"km": 12.02,
+"secs": 742.67,
+"wrongWay": 0,
+"offRoad": 1.9,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 41,
+"bad": [
+[
+"off road",
+74010,
+-34089,
+0.4,
+524465883
+]
+]
+},
+{
+"name": "under-6b",
+"end": "arrived",
+"km": 0.96,
+"secs": 49.17,
+"wrongWay": 0,
+"offRoad": 2.57,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 10,
+"bad": [
+[
+"off road",
+69719,
+-38461,
+0.6,
+524511178
+]
+]
+},
+{
+"name": "long-4",
+"end": "arrived",
+"km": 9.93,
+"secs": 552.17,
+"wrongWay": 0,
+"offRoad": 2.83,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"left": 8,
+"bad": [
+[
+"off road",
+69719,
+-38461,
+0.7,
+524511178
+],
+[
+"off road",
+69529,
+-38205,
+0.5,
+516493868
+]
+]
+}
+],
+"bandar_trips_first_try": [
+{
+"name": "bsb-kb",
+"km": 0,
+"secs": 0,
+"end": "no way found",
+"wrongWay": 0,
+"offRoad": 0,
+"jumps": 0,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"bad": [],
+"max": 0,
+"up": 0,
+"down": 0,
+"rings": 0,
+"ways": 0,
+"planKm": null,
+"legs": 0
+},
+{
+"name": "bsb-bangar",
+"km": 0,
+"secs": 0,
+"end": "no way found",
+"wrongWay": 0,
+"offRoad": 0,
+"jumps": 0,
+"lvl": 0,
+"hits": 0,
+"crashes": 0,
+"bad": [],
+"max": 0,
+"up": 0,
+"down": 0,
+"rings": 0,
+"ways": 0,
+"planKm": null,
+"legs": 0
+}
+]
+}
