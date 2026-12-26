@@ -13,12 +13,15 @@ window.BejTown = (() => {
   P.keep = (x, y) => { x -= CX; y -= CY; return LAWN.some(r => x > r[0] && x < r[2] && y > r[1] && y < r[3]) || between(x, y); };
   P.join = N => { const old = N.paved; N.paved = (x, y) => old(x, y) || P.keep(x, y); };
 
-  // the mosque's lagoon (outline from the map): the height data runs over it as a smooth slope, so the ground is dug out below the water there, never within 12 m of a road, and the mosque's island is made level
+  // the mosque's lagoon (outline from the map): the height data runs over it as a smooth slope, so the ground is dug out below the water there, never at a height point that a road leans on, and the mosque's island is made level
   const POND = [[-304, 73], [-285, -18], [-293, -20], [-291, -43], [-314, -40], [-328, -34], [-347, -22], [-371, 3], [-388, 29], [-394, 45], [-399, 73], [-396, 96], [-390, 115], [-377, 139], [-362, 158], [-337, 175], [-305, 190], [-274, 194], [-253, 191], [-220, 181], [-199, 166], [-183, 148], [-174, 125], [-170, 111], [-170, 74], [-196, 69], [-204, 108], [-249, 97], [-247, 89]];
   const inPond = (x, y) => { let c = false; for (let i = 0, j = POND.length - 1; i < POND.length; j = i++) if ((POND[i][1] > y) !== (POND[j][1] > y) && x < (POND[j][0] - POND[i][0]) * (y - POND[i][1]) / (POND[j][1] - POND[i][1]) + POND[i][0]) c = !c; return c; };
-  P.dig = (T, segs, segDist) => { P.dug = 0; for (const t of T.map.values()) { const x0 = T.x0 + t.ti * T.span - CX, y0 = T.y0 + t.tj * T.span - CY; if (x0 > -150 || x0 + T.span < -410 || y0 > 210 || y0 + T.span < -60) continue;
+  P.dig = (T, segs, segDist) => { P.dug = 0;
+    // does a road (with its edge) pass through the four squares round this height point? Then moving the point would move the road
+    const leans = (x, y) => { for (const s of segs.near(CX + x, CY + y, 4)) { const m = T.step + s.w / 2 + 2, n = Math.ceil(Math.hypot(s.bx - s.ax, s.by - s.ay) / 2) + 1; for (let q = 0; q <= n; q++) if (Math.abs(s.ax + (s.bx - s.ax) * q / n - CX - x) < m && Math.abs(s.ay + (s.by - s.ay) * q / n - CY - y) < m) return true; } return false; };
+    for (const t of T.map.values()) { const x0 = T.x0 + t.ti * T.span - CX, y0 = T.y0 + t.tj * T.span - CY; if (x0 > -150 || x0 + T.span < -410 || y0 > 210 || y0 + T.span < -60) continue;
     for (let j = 0; j < T.N; j++) for (let i = 0; i < T.N; i++) { const x = x0 + i * T.step, y = y0 + j * T.step, u = (x + 247) * .973 + (y - 50) * .23, v = -(x + 247) * .23 + (y - 50) * .973, isle = Math.max(Math.abs(u) - 40, Math.abs(v + 4) - 34), wet = inPond(x, y); if (!wet && isle > 14) continue;
-      if ([...segs.near(CX + x, CY + y, 1)].some(s => segDist(s, CX + x, CY + y).d < s.w / 2 + 12)) continue; const k = j * T.N + i; if (wet) t.g[k] = Math.min(t.g[k], -.5); else { const f = Math.max(0, Math.min(1, 1 - isle / 14)); t.g[k] += (1.5 - t.g[k]) * f; } P.dug++; } } };
+      if (leans(x, y)) continue; const k = j * T.N + i; if (wet) t.g[k] = Math.min(t.g[k], -.5); else { const f = Math.max(0, Math.min(1, 1 - isle / 14)); t.g[k] += (1.5 - t.g[k]) * f; } P.dug++; } } };
 
   P.draw = ({ THREE, scene, H, L, texOf, cnv, chunks, onWater, segs, segDist }) => { const t0 = performance.now(), QP = Math.PI / 2, TAU = Math.PI * 2;
     const std = (c, o = {}) => new THREE.MeshStandardMaterial({ color: L(c), roughness: .75, envMapIntensity: .7, ...o });
@@ -103,7 +106,7 @@ window.BejTown = (() => {
       pic(16, 1.1, words('DEWAN BAHASA DAN PUSTAKA', '#dedbd0', '#4a3a2a'), -127, 10.4, -69.18); done(-105, -75); }
 
     // ---- the Yayasan complex: two long arcaded blocks that frame the view to the mosque, each with three taller parts under grey hipped roofs
-    { const a = .977, W = 0xe4e0d4, ROOF = 0x44494d; for (const [cx, cy, sg] of [[-66, 256, 1], [-132, 301, -1]]) { at(cx, cy, a); box(136, 15, 36, W, 0, -2, 0); arcades(136, 5.4, 36, 0, .2, 0, 4.2); for (let f = 0; f < 2; f++) for (const s of [-1, 1]) for (let i = 0; i < 32; i++) box(2.4, 2.2, .2, DARK, -66 + i * 4.25, 6.6 + f * 3.5, s * 18.05); box(137.4, .9, 37.4, 0xd0cbbd, 0, 5.6, 0); hip(134, 34, 5, ROOF, 0, 13, 0, .3);
+    { const a = .977, W = 0xe4e0d4, ROOF = 0x44494d; for (const [cx, cy, sg] of [[-66, 256, 1], [-132, 301, -1]]) { at(cx, cy, a); box(130, 15, 36, W, 0, -2, 0); arcades(130, 5.4, 36, 0, .2, 0, 4.2); for (let f = 0; f < 2; f++) for (const s of [-1, 1]) for (let i = 0; i < 30; i++) box(2.4, 2.2, .2, DARK, -61.6 + i * 4.25, 6.6 + f * 3.5, s * 18.05); box(131, .9, 37.4, 0xd0cbbd, 0, 5.6, 0); hip(128, 34, 5, ROOF, 0, 13, 0, .3);
         for (const u of [-48, 0, 48]) { const t = u ? 19 : 22; box(36, t, 41, W, u, -2, 0); arcades(36, 5.4, 41, u, .2, 0, 4.2); box(37.4, .9, 42.4, 0xd0cbbd, u, 5.6, 0); for (let f = 0; f < 3; f++) for (const s of [-1, 1]) { for (let i = 0; i < 8; i++) box(2.4, 2.2, .2, DARK, u - 15 + i * 4.25, 6.6 + f * 3.5, s * 20.55); for (let i = 0; i < 9; i++) if (u) box(.2, 2.2, 2.4, DARK, u + Math.sign(u) * 18.05, 6.6 + f * 3.5, -17 + i * 4.25); } box(37.6, .8, 42.6, 0xd0cbbd, u, t - 2, 0); hip(39, 44, 6.5, ROOF, u, t - 1.2, 0, .25); box(8, 3, 8, W, u, t + 3.6, 0); hip(10, 10, 3, ROOF, u, t + 6.6, 0); }
         pic(20, 1.7, words('YAYASAN COMPLEX', '#e4e0d4', '#1f3a5a'), 48, 15.2, sg > 0 ? -20.8 : 20.8, sg > 0 ? Math.PI : 0); }
       at(0, 0); done(-100, 280); }
@@ -114,7 +117,7 @@ window.BejTown = (() => {
       roof(24, 26, 6.4, 3.6); box(11, 2.6, 15, RED, 1, 9, 0); roof(15, 19, 11, 3); pic(9, 1.3, words('騰 雲 殿', '#7a1812', '#f0c94a'), -9.95, 4.9, 0, -QP); done(257, -20); }
 
     // ---- the clock at the crossing of Jalan Sultan and Jalan Elizabeth Dua, about 1959, Brunei's zero kilometre: a concrete tower with blue mosaic and a clock on each side
-    { const spots = [[144, -50], [146, -57], [140, -62], [148, -48], [126, -62]], ok = ([x, y]) => ![...segs.near(CX + x, CY + y, 2)].some(s => segDist(s, CX + x, CY + y).d < s.w / 2 + 2.6), s = spots.find(ok); P.clock = s || null;
+    { const spots = [[144, -50], [146, -57], [140, -62], [148, -48], [126, -62], [150, -64], [152, -46], [136, -66]], ok = ([x, y]) => ![...segs.near(CX + x, CY + y, 2)].some(s => segDist(s, CX + x, CY + y).d < s.w / 2 + 3.7), s = spots.find(ok); P.clock = s || null;
       if (s) { at(s[0], s[1], -.25); box(4.6, .5, 4.6, SHADE, 0, 0, 0); box(3.4, .5, 3.4, SHADE, 0, .5, 0); box(1.9, 10, 1.9, 0xd9d5c8, 0, 1, 0); for (const q of [0, 1, 2, 3]) { const r = q * QP; box(1, 7.6, .12, 0x2b5f9a, Math.sin(r) * .97, 1.6, Math.cos(r) * .97, r); pic(1.9, 1.9, (g, w) => { const c = w / 2; g.fillStyle = '#d9d5c8'; g.fillRect(0, 0, w, w); g.fillStyle = '#fbfaf5'; g.beginPath(); g.arc(c, c, c * .93, 0, 7); g.fill(); g.strokeStyle = '#15181c'; g.lineWidth = w * .04; g.stroke(); g.fillStyle = '#15181c'; for (let k = 0; k < 12; k++) { g.save(); g.translate(c, c); g.rotate(k * TAU / 12); g.fillRect(-w * .015, -c * .84, w * .03, w * .08); g.restore(); } g.lineCap = 'round'; g.lineWidth = w * .05; g.beginPath(); g.moveTo(c, c); g.lineTo(c + w * .16, c - w * .13); g.moveTo(c, c); g.lineTo(c - w * .2, c - w * .27); g.stroke(); }, Math.sin(r) * 1.24, 10.6, Math.cos(r) * 1.24, r, 64); } box(2.4, 2.3, 2.4, 0xd9d5c8, 0, 10.4, 0); box(3, .35, 3, 0xd9d5c8, 0, 12.7, 0); hip(2.6, 2.6, .8, 0x2b5f9a, 0, 13, 0); done(s[0], s[1]); } }
 
     // ---- the padang's two grandstands: steps of seats under a long roof
