@@ -327,6 +327,7 @@ body.ingarage .hud,body.ingarage #lp,body.ingarage #lookB,body.ingarage #rtbCard
   <button id="bRadio">Radio: <b>Off</b></button>
   <button id="bGear">Gears: <b>Automatic</b></button>
   <button id="bTrial">Time trial</button>
+  <button id="bAutoV">Auto drive: <b>Normal</b></button>
   <button id="bWipe">Wipers: <b>Auto</b></button>
   <button id="bGfx">Graphics: <b>High</b></button>
   <button id="bFull">Full screen</button>
@@ -1299,6 +1300,7 @@ for (const w of roads) if (w.t === 'P' && !isTrunk(w)) { for (let i = 1; i < w.p
     // shrubs and ferns along the road verges
     const bush = [], fern = []; seed = 515;
     for (const w of roads) { const step = w.t === 'R' ? 26 : 14; for (let i = 1; i < w.p.length; i++) { const [ax, ay] = w.p[i - 1], [bx, by] = w.p[i], len = Math.hypot(bx - ax, by - ay), ux = (bx - ax) / len, uy = (by - ay) / len; for (let s0 = rnd() * step; s0 < len; s0 += step * (.6 + rnd() * .8)) { const side = rnd() < .5 ? -1 : 1, off = (w.rw || RW[w.t]) / 2 + 2.2 + rnd() * 6, x = ax + ux * s0 - uy * off * side, y = ay + uy * s0 + ux * off * side; if (!clearSpot(x, y, 1.6, 1.5)) continue; if (rnd() < .45) bush.push([x, y, 2.2 + rnd() * 1.8]); else fern.push([x, y, .45 + rnd() * .35]); } } }
+    { const L = Object.values(SITE).flatMap(q => densify(q.lane, 3).map(p => siteW(q, p))); for (const A of [bush, fern]) for (let i = A.length - 1; i >= 0; i--) if (onSite(A[i][0], A[i][1], 1) || L.some(p => Math.hypot(p[0] - A[i][0], p[1] - A[i][1]) < 7)) A.splice(i, 1); } // none on a store's yard or driveway
     if (PLANTS.plants['banana-plant']) {
       const ban = [], bam = [], shr = [], mon = [], fer = []; seed = 616;
       for (const b of bush) { const v = rnd(); if (v < .5) ban.push([b[0], b[1], 2.6 + rnd() * 1.4]); else if (v < .65) bam.push([b[0], b[1], 5.5 + rnd() * 2]); else shr.push(b); }
@@ -2205,7 +2207,7 @@ function sigLight(j, h, t) { const a = ((h % Math.PI) + Math.PI) % Math.PI, d = 
   const T = (t + j.off) % 46, ph = j.two ? (grp ? (T + 23) % 46 : T) : T; return ph < 18 ? 'g' : ph < 21 ? 'y' : j.two ? 'r' : ph < 34 ? 'r' : 'g'; }
 // how far ahead to stop for a red light, or Infinity
 function sigStop(x, y, h, maxd) { if (!JCT.length) return Infinity; const t = performance.now() / 1000 - sigT0, fx = Math.cos(h), fy = Math.sin(h); let best = Infinity;
-  for (const j of jGrid.near(x, y, 1)) { if (j.dead) continue; const dx = j.x - x, dy = j.y - y, ah = dx * fx + dy * fy, lat = Math.abs(-dx * fy + dy * fx); if (ah < 0 || ah > maxd || lat > j.wid + 6) continue;
+  for (const j of jGrid.near(x, y, Math.max(1, Math.ceil(maxd / 120)))) { if (j.dead) continue; const dx = j.x - x, dy = j.y - y, ah = dx * fx + dy * fy, lat = Math.abs(-dx * fy + dy * fx); if (ah < 0 || ah > maxd || lat > j.wid + 6) continue;
     const d = ah - j.stop; if (d < -1) continue; const Lc = sigLight(j, h, t); if (Lc === 'g') continue; best = Math.min(best, Math.max(0, d)); }
   return best; }
 let sigUp = 0;
@@ -2441,6 +2443,12 @@ const BOARD = {}; // where the red name board stands, for the stores that have a
   // a drawing with nothing behind it
   const sticker = (w, h, draw) => { const [cw, ch] = px(w, h), t = tex(cw, ch, draw); return new THREE.MeshStandardMaterial({ map: t, transparent: true, depthWrite: false, emissive: L(0xffffff), emissiveMap: t, emissiveIntensity: .35, roughness: .6 }); };
   const zebra = () => tex(256, 256, (g, w, h) => { g.fillStyle = '#b23a3f'; g.fillRect(0, 0, w, h); g.fillStyle = '#4a4c50'; g.fillRect(0, 60, w, h - 120); g.fillStyle = '#f4f4f4'; for (let i = 0; i < 5; i++) g.fillRect(i * 52 + 12, 68, 28, h - 136); for (let i = 0; i < 3; i++) for (const y of [18, h - 44]) { g.beginPath(); g.moveTo(i * 86 + 28, y + 26); g.lineTo(i * 86 + 58, y + 26); g.lineTo(i * 86 + 43, y); g.fill(); } });
+  // where a driveway meets the public road: asphalt from (ox, oy) going (ux, uy), h0 wide to each side, that opens out and carries on until it is on the road all along its edge. top: the height of the yard it leaves
+  const mouth = (ox, oy, ux, uy, h0, top, flare = 4.5) => { const l = Math.hypot(ux, uy), n = 14, m = 14, P = [], I = [], E = []; ux /= l; uy /= l; const at = (s, t) => [ox + ux * s - uy * t, oy + uy * s + ux * t], on = (x, y) => { const q = nearest(segs, x, y, 1); return !!q && q.d < q.s.w / 2 - .25; }; let far = 0;
+    for (let j = 0; j <= m; j++) { const c = j / m * 2 - 1; let e = 1; for (; e < 26; e += .2) if (on(...at(e, c * (h0 + flare)))) break; if (e >= 26) { E.push(-1); continue; } E.push(e); far = Math.max(far, e); } if (!far) return; for (let j = 0; j <= m; j++) if (E[j] < 0) E[j] = far;
+    for (let i = 0; i <= n; i++) for (let j = 0; j <= m; j++) { const c = j / m * 2 - 1, k = i / n, [x, y] = at(E[j] * k, c * (h0 + flare * Math.pow(k, 2.6))), g0 = H(x, y) + .135; P.push(x, Math.max(g0, top + (g0 - top) * Math.min(1, E[j] * k / 4)), y); }
+    for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const q = i * (m + 1) + j; I.push(q, q + m + 1, q + 1, q + 1, q + m + 1, q + m + 2); } const A = [P[0], P[2]], B = [P[3], P[5]], C = [P[3 * (m + 1)], P[3 * (m + 1) + 2]]; if ((B[0] - A[0]) * (C[1] - A[1]) - (B[1] - A[1]) * (C[0] - A[0]) < 0) for (let q = 0; q < I.length; q += 3) { const t = I[q]; I[q] = I[q + 1]; I[q + 1] = t; }
+    meshFrom(P, I, roadMat, 7); MCDLOT.push({ x: ox, y: oy, ux, uy, s0: 0, s1: far, t: h0 + flare * .6 }); };
   for (const b of MCDB) { const g = new THREE.Group(), site = SITE[MCD.find(m => m[1] === b.mcd)[0]], y0 = H(b.x, b.y) + (site ? .05 : -.1) + (/Gadong/.test(b.mcd) ? .35 : 0); // Lambak stands on a slope: raised on a concrete base so no corner sinks or floats; Gadong is a little raised for the same reason
     // turn a frame so its +z faces the road; build in it with width W (along the road) and depth D
     const r = nearest(segs, b.x, b.y), toR = r ? Math.atan2(r.py - b.y, r.px - b.x) - b.a : 0, onU = !site && Math.abs(Math.cos(toR)) > Math.abs(Math.sin(toR)), sg = onU ? Math.sign(Math.cos(toR)) : Math.sign(Math.sin(toR));
@@ -2456,7 +2464,7 @@ const BOARD = {}; // where the red name board stands, for the stores that have a
         const lot = new THREE.Mesh(lg, lotM); lot.receiveShadow = true; scene.add(lot); };
       // a car park up to 22 m deep; where the road is further away, a driveway carries on to it
       const sL = Math.min(s1, F + 22);
-      if (s1 - s0 > 1.5) { pave(s0, sL, tw); if (s1 > sL + .5) pave(sL - .5, s1, 3.6);
+      if (s1 - s0 > 1.5) { pave(s0, sL, tw); if (s1 > sL + .5) { const sm = Math.max(sL - .5, s1 - 7), [mx, my] = px(sm - .3, 0); if (sm > sL) pave(sL - .5, sm, 3.6); mouth(mx, my, ux, uy, 3.6, Math.max(H(mx, my), y0 + .02) + .1); }
         // parking bays painted along both ends of the forecourt
         const lines = []; for (const side of /Gadong/.test(b.mcd) ? [] : [-1, 1]) for (let k = 0; k < 6; k++) { const tv = side * (tw - 1.2 - k * 2.6); if (Math.abs(tv) < tw - 9 && Math.abs(tv) > 3) continue; const sa = sL - 1.2, sb = Math.max(s0 + .5, sL - 6.2), [ax, ay] = px(sa, tv), [bx2, by2] = px(sb, tv); lines.push([ax, ay, bx2, by2]); }
         for (const [ax, ay, bx2, by2] of lines) { const m = new THREE.Mesh(new THREE.BoxGeometry(Math.hypot(bx2 - ax, by2 - ay), .02, .12), lotLineM), mx = (ax + bx2) / 2, my = (ay + by2) / 2; m.position.set(mx, Math.max(H(mx, my), y0 + .02) + .1, my); m.rotation.y = -Math.atan2(by2 - ay, bx2 - ax); scene.add(m); } } }
@@ -2484,7 +2492,7 @@ const BOARD = {}; // where the red name board stands, for the stores that have a
       Q.forEach((p, i) => { const a = Q[Math.max(0, i - 1)], e = Q[Math.min(Q.length - 1, i + 1)], l = Math.hypot(e[0] - a[0], e[1] - a[1]) || 1, nx = (e[1] - a[1]) / l * w / 2, nz = -(e[0] - a[0]) / l * w / 2; P.push(p[0] + nx, lift(p[0] + nx, p[1] + nz) + up, p[1] + nz, p[0] - nx, lift(p[0] - nx, p[1] - nz) + up, p[1] - nz); if (i) I.push(2 * i - 2, 2 * i - 1, 2 * i, 2 * i - 1, 2 * i + 1, 2 * i); });
       const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); lg.setIndex(I); lg.computeVertexNormals(); const o = new THREE.Mesh(lg, M(c, { roughness: .95, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 })); o.receiveShadow = true; f.add(o);
       for (let i = 1; i < L0.length; i++) { const a = siteW(site, L0[i - 1]), e = siteW(site, L0[i]), l = Math.hypot(e[0] - a[0], e[1] - a[1]) || 1; MCDLOT.push({ x: a[0], y: a[1], ux: (e[0] - a[0]) / l, uy: (e[1] - a[1]) / l, s0: 0, s1: l, t: w / 2 - .5 }); } };
-    const way = (key, w, c, m) => { strip(site.lane, w, c, .14); arrows(site.lane, m, (x, z, pw, pl, pm, a) => onRoad(x, z, -1) || paint(x, z, pw, pl, pm, a, lift(x, z) + .17)); };
+    const way = (key, w, c, m, L0 = site.lane) => { strip(L0, w, c, .14); arrows(L0, m, (x, z, pw, pl, pm, a) => onRoad(x, z, -1) || paint(x, z, pw, pl, pm, a, lift(x, z) + .17)); };
     const rail = (xa, xb, z, y) => { for (const h of [.45, .95]) box(xb - xa, .07, .07, snow, (xa + xb) / 2, y + h, z); const n = Math.round((xb - xa) / 2.6); for (let i = 0; i <= n; i++) box(.08, 1, .08, snow, xa + (xb - xa) * i / n, y + .5, z); };
     const bush = (x, z, r) => { const o = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 1), leafM); o.castShadow = true; return add(o, x, r * .75, z); };
     const palm = (x, z, h, k = 1) => { const t = new THREE.Mesh(new THREE.CylinderGeometry(.2 * k, .32 * k, h, 8), trunkM); t.castShadow = true; add(t, x, h / 2, z); const P = [], I = []; for (let i = 0; i < 15; i++) { const hi = i > 8 ? 1 : 0, a = hi ? i * 1.05 : i * .698, c = Math.cos(a), s = Math.sin(a), b = P.length / 3; (hi ? [[0, 0, .1], [.9, 1.3, .45], [1.9, 1.7, .4], [2.9, 1.1, .05]] : [[0, 0, .1], [1.3, .6, .55], [2.6, .1, .5], [3.5, -1.3, .05]]).forEach(([r, y, w]) => { P.push(c * r - s * w, y, s * r + c * w, c * r + s * w, y, s * r - c * w); }); for (let k = 0; k < 3; k++) I.push(b + k * 2, b + k * 2 + 1, b + k * 2 + 2, b + k * 2 + 1, b + k * 2 + 3, b + k * 2 + 2); }
@@ -2569,7 +2577,8 @@ const BOARD = {}; // where the red name board stands, for the stores that have a
       for (let i = 0; i < 7; i++) paint(2 + i * 2.5, 30.5, .13, 3.9, snow); for (let i = 0; i < 4; i++) paint(4 + i * 2.6, 18.6, .13, 3.4, snow); for (const s of [-1, 1]) { paint(-12.4, 27.4 + s * 1.9, 4, .14, yelM); paint(-12.4 + s * 2, 27.4, .14, 3.8, yelM); paint(-12.4, 27.4, .14, 5.4, yelM, s * .81); }
       box(9, .4, 1.6, M(0x3f5a2a), 5, .3, F + 1.6); kerb(9.4, 5, F + 2.6).position.y = .24; for (let i = 0; i < 7; i++) bush(1.2 + i * 1.25, F + 1.6, .5); box(1.3, .3, 11, M(0x4c6530), -12.6, .2, 35.6); for (const z of [31.5, 34, 36.5, 39]) bush(-12.6, z, .5); box(16.6, 1, 1, leafM, 9, .6, 33.4); box(5, .3, 3.2, M(0x5d7a3c), -2.2, .2, 33.4); for (let i = 0; i < 22; i++) box(1, .3, .3, i % 2 ? bandM : snow, -4.2 + i, .2, 35.1); for (let i = 0; i < 11; i++) for (const s of [-1, 1]) box(.3, .3, 1, i % 2 ? bandM : snow, -12.6 + s * .75, .2, 30.6 + i); box(20, .16, 2.4, M(0x5d7a3c), 6, .1, 41.9); for (let i = 0; i < 20; i++) box(1, .26, .3, i % 2 ? bandM : snow, -3.5 + i, .2, 40.7);
       const px = -2.4, pz = 33.4; box(.8, 14, .8, M(0x9ba0a5, { metalness: .4, roughness: .5 }), px, 7, pz); box(6.6, 1.9, 1.3, redM, px, 14.6, pz); face(5.4, 1.1, letters("McDonald's", 5.4, 1.1, '#ffc72c'), px, 14.6, pz + .67); box(6.2, 1.5, .7, bandM, px, 12.9, pz); face(4.4, 1.2, letters(JAWI, 4.4, 1.2, '#fff', true), px, 12.9, pz + .37); disc(1.1, .4, bandM, px + 1.6, 10.6, pz); face(1.8, .45, letters('McCafé', 1.8, .45), px + 1.6, 10.6, pz + .22); box(4, 6.4, .5, redM, px, 5.8, pz + .6); face(3, .8, letters(JAWI, 3, .8, '#fff', true), px, 8, pz + .87); face(2, .4, letters("McDonald's", 2, .4), px, 7.2, pz + .87);
-      way('mcdTilong', 4.6, 0xaca69a, yelM);
+      way('mcdTilong', 4.6, 0xaca69a, yelM, site.lane.filter(p => p[1] < 39.5)); // from there the mouths below carry on to the road
+      for (const [x, z, dx, dz] of [[-16, 38.6, -.12, 1], [19.4, 37.4, .5, 1]]) { const a = siteW(site, [x, z]), e = siteW(site, [x + dx, z + dz]); mouth(a[0], a[1], e[0] - a[0], e[1] - a[1], 2.5, y0 + .1); }
     } else if (/Gadong/.test(k)) {
       // Gadong: 36 m of a long white block; a wall with 14 round-topped openings stands in front of dark glass, a black Jawi band and the lit shopfront below
       const tile = (w, h) => pic(w, h, (g, X, Y, s) => { g.fillStyle = '#e6e2d8'; g.fillRect(0, 0, X, Y); g.strokeStyle = 'rgba(120,112,98,.28)'; g.lineWidth = 1; for (let x = 0; x < X; x += .4 * s) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, Y); g.stroke(); } for (let y = 0; y < Y; y += .4 * s) { g.beginPath(); g.moveTo(0, y); g.lineTo(X, y); g.stroke(); } });
@@ -2633,6 +2642,11 @@ const BOARD = {}; // where the red name board stands, for the stores that have a
 let route = null, routeDirty = true; document.body.classList.add('ingarage');
 // what's new: newest first; a dot shows on the front page until the latest one has been read
 const NEWS = [
+  { v: '2026-12-26k', date: '26 Dec 2026, night', title: 'Faster auto drive, clear store entrances', items: [
+    'Auto drive has a Fast choice: open the menu and tap Auto drive. It still slows down for bends, lights and other cars.',
+    'McDonald\'s Sg. Tilong, Airport Mall and Seria: the driveways now join the road properly.',
+    'The footpath bricks no longer cover Jalan Muara in front of Sg. Tilong.',
+    'In Bandar, auto drive without a destination keeps out of dead-end streets.'] },
   { v: '2026-12-26j', date: '26 Dec 2026, night', title: 'The panel names your area', items: [
     'The info panel now names the area you are in, not always Seria.',
     'Fixed with the new Bandar roads: Jalan Utama Mentiri and Jalan Penghubung Tanah Jambu no longer run into a cliff where they meet.'] },
@@ -3068,20 +3082,22 @@ function autoPilotCore(c, depth = 0) {
   if (R3 && r.r3 && depth < 3) { const p = R3.wander(r, AP.s, AP.dir); if (p) { p.free = true; AP.plan = p; AP.leg = 0; AP.r = p[0].r; AP.s = p[0].s0; AP.dir = p[0].dir; return autoPilotCore(c, depth + 1); } }
   if (st > r.len || st < 0) { const nx = apNext(); if (nx && depth < 2 && Math.abs((AP.dir > 0 ? r.len : 0) - AP.s) < 25) { AP.r = nx.r; AP.s = nx.s; AP.dir = nx.dir; return autoPilotCore(c, depth + 1); } if (Math.abs((AP.dir > 0 ? r.len : 0) - AP.s) < 6) { if (r.oneway) { const f = apFindFrom(r); if (f && depth < 2) { AP.r = f.r; AP.s = f.s; AP.dir = f.dir; return autoPilotCore(c, depth + 1); } if (Math.abs(S.v) < .4) { toast('Auto drive stopped at the end of this road'); setAuto(false, true); } return { gas: 0, brake: .6, steer: 0 }; } AP.dir = -AP.dir; uturn = true; } st = clamp(st, 0, r.len); }
   // driving free (no planned way): slow down before the end of the street for the turn onto the next one, which the bend check cannot see
-  AP.capV = Infinity; { const toEnd = AP.dir > 0 ? r.len - AP.s : AP.s; if (toEnd < 90) { if (AP.nxFor !== r || AP.nxDir !== AP.dir) { AP.nxFor = r; AP.nxDir = AP.dir; AP.nxC = apNext(); } const nq = AP.nxC; if (!nq && !r.oneway) { const vc = 3; AP.capV = Math.sqrt(vc * vc + 2 * 3.5 * Math.max(0, toEnd - 4)); } // a dead end: slow right down to turn round
+  AP.capV = Infinity; { const toEnd = AP.dir > 0 ? r.len - AP.s : AP.s; if (toEnd < (S.quick ? 200 : 90)) { if (AP.nxFor !== r || AP.nxDir !== AP.dir) { AP.nxFor = r; AP.nxDir = AP.dir; AP.nxC = apNext(); } const nq = AP.nxC; if (!nq && !r.oneway) { const vc = 3; AP.capV = Math.sqrt(vc * vc + 2 * 3.5 * Math.max(0, toEnd - 4)); } // a dead end: slow right down to turn round
       if (nq) { posOn(r, AP.dir > 0 ? r.len : 0, apQ); const h1 = AP.dir > 0 ? apQ.h : apQ.h + Math.PI; posOn(nq.r, clamp(nq.s + nq.dir * 8, 0, nq.r.len), apQ); const h2 = nq.dir > 0 ? apQ.h : apQ.h + Math.PI, dh = Math.abs(Math.atan2(Math.sin(h2 - h1), Math.cos(h2 - h1))); if (dh > .25) { const vc = Math.sqrt((r.w <= 8 ? 2.3 : 3.3) * 12 / dh); AP.capV = Math.sqrt(vc * vc + 2 * 3.5 * Math.max(0, toEnd - 4)); } } } }
   posOn(r, st, apP); const h = AP.dir > 0 ? apP.h : apP.h + Math.PI;
   return apSteer(c, r, h, (d, out) => { posOn(r, clamp(AP.s + AP.dir * d, 0, r.len), out); if (AP.dir < 0) out.h += Math.PI; return out; }, 5, uturn);
 }
-function apSteer(c, r, h, sample, kmax, uturn) { if (r.r3) R3.lane(AP, r); else if (!r.oneway) AP.lt = AP.arrive ? Math.max(r.w / 4, r.w / 2 - 2.1) : r.w / 4; else if (AP.lt > 2 || AP.lt < -3) AP.lt = 1.375; if (AP.lo === null) AP.lo = AP.lt; AP.lo += clamp(AP.lt - AP.lo, -1.15 / 60, 1.15 / 60) * (r.oneway ? 1 : 30); const lane = AP.lo;
+const quickP = { x: 0, y: 0, h: 0 };
+function apSteer(c, r, h, sample, kmax, uturn) { const v = Math.max(0, S.v); if (r.r3) R3.lane(AP, r); else if (!r.oneway) AP.lt = AP.arrive ? Math.max(r.w / 4, r.w / 2 - 2.1) : r.w / 4; else if (AP.lt > 2 || AP.lt < -3) AP.lt = 1.375; if (AP.lo === null) AP.lo = AP.lt; AP.lo += clamp(AP.lt - AP.lo, -1.15 / 60, 1.15 / 60) * (r.oneway ? 1 : 30); const lane = AP.lo;
   const tx = apP.x + Math.sin(h) * lane, ty = apP.y - Math.cos(h) * lane;
   const a0 = Math.atan2(ty - S.y, tx - S.x) - S.h, a = Math.atan2(Math.sin(a0), Math.cos(a0)), dist = Math.max(4, Math.hypot(tx - S.x, ty - S.y));
   // a target behind the car (sin near 0) would give no steer at all: turn fully toward it instead
   const want = Math.abs(a) > 1.3 ? Math.sign(a) * 9 : Math.atan(2 * (c.ax - c.rx) * Math.sin(a) / dist), maxS = c.steer / (1 + Math.abs(S.v) / (curWx > 1 ? 9 : 12));
   const open = r.r3 ? r.vopen : r.oneway ? 36.1 : r.speed >= 19 ? 22.2 : r.speed >= 16 ? 19.4 : r.speed >= 13 ? 16.7 : 12.5;
-  let vt = Math.min(open, c.vmax * .92), turn = 0;
+  let vt = Math.min(S.quick ? Math.min(50, open * (open < 13 ? 1.2 : 1.55)) : open, c.vmax * .92), turn = 0;
   for (let k = 1; k <= kmax * 2; k++) { sample(k * 6, apQ); const hk = apQ.h; turn = Math.max(turn, Math.abs(Math.atan2(Math.sin(hk - h), Math.cos(hk - h))) / Math.max(12, k * 6)); }
-  if (turn > 1e-3) vt = Math.min(vt, Math.sqrt((r.w <= 8 ? 2.3 : 3.3) / turn)); // narrow streets: slower into tight corners so the car stays on its side
+  if (turn > 1e-3) vt = Math.min(vt, Math.sqrt((r.w <= 8 ? 2.3 : S.quick && turn < .02 ? 5.5 : 3.3) / turn)); // narrow streets: slower into tight corners so the car stays on its side
+  if (S.quick) { const D = Math.min(420, v * v / 6 + 60), q = quickP, hs = []; for (let d = 12; d <= D; d += 12) { sample(d, q); hs.push(q.h); const n = hs.length, w = n > 2 ? 2 : 1; if (n < 2) continue; const dh = Math.abs(Math.atan2(Math.sin(q.h - hs[n - 1 - w]), Math.cos(q.h - hs[n - 1 - w]))), k = dh / (dh > .35 ? 12 : 12 * w); if (k > 1e-3) vt = Math.min(vt, Math.sqrt((r.w <= 8 ? 2.3 : k < .02 ? 5.5 : 3.3) / k + 6.5 * Math.max(0, d - 12 - 12 * w))); } } // fast: looks further ahead and brakes in time for the bend
   if (AP.capV < vt) vt = AP.capV; vt = Math.min(vt, siteCap());
   if (curWx > 1) vt *= .85;
   const fx = Math.cos(S.h), fy = Math.sin(S.h);
@@ -3103,14 +3119,14 @@ function apSteer(c, r, h, sample, kmax, uturn) { if (r.r3) R3.lane(AP, r); else 
     if (lanesTwo && same) { const closing = Math.max(0, (t.v || 0) - S.v);
       const busy = ah > -12 - closing * 3 && ah < 40 + Math.max(0, S.v - (t.v || 0)) * 2;
       if (Math.abs(lat - LR) < 1.7 && busy) rightClear = false;
-      if (Math.abs(lat - LL) < 1.7 && ah > -12 - closing * 3 && ah < 55) leftClear = false; } }
+      if (Math.abs(lat - LL) < 1.7 && ah > -12 - closing * 3 && ah < (S.quick ? 130 : 55)) leftClear = false; } }
   for (const p of PEDS) { if (!p.on || (R3 && Math.abs(R3.z) > 1.5)) continue; const dx = p.x - S.x, dy = p.y - S.y, ah = dx * fx + dy * fy, sl = dx * fy - dy * fx; if (ah > 0 && ah < 30 && Math.abs(sl) < 2.1) vt = Math.min(vt, Math.max(0, (ah - 6) * .55)); }
   // crossing paths: brake for any car (whatever road it's on) that will come within 3 m of us in the next 2.5 s
   { const mvx = Math.cos(S.h) * S.v, mvy = Math.sin(S.h) * S.v;
     for (const o of traffic) { if (o.under) continue; const px = o.x - S.x, py = o.y - S.y; if (px * px + py * py > 1800) continue; const ovx = Math.cos(o.h) * o.v, ovy = Math.sin(o.h) * o.v, rvx = ovx - mvx, rvy = ovy - mvy, rv2 = rvx * rvx + rvy * rvy; if (rv2 < .5) continue;
       const tc = -(px * rvx + py * rvy) / rv2; if (tc < 0 || tc > 2.5) continue; const mx = px + rvx * tc, my = py + rvy * tc; if (Math.hypot(mx, my) < 3.2 && px * Math.cos(S.h) + py * Math.sin(S.h) > -1) vt = Math.min(vt, Math.max(0, S.v - 9 * (2.6 - tc))); } }
   // red light ahead: stop at the line (on amber, only if there's room to stop)
-  { const sd = R3 && Math.abs(R3.z) > 2 ? 99 : sigStop(S.x, S.y, S.h, 90); if (sd < 90 && (sd > S.v * S.v / 8 - 1 || S.v < 4)) vt = Math.min(vt, Math.max(0, sd * .45)); }
+  { const sigD = S.quick ? Math.max(90, v * v / 6 + 20) : 90, sd = R3 && Math.abs(R3.z) > 2 ? 999 : sigStop(S.x, S.y, S.h, sigD); if (sd < sigD && (sd > S.v * S.v / (S.quick ? 13 : 8) - 1 || S.v < 4)) vt = Math.min(vt, Math.max(0, sd * .45), S.quick ? Math.sqrt(10 * Math.max(0, sd - 2)) : Infinity); }
   const want0 = vt;
   if (lead) { const gap = lead.ah - 4.8, rel = S.v - lead.v, desired = 6 + Math.max(0, S.v) * 1.8;
     // adaptive cruise: ease toward the lead car's speed, closing or opening the gap gently
@@ -3120,7 +3136,7 @@ function apSteer(c, r, h, sample, kmax, uturn) { if (r.r3) R3.lane(AP, r); else 
     if (lead.ah < 24) block = lead.t; }
   if (lanesTwo) { const inLeft = isL(), now = performance.now() / 1000;
     if (changing) { if ((isL() ? !leftClear : !rightClear) && Math.abs(AP.lo - AP.lt) > 1.2) AP.lt = isL() ? LR : LL; }
-    else if (now - (AP.lcAt || 0) > 3) {
+    else if (now - (AP.lcAt || 0) > (S.quick ? 1.5 : 3)) {
       if (inLeft && lead && lead.ah < 110 && lead.v < want0 - 1.2 && rightClear) { AP.lt = LR; AP.lcAt = now; }
       else if (!inLeft && leftClear && (!lead || lead.ah > 60 || lead.v > want0 - 1)) { AP.lt = LL; AP.lcAt = now; } } }
   AP.sig = changing ? (AP.lt > AP.lo ? 'L' : 'R') : '';
@@ -3191,6 +3207,8 @@ for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) $('lookB'
 const WIPE = ['Auto', 'On', 'Off'];
 function cycleWipe() { S.wipe = (S.wipe + 1) % 3; $('bWipe').innerHTML = 'Wipers: <b>' + WIPE[S.wipe] + '</b>'; toast('Wipers: ' + WIPE[S.wipe]); }
 $('bWipe').onclick = cycleWipe;
+const setQuick = on => { S.quick = !!on; $('bAutoV').innerHTML = 'Auto drive: <b>' + (S.quick ? 'Fast' : 'Normal') + '</b>'; };
+$('bAutoV').onclick = () => { setQuick(!S.quick); toast(S.quick ? 'Auto drive: fast. It still slows down for bends, lights and other cars' : 'Auto drive: normal speed'); };
 function toggleHud() { const h = document.body.classList.toggle('nohud'); closeSheet(); if (h && !MOBILE) toast('Press H to show the panel'); }
 $('bHud').onclick = toggleHud; $('hudBtn').onclick = toggleHud;
 function toggleFull() { closeSheet(); const d = document; if (d.fullscreenElement || d.webkitFullscreenElement) { (d.exitFullscreen || d.webkitExitFullscreen).call(d); return; } const el = d.documentElement, rq = el.requestFullscreen || el.webkitRequestFullscreen; if (!rq) { toast('Full screen is not available here. Add Bejaurr to your home screen instead.', 4); return; } Promise.resolve(rq.call(el, { navigationUI: 'hide' })).then(() => { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {}); }).catch(() => toast('Full screen was blocked by the browser.')); }
@@ -3520,7 +3538,7 @@ async function setGfx(level, manual) {
 $('bGfx').onclick = () => { setGfx(S.gfx ? 0 : 1, true); toast(S.gfx ? 'Fast graphics' : 'High graphics, with glow'); };
 
 // ---------- keep the drive between visits ----------
-const saveNow = () => { try { localStorage.setItem('bejaurr.save', JSON.stringify({ x: S.x, y: S.y, h: S.h, cam: S.cam, car: S.car, col: S.col, time: S.time, wx: S.wx, trip: S.trip, manual: S.manual, gfx: S.gfxSet ? S.gfx : -1, wipe: S.wipe, lights: S.lights | 0, route: S.route })); } catch (_) {} };
+const saveNow = () => { try { localStorage.setItem('bejaurr.save', JSON.stringify({ x: S.x, y: S.y, h: S.h, cam: S.cam, car: S.car, col: S.col, time: S.time, wx: S.wx, trip: S.trip, manual: S.manual, quick: S.quick, gfx: S.gfxSet ? S.gfx : -1, wipe: S.wipe, lights: S.lights | 0, route: S.route })); } catch (_) {} };
 setInterval(() => { if (running && !inGarage) saveNow(); }, 5000);
 addEventListener('pagehide', saveNow);
 
@@ -4178,7 +4196,7 @@ const boot = async d => {
   else goPlace('seria'); // first visit: start on a road, not on the grass at the map's origin
   if (d && d.route && !ROUTES.some(r => r.id === d.route && (r.soon || r.lock))) { S.route = d.route; pickRoute(S.route); } // a route that's closed or not downloaded goes back to Carry on
   if (d && d.lights) { S.lights = d.lights % 3; $('bLights').innerHTML = 'Headlights: <b>' + LIGHTS[S.lights] + '</b>'; }
-  if (d && d.manual) setManual(true); if (d && d.wipe) { S.wipe = d.wipe % 3; $('bWipe').innerHTML = 'Wipers: <b>' + WIPE[S.wipe] + '</b>'; } if (d && d.gfx >= 0 && d.gfx !== undefined) { S.gfx = d.gfx; S.gfxSet = true; }
+  if (d && d.manual) setManual(true); if (d && d.quick) setQuick(true); if (d && d.wipe) { S.wipe = d.wipe % 3; $('bWipe').innerHTML = 'Wipers: <b>' + WIPE[S.wipe] + '</b>'; } if (d && d.gfx >= 0 && d.gfx !== undefined) { S.gfx = d.gfx; S.gfxSet = true; }
   setGfx(S.gfx); setPlayerCar(); applyAtmos(); fetchWeather(); loadPhotoTextures().then(loadStrada); loadFacades(); camSnap = true; t0 = last = performance.now(); requestAnimationFrame(frame); $('go').disabled = false; stageAt(100, 'Ready'); $('next1').disabled = false; modesReady(); setTimeout(applyQuery, 0);
 };
 if (hot && hot.ready) hot.ready(boot); else boot(hot && hot.data || {});
