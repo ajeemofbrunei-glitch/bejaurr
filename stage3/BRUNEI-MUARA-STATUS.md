@@ -1,6 +1,6 @@
 # Bejaurr: rest of Brunei-Muara (Jerudong, Sengkurong, Kilanas, Lumapas, Pengkalan Batu)
 
-27 December 2026, Brunei time. **NOT live. On branch `brunei-muara`, built on the live game (ef9f889, with Tutong).** It goes live only on the owner's yes.
+27 December 2026, Brunei time. **LIVE since 27 December 2026, 06:09 Brunei time: `main` f3cb2ad, on the owner's yes.** The version before is 135df5f.
 
 ## Files
 `data-brunei-topology.js` (3,396 roads, 23,911 points, 50 turn rules), `data-brunei-heights.js`, `data-brunei-ground.js`, `data-brunei-land.js`; the area's edge in `roads3-game.js`; the switch `brunei` in `index.html`.

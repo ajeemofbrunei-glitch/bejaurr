@@ -1,6 +1,6 @@
 # Bejaurr: Temburong (Bangar, Puni, Labu, Batang Duri)
 
-27 December 2026, Brunei time. **NOT live. On branch `temburong`, which is built on `brunei-muara`.** It goes live after Brunei-Muara or together with it, and only on the owner's yes.
+27 December 2026, Brunei time. **LIVE since 27 December 2026, 06:09 Brunei time: `main` f3cb2ad, on the owner's yes.** The version before is 135df5f.
 
 ## Files
 `data-temburong-topology.js` (418 roads, 6,589 points, 11 turn rules), `data-temburong-heights.js`, `data-temburong-ground.js`, `data-temburong-land.js`; the area's edge in `roads3-game.js`; the switch `temburong` in `index.html`.
