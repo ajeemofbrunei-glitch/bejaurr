@@ -2510,7 +2510,8 @@ const NEWS = [
     'Fixed: at the Temburong end, the road no longer drops at the end of the bridge.',
     'Walkie-talkie: if yours is off when a friend talks, you now see who is talking and a reminder to turn it on. When you talk and nobody else has it on, it tells you.',
     'Walkie-talkie: without the microphone allowed you can still listen to the convoy.',
-    'The name button now hides only your own name bubble. Other players\' names always show.'] },
+    'The name button now hides only your own name bubble. Other players\' names always show.',
+    'Walkie-talkie: when phones can\'t link directly, the voice now streams through the game server in short pieces, so it comes much sooner.'] },
   { v: '2026-12-26e', date: '26 Dec 2026, afternoon', title: 'Better auto drive', items: [
     'Auto drive now takes you all the way: it slows down, pulls over and stops at the end of a trip instead of driving past.',
     'It no longer gets lost in the middle of the road: if it leaves its road it finds it again and plans the way again, and the map directions come back.',
@@ -3740,15 +3741,32 @@ const MP = (() => {
     const recType = () => window.MediaRecorder && ['audio/webm;codecs=opus', 'audio/ogg;codecs=opus', 'audio/mp4'].find(t => MediaRecorder.isTypeSupported(t));
     function sendClip(b, mt) { const fr = new FileReader(); fr.onload = () => { const all = String(fr.result).split(',')[1] || '', id = ++seq, n = Math.ceil(all.length / 9000);
         for (let k = 0; k < n; k++) sig('*', { a: all.slice(k * 9000, (k + 1) * 9000), i: id, p: k, n, m: mt }); relayTx++; }; fr.readAsDataURL(b); }
+    // server path, streamed: the microphone is sent in fifth-of-a-second pieces of 8 kHz mu-law sound as it is spoken, and played on arrival a little ahead,
+    // so the voice comes about 0.4 s late instead of after each 1.5 s recording. A piece that comes too late is dropped, so the delay never grows during a long talk.
+    let ac = null, tap = null, buf = [], acc = 0, sq = 0, aheadMax = 0, noStream = false; const rxT = [], ahead = new Map(); /* rxT: when each received piece starts playing (for the delay check); ahead: where each talker's sound is booked up to */
+    const actx = () => { if (!ac) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return null; try { ac = new A(); } catch (_) { return null; } } if (ac.state === 'suspended') ac.resume().catch(() => {}); return ac; };
+    const MU = (() => { const t = new Float32Array(256); for (let i = 0; i < 256; i++) { const u = ~i & 255, sg = u & 128, e = (u >> 4) & 7, m = u & 15, v = (((m << 3) + 132) << e) - 132; t[i] = (sg ? -v : v) / 32768; } return t; })();
+    const enc = x => { let v = Math.max(-1, Math.min(1, x)) * 32635, sg = 0; if (v < 0) { v = -v; sg = 128; } v += 132; let e = 7; for (let m = 0x4000; (v & m) === 0 && e > 0; m >>= 1) e--; return ~(sg | (e << 4) | ((v >> (e + 3)) & 15)) & 255; };
+    function streamOn() { const c = actx(); if (!c || !c.createScriptProcessor || !mic) return false; if (tap) return true;
+      const src = c.createMediaStreamSource(mic), sp = c.createScriptProcessor(2048, 1, 1), step = c.sampleRate / 8000, mute = c.createGain(); mute.gain.value = 0;
+      sp.onaudioprocess = e => { if (!talking || !needRelay()) { buf = []; acc = 0; return; } const d = e.inputBuffer.getChannelData(0);
+        for (let i = 0; i < d.length; i++) { acc += 1; if (acc >= step) { acc -= step; buf.push(enc(d[i])); } }
+        while (buf.length >= 1600) { const piece = buf.splice(0, 1600); let b = ''; for (const x of piece) b += String.fromCharCode(x); sig('*', { a: btoa(b), i: ++seq, p: 0, n: 1, m: 'pcmu', s: ++sq }); relayTx++; } };
+      src.connect(sp); sp.connect(mute); mute.connect(c.destination); tap = { src, sp, mute }; return true; }
+    function streamOff() { if (!tap) return; try { tap.src.disconnect(); tap.sp.disconnect(); tap.mute.disconnect(); } catch (_) {} tap.sp.onaudioprocess = null; tap = null; buf = []; acc = 0; }
+    function gotPiece(n, d) { const c = actx(); if (!c) return; let bin; try { bin = atob(d.a); } catch (_) { return; } if (!bin.length || bin.length > 4000) return;
+      const ab = c.createBuffer(1, bin.length, 8000), ch = ab.getChannelData(0); for (let i = 0; i < bin.length; i++) ch[i] = MU[bin.charCodeAt(i)];
+      const now = c.currentTime; let t = ahead.get(n) || 0; if (t < now) t = now + .12; else if (t > now + .6) return; // behind by more than 0.6 s: drop this piece
+      const s0 = c.createBufferSource(); s0.buffer = ab; s0.connect(c.destination); s0.start(t); ahead.set(n, t + ab.duration); relayRx++; rxT.push(Date.now() + (t - now) * 1000); if (rxT.length > 400) rxT.shift(); aheadMax = Math.max(aheadMax, t - now); talkers.set(n, performance.now()); who(); }
     function recClip() { const mt = recType(); if (!talking || !mic || !mt) return; let r; try { r = new MediaRecorder(new MediaStream(mic.getAudioTracks()), { mimeType: mt, audioBitsPerSecond: 24000 }); } catch (_) { return; }
       const parts = []; r.ondataavailable = e => { if (e.data && e.data.size) parts.push(e.data); }; r.onstop = () => { const b = new Blob(parts, { type: mt }); if (b.size > 300) sendClip(b, mt); };
       rec = r; r.start(); setTimeout(() => { if (r.state !== 'inactive') try { r.stop(); } catch (_) {} if (rec === r) { rec = null; if (talking && needRelay()) recClip(); } }, 1500); }
     function playNext(n) { const q = playQ.get(n); if (!q || q.busy || !q.list.length) return; q.busy = true; const url = URL.createObjectURL(q.list.shift()), a = new Audio(url); a.playsInline = true;
       const done = () => { URL.revokeObjectURL(url); q.busy = false; playNext(n); }; a.onended = done; a.onerror = done; a.play().catch(done); talkers.set(n, performance.now()); who(); }
-    function gotClip(n, d) { if (linked(n) && !force) return; const key = n + ':' + d.i; let c = asm.get(key); if (!c) { c = { parts: [], got: 0, t: performance.now() }; asm.set(key, c); }
+    function gotClip(n, d) { if (linked(n) && !force) return; if (d.m === 'pcmu') { gotPiece(n, d); return; } const key = n + ':' + d.i; let c = asm.get(key); if (!c) { c = { parts: [], got: 0, t: performance.now() }; asm.set(key, c); }
       if (typeof d.a !== 'string' || !(d.n > 0 && d.n < 12) || c.parts[d.p] !== undefined) return; c.parts[d.p] = d.a; c.got++; if (c.got < d.n) return; asm.delete(key);
       for (const [k2, c2] of asm) if (performance.now() - c2.t > 15000) asm.delete(k2);
-      try { const bin = atob(c.parts.join('')), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); if (!playQ.has(n)) playQ.set(n, { list: [], busy: false }); const q = playQ.get(n); if (q.list.length > 8) q.list.shift(); q.list.push(new Blob([u], { type: String(d.m || 'audio/webm').slice(0, 40) })); relayRx++; playNext(n); } catch (_) {} }
+      try { const bin = atob(c.parts.join('')), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); if (!playQ.has(n)) playQ.set(n, { list: [], busy: false }); const q = playQ.get(n); if (q.list.length > 8) q.list.shift(); q.list.push(new Blob([u], { type: String(d.m || 'audio/webm').slice(0, 40) })); rxT.push(Date.now()); relayRx++; playNext(n); } catch (_) {} }
     const members = () => { const cv = FR.convoy(); return cv ? cv.members.filter(m => !m.waiting && m.name !== st.name).map(m => m.name) : null; };
     const sig = (to, d) => { if (ws && ws.readyState === 1) ws.send(JSON.stringify({ t: 'v', to, d })); };
     const polite = n => String(st.name).toLowerCase() > String(n).toLowerCase();
@@ -3775,12 +3793,12 @@ const MP = (() => {
     function who() { const names = [...talkers.keys()]; $('talkWho').hidden = !names.length; $('talkWho').textContent = names.length ? names.join(', ') + (names.length > 1 ? ' are' : ' is') + ' talking' : ''; }
     function talk(v) { if (!on || !mic || talking === v) return; talking = v; for (const t of mic.getAudioTracks()) t.enabled = v; $('talk').classList.toggle('on', v); sig('*', { k: v ? 1 : 0 });
       if (v) { const mem = members() || [], hear = mem.filter(n => voiceOn.has(n) && performance.now() - voiceOn.get(n) < 30000); if (mem.length && !hear.length) toast('Nobody else in the convoy has the walkie-talkie on yet, so nobody hears you. They can turn it on in Convoy.', 4); }
-      if (v && needRelay()) { if (!toldRelay && !force) { toldRelay = true; toast('Voice is going through the game server, so it comes a second late.', 3.5); } recClip(); } else if (!v && rec) { const r = rec; rec = null; setTimeout(() => { if (r.state !== 'inactive') try { r.stop(); } catch (_) {} }, 250); } }
+      if (v && needRelay()) { if (noStream || !streamOn()) { if (!toldRelay && !force) { toldRelay = true; toast('Voice is going through the game server, so it comes a second late.', 3.5); } recClip(); } } else if (!v && rec) { const r = rec; rec = null; setTimeout(() => { if (r.state !== 'inactive') try { r.stop(); } catch (_) {} }, 250); } }
     async function start() { if (on) return true; if (!navigator.mediaDevices || !window.RTCPeerConnection) { toast('Voice doesn\'t work in this browser.', 3); return false; }
       try { mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); }
       catch (_) { mic = null; toast('The microphone isn\'t allowed, so you can hear the convoy but not talk. Allow it for this site in your browser settings to talk.', 5); }
-      if (mic) for (const t of mic.getAudioTracks()) t.enabled = false; on = true; chkT = 0; hiT = performance.now(); tick(); sig('*', { hi: 1 }); return true; }
-    function stop() { talk(false); sig('*', { off: 1 }); on = false; for (const n of [...peers.keys()]) drop(n); if (mic) mic.getTracks().forEach(t => t.stop()); mic = null; talkers.clear(); who(); $('talk').hidden = true; }
+      if (mic) for (const t of mic.getAudioTracks()) t.enabled = false; actx(); on = true; chkT = 0; hiT = performance.now(); tick(); sig('*', { hi: 1 }); return true; }
+    function stop() { talk(false); streamOff(); sig('*', { off: 1 }); on = false; for (const n of [...peers.keys()]) drop(n); if (mic) mic.getTracks().forEach(t => t.stop()); mic = null; talkers.clear(); who(); $('talk').hidden = true; }
     function tick() { const now = performance.now(); $('talk').hidden = !on || !mic || inGarage || !(ws && ws.readyState === 1);
       if (on && now - hiT > 10000) { hiT = now; sig('*', { on: 1 }); } // tell the convoy every 10 s that this walkie-talkie is on
       for (const [n, t] of talkers) if (now - t > 30000) { talkers.delete(n); who(); }
@@ -3796,7 +3814,7 @@ const MP = (() => {
     addEventListener('keydown', e => { if (e.code === 'KeyV' && !e.repeat && !(e.target && /INPUT|TEXTAREA/.test(e.target.tagName))) talk(true); });
     addEventListener('keyup', e => { if (e.code === 'KeyV') talk(false); });
     addEventListener('visibilitychange', () => { if (document.hidden) talk(false); });
-    return { got, tick, start, stop, talk, on: () => on, relay: v => { force = !!v; }, relayStats: () => ({ tx: relayTx, rx: relayRx }), state: () => ({ on, talking, peers: [...peers.values()].map(p => ({ n: p.n, st: p.pc.connectionState, sg: p.pc.signalingState, ice: p.pc.iceConnectionState, rx: !!(p.audio && p.audio.srcObject) })), who: $('talkWho').textContent }), stats: async n => { const p = peers.get(n); if (!p) return 0; let b = 0; (await p.pc.getStats()).forEach(r => { if (r.type === 'inbound-rtp' && r.kind === 'audio') b += r.bytesReceived || 0; }); return b; } };
+    return { got, tick, start, stop, talk, on: () => on, relay: v => { force = !!v; }, clipsOnly: v => { noStream = !!v; }, relayStats: () => ({ tx: relayTx, rx: relayRx, rxT: rxT.slice(), aheadMax, stream: !!tap }), state: () => ({ on, talking, peers: [...peers.values()].map(p => ({ n: p.n, st: p.pc.connectionState, sg: p.pc.signalingState, ice: p.pc.iceConnectionState, rx: !!(p.audio && p.audio.srcObject) })), who: $('talkWho').textContent }), stats: async n => { const p = peers.get(n); if (!p) return 0; let b = 0; (await p.pc.getStats()).forEach(r => { if (r.type === 'inbound-rtp' && r.kind === 'audio') b += r.bytesReceived || 0; }); return b; } };
   })();
   const FR = (() => {
     let data = { friends: [], incoming: [], outgoing: [], convoy: null, invites: [] }, busy = false, lastT = 0, wasOn = new Set(), first = true;
