@@ -550,7 +550,10 @@ const CW = coast[coast.length - 1], seaPoly = coast.concat([[CW[0] - 6000, CW[1]
 // the play area, from the map data
 const WB = (() => { let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const w of WAYS) if (w.t !== 'C') for (const [x, y] of w.p) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } return { x0, x1, y0, y1 }; })();
 const coastY = x => { if (x >= coast[0][0]) return coast[0][1]; for (let i = 1; i < coast.length; i++) { const a = coast[i - 1], b = coast[i]; if (x >= b[0]) return a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]); } return coast[coast.length - 1][1]; };
-const inPoly = (x, y, P) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const a = P[i], b = P[j]; if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
+// the sides of a big shape sorted into 64 m strips, so that a test looks only at the sides near its own height on the map
+const polyStrips = P => { const M = new Map(); for (let i = 0, j = P.length - 1; i < P.length; j = i++) for (let k = Math.floor(Math.min(P[i][1], P[j][1]) / 64); k <= Math.floor(Math.max(P[i][1], P[j][1]) / 64); k++) { const a = M.get(k); a ? a.push(i) : M.set(k, [i]); } return P.strips = M; };
+const inPoly = (x, y, P) => { let c = false; if (P.length > 24) { const L = (P.strips || polyStrips(P)).get(Math.floor(y / 64)); if (L) for (const i of L) { const a = P[i], b = P[i ? i - 1 : P.length - 1]; if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; }
+  for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const a = P[i], b = P[j]; if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
 
 class Grid {
   constructor(cell) { this.c = cell; this.m = new Map(); }
@@ -566,7 +569,7 @@ const onOtherRoad = (x, y, w, m) => { for (const sg of segs.near(x, y, 1)) { if 
 const onRoadAny = (x, y, w, m) => { for (const sg of segs.near(x, y, 1)) { if (sg.wid === w) continue; if (segDist(sg, x, y).d < sg.w / 2 + m) return true; } return false; };
 for (const p of rivers) for (let i = 1; i < p.length; i++) { const [ax, ay] = p[i - 1], [bx, by] = p[i]; wsegs.add({ ax, ay, bx, by, w: 16 }, Math.min(ax, bx) - 16, Math.min(ay, by) - 16, Math.max(ax, bx) + 16, Math.max(ay, by) + 16); }
 const segDist = (s, x, y) => { const dx = s.bx - s.ax, dy = s.by - s.ay, l2 = dx * dx + dy * dy || 1; const t = clamp(((x - s.ax) * dx + (y - s.ay) * dy) / l2, 0, 1); const px = s.ax + dx * t, py = s.ay + dy * t; return { d: Math.hypot(x - px, y - py), px, py, t }; };
-const nearest = (g, x, y, r = 1) => { let best = null; for (const s of g.near(x, y, r)) { const q = segDist(s, x, y); if (!best || q.d - s.w / 2 < best.d - best.s.w / 2) best = Object.assign(q, { s }); } return best; };
+const nearest = (g, x, y, r = 1) => { let best = null; const c = g.c, i0 = Math.floor(x / c), j0 = Math.floor(y / c); for (let i = i0 - r; i <= i0 + r; i++) for (let j = j0 - r; j <= j0 + r; j++) { const L = g.m.get(g.key(i, j)); if (L) for (const s of L) { const q = segDist(s, x, y); if (!best || q.d - s.w / 2 < best.d - best.s.w / 2) { q.s = s; best = q; } } } return best; };
 // ---------- bridges, from the map's bridge tags ----------
 // a side road that goes over the highway is lifted onto a deck (6.8 m up, with ramps either side);
 // a side road that passes under a highway bridge stops at the edge of the highway instead of crossing it flat
