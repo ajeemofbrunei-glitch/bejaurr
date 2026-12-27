@@ -574,7 +574,14 @@ window.BEJ_FILES = /*files*/
 "data-tutong-land.js":"a8921f763758",
 "data-tutong-topology.js":"23153e21c924",
 "find-game.js":"201712f24aae",
-"home-search.js":"53d915d036ea",
+"home-search.js":"34ed328c2112",
+"houses.js":"c2fa7c728da8",
+"houses/bandar.bin":"6985c013d84e",
+"houses/jerudong.bin":"05b1e1aef7f6",
+"houses/kb.bin":"9c072dc000bd",
+"houses/seria.bin":"aa09bd7de17f",
+"houses/temburong.bin":"91122bef051a",
+"houses/tutong.bin":"fbafdfc064b1",
 "places-coast.js":"d25f447cf3c1",
 "places-game.js":"39b34e4d4543",
 "places-park.js":"2a017a575487",
@@ -752,6 +759,12 @@ let POSTS = null; // the posts, or null: then every line about them is passed ov
 { const ask = (new URLSearchParams(location.search).get('posts') || '').split(','), on = Object.keys(POSTS_ON).filter(k => !ask.includes('off') && (POSTS_ON[k] || ask.includes(k) || ask.includes('all')) && PK.ok(POSTS_PACK[k]) && (k !== 'tujoh' || ROADS3.tujoh));
   if (on.length) { const js = u => new Promise((ok, no) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = () => no(new Error(u + ' did not load')); document.head.appendChild(s); });
     try { await Promise.all([...(NEARB ? [] : ['places-game.js']), 'posts-game.js', ...on.map(k => 'posts/' + k + '.js')].map(js)); const N = NEARB || window.BejPlaces; N.names = [...(NEARB ? NEARB.names : []), ...on.map(k => 'post_' + k)]; NEARB = N; POSTS = window.BejPosts; POSTS.names = on; } catch (e) { POSTS = null; console.warn('posts stay off:', e.message); } } }
+// ---------- the real houses of the housing areas (houses.js, houses/<area>.bin): on since the owner's yes of 27 December 2026 ----------
+// ?houses=off shows none, for comparing; to take them out for everyone: HOUSES_ON = false. They are cut clear of the new roads, so they stay out if any of those is switched off. Each needs its area's download, like the other buildings there.
+const HOUSES_ON = true, HOUSES_AREAS = ['seria', 'kb', 'tutong', 'jerudong', 'bandar', 'temburong'];
+let HOUSES = null; // the houses, or null: then every line about them is passed over
+{ const ask = new URLSearchParams(location.search).get('houses'), on = HOUSES_AREAS.filter(k => PK.ok(k));
+  if (ask !== 'off' && (HOUSES_ON || ask === '1') && R3 && Object.values(ROADS3).every(Boolean) && on.length) try { await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'houses.js'; s.onload = ok; s.onerror = () => no(new Error('houses.js did not load')); document.head.appendChild(s); }); HOUSES = await window.BejHouses.load(on); } catch (e) { HOUSES = null; console.warn('houses stay off:', e.message); } }
 const roads = WAYS.filter(w => (w.rw || RW[w.t]));
 const meanY = p => p.reduce((a, q) => a + q[1], 0) / p.length;
 const isTrunk = w => NAMED ? w.trunk : w.t === 'P' && Math.min(...w.p.map(q => q[1])) > -50 && Math.min(...w.p.map(q => q[0])) > 800;
@@ -949,6 +962,7 @@ if (NEARB) NEARB.swap({ boxes, bgrid, segs, segDist, names: NEARB.names }); // t
 const nearBuilding = (x, y, pad) => { for (const b of bgrid.near(x, y)) if (inBox(b, x, y, pad)) return true; return false; };
 const onWater = (x, y) => { if (y < coastY(x) + 8) return true; for (const P of waterPolys) if (x >= P.bb[0] && x <= P.bb[2] && y >= P.bb[1] && y <= P.bb[3] && inPoly(x, y, P)) return true; const r = nearest(wsegs, x, y); return !!(r && r.d < 12); };
 const clearSpot = (x, y, road, bpad) => { if (onWater(x, y) || (NEARB && (NEARB.paved(x, y) || NEARB.park && NEARB.park.keep(x, y)))) return false; const r = nearest(segs, x, y); if (r && r.d < r.s.w / 2 + road) return false; return !nearBuilding(x, y, bpad); };
+if (HOUSES) HOUSES.join({ boxes, bgrid, places: NEARB ? NEARB.names.map(k => (window.BEJ_PLACES || {})[k]).filter(Boolean) : [], blocked: (x, y) => onSite(x, y, 6) || onWater(x, y) || !!(NEARB && (NEARB.paved(x, y) || NEARB.park && NEARB.park.keep(x, y))) }); // stores, landmarks and places with their own models keep theirs
 
 $('lfill').style.width = '15%'; $('load').textContent = 'Reading the hills…'; await new Promise(r => setTimeout(r, 0));
 // ---------- terrain (AWS Terrain Tiles, smoothed; flat if the file is missing) ----------
@@ -1246,7 +1260,7 @@ roadMat.onBeforeCompile = sh => {
     .replace('#include <map_fragment>', '#include <map_fragment>\n  float pud = smoothstep(.5, .6, texture2D(tPud, vWP.xz / 11.).r) * uWet;\n  diffuseColor.rgb *= mix(1., .6, uWet); diffuseColor.rgb *= mix(1., .45, pud);')
     .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n  roughnessFactor = mix(roughnessFactor, .34, uWet); roughnessFactor = mix(roughnessFactor, .025, pud);');
 };
-const townAt = (x, y) => { let n = 0; for (const b of bgrid.near(x, y, 1)) if (Math.hypot(b.x - x, b.y - y) < 70 && ++n >= 3) return true; return false; };
+const townAt = (x, y) => { let n = 0; for (const b of bgrid.near(x, y, 1)) if (b.nb !== 'house' && Math.hypot(b.x - x, b.y - y) < 70 && ++n >= 3) return true; return false; };
 { const P = [], I = [], kerbMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .9 });
   kerbMat.onBeforeCompile = sh => { sh.vertexShader = 'varying vec3 vKW;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vKW = (modelMatrix * vec4(transformed, 1.)).xyz;'); sh.fragmentShader = 'varying vec3 vKW;\n' + sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n  float kc = mod(floor(vKW.x * .9) + floor(vKW.z * .9), 2.);\n  diffuseColor.rgb *= mix(vec3(.82, .82, .8), vec3(.05, .055, .06), kc);'); };
   for (const w of roads) if (!isTrunk(w) && w.t !== 'R') { const pts = densify(w.p, 6); let run = []; const flush = () => { if (run.length > 1) edges(run, w.rw || RW[w.t], -.3, .45, (x, z) => H(x, z) + RY[w.t] - .02 + (w.lift ? liftOf(w, x, z) : 0), P, I); run = []; }; for (let i = 0; i < pts.length; i++) { if (townAt(pts[i][0], pts[i][1]) && !(w.r3 && R3.raised(w, pts[i][0], pts[i][1]))) run.push(pts[i]); else { if (run.length) run.push(pts[i]); flush(); } } flush(); }
@@ -1604,6 +1618,7 @@ const domes = [], pillars = [], fences = [], stilts = [], arcades = [], stPorch 
     pillars.forEach(([x, y, h0, h1], i) => { m.compose(V(x, h0, y), new THREE.Quaternion(), V(1, h1 - h0, 1)); im.setMatrixAt(i, m); }); im.frustumCulled = false; scene.add(im); }
 }
 
+if (HOUSES) HOUSES.start({ THREE, scene, H, L, wallMat, like: roofMat }); // drawn near the car only, by HOUSES.follow
 if (NEARB) NEARB.draw({ THREE, scene, H, L, texOf, cnv, wallMat, chunks: bldChunks });
 if (NEARB && NEARB.town) try { NEARB.town.draw({ THREE, scene, H, L, texOf, cnv, chunks: bldChunks, onWater, segs, segDist }); } catch (e) { console.warn('places: town landmarks not drawn:', e.message); } // Bandar's town centre landmarks
 if (NEARB && NEARB.towns) try { NEARB.towns.draw({ THREE, scene, H, L, texOf, cnv, chunks: bldChunks, onWater, segs, segDist }); } catch (e) { console.warn('places: town mosques not drawn:', e.message); } // the mosques and running tracks of the other towns
@@ -3064,6 +3079,9 @@ let route = null, routeDirty = true; document.body.classList.add('ingarage');
 const NEWS = [
   { v: '2026-12-27t', date: '27 Dec 2026', title: 'Muara old town', items: [
     "Muara's old town square by the port has its real shop blocks, car parks and the garden with palms."] },
+  { v: '2026-12-27s', date: '27 Dec 2026', title: 'Houses in the housing areas', items: [
+    'About 24,000 real houses now stand in the STKRJ, RPN, perumahan and private housing areas, STKRJ Tanah Jambu among them.',
+    'Positions and shapes come from the map. Heights and roof colours are estimates from satellite data, and the walls and windows are typical ones.'] },
   { v: '2026-12-27r', date: '27 Dec 2026', title: 'Bangar pedestrian mall', items: [
     'Bangar has its pedestrian mall, with honeycomb shade trees, honeycomb paving and a row of colourful shops.',
     'About 20 real buildings near road corners that were missing in the towns are back.'
@@ -4383,9 +4401,18 @@ const MP = (() => {
   const ZB = [12000, 34000, 56000], zoneOf = x => ZB.filter(b => x >= b).length;
   let st = (() => { try { return JSON.parse(localStorage.getItem('bejaurr.online') || 'null') || {}; } catch (_) { return {}; } })();
   const keep = () => { try { localStorage.setItem('bejaurr.online', JSON.stringify(st)); } catch (_) {} };
-  const R = new Map(), LOG = []; const log = t => { LOG.push(Math.round(performance.now() / 100) / 10 + ' ' + t); if (LOG.length > 40) LOG.shift(); }; let badgeT = 0, ws = null, zone = -1, sendT = 0, retry = 2, retryAt = 0, wanted = false, saveT = 0;
+  const R = new Map(), LOG = []; const log = t => { LOG.push(Math.round(performance.now() / 100) / 10 + ' ' + t); if (LOG.length > 40) LOG.shift(); }; let badgeT = 0, ws = null, zone = -1, sendT = 0, told = false, retry = 2, retryAt = 0, wanted = false, saveT = 0;
   const badge = document.createElement('div'); badge.id = 'onlBadge'; document.body.appendChild(badge);
-  const setBadge = () => { badge.classList.toggle('on', wanted); badge.textContent = !wanted ? '' : ws && ws.readyState === 1 ? 'Online · ' + [...R.values()].filter(r => r.near).length + ' nearby' : 'Offline · trying again'; };
+  // a saved home: inside a zone round it no position leaves this phone. The zone's middle lies a random way from the home (up to MOVE) and stays put, so the places where the car goes out of sight don't point at the house.
+  // It reads the saved home itself, so it also works when home-search.js didn't load
+  const HOMEZONE = (() => { const KEY = 'bejaurr.homeZone', R = 500, MOVE = 200; let boot, key = '', z = null, inside = false; // every place within R - MOVE = 300 m of the home is always hidden
+    const saved = () => { if (window.BEJ_HOMEPT) return window.BEJ_HOMEPT(); if (boot === undefined) { try { boot = JSON.parse(localStorage.getItem('bejaurr.home') || 'null'); } catch (_) { boot = null; } } return boot; };
+    const zoneFor = h => { let s = null; try { s = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (_) {} if (!h) { if (s) try { localStorage.removeItem(KEY); } catch (_) {} return null; }
+      if (!s || !(Math.hypot(h.x - s.x, h.y - s.y) <= MOVE)) { const a = Math.random() * Math.PI * 2, d = MOVE * Math.sqrt(Math.random()) * .99; s = { x: Math.round(h.x + Math.cos(a) * d), y: Math.round(h.y + Math.sin(a) * d) }; try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (_) {} } return s; };
+    const at = (x, y, more = 0) => { const h = saved(), k = h ? h.x + ',' + h.y : ''; if (k !== key) { key = k; z = zoneFor(h); } return !!z && Math.hypot(x - z.x, y - z.y) < R + more; };
+    return { at, get on() { return inside; }, check() { return inside = at(S.x, S.y, inside ? 40 : 0); } }; })();
+  window.BEJ_HIDE = (x, y) => HOMEZONE.at(x, y);
+  const setBadge = () => { badge.classList.toggle('on', wanted); badge.textContent = !wanted ? '' : !(ws && ws.readyState === 1) ? 'Offline · trying again' : HOMEZONE.on ? 'Online · hidden near home' : 'Online · ' + [...R.values()].filter(r => r.near).length + ' nearby'; };
   const post = (op, b) => fetch(BASE + '/account/' + op, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }).then(r => r.json());
   const msg = t => { $('onlMsg').textContent = t || ''; };
   const showCode = () => { $('onlCode').innerHTML = st.code ? 'Your private code: <b>' + st.code + '</b><br>Keep it to open your car on another phone. Don\'t share it. <button type="button" id="onlForget">Forget my online car</button>' : ''; const f = $('onlForget'); if (f) f.onclick = forget; };
@@ -4401,7 +4428,7 @@ const MP = (() => {
     car.blink = [0, 1, 2, 3].map(i => { const b = new THREE.Sprite(hazMat); b.scale.set(.9, .9, .9); b.position.set((i < 2 ? 1 : -1) * (sp0.L / 2 - .05), sp0.ly || .8, (i % 2 ? 1 : -1) * (sp0.W / 2 - .1)); b.visible = false; car.grp.add(b); return b; }); car.grp.visible = false; scene.add(car.grp); return car; };
   const removeOne = id => { const r = R.get(id); if (r) { scene.remove(r.car.grp); R.delete(id); } };
   const clearAll = () => { for (const id of [...R.keys()]) removeOne(id); };
-  function connect() { if (!BASE || !st.name || ws) return; zone = zoneOf(S.x); let w; try { w = new WebSocket(BASE.replace(/^http/, 'ws') + '/ws?x=' + Math.round(S.x)); } catch (_) { retryAt = performance.now() + retry * 1000; return; } ws = w; log('connect zone ' + zone);
+  function connect() { if (!BASE || !st.name || ws) return; zone = zoneOf(S.x); let w; try { w = new WebSocket(BASE.replace(/^http/, 'ws') + '/ws?x=' + [0, 23000, 45000, 68000][zone]); /* only the room's area, never the car's own place */ } catch (_) { retryAt = performance.now() + retry * 1000; return; } ws = w; told = false; log('connect zone ' + zone);
     w.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch (_) { return; } if (m.t !== 'p') log('got ' + m.t + (m.room ? ' ' + m.room : '') + (m.name ? ' ' + m.name : '')); on(m); };
     w.onclose = e => { log('closed ' + e.code + ' ' + (e.reason || '')); if (ws !== w) return; ws = null; clearAll(); if (wanted) { retryAt = performance.now() + retry * 1000; retry = Math.min(60, retry * 2); } setBadge(); }; w.onerror = () => {}; }
   function hi() { if (ws && ws.readyState === 1) ws.send(JSON.stringify({ t: 'hi', code: st.code, car: S.car, col: S.col, plate: PLATE.t.trim() })); }
@@ -4617,9 +4644,10 @@ const MP = (() => {
     if (own && (own.name !== st.name || own.parent !== (player && player.grp))) { if (own.parent) own.parent.remove(own); own.material.map.dispose(); own.material.dispose(); own = null; }
     if (show && !own) { own = label(st.name); own.name = st.name; own.position.set(0, 2.3, 0); player.grp.add(own); }
     if (own) own.visible = show; };
-  function update(dt) { ownBubble(); FR.tick(); VOICE.tick(); if (!wanted) return; const now = performance.now();
+  function update(dt) { ownBubble(); FR.tick(); VOICE.tick(); if (!wanted) return; const now = performance.now(), seen = !HOMEZONE.on, hid = HOMEZONE.check();
+    if (hid && seen && told && ws) { const w = ws; ws = null; clearAll(); try { w.close(); } catch (_) {} retryAt = 0; } // coming near home: leave and join again, so the server and the others forget the last place
     if (!ws && now > retryAt) connect();
-    if (ws && ws.readyState === 1) { if (running && now - sendT > 100 && !(window.BEJ_HIDE && window.BEJ_HIDE(S.x, S.y))) { sendT = now; ws.send(JSON.stringify({ t: 'p', x: Math.round(S.x * 10) / 10, y: Math.round(S.y * 10) / 10, h: Math.round(S.h * 1000) / 1000, v: Math.round(S.v * 10) / 10, s: ACC.hazard ? 2 : SIG.s })); }
+    if (ws && ws.readyState === 1) { if (running && now - sendT > 100 && !hid) { sendT = now; told = true; ws.send(JSON.stringify({ t: 'p', x: Math.round(S.x * 10) / 10, y: Math.round(S.y * 10) / 10, h: Math.round(S.h * 1000) / 1000, v: Math.round(S.v * 10) / 10, s: ACC.hazard ? 2 : SIG.s })); }
       const z = zoneOf(S.x); if (z !== zone && Math.abs(S.x - ZB[Math.min(z, zone)]) > 800) { const w = ws; ws = null; clearAll(); try { w.close(); } catch (_) {} retryAt = 0; } }
     const tr = now - 150;
     for (const [id, r] of R) { if (!r.model && MODELS[r.k]) { r.model = true; scene.remove(r.car.grp); r.car = makeRemote(r.k, r.col, r.name, r.friend, r.plate); } const g = r.car.grp; if (now - r.seen > 10000) { g.visible = false; r.near = false; continue; } const b = r.buf; if (!b.length) { g.visible = false; r.near = false; continue; }
@@ -4646,7 +4674,7 @@ function frame(now) {
   const live = running && !inGarage && !S.paused;
   if (live) { road = physics(dt); updateTrial(dt); }
   if (R3) R3.track(S);
-  bumpT = Math.max(0, bumpT - dt); hitT = Math.max(0, hitT - dt); updAccident(dt, t); if (CAMPS) CAMPS.tick(dt, S.x, S.y, S.v, traffic, window.__mp && window.__mp.R); windU.value = t; waterTick(t, S.x, S.y); if (hillsMesh) { hillsMesh.position.set(S.x, 0, S.y); const sl = (coastY(S.x + 1500) - coastY(S.x - 1500)) / 3000; hillsMesh.rotation.y = Math.atan2(-sl, 1); } groundFollow(S.x, S.y); bldT -= dt; if (bldT <= 0) { bldT = .5; chunkVis(); for (const ch of bldChunks) { const v = Math.hypot(ch.x - S.x, ch.y - S.y) < 3800; for (const im of ch.ims) im.visible = v; } } { const tw = curWx > 1 ? 1 : 0; if (t < 2) roadU.uWet.value = tw; roadU.uWet.value += (tw - roadU.uWet.value) * Math.min(1, dt / (tw ? 25 : 150)); roadMat.envMapIntensity = .7 + roadU.uWet.value * 1.1; }
+  bumpT = Math.max(0, bumpT - dt); hitT = Math.max(0, hitT - dt); updAccident(dt, t); if (CAMPS) CAMPS.tick(dt, S.x, S.y, S.v, traffic, window.__mp && window.__mp.R); windU.value = t; waterTick(t, S.x, S.y); if (hillsMesh) { hillsMesh.position.set(S.x, 0, S.y); const sl = (coastY(S.x + 1500) - coastY(S.x - 1500)) / 3000; hillsMesh.rotation.y = Math.atan2(-sl, 1); } groundFollow(S.x, S.y); bldT -= dt; if (bldT <= 0) { bldT = .5; chunkVis(); if (HOUSES) HOUSES.follow(S.x, S.y); for (const ch of bldChunks) { const v = Math.hypot(ch.x - S.x, ch.y - S.y) < 3800; for (const im of ch.ims) im.visible = v; } } { const tw = curWx > 1 ? 1 : 0; if (t < 2) roadU.uWet.value = tw; roadU.uWet.value += (tw - roadU.uWet.value) * Math.min(1, dt / (tw ? 25 : 150)); roadMat.envMapIntensity = .7 + roadU.uWet.value * 1.1; }
   MP.update(dt);
   if (!S.paused) { updateTraffic(running ? dt : dt * .6); if (R3) R3.mind(traffic); updatePeds(running ? dt : dt * .6); updateSignals(dt); updateBoards(dt); }
   const c = CARS[S.car];
@@ -4747,5 +4775,5 @@ window.BEJ_GAME = { PLACES, driveTo, toast, inMap: (x, y) => x > WB.x0 && x < WB
 $('go').onclick = () => { setTimeout(placeGauge, 30); setTimeout(lineSig, 80); MP.start(); if (routeDirty) startRoute(S.route); routeDirty = false; document.body.classList.remove('ingarage'); $('garage').classList.add('hide'); inGarage = false; running = true; camSnap = true; startAudio(); if (actx && actx.state === 'suspended') actx.resume().catch(() => {}); };
 })();
 </script>
-<script src="home-search.js?h=53d915d036ea"></script>
+<script src="home-search.js?h=34ed328c2112"></script>
 </body>
