@@ -90,7 +90,8 @@ for k, q in P.items():
     def shape(p):
         if p[0] == 'osm': return next(r['g'] for r in inf if (r['sources'][0]['record_id'] or '').startswith(f'w{p[1]}@')).buffer(0)
         if p[0] == 'trace': return Polygon(p[1])
-        if p[0] == 'beside': w = O[p[1]]; g = LineString(w['p']).buffer(p[2], cap_style='flat', join_style='mitre'); return unary_union([g, Polygon(w['p']).buffer(0)]) if math.dist(w['p'][0], w['p'][-1]) > 25 and len(w['p']) > 5 else g
+        if p[0] == 'beside': w = dict(O[p[1]]); w['p'] = w['p'][:p[3] if len(p) > 3 else None]; g = LineString(w['p']).buffer(p[2], cap_style='flat', join_style='mitre'); return unary_union([g, Polygon(w['p']).buffer(0)]) if math.dist(w['p'][0], w['p'][-1]) > 25 and len(w['p']) > 5 else g
+        if p[0] == 'path': return LineString(p[1]).buffer(p[2] / 2, cap_style='flat')
         if p[0] == 'loop': ls = [LineString(O[i]['p']) for i in p[1]]; g = unary_union([l.buffer(p[2]) for l in ls]); return unary_union([Polygon(r) for r in [x.exterior for x in polys(g)]])
         if p[0] == 'side': # a strip beside a road, from one point to another; 1 = on its south side, -1 = on its north side
             a, b = Point(p[2]), Point(p[3]); L = min((l for l, _, n in RD if p[1] is None or n == p[1]), key=lambda l: l.distance(a) + l.distance(b)); s, e = L.project(a), L.project(b); g = shapely.ops.substring(L, min(s, e), max(s, e)); o = []
@@ -113,8 +114,11 @@ for k, q in P.items():
             if v is None: continue
             if many: v = v[bi]
             for i in v: assert i not in sel, (k, i); sel[i] = (kind, v[i] if kind == 'bld' else None)
+        todo = [] # a building whose roofs differ on the satellite picture is two buildings, cut along a line of equal y
         for i, (kind, o) in sorted(sel.items(), key=lambda t: (t[1][0] != 'bld', t[0])):
-            r = U[i]; g = r['g'].buffer(0); x, y, l, d, a = obb(g); src = (r['sources'][0]['record_id'] or r['id']); cut = g.intersection(road)
+            g = U[i]['g'].buffer(0); c = (o or {}).get('split'); todo += [(i, kind, o, g)] if not c else [(i, kind, o, g.intersection(box(-1e6, -1e6, 1e6, c[0]))), (i, kind, {**{t: v for t, v in o.items() if t != 'sign'}, **c[1]}, g.intersection(box(-1e6, c[0], 1e6, 1e6)))]
+        for i, kind, o, g in todo:
+            r = U[i]; g = max(polys(g), key=lambda p: p.area); x, y, l, d, a = obb(g); src = (r['sources'][0]['record_id'] or r['id']); cut = g.intersection(road)
             gap = .4 if kind in ('row', 'court', 'long') else 1.2; near_road = [(ln, h) for ln, h, _ in RD if ln.distance(g) < h + gap]; why = None
             if there.intersects(g) and there.intersection(g).area > .3 * g.area: why = 'the game has it already'
             elif any(g.intersection(t).area > .25 * min(g.area, t.area) for t in taken): why = 'lies over another outline'
@@ -148,7 +152,16 @@ for k, q in P.items():
                 if kind in ('hut8',): l = d = min(math.sqrt(l * d), 10.5)
                 items.append([kind, round(x - cx, 1), round(y - cy, 1), round(l, 1), round(d, 1), round(a, 3)]); hit.append([round((x - cx) * 10), round((y - cy) * 10), round(l * 10), round(d * 10), round(a * 1000)])
     # the sand by the water where the game had grass: a band along the game's own water edge, as deep as the satellite picture shows it
-    sea = unary_union([Polygon(w).buffer(0) for w in G['water'] if len(w) > 3 and Polygon(w).intersects(box(*area))]); sand = unary_union([sea.buffer(b[4]).difference(sea.buffer(-3)).intersection(box(*b[:4])) for b in q.get('sand', [])]) if q.get('sand') else Polygon(); sand = sand.difference(unary_union([road.buffer(.5), pave, pale]))
+    sea = unary_union([Polygon(w).buffer(0) for w in G['water'] if len(w) > 3 and Polygon(w).intersects(box(*area))]); sand = unary_union([sea.buffer(b[-1]).difference(sea.buffer(-3 if len(b) == 5 else -10)).intersection(box(*b[:4]) if len(b) == 5 else Polygon(b[0])) for b in q.get('sand', [])]) if q.get('sand') else Polygon(); sand = sand.difference(unary_union([road.buffer(.5), pave, pale]))
+    rock = [] # a wall of boulders along the game's own water edge, where a photo shows one
+    for c in q.get('rock', []):
+        ln = shapely.line_merge(sea.buffer(.9).boundary.intersection(Polygon(c)))
+        for g in (ln.geoms if hasattr(ln, 'geoms') else [ln]):
+            p = list(g.simplify(.3).coords); rock.append([round(v * 10) for c2 in p for v in (c2[0] - cx, c2[1] - cy)])
+            for a, b in zip(p, p[1:]): hit.append([round(((a[0] + b[0]) / 2 - cx) * 10), round(((a[1] + b[1]) / 2 - cy) * 10), round(math.dist(a, b) * 10), 22, round(math.atan2(b[1] - a[1], b[0] - a[0]) * 1000)])
+    for t in q.get('put', []): # single things a photo places beside a mapped outline: [kind, x, y, along, across, heading]
+        kind, x, y, l, d, a = t; assert not any(ln.distance(Point(x, y)) < h + 1.2 for ln, h, _ in RD), t; items.append([kind, round(x - cx, 1), round(y - cy, 1), l, d, round(a, 3)])
+        for u in ((-l / 2 + .35, l / 2 - .35) if kind == 'arch' else (0,)): hit.append([round((x + u * math.cos(a) - cx) * 10), round((y + u * math.sin(a) - cy) * 10), 7 if kind == 'arch' else 3, 7 if kind == 'arch' else 3, round(a * 1000)])
     solid = unary_union(taken) if taken else Polygon(); keepout = unary_union([solid.buffer(.4), road])
     # painted bays, 2.6 m by 5 m, square to each car park road, only where a whole bay fits on the paved ground and touches no other road or building
     bays = []; used = []
@@ -181,15 +194,15 @@ for k, q in P.items():
     # trees where the satellite picture shows them: dark green on a 9 m grid, moved about a little; the kind of tree is not known
     tr = []; f = f'{ov}/s2_{q["sat"]}.npz' if q.get('sat') else None
     if f and os.path.exists(f):
-        import pyproj; z = np.load(f); m2 = z['med']; T2 = pyproj.Transformer.from_crs(4326, 32600 + int(z['z']), always_xy=True); px2 = 2 * float(z['R']) / m2.shape[-1]; rng = np.random.default_rng(7); no = unary_union([sand, pave.buffer(2.5), pale.buffer(2.5), solid.buffer(3), road.buffer(3.5)]); shapely.prepare(no); cand = []
-        for X in np.arange(cx - min(rad, 260), cx + min(rad, 260), 9):
-            for Y in np.arange(cy - min(rad, 260), cy + min(rad, 260), 9):
+        import pyproj; z = np.load(f); m2 = z['med']; T2 = pyproj.Transformer.from_crs(4326, 32600 + int(z['z']), always_xy=True); px2 = 2 * float(z['R']) / m2.shape[-1]; rng = np.random.default_rng(7); span, most = q.get('green', (260, 140)); no = unary_union([sea.buffer(4) if 'green' in q else Polygon(), sand, pave.buffer(2.5), pale.buffer(2.5), solid.buffer(3), road.buffer(3.5)]); shapely.prepare(no); cand = []
+        for X in np.arange(cx - min(rad, span), cx + min(rad, span), 9):
+            for Y in np.arange(cy - min(rad, span), cy + min(rad, span), 9):
                 x, y = X + rng.uniform(-3.5, 3.5), Y + rng.uniform(-3.5, 3.5); e, n = T2.transform(x / KX + 114.3175, -y / KY + 4.605); i, j = int((float(z['n']) + float(z['R']) - n) / px2), int((e - float(z['e']) + float(z['R'])) / px2)
                 if not (0 <= i < m2.shape[1] and 0 <= j < m2.shape[2]): continue
                 r0, g0, b0 = m2[:, i, j]
                 if g0 > r0 * 1.12 and g0 > b0 * 1.12 and 180 < g0 < 760 and not no.contains(Point(x, y)): cand.append((min(Point(x, y).distance(t) for t in (pave, pale) if not t.is_empty), x, y))
-        tr = [round((v - c0) * 10) for _, x, y in sorted(cand)[:140] for v, c0 in ((x, cx), (y, cy))]
-    OUT[k] = dict(at=at, trees=tr, name=q['name'], pack=q['pack'], c=[cx, cy], r=rad, b=blds, hit=hit, pave=rings(pave), pale=rings(pale), sand=rings(sand), bays=[round((v - (cx if j % 2 == 0 else cy)) * 10) for t in bays for j, v in enumerate(t)], items=items)
+        tr = [round((v - c0) * 10) for _, x, y in sorted(cand)[:most] for v, c0 in ((x, cx), (y, cy))]
+    OUT[k] = dict(at=at, trees=tr, name=q['name'], pack=q['pack'], c=[cx, cy], r=rad, b=blds, hit=hit, pave=rings(pave), pale=rings(pale), sand=rings(sand), bays=[round((v - (cx if j % 2 == 0 else cy)) * 10) for t in bays for j, v in enumerate(t)], items=items, **({'rock': rock} if rock else {}), **({'tile': q['tile']} if q.get('tile') else {}), **({'mown': q['mown']} if q.get('mown') else {}))
     REPORT.append((k, 'roads', len(W), 'paved m2', round(pave.area), 'pale m2', round(pale.area), 'sand m2', round(sand.area), 'bays', len(used), 'trees', len(tr) // 2, 'board', at, 'things', len(items), 'buildings', len(blds), 'left out', bad)); print(*REPORT[-1])
 s = "// Brunei's public beaches: car parks, shelters, stalls and buildings. Built by tools/beaches/build_beaches.py; don't edit by hand. Sources, and what is a guess: tools/beaches/BEACHES.md.\n// Outlines: OpenStreetMap contributors (ODbL), Google Open Buildings and Microsoft (by way of Overture Maps). Bare ground: Copernicus Sentinel-2.\nwindow.BEJ_BEACHES = " + json.dumps(OUT, ensure_ascii=False, separators=(',', ':')) + ';\n'
 open(repo + '/data-beaches.js', 'w', encoding='utf-8', newline='\n').write(s); print(len(s), 'bytes')
