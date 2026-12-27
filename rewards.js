@@ -11,16 +11,17 @@ window.BEJ_REWARDS = (() => {
   const post = async (op, b) => { const code = A().code, r = await Promise.race([A().post(op, { code, ...b }), new Promise((_, no) => setTimeout(() => no(new Error('no answer')), 8000))]); if (code !== A().code) throw new Error('another player now'); return r; };
   const R = { DAYS, get s() { return st(); }, get price() { return (st() || {}).price || PRICE; }, get plan() { return (st() || {}).plan || PLAN; }, get pay() { return (st() || {}).pay || PAY; }, get named() { return !!id(); }, get money() { return (st() || { money: 0 }).money; }, on: f => heard.push(f), has: x => !!st() && st().have.includes(x), get truck() { return !!st() && st().truck; }, get stores() { return (st() || { stores: [] }).stores; },
     get event() { return (st() || {}).event || null; }, // the surprises on the way, as the server has them
+    get katok() { const s = st(); return s && s.katok ? M.at === dayNo() ? s.katok : { ...s.katok, left: Math.max(1, s.katok.left) } : null; }, // nasi katok: { pay, left today }
     get day() { const s = st(); return s && M.at === dayNo() ? s.day : (dayNo() + 3) % 7; },
     // the stores that pay now, as far as this phone knows; the server is asked again when a delivery starts
     get open() { const s = st(), d = R.day; return s && M.at === dayNo() ? s.open : d === 6 ? Object.keys(R.pay) : R.plan[d]; },
     paidToday: k => { const s = st(); return !!s && M.at === dayNo() && s.paid.includes(k); }, payDay: k => R.plan.findIndex(l => l.includes(k)),
     async load() { if (!R.named) { tell(); return false; } try { if (A().from) { const r = await post('rewardMove', { from: A().from }); if (r.error) return false; A().moved(); take(r); }
-        for (const w of M.id === id() ? (M.wait || []).slice() : []) { const r = await post('rewardDone', w); M.wait = M.wait.filter(x => x.job !== w.job); keep(); take(r.state); } // told now, after a weak signal
+        for (const w of M.id === id() ? (M.wait || []).slice() : []) { const { k, ...o } = w, r = await post(k ? 'rewardKatokDone' : 'rewardDone', o); M.wait = M.wait.filter(x => x.job !== w.job); keep(); take(r.state); } // told now, after a weak signal
         const r = await post('rewards'); if (r.error) return false; take(r); return true; } catch (_) { return false; } },
     // { job, pay } or { error: 'notoday' | 'net' | ... }
-    async start(store) { try { const r = await post('rewardStart', { store, ...(R.want !== undefined ? { ev: R.want } : {}) }); /* want: for tests, and only a test server listens */ take(r.state); return r; } catch (_) { return { error: 'net' }; } },
+    async start(store) { try { const r = store === 'katok' ? await post('rewardKatok', {}) : await post('rewardStart', { store, ...(R.want !== undefined ? { ev: R.want } : {}) }); /* want: for tests, and only a test server listens */ take(r.state); return r; } catch (_) { return { error: 'net' }; } },
     // { paid } or { wait: true } when the server can't be reached: it is told later
-    async done(job, stars, less) { if (M.id !== id()) { M = { id: id() }; } M.wait = [...(M.wait || []).filter(w => w.job !== job), { job, stars, ...(less ? { less: 1 } : {}) }].slice(-5); keep(); try { const r = await post('rewardDone', { job, stars, ...(less ? { less: 1 } : {}) }); M.wait = M.wait.filter(w => w.job !== job); keep(); take(r.state); return r; } catch (_) { return { wait: true }; } },
+    async done(job, stars, less, k) { if (M.id !== id()) { M = { id: id() }; } M.wait = [...(M.wait || []).filter(w => w.job !== job), { job, stars, ...(less ? { less: 1 } : {}), ...(k ? { k } : {}) }].slice(-5); keep(); try { const r = await post(k ? 'rewardKatokDone' : 'rewardDone', { job, stars, ...(less ? { less: 1 } : {}) }); M.wait = M.wait.filter(w => w.job !== job); keep(); take(r.state); return r; } catch (_) { return { wait: true }; } },
     async buy(item) { try { const r = await post('rewardBuy', { item }); take(r.state); return r; } catch (_) { return { error: 'net' }; } } };
   R.load(); return R; })();
