@@ -7,9 +7,9 @@ window.BejTowns = (() => {
   // c: middle of the town; everything else in metres east and south of it. ring: the outline, h: its height, model: its own model below,
   // minaret: where it stands and half its width; the game's own plain minaret for that mosque is then left out
   const T = {
-    tutong: { c: [37750, -22250], more: 'tutongTown', keep: [[205, -245, 345, -85], [446, -62, 560, 60]],
+    tutong: { c: [37750, -22250], more: 'tutongTown', moreAt: [-275, 120], keep: [[205, -245, 345, -85], [446, -62, 560, 60]],
       mosque: { model: 'tutong', ring: [[468.8, -45.5], [460.1, -22.1], [473, -17.3], [468.6, -5.5], [474.7, -3.3], [476.3, -7.5], [483.5, -4.8], [486.2, -12.1], [483.8, -13], [487.4, -22.7], [496.4, -19.4], [492, -7.5], [501.8, -3.9], [512.5, -32.7], [502.4, -36.4], [498.2, -25], [489.5, -28.3], [492.6, -36.7]], minaret: [437.5, 1.5, 1.5] } },
-    bangar: { c: [83700, -11430], keep: [[-160, 38, -62, 128]], track: { x: -26, y: -37, w: 62, l: 108, a: 1.5 },
+    bangar: { c: [83700, -11430], more: 'bangarMall', moreAt: [69, 100], posts: [-27.5, -16.5, -5.5, 5.5, 16.5, 27.5].map(u => [69.3 + u * .9933 - 10 * .1152, 91.7 + u * .1152 + 10 * .9933, 1.7]), keep: [[27, 88, 106, 114], [-160, 38, -62, 128]], track: { x: -26, y: -37, w: 62, l: 108, a: 1.5 },
       mosque: { model: 'bangar', ring: [[-140.4, 90.4], [-103.7, 103.8], [-89.9, 66.5], [-126.6, 53.1]], minaret: [-142.5, 87, 1.5] } },
     muara: { c: [82850, -46720], keep: [],
       mosque: { model: 'muara', ring: [[-322, -147.1], [-315.3, -144.4], [-293.5, -197.2], [-318.7, -207.4], [-340.2, -155.5], [-333.1, -152.6], [-336.2, -145.3], [-324.7, -140.6]], minaret: [-281, -183, 1.4] } },
@@ -25,8 +25,8 @@ window.BejTowns = (() => {
   // no wild trees on the town field and the running tracks
   P.keep = (x, y) => live().some(t => { const u = x - t.c[0], v = y - t.c[1]; return t.keep.some(r => u > r[0] && u < r[2] && v > r[1] && v < r[3]) || !!t.track && oval(t.track, u, v); });
   P.join = N => { const old = N.paved, swap = N.swap; N.paved = (x, y) => old(x, y) || P.keep(x, y);
-    // the minarets stop a car too
-    N.swap = o => { swap(o); for (const t of live()) { const q = t.mosque && t.mosque.minaret; if (!q) continue; const [u, v, r] = q, x = t.c[0] + u, y = t.c[1] + v; if ([...o.segs.near(x, y, 2)].some(s => o.segDist(s, x, y).d < s.w / 2 + r)) continue; const b = { x, y, hw: r, hd: r, w: 2 * r, d: 2 * r, a: 0, c: 1, s: 0, nb: 'minaret' }; o.boxes.push(b); o.bgrid.add(b, x - r, y - r, x + r, y + r); } }; };
+    // the minarets and the planters of Bangar's shade trees stop a car too
+    N.swap = o => { swap(o); for (const t of live()) for (const [u, v, r] of [...(t.mosque && t.mosque.minaret ? [t.mosque.minaret] : []), ...(t.posts || [])]) { const x = t.c[0] + u, y = t.c[1] + v; if ([...o.segs.near(x, y, 2)].some(s => o.segDist(s, x, y).d < s.w / 2 + r)) continue; const b = { x, y, hw: r, hd: r, w: 2 * r, d: 2 * r, a: 0, c: 1, s: 0, nb: 'minaret' }; o.boxes.push(b); o.bgrid.add(b, x - r, y - r, x + r, y + r); } }; };
   // is this map point one of the mosques above whose minaret is drawn at its real place?
   P.minaret = (x, y) => live().some(t => t.mosque && t.mosque.minaret && Math.hypot(x - t.c[0] - t.mosque.ring[0][0], y - t.c[1] - t.mosque.ring[0][1]) < 90);
 
@@ -84,6 +84,24 @@ window.BejTowns = (() => {
       cyl(4, 4.2, .5, BR, 0, 8, 0, 24); skin(Array.from({ length: 9 }, (_, j) => { const t = j / 8, k = t < .25 ? .93 + .07 * Math.sin(t / .25 * QP) : Math.pow(Math.cos((t - .25) / .75 * QP), .9) * (1 - .12 * Math.sin((t - .25) / .75 * Math.PI)); return circle(Math.max(.04, 3.8 * k), 3.7 * t, 48, i => i % 2 ? .955 : 1); }), 0, 0, 8.4, 0, 'gold'); cyl(.05, .3, 1.4, 0, 0, 12, 0, 8, 'gold'); add('gold', new THREE.SphereGeometry(.3, 10, 8), 0, 0, 13.1, 0); cyl(.02, .16, 3.6, 0, 0, 13.3, 0, 8, 'gold');
       at(m.minaret[0], m.minaret[1], 0); ribbed(26, 1.25, 0x7d6b45, 0x8d7a52); };
 
+    // Bangar's pedestrian mall (Lorong Pekan Bangar 3): the row of shops in bright colours with white shutters, honeycomb paving, and six white shade trees with honeycomb roofs in raised planters
+    M.bangarMall = (m, g) => { const y0 = g(69, 100), C = .9933, S = .1152, to = (u, v) => [69.3 + u * C - v * S, 91.7 + u * S + v * C]; at(69.3, 91.7, .1155, y0);
+      const COLS = ['#c9685a', '#d9a63e', '#dcc75a', '#7fb58a', '#3f8f74', '#8fb7ad', '#58a9a4', '#2f9fb5', '#2577b4', '#3a4f94', '#5b4a78', '#b05a5e'];
+      pic(69.2, 8.2, (c, w, h) => { const n = 12, s = w / n; c.fillStyle = '#d8d5cc'; c.fillRect(0, 0, w, h); for (let i = 0; i < n; i++) { const x = i * s; c.fillStyle = COLS[i]; c.fillRect(x, 0, s, h * .52); c.fillStyle = 'rgba(0,0,0,.09)'; for (let y = 0; y < h * .52; y += h * .035) c.fillRect(x, y, s, 1);
+        for (const f of [.27, .73]) { const m0 = x + f * s, q = s * .085; c.fillStyle = '#f1efe8'; c.beginPath(); c.arc(m0, h * .16, q * 1.25, Math.PI, 0); c.fill(); for (const k of [-1, 1]) c.fillRect(m0 + k * q * 1.5 - q * .55, h * .19, q * 1.1, h * .27); c.fillStyle = '#26323a'; c.fillRect(m0 - q * .9, h * .19, q * 1.8, h * .17); c.fillStyle = '#f1efe8'; c.fillRect(m0 - q * .9, h * .38, q * 1.8, h * .08); }
+        c.fillStyle = ['#8d5a34', '#3d6d8c', '#a03b34', '#55795a'][i % 4]; c.fillRect(x + s * .05, h * .57, s * .9, h * .09); c.fillStyle = '#23282d'; c.fillRect(x + s * .05, h * .67, s * .9, h * .33); c.fillStyle = '#87979c'; for (const f of [.1, .38, .66]) c.fillRect(x + s * f, h * .7, s * .22, h * .3); } }, 0, -.1, .12, 0, 15);
+      box(69.4, .25, 2.2, 0xd8d5cc, 0, 3.75, 1.1);
+      // paving: pale six-sided stones with dark joints, laid on the ground, clear of the roads
+      const hexes = (r, up, col, near) => { const o = [], R = 1.55, dx = R * 1.5, dy = R * Math.sqrt(3); for (let i = -22; i <= 22; i++) for (let j = 0; j < 7; j++) { const u = i * dx, v = 2 + (j + (i & 1) / 2) * dy; if (Math.abs(u) > 34 || v > 17.5) continue; const [x, y] = to(u, v); if (near(x, y)) continue; const P6 = Array.from({ length: 6 }, (_, k) => { const [a, b] = to(u + Math.cos(k * TAU / 6) * r, v + Math.sin(k * TAU / 6) * r); return [a, g(a, b) + up, b]; }); for (let k = 1; k < 5; k++) o.push(...P6[0], ...P6[k + 1], ...P6[k]); } at(0, 0, 0, 0); if (o.length) add('ground', geo(o), col); };
+      hexes(1.56, .2, 0x3f4245, m.road); hexes(1.36, .23, 0xc9c6bd, m.road);
+      // the shade trees
+      const PAN = [0xd9a514, 0x1f6d5c, 0x4a3a30, 0x2f8a58, 0x4a3a30, 0xd9a514, 0x1f6d5c], beam = (a, b, r) => { const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], l = Math.hypot(...d), g1 = new THREE.CylinderGeometry(r, r, l, 5); g1.applyMatrix4(new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(d[0] / l, d[1] / l, d[2] / l)))); add('solid', g1, 0xf2f1ec, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2); };
+      for (const [px, py] of m.posts) { at(px, py, .1155, g(px, py)); cyl(2, 2, .45, 0xeeece6, 0, 0, 0, 6); cyl(2.02, 2.02, .06, 0x6b5138, 0, .45, 0, 6); cyl(1.45, 1.45, 1.1, 0xf2f1ec, 0, .2, 0, 6); cyl(1.4, 1.4, .3, 0x3d6b33, 0, 1.25, 0, 10);
+        const N = 9, ring = (r, y, t) => Array.from({ length: N }, (_, i) => [Math.sin((i + t) / N * TAU) * r, y, Math.cos((i + t) / N * TAU) * r]), L = [[.72, 1.3], [.62, 1.95], [.58, 2.6], [.58, 3.25], [.66, 3.9], [.85, 4.5]].map(([r, y], j) => ring(r, y, j % 2 / 2)); for (let j = 0; j < 5; j++) for (let i = 0; i < N; i++) for (const k of [0, j % 2 ? 1 : -1]) beam(L[j][i], L[j + 1][(i + k + N) % N], .05);
+        const top = (x, z) => 5.75 + Math.hypot(x, z) * .2, R = 1.3, cells = []; for (let q = -2; q <= 2; q++) for (let r = -2; r <= 2; r++) if (Math.abs(q + r) <= 2) cells.push([R * 1.5 * q, R * Math.sqrt(3) * (r + q / 2)]);
+        for (let i = 0; i < N; i++) { const q = (i + .5) / N * TAU; for (const [r, d] of [[3.6, .22], [1.9, -.2]]) { const x = Math.sin(q + d) * r, z = Math.cos(q + d) * r; beam(L[5][i], [x, top(x, z), z], .06); } }
+        cells.forEach(([x, z], n) => { const V = Array.from({ length: 6 }, (_, k) => { const a = x + Math.cos(k * TAU / 6) * R, b = z + Math.sin(k * TAU / 6) * R; return [a, top(a, b), b]; }), o = []; for (let k = 1; k < 5; k++) o.push(...V[0], ...V[k + 1], ...V[k]); if (n % 9 !== 4 || n === 9) add('flat', geo(o), PAN[(n * 5 + Math.round(px)) % 7]); for (let k = 0; k < 6; k++) beam(V[k], V[(k + 1) % 6], .07); }); } };
+
     // Setia Ali Mosque, Muara: a white folded roof that rises from six arches on each side to one point, low cream wings behind it, and a round white minaret with a gold cone
     M.muara = (m, g) => { const W = 0xeceae2, CR = 0xe9e0bf, RF = 0xdfe2e2; at(-311, -190, .384, g); const A = 13.7, n = 6, top = 11, o = [], rim = [];
       for (let s = 0; s < 4; s++) { const q = s * QP, C = Math.cos(q), S = Math.sin(q), R2 = (u, v, y) => [u * C + v * S, y, -u * S + v * C], e = 2 * A / n, X = [0, top, 0];
@@ -111,7 +129,7 @@ window.BejTowns = (() => {
     return M; };
 
   P.draw = ctx => { const t0 = performance.now(); for (const t of live()) { const K = window.BejTown.kit(ctx, ...t.c), { H, segs, segDist } = ctx, { at, add, geo, box, cyl, onion, hip, arcade, arcades, ringWall, done, WHITE, CREAM, SHADE } = K;
-    const m = t.mosque; if (m && m.model) { const hs = m.ring.map(([x, y]) => H(t.c[0] + x, t.c[1] + y)); const M = models({ ...K, THREE: ctx.THREE }); M[m.model](m, hs.reduce((a, b) => a + b) / hs.length); done(m.ring[0][0], m.ring[0][1]); if (t.more) { M[t.more](m, (x, y) => H(t.c[0] + x, t.c[1] + y)); done(-275, 120); } }
+    const m = t.mosque; if (m && m.model) { const hs = m.ring.map(([x, y]) => H(t.c[0] + x, t.c[1] + y)); const M = models({ ...K, THREE: ctx.THREE }); M[m.model](m, hs.reduce((a, b) => a + b) / hs.length); done(m.ring[0][0], m.ring[0][1]); if (t.more) { M[t.more]({ posts: t.posts, road: (x, y) => [...segs.near(t.c[0] + x, t.c[1] + y, 1)].some(s => segDist(s, t.c[0] + x, t.c[1] + y).d < s.w / 2 + 1.8) }, (x, y) => H(t.c[0] + x, t.c[1] + y)); done(...t.moreAt); } }
     if (m && !m.model) { const r = m.ring, n = r.length, hs = r.map(([x, y]) => H(t.c[0] + x, t.c[1] + y)), g = hs.reduce((a, b) => a + b) / n, lo = Math.min(...hs) - g;
       let turn = 0; r.forEach(([x, y], i) => { const [u, v] = r[(i + 1) % n]; turn += x * v - u * y; });
       at(0, 0, 0, g); ringWall(r, lo - 1, m.h, CREAM, m.roof);
