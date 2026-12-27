@@ -714,9 +714,10 @@ window.BEJ_FILES = /*files*/
 "mine-words.js":"53c2cf3c5f74",
 "mine.js":"5cbced3d27f5",
 "mods.js":"16f4637434ab",
+"places-bandar.js":"8d3c80b128af",
 "places-coast.js":"206a6c284170",
 "places-depot.js":"19b639c1ad96",
-"places-game.js":"0f9f5541dfcc",
+"places-game.js":"e53568d01fa7",
 "places-icons.js":"8f2ce75e3527",
 "places-istana.js":"f76dbcae7813",
 "places-labu.js":"5d24777198f7",
@@ -960,7 +961,7 @@ let NEARB = null; // the new buildings, or null: then every line about them is p
 { const ask = (new URLSearchParams(location.search).get('places') || '').split(','), on = Object.keys(PLACES_ON).filter(k => !ask.includes('off') && (PLACES_ON[k] || ask.includes(k) || ask.includes('all')) && PK.ok(PLACES_PACK[k]));
   if (on.length) { const js = loadJs;
     const park = on.includes('jerudong'); if (park) on.push('jpmc', 'polo', 'beach', 'bukit', 'empire'); // Jerudong brings the whole park, the two hospitals by the sea, and the coast up to The Empire
-    try { await Promise.all(['places-game.js', ...(on.some(k => ['bandar', 'tutong', 'bangar', 'muara', 'sengkurong', 'mulaut', 'pekan'].includes(k)) ? ['places-town.js', 'places-towns.js'] : []), ...(park ? ['places-park.js', 'places/jerudong-park.js', 'places-coast.js', 'places/jerudong-coast.js'] : []), ...on.map(k => 'places/' + k + '.js')].map(u => u.startsWith('places/') && !/jerudong-(park|coast)/.test(u) ? js(u).catch(e => { console.warn('left out:', e.message); on.splice(on.indexOf(u.slice(7, -3)), 1); }) : js(u))); NEARB = window.BejPlaces; NEARB.names = on; if (BEACH) BEACH.join(NEARB, PK.ok); NEARB.town = on.includes('bandar') ? window.BejTown : null; if (NEARB.town) NEARB.town.join(NEARB); if (NEARB.towns = window.BejTowns || null) { NEARB.towns.on = on; NEARB.towns.join(NEARB); } if (park) { NEARB.park = window.BejPark; NEARB.park.join(); window.BejCoast(NEARB.park); } } catch (e) { NEARB = null; console.warn('places stay off:', e.message); } } }
+    try { await Promise.all(['places-game.js', ...(on.some(k => ['bandar', 'tutong', 'bangar', 'muara', 'sengkurong', 'mulaut', 'pekan'].includes(k)) ? ['places-town.js', 'places-towns.js'] : []), ...(on.includes('bandar') ? ['places-bandar.js'] : []), ...(park ? ['places-park.js', 'places/jerudong-park.js', 'places-coast.js', 'places/jerudong-coast.js'] : []), ...on.map(k => 'places/' + k + '.js')].map(u => u === 'places-bandar.js' ? js(u).catch(e => console.warn('left out:', e.message)) : u.startsWith('places/') && !/jerudong-(park|coast)/.test(u) ? js(u).catch(e => { console.warn('left out:', e.message); on.splice(on.indexOf(u.slice(7, -3)), 1); }) : js(u))); NEARB = window.BejPlaces; NEARB.names = on; if (BEACH) BEACH.join(NEARB, PK.ok); NEARB.town = on.includes('bandar') ? window.BejTown : null; if (NEARB.town) NEARB.town.join(NEARB); NEARB.centre = on.includes('bandar') && window.BejBandar || null; if (NEARB.towns = window.BejTowns || null) { NEARB.towns.on = on; NEARB.towns.join(NEARB); } if (park) { NEARB.park = window.BejPark; NEARB.park.join(); window.BejCoast(NEARB.park); } } catch (e) { NEARB = null; console.warn('places stay off:', e.message); } } }
 if (!R3 || !NEARB || !BEACH || !BEACH.on.length) BEACH = null; // the beaches use the new roads and the real buildings' drawing
 // ---------- Brunei's immigration posts (posts-game.js, posts/<post>.js): one switch for each post, on since the owner's yes of 26 December 2026 ----------
 // ?posts=off shows none, for comparing. Their buildings are drawn by places-game.js. Sungai Tujoh needs its new road.
@@ -1228,7 +1229,7 @@ const nearBuilding = (x, y, pad) => { for (const b of bgrid.near(x, y)) if (inBo
 // the lakes and rivers' shapes sorted into 1 km squares, so that a test looks only at those near by
 const waterAt = new Map(); for (const P of waterPolys) for (let i = Math.floor(P.bb[0] / 1000); i <= Math.floor(P.bb[2] / 1000); i++) for (let j = Math.floor(P.bb[1] / 1000); j <= Math.floor(P.bb[3] / 1000); j++) { const k = i * 100003 + j, a = waterAt.get(k); a ? a.push(P) : waterAt.set(k, [P]); }
 const onWater = (x, y) => { if (y < coastY(x) + 8) return true; const near = waterAt.get(Math.floor(x / 1000) * 100003 + Math.floor(y / 1000)); if (near) for (const P of near) if (x >= P.bb[0] && x <= P.bb[2] && y >= P.bb[1] && y <= P.bb[3] && inPoly(x, y, P)) return true; const r = nearest(wsegs, x, y); return !!(r && r.d < 12); };
-const clearSpot = (x, y, road, bpad) => { if (onWater(x, y) || (LABU && LABU.keep(x, y)) || (STAD && STAD.keep(x, y)) || (ISTA && ISTA.keep(x, y)) || (ICON && ICON.keep(x, y)) || (MINI && MINI.keep(x, y)) || (NEARB && (NEARB.paved(x, y) || NEARB.park && NEARB.park.keep(x, y)))) return false; const r = nearest(segs, x, y); if (r && r.d < r.s.w / 2 + road && !(r.s.wid.r3 && r.s.wid.r3.mined && ![...segs.near(x, y, 1)].some(s => !(s.wid.r3 && s.wid.r3.mined) && segDist(s, x, y).d < s.w / 2 + road))) /* over a tunnel through a hill the trees and the grass go on */ return false; return !nearBuilding(x, y, bpad); };
+const clearSpot = (x, y, road, bpad) => { if (onWater(x, y) || (LABU && LABU.keep(x, y)) || (NEARB && NEARB.centre && NEARB.centre.keep(x, y)) || (STAD && STAD.keep(x, y)) || (ISTA && ISTA.keep(x, y)) || (ICON && ICON.keep(x, y)) || (MINI && MINI.keep(x, y)) || (NEARB && (NEARB.paved(x, y) || NEARB.park && NEARB.park.keep(x, y)))) return false; const r = nearest(segs, x, y); if (r && r.d < r.s.w / 2 + road && !(r.s.wid.r3 && r.s.wid.r3.mined && ![...segs.near(x, y, 1)].some(s => !(s.wid.r3 && s.wid.r3.mined) && segDist(s, x, y).d < s.w / 2 + road))) /* over a tunnel through a hill the trees and the grass go on */ return false; return !nearBuilding(x, y, bpad); };
 if (DEPOT) for (const b of DEPOT.boxes()) { const r = Math.hypot(b.hw, b.hd); boxes.push(b); bgrid.add(b, b.x - r, b.y - r, b.x + r, b.y + r); } // the things in Bandtree's yard stop the car
 if (LABU) for (const b of LABU.boxes()) { const r = Math.hypot(b.hw, b.hd); boxes.push(b); bgrid.add(b, b.x - r, b.y - r, b.x + r, b.y + r); } // its wall stops the car
 if (STAD) for (const b of STAD.boxes()) { const r = Math.hypot(b.hw, b.hd); boxes.push(b); bgrid.add(b, b.x - r, b.y - r, b.x + r, b.y + r); } // the stands, the stairs and the light towers stop the car
@@ -1987,6 +1988,8 @@ const domes = [], pillars = [], fences = [], stilts = [], arcades = [], stPorch 
 
 await step(53);
 if (HOUSES) HOUSES.start({ THREE, scene, H, L, wallMat, like: roofMat }); // drawn near the car only, by HOUSES.follow
+const CENTRE = NEARB && NEARB.centre || null; // the shops, banks and streets of Bandar's town centre
+if (CENTRE) try { CENTRE.draw({ THREE, scene, H, L, texOf, cnv, chunks: bldChunks, onWater, segs, segDist, J: window.BEJ_PLACES.bandar, wallMat, small: MOBILE || LITE, solid: b => { boxes.push(b); bgrid.add(b, b.x - b.hw, b.y - b.hw, b.x + b.hw, b.y + b.hw); } }); } catch (e) { console.warn('places: Bandar\'s town centre stays plain:', e.message); }
 (() => { if (NEARB) NEARB.draw({ THREE, scene, H, L, texOf, cnv, wallMat, chunks: bldChunks }); })();
 await step(56);
 (() => { if (NEARB && NEARB.town) try { NEARB.town.draw({ THREE, scene, H, L, texOf, cnv, chunks: bldChunks, onWater, segs, segDist }); } catch (e) { console.warn('places: town landmarks not drawn:', e.message); } })(); // Bandar's town centre landmarks
@@ -2084,7 +2087,7 @@ await step(64);
 (() => { for (const w of roads) if (w.t === 'P' && !isTrunk(w)) { for (let i = 1; i < w.p.length; i++) { const [ax, ay] = w.p[i - 1], [bx, by] = w.p[i], len = Math.hypot(bx - ax, by - ay), ux = (bx - ax) / len, uy = (by - ay) / len; for (let s = 10; s < len; s += 24) for (const side of [-1, 1]) { if (rnd() < .3) continue; const off = RW.P / 2 + 5 + rnd() * 2, x = ax + ux * s - uy * off * side, y = ay + uy * s + ux * off * side; if (clearSpot(x, y, 3, 2)) trees.push([x, y, 1, .9 + rnd() * .4]); } } } })();
 await step(65);
 (() => {
-  if (NEARB && NEARB.park) NEARB.park.trees(trees); if (BEACH) BEACH.trees(trees, clearSpot);
+  if (NEARB && NEARB.park) NEARB.park.trees(trees); if (BEACH) BEACH.trees(trees, clearSpot); if (CENTRE) CENTRE.trees(trees);
   if (MINI) MINI.trees(trees, (x, y) => { const r = nearest(segs, x, y); return !(r && r.d < r.s.w / 2 + 2.5); });
   const brownC = L(0x6e5038), leaf = [L(0x3d7a32), L(0x4a8a36), L(0x2f6a2c)];
   const broadG = mergeGeos([[new THREE.CylinderGeometry(.22, .34, 3.2, 6), M4(0, 1.6, 0), brownC], [new THREE.IcosahedronGeometry(2.1, 0), M4(0, 4.4, 0), leaf[0]], [new THREE.IcosahedronGeometry(1.6, 0), M4(1.1, 4.9, .4), leaf[1]], [new THREE.IcosahedronGeometry(1.5, 0), M4(-.9, 5.1, -.6), leaf[2]]]);
@@ -2236,7 +2239,7 @@ const lampGlowMat = new THREE.MeshBasicMaterial({ map: glowTex, transparent: tru
   // twin-arm lamps on the median, one arm over each carriageway
   for (const run of MED) { let acc = 30; for (let i = 1; i < run.length; i++) { acc += Math.hypot(run[i][0] - run[i - 1][0], run[i][1] - run[i - 1][1]); if (acc < 60) continue; acc = 0; const [x, y, ox, oy] = run[i], a = Math.atan2(oy, ox); spots.push([x, y, a], [x, y, a + Math.PI]); } }
   for (const w of roads) if ((w.t === 'P' || w.t === 'S') && !w.ring && !w.sea) { const hw = isTrunk(w), gap = hw ? 60 : 40; let acc = 0, side = 1; for (let i = 1; i < w.p.length; i++) { const [ax, ay] = w.p[i - 1], [bx, by] = w.p[i], len = Math.hypot(bx - ax, by - ay), ux = (bx - ax) / len, uy = (by - ay) / len; for (let s = gap - acc; s < len; s += gap) { side = hw ? 1 : -side; const off = (w.rw || RW[w.t]) / 2 + 1.3, x = ax + ux * s - uy * off * side, y = ay + uy * s + ux * off * side; if (!(w.r3 && R3.raised(w, ax + ux * s, ay + uy * s)) && !onWater(x, y) && !nearBuilding(x, y, 1) && offRoad(x, y, 1.8) && !(hw && nearMedian(x, y, 16)) && !inIsland(x, y)) spots.push([x, y, Math.atan2(ux * side, -uy * side)]); } acc = (acc + len) % gap; } }
-  if (R3) R3.unlamp(spots);
+  if (R3) R3.unlamp(spots); if (CENTRE) CENTRE.lamps(spots, poleGrid);
   for (const [x, y] of spots) poleGrid.add({ x, y }, x, y, x, y);
   if (R3) R3.lamps(spots);
   const steel = new THREE.MeshStandardMaterial({ color: L(0x8d9297), roughness: .5, metalness: .6 });
@@ -2975,7 +2978,7 @@ if (PK.ok('jerudong')) { const wh = NEARB && NEARB.wheel, R = wh ? 12.5 : 15, [w
 const NB = [];
 (() => { const COLB = { sight: '#6b3d1f', park: '#6b3d1f', mosque: '#14633a', school: '#14457a', hospital: '#14457a', public: '#14457a', market: '#14457a', mall: '#14457a', fuel: '#14457a', bus: '#14457a', bank: '#14457a', worship: '#14457a', tower: '#14457a' };
   const seen = [];
-  for (const p of POI) { if (!COLB[p.k] || p.name.length > 46) continue; const r = nearest(segs, p.x, p.y, 2); if (!r || r.d > 80 || r.s.trunk) continue;
+  for (const p of POI) { if (!COLB[p.k] || p.name.length > 46 || CENTRE && CENTRE.named(p)) continue; const r = nearest(segs, p.x, p.y, 2); if (!r || r.d > 80 || r.s.trunk) continue;
     if (seen.some(q => Math.hypot(q[0] - p.x, q[1] - p.y) < 60)) continue; seen.push([p.x, p.y]);
     const dx = p.x - r.px, dy = p.y - r.py, d = Math.hypot(dx, dy) || 1, off = r.s.w / 2 + 2.2; let x = r.px + dx / d * off, y = r.py + dy / d * off;
     if ([...segs.near(x, y, 1)].some(sg => segDist(sg, x, y).d < sg.w / 2 + 1.2) || nearBuilding(x, y, .5)) continue;
@@ -3524,6 +3527,10 @@ const BOARD = {}; // where the red name board stands, for the stores that have a
 let route = null, routeDirty = true; document.body.classList.add('ingarage');
 // what's new: newest first; a dot shows on the front page until the latest one has been read
 const NEWS = [
+  { v: '2026-12-28g', date: '28 Dec 2026', title: 'Bandar\'s town centre', items: [
+    'The BIBD head office, TAIB, the Post Office and the shops of Jalan Sultan, Jalan Cator and Jalan McArthur now look like the real ones, with their names on the front.',
+    'The streets have the black town lamps, the red strip in the middle, brick walkways, hedges and palms. The town field has its iron fence.',
+    'Go and see it: search for the Brunei Clock Tower, and drive down Jalan Sultan.'] },
   { v: '2026-12-28f', date: '28 Dec 2026', title: 'Drive to Miri', items: [
     'Cross the border at Sungai Tujoh and drive to Emart Riam. The game asks to download Miri first, less than 1 MB.',
     'Two immigration stops: Brunei, then Malaysia. Stop beside the booth and get your passport stamped.',
@@ -4715,7 +4722,7 @@ function applyAtmos() {
   fog.near = w > 1 ? 60 : w ? 200 : 380; fog.far = w > 1 ? 900 : w ? 1800 : 2600;
   const night = t === 2;
   stars.visible = night && !grey; sunSprite.visible = !night && w === 0; clouds.visible = w < 2; cloudMat.emissive.copy(L(night ? 0x0a0e16 : t === 1 ? 0x9a6a5a : grey ? 0x6a7480 : 0x7f8a94));
-  scene.userData.lampGlow.visible = night || (t === 1 && w > 0); lampHeadMat.color.copy(L(night ? 0xffd9a0 : 0x9a9a92)); SIGNS.mats.forEach(m => { m.emissiveIntensity = night ? .1 : .06; }); if (window.BEJ_DOMEM) window.BEJ_DOMEM.emissive.setHex(night ? 0x5a4512 : 0x000000); if (NEARB && NEARB.towns) window.BejTown.night(night); if (NEARB && NEARB.park) NEARB.park.night(night); if (LABU) LABU.night(night); if (STAD) STAD.night(night); if (ISTA) ISTA.night(night); if (ICON) ICON.night(night); if (MINI) MINI.night(night); if (LANDMARK.arch) LANDMARK.arch.emissiveIntensity = night ? .55 : t === 1 ? .15 : 0; if (LANDMARK.base) LANDMARK.base.emissiveIntensity = night ? 2.2 : 0;
+  scene.userData.lampGlow.visible = night || (t === 1 && w > 0); lampHeadMat.color.copy(L(night ? 0xffd9a0 : 0x9a9a92)); SIGNS.mats.forEach(m => { m.emissiveIntensity = night ? .1 : .06; }); if (window.BEJ_DOMEM) window.BEJ_DOMEM.emissive.setHex(night ? 0x5a4512 : 0x000000); if (NEARB && NEARB.towns) window.BejTown.night(night); if (CENTRE) CENTRE.night(night); if (NEARB && NEARB.park) NEARB.park.night(night); if (LABU) LABU.night(night); if (STAD) STAD.night(night); if (ISTA) ISTA.night(night); if (ICON) ICON.night(night); if (MINI) MINI.night(night); if (LANDMARK.arch) LANDMARK.arch.emissiveIntensity = night ? .55 : t === 1 ? .15 : 0; if (LANDMARK.base) LANDMARK.base.emissiveIntensity = night ? 2.2 : 0;
   wallMat.emissive.copy(night ? L(0xffd49a) : new THREE.Color(0, 0, 0));
   applyLights();
   setCarLights(night || w > 1);
@@ -5315,7 +5322,7 @@ function frame(now) {
   const live = running && !inGarage && !S.paused;
   if (live) { road = physics(dt); updateTrial(dt); if (QUEST) QUEST.tick(dt); else if (questKept) { questKept = false; questLoad(); } }
   if (R3) R3.track(S);
-  bumpT = Math.max(0, bumpT - dt); hitT = Math.max(0, hitT - dt); updAccident(dt, t); if (CAMPS) CAMPS.tick(dt, S.x, S.y, S.v, traffic, window.__mp && window.__mp.R); windU.value = t; waterTick(t, S.x, S.y); if (hillsMesh) { hillsMesh.position.set(S.x, 0, S.y); const sl = (coastY(S.x + 1500) - coastY(S.x - 1500)) / 3000; hillsMesh.rotation.y = Math.atan2(-sl, 1); } groundFollow(S.x, S.y); bldT -= dt; if (bldT <= 0) { bldT = .5; chunkVis(); if (HOUSES) HOUSES.follow(S.x, S.y); if (STATIONS) STATIONS.follow(S.x, S.y); if (MINI) MINI.follow(S.x, S.y); for (const ch of bldChunks) { const v = Math.hypot(ch.x - S.x, ch.y - S.y) < 3800; for (const im of ch.ims) inScene(im, v); } } { const tw = curWx > 1 ? 1 : 0; if (t < 2) roadU.uWet.value = tw; roadU.uWet.value += (tw - roadU.uWet.value) * Math.min(1, dt / (tw ? 25 : 150)); roadMat.envMapIntensity = .7 + roadU.uWet.value * 1.1; }
+  bumpT = Math.max(0, bumpT - dt); hitT = Math.max(0, hitT - dt); updAccident(dt, t); if (CAMPS) CAMPS.tick(dt, S.x, S.y, S.v, traffic, window.__mp && window.__mp.R); windU.value = t; waterTick(t, S.x, S.y); if (hillsMesh) { hillsMesh.position.set(S.x, 0, S.y); const sl = (coastY(S.x + 1500) - coastY(S.x - 1500)) / 3000; hillsMesh.rotation.y = Math.atan2(-sl, 1); } groundFollow(S.x, S.y); bldT -= dt; if (bldT <= 0) { bldT = .5; chunkVis(); if (HOUSES) HOUSES.follow(S.x, S.y); if (STATIONS) STATIONS.follow(S.x, S.y); if (MINI) MINI.follow(S.x, S.y); for (const ch of bldChunks) { const v = Math.hypot(ch.x - S.x, ch.y - S.y) < (ch.r || 3800); for (const im of ch.ims) inScene(im, v); } } { const tw = curWx > 1 ? 1 : 0; if (t < 2) roadU.uWet.value = tw; roadU.uWet.value += (tw - roadU.uWet.value) * Math.min(1, dt / (tw ? 25 : 150)); roadMat.envMapIntensity = .7 + roadU.uWet.value * 1.1; }
   MP.update(dt);
   if (!S.paused) { updateTraffic(running ? dt : dt * .6); if (R3) R3.mind(traffic); updatePeds(running ? dt : dt * .6); updateSignals(dt); updateBoards(dt); if (BORDER && live) BORDER.tick(dt); if (!miriTold && live) miriOffer(); }
   const c = CARS[S.car];

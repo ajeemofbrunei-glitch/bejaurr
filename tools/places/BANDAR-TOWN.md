@@ -4,6 +4,7 @@ Everything within 620 m of the padang. On for players since 27 December 2026 (`P
 
 - `places/bandar.js`, `inventory/bandar.csv`: made by `build_places.py <data> bandar`. 444 outlines found, 187 used; the CSV says why each other one was left out.
 - `looks/bandar.json`: hand notes. `"own": "name"` means that the building is drawn in `places-town.js`; its stopping boxes still come from the map outline.
+- `places-bandar.js`: the shops, banks, offices and streets between them, see BANDAR-CENTRE.md.
 - `places-town.js`: the landmarks, and the mosque's lagoon (`dig`), which lowers ground points only where no road leans on them.
 
 ## What each landmark is based on
