@@ -699,7 +699,7 @@ window.BEJ_FILES = /*files*/
 "houses/temburong.bin":"91122bef051a",
 "houses/tutong-more.bin":"5a8d263fb44d",
 "houses/tutong.bin":"fbafdfc064b1",
-"katok-game.js":"3b1365f8aee5",
+"katok-game.js":"4d650e1ee26e",
 "mine-maker.js":"0263cae92d68",
 "mine-pay.js":"88b8f10e2bf8",
 "mine-reader.js":"7b7c16c9195c",
@@ -3210,7 +3210,7 @@ async function questLoad() {
   if (QUEST || questBusy) return !!QUEST; questBusy = true;
   try { const js = u => new Promise((ok, no) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = () => { s.remove(); no(new Error(u + ' did not load')); }; document.head.appendChild(s); });
     await Promise.all([js('quests-game.js'), js('data-katok.js').then(() => js('katok-game.js')).catch(e => console.warn(e.message))]); let was = false, own = 0, stay = false; const mine = () => !!route && !!QUEST && !!QUEST.now && route.to === (QUEST.now.to || QUEST.now.key), T = CARS.push(window.BejQuests.truck({ THREE, L, M4, mergeGeos, extrude, glassMat, trimMat, tyreMat, chromeMat, headMat, tailMat, blobMat })) - 1;
-    QUEST = window.BejQuests.start({ S, H, THREE, scene, toast, stores: MCD.map(m => ({ key: m[0], name: m[1], at: areaName(m[2], m[3]) })).filter(m => { const P = PLACES[m.key], a = areaOf(P.x, P.y); return P.inMap && PK.ok(a) && !closedArea(a); }), spot: k => PLACES[k].park || PLACES[k],
+    QUEST = window.BejQuests.start({ S, H, THREE, scene, L, M4, mergeGeos, toast, stores: MCD.map(m => ({ key: m[0], name: m[1], at: areaName(m[2], m[3]) })).filter(m => { const P = PLACES[m.key], a = areaOf(P.x, P.y); return P.inMap && PK.ok(a) && !closedArea(a); }), spot: k => PLACES[k].park || PLACES[k],
       way: (p, k) => { const n = R3.nearRoad(p.x, p.y, 60); siteGet(k); const W = n && R3.plan(n.r, n.s, k); return W ? W.reduce((m, l) => m + Math.abs(l.s1 - l.s0), 0) : null; },
       // the player's own car waits while the truck is out; saves keep that car
       truck: on => { if (on) { stay = S.car === T; if (stay) return; own = S.car; CARS[T].base = carNo(); S.car = T; } else { if (stay || S.car !== T) return; S.car = own; } setPlayerCar(); }, // stay: a player who has earned the truck and chose it keeps driving it after a delivery
