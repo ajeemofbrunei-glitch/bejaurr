@@ -69,7 +69,7 @@ window.BejQuests = (() => {
       if (g.going() && g.arrived()) { const p = g.spot(Q.key), d = hyp(p.x - S.x, p.y - S.y); if (d > 130) guide(); else if (Math.abs(S.v) < 1) { wait += dt; if (wait > 1.2) { wait = 0; reach(); return; } } else wait = 0; }
       paint();
     }
-    function paint() { const t = Q ? (g.going() ? (g.arrived() ? 'Stop to unload' : 'Supplies to ' + store(Q.key).name.replace("McDonald's ", '')) : 'Tap to go on with your delivery') + '|' + star(Q.stars) : '';
+    function paint() { const t = Q ? (g.going() ? (g.arrived() ? 'Stop to unload' : 'To ' + store(Q.key).name.replace("McDonald's ", '')) : 'Tap to go on with your delivery') + '|' + star(Q.stars) : '';
       if (t === shown) return; shown = t; bar.hidden = !t; if (t) { const [a, b] = t.split('|'); bar.innerHTML = `<span>${esc(a)}</span><b>${b}</b>`; } }
     bar.onclick = () => { if (!Q) return; if (g.going()) open(); else guide(); };
 
