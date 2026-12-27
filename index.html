@@ -675,17 +675,17 @@ window.BEJ_FILES = /*files*/
 "find-game.js":"b1381f09ab19",
 "home-search.js":"f36fca6e90fd",
 "houses.js":"493289ebee6c",
-"houses/bandar-more.bin":"f1f22e6a9062",
+"houses/bandar-more.bin":"5212facfef4c",
 "houses/bandar.bin":"6985c013d84e",
-"houses/jerudong-more.bin":"959fa84e92aa",
+"houses/jerudong-more.bin":"7b9c909344ed",
 "houses/jerudong.bin":"05b1e1aef7f6",
 "houses/kb-more.bin":"14a5b845de2b",
 "houses/kb.bin":"9c072dc000bd",
 "houses/seria-more.bin":"18537a121b7a",
 "houses/seria.bin":"aa09bd7de17f",
-"houses/temburong-more.bin":"9679f75ce1a1",
+"houses/temburong-more.bin":"1d9272397caf",
 "houses/temburong.bin":"91122bef051a",
-"houses/tutong-more.bin":"ff678fa47545",
+"houses/tutong-more.bin":"5a8d263fb44d",
 "houses/tutong.bin":"fbafdfc064b1",
 "mine-maker.js":"0263cae92d68",
 "mine-pay.js":"88b8f10e2bf8",
@@ -697,6 +697,7 @@ window.BEJ_FILES = /*files*/
 "places-game.js":"0f9f5541dfcc",
 "places-labu.js":"5d24777198f7",
 "places-park.js":"0edc35e7d2f4",
+"places-stadium.js":"e1b4cd313aa6",
 "places-town.js":"6bd39500e802",
 "places-towns.js":"429294702050",
 "places/airport.js":"43ab5fb71a71",
@@ -852,7 +853,7 @@ if (window.caches) { let c = null; try { c = await caches.open(PK.cache); } catc
 if (new URLSearchParams(location.search).get('packs') === 'all') for (const k in PACK_NAMES) if (!PK.have.has(k)) { try { const t = await fetch('packs/' + k + '.js').then(r => r.ok ? r.text() : ''); if (!t) continue; new Function(t)(); const P = (window.BEJ_PACK || {})[k]; if (P) { window.SERIA_BLD += ' ' + P.bld; window.BEJ_BTAG = (window.BEJ_BTAG || '') + ' ' + P.btag; PK.have.add(k); } } catch (_) {} }
 window.BEJ_PK = PK;
 // the files of the areas on this phone, asked for while the roads are still coming in (see BEJ_EARLY)
-const EARLY = window.BEJ_EARLY; if (EARLY) { const my = k => PK.ok(k); EARLY.ask('script', ['wheels.js', 'places-game.js', 'posts-game.js', 'data-stations.js', 'stations-game.js', 'houses.js', ...(my('temburong') ? ['places-labu.js'] : [])]); EARLY.ask('fetch', ['seria', 'kb', 'tutong', 'jerudong', 'bandar', 'temburong'].filter(my).flatMap(k => ['houses/' + k + '.bin', 'houses/' + k + '-more.bin'])); }
+const EARLY = window.BEJ_EARLY; if (EARLY) { const my = k => PK.ok(k); EARLY.ask('script', ['wheels.js', 'places-game.js', 'posts-game.js', 'data-stations.js', 'stations-game.js', 'houses.js', ...(my('temburong') ? ['places-labu.js'] : []), ...(my('bandar') ? ['places-stadium.js'] : [])]); EARLY.ask('fetch', ['seria', 'kb', 'tutong', 'jerudong', 'bandar', 'temburong'].filter(my).flatMap(k => ['houses/' + k + '.bin', 'houses/' + k + '-more.bin'])); }
 // named public buildings that the map lacked (data-public.js: schools, mosques, clinics, government and community buildings), as plain blocks like the rest. To take them out: PUBLIC_ON = false. ?public=off shows the game without them
 const PUBLIC_ON = true;
 if (PUBLIC_ON && new URLSearchParams(location.search).get('public') !== 'off') try { await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'data-public.js'; s.onload = ok; s.onerror = () => no(new Error('data-public.js did not load')); document.head.appendChild(s); });
@@ -934,6 +935,11 @@ let STATIONS = null; // the stations, or null: then every line about them is pas
     try { await Promise.all(['data-stations.js', 'stations-game.js'].map(js)); STATIONS = window.BejStations; } catch (e) { STATIONS = null; console.warn('stations stay off:', e.message); } } }
 // ---------- Bandtree's warehouse (places-depot.js), with the truck deliveries only ----------
 let DEPOT = null; if (questOK && NEARB && NEARB.names.includes('bandtree')) try { await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'places-depot.js'; s.onload = ok; s.onerror = () => no(new Error('places-depot.js did not load')); document.head.appendChild(s); }); DEPOT = window.BejDepot; } catch (e) { DEPOT = null; console.warn('places: Bandtree stays plain:', e.message); }
+// ---------- the National Stadium at Berakas (places-stadium.js) ----------
+// ?stadium=off leaves it out, for comparing; to take it out for everyone: STADIUM_ON = false
+const STADIUM_ON = true;
+let STAD = null; // the stadium, or null: then every line about it is passed over
+if (STADIUM_ON && R3 && PK.ok('bandar') && new URLSearchParams(location.search).get('stadium') !== 'off') try { await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'places-stadium.js'; s.onload = ok; s.onerror = () => no(new Error('places-stadium.js did not load')); document.head.appendChild(s); }); STAD = window.BejStadium; } catch (e) { STAD = null; console.warn('the stadium stays off:', e.message); }
 // ---------- the Mukim Labu monument in the roundabout after the Temburong Bridge (places-labu.js) ----------
 // ?labu=off leaves it out, for comparing; to take it out for everyone: LABU_ON = false. It stands on the rebuilt roundabout, so it needs the new roads.
 const LABU_ON = true;
@@ -1162,10 +1168,11 @@ const nearBuilding = (x, y, pad) => { for (const b of bgrid.near(x, y)) if (inBo
 // the lakes and rivers' shapes sorted into 1 km squares, so that a test looks only at those near by
 const waterAt = new Map(); for (const P of waterPolys) for (let i = Math.floor(P.bb[0] / 1000); i <= Math.floor(P.bb[2] / 1000); i++) for (let j = Math.floor(P.bb[1] / 1000); j <= Math.floor(P.bb[3] / 1000); j++) { const k = i * 100003 + j, a = waterAt.get(k); a ? a.push(P) : waterAt.set(k, [P]); }
 const onWater = (x, y) => { if (y < coastY(x) + 8) return true; const near = waterAt.get(Math.floor(x / 1000) * 100003 + Math.floor(y / 1000)); if (near) for (const P of near) if (x >= P.bb[0] && x <= P.bb[2] && y >= P.bb[1] && y <= P.bb[3] && inPoly(x, y, P)) return true; const r = nearest(wsegs, x, y); return !!(r && r.d < 12); };
-const clearSpot = (x, y, road, bpad) => { if (onWater(x, y) || (LABU && LABU.keep(x, y)) || (NEARB && (NEARB.paved(x, y) || NEARB.park && NEARB.park.keep(x, y)))) return false; const r = nearest(segs, x, y); if (r && r.d < r.s.w / 2 + road && !(r.s.wid.r3 && r.s.wid.r3.mined && ![...segs.near(x, y, 1)].some(s => !(s.wid.r3 && s.wid.r3.mined) && segDist(s, x, y).d < s.w / 2 + road))) /* over a tunnel through a hill the trees and the grass go on */ return false; return !nearBuilding(x, y, bpad); };
+const clearSpot = (x, y, road, bpad) => { if (onWater(x, y) || (LABU && LABU.keep(x, y)) || (STAD && STAD.keep(x, y)) || (NEARB && (NEARB.paved(x, y) || NEARB.park && NEARB.park.keep(x, y)))) return false; const r = nearest(segs, x, y); if (r && r.d < r.s.w / 2 + road && !(r.s.wid.r3 && r.s.wid.r3.mined && ![...segs.near(x, y, 1)].some(s => !(s.wid.r3 && s.wid.r3.mined) && segDist(s, x, y).d < s.w / 2 + road))) /* over a tunnel through a hill the trees and the grass go on */ return false; return !nearBuilding(x, y, bpad); };
 if (DEPOT) for (const b of DEPOT.boxes()) { const r = Math.hypot(b.hw, b.hd); boxes.push(b); bgrid.add(b, b.x - r, b.y - r, b.x + r, b.y + r); } // the things in Bandtree's yard stop the car
 if (LABU) for (const b of LABU.boxes()) { const r = Math.hypot(b.hw, b.hd); boxes.push(b); bgrid.add(b, b.x - r, b.y - r, b.x + r, b.y + r); } // its wall stops the car
-(() => { if (HOUSES) HOUSES.join({ boxes, bgrid, places: NEARB ? NEARB.names.map(k => (window.BEJ_PLACES || {})[k]).filter(Boolean) : [], blocked: (x, y) => onSite(x, y, 6) || onWater(x, y) || !!(NEARB && (NEARB.paved(x, y) || NEARB.park && NEARB.park.keep(x, y))) }); })(); // stores, landmarks and places with their own models keep theirs
+if (STAD) for (const b of STAD.boxes()) { const r = Math.hypot(b.hw, b.hd); boxes.push(b); bgrid.add(b, b.x - r, b.y - r, b.x + r, b.y + r); } // the stands, the stairs and the light towers stop the car
+(() => { if (HOUSES) HOUSES.join({ boxes, bgrid, places: NEARB ? NEARB.names.map(k => (window.BEJ_PLACES || {})[k]).filter(Boolean) : [], blocked: (x, y) => onSite(x, y, 6) || !!(STAD && STAD.keep(x, y)) || onWater(x, y) || !!(NEARB && (NEARB.paved(x, y) || NEARB.park && NEARB.park.keep(x, y))) }); })(); // stores, landmarks and places with their own models keep theirs
 
 await step(20, 'Reading the hills…');
 // ---------- terrain (AWS Terrain Tiles, smoothed; flat if the file is missing) ----------
@@ -2110,6 +2117,7 @@ if (STATIONS) STATIONS.draw({ THREE, scene, H, L, texOf, cnv, lampHeadMat });
 (() => { if (BEACH) try { BEACH.draw({ THREE, scene, H, L, chunks: bldChunks, lamp: lampHeadMat, sandTex }); } catch (e) { console.warn('beaches not drawn:', e.message); } })();
 if (DEPOT) try { DEPOT.draw({ THREE, scene, H, L, texOf, cnv, chunks: bldChunks }); } catch (e) { console.warn('places: Bandtree is not drawn:', e.message); }
 if (LABU) try { LABU.draw({ THREE, scene, H, L, texOf, cnv, chunks: bldChunks }); } catch (e) { console.warn('the Labu monument is not drawn:', e.message); }
+if (STAD) try { STAD.draw({ THREE, scene, H, L, texOf, cnv, chunks: bldChunks, small: MOBILE }); } catch (e) { console.warn('the stadium is not drawn:', e.message); }
 if (CAMPS) CAMPS.draw({ THREE, scene, H, L, texOf, cnv, chunks: bldChunks, lamp: lampHeadMat, ok: (x, y) => PK.ok(areaOf(x, y)), clear: (x, y, m) => { const r = nearest(segs, x, y); return !(r && r.d < r.s.w / 2 + m) && !nearBuilding(x, y, .5); }, solid: b => { const r = Math.hypot(b.hw, b.hd); boxes.push(b); bgrid.add(b, b.x - r, b.y - r, b.x + r, b.y + r); } });
 const lampGlowMat = new THREE.MeshBasicMaterial({ map: glowTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false });
 (() => {
@@ -4502,7 +4510,7 @@ function applyAtmos() {
   fog.near = w > 1 ? 60 : w ? 200 : 380; fog.far = w > 1 ? 900 : w ? 1800 : 2600;
   const night = t === 2;
   stars.visible = night && !grey; sunSprite.visible = !night && w === 0; clouds.visible = w < 2; cloudMat.emissive.copy(L(night ? 0x0a0e16 : t === 1 ? 0x9a6a5a : grey ? 0x6a7480 : 0x7f8a94));
-  scene.userData.lampGlow.visible = night || (t === 1 && w > 0); lampHeadMat.color.copy(L(night ? 0xffd9a0 : 0x9a9a92)); SIGNS.mats.forEach(m => { m.emissiveIntensity = night ? .1 : .06; }); if (window.BEJ_DOMEM) window.BEJ_DOMEM.emissive.setHex(night ? 0x5a4512 : 0x000000); if (NEARB && NEARB.towns) window.BejTown.night(night); if (NEARB && NEARB.park) NEARB.park.night(night); if (LABU) LABU.night(night); if (LANDMARK.arch) LANDMARK.arch.emissiveIntensity = night ? .55 : t === 1 ? .15 : 0; if (LANDMARK.base) LANDMARK.base.emissiveIntensity = night ? 2.2 : 0;
+  scene.userData.lampGlow.visible = night || (t === 1 && w > 0); lampHeadMat.color.copy(L(night ? 0xffd9a0 : 0x9a9a92)); SIGNS.mats.forEach(m => { m.emissiveIntensity = night ? .1 : .06; }); if (window.BEJ_DOMEM) window.BEJ_DOMEM.emissive.setHex(night ? 0x5a4512 : 0x000000); if (NEARB && NEARB.towns) window.BejTown.night(night); if (NEARB && NEARB.park) NEARB.park.night(night); if (LABU) LABU.night(night); if (STAD) STAD.night(night); if (LANDMARK.arch) LANDMARK.arch.emissiveIntensity = night ? .55 : t === 1 ? .15 : 0; if (LANDMARK.base) LANDMARK.base.emissiveIntensity = night ? 2.2 : 0;
   wallMat.emissive.copy(night ? L(0xffd49a) : new THREE.Color(0, 0, 0));
   const lightsOn = S.lights === 1 || (!S.lights && (night || w > 1)); headMat.emissiveIntensity = lightsOn ? 2.2 : .4; headLight.visible = lightsOn; for (const g of headGlows) g.visible = lightsOn; headLight.intensity = night ? 3.2 : 1.5; carFill.intensity = night ? 1.6 : t === 1 ? .5 : 0; $('iLight').classList.toggle('on', lightsOn); $('qLights').setAttribute('aria-pressed', lightsOn);
   for (const m of opticsMats) m.emissiveIntensity = lightsOn ? 1.6 : 0;

@@ -51,7 +51,8 @@ for i in order:
     if r['is_underground']: n = 'underground'
     elif NOT.search(nm) or (C1 if nm else CA).intersects(g): n = 'camp, police, prison or palace'
     elif d[i] > 150 and A0 < 1500: n = 'more than 150 m from a road'
-    elif kc in ('carport', 'roof', 'shed', 'grandstand', 'parking') and (A0 < 40 or kc in ('roof', 'grandstand')): n = 'open shelter'
+    elif kc in ('stadium', 'grandstand'): n = 'a stadium: plain blocks would not look like one'
+    elif kc in ('carport', 'roof', 'shed', 'parking') and (A0 < 40 or kc == 'roof'): n = 'open shelter'
     if not n and any(state[j] and G[j].is_valid and G[j].intersection(g).area > .15 * A0 for j in GT.query(g)): n = 'mapped twice'
     if not n:
         o = [old[j] for j in OT.query(g, predicate='intersects')]
