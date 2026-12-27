@@ -557,6 +557,7 @@ window.BEJ_FILES = /*files*/
 "data-bsb-topology.js":"11ced018505d",
 "data-homes.js":"f5cae88d63f3",
 "data-links-topology.js":"db4a177e980c",
+"data-links2-topology.js":"80625ad00f58",
 "data-muara-land.js":"90a59f0dc6ff",
 "data-poi.js":"30d73d6dea15",
 "data-roofs.js":"d1001838d727",
@@ -624,7 +625,7 @@ window.BEJ_FILES = /*files*/
 "posts/ujong.js":"0d2a80994de4",
 "posts/wharf.js":"db56052d0a13",
 "road-engine.js":"64a2855da930",
-"roads3-game.js":"000a194f8efc",
+"roads3-game.js":"e5bb12519be7",
 "terrain.bin":"6515d36523fd",
 "terrain.json":"94817fbbc9ef",
 "terrain2.bin":"f56ef2177d7c",
@@ -738,7 +739,7 @@ let CAMPS = null; // the camps, or null: then every line about them is passed ov
     try { await js('camps-data.js'); await js('camps-bld.js'); await js('camps.js'); CAMPS = window.BejCamps; } catch (e) { CAMPS = null; console.warn('camps stay off:', e.message); } } }
 // ---------- Stage 3 roads: one switch for each area. An area is turned on only after the owner's yes; off again brings back today's roads for that area alone ----------
 // With an area on, its new roads take the place of today's inside its edge, and routes, auto drive and traffic use them. ?roads3=bsb tries it on this phone only, ?roads3=off shows today's roads.
-const ROADS3 = { bsb: true, belait: true, tutong: true, brunei: true, temburong: true, tujoh: true, links: true }, ROADS3_FILE = { bsb: ['data-bsb-topology.js', 'data-bsb-heights.js', 'data-bsb-ground.js'], belait: ['data-belait-topology.js', 'data-belait-heights.js', 'data-belait-ground.js'], tutong: ['data-tutong-topology.js', 'data-tutong-heights.js', 'data-tutong-ground.js'], brunei: ['data-brunei-topology.js', 'data-brunei-heights.js', 'data-brunei-ground.js'], temburong: ['data-temburong-topology.js', 'data-temburong-heights.js', 'data-temburong-ground.js'], tujoh: ['data-tujoh-topology.js', 'data-tujoh-heights.js', 'data-tujoh-ground.js'], links: ['data-links-topology.js'] }; // links: 20 short access roads that join streets and ramps which were cut off; links: false leaves them out
+const ROADS3 = { bsb: true, belait: true, tutong: true, brunei: true, temburong: true, tujoh: true, links: true, links2: true }, ROADS3_FILE = { bsb: ['data-bsb-topology.js', 'data-bsb-heights.js', 'data-bsb-ground.js'], belait: ['data-belait-topology.js', 'data-belait-heights.js', 'data-belait-ground.js'], tutong: ['data-tutong-topology.js', 'data-tutong-heights.js', 'data-tutong-ground.js'], brunei: ['data-brunei-topology.js', 'data-brunei-heights.js', 'data-brunei-ground.js'], temburong: ['data-temburong-topology.js', 'data-temburong-heights.js', 'data-temburong-ground.js'], tujoh: ['data-tujoh-topology.js', 'data-tujoh-heights.js', 'data-tujoh-ground.js'], links: ['data-links-topology.js'], links2: ['data-links2-topology.js'] }; // links: 20 short access roads that join streets and ramps which were cut off; links: false leaves them out
 let ROADS3_LOST = false; // the new roads were wanted but did not load
 let R3 = null; // the new roads, or null: then every Stage 3 line below is passed over
 { const ask = (new URLSearchParams(location.search).get('roads3') || '').split(','), on = Object.keys(ROADS3).filter(k => (ROADS3[k] = !ask.includes('off') && (ROADS3[k] || ask.includes(k))) && ROADS3_FILE[k]);
