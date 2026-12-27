@@ -1,0 +1,68 @@
+{
+ "district": "Tutong",
+ "journeys": 1000,
+ "planned": 996,
+ "noWay": 4,
+ "breakARule": 0,
+ "averageKm": 28.7,
+ "longestKm": 113.2,
+ "seconds": 72,
+ "noWayList": [
+  {
+   "from": [
+    35827,
+    30416
+   ],
+   "fromWay": 844329955,
+   "fromName": "",
+   "to": [
+    42138,
+    20656
+   ],
+   "toWay": 1245396963,
+   "toName": ""
+  },
+  {
+   "from": [
+    42138,
+    20656
+   ],
+   "fromWay": 1245396965,
+   "fromName": "",
+   "to": [
+    43040,
+    -23429
+   ],
+   "toWay": 178612524,
+   "toName": "Jalan Tutong"
+  },
+  {
+   "from": [
+    42016,
+    20297
+   ],
+   "fromWay": 1245396963,
+   "fromName": "",
+   "to": [
+    42674,
+    -27087
+   ],
+   "toWay": 353073164,
+   "toName": ""
+  },
+  {
+   "from": [
+    41649,
+    19971
+   ],
+   "fromWay": 1245396963,
+   "fromName": "",
+   "to": [
+    47514,
+    -23367
+   ],
+   "toWay": 481310319,
+   "toName": "Simpang 1275"
+  }
+ ]
+}

@@ -1,0 +1,42 @@
+== bsb
+PASS 1. Roads that share a map point are joined there | checked 7737 | wrong 0
+PASS 2-4. Roads that cross without a shared point aren't joined (4 of them at a tunnel) | checked 112 | wrong 0
+PASS 5. Roundabouts can be driven one way only | checked 91 | wrong 0
+PASS 6. Every arm of a roundabout is on its own map point, none missing or double | checked 1608 | wrong 0
+PASS 7. U-turns only where the map joins the roads, never back along a one-way road | checked 3324 | wrong 0
+PASS 9. A road with missing facts (lanes, speed, width) still gets a sound shape | checked 7622 | wrong 0
+== belait
+PASS 1. Roads that share a map point are joined there | checked 2852 | wrong 0
+PASS 2-4. Roads that cross without a shared point aren't joined (0 of them at a tunnel) | checked 2 | wrong 0
+PASS 5. Roundabouts can be driven one way only | checked 31 | wrong 0
+PASS 6. Every arm of a roundabout is on its own map point, none missing or double | checked 618 | wrong 0
+PASS 7. U-turns only where the map joins the roads, never back along a one-way road | checked 1296 | wrong 0
+PASS 9. A road with missing facts (lanes, speed, width) still gets a sound shape | checked 2538 | wrong 0
+== tutong
+PASS 1. Roads that share a map point are joined there | checked 2130 | wrong 0
+PASS 2-4. Roads that cross without a shared point aren't joined (0 of them at a tunnel) | checked 14 | wrong 0
+PASS 5. Roundabouts can be driven one way only | checked 9 | wrong 0
+PASS 6. Every arm of a roundabout is on its own map point, none missing or double | checked 193 | wrong 0
+PASS 7. U-turns only where the map joins the roads, never back along a one-way road | checked 1108 | wrong 0
+PASS 9. A road with missing facts (lanes, speed, width) still gets a sound shape | checked 1897 | wrong 0
+== brunei
+PASS 1. Roads that share a map point are joined there | checked 3590 | wrong 0
+PASS 2-4. Roads that cross without a shared point aren't joined (0 of them at a tunnel) | checked 16 | wrong 0
+PASS 5. Roundabouts can be driven one way only | checked 22 | wrong 0
+PASS 6. Every arm of a roundabout is on its own map point, none missing or double | checked 411 | wrong 0
+PASS 7. U-turns only where the map joins the roads, never back along a one-way road | checked 2026 | wrong 0
+PASS 9. A road with missing facts (lanes, speed, width) still gets a sound shape | checked 3396 | wrong 0
+== temburong
+PASS 1. Roads that share a map point are joined there | checked 441 | wrong 0
+PASS 2-4. Roads that cross without a shared point aren't joined (0 of them at a tunnel) | checked 1 | wrong 0
+PASS 5. Roundabouts can be driven one way only | checked 8 | wrong 0
+PASS 6. Every arm of a roundabout is on its own map point, none missing or double | checked 112 | wrong 0
+PASS 7. U-turns only where the map joins the roads, never back along a one-way road | checked 231 | wrong 0
+PASS 9. A road with missing facts (lanes, speed, width) still gets a sound shape | checked 418 | wrong 0
+== tujoh
+PASS 1. Roads that share a map point are joined there | checked 60 | wrong 0
+PASS 2-4. Roads that cross without a shared point aren't joined (0 of them at a tunnel) | checked 0 | wrong 0
+PASS 5. Roundabouts can be driven one way only | checked 0 | wrong 0
+PASS 6. Every arm of a roundabout is on its own map point, none missing or double | checked 0 | wrong 0
+PASS 7. U-turns only where the map joins the roads, never back along a one-way road | checked 9 | wrong 0
+PASS 9. A road with missing facts (lanes, speed, width) still gets a sound shape | checked 52 | wrong 0

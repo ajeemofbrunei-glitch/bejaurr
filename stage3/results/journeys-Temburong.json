@@ -1,0 +1,11 @@
+{
+ "district": "Temburong",
+ "journeys": 1000,
+ "planned": 1000,
+ "noWay": 0,
+ "breakARule": 0,
+ "averageKm": 14.7,
+ "longestKm": 81.4,
+ "seconds": 6,
+ "noWayList": []
+}

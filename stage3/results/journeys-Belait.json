@@ -1,0 +1,11 @@
+{
+ "district": "Belait",
+ "journeys": 1000,
+ "planned": 1000,
+ "noWay": 0,
+ "breakARule": 0,
+ "averageKm": 19,
+ "longestKm": 54.6,
+ "seconds": 25,
+ "noWayList": []
+}

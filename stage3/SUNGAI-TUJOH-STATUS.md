@@ -1,6 +1,6 @@
 # Bejaurr: Sungai Tujoh, the coast road from Rasau to the border
 
-27 December 2026, Brunei time. **NOT live. On branch `sungai-tujoh`, built on the live game (f3cb2ad).** It goes live only on the owner's yes.
+27 December 2026, Brunei time. **LIVE since main 657edd9, 27 December 2026, 06:45 Brunei time, on the owner's yes.**
 
 - Files: `data-tujoh-topology.js` (52 roads, 415 points), `data-tujoh-heights.js` (no bridges here), `data-tujoh-ground.js`, `data-tujoh-land.js`; the edge in `roads3-game.js`; the switch `tujoh` in `index.html`.
 - `road-engine.js`: an area without bridges no longer stops the game from loading. `roads3-game.js`: no guardrail in front of a lane that leaves straight on where the main road bends sharply. Only one place in the country is like that, the lanes of this border post.

@@ -31,6 +31,6 @@ Eight drives, 1,056 km together, all arrive, 0 hits.
 - Run with the immigration posts' buildings off, because the test page can't load them.
 
 ## Not done
-- The owner's Stage 8 list of 1,000 journeys in every district together, on the final version.
+- (Done since: 1,000 journeys in every district, see NATIONWIDE-JOURNEYS.md.)
 - Nothing here was tried on a real phone.
 - Places are as good as the open map: some small shops may have closed.

@@ -1,0 +1,39 @@
+{
+ "district": "Brunei-Muara",
+ "journeys": 1000,
+ "planned": 998,
+ "noWay": 2,
+ "breakARule": 0,
+ "averageKm": 17.8,
+ "longestKm": 67,
+ "noWayList": [
+  {
+   "from": [
+    84874,
+    -45272
+   ],
+   "fromWay": 667579148,
+   "fromName": "",
+   "to": [
+    66262,
+    -22546
+   ],
+   "toWay": 1268069528,
+   "toName": "Jalan Gadong-Pendam"
+  },
+  {
+   "from": [
+    71267,
+    -28680
+   ],
+   "fromWay": 667283338,
+   "fromName": "",
+   "to": [
+    77499,
+    -46505
+   ],
+   "toWay": 525675077,
+   "toName": "Jalan Binglu"
+  }
+ ]
+}
