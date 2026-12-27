@@ -334,7 +334,7 @@ body.ingarage .hud,body.ingarage #lp,body.ingarage #lookB,body.ingarage #rtbCard
 <button id="talk" class="hud" type="button" hidden aria-label="Hold to talk"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Hold</span></button><div id="talkWho" class="hud" hidden></div>
 <button id="frBtn" class="hud" type="button" hidden aria-label="Friends"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2.8 19.5c.6-3.4 3.2-5.3 6.2-5.3s5.6 1.9 6.2 5.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="16.6" cy="8.6" r="2.7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M17.4 13.9c2.1.3 3.6 1.9 4 4.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><i id="frBtnN"></i></button>
 <button id="cvBtn" class="hud" type="button" hidden aria-label="Convoy chat" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 4h13A2.5 2.5 0 0 1 21 6.5v7a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 4v-4h-1A2.5 2.5 0 0 1 3 13.5v-7A2.5 2.5 0 0 1 5.5 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><g fill="currentColor"><circle cx="8" cy="10" r="1.3"/><circle cx="12" cy="10" r="1.3"/><circle cx="16" cy="10" r="1.3"/></g></svg><span>Chat</span><i id="cvBtnN"></i></button>
-<button id="qBtn" class="hud" type="button" hidden aria-label="Truck deliveries"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h11.5v10.5H2zM13.5 9.5h4.2l3.8 3.8v3.2h-8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><g fill="#10263c" stroke="currentColor" stroke-width="2"><circle cx="6.8" cy="17.3" r="2.1"/><circle cx="17.2" cy="17.3" r="2.1"/></g></svg><span>Truck</span></button>
+<button id="qBtn" class="hud" type="button" hidden aria-label="Deliveries"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h11.5v10.5H2zM13.5 9.5h4.2l3.8 3.8v3.2h-8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><g fill="#10263c" stroke="currentColor" stroke-width="2"><circle cx="6.8" cy="17.3" r="2.1"/><circle cx="17.2" cy="17.3" r="2.1"/></g></svg><span>Quests</span></button>
 <div id="frSheet" hidden><div class="frCard"><div class="frTop"><span class="frIco"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2.8 19.5c.6-3.4 3.2-5.3 6.2-5.3s5.6 1.9 6.2 5.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="16.6" cy="8.6" r="2.7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M17.4 13.9c2.1.3 3.6 1.9 4 4.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><b>Friends</b><span id="frCount" class="frPill">0 / 60</span><button id="frClose" type="button" aria-label="Close friends">&#10005;</button></div>
 <div class="frBody"><div class="frTabs" role="tablist"><button type="button" data-tab="list" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2.8 19.5c.6-3.4 3.2-5.3 6.2-5.3s5.6 1.9 6.2 5.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="16.6" cy="8.6" r="2.7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M17.4 13.9c2.1.3 3.6 1.9 4 4.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Friends</span></button><button type="button" data-tab="add"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="8" r="3.4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.8 19.5c.6-3.4 3.2-5.3 6.2-5.3 1.4 0 2.7.4 3.7 1.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M18 13v6M15 16h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Add</span></button><button type="button" data-tab="cv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 14l2-5h14l2 5v4h-2.5M5.5 18H3v-4h18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="7.5" cy="17.5" r="1.8" fill="currentColor"/><circle cx="16.5" cy="17.5" r="1.8" fill="currentColor"/></svg><span>Convoy</span><i id="frCvN"></i></button><button type="button" data-tab="req"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="m4 7 8 6 8-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>Requests</span><i id="frReqN"></i></button></div>
 <div class="frPanes"><div class="frPane" data-pane="list"><div id="frList"></div></div>
@@ -658,6 +658,7 @@ window.BEJ_FILES = /*files*/
 "data-forest.js":"8080b77c527d",
 "data-grades.js":"5875c86e3acd",
 "data-homes.js":"f5cae88d63f3",
+"data-katok.js":"555caaf16b17",
 "data-links-topology.js":"db4a177e980c",
 "data-links2-topology.js":"416f67b7355f",
 "data-mentiri-heights.js":"a74cb2becb2a",
@@ -697,6 +698,7 @@ window.BEJ_FILES = /*files*/
 "houses/temburong.bin":"91122bef051a",
 "houses/tutong-more.bin":"5a8d263fb44d",
 "houses/tutong.bin":"fbafdfc064b1",
+"katok-game.js":"3b1365f8aee5",
 "mine-maker.js":"0263cae92d68",
 "mine-pay.js":"88b8f10e2bf8",
 "mine-reader.js":"7b7c16c9195c",
@@ -748,8 +750,8 @@ window.BEJ_FILES = /*files*/
 "posts/tujoh.js":"27109b9c0725",
 "posts/ujong.js":"0d2a80994de4",
 "posts/wharf.js":"db56052d0a13",
-"quests-game.js":"4c8c879c8f47",
-"rewards.js":"f6bd218334b3",
+"quests-game.js":"b4b0005c3025",
+"rewards.js":"f3feb1a14255",
 "road-engine.js":"b82eda52d349",
 "roads3-game.js":"c9dd133fdf4a",
 "stations-game.js":"12b2a9f4548e",
@@ -3201,7 +3203,7 @@ let ringCtx = null, QUEST = null, questBusy = false, questKept = false; questOK 
 async function questLoad() {
   if (QUEST || questBusy) return !!QUEST; questBusy = true;
   try { const js = u => new Promise((ok, no) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = () => { s.remove(); no(new Error(u + ' did not load')); }; document.head.appendChild(s); });
-    await js('quests-game.js'); let was = false, own = 0, stay = false; const mine = () => !!route && !!QUEST && !!QUEST.now && route.to === (QUEST.now.to || QUEST.now.key), T = CARS.push(window.BejQuests.truck({ THREE, L, M4, mergeGeos, extrude, glassMat, trimMat, tyreMat, chromeMat, headMat, tailMat, blobMat })) - 1;
+    await Promise.all([js('quests-game.js'), js('data-katok.js').then(() => js('katok-game.js')).catch(e => console.warn(e.message))]); let was = false, own = 0, stay = false; const mine = () => !!route && !!QUEST && !!QUEST.now && route.to === (QUEST.now.to || QUEST.now.key), T = CARS.push(window.BejQuests.truck({ THREE, L, M4, mergeGeos, extrude, glassMat, trimMat, tyreMat, chromeMat, headMat, tailMat, blobMat })) - 1;
     QUEST = window.BejQuests.start({ S, H, THREE, scene, toast, stores: MCD.map(m => ({ key: m[0], name: m[1], at: areaName(m[2], m[3]) })).filter(m => { const P = PLACES[m.key], a = areaOf(P.x, P.y); return P.inMap && PK.ok(a) && !closedArea(a); }), spot: k => PLACES[k].park || PLACES[k],
       way: (p, k) => { const n = R3.nearRoad(p.x, p.y, 60); siteGet(k); const W = n && R3.plan(n.r, n.s, k); return W ? W.reduce((m, l) => m + Math.abs(l.s1 - l.s0), 0) : null; },
       // the player's own car waits while the truck is out; saves keep that car
@@ -3212,13 +3214,15 @@ async function questLoad() {
       // surprises on the way: smoke, a bang, hazard lights (other players see those too), a flat wheel, a stop that is no store
       auto: v => { if (v !== undefined && !!S.auto !== v) setAuto(v, true); return !!S.auto; }, hazard: on => { ACC.hazard = on; }, bang: v => { crashSound(v); ACC.shake = .5; }, ring: () => { if (!S.snd) return; if (navigator.vibrate) try { navigator.vibrate([400, 200, 400]); } catch (_) {} try { const a = ringCtx = ringCtx || new (window.AudioContext || window.webkitAudioContext)(); if (a.state === 'suspended') a.resume().catch(() => {}); for (const at of [0, .6]) for (const f of [400, 450]) { const t = a.currentTime + at, o = a.createOscillator(), v = a.createGain(); o.frequency.value = f; v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(.12, t + .02); v.gain.setValueAtTime(.12, t + .4); v.gain.linearRampToValueAtTime(0, t + .43); o.connect(v); v.connect(a.destination); o.start(t); o.stop(t + .45); } } catch (_) {} }, flat: on => { const w = player && player.wheels[1]; if (w) { w.scale.y = on ? .8 : 1; w.position.y = on ? .34 : .42; } },
       puff: (x, y, z, dark) => { const p = ACC.smoke.find(q => q.life <= 0); if (p) Object.assign(p, { life: 2.6, x, y, z: H(x, y) + z, k: dark ? 1.5 : 1.1 }); if (p) p.sp.material.color.setScalar(dark ? .45 : 2); }, area: (x, y) => areaName(x, y), inGarage: () => inGarage,
-      goTo: (k, name, p) => { PLACES[k] = { name, x: p.x, y: p.y, inMap: true }; driveTo(k); }, isTo: k => !!route && route.to === k,
+      goTo: (k, name, p) => { PLACES[k] = { name, x: p.x, y: p.y, inMap: true }; driveTo(k); }, isTo: k => !!route && route.to === k, done: k => !!route && route.to === k && route.done,
+      // for the nasi katok deliveries: the road beside a place, room for a stall next to it, and whether a place can be reached now
+      road: (x, y) => { const n = R3.nearRoad(x, y, 200); if (!n) return null; const o = posOn(n.r, n.s, { x: 0, y: 0, h: 0 }); return { x: o.x, y: o.y, h: o.h, half: R3.half(n.c.way) }; }, free: (x, y, r) => { if (nearBuilding(x, y, r) || onWater(x, y)) return false; const n = R3.nearRoad(x, y, 40); return !n || n.d > R3.half(n.c.way) + r - .3; }, open: (x, y) => { const a = areaOf(x, y); return PK.ok(a) && !closedArea(a); },
       go: driveTo, going: mine, arrived: () => mine() && route.done, stop: () => { route = null; NAV.pts = []; if (S.auto) apPlanStart(); },
       hold: on => { for (const k in K) K[k] = false; if (inGarage) return; if (on) { was = S.paused; togglePause(true); $('pause').classList.remove('show'); } else togglePause(was); } }); }
   catch (e) { console.warn('deliveries:', e.message); } finally { questBusy = false; } return !!QUEST; }
 // the truck as the player's own, once it is earned: chosen in the garage like a car
 if (questOK) window.BEJ_TRUCK = { get on() { return !!CARS[S.car].build && !(QUEST && QUEST.now); }, async drive() { if (!await questLoad()) return false; const T = CARS.findIndex(c => c.build); if (S.car !== T) { CARS[T].base = carNo(); S.car = T; setPlayerCar(); } return true; } };
-if (questOK) { $('qBtn').hidden = false; try { questKept = !!JSON.parse(localStorage.getItem('bejaurr.quests') || '{}').now; } catch (_) {}
+if (questOK) { $('qBtn').hidden = false; try { const d = JSON.parse(localStorage.getItem('bejaurr.quests') || '{}'); questKept = !!(d.now || d.katok); } catch (_) {}
   $('qBtn').onclick = async () => { const ok = await questLoad(); if (ok) QUEST.open(); else toast('The deliveries did not load. Check your signal and try again.', 4); }; }
 // without Jerudong, or when something didn't load, the button stays and says what is missing
 else if (QUESTS_ON && questAsk !== 'off') { $('qBtn').hidden = false; $('qBtn').onclick = () => { if (!PK.ok('jerudong')) { packSheet('jerudong'); $('pkT').textContent = 'Truck deliveries'; $('pkS').textContent = 'The deliveries load at Bandtree in Jerudong. Download Jerudong once, and you can start.'; $('pkU').textContent = 'You come back to where you are now.'; }
