@@ -1,8 +1,37 @@
 # Bejaurr
 
-A small 3D driving game on the real roads of Seria, Brunei, in the browser.
+A 3D driving game on the real roads of Brunei, in the browser. It covers all four districts, Belait, Tutong, Brunei-Muara and Temburong: about 15,000 roads (4,300 km) and more than 55,000 buildings, with traffic, real landmarks, place and home search, auto drive and online play with friends.
 
 Play: https://ajeemofbrunei-glitch.github.io/bejaurr/
+
+## What players see
+
+The branch `main` is the live game. Checked on 27 December 2026, at commit 53600f8. The switches are in `index.html`; if this table and a switch disagree, the switch is right.
+
+| Feature | Switch or place | Try it without |
+| --- | --- | --- |
+| Roads of all four districts, with flyovers, turn rules and auto drive | `ROADS3` | `?roads3=off` |
+| Real houses in the housing areas | `HOUSES_ON`, `houses/` | `?houses=off` |
+| Roof colours and house designs in the housing schemes | `data-roofs.js` | |
+| Real buildings round the seven McDonald's, in the town centres, and in Jerudong Park | `PLACES_ON`, `places/` | `?places=off` |
+| Fire, police and petrol stations | `STATIONS_ON`, `data-stations.js` | `?stations=off` |
+| Schools, mosques, clinics and offices that the map lacked | `PUBLIC_ON`, `data-public.js` | `?public=off` |
+| 14 beaches with their access roads, car parks, shelters and food stalls | `BEACHES_ON`, `data-beaches.js` | `?beach=off` |
+| Immigration posts | `POSTS_ON`, `posts/` | `?posts=off` |
+| Army camps: names, outer fences and gates | `CAMPS_ON` | `?camps=off` |
+| Find a place and drive there | `find-game.js`, `data-search.js` | |
+| Home search and a saved home | `home-search.js`, `data-homes.js` | |
+| Online play: friends, convoys, chat and walkie-talkie | `online/`, a Cloudflare worker | |
+
+Only for trying out: `?bandar2=1` shows an older new look for Bandar.
+
+What is estimated: most building heights, roofs, windows and colours, flyover heights, the look of the stations that no photo was found for, and the look of the beach stalls and where some of them stand. The spot of McDonald's Seria comes from a map search and is not confirmed yet.
+
+## Working on it
+
+- After changing any file that the game loads, run `node tools/files.mjs`. `node tools/files.mjs --check` tells whether the list in `index.html` is right. GitHub runs the same check on every push to `main`.
+- Files that say "made by" or "built by" come from a script in `tools/`. Change the script or its input, not the file.
+- Game metres: x = (longitude - 114.3175) * 110960.6 to the east, y = -(latitude - 4.605) * 110574, so y grows to the south.
 
 ## Credits
 
@@ -11,6 +40,10 @@ Play: https://ajeemofbrunei-glitch.github.io/bejaurr/
 - Buildings round the seven McDonald's (places/): outlines, names and car parks © OpenStreetMap contributors, Google Open Buildings and Microsoft ML Buildings, by way of Overture Maps; heights from Google Open Buildings 2.5D Temporal; shared under the ODbL 1.0. Roof colours: contains modified Copernicus Sentinel data 2024-2026. Details in tools/places/README.md.
 - House roof colours in the housing schemes (data-roofs.js): contains modified Copernicus Sentinel data 2024-2026, read as estimates; Panaga 2000 Housing, Mengkubau and Lambak Kanan flats looks from photos. Details in tools/homes/DESIGNS.md.
 - Find a place and the saved home (home-search.js, data-homes.js): housing areas, kampong boundaries, road names and house numbers © OpenStreetMap contributors, ODbL 1.0, by way of Overture Maps (release 2026-12-16.0), built by tools/homes/homes_data.py. Postcodes from the Buku Poskod, Jabatan Perkhidmatan Pos, 2nd edition, 2018. A saved home stays on the phone, and online play does not send the car's position within 300 m of it.
+- Fire, police and petrol stations (stations-game.js, data-stations.js): outlines © OpenStreetMap contributors, Google Open Buildings and Microsoft ML Buildings, by way of Overture Maps, ODbL 1.0. The models are original; photos of the Fire and Rescue Department and photos by Pangalau on Wikimedia Commons were looked at, none is copied. Details in tools/stations/README.md.
+- Public buildings and landmarks that the map lacked (data-public.js, part of data-poi.js): © OpenStreetMap contributors, ODbL 1.0, by way of Overture Maps. Sources of the landmarks in tools/checked_landmarks.csv.
+- Houses of the housing areas (houses/): outlines © OpenStreetMap contributors, Google Open Buildings and Microsoft ML Buildings, by way of Overture Maps, ODbL 1.0. Details in tools/houses/README.md.
+- Immigration posts (posts/): outlines and heights from OpenStreetMap, Google Open Buildings and Microsoft ML Buildings, by way of Overture Maps, ODbL 1.0. Details in tools/posts/README.md.
 - Army camps (camps.js, camps-data.js, camps-bld.js): outer outlines © OpenStreetMap contributors, ODbL 1.0; points and building outlines (camps-bld.js: OpenStreetMap, Microsoft ML Buildings, Google Open Buildings) from Overture Maps Foundation. Details in tools/camps/README.md.
 - Beaches (beaches.js, data-beaches.js, data-beach-topology.js): car parks, roads and outlines © OpenStreetMap contributors, ODbL 1.0, Google Open Buildings and Microsoft ML Buildings, by way of Overture Maps; ground and trees: contains modified Copernicus Sentinel data 2025-2026. Details in tools/beaches/BEACHES.md.
 - Hills from AWS Terrain Tiles (https://registry.opendata.aws/terrain-tiles/), smoothed into terrain.bin by tools/terrain.py.
