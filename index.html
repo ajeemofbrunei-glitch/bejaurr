@@ -618,7 +618,7 @@ window.BEJ_FILES = /*files*/
 "camps-bld.js":"93312d7c77f1",
 "camps-data.js":"0b6edba10571",
 "camps.js":"872d304db90d",
-"cockpit.js":"9b80d594521d",
+"cockpit.js":"0d47b08d7578",
 "data-beach-topology.js":"53384e803ba7",
 "data-beaches.js":"09a332a3d0ed",
 "data-belait-ground.js":"c3a73ee16acd",
@@ -725,7 +725,7 @@ window.BEJ_FILES = /*files*/
 "terrain2.bin":"f56ef2177d7c",
 "terrain2.json":"34542657a680",
 "terrain2.z.bin":"31e44811ad31",
-"wheels.js":"cb9da6b14805"}
+"wheels.js":"fe85d6ac5aa1"}
 /*end files*/;
 { const F = window.BEJ_FILES, base = new URL('.', location.href).href;
   const named = u => { try { const x = new URL(u, base); if (x.search || !x.href.startsWith(base)) return u; const h = F[decodeURIComponent(x.pathname.slice(new URL(base).pathname.length))]; return h ? x.pathname + '?h=' + h : u; } catch (_) { return u; } };
@@ -4086,7 +4086,7 @@ function ckMirror(w, h, pw, ph) {
   const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: rt.texture, toneMapped: false })); return { rt, cam, m, n: 0 };
 }
 // the detailed cabins (cockpit.js): asked for the first time someone sits in a car that has one, and built for that car only. Until it is there, and for cars without one, the plain cabin below
-const CK_FINE = /^(Hatchback)$/; let CKF = null, ckfAsked = 0;
+const CK_FINE = { test: n => !CARS.some(c => c.build && c.name === n) }; let CKF = null, ckfAsked = 0;
 function fineCabin(c) { if (!CK_FINE.test(c.name) || c.mine) return null; if (CKF) return CKF.has(c.name) ? CKF : null;
   if (!ckfAsked || (ckfAsked > 0 && performance.now() - ckfAsked > 8000)) { ckfAsked = -1; const s = document.createElement('script'); s.src = 'cockpit.js'; s.onload = () => { try { CKF = window.BejCockpit(THREE, { mirror: ckMirror }); CK.key = ''; } catch (e) { console.warn('plain cabin:', e.message); } }; s.onerror = () => { s.remove(); ckfAsked = performance.now(); }; document.head.appendChild(s); } return null; }
 function buildCockpit() {
