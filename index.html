@@ -640,7 +640,7 @@ window.BEJ_FILES = /*files*/
 "camps-bld.js":"93312d7c77f1",
 "camps-data.js":"0b6edba10571",
 "camps.js":"872d304db90d",
-"cockpit.js":"7b3991a24086",
+"cockpit.js":"145cd171a887",
 "data-beach-topology.js":"53384e803ba7",
 "data-beaches.js":"09a332a3d0ed",
 "data-belait-ground.js":"c3a73ee16acd",
@@ -4432,9 +4432,10 @@ function drawGauge(rpm, redline, kmh, gear) {
 }
 
 // ---------- wipers and rain on the windscreen (bonnet camera) ----------
-const wcv = $('wipe'), wctx = wcv.getContext('2d'); const drops = []; let wipeA = 0, wipeDir = 1, wipeOn = false;
+const wcv = $('wipe'), wctx = wcv.getContext('2d'); const drops = []; let wipeA = 0, wipeDir = 1, wipeOn = false, wipeSee = 1;
 function updateWipe(dt, show) {
   wcv.style.display = show ? 'block' : 'none'; if (!show) { drops.length = 0; return; }
+  { const t = look + lookK, o = S.cam === 4 ? clamp((.95 - Math.abs(Math.atan2(Math.sin(t), Math.cos(t)))) / .25, 0, 1) : 1; if (o !== wipeSee) wcv.style.opacity = wipeSee = o; } // from the driver's seat, rain and wiper are on the windscreen only, not on the seats when looking back
   if (wcv.width !== innerWidth || wcv.height !== innerHeight) { wcv.width = innerWidth; wcv.height = innerHeight; }
   const W = wcv.width, Hh = wcv.height; wctx.clearRect(0, 0, W, Hh);
   const raining = curWx > 1, auto = S.wipe === 0;
