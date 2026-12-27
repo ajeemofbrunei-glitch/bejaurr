@@ -1,0 +1,18 @@
+{"note": "Government housing areas that OpenStreetMap has no outline for, or whose point there is not on a road. x,y in the game's metres. by: where the position comes from. sure: false = the area is known from a list, its exact place is not.",
+"fix": {
+"STKRJ Lambak Kiri": [69539,-42350,"its mosque (Overture places) and its named roads"],
+"Perumahan Negara Meragang": [79385,-46767,"the middle of its named roads (OpenStreetMap)"],
+"Perumahan Negara Mentiri Kawasan A": [79857,-39870,"Overture place 'KG Perpindahan Mentiri', inside the Mentiri outline; which part is Kawasan A is not confirmed"]},
+"skip": ["Perumahan Negara Lorong Tengah", "STKRJ Lumut"],
+"also": {
+"STKRJ Tanah Jambu": "strkj", "STKRJ Mata-Mata": "stkrj katok b", "STKRJ Katok 'A'": "stkrj tungku", "Perumahan Negara Tanah Jambu": "perpindahan tanah jambu", "Perumahan Negara Mentiri": "perpindahan mentiri", "Perumahan Negara Mentiri Kawasan A": "perpindahan mentiri", "Perumahan Negara Lorong Tengah Seria": "lorong tengah", "Perumahan Negara Panchor": "mengkubau", "Burong Pingai Berakas": "perpindahan berakas", "Jaya Setia": "perpindahan berakas", "Jaya Bakti": "perpindahan berakas", "Anggerek Desa": "perpindahan berakas", "Pancha Delima": "perpindahan berakas", "Orang Kaya Besar Imas": "perpindahan berakas", "Pengiran Siraja Muda Delima Satu": "perpindahan berakas"},
+"add": [
+["RPN Kampong Pandan","g","Belait",-9943,2112,"Overture places; Wikipedia, Kampong Pandan",""],
+["RPN Kampong Pandan A","g","Belait",-11185,2488,"address of a shop there (Overture places)",""],
+["RPN Kampong Pandan B","g","Belait",-9755,2510,"address of a shop there (Overture places)",""],
+["RPN Kampong Pandan C","g","Belait",-9167,2488,"address of a shop there (Overture places)",""],
+["STKRJ Mumong","g","Belait",-10331,2864,"addresses of three shops there (Overture places); Wikipedia, Mumong","mumong a"],
+["RPN Kampong Panaga","g","Belait",-4776,1670,"Overture places; Wikipedia, Mukim Seria",""],
+["STKRJ Lorong Tiga Selatan Seria","g","Belait",899,929,"its mosque and 'Perpindahan Rakyat Jati Seria' (Overture places); Wikipedia, Mukim Seria","perpindahan rakyat jati lorong 3 lg3"],
+["RPN Bukit Beruang","g","Tutong",32050,-13500,"its mosque (OpenStreetMap) and where the houses stand; Wikipedia, Mukim Telisai","perpindahan kawasan 1 2 3 4"],
+["RPN Rataie","g","Temburong",82590,-5883,"its mosque (OpenStreetMap); Wikipedia, Kampong Rataie","ratai stkrj rataie bangar"]]}
