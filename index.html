@@ -560,6 +560,7 @@ window.BEJ_FILES = /*files*/
 "data-links2-topology.js":"80625ad00f58",
 "data-muara-land.js":"90a59f0dc6ff",
 "data-poi.js":"50ae127afff8",
+"data-public.js":"ede6aff45f15",
 "data-roofs.js":"d1001838d727",
 "data-search.js":"da7370b66bd1",
 "data-tags.js":"1a8f274b1415",
@@ -709,6 +710,10 @@ if (PK.have.size && window.caches) { let c = null; try { c = await caches.open(P
 // test pictures only: ?packs=all loads every area for this visit without saving anything
 if (new URLSearchParams(location.search).get('packs') === 'all') for (const k in PACK_NAMES) if (!PK.have.has(k)) { try { const t = await fetch('packs/' + k + '.js').then(r => r.ok ? r.text() : ''); if (!t) continue; new Function(t)(); const P = (window.BEJ_PACK || {})[k]; if (P) { window.SERIA_BLD += ' ' + P.bld; window.BEJ_BTAG = (window.BEJ_BTAG || '') + ' ' + P.btag; PK.have.add(k); } } catch (_) {} }
 window.BEJ_PK = PK;
+// named public buildings that the map lacked (data-public.js: schools, mosques, clinics, government and community buildings), as plain blocks like the rest. To take them out: PUBLIC_ON = false. ?public=off shows the game without them
+const PUBLIC_ON = true;
+if (PUBLIC_ON && new URLSearchParams(location.search).get('public') !== 'off') try { await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'data-public.js'; s.onload = ok; s.onerror = () => no(new Error('data-public.js did not load')); document.head.appendChild(s); });
+  for (const q of window.BEJ_PUBLIC.split(' ')) { const b = q.split(','); if (!PK.ok(areaOf(+b[0], +b[1]))) continue; window.SERIA_BLD += ' ' + b.slice(0, 5).join(','); window.BEJ_BTAG = (window.BEJ_BTAG || '') + ' ' + b[0] + ',' + b[1] + ',' + b[5]; } } catch (e) { console.warn('public buildings stay off:', e.message); }
 
 // ---------- map data ----------
 const WAYS = window.SERIA_WAYS.trim().split('\n').map(l => { const r = l.split('|'); return { t: r[0], p: r[1].trim().split(' ').map(s => s.split(',').map(Number)), name: r[2] || '', trunk: r[3] === '1', bridge: /b/.test(r[4] || ''), lanes: +((/L(\d)/.exec(r[4] || '') || [])[1] || 0) }; });
@@ -2565,7 +2570,10 @@ if (PK.ok('jerudong')) { const wh = NEARB && NEARB.wheel, R = wh ? 12.5 : 15, [w
 // mosques get a minaret beside the dome (white shaft, gold cap)
 { const ms = POI.filter(p => p.k === 'mosque' && !BIGM.some(b => b.k !== 'supa' && Math.hypot(b.x - p.x, b.y - p.y) < 120) && !(NEARB && NEARB.town && Math.hypot(p.x - 68984, p.y + 31450) < 60) && !(NEARB && NEARB.towns && NEARB.towns.minaret(p.x, p.y))); if (ms.length) { const g = new THREE.CylinderGeometry(.9, 1.1, 22, 10); g.translate(0, 11, 0); const cap = new THREE.ConeGeometry(1.3, 3.4, 10); cap.translate(0, 23.7, 0);
     const im = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ color: L(0xf4f1ea), roughness: .7 }), ms.length), ic = new THREE.InstancedMesh(cap, new THREE.MeshStandardMaterial({ color: L(0xd9a92e), metalness: .85, roughness: .3 }), ms.length), mm = new THREE.Matrix4();
-    ms.forEach((p, i) => { let x = p.x + 9, y = p.y; for (const [dx, dy] of [[9, 0], [-9, 0], [0, 9], [0, -9], [12, 12]]) { const ok = ![...segs.near(p.x + dx, p.y + dy, 1)].some(sg => segDist(sg, p.x + dx, p.y + dy).d < sg.w / 2 + 2); if (ok) { x = p.x + dx; y = p.y + dy; break; } }
+    // a mosque of data-public.js: the minaret stands just outside a corner of its block, not through the dome
+    const PQ = PUBLIC_ON && window.BEJ_PUBLIC ? window.BEJ_PUBLIC.split(' ').filter(q => /,m\d*$/.test(q)).map(q => q.split(',').map(parseFloat)) : [], PM = PQ.length ? boxes.filter(b => PQ.some(q => Math.hypot(q[0] - b.x, q[1] - b.y) < 4)) : [], at0 = [[9, 0], [-9, 0], [0, 9], [0, -9], [12, 12]];
+    const atOf = p => { const b = PM.find(b => { const u = p.x - b.x, v = p.y - b.y; return Math.abs(u * b.c + v * b.s) < b.hw && Math.abs(-u * b.s + v * b.c) < b.hd; }); return b ? [[1, 1], [1, -1], [-1, 1], [-1, -1]].map(([i, j]) => { const u = i * (b.hw + 3), v = j * (b.hd + 3); return [b.x + u * b.c - v * b.s - p.x, b.y + u * b.s + v * b.c - p.y]; }).concat(at0) : at0; };
+    ms.forEach((p, i) => { let x = p.x + 9, y = p.y; for (const [dx, dy] of atOf(p)) { const ok = ![...segs.near(p.x + dx, p.y + dy, 1)].some(sg => segDist(sg, p.x + dx, p.y + dy).d < sg.w / 2 + 2); if (ok) { x = p.x + dx; y = p.y + dy; break; } }
       mm.makeTranslation(x, H(x, y) - .2, y); im.setMatrixAt(i, mm); ic.setMatrixAt(i, mm); }); for (const o of [im, ic]) { o.castShadow = true; o.frustumCulled = false; scene.add(o); } } }
 // a name board at the roadside for each named place near a road: brown for sights and parks, green for mosques, blue for the rest.
 // Boards are drawn only near the car, so a long map stays light on phones.
