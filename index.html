@@ -724,9 +724,9 @@ let R3 = null; // the new roads, or null: then every Stage 3 line below is passe
   if (on.length) { const js = u => new Promise((ok, no) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = () => no(new Error(u + ' did not load')); document.head.appendChild(s); });
     try { const t = performance.now(); await Promise.all(['road-engine.js', 'roads3-game.js', ...on.flatMap(k => ROADS3_FILE[k])].map(js)); R3 = window.BejRoads3.start(window.BejRoads.load(on.map(k => window.BEJ_TOPO[k]), on.map(k => window.BEJ_HEIGHTS[k])), on).swap(WAYS); window.__roads3 = R3; window.__roads3ms = Math.round(performance.now() - t); console.log('roads3', on.join(' '), window.__roads3ms + ' ms'); }
     catch (e) { R3 = null; window.__roads3 = null; console.warn('roads3 stays off:', e.message); } } }
-// ---------- real buildings round the seven McDonald's (places-game.js, places/<store>.js): one switch for each store, turned on only after the owner's yes ----------
+// ---------- real buildings round the seven McDonald's (places-game.js, places/<store>.js): one switch for each store, turned on only after the owner's yes (the seven towns and villages: 27 December 2026) ----------
 // ?places=gadong or ?places=all tries them on this phone only, ?places=off shows the plain map boxes. Needs the area's download, like the other buildings there.
-const PLACES_ON = { kb: false, seria: false, jerudong: false, gadong: false, airport: false, lambak: false, tilong: false, bandar: false, tutong: false, bangar: false, muara: false, sengkurong: false, mulaut: false, limau: false, lamunin: false }, PLACES_PACK = { kb: 'kb', seria: 'seria', jerudong: 'jerudong', gadong: 'bandar', airport: 'bandar', lambak: 'bandar', tilong: 'bandar', bandar: 'bandar', tutong: 'tutong', bangar: 'temburong', muara: 'bandar', sengkurong: 'jerudong', mulaut: 'jerudong', limau: 'jerudong', lamunin: 'tutong' };
+const PLACES_ON = { kb: false, seria: false, jerudong: false, gadong: false, airport: false, lambak: false, tilong: false, bandar: false, tutong: true, bangar: true, muara: true, sengkurong: true, mulaut: true, limau: true, lamunin: true }, PLACES_PACK = { kb: 'kb', seria: 'seria', jerudong: 'jerudong', gadong: 'bandar', airport: 'bandar', lambak: 'bandar', tilong: 'bandar', bandar: 'bandar', tutong: 'tutong', bangar: 'temburong', muara: 'bandar', sengkurong: 'jerudong', mulaut: 'jerudong', limau: 'jerudong', lamunin: 'tutong' };
 let NEARB = null; // the new buildings, or null: then every line about them is passed over
 { const ask = (new URLSearchParams(location.search).get('places') || '').split(','), on = Object.keys(PLACES_ON).filter(k => !ask.includes('off') && (PLACES_ON[k] || ask.includes(k) || ask.includes('all')) && PK.ok(PLACES_PACK[k]));
   if (on.length) { const js = u => new Promise((ok, no) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = () => no(new Error(u + ' did not load')); document.head.appendChild(s); });
@@ -3030,6 +3030,9 @@ const BOARD = {}; // where the red name board stands, for the stores that have a
 let route = null, routeDirty = true; document.body.classList.add('ingarage');
 // what's new: newest first; a dot shows on the front page until the latest one has been read
 const NEWS = [
+  { v: '2026-12-27n', date: '27 Dec 2026', title: 'New towns and villages', items: [
+    'Tutong, Bangar, Muara and Sengkurong have their real buildings, and their mosques look like the real ones.',
+    'Mulaut, Limau Manis and Lamunin have new buildings too.'] },
   { v: '2026-12-27m', date: '27 Dec 2026', title: 'Find a place and drive there', items: [
     'Tap Find in the ••• menu, or on the page where you choose your road, and type a town, village, beach, shop or landmark.',
     'The map shows the way, and AUTO drives you there.'] },

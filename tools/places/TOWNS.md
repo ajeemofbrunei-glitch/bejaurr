@@ -1,6 +1,6 @@
 # Tutong, Bangar, Muara, Sengkurong, Mulaut, Limau Manis, Lamunin
 
-All seven are off for players (`PLACES_ON` in index.html). To look: `?places=tutong` (or `bangar`, `muara`, `sengkurong`, `mulaut`, `limau`, `lamunin`, or `all`).
+All seven are on for players since 27 December 2026 (`PLACES_ON` in index.html). To compare with the plain map boxes: `?places=off`.
 
 - `places/<key>.js`, `inventory/<key>.csv`: made by `build_places.py <data> <key>`. The CSV gives the source and accuracy of each building, and why an outline was left out.
 - `looks/<key>.json`: hand notes. `"own": "name"` means that the building is drawn in `places-towns.js`; its stopping boxes still come from the map outline.
