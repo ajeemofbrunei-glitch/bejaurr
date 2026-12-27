@@ -46,11 +46,11 @@ class Raster:
         if not m.any(): c = p.centroid; m = (np.abs(X + .5 - c.x) < 1) & (np.abs(Y + .5 - c.y) < 1)
         return s.A[..., Y[m], X[m]]
 
-def boxes_in(g, most=7):
+def boxes_in(g, most=7, road=None):
     """turned boxes that fill an outline without leaving it: the game stops cars and people with boxes"""
     m = g.minimum_rotated_rectangle; c = list(m.exterior.coords); e = max(((math.hypot(c[i + 1][0] - c[i][0], c[i + 1][1] - c[i][1]), i) for i in range(4))); i = e[1]
     a = math.atan2(c[i + 1][1] - c[i][1], c[i + 1][0] - c[i][0]); o = m.centroid
-    if g.area > .93 * m.area: L = e[0]; return [(o.x, o.y, L, m.area / L, a)]
+    if g.area > .93 * m.area and (road is None or not m.intersects(road)): L = e[0]; return [(o.x, o.y, L, m.area / L, a)]
     q = affinity.rotate(affinity.translate(g, -o.x, -o.y), -a, origin=(0, 0), use_radians=True).buffer(.25); x0, y0, x1, y1 = q.bounds; st = 1. if g.area > 150 else .5
     nx, ny = max(1, int((x1 - x0) / st)), max(1, int((y1 - y0) / st)); X, Y = np.meshgrid(x0 + (np.arange(nx) + .5) * st, y0 + (np.arange(ny) + .5) * st); M = shapely.contains_xy(q, X, Y); tot = M.sum(); out = []
     while len(out) < most and M.sum() > .05 * tot:
@@ -197,7 +197,7 @@ def build(k):
             if parts: e['t'] = parts
             for f in ('sign', 'band', 'look', 'dome', 'roofType', 'glass'):
                 if f in o['L']: e[f] = o['L'][f]
-            bx = boxes_in(q); e['x'] = [len(hit), len(bx)]; B.append(e); hit += [[*d(x, y), round(w * 10), round(dd * 10), round(a * 1000)] for x, y, w, dd, a in bx]
+            bx = boxes_in(q, road=tarmac.buffer(.3)); e['x'] = [len(hit), len(bx)]; B.append(e); hit += [[*d(x, y), round(w * 10), round(dd * 10), round(a * 1000)] for x, y, w, dd, a in bx]
     for g in own: hit += [[*d(x, y), round(w * 10), round(dd * 10), round(a * 1000)] for q in polys(g) for x, y, w, dd, a in boxes_in(q)]
     pav = [[ring(shapely.geometry.polygon.orient(q).exterior.coords)] + [ring(r.coords) for r in q.interiors if Polygon(r).area > 6] for q in PV]
     J = dict(c=[X0, Y0], r=R, pack=pack, b=B, hit=hit, pave=pav, bays=[v for a, b2 in by for v in d(*a) + d(*b2)]); J.update({f: LOOK[f] for f in ('extra',) if f in LOOK})

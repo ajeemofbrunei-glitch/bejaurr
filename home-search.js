@@ -29,9 +29,9 @@ body.bigmap #hmFind{display:block}body.hmPick #hmFind{background:#1e88e5}
   document.body.appendChild(sh);
   let D = null, loading = null, sel = null;
   const load = () => loading || (loading = new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'data-homes.js'; s.onload = () => { D = window.BEJ_HOMES; ok(); }; s.onerror = () => { loading = null; no(new Error('data-homes.js did not load')); }; document.head.appendChild(s); }));
-  const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/kampung/g, 'kampong').replace(/\bkg\b\.?/g, 'kampong').replace(/\bspg\b\.?/g, 'simpang').replace(/\bjln\b\.?/g, 'jalan').replace(/\brpn\b/g, 'perumahan negara').replace(/['’`]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+  const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/kampung/g, 'kampong').replace(/\bkg\b\.?/g, 'kampong').replace(/\bspg\b\.?/g, 'simpang').replace(/\bjln\b\.?/g, 'jalan').replace(/\b(rpn|rancangan perumahan( negara)?)\b/g, 'perumahan negara').replace(/\bstrkj\b|\bskim tanah kurnia( rakyat( jati)?)?\b/g, 'stkrj').replace(/['’`]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
   let IA = null, IR = null, IN = null;
-  const index = () => { if (IA) return; IA = D.a.map(a => norm(a[0] + ' ' + a[2])); IR = D.r.map(r => norm(r[0] + ' ' + (D.a[r[1]] ? D.a[r[1]][0] : ''))); IN = D.n.map(n => norm(n[1] + ' ' + (D.a[n[2]] ? D.a[n[2]][0] : ''))); };
+  const index = () => { if (IA) return; IA = D.a.map(a => norm(a[0] + ' ' + a[2] + ('kgp'.includes(a[1]) ? ' kampong' : ''))); IR = D.r.map(r => norm(r[0] + ' ' + (D.a[r[1]] ? D.a[r[1]][0] : ''))); IN = D.n.map(n => norm(n[1] + ' ' + (D.a[n[2]] ? D.a[n[2]][0] : ''))); };
   const area = i => D.a[i] || null, areaTxt = i => { const a = area(i); return a ? a[0] + (a[3] ? ', ' + a[3] : '') : ''; };
   const hits = (text, toks) => toks.every(t => text.includes(t));
   function search(q) {

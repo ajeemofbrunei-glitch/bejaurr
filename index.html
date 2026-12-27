@@ -555,11 +555,11 @@ window.BEJ_FILES = /*files*/
 "data-bsb-ground.js":"1cd523f9784c",
 "data-bsb-heights.js":"54d397a7f351",
 "data-bsb-topology.js":"fd09bdf4d49e",
-"data-homes.js":"a3676dfe8c12",
+"data-homes.js":"914757aa47d6",
 "data-muara-land.js":"90a59f0dc6ff",
 "data-poi.js":"30d73d6dea15",
 "data-roofs.js":"d1001838d727",
-"data-search.js":"fc3fceaf74b1",
+"data-search.js":"9ef931be14dd",
 "data-tags.js":"1a8f274b1415",
 "data-temburong-ground.js":"4d011ab7ef51",
 "data-temburong-heights.js":"e22cb2c66116",
@@ -573,8 +573,8 @@ window.BEJ_FILES = /*files*/
 "data-tutong-heights.js":"ec92ec2e02f3",
 "data-tutong-land.js":"a8921f763758",
 "data-tutong-topology.js":"23153e21c924",
-"find-game.js":"3b68285c040a",
-"home-search.js":"ff544aad85c9",
+"find-game.js":"201712f24aae",
+"home-search.js":"53d915d036ea",
 "houses.js":"c2fa7c728da8",
 "houses/bandar.bin":"6985c013d84e",
 "houses/jerudong.bin":"05b1e1aef7f6",
@@ -583,13 +583,13 @@ window.BEJ_FILES = /*files*/
 "houses/temburong.bin":"91122bef051a",
 "houses/tutong.bin":"fbafdfc064b1",
 "places-coast.js":"d25f447cf3c1",
-"places-game.js":"29bd28e82e1f",
+"places-game.js":"39b34e4d4543",
 "places-park.js":"2a017a575487",
 "places-town.js":"6bd39500e802",
-"places-towns.js":"d3f803e01ba1",
+"places-towns.js":"f2d4cbddd5d7",
 "places/airport.js":"43ab5fb71a71",
 "places/bandar.js":"c09f90dcc815",
-"places/bangar.js":"d144b5d7924a",
+"places/bangar.js":"507294726907",
 "places/beach.js":"bce2075b706f",
 "places/bukit.js":"022c0692f14d",
 "places/empire.js":"e22c70761131",
@@ -600,12 +600,12 @@ window.BEJ_FILES = /*files*/
 "places/jpmc.js":"0a3ee8973eb6",
 "places/kb.js":"4f5000975693",
 "places/lambak.js":"bffb83c8bcd4",
-"places/lamunin.js":"df01da501181",
+"places/lamunin.js":"8ab84de21546",
 "places/limau.js":"34d1e6b61ad1",
 "places/muara.js":"61ce02261acc",
 "places/mulaut.js":"f18f7b462163",
 "places/polo.js":"b526cc22c750",
-"places/sengkurong.js":"ed6625482627",
+"places/sengkurong.js":"d5ffc8592691",
 "places/seria.js":"3339138141a4",
 "places/tilong.js":"b736fed84291",
 "places/tutong.js":"9d7ffc571acf",
@@ -743,9 +743,9 @@ let R3 = null; // the new roads, or null: then every Stage 3 line below is passe
     try { const t = performance.now(); await Promise.all(['road-engine.js', 'roads3-game.js', ...on.flatMap(k => ROADS3_FILE[k])].map(js)); R3 = window.BejRoads3.start(window.BejRoads.load(on.map(k => window.BEJ_TOPO[k]), on.map(k => window.BEJ_HEIGHTS[k])), on).swap(WAYS); window.__roads3 = R3; window.__roads3ms = Math.round(performance.now() - t); console.log('roads3', on.join(' '), window.__roads3ms + ' ms'); }
     catch (e) { R3 = null; window.__roads3 = null; console.warn('roads3 stays off:', e.message); } } }
 if (!R3) CAMPS = null; // the fences and gates are made for the new roads
-// ---------- real buildings round the seven McDonald's (places-game.js, places/<store>.js): one switch for each store, turned on only after the owner's yes (the seven towns and villages: 27 December 2026) ----------
+// ---------- real buildings round the seven McDonald's (places-game.js, places/<store>.js): one switch for each store, turned on only after the owner's yes (Bandar's town centre and the seven towns and villages: 27 December 2026) ----------
 // ?places=gadong or ?places=all tries them on this phone only, ?places=off shows the plain map boxes. Needs the area's download, like the other buildings there.
-const PLACES_ON = { kb: false, seria: false, jerudong: false, gadong: false, airport: false, lambak: false, tilong: false, bandar: false, tutong: true, bangar: true, muara: true, sengkurong: true, mulaut: true, limau: true, lamunin: true }, PLACES_PACK = { kb: 'kb', seria: 'seria', jerudong: 'jerudong', gadong: 'bandar', airport: 'bandar', lambak: 'bandar', tilong: 'bandar', bandar: 'bandar', tutong: 'tutong', bangar: 'temburong', muara: 'bandar', sengkurong: 'jerudong', mulaut: 'jerudong', limau: 'jerudong', lamunin: 'tutong' };
+const PLACES_ON = { kb: false, seria: true, jerudong: false, gadong: false, airport: false, lambak: false, tilong: false, bandar: true, tutong: true, bangar: true, muara: true, sengkurong: true, mulaut: true, limau: true, lamunin: true }, PLACES_PACK = { kb: 'kb', seria: 'seria', jerudong: 'jerudong', gadong: 'bandar', airport: 'bandar', lambak: 'bandar', tilong: 'bandar', bandar: 'bandar', tutong: 'tutong', bangar: 'temburong', muara: 'bandar', sengkurong: 'jerudong', mulaut: 'jerudong', limau: 'jerudong', lamunin: 'tutong' };
 let NEARB = null; // the new buildings, or null: then every line about them is passed over
 { const ask = (new URLSearchParams(location.search).get('places') || '').split(','), on = Object.keys(PLACES_ON).filter(k => !ask.includes('off') && (PLACES_ON[k] || ask.includes(k) || ask.includes('all')) && PK.ok(PLACES_PACK[k]));
   if (on.length) { const js = u => new Promise((ok, no) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = () => no(new Error(u + ' did not load')); document.head.appendChild(s); });
@@ -3076,6 +3076,16 @@ const BOARD = {}; // where the red name board stands, for the stores that have a
 let route = null, routeDirty = true; document.body.classList.add('ingarage');
 // what's new: newest first; a dot shows on the front page until the latest one has been read
 const NEWS = [
+  { v: '2026-12-27r', date: '27 Dec 2026', title: 'Bangar pedestrian mall', items: [
+    'Bangar has its pedestrian mall, with honeycomb shade trees, honeycomb paving and a row of colourful shops.',
+    'About 20 real buildings near road corners that were missing in the towns are back.'
+  ] },
+  { v: '2026-12-27q', date: '27 Dec 2026', title: 'Housing areas in the search', items: [
+    'Find a place now knows the STKRJ, RPN and perumahan areas of all four districts, STKRJ Tanah Jambu among them.',
+    'Type the name the way you say it: STKRJ, RPN, Perumahan Negara or Skim Tanah Kurnia Rakyat Jati.'] },
+  { v: '2026-12-27p', date: '27 Dec 2026', title: 'Bandar town centre', items: [
+    "Omar 'Ali Saifuddien Mosque and the Yayasan look like the real ones, with the stone barge in the lagoon.",
+    'The Royal Regalia Museum, Lapau, the Secretariat, the temple and the town streets have their real buildings.'] },
   { v: '2026-12-27o', date: '27 Dec 2026', title: 'Army camps', items: [
     '15 camps now have their names on the map. Nine have a fence and a name wall, and six of those have guard posts with gates that open when a car comes near.',
     'The guard posts and the buildings are made-up looks, not copies of the real ones.'] },
@@ -4749,5 +4759,5 @@ window.BEJ_GAME = { PLACES, driveTo, toast, inMap: (x, y) => x > WB.x0 && x < WB
 $('go').onclick = () => { setTimeout(placeGauge, 30); setTimeout(lineSig, 80); MP.start(); if (routeDirty) startRoute(S.route); routeDirty = false; document.body.classList.remove('ingarage'); $('garage').classList.add('hide'); inGarage = false; running = true; camSnap = true; startAudio(); if (actx && actx.state === 'suspended') actx.resume().catch(() => {}); };
 })();
 </script>
-<script src="home-search.js?h=ff544aad85c9"></script>
+<script src="home-search.js?h=53d915d036ea"></script>
 </body>
