@@ -8,7 +8,8 @@ window.BejHouses = (() => {
       for (let q = 0; q < m; q++, o += 10) { const x = i + v.getUint16(o, true) / 128, y = j + v.getUint16(o + 2, true) / 128; if (!v.getUint8(o + 4)) { cell.out.push([x, y]); continue; }
         const w = v.getUint8(o + 4) / 4, d = v.getUint8(o + 5) / 4, a = v.getUint8(o + 6) / 256 * Math.PI, f = v.getUint8(o + 7); cell.list.push({ x, y, hw: w / 2, hd: d / 2, a, c: Math.cos(a), s: Math.sin(a), w, d, nb: 'house', fl: f & 15, kd: f >> 4, rc: [v.getUint8(o + 8) >> 4, v.getUint8(o + 8) & 15, v.getUint8(o + 9) >> 4], sd: v.getUint8(o + 9) & 15 }); }
       P.cells.push(cell); } };
-  P.load = async areas => { const got = await Promise.all(areas.map(a => fetch('houses/' + a + '.bin').then(r => { if (!r.ok) throw new Error(a + ' did not load'); return r.arrayBuffer(); }))); got.forEach(read); return P; };
+  P.load = async (areas, more) => { const one = f => fetch('houses/' + f + '.bin').then(r => { if (!r.ok) throw new Error(f + ' did not load'); return r.arrayBuffer(); }), rest = more ? Promise.all(areas.map(a => one(a + '-more').catch(() => null))) : []; // the other mapped buildings (tools/houses/build_more_houses.py): a file that does not come is left out, and the rest stays
+    const got = await Promise.all(areas.map(one)); got.forEach(read); for (const b of await rest) if (b) read(b); return P; };
   // put them among the game's buildings, so that they stop the car and no tree or lamp grows inside one.
   // places: the areas with their own full models (places/, posts/); there the houses stay out, so that no building stands twice
   P.join = ({ boxes, bgrid, places, blocked }) => {
@@ -36,7 +37,7 @@ window.BejHouses = (() => {
     const walls = new THREE.InstancedMesh(wg, wallMat, n), roofs = new THREE.InstancedMesh(rg, D.roofMat, n), m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), V = (x, y, z) => new THREE.Vector3(x, y, z);
     c.list.forEach((b, i) => { if (b.hid) { m.makeScale(0, 0, 0); walls.setMatrixAt(i, m); roofs.setMatrixAt(i, m); return; } const at = (u, v) => H(b.x + u * b.hw * b.c - v * b.hd * b.s, b.y + u * b.hw * b.s + v * b.hd * b.c), g = [at(-1, -1), at(1, -1), at(1, 1), at(-1, 1)], lo = Math.min(...g), top = Math.max(H(b.x, b.y), (lo + Math.max(...g)) / 2) + (b.fl * 3.1 + .3), lw = b.w >= b.d, small = b.w * b.d < 45;
       const h = small ? top - .5 : top; kind[i] = b.kd ? 0 : 1; q.setFromEuler(e.set(0, -b.a, 0)); m.compose(V(b.x, lo - 1.2, b.y), q, V(b.w, h - lo + 1.2, b.d)); walls.setMatrixAt(i, m); walls.setColorAt(i, L(b.kd ? 0xf1ede2 : WALL[b.sd % WALL.length]));
-      const L1 = Math.max(b.w, b.d) + 1.2, L2 = Math.min(b.w, b.d) + 1.2; q.setFromEuler(e.set(0, -b.a - (lw ? 0 : Math.PI / 2), 0)); m.compose(V(b.x, h - .05, b.y), q, V(L1, Math.min(L2 * (b.kd ? .2 : .3), 4.2), L2)); roofs.setMatrixAt(i, m); roofs.setColorAt(i, L((b.rc[0] << 16 | b.rc[1] << 8 | b.rc[2]) * 17)); });
+      const L1 = Math.max(b.w, b.d) + 1.2, L2 = Math.min(b.w, b.d) + 1.2; q.setFromEuler(e.set(0, -b.a - (lw ? 0 : Math.PI / 2), 0)); m.compose(V(b.x, h - .05, b.y), q, V(L1, b.kd === 3 ? .15 : Math.min(L2 * (b.kd ? .2 : .3), 4.2), L2)); roofs.setMatrixAt(i, m); roofs.setColorAt(i, L((b.rc[0] << 16 | b.rc[1] << 8 | b.rc[2]) * 17)); });
     roofs.customDepthMaterial = D.depthMat; for (const im of [walls, roofs]) { im.castShadow = im.receiveShadow = true; im.matrixAutoUpdate = false; scene.add(im); } c.ims = [walls, roofs]; P.live++; };
   const drop = c => { for (const im of c.ims) { D.scene.remove(im); im.geometry.dispose(); im.dispose(); } c.ims = null; P.live--; };
   // mine.js: a player's own house stands here, so this one is left out, or comes back

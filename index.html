@@ -670,12 +670,18 @@ window.BEJ_FILES = /*files*/
 "data-tutong-topology.js":"23153e21c924",
 "find-game.js":"201712f24aae",
 "home-search.js":"f36fca6e90fd",
-"houses.js":"4569a89d59b9",
+"houses.js":"493289ebee6c",
+"houses/bandar-more.bin":"f1f22e6a9062",
 "houses/bandar.bin":"6985c013d84e",
+"houses/jerudong-more.bin":"959fa84e92aa",
 "houses/jerudong.bin":"05b1e1aef7f6",
+"houses/kb-more.bin":"14a5b845de2b",
 "houses/kb.bin":"9c072dc000bd",
+"houses/seria-more.bin":"18537a121b7a",
 "houses/seria.bin":"aa09bd7de17f",
+"houses/temburong-more.bin":"9679f75ce1a1",
 "houses/temburong.bin":"91122bef051a",
+"houses/tutong-more.bin":"ff678fa47545",
 "houses/tutong.bin":"fbafdfc064b1",
 "mine-maker.js":"0263cae92d68",
 "mine-pay.js":"88b8f10e2bf8",
@@ -842,7 +848,7 @@ if (window.caches) { let c = null; try { c = await caches.open(PK.cache); } catc
 if (new URLSearchParams(location.search).get('packs') === 'all') for (const k in PACK_NAMES) if (!PK.have.has(k)) { try { const t = await fetch('packs/' + k + '.js').then(r => r.ok ? r.text() : ''); if (!t) continue; new Function(t)(); const P = (window.BEJ_PACK || {})[k]; if (P) { window.SERIA_BLD += ' ' + P.bld; window.BEJ_BTAG = (window.BEJ_BTAG || '') + ' ' + P.btag; PK.have.add(k); } } catch (_) {} }
 window.BEJ_PK = PK;
 // the files of the areas on this phone, asked for while the roads are still coming in (see BEJ_EARLY)
-const EARLY = window.BEJ_EARLY; if (EARLY) { const my = k => PK.ok(k); EARLY.ask('script', ['wheels.js', 'places-game.js', 'posts-game.js', 'data-stations.js', 'stations-game.js', 'houses.js', ...(my('temburong') ? ['places-labu.js'] : [])]); EARLY.ask('fetch', ['seria', 'kb', 'tutong', 'jerudong', 'bandar', 'temburong'].filter(my).map(k => 'houses/' + k + '.bin')); }
+const EARLY = window.BEJ_EARLY; if (EARLY) { const my = k => PK.ok(k); EARLY.ask('script', ['wheels.js', 'places-game.js', 'posts-game.js', 'data-stations.js', 'stations-game.js', 'houses.js', ...(my('temburong') ? ['places-labu.js'] : [])]); EARLY.ask('fetch', ['seria', 'kb', 'tutong', 'jerudong', 'bandar', 'temburong'].filter(my).flatMap(k => ['houses/' + k + '.bin', 'houses/' + k + '-more.bin'])); }
 // named public buildings that the map lacked (data-public.js: schools, mosques, clinics, government and community buildings), as plain blocks like the rest. To take them out: PUBLIC_ON = false. ?public=off shows the game without them
 const PUBLIC_ON = true;
 if (PUBLIC_ON && new URLSearchParams(location.search).get('public') !== 'off') try { await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'data-public.js'; s.onload = ok; s.onerror = () => no(new Error('data-public.js did not load')); document.head.appendChild(s); });
@@ -932,9 +938,11 @@ if (LABU_ON && R3 && ROADS3.temburong && PK.ok('temburong') && new URLSearchPara
 // ---------- the real houses of the housing areas (houses.js, houses/<area>.bin): on since the owner's yes of 27 December 2026 ----------
 // ?houses=off shows none, for comparing; to take them out for everyone: HOUSES_ON = false. They are cut clear of the new roads, so they stay out if any of those is switched off. Each needs its area's download, like the other buildings there.
 const HOUSES_ON = true, HOUSES_AREAS = ['seria', 'kb', 'tutong', 'jerudong', 'bandar', 'temburong'];
+// houses/<area>-more.bin: the 20,000 other buildings that people drew on OpenStreetMap and the game lacked (homes in the kampungs, schools, shops, the convention centre, the stadium, ministries). To take only them out: MORE_ON = false. ?more=off shows the game without them
+const MORE_ON = true;
 let HOUSES = null; // the houses, or null: then every line about them is passed over
 { const ask = new URLSearchParams(location.search).get('houses'), on = HOUSES_AREAS.filter(k => PK.ok(k));
-  if (ask !== 'off' && (HOUSES_ON || ask === '1') && R3 && Object.values(ROADS3).every(Boolean) && on.length) try { await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'houses.js'; s.onload = ok; s.onerror = () => no(new Error('houses.js did not load')); document.head.appendChild(s); }); HOUSES = await window.BejHouses.load(on); } catch (e) { HOUSES = null; console.warn('houses stay off:', e.message); } }
+  if (ask !== 'off' && (HOUSES_ON || ask === '1') && R3 && Object.values(ROADS3).every(Boolean) && on.length) try { await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'houses.js'; s.onload = ok; s.onerror = () => no(new Error('houses.js did not load')); document.head.appendChild(s); }); HOUSES = await window.BejHouses.load(on, MORE_ON && new URLSearchParams(location.search).get('more') !== 'off'); } catch (e) { HOUSES = null; console.warn('houses stay off:', e.message); } }
 const roads = WAYS.filter(w => (w.rw || RW[w.t]));
 const meanY = p => p.reduce((a, q) => a + q[1], 0) / p.length;
 const isTrunk = w => NAMED ? w.trunk : w.t === 'P' && Math.min(...w.p.map(q => q[1])) > -50 && Math.min(...w.p.map(q => q[0])) > 800;
