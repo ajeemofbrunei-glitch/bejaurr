@@ -1,6 +1,6 @@
 # Destination search and nationwide tests: status
 
-Branch `destination-search` (NOT LIVE until the owner's yes). Work order items 5 and 6 of 26 December 2026.
+Branch `destination-search` (LIVE since main f53f81a, 27 December 2026, 09:44 Brunei, on the owner's yes). Work order items 5 and 6 of 26 December 2026.
 
 ## What it is
 - `find-game.js`: the search and its panel. `data-search.js`: the list, 1,194 places. Both load only when the player first opens the search.
