@@ -559,7 +559,7 @@ window.BEJ_FILES = /*files*/
 "data-muara-land.js":"90a59f0dc6ff",
 "data-poi.js":"30d73d6dea15",
 "data-roofs.js":"d1001838d727",
-"data-search.js":"06b2ff7183c7",
+"data-search.js":"da7370b66bd1",
 "data-tags.js":"1a8f274b1415",
 "data-temburong-ground.js":"4d011ab7ef51",
 "data-temburong-heights.js":"e22cb2c66116",
@@ -623,7 +623,7 @@ window.BEJ_FILES = /*files*/
 "posts/ujong.js":"0d2a80994de4",
 "posts/wharf.js":"db56052d0a13",
 "road-engine.js":"64a2855da930",
-"roads3-game.js":"f2c51da5b841",
+"roads3-game.js":"1c967b3b782c",
 "terrain.bin":"6515d36523fd",
 "terrain.json":"94817fbbc9ef",
 "terrain2.bin":"f56ef2177d7c",
@@ -738,11 +738,14 @@ let CAMPS = null; // the camps, or null: then every line about them is passed ov
 // ---------- Stage 3 roads: one switch for each area. An area is turned on only after the owner's yes; off again brings back today's roads for that area alone ----------
 // With an area on, its new roads take the place of today's inside its edge, and routes, auto drive and traffic use them. ?roads3=bsb tries it on this phone only, ?roads3=off shows today's roads.
 const ROADS3 = { bsb: true, belait: true, tutong: true, brunei: true, temburong: true, tujoh: true }, ROADS3_FILE = { bsb: ['data-bsb-topology.js', 'data-bsb-heights.js', 'data-bsb-ground.js'], belait: ['data-belait-topology.js', 'data-belait-heights.js', 'data-belait-ground.js'], tutong: ['data-tutong-topology.js', 'data-tutong-heights.js', 'data-tutong-ground.js'], brunei: ['data-brunei-topology.js', 'data-brunei-heights.js', 'data-brunei-ground.js'], temburong: ['data-temburong-topology.js', 'data-temburong-heights.js', 'data-temburong-ground.js'], tujoh: ['data-tujoh-topology.js', 'data-tujoh-heights.js', 'data-tujoh-ground.js'] };
+let ROADS3_LOST = false; // the new roads were wanted but did not load
 let R3 = null; // the new roads, or null: then every Stage 3 line below is passed over
 { const ask = (new URLSearchParams(location.search).get('roads3') || '').split(','), on = Object.keys(ROADS3).filter(k => (ROADS3[k] = !ask.includes('off') && (ROADS3[k] || ask.includes(k))) && ROADS3_FILE[k]);
-  if (on.length) { const js = u => new Promise((ok, no) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = () => no(new Error(u + ' did not load')); document.head.appendChild(s); });
+  if (on.length) { const js1 = u => new Promise((ok, no) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = () => { s.remove(); no(new Error(u + ' did not load')); }; document.head.appendChild(s); });
+    // one lost file would bring back the old roads everywhere, and those have no way in to places like STKRJ Tanah Jambu: on a weak signal each file is asked for again, up to three times
+    const js = async u => { for (let n = 0; ; n++) try { return await js1(u); } catch (e) { if (n >= 3) throw e; await new Promise(r => setTimeout(r, 700 * 2 ** n)); } };
     try { const t = performance.now(); await Promise.all(['road-engine.js', 'roads3-game.js', ...on.flatMap(k => ROADS3_FILE[k])].map(js)); R3 = window.BejRoads3.start(window.BejRoads.load(on.map(k => window.BEJ_TOPO[k]), on.map(k => window.BEJ_HEIGHTS[k])), on).swap(WAYS); window.__roads3 = R3; window.__roads3ms = Math.round(performance.now() - t); console.log('roads3', on.join(' '), window.__roads3ms + ' ms'); }
-    catch (e) { R3 = null; window.__roads3 = null; console.warn('roads3 stays off:', e.message); } } }
+    catch (e) { R3 = null; window.__roads3 = null; ROADS3_LOST = true; console.warn('roads3 stays off:', e.message); } } }
 if (!R3) CAMPS = null; // the fences and gates are made for the new roads
 // ---------- real buildings round the seven McDonald's (places-game.js, places/<store>.js): one switch for each store, turned on only after the owner's yes (Bandar's town centre and the seven towns and villages: 27 December 2026) ----------
 // ?places=gadong or ?places=all tries them on this phone only, ?places=off shows the plain map boxes. Needs the area's download, like the other buildings there.
@@ -3078,6 +3081,9 @@ const BOARD = {}; // where the red name board stands, for the stores that have a
 let route = null, routeDirty = true; document.body.classList.add('ingarage');
 // what's new: newest first; a dot shows on the front page until the latest one has been read
 const NEWS = [
+  { v: '2026-12-27u', date: '27 Dec 2026', title: 'The way to every housing area', items: [
+    'The blue line now shows from any place you stand, also when the car faces the wrong way on a one-way road or is on a private road.',
+    'Trips to a housing area end on a street, and roads that fail to load on a weak signal are asked for again.'] },
   { v: '2026-12-27t', date: '27 Dec 2026', title: 'Muara old town', items: [
     "Muara's old town square by the port has its real shop blocks, car parks and the garden with palms."] },
   { v: '2026-12-27s', date: '27 Dec 2026', title: 'Houses in the housing areas', items: [
@@ -3369,7 +3375,7 @@ function startRoute(id) {
   if (!r || !r.soon && !r.lock) ADM.count(r ? r.id : 'free');
   if (!r || r.id === 'free' || r.soon || r.lock) return;
   if (r.id === 'tengah') { startAt(); S.trip = 0; camSnap = true; bldT = 0; return; }
-  if (!r.to) { placeOn(r.from); S.trip = 0; NAV.pts = []; NAV.t = 0; toast('You are in ' + PLACES[r.from].name + '. Drive where you like.', 3); return; }
+  if (!r.to) { placeOn(r.from); S.trip = 0; NAV.pts = []; NAV.t = 0; toast(ROADS3_LOST ? 'Some roads did not load. Close the game and open it again on a good signal.' : 'You are in ' + PLACES[r.from].name + '. Drive where you like.', ROADS3_LOST ? 7 : 3); return; }
   placeOn(r.from, r.to); S.trip = 0; route = { to: r.to, t0: performance.now(), done: false }; NAV.pts = []; NAV.t = 0;
   // face the way the route actually leaves, so a start on a side road doesn't begin with a U-turn
   { const f = apFind(); if (f) { const pl = navPlan(f.r, f.s, r.to); if (pl && pl[0] && pl[0].r === f.r) { posOn(f.r, f.s, apP); const h = pl[0].dir > 0 ? apP.h : apP.h + Math.PI; if (Math.cos(h - S.h) < 0) { S.h = h; S.x = apP.x + Math.sin(h) * 1.9; S.y = apP.y - Math.cos(h) * 1.9; } } } }
@@ -3508,13 +3514,18 @@ function apPlanStart() { AP.plan = null; AP.leg = 0; if (!route || route.done ||
 
 // ---------- route guidance: a line on the map and the next turn, like a phone navigation app ----------
 const NAV = { pts: [], turns: [], at: 0, t: 0, off: 0, P: { x: 0, y: 0, h: 0 } };
+// the nearest road to begin a trip on, whichever way the car faces. Only for the guide line: auto drive needs the car on a road and facing along it
+function navNear(rad) { let best = R3 ? R3.find(S, rad, true) : null; for (const r of aroutes) for (let s = 0; s <= r.len; s += 6) { posOn(r, s, apP); const d = Math.hypot(apP.x - S.x, apP.y - S.y); if (d <= rad && !(best && d >= best.d)) best = { d, r, s, dir: r.oneway || Math.cos(apP.h - S.h) >= 0 ? 1 : -1 }; } return best; }
 function navReplan() {
   NAV.pts = []; NAV.turns = []; NAV.at = 0; if (!route || route.done) return;
   let plan = null, lead = []; const w0 = siteGoal(), L0 = AP.lane; // at a store with a driving path the line runs along it
   if (L0) { lead = L0.w.W.slice(L0.i, L0.park ? L0.w.stop + 1 : undefined); if (!L0.park) { const o = L0.w.o, sd = AP.dir; if (o) { AP.dir = o.dir; plan = navPlan(o.r, o.s, route.to); AP.dir = sd; } } }
   // on auto drive the map shows the way the car is actually taking
   else if (S.auto && AP.plan && AP.plan[AP.leg] && AP.plan[AP.leg].r === AP.r) { plan = AP.plan.slice(AP.leg).map(L => ({ ...L })); plan[0].s0 = AP.s; }
-  else { const f = apFind(); if (!f) return; const sd = AP.dir; AP.dir = f.dir; plan = navPlan(f.r, f.s, route.to); AP.dir = sd; }
+  else { const sd = AP.dir, f = apFind(); if (f) { AP.dir = f.dir; plan = navPlan(f.r, f.s, route.to); }
+    // facing the wrong way on a one-way road, on a private road or off the road: the line runs from the car to the nearest road, and on from there
+    for (const rad of [60, 200, 600]) { if (plan) break; const g = navNear(rad); if (!g) continue; AP.dir = g.dir; plan = navPlan(g.r, g.s, route.to); if (plan) lead = [[S.x, S.y]]; }
+    AP.dir = sd; }
   if (!plan && !L0) return; if (!plan) plan = [];
   const pts = []; const q = NAV.P; lead.forEach((p, i) => { if (i % 4 === 0) pts.push([p[0], p[1], 0]); });
   plan.forEach((L, li) => { const n = Math.max(1, Math.ceil(Math.abs(L.s1 - L.s0) / 12)); for (let k = 0; k <= n; k++) { posOn(L.r, L.s0 + (L.s1 - L.s0) * k / n, q); pts.push([q.x, q.y, li]); } });
