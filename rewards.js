@@ -3,7 +3,7 @@
 window.BEJ_REWARDS = (() => {
   // the plan, pay and prices to show before the server has answered; the server's own list decides. online/test/rewards-api.mjs checks that the two are the same
   const PLAN = [['mcdKB'], ['mcdSeria'], ['mcdGadong'], ['mcdJer'], ['mcdTilong'], ['mcdAirport', 'mcdLambak'], []], PAY = { mcdKB: 150, mcdSeria: 100, mcdGadong: 30, mcdJer: 15, mcdTilong: 35, mcdAirport: 30, mcdLambak: 30 };
-  const PRICE = { plate: 900, stripes: 100, ombak: 100, kotak: 100, kilat: 100, api: 100, race: 200, carbon: 200, belukar: 200, rimba: 200, harimau: 200, songket: 300, senja: 300, batik: 300, simpur: 300, galaksi: 300 };
+  const PRICE = { plate: 900, stripes: 100, ombak: 100, kotak: 100, kilat: 100, api: 100, race: 200, carbon: 200, belukar: 200, rimba: 200, harimau: 200, songket: 300, senja: 300, batik: 300, simpur: 300, galaksi: 300, rfive: 100, rsteel: 100, rmulti: 150, rmesh: 150, rmag: 150, rsix: 150, rturbo: 200, rdish: 200, rwire: 200, rbead: 200, rgold: 300, rwireg: 300, slip: 100, sduck: 150, sroof: 150, sbar: 200, swing: 250, sgt: 400, tblue: 200, tpurple: 200, hslight: 100, hlow: 200, hlift: 300 };
   const TOLL = 3;
   const DAYS = ['Isnin (Monday)', 'Selasa (Tuesday)', 'Rabu (Wednesday)', 'Khamis (Thursday)', 'Jumaat (Friday)', 'Sabtu (Saturday)', 'Ahad (Sunday)'], KEY = 'bejaurr.rewards', A = () => window.BEJ_ACCOUNT, dayNo = () => Math.floor((Date.now() + 8 * 3600e3) / 864e5);
   let M = {}; try { M = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (_) {} // { id: whose, s: the server's last answer, at: the day it came, wait: deliveries done but not told to the server yet }
