@@ -2,7 +2,7 @@
 const B = process.argv[2] || 'http://127.0.0.1:8787'; let bad = 0, ck = ''; const ok = (n, c, x) => { console.log(c ? 'ok  ' : 'FAIL', n, c ? '' : JSON.stringify(x)); if (!c) bad++; };
 const adm = async (op, b) => { const r = await fetch(B + '/admin/' + op, { method: 'POST', headers: { Origin: B, Cookie: ck }, body: JSON.stringify(b || {}) }), c = r.headers.get('set-cookie'); if (c) ck = c.split(';')[0]; return r.json(); };
 let ip = 1; const ord = async (op, b, who = '10.0.0.' + ip) => (await fetch(B + '/order/' + op, { method: 'POST', headers: { 'Content-Type': 'text/plain', 'CF-Connecting-IP': who }, body: JSON.stringify(b) })).json();
-ok('no sign-in, no list', (await adm('set', { op: 'order', code: 'BEJ AAAA', to: 'ok' })).error === 'signin'); await adm('login', { password: 'test-only-password' }); await adm('set', { op: 'mine', show: true }); /* shown to players: photos-hidden.mjs checks the time before that */
+ok('no sign-in, no list', (await adm('set', { op: 'order', code: 'BEJ AAAA', to: 'ok' })).error === 'signin'); await adm('login', { password: 'test-only-password' }); await adm('set', { op: 'contact', mail: 'game@example.com' }); await adm('set', { op: 'mine', show: true }); /* shown to players: photos-hidden.mjs checks the time before that */
 let r = await ord('new', { kind: 'car', email: 'a@example.com' }); ok('closed until the owner opens it', r.error === 'closed', r);
 ok('cannot open without payment details', (await adm('set', { op: 'orders', open: true })).error === 'nopay');
 await adm('set', { op: 'pay', name: 'Test Name', acc: '00-01 23 45x', mob: '+673 000 0000' }); r = (await adm('data')).orders; ok('details kept, letters dropped', r.pay.acc === '00012345' && r.pay.mob === '+673 000 0000' && r.ready && !r.pay.open, r);

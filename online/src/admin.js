@@ -118,6 +118,6 @@ export async function adminWeb(req, env, u, page) {
     const [d, live, acc, ord] = await Promise.all([adm.adminData(), ok(env.LOBBY.get(env.LOBBY.idFromName('lobby')).adminLive()), ok(env.ACCOUNTS.get(env.ACCOUNTS.idFromName('accounts')).who('').then(() => true)), ok(orders(env).orderData())]); // who('') looks nobody up: it only shows that the accounts answer
     const use = {}; for (const k in FREE) use[k] = Math.min(1, (d.use[k] + (live ? live.use[k] : 0) + (ord ? ord.use[k] : 0)) / FREE[k]); let pho = null; if (ord) { delete ord.use; pho = ord.photos; delete ord.photos; pho.key = typeof env.ANTHROPIC_API_KEY === 'string' && env.ANTHROPIC_API_KEY.length > 20; }
     return out({ now: Date.now(), ms: Date.now() - t0, up: { rooms: !!live, accounts: !!acc }, online: live ? live.online : null, use, days: d.days, errors: d.errors, closed: d.closed, notice: d.notice, orders: ord, photos: pho, areas: AREAS, trips: TRIPS, stores: STORES }); }
-  if (op === 'set') { const r = ['order', 'orders', 'pay', 'photos', 'photoCap', 'mine', 'mineLink'].includes(b.op) ? await orders(env).orderSet(b) : await adm.adminSet(b); if (b.op === 'mine' && !r.error) await adm.adminSet(b); return out(r, r.error ? 400 : 200); }
+  if (op === 'set') { const r = ['order', 'orders', 'pay', 'photos', 'photoCap', 'mine', 'mineLink', 'contact'].includes(b.op) ? await orders(env).orderSet(b) : await adm.adminSet(b); if (b.op === 'mine' && !r.error) await adm.adminSet(b); return out(r, r.error ? 400 : 200); }
   return out({ error: 'not found' }, 404);
 }

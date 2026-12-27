@@ -671,9 +671,10 @@ window.BEJ_FILES = /*files*/
 "houses/temburong.bin":"91122bef051a",
 "houses/tutong.bin":"fbafdfc064b1",
 "mine-maker.js":"0263cae92d68",
-"mine-pay.js":"a43b16349eea",
+"mine-pay.js":"88b8f10e2bf8",
 "mine-reader.js":"7b7c16c9195c",
-"mine.js":"60921b14a1cb",
+"mine-words.js":"53c2cf3c5f74",
+"mine.js":"846ebd49ccae",
 "places-coast.js":"206a6c284170",
 "places-game.js":"0f9f5541dfcc",
 "places-labu.js":"5d24777198f7",
@@ -5060,7 +5061,7 @@ $('go').onclick = () => { setTimeout(placeGauge, 30); setTimeout(lineSig, 80); M
   const key = get('bejaurr.minekey'), has = () => { try { const m = JSON.parse(get('bejaurr.mine') || '{}'), p = JSON.parse(get('bejaurr.minepay') || '{}'); return !!(m.house || m.car || p.order || p.have && (p.have.house || p.have.car)); } catch (_) { return false; } };
   if (/^[0-9a-f]{32}$/.test(key || '')) window.BEJ_MINEKEY = '?t=' + key;
   window.BEJ_MINELOAD = async () => { if (on || !(window.BEJ_MINESHOW || window.BEJ_MINEKEY || window.BEJ_TRIAL || has())) return; on = true;
-    for (const f of ['mine-maker.js', 'mine-reader.js', 'mine.js', 'mine-pay.js']) { try { await new Promise((ok, no) => { const s = document.createElement('script'); s.src = f; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); } catch (_) { on = false; console.warn('did not load: ' + f); return; } } };
+    for (const f of ['mine-maker.js', 'mine-reader.js', 'mine-words.js', 'mine.js', 'mine-pay.js']) { try { await new Promise((ok, no) => { const s = document.createElement('script'); s.src = f; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); } catch (_) { on = false; console.warn('did not load: ' + f); return; } } };
   window.BEJ_MINELOAD(); })();
 </script>
 <script src="home-search.js?h=f36fca6e90fd"></script>

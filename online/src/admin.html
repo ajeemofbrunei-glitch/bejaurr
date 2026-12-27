@@ -108,6 +108,7 @@ code{font-family:ui-monospace,monospace;font-size:.92em;background:var(--field);
 <main class="w" id="room" hidden><div class="cols">
 <div>
   <section id="mnBox"><h2>Photo upload</h2><p class="note" id="mnN"></p><div class="row" style="margin-top:12px"><a class="go" id="mnL" target="_blank" rel="noreferrer">Open the game with it</a></div><div id="mnS"></div>
+    <form id="ctF"><label for="ctM" style="display:block;font-weight:700;font-size:15px;margin:14px 0 5px">Contact email for players</label><div class="row"><input id="ctM" type="email" inputmode="email" maxlength="120" autocomplete="off" placeholder="name@example.com"><button class="go">Save</button></div><p class="note" style="margin-top:6px">Players see it in the refund and privacy words. An email made just for the game keeps your own private.</p></form>
     <details><summary>Your test link</summary><p class="note">The button above opens the game with a key that only this page knows, and the phone that opens it keeps it. Don't share the link: whoever has it can use your photo previews. If someone gets it, make a new one.</p><div class="row"><button class="no" id="mnK" type="button">Make a new link</button></div></details></section>
   <section id="odBox"><h2>Orders</h2><p class="note" id="odN"></p><div id="odW"></div>
     <details id="odO"><summary id="odOS"></summary><p class="note">They have a code but haven't said they've paid. If you see one of these codes in your bank, you can approve it here.</p><div id="odOL"></div></details>
@@ -185,10 +186,13 @@ function draw() {
 
 // the photo upload: hidden from players until it is shown here
 const GAME = 'https://bejaurr.ajeemofbrunei-9eb.workers.dev/';
-function drawMine() { const O = D.orders, P = D.photos; $('mnBox').hidden = !O; if (!O) return; const todo = [!O.ready && 'where players pay', !O.pay.open && 'Take orders', P && !P.key && 'your Claude key', P && P.key && !P.open && 'Read photos'].filter(Boolean);
+function drawMine() { const O = D.orders, P = D.photos; $('mnBox').hidden = !O; if (!O) return; const todo = [!O.contact && 'the contact email', !O.ready && 'where players pay', !O.pay.open && 'Take orders', P && !P.key && 'your Claude key', P && P.key && !P.open && 'Read photos'].filter(Boolean);
   $('mnN').textContent = (O.show ? 'Players see it in the game.' : 'Hidden from players. Only a phone that opened your test link sees it.') + (todo.length ? ' Still off or empty below: ' + todo.join(', ') + '.' : '');
   $('mnL').href = GAME + '?photos=' + O.link;
-  $('mnS').replaceChildren(el('button', { class: 'sw', type: 'button', role: 'switch', 'aria-checked': String(O.show), on: () => showMine(!O.show) }, el('span', {}, el('b', {}, 'Show it to players'), el('i', {}, O.show ? 'Everyone can make a house or car' : 'Test it on your own phone first')), el('em', {}, O.show ? 'On' : 'Off'), el('u'))); }
+  if (!ctNew && document.activeElement !== $('ctM')) $('ctM').value = O.contact;
+  const sw = el('button', { class: 'sw', type: 'button', role: 'switch', 'aria-checked': String(O.show), on: () => showMine(!O.show) }, el('span', {}, el('b', {}, 'Show it to players'), el('i', {}, O.show ? 'Everyone can make a house or car' : !O.contact ? 'First save a contact email' : 'Test it on your own phone first')), el('em', {}, O.show ? 'On' : 'Off'), el('u')); sw.disabled = !O.show && !O.contact; $('mnS').replaceChildren(sw); }
+let ctNew = false; $('ctM').oninput = () => { ctNew = true; };
+$('ctF').onsubmit = async e => { e.preventDefault(); const m = $('ctM').value.trim(); if (m && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(m)) return say('Check the email address.'); if (!m && D.orders.show) return say('Players need it while they see the photo upload.'); $('ctM').blur(); ctNew = false; if (!(await set({ op: 'contact', mail: m }, m ? 'Saved' : 'Removed'))) ctNew = true; };
 async function showMine(show) { if (!(await ask(show ? 'Show it to every player?' : 'Hide it from players?', show ? 'The photo buttons appear in the game within about 5 minutes. Each preview costs you, even when the player doesn\'t buy.' : 'New previews and orders stop. Players keep what they already have.', show ? 'Show it' : 'Hide it'))) return; set({ op: 'mine', show }, show ? 'Players will see it soon' : 'Hidden from players'); }
 $('mnK').onclick = async () => { if (await ask('Make a new link?', 'The old one stops working. Open the game with the button here again on your own phone.', 'Make it')) set({ op: 'mineLink' }, 'Done. The old link is off'); };
 
