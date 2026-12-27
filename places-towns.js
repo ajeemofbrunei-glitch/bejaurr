@@ -7,7 +7,7 @@ window.BejTowns = (() => {
   // c: middle of the town; everything else in metres east and south of it. ring: the outline, h: its height, model: its own model below,
   // minaret: where it stands and half its width; the game's own plain minaret for that mosque is then left out
   const T = {
-    tutong: { c: [37750, -22250], keep: [[205, -245, 345, -85], [430, -62, 528, 16]],
+    tutong: { c: [37750, -22250], keep: [[205, -245, 345, -85], [446, -62, 560, 60]],
       mosque: { model: 'tutong', ring: [[468.8, -45.5], [460.1, -22.1], [473, -17.3], [468.6, -5.5], [474.7, -3.3], [476.3, -7.5], [483.5, -4.8], [486.2, -12.1], [483.8, -13], [487.4, -22.7], [496.4, -19.4], [492, -7.5], [501.8, -3.9], [512.5, -32.7], [502.4, -36.4], [498.2, -25], [489.5, -28.3], [492.6, -36.7]], minaret: [437.5, 1.5, 1.5] } },
     bangar: { c: [83700, -11430], keep: [[-160, 38, -62, 128]], track: { x: -26, y: -37, w: 62, l: 108, a: 1.5 },
       mosque: { model: 'bangar', ring: [[-140.4, 90.4], [-103.7, 103.8], [-89.9, 66.5], [-126.6, 53.1]], minaret: [-142.5, 87, 1.5] } },
