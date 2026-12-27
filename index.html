@@ -575,13 +575,13 @@ window.BEJ_FILES = /*files*/
 "data-tutong-topology.js":"23153e21c924",
 "find-game.js":"3b68285c040a",
 "home-search.js":"ff544aad85c9",
-"houses.js":"d23d238adf6e",
-"houses/bandar.bin":"6a0025bbbc40",
-"houses/jerudong.bin":"f3ded7fe1731",
-"houses/kb.bin":"4aaeb33e66e5",
-"houses/seria.bin":"571cedda5486",
+"houses.js":"c2fa7c728da8",
+"houses/bandar.bin":"6985c013d84e",
+"houses/jerudong.bin":"05b1e1aef7f6",
+"houses/kb.bin":"9c072dc000bd",
+"houses/seria.bin":"aa09bd7de17f",
 "houses/temburong.bin":"91122bef051a",
-"houses/tutong.bin":"2ac52e9cf9e1",
+"houses/tutong.bin":"fbafdfc064b1",
 "places-coast.js":"d25f447cf3c1",
 "places-game.js":"29bd28e82e1f",
 "places-park.js":"2a017a575487",
@@ -1617,7 +1617,7 @@ const domes = [], pillars = [], fences = [], stilts = [], arcades = [], stPorch 
     pillars.forEach(([x, y, h0, h1], i) => { m.compose(V(x, h0, y), new THREE.Quaternion(), V(1, h1 - h0, 1)); im.setMatrixAt(i, m); }); im.frustumCulled = false; scene.add(im); }
 }
 
-if (HOUSES) HOUSES.start({ THREE, scene, H, L, wallMat, roofTex }); // drawn near the car only, by HOUSES.follow
+if (HOUSES) HOUSES.start({ THREE, scene, H, L, wallMat, like: roofMat }); // drawn near the car only, by HOUSES.follow
 if (NEARB) NEARB.draw({ THREE, scene, H, L, texOf, cnv, wallMat, chunks: bldChunks });
 if (NEARB && NEARB.town) try { NEARB.town.draw({ THREE, scene, H, L, texOf, cnv, chunks: bldChunks, onWater, segs, segDist }); } catch (e) { console.warn('places: town landmarks not drawn:', e.message); } // Bandar's town centre landmarks
 if (NEARB && NEARB.towns) try { NEARB.towns.draw({ THREE, scene, H, L, texOf, cnv, chunks: bldChunks, onWater, segs, segDist }); } catch (e) { console.warn('places: town mosques not drawn:', e.message); } // the mosques and running tracks of the other towns

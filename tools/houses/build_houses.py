@@ -37,6 +37,20 @@ def rects(g):
     for q in L: u, v = (q[0] + q[2]) / 2 - c.x, (q[1] + q[3]) / 2 - c.y; out.append([c.x + u * ca - v * sa, c.y + u * sa + v * ca, q[2] - q[0], q[3] - q[1], a])
     return out
 why = collections.Counter(); row = []; done = []; order = sorted(range(len(R)), key=lambda i: (R[i]['sources'][0]['dataset'] != 'OpenStreetMap', -G[i].area)); GT = shapely.STRtree(G); state = np.zeros(len(R), int)
+# long rows in the housing areas that the game draws as flat-roofed blocks (no kind on the map, no design of their own in data-roofs.js) give way to their real outline, drawn as houses
+import re
+read = lambda f, k: re.search(k + r'\s*=\s*"(.*?)"', open(f'{REPO}/{f}').read(), re.S)[1].split() if os.path.exists(f'{REPO}/{f}') else []
+styled = shapely.STRtree([shapely.Point(*map(int, e.split(',')[:2])) for e in read('data-roofs.js', 'BEJ_ROOFS') if e.count(',') == 3])
+tags = [e for f, k in [('data-tags.js', 'BEJ_BTAG')] for e in read(f, k)] + [e for q in ('kb', 'tutong', 'jerudong', 'bandar', 'temburong') for e in re.search(r'btag: "(.*?)"', open(f'{REPO}/packs/{q}.js').read())[1].split()]
+tags = shapely.STRtree([shapely.Point(int(m[1]), int(m[2])) for m in (re.match(r'(-?\d+),(-?\d+),([a-z])', e) for e in tags) if m and m[3] not in 'yh'])
+HOME = shapely.union_all([g for n, g in AREAS]); shapely.prepare(HOME); osm_i = [i for i in order if R[i]['sources'][0]['dataset'] == 'OpenStreetMap']; OG = shapely.STRtree([G[i].buffer(0) for i in osm_i]); gone = set()
+for j, o in enumerate(old):
+    b = gm['b'][j]; a = b[2] * b[3]
+    if b[5] or not 230 <= a <= 1400 or max(b[2], b[3]) < 2.2 * min(b[2], b[3]) or not HOME.contains(shapely.Point(b[0], b[1])): continue
+    if len(styled.query(o, predicate='intersects')) or len(tags.query(o, predicate='intersects')): continue
+    q = [OG.geometries[k] for k in OG.query(o, predicate='intersects')]
+    if q and shapely.union_all(q).intersection(o).area > .6 * a: gone.add(j)
+print('flat blocks that become rows of houses', len(gone))
 for i in order:
     r, g, h = R[i], G[i], H[i]; osm = r['sources'][0]['dataset'] == 'OpenStreetMap'; g = g if g.is_valid else g.buffer(0); g = max(getattr(g, 'geoms', [g]), key=lambda q: q.area); A0 = g.area; n = None
     if not osm and (A0 < 40 or not h >= 2.5): n = 'machine outline, small or nothing standing there in 2023'
@@ -45,7 +59,7 @@ for i in order:
         for j in GT.query(g):
             if state[j] == 1 and G[j].is_valid and G[j].intersection(g).area > .15 * A0: n = 'mapped twice'; break
     if not n:
-        o = [old[j] for j in OT.query(g, predicate='intersects')]
+        o = [old[j] for j in OT.query(g, predicate='intersects') if j not in gone]
         if o and shapely.union_all(o).intersection(g).area > .12 * A0: n = 'already in the game'
         elif o: g = g.difference(shapely.union_all(o).buffer(.3))
     if not n:
@@ -76,6 +90,8 @@ for b, kind, fl, seed, i in row:
         for n in range(parts2):
             u, v = (m + .5) * w / parts - w / 2, (n + .5) * d / parts2 - d / 2; X, Y = x + u * c - v * s, y + u * s + v * c; k = (math.floor(X / C), math.floor(Y / C))
             P[area(X, Y)][k].append(struct.pack('<HHBBBBBB', int((X - k[0] * C) * 128) & 65535, int((Y - k[1] * C) * 128) & 65535, max(8, min(255, round(w / parts * 4))), max(8, min(255, round(d / parts2 * 4))), round(a / math.pi * 256) & 255, fl | kind << 4, *seed))
+for j in gone:  # sides 0: 'the block standing here gives way'
+    X, Y = gm['b'][j][:2]; k = (math.floor(X / C), math.floor(Y / C)); P[area(X, Y)][k].append(struct.pack('<HHBBBBBB', int((X - k[0] * C) * 128) & 65535, int((Y - k[1] * C) * 128) & 65535, 0, 0, 0, 0, 0, 0))
 os.makedirs(REPO + '/houses', exist_ok=True); tot = 0
 for k, cells in P.items():
     head = struct.pack('<4sHH', b'BJH1', len(cells), C); body = b''
