@@ -7,7 +7,7 @@
 // With ALL on, the old address no longer opens the game: it sends every player on with what the game keeps on their phone (progress, home, account code, own car).
 // That travels in the part of the address after #, which the browser never sends to any server, and is wiped from the address at once.
 // An icon saved on an iPhone keeps its progress where no browser can reach it, so that one alone still opens the game at the old address.
-window.BEJ_SITE = (() => { const OLD = 'ajeemofbrunei-glitch.github.io', HOME = 'https://' + OLD + '/bejaurr/', SITE = 'https://bejaurr.ajeemofbrunei-9eb.workers.dev/', ALL = false, here = location.hostname, KEY = /^bejaurr\.[A-Za-z]{2,20}$/, NOT = ['bejaurr.open', 'bejaurr.closed', 'bejaurr.day', 'bejaurr.moved', 'bejaurr.moveNote', 'bejaurr.tryMove'];
+window.BEJ_SITE = (() => { const OLD = 'ajeemofbrunei-glitch.github.io', HOME = 'https://' + OLD + '/bejaurr/', SITE = 'https://bejaurr.ajeemofbrunei-9eb.workers.dev/', ALL = true, here = location.hostname, KEY = /^bejaurr\.[A-Za-z]{2,20}$/, NOT = ['bejaurr.open', 'bejaurr.closed', 'bejaurr.day', 'bejaurr.moved', 'bejaurr.moveNote', 'bejaurr.tryMove'];
   const get = k => { try { return localStorage.getItem(k); } catch (_) { return null; } }, q = new URLSearchParams(location.search);
   let to = ''; try { to = SITE ? new URL(SITE).hostname : ''; } catch (_) {}
   if (to && here === OLD && !navigator.standalone) {
