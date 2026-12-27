@@ -393,6 +393,7 @@ body.ingarage .hud,body.ingarage #lp,body.ingarage #lookB,body.ingarage #rtbCard
   <button id="bAutoV">Auto drive: <b>Normal</b></button>
   <button id="bWipe">Wipers: <b>Auto</b></button>
   <button id="bGfx">Graphics: <b>High</b></button>
+  <button id="bCool">Cool phone: <b>Off</b></button>
   <button id="bFull">Full screen</button>
   <button id="bHud">Hide panel</button>
   <button id="bWheel">Wheel or gamepad</button>
@@ -4557,7 +4558,7 @@ const backAfterReload = () => { let b = null; try { b = JSON.parse(sessionStorag
   if (b.lost) lightenGfx(); routeDirty = false; $('go').onclick(); if (b.find && b.find.name) PLACES.find = b.find; if (b.to && PLACES[b.to]) driveTo(b.to); if (b.auto) setAuto(true); togglePause(true); return true; }; // the pause card is up, so the first tap also starts the sound
 
 // ---------- keep the drive between visits ----------
-const saveNow = () => { try { localStorage.setItem('bejaurr.save', JSON.stringify({ x: S.x, y: S.y, h: S.h, cam: S.cam, car: carNo(), col: S.col, time: S.time, wx: S.wx, trip: S.trip, manual: S.manual, quick: S.quick, gfx: S.gfxSet ? S.gfx : -1, wipe: S.wipe, lights: S.lights | 0, sens: S.sens | 0, route: S.route })); } catch (_) {} };
+const saveNow = () => { try { localStorage.setItem('bejaurr.save', JSON.stringify({ x: S.x, y: S.y, h: S.h, cam: S.cam, car: carNo(), col: S.col, time: S.time, wx: S.wx, trip: S.trip, manual: S.manual, quick: S.quick, gfx: S.gfxSet ? S.gfx : -1, wipe: S.wipe, lights: S.lights | 0, sens: S.sens | 0, cool: S.coolSet ? +S.cool : -1, route: S.route })); } catch (_) {} };
 setInterval(() => { if (running && !inGarage) saveNow(); }, 5000);
 addEventListener('pagehide', saveNow);
 
@@ -4882,14 +4883,28 @@ function garageFrame() { const on = inGarage && $('garage').dataset.step === '2'
   const el = $('pv'); if (!el.getBoundingClientRect) return 1; const r = el.getBoundingClientRect(); if (r.width < 10) return 1;
   camera.setViewOffset(W, H, W / 2 - (r.left + r.width / 2), H / 2 - (r.top + r.height / 2 - r.height * .08), W, H); pvOff = true;
   return clamp(H / r.height * .62, .9, 2.6); }
-function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); if (composer) { composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(w, h); } camera.aspect = w / h; camera.updateProjectionMatrix(); }
+const PACE = { hz: 1000 / 60, was: 0, quick: 0, draw: true };
+function resize() { PACE.draw = true; const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); if (composer) { composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(w, h); } camera.aspect = w / h; camera.updateProjectionMatrix(); }
 addEventListener('resize', resize); resize();
 
 let frameN = 0;
 // adaptive resolution (idea from Strada): draw fewer pixels when the phone can't keep up, and more again when it can
 const ADR = { acc: 0, n: 0, scale: 1 };
 const basePR = () => Math.min(window.devicePixelRatio || 1, S.gfx ? 1 : (MOBILE ? 1.5 : 1.75));
-function adaptRes(dt) { if (inGarage || S.paused) { ADR.acc = ADR.n = 0; return; } ADR.acc += dt; ADR.n++; if (ADR.acc < 2) return; const fps = ADR.n / ADR.acc; ADR.acc = ADR.n = 0; let sc = ADR.scale; if (fps < 40) sc = Math.max(.55, sc - .1); else if (fps > 55) sc = Math.min(1, sc + .05); if (Math.abs(sc - ADR.scale) > .01) { ADR.scale = sc; renderer.setPixelRatio(Math.max(.6, basePR() * sc)); resize(); } }
+// how often the game draws. A phone gets hot when it draws as often as its screen allows, so: at most about 60 pictures a second while driving, 30 with Cool phone, 30 on the front page and 7 while paused
+const paceGap = () => S.cool || inGarage || S.paused || !running ? 1000 / 30 : 1000 / 60;
+const paceNow = () => 1000 / (Math.max(1, Math.ceil((paceGap() - 3) / PACE.hz)) * PACE.hz); // what this screen really gives: a 90 Hz screen draws every second time, 45
+function pace(now) { // false: too early for the next picture
+  const d = now - PACE.was; PACE.was = now;
+  if (d > 4 && d < 14.5) { if (++PACE.quick > 12 && d < PACE.hz - 1) { PACE.hz = PACE.avg = PACE.avg ? PACE.avg * .8 + d * .2 : d; } } else PACE.quick = 0;
+  return now - last >= paceGap() - 3 || now < last;
+}
+const setCool = (on, own) => { S.cool = !!on; if (own) S.coolSet = true; $('bCool').innerHTML = 'Cool phone: <b>' + (S.cool ? 'On' : 'Off') + '</b>'; ADR.acc = ADR.n = ADR.slow = 0; };
+$('bCool').onclick = () => { setCool(!S.cool, true); toast(S.cool ? 'Cool phone: on. Less heat and battery, and the picture moves a little less smoothly' : 'Cool phone: off. The smoothest picture'); };
+function adaptRes(dt) { if (inGarage || S.paused || !running) { ADR.acc = ADR.n = 0; return; } ADR.acc += dt; ADR.n++; if (ADR.acc < 2) return; const fps = ADR.n / ADR.acc, best = paceNow(); ADR.acc = ADR.n = 0; let sc = ADR.scale;
+  // a phone that can't keep up runs flat out and gets hot: after ten such seconds it goes to a steady, cooler pace
+  if (MOBILE && !S.cool && !S.coolSet && sc <= .75 && fps < best * .75) { if ((ADR.slow = (ADR.slow || 0) + 1) >= 5) { setCool(true); toast('Your phone was working very hard, so Cool phone is on now. Settings, Cool phone turns it off', 6); return; } } else ADR.slow = 0;
+  if (fps < best * .67) sc = Math.max(.55, sc - .1); else if (fps > best * .92) sc = Math.min(1, sc + .05); if (Math.abs(sc - ADR.scale) > .01) { ADR.scale = sc; renderer.setPixelRatio(Math.max(.6, basePR() * sc)); resize(); } }
 // ---------- online: your car on any phone, and anyone online on the road ----------
 // cars pass through each other; if the server can't be reached the game carries on alone and tries again later
 const ONLINE_URL = 'https://bejaurr-online.ajeemofbrunei-9eb.workers.dev'; // Bejaurr's online server on Cloudflare
@@ -5186,6 +5201,7 @@ const MP = (() => {
   return { start, update, carChanged, stop, base: BASE };
 })();
 function frame(now) {
+  if (!pace(now)) { requestAnimationFrame(frame); return; }
   if (++frameN % 30 === 1) document.documentElement.dataset.f = frameN;
   adaptRes(Math.min(.5, Math.max(0, (now - last) / 1000)));
   const dt = clamp((now - last) / 1000, 0, .05); last = now; const t = (now - t0) / 1000;
@@ -5249,8 +5265,8 @@ function frame(now) {
     $('trip').textContent = 'Trip ' + (S.trip / 1000).toFixed(1) + ' km · avg ' + Math.round(S.tRun > 1 ? S.trip / S.tRun * 3.6 : 0) + ' · max ' + Math.round(S.vmaxSeen * 3.6) + ' km/h · hits ' + S.hits;
     drawMap();
   }
-  renderMirrors();
-  if (composer) composer.render(); else renderer.render(scene, camera);
+  if (!S.paused || PACE.draw || dragId !== null || frameN % 4 === 0) { renderMirrors(); if (composer) composer.render(); else renderer.render(scene, camera); } // nothing moves while paused
+  PACE.draw = !S.paused;
   // drop to fast graphics once if the phone is struggling
   if (live && !S.gfxSet && !S.gfx && composer) { perfN++; perfS += dt; if (perfN === 240) { if (perfS / perfN > .04) { setGfx(1); toast('Switched to fast graphics for smoother driving', 3); } } }
   requestAnimationFrame(frame);
@@ -5266,7 +5282,7 @@ const boot = async d => {
   else goPlace('seria'); // first visit: start on a road, not on the grass at the map's origin
   if (d && d.route && !ROUTES.some(r => r.id === d.route && (r.soon || r.lock))) { S.route = d.route; pickRoute(S.route); } // a route that's closed or not downloaded goes back to Carry on
   if (d && d.lights) { S.lights = d.lights % 3; $('bLights').innerHTML = 'Headlights: <b>' + LIGHTS[S.lights] + '</b>'; }
-  if (d && d.manual) setManual(true); if (d && d.quick) setQuick(true); if (d && d.sens) setSens(d.sens | 0); if (d && d.wipe) { S.wipe = d.wipe % 3; $('bWipe').innerHTML = 'Wipers: <b>' + WIPE[S.wipe] + '</b>'; } if (d && d.gfx >= 0 && d.gfx !== undefined) { S.gfx = d.gfx; S.gfxSet = true; }
+  if (d && d.manual) setManual(true); if (d && d.quick) setQuick(true); if (d && d.sens) setSens(d.sens | 0); if (d && d.cool >= 0) setCool(d.cool, true); if (d && d.wipe) { S.wipe = d.wipe % 3; $('bWipe').innerHTML = 'Wipers: <b>' + WIPE[S.wipe] + '</b>'; } if (d && d.gfx >= 0 && d.gfx !== undefined) { S.gfx = d.gfx; S.gfxSet = true; }
   if (LITE && !S.gfxSet) lightenGfx(); else setGfx(S.gfx); if (LITE) { const t = setInterval(() => { if (!running) return; clearInterval(t); setTimeout(() => toast('This phone closed the game before, so it now runs in a lighter way. Settings, Graphics: High brings the full look back.', 7), 3500); }, 1000); } setPlayerCar(); applyAtmos(); fetchWeather(); loadPhotoTextures().then(() => LITE || loadStrada()); loadFacades(); camSnap = true; t0 = last = performance.now(); requestAnimationFrame(frame); $('go').disabled = false; bar(100, 'Ready'); $('next1').disabled = false; modesReady(); window.BEJ_READY = true; if (window.BEJ_TIDY) setTimeout(window.BEJ_TIDY, 15000); setTimeout(() => { if (!backAfterReload()) applyQuery(); }, 0);
 };
 if (hot && hot.ready) hot.ready(boot); else boot(hot && hot.data || {});
