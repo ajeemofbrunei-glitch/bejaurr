@@ -583,6 +583,7 @@ window.BEJ_FILES = /*files*/
 "assets/strada/asphalt_r.jpg":"f7426bcb17f6",
 "assets/strada/paint_n.jpg":"f01170e6c5a4",
 "assets/strada/paint_r.jpg":"6e253280e032",
+"assets/style/great-vibes.woff2":"80702a61a2f7",
 "assets/tex/grass_diff.jpg":"293b9eca5c9e",
 "assets/tex/grass_nor.jpg":"55916b865d4c",
 "assets/tex/grass_rough.jpg":"bfa1fc8eee2d",
@@ -721,6 +722,7 @@ window.BEJ_FILES = /*files*/
 "road-engine.js":"cf5ab40d8a20",
 "roads3-game.js":"c1833786dfb3",
 "stations-game.js":"12b2a9f4548e",
+"styles.js":"8c98192e4e56",
 "terrain.bin":"6515d36523fd",
 "terrain.json":"94817fbbc9ef",
 "terrain2.bin":"f56ef2177d7c",
@@ -2436,13 +2438,13 @@ function plateMat(t) { let m = PLATE.tex.get(t); if (m) return m; const c = docu
   g.fillStyle = '#f4f4f4'; g.textAlign = 'center'; g.textBaseline = 'middle'; let fs = 44; g.font = `800 ${fs}px Barlow, system-ui, sans-serif`; while (g.measureText(t).width > 228 && fs > 20) { fs -= 2; g.font = `800 ${fs}px Barlow, system-ui, sans-serif`; } g.fillText(t, 128, 34);
   const tx = new THREE.CanvasTexture(c); tx.anisotropy = 4; m = new THREE.MeshBasicMaterial({ map: tx, color: 0xd6d6d6, side: THREE.DoubleSide }); PLATE.tex.set(t, m); if (PLATE.tex.size > 40) PLATE.tex.delete(PLATE.tex.keys().next().value); return m; }
 const plateGeo = new THREE.PlaneGeometry(.46, .115);
-function addPlates(car, t) { if (!car) return; if (car.plates) for (const p of car.plates) car.grp.remove(p); car.plates = []; t = cleanPlate(t).trim(); if (!t) return;
+function addPlates(car, t) { if (!car) return; const fancy = car === player && window.BEJ_STYLE ? window.BEJ_STYLE.plate() : null; /* styles.js */ if (car.plates) for (const p of car.plates) car.grp.remove(p); car.plates = []; t = cleanPlate(t).trim(); if (!t && !fancy) return;
   if (!car.plateAt) { const g = car.grp, p0 = g.position.clone(), q0 = g.quaternion.clone(); g.position.set(0, 0, 0); g.quaternion.identity(); g.updateMatrixWorld(true); // measure the body where it was built
     const bb = new THREE.Box3().setFromObject(car.body || g), c = car.spec || {}, y0 = isFinite(bb.min.y) ? bb.min.y : 0, hy = isFinite(bb.max.y) ? bb.max.y - y0 : 1.4;
     car.plateAt = { fx: isFinite(bb.max.x) ? bb.max.x : (c.L || 4) / 2, rx: isFinite(bb.min.x) ? bb.min.x : -(c.L || 4) / 2, y: y0 + Math.max(.3, Math.min(.62, hy * .3)) }; g.position.copy(p0); g.quaternion.copy(q0); g.updateMatrixWorld(true); }
-  const { fx, rx, y } = car.plateAt, mat = plateMat(t);
+  const { fx, rx, y } = car.plateAt, mat = fancy || plateMat(t);
   for (const [x, ry] of [[fx + .015, Math.PI / 2], [rx - .015, -Math.PI / 2]]) { const m = new THREE.Mesh(plateGeo, mat); m.position.set(x, y, 0); m.rotation.y = ry; car.grp.add(m); car.plates.push(m); } }
-function setPlayerCar() { ensureExtra(S.car); if (player) scene.remove(player.grp); player = buildCar(S.car, S.col, true); addPlates(player, PLATE.t); player.grp.add(headLight, headTarget, carFill, ...headGlows); headGlows.forEach((g, i) => g.position.set(CARS[S.car].L / 2 + .12, CARS[S.car].ly, (i ? 1 : -1) * (CARS[S.car].W / 2 - .32))); carFill.position.set(-1.2, 3.6, 0); headLight.position.set(CARS[S.car].L / 2, CARS[S.car].ly, 0); headTarget.position.set(25, -1, 0); headLight.target = headTarget; scene.add(player.grp); refreshGarage(); }
+function setPlayerCar() { ensureExtra(S.car); if (player) scene.remove(player.grp); player = buildCar(S.car, S.col, true); if (window.BEJ_STYLE) window.BEJ_STYLE.dress(player); addPlates(player, PLATE.t); player.grp.add(headLight, headTarget, carFill, ...headGlows); headGlows.forEach((g, i) => g.position.set(CARS[S.car].L / 2 + .12, CARS[S.car].ly, (i ? 1 : -1) * (CARS[S.car].W / 2 - .32))); carFill.position.set(-1.2, 3.6, 0); headLight.position.set(CARS[S.car].L / 2, CARS[S.car].ly, 0); headTarget.position.set(25, -1, 0); headLight.target = headTarget; scene.add(player.grp); refreshGarage(); }
 const startAt = () => { const a = [144, -771], b = [-260, -635]; const h = Math.atan2(b[1] - a[1], b[0] - a[0]); S.h = h; S.x = a[0] + (b[0] - a[0]) * .2 + Math.sin(h) * 1.9; S.y = a[1] + (b[1] - a[1]) * .2 - Math.cos(h) * 1.9; S.v = 0; S.steer = 0; };
 startAt();
 
@@ -5073,7 +5075,8 @@ $('go').onclick = () => { setTimeout(placeGauge, 30); setTimeout(lineSig, 80); M
   if (/^[0-9a-f]{32}$/.test(key || '')) window.BEJ_MINEKEY = '?t=' + key;
   window.BEJ_MINELOAD = async () => { if (on || !(window.BEJ_MINESHOW || window.BEJ_MINEKEY || window.BEJ_TRIAL || has())) return; on = true;
     for (const f of ['mine-maker.js', 'mine-reader.js', 'mine-words.js', 'mine.js', 'mine-pay.js']) { try { await new Promise((ok, no) => { const s = document.createElement('script'); s.src = f; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); } catch (_) { on = false; console.warn('did not load: ' + f); return; } } };
-  window.BEJ_MINELOAD(); })();
+  window.BEJ_MINELOAD();
+  if (window.BEJ_MINEKEY || window.BEJ_TRIAL) { const s = document.createElement('script'); s.src = 'styles.js'; document.head.appendChild(s); } })(); // plates and paint designs: the owner's own phone only
 </script>
 <script src="home-search.js?h=f36fca6e90fd"></script>
 </body>

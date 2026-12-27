@@ -128,7 +128,7 @@ code{font-family:ui-monospace,monospace;font-size:.92em;background:var(--field);
     <form id="nf"><label for="nt" hidden>Notice text</label><textarea id="nt" maxlength="200" placeholder="e.g. Bandar is closed tonight for new roads. Back tomorrow morning."></textarea>
     <div class="row"><select id="nh" aria-label="How long it shows"><option value="3">Show for 3 hours</option><option value="24" selected>Show for 1 day</option><option value="72">Show for 3 days</option><option value="0">Until I remove it</option></select><button class="go" id="ng">Show it</button><button class="no" id="nx" type="button" hidden>Remove it</button></div></form></section>
   <section><h2>Free daily limit</h2><p id="pct"></p><div class="meter" id="meter"><i></i></div><p id="limT"></p><p class="note" style="margin-top:6px">An estimate from the server's own counts. Cloudflare's own page has the exact number.</p></section>
-  <section><h2>Errors</h2><p class="note" id="erN"></p><div id="ers"></div><button class="no" id="em" type="button" style="margin-top:14px;width:100%" hidden></button></section>
+  <section><h2>Errors</h2><p class="note" id="erN"></p><div id="ers"></div><button class="no" id="em" type="button" style="margin-top:14px;width:100%" hidden></button><div id="elS"></div></section>
 </div>
 <div>
   <section><h2>Players each day</h2><div class="day" id="day"></div><div id="chart" role="group" aria-label="Players each day, last 14 days"></div><div id="axis"><span></span><span>Today</span></div><p id="pick" role="status"></p></section>
@@ -179,6 +179,7 @@ function draw() {
   $('limT').textContent = u >= .9 ? 'Nearly used up. When it runs out, online play and this page stop until 8 am. Driving alone still works.' : 'Starts again at 8 am. If it runs out, online play and this page stop until then. Driving alone still works.';
   drawMine(); drawOrders(); drawPhotos(); drawDays(); drawBars();
   // errors
+  drawErrLink();
   $('erN').textContent = D.errors.length ? 'Newest first. Tap Fixed to clear one; it comes back if it happens again.' : 'None. Errors from players\' phones show here.';
   $('ers').replaceChildren(...(allE ? D.errors : D.errors.slice(0, 3)).map(e => el('div', { class: 'er' }, el('b', {}, e.msg), el('p', {}, plural(e.n, 'time', 'times') + ', last ' + when(e.last) + (e.area ? ', in ' + (D.areas[e.area] || e.area) : '')), el('p', {}, e.phone), el('p', {}, 'Game version: ' + (e.ver || 'unknown')), el('button', { class: 'no', type: 'button', on: () => set({ op: 'fixed', id: e.id }, 'Cleared') }, 'Fixed'))));
   $('em').hidden = D.errors.length <= 3; $('em').textContent = allE ? 'Show the newest 3' : 'Show all ' + D.errors.length;
@@ -186,6 +187,10 @@ function draw() {
 
 // the photo upload: hidden from players until it is shown here
 const GAME = 'https://bejaurr.ajeemofbrunei-9eb.workers.dev/';
+// a private link that shows only the open errors
+function drawErrLink() { const u = D.errLink ? location.origin + '/errors/' + D.errLink : '', cp = el('button', { class: 'go', type: 'button', on: async () => { try { await navigator.clipboard.writeText(u); say('Copied'); } catch (_) { say('Hold the link to copy it'); } } }, 'Copy the link');
+  $('elS').replaceChildren(el('p', { class: 'note', style: 'margin-top:16px' }, u ? 'Your errors link is on. Anyone who has it can read the errors above, and nothing else. It can\'t change anything.' : 'Errors link: a private web address that shows only the errors above, so Claude can check them for you. No players, orders or payment details are on it. It\'s off until you make it.'),
+    ...(u ? [el('p', { style: 'overflow-wrap:anywhere;font-size:14px;user-select:all;-webkit-user-select:all' }, u), el('div', { class: 'row' }, cp, el('button', { class: 'no', type: 'button', on: async () => { if (await ask('Turn off the errors link?', 'It stops working at once, and errors can\'t be checked with it any more. You can make a new one any time.', 'Turn it off')) set({ op: 'errLink', on: false }, 'The errors link is off'); } }, 'Turn it off'))] : [el('div', { class: 'row' }, el('button', { class: 'go', type: 'button', on: () => set({ op: 'errLink', on: true }, 'Your errors link is ready') }, 'Make the errors link'))])); }
 function drawMine() { const O = D.orders, P = D.photos; $('mnBox').hidden = !O; if (!O) return; const todo = [!O.contact && 'the contact email', !O.ready && 'where players pay', !O.pay.open && 'Take orders', P && !P.key && 'your Claude key', P && P.key && !P.open && 'Read photos'].filter(Boolean);
   $('mnN').textContent = (O.show ? 'Players see it in the game.' : 'Hidden from players. Only a phone that opened your test link sees it.') + (todo.length ? ' Still off or empty below: ' + todo.join(', ') + '.' : '');
   $('mnL').href = GAME + '?photos=' + O.link;
