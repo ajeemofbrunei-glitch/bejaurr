@@ -1,5 +1,6 @@
 // The rewards for the truck deliveries: game money, which stores were done on which day, and what was bought with it. Kept with the player's account.
-// Game money is earned by driving only. It has nothing to do with BND or with orders.js: it can't be bought, sent to someone or changed into real money.
+// Game money is earned by driving. It has nothing to do with BND or with orders.js: it can't be bought, sent to someone or changed into real money.
+// The one other way: the game's owner can fill the money of their own player on the admin page (fill below), to try everything. Nothing in the game or at /account/ can do that.
 // The days are Brunei's (UTC+8), by the server's clock, so the date on a phone doesn't matter.
 export const PLAN = [['mcdKB'], ['mcdSeria'], ['mcdGadong'], ['mcdJer'], ['mcdTilong'], ['mcdAirport', 'mcdLambak'], []]; // Monday to Sunday; Sunday is for one store missed that week
 export const PAY = { mcdKB: 150, mcdSeria: 100, mcdGadong: 30, mcdJer: 15, mcdTilong: 35, mcdAirport: 30, mcdLambak: 30 }, SHARE = [0, .5, .75, 1]; // for one, two and three stars
@@ -15,6 +16,8 @@ export const EVENT = { odds: 1 / 3, kinds: { box: 1, tyre: 1, hot: 1, engine: 2 
 export const KATOK = { pay: 5, day: 3 };
 // ---- the toll before the ASEAN Bridge, on the way to Miri: taken once for each time through
 export const TOLL = 3;
+// what the owner's player is filled up to: more than all of PRICE together
+export const FULL = 10000;
 const TABLES = ['rwtoll', 'rwkjob', 'rwkday', 'rw', 'rwjob', 'rwday', 'rwhave', 'rwev', 'rwcall', 'rwhelp'];
 const KM = { mcdKB: 96, mcdSeria: 82, mcdGadong: 16, mcdJer: 3.1, mcdTilong: 23, mcdAirport: 19, mcdLambak: 18 }; // the way by road from Bandtree
 const least = store => KM[store] * 1000 / 28 * .8 * 1000; // ms: the truck does 28 m/s at most, so a delivery much quicker than that was not driven
@@ -59,6 +62,8 @@ export class RewardStore {
   rows(q, ...a) { return [...this.sql.exec(q, ...a)]; }
   money(acc) { const r = this.rows('SELECT money FROM rw WHERE acc = ?', acc)[0]; return r ? r.money : 0; }
   add(acc, n) { this.sql.exec('INSERT INTO rw VALUES (?, ?) ON CONFLICT (acc) DO UPDATE SET money = money + excluded.money', acc, n); }
+  // for the admin page only (ownerMoney in worker.js): up to FULL, and never less than there was, so pressing twice changes nothing
+  fill(acc) { this.sql.exec('INSERT INTO rw VALUES (?, ?) ON CONFLICT (acc) DO UPDATE SET money = MAX(money, excluded.money)', acc, FULL); }
   // the stores that pay on this day: the day's own, once each; on Sunday one of those missed since Monday
   open(acc, day) { const wd = weekday(day), week = this.rows('SELECT store, day FROM rwday WHERE acc = ? AND day >= ? AND day <= ?', acc, day - wd, day), today = week.filter(r => r.day === day).map(r => r.store);
     if (wd < 6) return PLAN[wd].filter(s => !today.includes(s)); return today.length ? [] : Object.keys(PAY).filter(s => !week.some(r => r.store === s)); }

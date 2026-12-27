@@ -4,7 +4,7 @@ import { zoneOf, ROOM_MAX, cleanName, cleanCar, cleanOwn, cleanChat, makeLimiter
 import { areaOf, AdminStore, adminWeb, errorsWeb, adminStub, addUse, useOf, phoneOf } from './admin.js';
 import { OrderStore, orderStub } from './orders.js';
 import { PhotoStore, photoWeb } from './photos.js';
-import { RewardStore, cleanLook, cleanMods } from './rewards.js';
+import { RewardStore, FULL, cleanLook, cleanMods } from './rewards.js';
 import adminPage from './admin.html';
 // number plates: up to 8 capital letters, numbers and spaces; one with a rude word is left off
 const cleanPlate = v => { const t = String(v || '').toUpperCase().replace(/[^A-Z0-9 ]/g, '').replace(/\s+/g, ' ').trim().slice(0, 8); return t && !cleanChat(t.toLowerCase()).includes('*') ? t : ''; };
@@ -194,6 +194,9 @@ export class Accounts extends DurableObject {
   async check(code) { const k = splitCode(code); if (!k) return null; const row = [...this.sql.exec('SELECT * FROM acc WHERE id = ?', k.id)][0]; return row && row.hash === await hashSecret(crypto.subtle, row.salt, k.secret) ? row : null; }
   friendNames(id) { return [...this.sql.exec('SELECT acc.name AS name FROM fr JOIN acc ON acc.id = (CASE WHEN fr.a = ? THEN fr.b ELSE fr.a END) WHERE (fr.a = ? OR fr.b = ?) AND fr.ok = 1', id, id, id)].map(r => r.name); }
   async who(code) { const row = await this.check(code); return row ? { id: row.id, name: row.name, friends: this.friendNames(row.id).map(n => n.toLowerCase()), have: this.rw.have(row.id) } : null; }
+  // the owner's own game money: only adminWeb calls this, after the sign-in. The whole name must be right, and nobody but that player is touched
+  async ownerMoney(name, fill) { const row = [...this.sql.exec('SELECT id, name FROM acc WHERE name = ?', String(name || '').trim().slice(0, 16))][0]; if (!row) return { error: 'noplayer' }; if (fill) this.rw.fill(row.id);
+    return { name: row.name, money: this.rw.money(row.id), have: this.rw.have(row.id).length, full: FULL }; }
   async handle(op, b) {
     const subtle = crypto.subtle, now = Date.now();
     if (op === 'new') { const name = cleanName(b.name); if (!name) return { error: 'name' };

@@ -107,6 +107,8 @@ code{font-family:ui-monospace,monospace;font-size:.92em;background:var(--field);
 
 <main class="w" id="room" hidden><div class="cols">
 <div>
+  <section><h2>Your Bejaurr money</h2><p class="note">Fills your own player with game money, so you can try every design and part. It isn't real money, and players don't see this.</p>
+    <form id="gmF"><label for="gmN" style="display:block;font-weight:700;font-size:15px;margin:14px 0 5px">Your driver name in the game</label><input id="gmN" maxlength="16" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Your name on the road"><button class="go" id="gmB" style="width:100%;margin-top:10px">Fill my money</button></form><p id="gmT" role="status" style="font-weight:600;margin-top:10px" hidden></p></section>
   <section id="mnBox"><h2>Photo upload</h2><p class="note" id="mnN"></p><div class="row" style="margin-top:12px"><a class="go" id="mnL" target="_blank" rel="noreferrer">Open the game with it</a></div><div id="mnS"></div>
     <form id="ctF"><label for="ctM" style="display:block;font-weight:700;font-size:15px;margin:14px 0 5px">Contact email for players</label><div class="row"><input id="ctM" type="email" inputmode="email" maxlength="120" autocomplete="off" placeholder="name@example.com"><button class="go">Save</button></div><p class="note" style="margin-top:6px">Players see it in the refund and privacy words. An email made just for the game keeps your own private.</p></form>
     <details><summary>Your test link</summary><p class="note">The button above opens the game with a key that only this page knows, and the phone that opens it keeps it. Don't share the link: whoever has it can use your photo previews. If someone gets it, make a new one.</p><div class="row"><button class="no" id="mnK" type="button">Make a new link</button></div></details></section>
@@ -151,7 +153,7 @@ const day = (s, o = { day: 'numeric', month: 'short' }) => new Date(s + 'T00:00:
 const when = t => { const m = Math.max(0, Math.round((D.now - t) / 60000)); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? plural(Math.round(m / 60), 'hour', 'hours') + ' ago' : plural(Math.round(m / 1440), 'day', 'days') + ' ago'; };
 const clock = t => new Date(t).toLocaleString('en-GB', { timeZone: 'Asia/Brunei', weekday: 'short', hour: 'numeric', minute: '2-digit', hour12: true });
 const say = t => { $('msg').textContent = t; $('msg').hidden = false; clearTimeout(msgT); msgT = setTimeout(() => { $('msg').hidden = true; }, 3500); };
-const ask = (t, p, yes) => new Promise(ok => { $('askT').textContent = t; $('askP').textContent = p; $('askY').textContent = yes; const d = $('ask'); let v = false; $('askY').onclick = () => { v = true; d.close(); }; $('askN').onclick = () => d.close(); d.onclose = () => ok(v); d.showModal(); });
+const ask = (t, p, yes, calm) => new Promise(ok => { $('askT').textContent = t; $('askP').textContent = p; $('askY').textContent = yes; $('askY').classList.toggle('red', !calm); const d = $('ask'); let v = false; $('askY').onclick = () => { v = true; d.close(); }; $('askN').onclick = () => d.close(); d.onclose = () => ok(v); d.showModal(); });
 const door = (which, text) => { $('door').hidden = false; $('room').hidden = $('live').hidden = true; $('login').hidden = which !== 'login'; $('setup').hidden = which !== 'setup'; $('up').textContent = which === 'setup' ? 'Not set up' : 'Private'; $('up').className = ''; $('doorMsg').textContent = which === 'login' && text || ''; if (which === 'setup' && text) $('setupT').textContent = text; };
 
 async function load(quiet) {
@@ -185,6 +187,16 @@ function draw() {
   $('ers').replaceChildren(...(allE ? D.errors : D.errors.slice(0, 3)).map(e => el('div', { class: 'er' }, el('b', {}, e.msg), el('p', {}, plural(e.n, 'time', 'times') + ', last ' + when(e.last) + (e.area ? ', in ' + (D.areas[e.area] || e.area) : '')), el('p', {}, e.phone), el('p', {}, 'Game version: ' + (e.ver || 'unknown')), el('button', { class: 'no', type: 'button', on: () => set({ op: 'fixed', id: e.id }, 'Cleared') }, 'Fixed'))));
   $('em').hidden = D.errors.length <= 3; $('em').textContent = allE ? 'Show the newest 3' : 'Show all ' + D.errors.length;
   $('upd').textContent = 'Updated ' + clock(D.now) + '. Refreshes every minute while open.'; }
+
+// the owner's own game money: the name is looked up first, and nothing changes before the yes. The name stays on this phone for the next time
+const ME = 'bejaurr.admin.me', bej = n => '$' + num(n), told = t => { $('gmT').textContent = t; $('gmT').hidden = !t; };
+try { $('gmN').value = localStorage.getItem(ME) || ''; } catch (_) {} $('gmN').oninput = () => told('');
+$('gmF').onsubmit = async e => { e.preventDefault(); const name = $('gmN').value.trim(), b = $('gmB'); if (!name) { $('gmN').focus(); return say('Type your driver name first.'); } $('gmN').blur(); told(''); let top = 0;
+  const call = async fill => { b.disabled = true; let r = null; try { r = await api('money', fill ? { name: fill, fill: true } : { name }); } catch (_) {} b.disabled = false; if (r && !r.error) return r;
+    if (r && r.error === 'signin') door('login', 'Sign in again to fill your money.'); else told(r && r.error === 'noplayer' ? 'No player has that name. In the game, tap Friends, then Add: your name is at the bottom.' : fill ? 'No answer came, so it may or may not be filled. Try again: it never goes over ' + bej(top) + ' by pressing twice.' : 'The server isn\'t answering. Check your signal and try again.'); return null; };
+  const p = await call(); if (!p) return; top = p.full; if (p.money >= p.full) return told(p.name + ' already has ' + bej(p.money) + '.');
+  if (!(await ask('Fill ' + p.name + '\'s money?', p.name + ' has ' + bej(p.money) + ' now and has bought ' + plural(p.have, 'thing', 'things') + '. It goes up to ' + bej(p.full) + '. Only say yes if this is your own player. Nobody else\'s money changes.', 'Fill it', true))) return;
+  const r = await call(p.name); if (!r) return; try { localStorage.setItem(ME, r.name); } catch (_) {} $('gmN').value = r.name; told(r.name + ' has ' + bej(r.money) + ' now. Close Bejaurr fully and open it again to see it.'); };
 
 // the photo upload: hidden from players until it is shown here
 const GAME = 'https://bejaurr.ajeemofbrunei-9eb.workers.dev/';

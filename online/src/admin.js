@@ -139,5 +139,6 @@ export async function adminWeb(req, env, u, page) {
     const use = {}; for (const k in FREE) use[k] = Math.min(1, (d.use[k] + (live ? live.use[k] : 0) + (ord ? ord.use[k] : 0)) / FREE[k]); let pho = null; if (ord) { delete ord.use; pho = ord.photos; delete ord.photos; pho.key = typeof env.ANTHROPIC_API_KEY === 'string' && env.ANTHROPIC_API_KEY.length > 20; }
     return out({ now: Date.now(), ms: Date.now() - t0, up: { rooms: !!live, accounts: !!acc }, online: live ? live.online : null, playing: Math.max(d.playing, live ? live.online.n : 0), use, days: d.days, errors: d.errors, errLink: d.errLink, closed: d.closed, notice: d.notice, orders: ord, photos: pho, areas: AREAS, trips: TRIPS, stores: STORES }); }
   if (op === 'set') { const r = ['order', 'orders', 'pay', 'photos', 'photoCap', 'mine', 'mineLink', 'contact'].includes(b.op) ? await orders(env).orderSet(b) : await adm.adminSet(b); if (b.op === 'mine' && !r.error) await adm.adminSet(b); return out(r, r.error ? 400 : 200); }
+  if (op === 'money') { const r = await env.ACCOUNTS.get(env.ACCOUNTS.idFromName('accounts')).ownerMoney(b.name, b.fill === true); return out(r, r.error ? 400 : 200); } // the owner's own player: looked up by name first, filled when they say yes
   return out({ error: 'not found' }, 404);
 }
