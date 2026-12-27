@@ -961,7 +961,12 @@ const XCUT = [];
 if (R3) R3.levels(OVER, XCUT, WAYS);
 window.BEJ_XCUT = XCUT.length;
 const nearXcut = (x, y, r = 14) => { for (const c of XCUT) if (Math.abs(c[0] - x) < r && Math.abs(c[1] - y) < r && Math.hypot(c[0] - x, c[1] - y) < r) return true; return false; };
-const liftOf = (w, x, y) => { if (w.r3) return R3.rise(w, x, y); if (w.navAp) { let v = navH(x, y, true); for (const e of w.apFree || []) v *= smooth01(Math.hypot(x - e[0], y - e[1]) / 160); return v; } if (w.sea) { const S0 = w.sea, d = Math.min(Math.hypot(x - S0.a[0], y - S0.a[1]), Math.hypot(x - S0.b[0], y - S0.b[1])), k = Math.min(1, d / (S0.ramp || 600)), base = (S0.h || 12) * k * k * (3 - 2 * k); return NAVB.length && SEABR.includes(w) ? Math.max(base, navH(x, y)) : base; } if (!w.lift) return 0; let v = 0; for (const o of w.lift) { const d = Math.hypot(x - o.x, y - o.y) - o.half - 6; v = Math.max(v, d <= 0 ? 6.8 : d < 120 ? 3.4 + 3.4 * Math.cos(Math.PI * d / 120) : 0); } return v; };
+const softMax = (a, b, k) => { const h = Math.max(0, k - Math.abs(a - b)) / k; return Math.max(a, b) + h * h * k / 4; }; // the higher of two, with the corner between them rounded off
+const liftRaw = (w, x, y) => { if (w.r3) return R3.rise(w, x, y); if (w.navAp) { let v = navH(x, y, true); for (const e of w.apFree || []) v *= smooth01(Math.hypot(x - e[0], y - e[1]) / 160); return v; } if (w.sea) { const S0 = w.sea, onDeck = S0.up || (S0.up = [S0.a, S0.b].map(e => SEABR.includes(w) && navH(e[0], e[1]) > 12)) /* an end that is up on the Brunei Channel Bridge already needs no ramp */, d = Math.min(...[S0.a, S0.b].map((e, i) => onDeck[i] ? 1e9 : Math.hypot(x - e[0], y - e[1]))), k = Math.min(1, d / (S0.ramp || 600)), base = (S0.h || 12) * k * k * (3 - 2 * k); return NAVB.length && SEABR.includes(w) ? Math.max(softMax(base, navH(x, y, true), 5), navH(x, y)) : base; } if (!w.lift) return 0; let v = 0; for (const o of w.lift) { const d = Math.hypot(x - o.x, y - o.y) - o.half - 6; v = Math.max(v, d <= 0 ? 6.8 : d < 120 ? 3.4 + 3.4 * Math.cos(Math.PI * d / 120) : 0); } return v; };
+// a bridge deck is level: it stands at its own height above the sea and doesn't follow the bumps of the ground below it (the ground data has treetops in the Labu forest, up to 22 m high).
+// Only where a deck comes down to the shore does it go over to the ground. deckGround is set once the ground is ready
+let deckGround = null;
+const liftOf = (w, x, y) => { const v = liftRaw(w, x, y); return deckGround && v > 0 && (w.navAp || SEABR.includes(w)) ? v + deckGround(w, x, y, v) : v; };
 const cutNear = (w, x, y) => { if (w.r3) return R3.raised(w, x, y); if (!w.cut) return false; for (const c of w.cut) if (Math.hypot(x - c[0], y - c[1]) < 26) return true; return false; };
 // a lifted or cut part of a road doesn't count as 'on the road' for the rails, barrier and paint of the road it crosses
 const ghost = (sg, x, y) => (sg.wid.lift && Math.abs(liftOf(sg.wid, x, y)) > 1.5) || (sg.wid.cut && cutNear(sg.wid, x, y));
@@ -1073,7 +1078,20 @@ if (TERR) { // the open sea: the ground data has stray bumps up to 0.7 m high ou
     if (!shore.length && !inPoly(bx0 + TERR.span / 2, by0 + TERR.span / 2, seaPoly)) continue; // all land
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const x = bx0 + i * st, y = by0 + j * st; if (!inPoly(x, y, seaPoly) || shore.some(g => segDist(g, x, y).d < 32)) continue; const r = nearest(segs, x, y, 1); if (r && r.d < r.s.w / 2 + 14) continue; t.g[j * n + i] = Math.min(t.g[j * n + i], -1.2); } } }
 if (TERR && NEARB && NEARB.town) NEARB.town.dig(TERR, segs, segDist); // the lagoon round Omar 'Ali Saifuddien Mosque
+if (TERR && SEABR.length) { // under the Temburong Bridge the ground lies low: the data's treetops and stray bumps would come up through the deck
+  const st = TERR.step, n = TERR.N;
+  for (const w of SEABR) { const full = (w.rw || RW[w.t]) / 2 + st + 3, out = full + 40; for (let k = 1; k < w.p.length; k++) { const sg = { ax: w.p[k - 1][0], ay: w.p[k - 1][1], bx: w.p[k][0], by: w.p[k][1] }, x0 = Math.min(sg.ax, sg.bx) - out, x1 = Math.max(sg.ax, sg.bx) + out, y0 = Math.min(sg.ay, sg.by) - out, y1 = Math.max(sg.ay, sg.by) + out;
+    for (const t of TERR.map.values()) { const bx0 = TERR.x0 + t.ti * TERR.span, by0 = TERR.y0 + t.tj * TERR.span; if (bx0 > x1 || bx0 + TERR.span < x0 || by0 > y1 || by0 + TERR.span < y0) continue;
+      for (let j = Math.max(0, Math.floor((y0 - by0) / st)); j <= Math.min(n - 1, Math.ceil((y1 - by0) / st)); j++) for (let i = Math.max(0, Math.floor((x0 - bx0) / st)); i <= Math.min(n - 1, Math.ceil((x1 - bx0) / st)); i++) { const x = bx0 + i * st, y = by0 + j * st, id = j * n + i, q = segDist(sg, x, y); if (q.d >= out) continue;
+        const wt = (1 - smooth01((q.d - full) / 40)) * smooth01((liftRaw(w, q.px, q.py) - 1) / 4), low = inPoly(x, y, seaPoly) ? -1.2 : .8; if (t.g[id] > low) t.g[id] += (low - t.g[id]) * wt; } } } } }
 const H = (x, y) => TERR ? bilT('g', x, y) : 0;
+if (TERR && SEABR.length) { for (const w of roads) if (w.navAp) w.apFree = w.apFree.map(e => [e[0], e[1], H(e[0], e[1])]);
+  const refAt = (w, x, y) => { let r = 0; for (const e of w.sea ? [] : w.apFree) r += e[2] * (1 - smooth01(Math.hypot(x - e[0], y - e[1]) / 250)); return r; }; // the level a slip road comes down to
+  // where a slip road comes down onto rising land, the land under it is evened out to that level, so that it doesn't stand higher than the slip road
+  for (const w of roads) if (w.navAp && w.apFree.some(e => e[2] > 1)) { const st = TERR.step, n = TERR.N, full = (w.rw || RW[w.t]) / 2 + st * .75, out = full + 22, sgs = w.p.slice(1).map((b, k) => ({ ax: w.p[k][0], ay: w.p[k][1], bx: b[0], by: b[1] }));
+    for (const t of TERR.map.values()) { const bx0 = TERR.x0 + t.ti * TERR.span, by0 = TERR.y0 + t.tj * TERR.span; if (!w.p.some(q => q[0] > bx0 - out && q[0] < bx0 + TERR.span + out && q[1] > by0 - out && q[1] < by0 + TERR.span + out)) continue;
+      for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const x = bx0 + i * st, y = by0 + j * st; let q = null; for (const sg of sgs) { const r = segDist(sg, x, y); if (r.d < out && (!q || r.d < q.d)) q = r; } if (!q) continue; const id = j * n + i; const end = Math.min(...w.apFree.map(e => Math.hypot(q.px - e[0], q.py - e[1]))); /* the end itself stays as the next road has it */ t.g[id] += (refAt(w, q.px, q.py) - t.g[id]) * (1 - smooth01((q.d - full) / 22)) * smooth01(end / 60); } } }
+  deckGround = (w, x, y, v) => { const ref = refAt(w, x, y); return smooth01(v / (w.sea ? 3 : 1.2)) * (ref - H(x, y)); }; }
 const densify = (pts, step) => { const out = [pts[0]]; for (let i = 1; i < pts.length; i++) { const [ax, ay] = pts[i - 1], [bx, by] = pts[i], n = Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay) / step)); for (let k = 1; k <= n; k++) out.push([ax + (bx - ax) * k / n, ay + (by - ay) * k / n]); } return out; };
 
 // ---------- renderer and scene ----------
@@ -3154,6 +3172,8 @@ const BOARD = {}; // where the red name board stands, for the stores that have a
 let route = null, routeDirty = true; document.body.classList.add('ingarage');
 // what's new: newest first; a dot shows on the front page until the latest one has been read
 const NEWS = [
+  { v: '2026-12-27x', date: '27 Dec 2026', title: 'A smooth Temburong Bridge', items: [
+    'The Temburong Bridge is level now, from Kota Batu to Temburong: no more bumps, steps in the road, or grass and sand along its edges.'] },
   { v: '2026-12-27w', date: '27 Dec 2026', title: 'Brunei\'s beaches', items: [
     'Drive right up to 14 beaches in Brunei-Muara, Tutong and Belait: their access roads, car parks, shelters and food stalls are in.',
     'Among them Muara, Serasa with its welcome arch, Meragang, Berakas, Jerudong, Seri Kenangan, Telisai, Lumut, Seria and Kuala Belait.'] },
