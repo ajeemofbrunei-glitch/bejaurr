@@ -1,6 +1,6 @@
 // Headless pictures of the housing schemes whose look changed (data-roofs.js): Panaga 2000 terraces and semi-detached, Mengkubau, the Lambak Kanan flats
 import { chromium } from 'playwright';
-const spots = [['panaga-terrace', '-6376,1931,2.8'], ['panaga-terrace-b', '-4170,1500,0.3'], ['panaga-semid', '-6300,1700,1.9'], ['mengkubau-a', '77024,-42228,0']];
+const spots = [['mcd-gadong', '66510,-33417,2.45'], ['mcd-kb', '-9974,1786,-0.69'], ['mcd-tilong', '72936,-39454,-0.69']];
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 for (const [tag, at] of spots) {
   const page = await browser.newPage({ viewport: { width: 915, height: 412 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
@@ -11,7 +11,7 @@ for (const [tag, at] of spots) {
   await page.evaluate(() => document.getElementById('next2').click()); await page.waitForTimeout(1500);
   await page.waitForFunction(() => !document.getElementById('go').disabled, null, { timeout: 120000 });
   await page.evaluate(() => document.getElementById('go').click()); await page.waitForTimeout(15000);
-  await page.screenshot({ path: `shot-design-${tag}.png` });
+  try { await page.screenshot({ path: `shot-design-${tag}.png`, timeout: 90000 }); } catch (e) { console.log('SHOT FAILED', tag, e.message.slice(0, 120)); }
   const n = await page.evaluate(() => [window.BEJ_ROOFN, window.BEJ_STPORCH]);
   console.log('RUN', tag, at, 'roof records', n); for (const e of errs.slice(0, 15)) console.log('  ', e);
   await page.close();
