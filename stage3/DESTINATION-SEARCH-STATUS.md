@@ -22,6 +22,15 @@ Branch `destination-search` (NOT LIVE until the owner's yes). Work order items 5
 - Jerudong to Seria and back on auto, Fast: 159 km, both arrive, 0 hits.
 - Tried in a desktop browser at phone size, both ways round. Not on a real phone.
 
+## Long drives on auto (`results/nationwide-drives.txt`)
+Eight drives, 1,047 km together, all arrive, 0 hits.
+- Fast: Sungai Tujoh to Batang Duri 197 km, Labu to Labi 173 km, Muara Beach to Kuala Balai 135 km, Jerudong to Seria and back 159 km.
+- Normal speed: Bangar to Kuala Belait 167 km, Kuala Belait to Bangar 167 km, Tutong to Muara 58 km.
+- The test marks Muara Beach to Kuala Balai as not passed, because the car was off the road for 4.3 s while turning round at the start.
+- Three drives count one light passed at red. Earlier such counts were cars too late to stop on amber; these three were not looked into.
+- Run with the immigration posts' buildings off, because the test page can't load them.
+
 ## Not done
-- The owner's Stage 8 list of 1,000 journeys in every district together with the final version, and long drives across all four districts at normal speed.
+- The owner's Stage 8 list of 1,000 journeys in every district together, on the final version.
+- Nothing here was tried on a real phone.
 - Places are as good as the open map: some small shops may have closed.

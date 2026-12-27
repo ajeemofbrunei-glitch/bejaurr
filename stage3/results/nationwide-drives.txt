@@ -1,0 +1,8 @@
+RESULT {"top":145,"red":0,"hits":0,"job":"go:-26381,2208,0.07>88490,2079","pass":true,"km":197.3,"secs":6545,"why":""}
+RESULT {"top":144,"red":1,"hits":0,"job":"go:101896,-20790,-2.58>11278,35510","pass":true,"km":172.5,"secs":6667,"why":""}
+RESULT {"top":144,"red":0,"hits":0,"job":"go:84444,-47675,-1.61>375,16572","pass":false,"km":134.7,"secs":4141,"why":"off road 4.3 s at 84449,-47664"}
+RESULT {"top":130,"red":1,"hits":0,"job":"go:83729,-11357,-1.48>-13790,2266","pass":true,"km":166.8,"secs":6830,"why":""}
+RESULT {"top":130,"red":1,"hits":0,"job":"go:-13739,2328,1.63>83769,-11350","pass":true,"km":167,"secs":6644,"why":""}
+RESULT {"top":100,"red":0,"hits":0,"job":"go:37968,-22282,-1.12>83521,-46580","pass":true,"km":58.3,"secs":2332,"why":""}
+RESULT {"top":144,"red":0,"hits":0,"job":"trip:jer-seria","pass":true,"km":81.1,"secs":2425,"why":""}
+RESULT {"top":144,"red":0,"hits":0,"job":"trip:seria-jer","pass":true,"km":78.3,"secs":2528,"why":""}
