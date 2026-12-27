@@ -595,6 +595,7 @@ window.BEJ_FILES = /*files*/
 "assets/strada/paint_n.jpg":"f01170e6c5a4",
 "assets/strada/paint_r.jpg":"6e253280e032",
 "assets/style/great-vibes.woff2":"80702a61a2f7",
+"assets/style/mods.jpg":"419c148bf797",
 "assets/style/paints.jpg":"d7d787b951cb",
 "assets/tex/grass_diff.jpg":"293b9eca5c9e",
 "assets/tex/grass_nor.jpg":"55916b865d4c",
@@ -702,6 +703,7 @@ window.BEJ_FILES = /*files*/
 "mine-reader.js":"7b7c16c9195c",
 "mine-words.js":"53c2cf3c5f74",
 "mine.js":"5cbced3d27f5",
+"mods.js":"0baf001516db",
 "places-coast.js":"206a6c284170",
 "places-depot.js":"19b639c1ad96",
 "places-game.js":"0f9f5541dfcc",
@@ -749,7 +751,7 @@ window.BEJ_FILES = /*files*/
 "posts/ujong.js":"0d2a80994de4",
 "posts/wharf.js":"db56052d0a13",
 "quests-game.js":"4c8c879c8f47",
-"rewards.js":"f6bd218334b3",
+"rewards.js":"b69001733d19",
 "road-engine.js":"b82eda52d349",
 "roads3-game.js":"c9dd133fdf4a",
 "stations-game.js":"12b2a9f4548e",
@@ -759,7 +761,7 @@ window.BEJ_FILES = /*files*/
 "terrain2.bin":"f56ef2177d7c",
 "terrain2.json":"34542657a680",
 "terrain2.z.bin":"31e44811ad31",
-"wheels.js":"fe85d6ac5aa1"}
+"wheels.js":"b044d2c7095d"}
 /*end files*/;
 { const F = window.BEJ_FILES, base = new URL('.', location.href).href;
   const named = u => { try { const x = new URL(u, base); if (x.search || !x.href.startsWith(base)) return u; const h = F[decodeURIComponent(x.pathname.slice(new URL(base).pathname.length))]; return h ? x.pathname + '?h=' + h : u; } catch (_) { return u; } };
@@ -2566,13 +2568,15 @@ function plateMat(t) { let m = PLATE.tex.get(t); if (m) return m; const c = docu
   g.fillStyle = '#f4f4f4'; g.textAlign = 'center'; g.textBaseline = 'middle'; let fs = 44; g.font = `800 ${fs}px Barlow, system-ui, sans-serif`; while (g.measureText(t).width > 228 && fs > 20) { fs -= 2; g.font = `800 ${fs}px Barlow, system-ui, sans-serif`; } g.fillText(t, 128, 34);
   const tx = new THREE.CanvasTexture(c); tx.anisotropy = 4; m = new THREE.MeshBasicMaterial({ map: tx, color: 0xd6d6d6, side: THREE.DoubleSide }); PLATE.tex.set(t, m); if (PLATE.tex.size > 40) PLATE.tex.delete(PLATE.tex.keys().next().value); return m; }
 const plateGeo = new THREE.PlaneGeometry(.46, .115);
-function addPlates(car, t, fancy) { if (!car) return; if (!fancy) fancy = car === player && window.BEJ_STYLE ? window.BEJ_STYLE.plate() : null; /* styles.js */ if (car.plates) for (const p of car.plates) car.grp.remove(p); car.plates = []; t = cleanPlate(t).trim(); if (!t && !fancy) return;
-  if (!car.plateAt) { const g = car.grp, p0 = g.position.clone(), q0 = g.quaternion.clone(); g.position.set(0, 0, 0); g.quaternion.identity(); g.updateMatrixWorld(true); // measure the body where it was built
+// where the plates sit: measured once, before any shop parts go on, so a wing doesn't push the plate back
+function plateSpot(car) { if (car.plateAt) return; const g = car.grp, p0 = g.position.clone(), q0 = g.quaternion.clone(); g.position.set(0, 0, 0); g.quaternion.identity(); g.updateMatrixWorld(true); // measure the body where it was built
     const bb = new THREE.Box3().setFromObject(car.body || g), c = car.spec || {}, y0 = isFinite(bb.min.y) ? bb.min.y : 0, hy = isFinite(bb.max.y) ? bb.max.y - y0 : 1.4;
     car.plateAt = { fx: isFinite(bb.max.x) ? bb.max.x : (c.L || 4) / 2, rx: isFinite(bb.min.x) ? bb.min.x : -(c.L || 4) / 2, y: y0 + Math.max(.3, Math.min(.62, hy * .3)) }; g.position.copy(p0); g.quaternion.copy(q0); g.updateMatrixWorld(true); }
+function addPlates(car, t, fancy) { if (!car) return; if (!fancy) fancy = car === player && window.BEJ_STYLE ? window.BEJ_STYLE.plate() : null; /* styles.js */ if (car.plates) for (const p of car.plates) car.grp.remove(p); car.plates = []; t = cleanPlate(t).trim(); if (!t && !fancy) return;
+  plateSpot(car);
   const { fx, rx, y } = car.plateAt, mat = fancy || plateMat(t);
   for (const [x, ry] of [[fx + .015, Math.PI / 2], [rx - .015, -Math.PI / 2]]) { const m = new THREE.Mesh(plateGeo, mat); m.position.set(x, y, 0); m.rotation.y = ry; car.grp.add(m); car.plates.push(m); } }
-function setPlayerCar() { ensureExtra(S.car); if (player) scene.remove(player.grp); player = buildCar(S.car, S.col, true); if (window.BEJ_STYLE) window.BEJ_STYLE.dress(player); addPlates(player, PLATE.t); player.grp.add(headLight, headTarget, carFill, ...headGlows); headGlows.forEach((g, i) => g.position.set(CARS[S.car].L / 2 + .12, CARS[S.car].ly, (i ? 1 : -1) * (CARS[S.car].W / 2 - .32))); carFill.position.set(-1.2, 3.6, 0); headLight.position.set(CARS[S.car].L / 2, CARS[S.car].ly, 0); headTarget.position.set(25, -1, 0); headLight.target = headTarget; scene.add(player.grp); refreshGarage(); }
+function setPlayerCar() { ensureExtra(S.car); if (player) scene.remove(player.grp); player = buildCar(S.car, S.col, true); if (window.BEJ_MODS) window.BEJ_MODS.dress(player); if (window.BEJ_STYLE) window.BEJ_STYLE.dress(player); addPlates(player, PLATE.t); player.grp.add(headLight, headTarget, carFill, ...headGlows); headGlows.forEach((g, i) => g.position.set(CARS[S.car].L / 2 + .12, CARS[S.car].ly, (i ? 1 : -1) * (CARS[S.car].W / 2 - .32))); carFill.position.set(-1.2, 3.6, 0); headLight.position.set(CARS[S.car].L / 2, CARS[S.car].ly, 0); headTarget.position.set(25, -1, 0); headLight.target = headTarget; scene.add(player.grp); refreshGarage(); }
 const startAt = () => { const a = [144, -771], b = [-260, -635]; const h = Math.atan2(b[1] - a[1], b[0] - a[0]); S.h = h; S.x = a[0] + (b[0] - a[0]) * .2 + Math.sin(h) * 1.9; S.y = a[1] + (b[1] - a[1]) * .2 - Math.cos(h) * 1.9; S.v = 0; S.steer = 0; };
 startAt();
 
@@ -4943,23 +4947,25 @@ const MP = (() => {
   // another player's car: the same model they drive (a downloaded one is fetched, and swapped in when it arrives), their name bubble and blinkers
   // what others see of a player's car, as the server passes it on: paint design, Jubli Emas plate and its number, delivery truck ("senja.1.88.0", see online/src/rewards.js)
   const lookNow = () => { const Y = window.BEJ_STYLE, v = (Y && Y.wire ? Y.wire() : '.0.') + '.' + (CARS[S.car].build ? 1 : 0); return v === '.0..0' ? '' : v; }, readLook = v => { const m = /^([a-z]{0,12})\.([01])\.(\d{0,4})\.([01])$/.exec(v || ''); return m && { skin: m[1], plate: m[2] === '1', no: m[3], truck: m[4] === '1' }; };
-  let lookSent = '', lookWas = '', lookT = 0, truckT = -1e9, truckN = 0;
-  const makeRemote = (k, col, name, friend, plate, own, look) => { const car = addCarLamps(own ? own() : buildCar(k, col, false), k), Y = look && window.BEJ_STYLE && window.BEJ_STYLE.far; if (Y && look.skin && !CARS[k].build) Y.dress(car, look.skin, look.no); addPlates(car, plate, Y && look.plate ? Y.plate(look.no) : null); const lb = label(name, friend); lb.position.set(0, CARS[k].build ? 3.7 : 2.3, 0); car.grp.add(lb); car.nameLb = lb; const sp0 = car.spec || CARS[k];
+  // the shop parts of the car being driven, such as "rmesh.sduck.tblue.hlow" (mods.js). Sent on its own, so that older games still read the rest
+  const modsNow = () => window.BEJ_MODS ? window.BEJ_MODS.wire() : '';
+  let modsSent = '', lookSent = '', lookWas = '', lookT = 0, truckT = -1e9, truckN = 0;
+  const makeRemote = (k, col, name, friend, plate, own, look, mods) => { const car = addCarLamps(own ? own() : buildCar(k, col, false), k); if (mods && !own && window.BEJ_MODS) window.BEJ_MODS.dress(car, mods); const Y = look && window.BEJ_STYLE && window.BEJ_STYLE.far; if (Y && look.skin && !CARS[k].build) Y.dress(car, look.skin, look.no); addPlates(car, plate, Y && look.plate ? Y.plate(look.no) : null); const lb = label(name, friend); lb.position.set(0, CARS[k].build ? 3.7 : 2.3, 0); car.grp.add(lb); car.nameLb = lb; const sp0 = car.spec || CARS[k];
     car.blink = [0, 1, 2, 3].map(i => { const b = new THREE.Sprite(hazMat); b.scale.set(.9, .9, .9); b.position.set((i < 2 ? 1 : -1) * (sp0.L / 2 - .05), sp0.ly || .8, (i % 2 ? 1 : -1) * (sp0.W / 2 - .1)); b.visible = false; car.grp.add(b); return b; }); car.grp.visible = false; scene.add(car.grp); return car; };
   // a car made again: its body or its paint has arrived
-  const remake = r => { const old = r.car.grp; scene.remove(old); if (r.ownOn) window.BEJ_MINE.drop(old); r.ownOn = !!r.own && !r.truck; r.car = makeRemote(r.k, r.col, r.name, r.friend, r.plate, r.ownOn ? r.own : null, r.styled ? r.look : null); };
+  const remake = r => { const old = r.car.grp; scene.remove(old); if (r.ownOn) window.BEJ_MINE.drop(old); r.ownOn = !!r.own && !r.truck; r.car = makeRemote(r.k, r.col, r.name, r.friend, r.plate, r.ownOn ? r.own : null, r.styled ? r.look : null, r.modded ? r.mods : ''); };
   // the paint, plate and truck go on when the car comes near, so nothing is loaded for cars out of sight
-  function dressUp(r, now) { const Y = window.BEJ_STYLE, L = r.look; let again = false; if (!r.styled && Y && Y.far) r.styled = again = true;
-    if (L.truck && !r.truck) { const T = CARS.findIndex(c => c.build); if (T >= 0) { r.k = T; r.truck = again = true; } else if (questOK && truckN < 4 && now - truckT > 20000) { truckT = now; truckN++; questLoad(); } } if (again) remake(r); r.lookOk = r.styled && (!L.truck || r.truck); }
+  function dressUp(r, now) { const Y = window.BEJ_STYLE, L = r.look || {}; let again = false; if (r.mods && !r.modded && window.BEJ_MODS && MODELS[r.k]) r.modded = again = true; if (r.look && !r.styled && Y && Y.far) r.styled = again = true;
+    if (L.truck && !r.truck) { const T = CARS.findIndex(c => c.build); if (T >= 0) { r.k = T; r.truck = again = true; } else if (questOK && truckN < 4 && now - truckT > 20000) { truckT = now; truckN++; questLoad(); } } if (again) remake(r); r.lookOk = (!r.look || r.styled) && (!r.mods || r.modded || r.truck) && (!L.truck || r.truck); }
   const removeOne = id => { const r = R.get(id); if (r) { scene.remove(r.car.grp); if (r.ownOn) window.BEJ_MINE.drop(r.car.grp); R.delete(id); } };
   const clearAll = () => { for (const id of [...R.keys()]) removeOne(id); };
   function connect() { if (!BASE || !st.name || ws) return; zone = zoneOf(S.x); let w; try { w = new WebSocket(BASE.replace(/^http/, 'ws') + '/ws?x=' + [0, 23000, 45000, 68000][zone]); /* only the room's area, never the car's own place */ } catch (_) { retryAt = performance.now() + retry * 1000; return; } ws = w; told = false; log('connect zone ' + zone);
     w.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch (_) { return; } if (m.t !== 'p') log('got ' + m.t + (m.room ? ' ' + m.room : '') + (m.name ? ' ' + m.name : '')); on(m); };
     w.onclose = e => { log('closed ' + e.code + ' ' + (e.reason || '')); if (ws !== w) return; ws = null; clearAll(); if (wanted) { retryAt = performance.now() + retry * 1000; retry = Math.min(60, retry * 2); } setBadge(); }; w.onerror = () => {}; }
-  function hi() { if (ws && ws.readyState === 1) ws.send(JSON.stringify({ t: 'hi', code: st.code, car: carNo(), col: S.col, plate: PLATE.t.trim(), own: window.BEJ_MINE && window.BEJ_MINE.wire() || undefined, look: (lookSent = lookNow()) || undefined, key: lookSent && window.BEJ_MINEKEY ? window.BEJ_MINEKEY.slice(3) : undefined })); }
+  function hi() { if (ws && ws.readyState === 1) ws.send(JSON.stringify({ t: 'hi', code: st.code, car: carNo(), col: S.col, plate: PLATE.t.trim(), own: window.BEJ_MINE && window.BEJ_MINE.wire() || undefined, look: (lookSent = lookNow()) || undefined, mods: (modsSent = modsNow()) || undefined, key: (lookSent || modsSent) && window.BEJ_MINEKEY ? window.BEJ_MINEKEY.slice(3) : undefined })); }
   function on(m) {
     if (m.t === 'w') { retry = 2; hi(); setBadge(); }
-    else if (m.t === 'j') { removeOne(m.id); const k = m.car % CARS.length; ensureExtra(k); R.set(m.id, { name: m.name, k, col: m.col % PAINT.length, car: makeRemote(k, m.col % PAINT.length, m.name, m.friend, m.plate), plate: m.plate || '', buf: [], seen: performance.now(), friend: !!m.friend, model: !!MODELS[k], look: readLook(m.look) });
+    else if (m.t === 'j') { removeOne(m.id); const k = m.car % CARS.length; ensureExtra(k); R.set(m.id, { name: m.name, k, col: m.col % PAINT.length, car: makeRemote(k, m.col % PAINT.length, m.name, m.friend, m.plate), plate: m.plate || '', buf: [], seen: performance.now(), friend: !!m.friend, model: !!MODELS[k], look: readLook(m.look), mods: String(m.mods || '') });
       // their own car, made from a photo: the ordinary one drives until its body has loaded
       if (m.own && window.BEJ_MINE) { const r = R.get(m.id); window.BEJ_MINE.remote(m.own).then(own => { if (!own || R.get(m.id) !== r) return; r.model = true; r.own = own; remake(r); }).catch(() => {}); } }
     else if (m.t === 'c' || m.t === 'cs' || m.t === 'gm') CHAT.got(m);
@@ -5185,11 +5191,11 @@ const MP = (() => {
       let a = b[0], c = b[b.length - 1]; for (let i = 1; i < b.length; i++) if (b[i].t >= tr) { a = b[i - 1]; c = b[i]; break; }
       let x, y, h; if (tr >= c.t) { const e = Math.min(.5, (tr - c.t) / 1000); x = c.x + Math.cos(c.h) * c.v * e; y = c.y + Math.sin(c.h) * c.v * e; h = c.h; }
       else { const k = clamp((tr - a.t) / ((c.t - a.t) || 1), 0, 1); x = a.x + (c.x - a.x) * k; y = a.y + (c.y - a.y) * k; let dh = c.h - a.h; dh = Math.atan2(Math.sin(dh), Math.cos(dh)); h = a.h + dh * k; }
-      g.visible = r.near = Math.hypot(x - S.x, y - S.y) < 1500; if (!g.visible) continue; if (r.look && !r.lookOk) { dressUp(r, now); g = r.car.grp; g.visible = true; }
+      g.visible = r.near = Math.hypot(x - S.x, y - S.y) < 1500; if (!g.visible) continue; if ((r.look || r.mods) && !r.lookOk) { dressUp(r, now); g = r.car.grp; g.visible = true; }
       if (r.car.blink) { const on = (now / 1000 % .8) < .42; r.car.blink.forEach((b, i) => { b.visible = on && (r.sig === 2 || r.sig === (i % 2 ? 1 : -1)); }); }
       const z3 = R3 ? R3.follow(r, x, y, h) : null; g.position.set(x, H(x, y) + (z3 === null ? liftHere(x, y, h) : z3) + .1, y); g.quaternion.setFromEuler(eTmp.set(0, -h, 0, 'YZX')); rollWheels(r.car, c.v, dt, r.car.spec.r); }
     if (now - badgeT > 1000) { badgeT = now; setBadge(); }
-    if (now - lookT > 1200) { lookT = now; const v = lookNow(); if (v !== lookSent && v === lookWas && ws && ws.readyState === 1) hi(); lookWas = v; } } // new paint, plate or truck: told once it has stayed the same for a moment
+    if (now - lookT > 1200) { lookT = now; const v = lookNow() + '|' + modsNow(); if (v !== lookSent + '|' + modsSent && v === lookWas && ws && ws.readyState === 1) hi(); lookWas = v; } } // new paint, plate or truck: told once it has stayed the same for a moment
   // the front page panel
   if (st.name) $('onlName').value = st.name; showCode(); FR.draw(); FR.load();
   window.BEJ_ONLINE_OK = !!BASE; $('onl').hidden = !BASE || !st.on; $('onlOn').checked = !!st.on && !!BASE; $('onlBox').hidden = !$('onlOn').checked;
@@ -5313,7 +5319,7 @@ addEventListener('resize', () => setTimeout(placeGauge, 60));
 // for home-search.js: what the search needs from the game
 window.BEJ_GAME = { PLACES, driveTo, toast, inMap: (x, y) => x > WB.x0 && x < WB.x1 - 300 && y > WB.y0 && y < WB.y1, showMap: (x, y) => { if (!bigMap) $('map').click(); MV.dx = x - S.x; MV.dy = y - S.y; },
   // for mine.js: the player's own house and car, made from photos
-  own: { THREE, scene, renderer, online: MP.base, S, H, CARS, PAINT, boxes, bgrid, segs, segDist, nearest, inBox, bldChunks, worldChunks, clearPlants, wallMat, aniso: ANISO, setPlayerCar, carChanged: () => MP.carChanged(), closeSheet, inGarage: () => inGarage,
+  own: { THREE, scene, renderer, online: MP.base, S, H, CARS, PAINT, boxes, bgrid, segs, segDist, nearest, inBox, bldChunks, worldChunks, clearPlants, wallMat, aniso: ANISO, setPlayerCar, plateSpot, wheels: WHEELS, glassMat, carNow: () => player, carChanged: () => MP.carChanged(), closeSheet, inGarage: () => inGarage,
     show: (x, y, h, ax, ay) => { S.x = x; S.y = y; S.h = h; S.v = 0; S.steer = 0; cruiseOff(); S.cam = 0; camLabel(); look = Math.atan2(ay - y, ax - x) - h; lastDrag = performance.now() / 1000 + 6; camSnap = true; bldT = 0; routeDirty = false; if (inGarage) $('go').onclick(); } } };
 $('go').onclick = () => { setTimeout(placeGauge, 30); setTimeout(lineSig, 80); MP.start(); if (routeDirty) startRoute(S.route); routeDirty = false; document.body.classList.remove('ingarage'); $('garage').classList.add('hide'); inGarage = false; running = true; camSnap = true; startAudio(); if (actx && actx.state === 'suspended') actx.resume().catch(() => {}); };
 })();
@@ -5329,7 +5335,7 @@ $('go').onclick = () => { setTimeout(placeGauge, 30); setTimeout(lineSig, 80); M
   window.BEJ_MINELOAD();
   // plates and paint designs: for game money, with the truck deliveries; without those, on the owner's own phone only
   const add = f => new Promise(ok => { const s = document.createElement('script'); s.src = f; s.onload = s.onerror = ok; document.head.appendChild(s); });
-  (function when() { if (!window.BEJ_GAME) return setTimeout(when, 250); /* the game is still being put together */ if (window.BEJ_TRUCK && window.BEJ_ACCOUNT) add('rewards.js').then(() => add('styles.js')); else if (window.BEJ_MINEKEY || window.BEJ_TRIAL) add('styles.js'); })(); })();
+  (function when() { if (!window.BEJ_GAME) return setTimeout(when, 250); /* the game is still being put together */ if (window.BEJ_TRUCK && window.BEJ_ACCOUNT) add('rewards.js').then(() => add('styles.js')).then(() => add('mods.js')); else if (window.BEJ_MINEKEY || window.BEJ_TRIAL) add('styles.js'); })(); })();
 </script>
 <script src="home-search.js?h=f36fca6e90fd"></script>
 </body>

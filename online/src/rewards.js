@@ -3,8 +3,8 @@
 // The days are Brunei's (UTC+8), by the server's clock, so the date on a phone doesn't matter.
 export const PLAN = [['mcdKB'], ['mcdSeria'], ['mcdGadong'], ['mcdJer'], ['mcdTilong'], ['mcdAirport', 'mcdLambak'], []]; // Monday to Sunday; Sunday is for one store missed that week
 export const PAY = { mcdKB: 150, mcdSeria: 100, mcdGadong: 30, mcdJer: 15, mcdTilong: 35, mcdAirport: 30, mcdLambak: 30 }, SHARE = [0, .5, .75, 1]; // for one, two and three stars
-// what can be bought: the plate, and each paint design of styles.js by its name there. A design that is not in this list can't be bought
-export const PRICE = { plate: 900, stripes: 100, ombak: 100, kotak: 100, kilat: 100, api: 100, race: 200, carbon: 200, belukar: 200, rimba: 200, harimau: 200, songket: 300, senja: 300, batik: 300, simpur: 300, galaksi: 300 };
+// what can be bought: the plate, each paint design of styles.js by its name there, and from rfive on the car parts of mods.js. A design that is not in this list can't be bought
+export const PRICE = { plate: 900, stripes: 100, ombak: 100, kotak: 100, kilat: 100, api: 100, race: 200, carbon: 200, belukar: 200, rimba: 200, harimau: 200, songket: 300, senja: 300, batik: 300, simpur: 300, galaksi: 300, rfive: 100, rsteel: 100, rmulti: 150, rmesh: 150, rmag: 150, rsix: 150, rturbo: 200, rdish: 200, rwire: 200, rbead: 200, rgold: 300, rwireg: 300, slip: 100, sduck: 150, sroof: 150, sbar: 200, swing: 250, sgt: 400, tblue: 200, tpurple: 200, hslight: 100, hlow: 200, hlift: 300 };
 // ---- surprises on the way, easy to change: about one paid delivery in three has one, and never more than one. The numbers say how often each kind comes, against the others
 export const EVENT = { odds: 1 / 3, kinds: { box: 1, tyre: 1, hot: 1, engine: 2 }, not: ['mcdJer'], // not: no surprises on this short trip
   less: .8, // the pay when the player goes on without the box that was left behind
@@ -19,6 +19,10 @@ const own = (o, k) => typeof k === 'string' && Object.hasOwn(o, k);
 // Only what the player has bought is passed on, whatever a game sends; all: the owner's own phone, which has everything. The truck is let through for everyone, because anybody may be out on a delivery
 export function cleanLook(v, have, all) { const m = /^([a-z]{0,12})\.([01])\.(\d{0,4})\.([01])$/.exec(typeof v === 'string' ? v : ''); if (!m) return ''; const ok = x => own(PRICE, x) && (all || (have || []).includes(x)), skin = m[1] !== 'plate' && ok(m[1]) ? m[1] : '', plate = m[2] === '1' && ok('plate') ? 1 : 0;
   return skin || plate || m[4] === '1' ? [skin, plate, plate || skin === 'race' ? m[3] : '', m[4]].join('.') : ''; }
+
+// the parts on their car, such as "rmesh.sduck.tblue.hlow": at most one of each kind (the first letter), and only what the player has bought
+export function cleanMods(v, have, all) { if (typeof v !== 'string' || v.length > 48) return ''; const seen = new Set(); return v.split('.').filter(x => /^[rsth][a-z]{2,11}$/.test(x) && MODS.has(x) && (all || (have || []).includes(x)) && !seen.has(x[0]) && seen.add(x[0])).join('.'); }
+const MODS = new Set(['rfive', 'rsteel', 'rmulti', 'rmesh', 'rmag', 'rsix', 'rturbo', 'rdish', 'rwire', 'rbead', 'rgold', 'rwireg', 'slip', 'sduck', 'sroof', 'sbar', 'swing', 'sgt', 'tblue', 'tpurple', 'hslight', 'hlow', 'hlift']);
 
 export class RewardStore {
   constructor(sql) { this.sql = sql;

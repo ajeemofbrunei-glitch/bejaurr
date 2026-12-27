@@ -4,7 +4,7 @@ import { zoneOf, ROOM_MAX, cleanName, cleanCar, cleanOwn, cleanChat, makeLimiter
 import { areaOf, AdminStore, adminWeb, errorsWeb, adminStub, addUse, useOf, phoneOf } from './admin.js';
 import { OrderStore, orderStub } from './orders.js';
 import { PhotoStore, photoWeb } from './photos.js';
-import { RewardStore, cleanLook } from './rewards.js';
+import { RewardStore, cleanLook, cleanMods } from './rewards.js';
 import adminPage from './admin.html';
 // number plates: up to 8 capital letters, numbers and spaces; one with a rude word is left off
 const cleanPlate = v => { const t = String(v || '').toUpperCase().replace(/[^A-Z0-9 ]/g, '').replace(/\s+/g, ' ').trim().slice(0, 8); return t && !cleanChat(t.toLowerCase()).includes('*') ? t : ''; };
@@ -134,12 +134,12 @@ export class Room extends DurableObject {
     if (m.t === 'hi') { // the private code proves who is driving; the name shown is the account's own
       this.useN++;
       const acc = await this.env.ACCOUNTS.get(this.env.ACCOUNTS.idFromName('accounts')).who(m.code); if (!acc) { ws.send(JSON.stringify({ t: 'e', why: 'code' })); return; }
-      if (m.look && m.key && !P.boss) { this.useN++; P.boss = await orderStub(this.env).ownerKey(m.key).catch(() => false); }
+      if ((m.look || m.mods) && m.key && !P.boss) { this.useN++; P.boss = await orderStub(this.env).ownerKey(m.key).catch(() => false); }
       if (!this.players.has(P.id)) return;
-      Object.assign(P, { name: acc.name, fr: acc.friends, aid: acc.id, ...cleanCar(m.car, m.col), plate: cleanPlate(m.plate), own: cleanOwn(m.own), look: cleanLook(m.look, acc.have, P.boss) }); ws.serializeAttachment({ id: P.id, room: this.room, name: P.name, car: P.car, col: P.col, fr: P.fr, aid: P.aid, plate: P.plate, own: P.own, look: P.look });
+      Object.assign(P, { name: acc.name, fr: acc.friends, aid: acc.id, ...cleanCar(m.car, m.col), plate: cleanPlate(m.plate), own: cleanOwn(m.own), look: cleanLook(m.look, acc.have, P.boss), mods: cleanMods(m.mods, acc.have, P.boss) }); ws.serializeAttachment({ id: P.id, room: this.room, name: P.name, car: P.car, col: P.col, fr: P.fr, aid: P.aid, plate: P.plate, own: P.own, look: P.look, mods: P.mods });
       for (const o of this.players.values()) { if (o === P || !o.name) continue; const friend = isFriend(P, o);
-        try { o.ws.send(JSON.stringify({ t: 'j', id: P.id, name: P.name, car: P.car, col: P.col, plate: P.plate || '', ...(P.own ? { own: P.own } : {}), ...(P.look ? { look: P.look } : {}), friend })); } catch (_) {}
-        ws.send(JSON.stringify({ t: 'j', id: o.id, name: o.name, car: o.car, col: o.col, plate: o.plate || '', ...(o.own ? { own: o.own } : {}), ...(o.look ? { look: o.look } : {}), friend })); }
+        try { o.ws.send(JSON.stringify({ t: 'j', id: P.id, name: P.name, car: P.car, col: P.col, plate: P.plate || '', ...(P.own ? { own: P.own } : {}), ...(P.look ? { look: P.look } : {}), ...(P.mods ? { mods: P.mods } : {}), friend })); } catch (_) {}
+        ws.send(JSON.stringify({ t: 'j', id: o.id, name: o.name, car: o.car, col: o.col, plate: o.plate || '', ...(o.own ? { own: o.own } : {}), ...(o.look ? { look: o.look } : {}), ...(o.mods ? { mods: o.mods } : {}), friend })); }
       return; }
     if (m.t === 'c' && P.name) { if (now - (P.chatT || 0) < 700) return; const to = this.players.get(m.to), text = cleanChat(m.text);
       if (!to || to === P || !to.name || !text || !isFriend(P, to)) return; P.chatT = now;

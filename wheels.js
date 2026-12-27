@@ -37,7 +37,7 @@ window.BejWheels = (THREE, opt = {}) => {
 
   // ---------- the designs. n: how often the pattern repeats round the wheel; rim: rim size against the tyre; face: how the spokes sit, from hub to edge ----------
   const c3 = h => { const f = v => { v /= 255; return v <= .04045 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }; return [f(h >> 16 & 255), f(h >> 8 & 255), f(h & 255)]; };
-  const SILVER = c3(0xc9ccd0), GUN = c3(0x5b5f65), BLACK = c3(0x1a1b1d), CHROME = c3(0xe4e6e8), ONE = [1, 1, 1], HOLE = [.5, .5, .5];
+  const SILVER = c3(0xc9ccd0), GUN = c3(0x5b5f65), BLACK = c3(0x1a1b1d), CHROME = c3(0xe4e6e8), GOLD = c3(0xd2a23a), BRONZE = c3(0x8a6238), WHITE = c3(0xf2f2ee), INK = c3(0x232427), ONE = [1, 1, 1], HOLE = [.5, .5, .5];
   const D = {
     cap7: { n: 7, rim: .6, col: SILVER, m: M.alloy, hub: .34, wide: [.3, .42], deep: [.05, .1], cap: true },        // a plastic cover with seven slots
     star5: { n: 5, rim: .65, col: SILVER, m: M.alloy, hub: .24, wide: [.2, .3], deep: [.1, .03] },                   // five plain spokes
@@ -50,7 +50,20 @@ window.BejWheels = (THREE, opt = {}) => {
     deep5: { n: 5, rim: .68, col: GUN, m: M.dark, hub: .2, wide: [.17, .13], deep: [.3, .16], lip: CHROME },
     rally: { n: 5, rim: .62, col: SILVER, m: M.alloy, hub: .4, wide: [.36, .4], deep: [.12, .16], lip: CHROME },        // slotted steel, bright ring
     dish: { n: 3, rim: .62, col: CHROME, m: M.chrome, dish: true, band: true },                                          // a full chrome cover, white band
-    wire: { n: 24, rim: .66, col: CHROME, m: M.chrome, hub: .2, wide: [.03, .03], deep: [.02, .3], wire: true, band: true, lip: CHROME }
+    wire: { n: 24, rim: .66, col: CHROME, m: M.chrome, hub: .2, wide: [.03, .03], deep: [.02, .3], wire: true, band: true, lip: CHROME },
+    // from the shop (mods.js); how big each one is against the tyre depends on the car it goes on
+    rmulti: { n: 10, col: SILVER, m: M.alloy, hub: .22, wide: [.085, .1], deep: [.12, .03] },
+    rfive: { n: 5, col: SILVER, m: M.alloy, hub: .24, wide: [.24, .3], deep: [.1, .03] },
+    rmesh: { n: 10, col: SILVER, m: M.alloy, hub: .24, wide: [.055, .055], deep: [.1, .05], twin: [-.34, .52] },      // the arms cross each other
+    rgold: { n: 10, col: GOLD, m: M.dark, hub: .24, wide: [.055, .055], deep: [.1, .05], twin: [-.34, .52], lip: CHROME },
+    rturbo: { n: 16, col: WHITE, m: M.alloy, hub: .36, wide: [.12, .33], deep: [.02, .02] },                         // a fan: wide blades with narrow gaps
+    rdish: { n: 5, col: SILVER, m: M.alloy, hub: .26, wide: [.24, .24], deep: [.27, .23], lip: CHROME },             // sits far back behind a wide bright edge
+    rmag: { n: 5, col: GUN, m: M.dark, hub: .26, wide: [.17, .34], deep: [.05, .18], lip: CHROME },
+    rwire: { n: 24, col: CHROME, m: M.chrome, hub: .2, wide: [.03, .03], deep: [.02, .3], wire: true, band: true, lip: CHROME },
+    rwireg: { n: 24, col: GOLD, m: M.chrome, hub: .22, wide: [.03, .03], deep: [.02, .3], wire: true, band: true, lip: GOLD },
+    rsix: { n: 6, col: INK, m: M.dark, hub: .32, wide: [.24, .26], deep: [.08, .05], bolts: 6 },
+    rbead: { n: 8, col: BRONZE, m: M.dark, hub: .36, wide: [.16, .24], deep: [.1, .06], bolts: 6, ring: true },
+    rsteel: { n: 8, col: WHITE, m: M.alloy, hub: .52, wide: [.3, .36], deep: [.06, .12], bolts: 6 }
   };
   const FOR = { Compact: 'cap7', Hatchback: 'twin5', MPV: 'multi10', Pickup: 'six', Sedan: 'multi10', 'Sports car': 'blade', Coupe: 'star5', SUV: 'twin5', 'Off-roader': 'beam', Wagon: 'star5', "Stinger '96": 'deep5', "Phoenix '93": 'star5', 'Muscle Classic': 'rally', "Cruiser '53": 'dish', "Lowrider '64": 'wire', 'Box 4x4': 'square' };
 
@@ -93,12 +106,13 @@ window.BejWheels = (THREE, opt = {}) => {
 
   const made = new Map(), once = (k, f) => { let g = made.get(k); if (!g) made.set(k, g = f()); return g; };
   // the four wheels of a car: at = [{ c: [x, y, z], r, w }]. Returns what the game expects, a group for each wheel whose first child turns
-  function make(name, at, hero, grp) {
-    const d = D[FOR[name] || 'star5'], car = { sym: TAU / (d.n * (d.wire ? 2 : 1)), a: 0, blurry: false, hero: !!hero, L: [] }, wheels = [];
+  // pick, size: a design from the shop instead of the car's own, and its rim size against the tyre
+  function make(name, at, hero, grp, pick, size) {
+    const id = D[pick] ? pick : FOR[name] || 'star5', d = size ? { ...D[id], rim: size } : D[id], car = { sym: TAU / (d.n * (d.wire ? 2 : 1)), a: 0, blurry: false, hero: !!hero, L: [] }, wheels = [];
     if (hero) { car.mat = mat.clone(); car.mat.transparent = true; car.mat.opacity = 0; }
-    for (const w of at) { const k = [FOR[name] || 'star5', w.r.toFixed(3), w.w.toFixed(3), hero ? 1 : 0].join('|'), g = once(k, () => shapes(w.r, w.w, d, !!hero)), piv = new THREE.Group(), spin = new THREE.Group(), side = w.c[2] < 0 ? Math.PI : 0; piv.position.set(w.c[0], w.c[1], w.c[2]);
+    for (const w of at) { const k = [id, d.rim, w.r.toFixed(3), w.w.toFixed(3), hero ? 1 : 0].join('|'), g = once(k, () => shapes(w.r, w.w, d, !!hero)), piv = new THREE.Group(), spin = new THREE.Group(), side = w.c[2] < 0 ? Math.PI : 0; piv.position.set(w.c[0], w.c[1], w.c[2]);
       const s = new THREE.Mesh(g.sharp, mat), b = new THREE.Mesh(g.blur, hero ? car.mat : mat); s.rotation.y = b.rotation.y = side; b.visible = false; s.castShadow = !!hero; spin.add(s, b); piv.add(spin); if (hero && !d.dish) { const br = new THREE.Mesh(once(k + 'b', () => brake(w.r, w.w, d)), mat); br.rotation.y = side; if (w.c[0] < 0 !== (side > 0)) br.rotation.z = Math.PI - .2; piv.add(br); }
-      grp.add(piv); wheels.push(piv); car.L.push({ spin, s, b, r: w.r }); }
+      grp.add(piv); wheels.push(piv); car.L.push({ spin, s, b, r: w.r, w: w.w }); }
     wheels.look = car; return wheels;
   }
   // every picture: v in m/s, dt the seconds since the last one
