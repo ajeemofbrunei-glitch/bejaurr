@@ -79,7 +79,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 #osm a{color:#fff}
 @media(hover:none){#osm{pointer-events:none}} /* it lies along the lower edge of the pedals: a thumb on the brake must not open a web page. The same link is on the front page */
 #sheet{position:fixed;z-index:4;top:max(64px,calc(env(safe-area-inset-top) + 58px));left:max(10px,env(safe-area-inset-left));border-radius:16px;padding:10px;display:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:min(330px,calc(100vw - 20px))}
-#sheet.show{display:grid}
+#sheet.show{display:grid;z-index:26}
 #sheet button{height:48px;border-radius:12px;background:rgba(255,255,255,.1);font-weight:600;font-size:16px;text-align:start;padding:0 12px}
 #sheet button b{color:var(--acc);font-weight:700}
 #garage{position:fixed;inset:0;z-index:5;display:flex;align-items:flex-end;justify-content:center;padding:18px max(16px,env(safe-area-inset-left)) max(18px,env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(9,36,52,0) 30%,rgba(9,36,52,.78) 58%,rgba(6,24,36,.97))}
