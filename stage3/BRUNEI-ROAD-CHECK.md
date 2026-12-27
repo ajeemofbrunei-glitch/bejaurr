@@ -10,7 +10,7 @@ Branch `brunei-check`. Not live until the owner says yes.
 | Temburong | 255.6 km | 255.6 km |
 | Brunei-Muara | 2,238.1 km | 2,229.1 km |
 
-What is missing: roads-not-in-the-game.csv. Nearly all of it is the Mentiri Tunnel, which the map marks as under construction.
+What is missing: roads-not-in-the-game.csv. Nearly all of it is the Mentiri Tunnel, which the map marks as under construction. Satellite pictures (Sentinel-2, up to 13 December 2026) show forest there and no road, so it stays out.
 Not counted and mostly not in the game: car parks, driveways, service lanes and tracks.
 
 ## Connected
