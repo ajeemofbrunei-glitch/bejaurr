@@ -571,20 +571,29 @@ window.BEJ_FILES = /*files*/
 "data-tutong-topology.js":"23153e21c924",
 "find-game.js":"3b68285c040a",
 "home-search.js":"ff544aad85c9",
+"places-coast.js":"d25f447cf3c1",
 "places-game.js":"29bd28e82e1f",
+"places-park.js":"2a017a575487",
 "places-town.js":"ebc03fc02c1b",
 "places-towns.js":"49ab7f3f58ee",
 "places/airport.js":"43ab5fb71a71",
 "places/bandar.js":"c09f90dcc815",
 "places/bangar.js":"2505cd570c97",
+"places/beach.js":"bce2075b706f",
+"places/bukit.js":"022c0692f14d",
+"places/empire.js":"e22c70761131",
 "places/gadong.js":"c582170fc270",
-"places/jerudong.js":"536857ccc4fb",
+"places/jerudong-coast.js":"66eb00b38cd2",
+"places/jerudong-park.js":"b727c5600541",
+"places/jerudong.js":"42ff99e37679",
+"places/jpmc.js":"0a3ee8973eb6",
 "places/kb.js":"4f5000975693",
 "places/lambak.js":"bffb83c8bcd4",
 "places/lamunin.js":"df01da501181",
 "places/limau.js":"34d1e6b61ad1",
 "places/muara.js":"d60799c90e00",
 "places/mulaut.js":"f18f7b462163",
+"places/polo.js":"b526cc22c750",
 "places/sengkurong.js":"ed6625482627",
 "places/seria.js":"3339138141a4",
 "places/tilong.js":"b736fed84291",
@@ -721,7 +730,8 @@ const PLACES_ON = { kb: false, seria: false, jerudong: false, gadong: false, air
 let NEARB = null; // the new buildings, or null: then every line about them is passed over
 { const ask = (new URLSearchParams(location.search).get('places') || '').split(','), on = Object.keys(PLACES_ON).filter(k => !ask.includes('off') && (PLACES_ON[k] || ask.includes(k) || ask.includes('all')) && PK.ok(PLACES_PACK[k]));
   if (on.length) { const js = u => new Promise((ok, no) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = () => no(new Error(u + ' did not load')); document.head.appendChild(s); });
-    try { await Promise.all(['places-game.js', ...(on.some(k => ['bandar', 'tutong', 'bangar', 'muara', 'sengkurong', 'mulaut'].includes(k)) ? ['places-town.js', 'places-towns.js'] : []), ...on.map(k => 'places/' + k + '.js')].map(js)); NEARB = window.BejPlaces; NEARB.names = on; NEARB.town = on.includes('bandar') ? window.BejTown : null; if (NEARB.town) NEARB.town.join(NEARB); if (NEARB.towns = window.BejTowns || null) { NEARB.towns.on = on; NEARB.towns.join(NEARB); } } catch (e) { NEARB = null; console.warn('places stay off:', e.message); } } }
+    const park = on.includes('jerudong'); if (park) on.push('jpmc', 'polo', 'beach', 'bukit', 'empire'); // Jerudong brings the whole park, the two hospitals by the sea, and the coast up to The Empire
+    try { await Promise.all(['places-game.js', ...(on.some(k => ['bandar', 'tutong', 'bangar', 'muara', 'sengkurong', 'mulaut'].includes(k)) ? ['places-town.js', 'places-towns.js'] : []), ...(park ? ['places-park.js', 'places/jerudong-park.js', 'places-coast.js', 'places/jerudong-coast.js'] : []), ...on.map(k => 'places/' + k + '.js')].map(js)); NEARB = window.BejPlaces; NEARB.names = on; NEARB.town = on.includes('bandar') ? window.BejTown : null; if (NEARB.town) NEARB.town.join(NEARB); if (NEARB.towns = window.BejTowns || null) { NEARB.towns.on = on; NEARB.towns.join(NEARB); } if (park) { NEARB.park = window.BejPark; NEARB.park.join(); window.BejCoast(NEARB.park); } } catch (e) { NEARB = null; console.warn('places stay off:', e.message); } } }
 // ---------- Brunei's immigration posts (posts-game.js, posts/<post>.js): one switch for each post, on since the owner's yes of 26 December 2026 ----------
 // ?posts=off shows none, for comparing. Their buildings are drawn by places-game.js. Sungai Tujoh needs its new road.
 const POSTS_ON = { kl: true, sub: true, tujoh: true, ujong: true, labu: true, airport_t: true, serasa: true, muara: true, putat: true, wharf: true, anduki: true }, POSTS_PACK = { kl: 'jerudong', sub: 'bandar', tujoh: 'kb', ujong: 'temburong', labu: 'temburong', airport_t: 'bandar', serasa: 'bandar', muara: 'bandar', putat: 'bandar', wharf: 'kb', anduki: 'seria' };
@@ -924,7 +934,7 @@ const BIGM = [['omar', 68984, -31450, 60], ['jame', 67066, -32396, 70], ['supa',
 if (NEARB) NEARB.swap({ boxes, bgrid, segs, segDist, names: NEARB.names }); // the real outlines take the place of the plain boxes round each store; the stores and the landmarks above keep theirs
 const nearBuilding = (x, y, pad) => { for (const b of bgrid.near(x, y)) if (inBox(b, x, y, pad)) return true; return false; };
 const onWater = (x, y) => { if (y < coastY(x) + 8) return true; for (const P of waterPolys) if (x >= P.bb[0] && x <= P.bb[2] && y >= P.bb[1] && y <= P.bb[3] && inPoly(x, y, P)) return true; const r = nearest(wsegs, x, y); return !!(r && r.d < 12); };
-const clearSpot = (x, y, road, bpad) => { if (onWater(x, y) || (NEARB && NEARB.paved(x, y))) return false; const r = nearest(segs, x, y); if (r && r.d < r.s.w / 2 + road) return false; return !nearBuilding(x, y, bpad); };
+const clearSpot = (x, y, road, bpad) => { if (onWater(x, y) || (NEARB && (NEARB.paved(x, y) || NEARB.park && NEARB.park.keep(x, y)))) return false; const r = nearest(segs, x, y); if (r && r.d < r.s.w / 2 + road) return false; return !nearBuilding(x, y, bpad); };
 
 $('lfill').style.width = '15%'; $('load').textContent = 'Reading the hills…'; await new Promise(r => setTimeout(r, 0));
 // ---------- terrain (AWS Terrain Tiles, smoothed; flat if the file is missing) ----------
@@ -959,6 +969,12 @@ if (TERR) for (const k in SITE) { // level ground for these store sites, sloping
   const lvl = sum / cnt; for (const t of TERR.map.values()) { const bx0 = TERR.x0 + t.ti * TERR.span, by0 = TERR.y0 + t.tj * TERR.span; if (bx0 > q.x + 120 || bx0 + TERR.span < q.x - 120 || by0 > q.y + 120 || by0 + TERR.span < q.y - 120) continue;
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const x = bx0 + i * st, y = by0 + j * st; if (Math.hypot(x - q.x, y - q.y) > 110) continue; const [lx, lz] = siteL(q, x, y); let wt = 1 - clamp((sitePad(q, lx, lz) - st) / 24, 0, 1); if (wt <= 0) continue; wt = wt * wt * (3 - 2 * wt);
       const r = nearest(segs, x, y, 1); if (r) wt *= clamp((r.d - r.s.w / 2 - 1) / 8, 0, 1); t.g[j * n + i] = t.g[j * n + i] * (1 - wt) + lvl * wt; } } }
+if (TERR) { // the open sea: the ground data has stray bumps up to 0.7 m high out there, which showed as green patches on the water. The beach (32 m) and land near a road stay as they are
+  const st = TERR.step, n = TERR.N; let lo = -1e9; for (const c of coast) lo = Math.max(lo, c[1]);
+  for (const t of TERR.map.values()) { const bx0 = TERR.x0 + t.ti * TERR.span, by0 = TERR.y0 + t.tj * TERR.span; if (by0 > lo) continue;
+    const shore = []; for (let i = 1; i < coast.length; i++) { const [ax, ay] = coast[i - 1], [bx, by] = coast[i]; if (Math.max(ax, bx) > bx0 - 40 && Math.min(ax, bx) < bx0 + TERR.span + 40 && Math.max(ay, by) > by0 - 40 && Math.min(ay, by) < by0 + TERR.span + 40) shore.push({ ax, ay, bx, by }); }
+    if (!shore.length && !inPoly(bx0 + TERR.span / 2, by0 + TERR.span / 2, seaPoly)) continue; // all land
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const x = bx0 + i * st, y = by0 + j * st; if (!inPoly(x, y, seaPoly) || shore.some(g => segDist(g, x, y).d < 32)) continue; const r = nearest(segs, x, y, 1); if (r && r.d < r.s.w / 2 + 14) continue; t.g[j * n + i] = Math.min(t.g[j * n + i], -1.2); } } }
 if (TERR && NEARB && NEARB.town) NEARB.town.dig(TERR, segs, segDist); // the lagoon round Omar 'Ali Saifuddien Mosque
 const H = (x, y) => TERR ? bilT('g', x, y) : 0;
 const densify = (pts, step) => { const out = [pts[0]]; for (let i = 1; i < pts.length; i++) { const [ax, ay] = pts[i - 1], [bx, by] = pts[i], n = Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay) / step)); for (let k = 1; k <= n; k++) out.push([ax + (bx - ax) * k / n, ay + (by - ay) * k / n]); } return out; };
@@ -1041,7 +1057,7 @@ async function loadPhotoTextures() {
     const r = await fetch('assets/tex/manifest.json'); if (!r.ok) return; const man = await r.json(), tl = new THREE.TextureLoader();
     const ld = (f, srgb) => new Promise(res => tl.load('assets/tex/' + f, t => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = ANISO; if (srgb) t.encoding = THREE.sRGBEncoding; res(t); }, undefined, () => res(null)));
     const apply = async (slot, mats, rep) => { const e = man.slots && man.slots[slot]; if (!e) return; const [mp, nm, rg] = await Promise.all([ld(e.diff, true), e.nor ? ld(e.nor) : null, e.rough ? ld(e.rough) : null]); for (const m of mats) { if (!m) continue; if (mp) { if (rep) mp.repeat.set(rep, rep); m.map = mp; } if (nm) { if (rep) nm.repeat.set(rep, rep); m.normalMap = nm; m.normalScale.set(.8, .8); } if (rg) { if (rep) rg.repeat.set(rep, rep); m.roughnessMap = rg; m.roughness = 1; } m.needsUpdate = true; } };
-    await Promise.all([apply('road', [roadMat, roadMatHW]), apply('grass', [terrainMesh && terrainMesh.material]), apply('grass', [groundMat], GSZ / 30), apply('sand', [sandMat]), apply('roof', [roofMat])]);
+    await Promise.all([apply('road', [roadMat, roadMatHW]), apply('grass', [terrainMesh && terrainMesh.material]), apply('grass', [groundMat], GSZ / 30), /* not 'sand': its photo is brown mud with moss, so the beach keeps the pale sand drawn here */ apply('roof', [roofMat])]);
     if (man.credit) $('texCredit').textContent = man.credit + '.';
     const r2 = await fetch('assets/tex2/manifest.json'); if (!r2.ok) return; const m2 = await r2.json();
     const ld2 = (f, srgb) => new Promise(res => tl.load('assets/tex2/' + f, t => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = ANISO; if (srgb) t.encoding = THREE.sRGBEncoding; res(t); }, undefined, () => res(null)));
@@ -1095,7 +1111,7 @@ const terrainMesh = TERR && (() => {
 const GSZ = 16000;
 const ground = (() => { const g = new THREE.PlaneGeometry(GSZ, GSZ, 200, 200); g.rotateX(-Math.PI / 2); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 3), 3)); const m = new THREE.Mesh(g, groundMat); m.receiveShadow = true; m.frustumCulled = false; if (TERR) m.position.y = -.25; scene.add(m); return m; })();
 let gcx = 1e9, gcz = 1e9;
-const groundFollow = (x, y) => { const cx = Math.round(x / 1500) * 1500, cz = Math.round(y / 1500) * 1500; if (cx === gcx && cz === gcz) return; gcx = cx; gcz = cz; ground.position.x = cx; ground.position.z = cz; const P = ground.geometry.attributes.position, C = ground.geometry.attributes.color.array, a = L(0x9fc47c), b = L(0xdcecc0), c = L(0xcfc394), t = new THREE.Color(); for (let i = 0; i < P.count; i++) { const x = P.getX(i) + cx, z = P.getZ(i) + cz, n = vnoise(x / 260, z / 260) * .7 + vnoise(x / 70, z / 70) * .3; t.copy(a).lerp(b, n); if (vnoise(x / 400 + 9, z / 400) > .74) t.lerp(c, .45); C[i * 3] = t.r; C[i * 3 + 1] = t.g; C[i * 3 + 2] = t.b; } ground.geometry.attributes.color.needsUpdate = true; };
+const groundFollow = (x, y) => { const cx = Math.round(x / 1500) * 1500, cz = Math.round(y / 1500) * 1500; if (cx === gcx && cz === gcz) return; gcx = cx; gcz = cz; ground.position.x = cx; ground.position.z = cz; const P = ground.geometry.attributes.position, C = ground.geometry.attributes.color.array, a = L(0x9fc47c), b = L(0xdcecc0), c = L(0xcfc394), t = new THREE.Color(); for (let i = 0; i < P.count; i++) { const x = P.getX(i) + cx, z = P.getZ(i) + cz, n = vnoise(x / 260, z / 260) * .7 + vnoise(x / 70, z / 70) * .3; t.copy(a).lerp(b, n); if (vnoise(x / 400 + 9, z / 400) > .74) t.lerp(c, .45); C[i * 3] = t.r; C[i * 3 + 1] = t.g; C[i * 3 + 2] = t.b; if (TERR) P.setY(i, inPoly(x, z, seaPoly) ? -25 : 0); /* deep under the sea, or it showed through far away */ } ground.geometry.attributes.color.needsUpdate = P.needsUpdate = true; };
 groundFollow(0, 0);
 const planarUV = (g, s) => { const P = g.attributes.position, U = new Float32Array(P.count * 2); for (let i = 0; i < P.count; i++) { U[i * 2] = P.getX(i) / s; U[i * 2 + 1] = P.getZ(i) / s; } g.setAttribute('uv', new THREE.BufferAttribute(U, 2)); };
 const flatShape = (pts, y, mat) => { const s = new THREE.Shape(pts.map(([x, z]) => new THREE.Vector2(x, -z))); const g = new THREE.ShapeGeometry(s); g.rotateX(-Math.PI / 2); planarUV(g, 12); const m = new THREE.Mesh(g, mat); m.position.y = y; m.receiveShadow = true; scene.add(m); return m; };
@@ -1118,14 +1134,90 @@ function ribbon(pts, w, y, P, I, caps) {
 const strip = (w, run) => { if (!w.r3 || !w.r3.one) return false; const i = run.length >> 1, a = run[Math.max(0, i - 1)], b = run[Math.min(run.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, m = (w.rw || RW[w.t]) / 2 + 3; return onRoadAny(run[i][0] - (b[1] - a[1]) / l * m, run[i][1] + (b[0] - a[0]) / l * m, w, 4); };
 function edges(pts, w, a, b, y, P, I, sides = [1, -1]) { if (pts.length < 2) return; const m = w / 2 + (a + b) / 2; for (const sd of sides) { const line = pts.map((q, i) => { const p = pts[Math.max(0, i - 1)], n = pts[Math.min(pts.length - 1, i + 1)], l1 = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, l2 = Math.hypot(n[0] - q[0], n[1] - q[1]) || 1, ux = (q[0] - p[0]) / l1, uy = (q[1] - p[1]) / l1, vx = (n[0] - q[0]) / l2, vy = (n[1] - q[1]) / l2, tl = Math.hypot(ux + vx, uy + vy) || 1, tx = (ux + vx) / tl, ty = (uy + vy) / tl, k = m / Math.max(.35, i && i < pts.length - 1 ? ux * tx + uy * ty : 1); return [q[0] - ty * k * sd, q[1] + tx * k * sd]; }); ribbon(line, b - a, y, P, I, false); } }
 const meshFrom = (P, I, mat, uvScale) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I); if (uvScale) planarUV(g, uvScale); g.computeVertexNormals(); const m = new THREE.Mesh(g, mat); m.receiveShadow = true; scene.add(m); return m; };
-const sandMat = new THREE.MeshStandardMaterial({ map: sandTex, roughness: 1 });
-const seaMat = new THREE.MeshStandardMaterial({ color: L(0x1e6f8f), roughness: .12, metalness: .05, envMapIntensity: 1.1 });
-const waterMat = new THREE.MeshStandardMaterial({ color: L(0x356f68), roughness: .15, metalness: .05 });
+const sandMat = new THREE.MeshStandardMaterial({ map: sandTex, color: L(0xc4b79c), roughness: 1, envMapIntensity: .5 });
+// Water: three layers of waves drift over the flat shapes, all in the material, so no extra shapes are drawn. One small wave picture, made here, is shared by the sea, rivers and lakes.
+const waveTex = (() => { // red and green: the slope of the surface, blue: its height. It repeats without a seam
+  const n = 256, D = new Uint8Array(n * n * 4), h = new Float32Array(n * n), sin = new Float32Array(n); for (let i = 0; i < n; i++) sin[i] = Math.sin(i / n * Math.PI * 2);
+  let sd = 7; const rn = () => (sd = (sd * 16807) % 2147483647) / 2147483647; // its own numbers: the shared ones place the trees
+  for (let k = 0; k < 44; k++) { const f = 2 + Math.pow(rn(), 1.6) * 22, a = (rn() - .5) * 2.4, u = Math.round(Math.cos(a) * f), v = Math.round(Math.sin(a) * f), ph = rn() * n | 0, am = 1 / Math.pow(Math.hypot(u, v) + 1, .9);
+    for (let j = 0, o = 0; j < n; j++) for (let i = 0; i < n; i++, o++) h[o] += am * sin[(u * i + v * j + ph) & 255]; }
+  let m = 0; for (const q of h) m = Math.max(m, Math.abs(q)); const at = (i, j) => h[(j & 255) * n + (i & 255)] / m, by = v => clamp(v * 127 + 128, 0, 255);
+  for (let j = 0, o = 0; j < n; j++) for (let i = 0; i < n; i++, o += 4) { D[o] = by((at(i + 1, j) - at(i - 1, j)) * 3.2); D[o + 1] = by((at(i, j + 1) - at(i, j - 1)) * 3.2); D[o + 2] = by(at(i, j)); D[o + 3] = 255; }
+  const t = new THREE.DataTexture(D, n, n, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = Math.min(4, ANISO); t.needsUpdate = true; return t; })();
+const waterU = { tWave: { value: waveTex }, uDrift: { value: [new THREE.Vector2(), new THREE.Vector2(), new THREE.Vector2()] }, uOrg: { value: new THREE.Vector2() }, uSurf: { value: 0 }, uRough: { value: 1 } };
+// each frame: the drift is wrapped and the pattern is measured from a point near the camera, or the waves would turn jagged 90 km from the middle of the map
+const waterTick = (t, x, z) => { const D = waterU.uDrift.value, f = v => v - Math.floor(v); D[0].set(f(t * .055), f(t * .021)); D[1].set(f(-t * .016), f(t * .027)); D[2].set(f(t * .004), f(-t * .0026)); waterU.uOrg.value.set(Math.round(x / 480) * 480, Math.round(z / 480) * 480); waterU.uSurf.value = t % 3600; };
+// wave: how steep, body: how much the colour changes from place to place, caps: white tops
+const waterLook = (m, { wave = 1, body = .25, caps = 0 } = {}) => {
+  m.onBeforeCompile = sh => {
+    Object.assign(sh.uniforms, waterU, { uWave: { value: wave }, uBody: { value: body }, uCaps: { value: caps } });
+    sh.vertexShader = 'uniform vec2 uOrg; varying vec3 vWW;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vWW = (modelMatrix * vec4(transformed, 1.)).xyz; vWW.xz -= uOrg;');
+    sh.fragmentShader = 'uniform sampler2D tWave; uniform vec2 uDrift[3]; uniform float uWave, uBody, uCaps, uRough; varying vec3 vWW;\n' + sh.fragmentShader
+      .replace('#include <map_fragment>', `#include <map_fragment>
+  vec3 w0 = texture2D(tWave, vWW.xz / 24. + uDrift[0]).xyz * 2. - 1.;
+  vec3 w1 = texture2D(tWave, vec2(3. * vWW.x + 4. * vWW.z, 3. * vWW.z - 4. * vWW.x) / 480. + uDrift[1]).xyz * 2. - 1.;
+  vec3 w2 = texture2D(tWave, vWW.zx / 480. + uDrift[2]).xyz * 2. - 1.;
+  float wd = length(vViewPosition), wfar = 1. / (1. + wd * .004), gust = .75 + .6 * w2.z;
+  vec2 slope = (w0.xy * .62 + vec2(3. * w1.x - 4. * w1.y, 4. * w1.x + 3. * w1.y) * .085 + w2.yx * .16) * uWave * uRough * gust * (.35 + .65 * wfar);
+  diffuseColor.rgb *= 1. + uBody * (w2.z * 1.1 + w1.z * .5 * wfar);
+  float cap = uCaps * smoothstep(.62, .95, w0.z * .55 + w1.z * .55 + w2.z * .35 + (uRough - 1.) * .3) * wfar;
+  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.8), cap);`)
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n  roughnessFactor = mix(clamp(roughnessFactor + (1. - wfar) * .22, 0., 1.), .8, cap);')
+      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n  normal = normalize((viewMatrix * vec4(normalize(vec3(-slope.x, 1., -slope.y)), 0.)).xyz);')
+      // a wave's far side would mirror the ground under the sky picture: always look up
+      .replace('#include <envmap_physical_pars_fragment>', THREE.ShaderChunk.envmap_physical_pars_fragment.replace('reflectVec = inverseTransformDirection( reflectVec, viewMatrix );', 'reflectVec = inverseTransformDirection( reflectVec, viewMatrix ); reflectVec.y = abs(reflectVec.y) + .02;'))
+      // the haze in the same colours as the picture: without this the sea ended in a dark band under the sky in Fast graphics
+      .replace('#include <fog_fragment>', THREE.ShaderChunk.fog_fragment.replace('fogColor', 'linearToOutputTexel(vec4(fogColor, 1.)).rgb'));
+  };
+  return m;
+};
+const seaMat = waterLook(new THREE.MeshStandardMaterial({ color: L(0x0d3d50), roughness: .1, metalness: 0 }), { wave: 1, body: .3, caps: .8 });
+const waterMat = waterLook(new THREE.MeshStandardMaterial({ color: L(0x26392f), roughness: .08, metalness: 0 }), { wave: .4, body: .2 });
+const seaward = (line, i) => { const q = line[i], a = line[Math.max(0, i - 2)], b = line[Math.min(line.length - 1, i + 2)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = (b[1] - a[1]) / l, ny = -(b[0] - a[0]) / l; return inPoly(q[0] + nx * 20, q[1] + ny * 20, seaPoly) ? [nx, ny] : [-nx, -ny]; }; // which way the sea lies from a point of the coast
 const sea = flatShape(seaPoly, 0.07, seaMat);
-{ const P = [], I = []; ribbon(densify(coast, 20), 90, (x, z) => H(x, z) + .03, P, I); meshFrom(P, I, sandMat, 6); }
-const riverMat = new THREE.MeshStandardMaterial({ color: L(0x58664a), roughness: .2, metalness: .05 }); // the Brunei River runs a murky olive brown
-for (const p of waterPolys) flatShape(p, TERR ? .5 : .08, Math.max(p.bb[2] - p.bb[0], p.bb[3] - p.bb[1]) > 400 ? riverMat : waterMat);
-{ const P = [], I = []; for (const p of rivers) ribbon(p, 16, TERR ? .5 : .08, P, I, true); meshFrom(P, I, waterMat); }
+{ // the beach follows the ground in steps across, and runs down under the water at its outer edge
+  const P = [], I = [], R = [-45, -30, -15, 0, 15, 30, 45], line = densify(coast, 20); line.forEach((q, i) => { const [nx, ny] = seaward(line, i); for (const d of R) { const x = q[0] + nx * d, y = q[1] + ny * d; P.push(x, d > 30 ? -.9 : H(x, y) + (d < -40 ? -.1 : .15), y); } if (i) for (let k = 1; k < R.length; k++) { const a = (i - 1) * R.length + k, b = i * R.length + k; I.push(a - 1, a, b - 1, b - 1, a, b); } });
+  const m = meshFrom(P, I, sandMat, 6), N = m.geometry.attributes.normal; if (N.getY(3) < 0) { m.geometry.setIndex(I.reverse()); m.geometry.computeVertexNormals(); } }
+const riverMat = waterLook(new THREE.MeshStandardMaterial({ color: L(0x30362a), roughness: .1, metalness: 0 }), { wave: .6, body: .3 }); // the Brunei River runs a murky olive brown
+const wideWater = p => Math.max(p.bb[2] - p.bb[0], p.bb[3] - p.bb[1]) > 400;
+for (const p of waterPolys) if (!TERR || wideWater(p)) flatShape(p, TERR ? .5 : .08, wideWater(p) ? riverMat : waterMat);
+if (!TERR) { const P = [], I = []; for (const p of rivers) ribbon(p, 16, .08, P, I, true); meshFrom(P, I, waterMat); }
+else { // Streams, lakes and ponds lie on the ground wherever that is. All of them used to be at 0.5 m, so most were buried under the land.
+  // Each triangle is cut along the lines of the ground's own triangles, so it lies exactly 6 cm over the drawn ground. That dips under every road, so the water passes below them.
+  const P = [], I = [], st = TERR.step, n = TERR.N, T = TERR.T;
+  const top = (cx, cy, up) => { const i = Math.floor((cx - TERR.x0) / st), j = Math.floor((cy - TERR.y0) / st), t = TERR.map.get(Math.floor(i / T) * 1000 + Math.floor(j / T)); if (!t) return () => .5; // the plane of the ground triangle here
+    const o = (((j % T) + T) % T) * n + ((i % T) + T) % T, g = k => t.g[k] - (t.wb ? t.wb[k] / 255 * .9 : 0), road = t.wb && (t.wb[o] || t.wb[o + 1] || t.wb[o + n] || t.wb[o + n + 1]), x0 = TERR.x0 + i * st, y0 = TERR.y0 + j * st;
+    const b = g(o + 1), c = g(o + n), a = up ? b + c - g(o + n + 1) : g(o), dx = b - a, dy = c - a; return (x, y) => { const h = a + dx * (x - x0) / st + dy * (y - y0) / st + .06; return road ? h : Math.max(.5, h); }; };
+  const split = (list, f) => { const out = []; for (const q of list) { const v = q.map(f), lo = Math.floor(Math.min(...v) + 1e-6), hi = Math.ceil(Math.max(...v) - 1e-6); let rest = q; // cut a flat piece at every whole number of f
+      for (let k = lo + 1; k < hi; k++) { const A = [], B = []; for (let i = 0; i < rest.length; i++) { const p = rest[i], r = rest[(i + 1) % rest.length], a = f(p) - k, b = f(r) - k; if (a <= 0) A.push(p); if (a >= 0) B.push(p); if (a * b < 0) { const m = a / (a - b), z = [p[0] + (r[0] - p[0]) * m, p[1] + (r[1] - p[1]) * m]; A.push(z); B.push(z); } } if (A.length > 2) out.push(A); rest = B; if (rest.length < 3) break; }
+      if (rest.length > 2) out.push(rest); } return out; };
+  const gx = p => (p[0] - TERR.x0) / st, gy = p => (p[1] - TERR.y0) / st;
+  const overRoad = (q, h, cx, cy) => { const near = [...segs.near(cx, cy, 0)]; if (!near.length) return false; const t = [[cx, cy]]; q.forEach((p, i) => { const r = q[(i + 1) % q.length]; t.push(p, [(p[0] + r[0]) / 2, (p[1] + r[1]) / 2], [(p[0] + cx) / 2, (p[1] + cy) / 2]); }); // a road in a dip, or on a bridge at the water's own height: no water there
+    return t.some(p => h(p[0], p[1]) > H(p[0], p[1]) + .07 && near.some(sg => segDist(sg, p[0], p[1]).d < sg.w / 2 + .5)); };
+  const thin = p => { const o = [p[0]]; for (let i = 1; i < p.length - 1; i++) if (Math.hypot(p[i][0] - o[o.length - 1][0], p[i][1] - o[o.length - 1][1]) > 14) o.push(p[i]); o.push(p[p.length - 1]); return o; }; // streams are mapped far finer than a 12 m wide strip needs
+  const lay = tri => { for (const q of split(split(split([tri], gx), gy), p => gx(p) + gy(p))) { let cx = 0, cy = 0; for (const p of q) { cx += p[0] / q.length; cy += p[1] / q.length; } if (onSite(cx, cy, 2) || (NEARB && NEARB.paved(cx, cy))) continue; // not over a store's ground or a car park
+      const u = gx([cx, cy]), v = gy([cx, cy]), h = top(cx, cy, u - Math.floor(u) + v - Math.floor(v) > 1), ids = []; if (overRoad(q, h, cx, cy)) continue;
+      for (const p of q) { const y = h(p[0], p[1]), key = Math.round(p[0] * 50) + ',' + Math.round(p[1] * 50) + ',' + Math.round(y * 50); let id = seen.get(key); if (id === undefined) { id = P.length / 3; seen.set(key, id); P.push(p[0], y, p[1]); } ids.push(id); } // neighbours share their corners: a third of the memory
+      for (let k = 2; k < q.length; k++) if (ids[0] !== ids[k - 1] && ids[k - 1] !== ids[k] && ids[0] !== ids[k]) I.push(ids[0], ids[k - 1], ids[k]); } };
+  const seen = new Map();
+  const each = (pts, idx) => { seen.clear(); for (let k = 0; k < idx.length; k += 3) { const [a, b, c] = [pts[idx[k]], pts[idx[k + 1]], pts[idx[k + 2]]]; lay((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]) > 0 ? [a, c, b] : [a, b, c]); } };
+  for (const p of waterPolys) if (!wideWater(p)) { const c = p.slice(0, -1).map(q => new THREE.Vector2(q[0], q[1])); each(c.map(q => [q.x, q.y]), THREE.ShapeUtils.triangulateShape(c, []).flat()); }
+  for (const p of rivers) { const Q = [], J = []; ribbon(thin(p), 12, 0, Q, J, false); const pts = []; for (let k = 0; k < Q.length; k += 3) pts.push([Q[k], Q[k + 2]]); each(pts, J); }
+  meshFrom(P, I, waterMat);
+}
+// the shallows and the surf: one thin strip along the beach, paler towards the sand, with foam lines that roll in
+const surf = (() => { const W = 70, line = densify(coast, 25), P = [], A = [], I = []; let run = 0;
+  line.forEach((q, i) => { const [nx, ny] = seaward(line, i); if (i) run += Math.hypot(q[0] - line[i - 1][0], q[1] - line[i - 1][1]);
+    P.push(q[0] - nx * 14, .13, q[1] - ny * 14, q[0] + nx * W, .13, q[1] + ny * W); A.push(-14, run, W, run); if (i) { const k = i * 2; I.push(k - 2, k - 1, k, k, k - 1, k + 1); } });
+  const m = waterLook(new THREE.MeshStandardMaterial({ color: L(0x3b8478), roughness: .12, metalness: 0, transparent: true, depthWrite: false, side: THREE.DoubleSide }), { wave: .8, body: .15 }), was = m.onBeforeCompile;
+  m.onBeforeCompile = sh => { was(sh); sh.vertexShader = 'attribute vec2 shore; varying vec2 vSh;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vSh = shore;');
+    sh.fragmentShader = 'uniform float uSurf; varying vec2 vSh;\n' + sh.fragmentShader.replace('float cap = uCaps *', `float sd = vSh.x + w1.z * 5. + w2.z * 7., roll = fract((sd + uSurf * 1.7) / 19.), brk = 1. - smoothstep(16., 54., sd);
+  float lace = smoothstep(-.25, .45, w0.z + w1.z * .6);
+  float foam = brk * smoothstep(.0, .06, roll) * (1. - smoothstep(.08, .42, roll)) * mix(lace, 1., .25);
+  diffuseColor.a *= max(foam * .9, .85 * (1. - smoothstep(-6., 62., sd)));
+  float cap = foam + uCaps *`); };
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(P.map((_, i) => i % 3 === 1 ? 1 : 0), 3)); g.setAttribute('shore', new THREE.Float32BufferAttribute(A, 2)); g.setIndex(I);
+  const o = new THREE.Mesh(g, m); o.receiveShadow = true; o.renderOrder = 1; scene.add(o); return o; })();
 const woodMat = new THREE.MeshStandardMaterial({ map: grassTex, color: L(0x7fa060), roughness: 1 }), parkMat = new THREE.MeshStandardMaterial({ map: grassTex, color: L(0xd8f0b0), roughness: 1 });
 if (!TERR) { for (const p of woods) flatShape(p, 0.04, woodMat); for (const p of greens) flatShape(p, 0.05, parkMat); }
 
@@ -1544,6 +1636,7 @@ for (const w of roads) { if (w.t === 'R' || w.ring) continue; const hw = isTrunk
 for (const P of woods) { const xs = P.map(p => p[0]), ys = P.map(p => p[1]); const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys); for (let k = 0; k < 260; k++) { const x = x0 + rnd() * (x1 - x0), y = y0 + rnd() * (y1 - y0); if (inPoly(x, y, P) && clearSpot(x, y, 3, 2)) trees.push([x, y, rnd() < .35 ? 1 : 0, .9 + rnd() * .6]); } }
 for (const w of roads) if (w.t === 'P' && !isTrunk(w)) { for (let i = 1; i < w.p.length; i++) { const [ax, ay] = w.p[i - 1], [bx, by] = w.p[i], len = Math.hypot(bx - ax, by - ay), ux = (bx - ax) / len, uy = (by - ay) / len; for (let s = 10; s < len; s += 24) for (const side of [-1, 1]) { if (rnd() < .3) continue; const off = RW.P / 2 + 5 + rnd() * 2, x = ax + ux * s - uy * off * side, y = ay + uy * s + ux * off * side; if (clearSpot(x, y, 3, 2)) trees.push([x, y, 1, .9 + rnd() * .4]); } } }
 {
+  if (NEARB && NEARB.park) NEARB.park.trees(trees);
   const brownC = L(0x6e5038), leaf = [L(0x3d7a32), L(0x4a8a36), L(0x2f6a2c)];
   const broadG = mergeGeos([[new THREE.CylinderGeometry(.22, .34, 3.2, 6), M4(0, 1.6, 0), brownC], [new THREE.IcosahedronGeometry(2.1, 0), M4(0, 4.4, 0), leaf[0]], [new THREE.IcosahedronGeometry(1.6, 0), M4(1.1, 4.9, .4), leaf[1]], [new THREE.IcosahedronGeometry(1.5, 0), M4(-.9, 5.1, -.6), leaf[2]]]);
   const fronds = [[new THREE.CylinderGeometry(.15, .24, 7.4, 6), M4(.15, 3.7, 0, 0, 0, -.04), brownC]];
@@ -1755,7 +1848,7 @@ const LANDMARK = { water: null, arch: null, base: null };
   }
   // Crystal Arch: two golden arches crossed over a round fountain, a crown on top
   const ca = spot(gx + nx * 70, gy + ny * 70, 18); LANDMARK.ca = ca;
-  if (ca) {
+  if (ca && !(NEARB && NEARB.park)) { // with the new Jerudong Park on, places-park.js draws the arch on its real spot in the roundabout
     const g = new THREE.Group(), goldM = new THREE.MeshStandardMaterial({ color: L_(0xe0b84a), roughness: .28, metalness: .85, emissive: L_(0xffcc66), emissiveIntensity: 0 });
     LANDMARK.arch = goldM;
     const span = 9, hgt = 21;
@@ -1865,7 +1958,7 @@ const worldChunks = []; let chunkT = 0;
 // a smaller store for numbers that stay between lo and 1 (normals, colours): 16 bits each and not 32. Finer than a screen can show. null = keep them as they are
 const small16 = (nm, arr) => { if (!(arr instanceof Float32Array) || (nm !== 'normal' && nm !== 'color')) return null; const lo = nm === 'normal' ? -1.0001 : 0; for (let i = 0; i < arr.length; i++) if (!(arr[i] >= lo && arr[i] <= 1.0001)) return null; return nm === 'normal' ? [Int16Array, 32767] : [Uint16Array, 65535]; };
 {
-  const CS = 1000, skip = new Set([ground, grass, sea, hillsMesh]); for (const t of terrTiles) { skip.add(t.m); worldChunks.push({ x: t.x, y: t.y, m: t.m, src: { visible: true }, make: t.make }); } for (const ch of bldChunks) for (const im of ch.ims) skip.add(im);
+  const CS = 1000, skip = new Set([ground, grass, sea, surf, hillsMesh]); for (const t of terrTiles) { skip.add(t.m); worldChunks.push({ x: t.x, y: t.y, m: t.m, src: { visible: true }, make: t.make }); } for (const ch of bldChunks) for (const im of ch.ims) skip.add(im);
   const cell = (x, z) => Math.floor(x / CS) + ',' + Math.floor(z / CS), cc = k => { const [i, j] = k.split(',').map(Number); return [(i + .5) * CS, (j + .5) * CS]; };
   const keep = (src, m, x, y) => { m.castShadow = src.castShadow; m.receiveShadow = src.receiveShadow; m.renderOrder = src.renderOrder; if (src.customDepthMaterial) m.customDepthMaterial = src.customDepthMaterial; m.frustumCulled = src.isInstancedMesh ? false : true; m.matrixAutoUpdate = src.matrixAutoUpdate; m.position.copy(src.position); m.quaternion.copy(src.quaternion); m.scale.copy(src.scale); scene.add(m); worldChunks.push({ x, y, m, src }); };
   for (const o of scene.children.slice()) {
@@ -2378,6 +2471,7 @@ const POI = (window.BEJ_POI || '').trim().split('\n').filter(Boolean).map(l => {
       for (const sx of [-1, 1]) for (const sz of [-1, 1]) { onion(g, 2.6, sx * (HW / 2 - 3) * .6, 14.5, sz * (HD / 2 - 3)); onion(g, 2.6, sx * (HW / 2 - 3), 14.5, sz * (HD / 2 - 3) * .6); minaret(g, sx * (HW / 2 + 3), sz * (HD / 2 + 3), 46, 2); } }
     g.position.set(m.x, H(m.x, m.y) - .2, m.y); g.rotation.y = m.face !== undefined ? m.face : -along; g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); scene.add(g); }
   window.BEJ_BIGM = BIGM.map(m => m.k + '@' + Math.round(m.x) + ',' + Math.round(m.y)); }
+if (NEARB && NEARB.park) NEARB.park.draw({ THREE, scene, H, L, waterLook, texOf, cnv, chunks: bldChunks, poleGrid, lampHead: lampHeadMat, glowMat: lampGlowMat });
 // ---------- the Ferris wheel inside Jerudong Park Playground: a white wheel on A-frame legs, seen from the highway (own model; place from OpenStreetMap and a street photo) ----------
 if (PK.ok('jerudong')) { const wh = NEARB && NEARB.wheel, R = wh ? 12.5 : 15, [wx0, wy0] = wh || [57590, -36655]; let wx = wx0, wy = wy0; // wh: its place read from two street photos and the satellite picture, with the new Jerudong buildings on
   const ok = (x, y) => ![...segs.near(x, y, 2)].some(sg => segDist(sg, x, y).d < sg.w / 2 + 12) && !nearBuilding(x, y, 6) && !onWater(x, y);
@@ -3953,13 +4047,14 @@ function applyAtmos() {
   fog.near = w > 1 ? 60 : w ? 200 : 380; fog.far = w > 1 ? 900 : w ? 1800 : 2600;
   const night = t === 2;
   stars.visible = night && !grey; sunSprite.visible = !night && w === 0; clouds.visible = w < 2; cloudMat.emissive.copy(L(night ? 0x0a0e16 : t === 1 ? 0x9a6a5a : grey ? 0x6a7480 : 0x7f8a94));
-  scene.userData.lampGlow.visible = night || (t === 1 && w > 0); lampHeadMat.color.copy(L(night ? 0xffd9a0 : 0x9a9a92)); SIGNS.mats.forEach(m => { m.emissiveIntensity = night ? .1 : .06; }); if (window.BEJ_DOMEM) window.BEJ_DOMEM.emissive.setHex(night ? 0x5a4512 : 0x000000); if (NEARB && NEARB.towns) window.BejTown.night(night); if (LANDMARK.arch) LANDMARK.arch.emissiveIntensity = night ? .55 : t === 1 ? .15 : 0; if (LANDMARK.base) LANDMARK.base.emissiveIntensity = night ? 2.2 : 0;
+  scene.userData.lampGlow.visible = night || (t === 1 && w > 0); lampHeadMat.color.copy(L(night ? 0xffd9a0 : 0x9a9a92)); SIGNS.mats.forEach(m => { m.emissiveIntensity = night ? .1 : .06; }); if (window.BEJ_DOMEM) window.BEJ_DOMEM.emissive.setHex(night ? 0x5a4512 : 0x000000); if (NEARB && NEARB.towns) window.BejTown.night(night); if (NEARB && NEARB.park) NEARB.park.night(night); if (LANDMARK.arch) LANDMARK.arch.emissiveIntensity = night ? .55 : t === 1 ? .15 : 0; if (LANDMARK.base) LANDMARK.base.emissiveIntensity = night ? 2.2 : 0;
   wallMat.emissive.copy(night ? L(0xffd49a) : new THREE.Color(0, 0, 0));
   const lightsOn = S.lights === 1 || (!S.lights && (night || w > 1)); headMat.emissiveIntensity = lightsOn ? 2.2 : .4; headLight.visible = lightsOn; for (const g of headGlows) g.visible = lightsOn; headLight.intensity = night ? 3.2 : 1.5; carFill.intensity = night ? 1.6 : t === 1 ? .5 : 0; $('iLight').classList.toggle('on', lightsOn); $('qLights').setAttribute('aria-pressed', lightsOn);
   for (const m of opticsMats) m.emissiveIntensity = lightsOn ? 1.6 : 0;
   setCarLights(night || w > 1);
 
-  seaMat.color.copy(L(night ? 0x0b2533 : grey ? 0x3d6474 : 0x1e6f8f));
+  seaMat.color.copy(L(night ? 0x061722 : grey ? 0x27454e : 0x0d3d50)); surf.material.color.copy(L(night ? 0x0f2a30 : grey ? 0x5d8078 : 0x3b8478)); riverMat.color.copy(L(night ? 0x14180f : 0x30362a)); waterMat.color.copy(L(night ? 0x0d1712 : 0x26392f));
+  waterU.uRough.value = w > 1 ? 1.35 : w ? 1.1 : 1; // choppier in the rain
   envGround.material.color.copy(L(night ? 0x0a120c : 0x5a6152));
   rain.visible = w > 1;
   const pl = t === 2 ? [.13, .15, .22] : t === 1 ? (grey ? [.55, .5, .48] : [.85, .7, .58]) : w > 1 ? [.62, .64, .66] : w ? [.8, .82, .84] : [1, 1, .97];
@@ -4498,7 +4593,7 @@ function frame(now) {
   const live = running && !inGarage && !S.paused;
   if (live) { road = physics(dt); updateTrial(dt); }
   if (R3) R3.track(S);
-  bumpT = Math.max(0, bumpT - dt); hitT = Math.max(0, hitT - dt); updAccident(dt, t); windU.value = t; if (hillsMesh) { hillsMesh.position.set(S.x, 0, S.y); const sl = (coastY(S.x + 1500) - coastY(S.x - 1500)) / 3000; hillsMesh.rotation.y = Math.atan2(-sl, 1); } groundFollow(S.x, S.y); bldT -= dt; if (bldT <= 0) { bldT = .5; chunkVis(); for (const ch of bldChunks) { const v = Math.hypot(ch.x - S.x, ch.y - S.y) < 3800; for (const im of ch.ims) im.visible = v; } } { const tw = curWx > 1 ? 1 : 0; if (t < 2) roadU.uWet.value = tw; roadU.uWet.value += (tw - roadU.uWet.value) * Math.min(1, dt / (tw ? 25 : 150)); roadMat.envMapIntensity = .7 + roadU.uWet.value * 1.1; }
+  bumpT = Math.max(0, bumpT - dt); hitT = Math.max(0, hitT - dt); updAccident(dt, t); windU.value = t; waterTick(t, S.x, S.y); if (hillsMesh) { hillsMesh.position.set(S.x, 0, S.y); const sl = (coastY(S.x + 1500) - coastY(S.x - 1500)) / 3000; hillsMesh.rotation.y = Math.atan2(-sl, 1); } groundFollow(S.x, S.y); bldT -= dt; if (bldT <= 0) { bldT = .5; chunkVis(); for (const ch of bldChunks) { const v = Math.hypot(ch.x - S.x, ch.y - S.y) < 3800; for (const im of ch.ims) im.visible = v; } } { const tw = curWx > 1 ? 1 : 0; if (t < 2) roadU.uWet.value = tw; roadU.uWet.value += (tw - roadU.uWet.value) * Math.min(1, dt / (tw ? 25 : 150)); roadMat.envMapIntensity = .7 + roadU.uWet.value * 1.1; }
   MP.update(dt);
   if (!S.paused) { updateTraffic(running ? dt : dt * .6); if (R3) R3.mind(traffic); updatePeds(running ? dt : dt * .6); updateSignals(dt); updateBoards(dt); }
   const c = CARS[S.car];
@@ -4524,7 +4619,7 @@ function frame(now) {
   }
   const inCab = S.cam === 4 && !inGarage, k = camSnap || S.cam === 1 || inCab ? 1 : 1 - Math.exp(-dt * 5);
   camPos.lerp(tmp, k); camLook.lerp(tmp2, camSnap || S.cam === 1 || inCab ? 1 : 1 - Math.exp(-dt * 8)); camSnap = false;
-  camera.position.copy(camPos); if (ACC.shake > 0) camera.position.add(new THREE.Vector3((Math.random() - .5) * ACC.shake * .5, (Math.random() - .5) * ACC.shake * .4, (Math.random() - .5) * ACC.shake * .5)); camera.lookAt(camLook); updHeadGlow(); if (LANDMARK.water) LANDMARK.water.offset.y = (performance.now() / 1000 * -.9) % 1; if (LANDMARK.wheel) { const wa = performance.now() / 1000 * .05; LANDMARK.wheel.rot.rotation.z = wa; for (const c of LANDMARK.wheel.cabs) c.rotation.z = -wa; }
+  camera.position.copy(camPos); if (ACC.shake > 0) camera.position.add(new THREE.Vector3((Math.random() - .5) * ACC.shake * .5, (Math.random() - .5) * ACC.shake * .4, (Math.random() - .5) * ACC.shake * .5)); camera.lookAt(camLook); updHeadGlow(); if (LANDMARK.water) LANDMARK.water.offset.y = (performance.now() / 1000 * -.9) % 1; if (NEARB && NEARB.park) NEARB.park.tick(S.x, S.y, performance.now() / 1000); if (LANDMARK.wheel) { const wa = performance.now() / 1000 * .05; LANDMARK.wheel.rot.rotation.z = wa; for (const c of LANDMARK.wheel.cabs) c.rotation.z = -wa; }
   camera.fov = inCab ? (camera.aspect < 1 ? 80 : 64) + Math.min(6, Math.abs(S.v) * .12) : (camera.aspect < 1 ? 74 : 60) + Math.min(14, Math.abs(S.v) * .3); camera.near = inCab ? .05 : .4; camera.updateProjectionMatrix(); document.body.classList.toggle('incab', inCab);
   player.body.visible = !((S.cam === 1 || S.cam === 4) && !inGarage); player.wheels.forEach(w => { w.visible = !inCab; }); carFill.visible = !inCab;
   // world follows the camera

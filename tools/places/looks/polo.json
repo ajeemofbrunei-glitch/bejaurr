@@ -1,0 +1,13 @@
+{
+ "buildings": {
+  "w310970842": {
+   "style": "shop",
+   "look": "mall",
+   "name": "Royal Brunei Polo & Riding Club, clubhouse",
+   "signText": "",
+   "wall": "#efe9da",
+   "band": "#2f6b4a",
+   "note": "The map place marks the club here; which side is the front is a guess"
+  }
+ }
+}

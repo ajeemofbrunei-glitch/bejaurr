@@ -1,0 +1,71 @@
+{
+ "buildings": {
+  "w515631737": {
+   "style": "hotel",
+   "name": "The Empire Brunei",
+   "signText": "",
+   "wall": "#dccfb2",
+   "band": "#b89a62",
+   "note": "Outline and heights from data. Cream walls and gold bands are a guess; the glass front on the sea side is drawn in places-coast.js"
+  },
+  "w515631740": {
+   "style": "hotel",
+   "wall": "#dccfb2",
+   "band": "#b89a62"
+  },
+  "w515631739": {
+   "style": "hotel",
+   "name": "The Empire: Lagoon Wing",
+   "wall": "#dccfb2",
+   "band": "#b89a62",
+   "signText": ""
+  },
+  "w515631742": {
+   "style": "hotel",
+   "wall": "#dccfb2",
+   "band": "#b89a62"
+  },
+  "w515631738": {
+   "style": "hotel",
+   "name": "The Empire: Seaview Wing",
+   "wall": "#dccfb2",
+   "band": "#b89a62"
+  },
+  "w877722965": {
+   "style": "hotel",
+   "name": "The Empire: west wing (Heaven on Earth on the map)",
+   "signText": "",
+   "wall": "#dccfb2",
+   "band": "#b89a62"
+  },
+  "w479573591": {
+   "style": "mall",
+   "look": "mall",
+   "signText": "TIMES CINEPLEX",
+   "wall": "#dccfb2",
+   "band": "#b89a62"
+  },
+  "w479573590": {
+   "style": "mall",
+   "look": "mall",
+   "signText": "INDERA SAMUDRA GRAND HALL",
+   "wall": "#dccfb2",
+   "band": "#b89a62"
+  },
+  "w1008024939": {
+   "style": "mall",
+   "look": "mall",
+   "name": "The Empire Country Club",
+   "signText": "EMPIRE COUNTRY CLUB",
+   "wall": "#dccfb2",
+   "band": "#b89a62",
+   "note": "Named by the map places inside it"
+  },
+  "w877722967": {
+   "signText": ""
+  },
+  "w877722966": {
+   "signText": ""
+  }
+ }
+}

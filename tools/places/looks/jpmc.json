@@ -1,0 +1,84 @@
+{
+ "buildings": {
+  "r4161361": {
+   "style": "hotel",
+   "name": "Jerudong Park Medical Centre",
+   "signText": "JERUDONG PARK MEDICAL CENTRE",
+   "wall": "#ece6d8",
+   "band": "#cfc5b0",
+   "note": "Outline and heights from data; wall colour is a guess"
+  },
+  "w310970836": {
+   "style": "hotel",
+   "wall": "#ece6d8",
+   "band": "#cfc5b0"
+  },
+  "w310970831": {
+   "style": "hotel",
+   "name": "Jerudong Park Medical Centre, west building (the map marks Gleneagles JPMC in front of it)",
+   "signText": "GLENEAGLES JPMC",
+   "wall": "#ece6d8",
+   "band": "#8fb3bd",
+   "note": "Blue-green roof from Sentinel-2; wall colour is a guess"
+  },
+  "w521684180": {
+   "own": 1,
+   "note": "Pantai Jerudong Specialist Centre: own model in places-park.js. Height from the 2023 height data, checked against the skyline in the owner's aerial photo",
+   "style": "office",
+   "h": 84,
+   "floors": 20,
+   "name": "Pantai Jerudong Specialist Centre"
+  },
+  "r4161362": {
+   "style": "plain",
+   "h": 4.4,
+   "floors": 1,
+   "roofType": "flat",
+   "wall": "#efe9da",
+   "note": "Stables of the Royal Brunei Polo and Riding Club side; one storey"
+  },
+  "r4161363": {
+   "style": "plain",
+   "h": 4.4,
+   "floors": 1,
+   "roofType": "flat",
+   "wall": "#efe9da",
+   "note": "Stables of the Royal Brunei Polo and Riding Club side; one storey"
+  },
+  "w313805083": {
+   "style": "mall",
+   "look": "mall",
+   "signText": "BRIDEX HALL 1",
+   "wall": "#e6e8e8",
+   "band": "#2f5f8f",
+   "note": "BRIDEX International Conference Centre. Outline and height from data; wall colours are a guess"
+  },
+  "w313805084": {
+   "style": "mall",
+   "look": "mall",
+   "signText": "BRIDEX HALL 2",
+   "wall": "#e6e8e8",
+   "band": "#2f5f8f",
+   "note": "BRIDEX International Conference Centre. Outline and height from data; wall colours are a guess"
+  },
+  "w313805082": {
+   "style": "mall",
+   "look": "mall",
+   "signText": "DEWAN PERSIDANGAN",
+   "wall": "#e6e8e8",
+   "band": "#2f5f8f",
+   "note": "BRIDEX International Conference Centre. Outline and height from data; wall colours are a guess"
+  },
+  "w313805085": {
+   "style": "plain",
+   "signText": "",
+   "wall": "#e9eaea",
+   "dome": {
+    "r": 13,
+    "y": 0.4,
+    "c": "#dfe3e6"
+   },
+   "note": "Called VVIP Dome on the map, so it has a dome; its look is a guess"
+  }
+ }
+}
