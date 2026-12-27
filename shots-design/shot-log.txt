@@ -1,0 +1,4 @@
+RUN mcd-gadong 66510,-33417,2.45 roof records [ 11810, 2218 ]
+RUN mcd-kb -9974,1786,-0.69 roof records [ 11810, 2218 ]
+   error: Failed to load resource: net::ERR_TIMED_OUT
+RUN mcd-tilong 72936,-39454,-0.69 roof records [ 11810, 2218 ]
