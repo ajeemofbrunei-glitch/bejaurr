@@ -288,6 +288,8 @@ body.nohud #map{display:none}
 .steer{width:70px!important;height:92px!important}
 .ped.brk,.ped.hbk{width:88px!important}.ped.gas{width:74px!important}
 #lookB{bottom:max(22px,calc(env(safe-area-inset-bottom) + 14px))!important;left:auto!important;right:calc(max(14px,env(safe-area-inset-right)) + 182px)}
+@media(orientation:portrait) and (max-width:411px){#lookB{right:auto!important;left:calc(max(14px,env(safe-area-inset-left)) + 108px)!important;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 114px)!important;width:46px;height:46px}} /* phones under 412 px wide: beside the wheel button, or it lies on the right steering button */
+@media(orientation:landscape) and (max-height:480px){#garage[data-step="1"]{padding-top:10px;padding-bottom:10px}#garage[data-step="1"] .splash{transform:none}#garage[data-step="1"] h1{font-size:min(56px,15vh)!important;line-height:1.02;margin-top:0!important}#garage[data-step="1"] .tag{margin:0 0 10px!important;font-size:16px!important}#garage[data-step="1"] #load{margin:0 0 10px!important}#garage[data-step="1"] #modes{margin-top:8px}#garage[data-step="1"] .newsB{margin-top:8px}} /* a phone held sideways: the whole front page fits */
 #rtbCard{display:none;position:fixed;z-index:8;left:50%;transform:translateX(-50%);top:calc(max(10px,env(safe-area-inset-top)) + 124px);width:min(92vw,440px);border-radius:18px;overflow:hidden;border:2px solid var(--acc);box-shadow:0 10px 40px rgba(0,0,0,.5);background:rgba(8,24,34,.92)}
 #radioList{display:none;position:fixed;z-index:8;left:50%;transform:translateX(-50%);top:calc(max(10px,env(safe-area-inset-top)) + 124px);width:min(86vw,340px);max-height:60vh;overflow-y:auto;border-radius:18px;border:1px solid rgba(255,255,255,.16);background:rgba(8,24,34,.94);color:#fff;box-shadow:0 10px 40px rgba(0,0,0,.5)}
 #radioList.show{display:block}#rlHead{display:flex;justify-content:space-between;align-items:center;padding:12px 14px 6px}#rlHead b{font-size:19px}#rlX{width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.12)}
@@ -389,6 +391,7 @@ body.ingarage .hud,body.ingarage #lp,body.ingarage #lookB,body.ingarage #rtbCard
   <button id="bWheel">Wheel or gamepad</button>
   <button id="bLights">Headlights: <b>Auto</b></button>
   <button id="bTilt2">Tilt to steer: <b>Off</b></button>
+  <button id="bSens">Steering: <b>Normal</b></button>
   <button id="bGoKB">Drive to: <b>Kuala Belait</b></button>
   <button id="bLook">Look back</button>
   <button id="bInfo">About</button>
@@ -3734,6 +3737,9 @@ async function toggleTilt() {
   S.tilt = !S.tilt; tiltZero = null; tiltSteer = 0; $('bTilt').setAttribute('aria-pressed', S.tilt); $('bTilt2').innerHTML = 'Tilt to steer: <b>' + (S.tilt ? 'On' : 'Off') + '</b>'; toast(S.tilt ? 'Tilt to steer: hold the phone the way you want to go straight' : 'Tilt steering off', 3);
 }
 $('bTilt').onclick = toggleTilt; $('bTilt2').onclick = toggleTilt;
+// how strongly the car answers to the arrows, the keys and tilting: how far the wheels turn, and how fast. Auto drive and a real wheel keep their own
+const SENS = [['Normal', 1, 6], ['Soft', .62, 3.6], ['Quick', 1.2, 9]]; const setSens = n => { S.sens = SENS[n] ? n : 0; $('bSens').innerHTML = 'Steering: <b>' + SENS[S.sens][0] + '</b>'; };
+$('bSens').onclick = () => { setSens(((S.sens | 0) + 1) % 3); toast(['Steering: normal', 'Steering: soft. The car turns more gently, for small phones and fast roads', 'Steering: quick. The car answers faster'][S.sens]); };
 $('bMenu').onclick = () => { const s = $('sheet').classList.toggle('show'); $('bMenu').setAttribute('aria-expanded', s); };
 $('bInfo').onclick = () => { closeSheet(); $('about').classList.add('show'); };
 $('aboutX').onclick = () => $('about').classList.remove('show');
@@ -4076,7 +4082,7 @@ function controls(c) {
   const gp = readPad(); if (gp) { gas = Math.max(gas, gp.gas); brake = Math.max(brake, gp.brake); if (Math.abs(gp.steer) > Math.abs(steer)) steer = gp.steer; }
   if (brake > .2) cruiseOff();
   if (S.auto) { if (brake > .2 || Math.abs(steer) > .35) setAuto(false); else { const a = autoPilot(c); return { gas: a.gas, brake: a.brake, steer: a.steer, hand: false, autoBox: true }; } }
-  return { gas, brake, steer, hand: K.hand, autoBox: !S.manual };
+  return { gas, brake, steer, hand: K.hand, autoBox: !S.manual, byHand: !(gp && Math.abs(gp.steer) >= Math.abs(steer) && gp.steer) };
 }
 
 // ---------- manual gearbox ----------
@@ -4452,7 +4458,7 @@ const backAfterReload = () => { let b = null; try { b = JSON.parse(sessionStorag
   lightenGfx(); routeDirty = false; $('go').onclick(); if (b.find && b.find.name) PLACES.find = b.find; if (b.to && PLACES[b.to]) driveTo(b.to); if (b.auto) setAuto(true); togglePause(true); return true; }; // the pause card is up, so the first tap also starts the sound
 
 // ---------- keep the drive between visits ----------
-const saveNow = () => { try { localStorage.setItem('bejaurr.save', JSON.stringify({ x: S.x, y: S.y, h: S.h, cam: S.cam, car: carNo(), col: S.col, time: S.time, wx: S.wx, trip: S.trip, manual: S.manual, quick: S.quick, gfx: S.gfxSet ? S.gfx : -1, wipe: S.wipe, lights: S.lights | 0, route: S.route })); } catch (_) {} };
+const saveNow = () => { try { localStorage.setItem('bejaurr.save', JSON.stringify({ x: S.x, y: S.y, h: S.h, cam: S.cam, car: carNo(), col: S.col, time: S.time, wx: S.wx, trip: S.trip, manual: S.manual, quick: S.quick, gfx: S.gfxSet ? S.gfx : -1, wipe: S.wipe, lights: S.lights | 0, sens: S.sens | 0, route: S.route })); } catch (_) {} };
 setInterval(() => { if (running && !inGarage) saveNow(); }, 5000);
 addEventListener('pagehide', saveNow);
 
@@ -4706,8 +4712,8 @@ function physics(dt) {
   if (TERR) { const fxs = Math.cos(S.h), fys = Math.sin(S.h), HL = (x, y) => H(x, y) + liftHere(x, y, S.h); acc -= 9.8 * (HL(S.x + fxs * 2, S.y + fys * 2) - HL(S.x - fxs * 2, S.y - fys * 2)) / 4; }
   S.v += (acc - drag) * dt;
   if (!I.gas && !I.brake && !S.cruise && Math.abs(S.v) < .3) S.v = 0;
-  const max = c.steer / (1 + Math.abs(S.v) / (wet ? 9 : 12)) * (I.hand ? 1.6 : 1), target = I.steer * max;
-  S.steer += (target - S.steer) * Math.min(1, dt * 6);
+  const max = c.steer / (1 + Math.abs(S.v) / (wet ? 9 : 12)) * (I.hand ? 1.6 : 1), sn = I.byHand ? SENS[S.sens | 0] : SENS[0], target = I.steer * max * sn[1];
+  S.steer += (target - S.steer) * Math.min(1, dt * sn[2]);
   S.h += S.v / (c.ax - c.rx) * Math.tan(S.steer) * dt;
   let nx = S.x + Math.cos(S.h) * S.v * dt, ny = S.y + Math.sin(S.h) * S.v * dt;
   const R = c.W / 2 + .7;
@@ -5144,7 +5150,7 @@ const boot = async d => {
   else goPlace('seria'); // first visit: start on a road, not on the grass at the map's origin
   if (d && d.route && !ROUTES.some(r => r.id === d.route && (r.soon || r.lock))) { S.route = d.route; pickRoute(S.route); } // a route that's closed or not downloaded goes back to Carry on
   if (d && d.lights) { S.lights = d.lights % 3; $('bLights').innerHTML = 'Headlights: <b>' + LIGHTS[S.lights] + '</b>'; }
-  if (d && d.manual) setManual(true); if (d && d.quick) setQuick(true); if (d && d.wipe) { S.wipe = d.wipe % 3; $('bWipe').innerHTML = 'Wipers: <b>' + WIPE[S.wipe] + '</b>'; } if (d && d.gfx >= 0 && d.gfx !== undefined) { S.gfx = d.gfx; S.gfxSet = true; }
+  if (d && d.manual) setManual(true); if (d && d.quick) setQuick(true); if (d && d.sens) setSens(d.sens | 0); if (d && d.wipe) { S.wipe = d.wipe % 3; $('bWipe').innerHTML = 'Wipers: <b>' + WIPE[S.wipe] + '</b>'; } if (d && d.gfx >= 0 && d.gfx !== undefined) { S.gfx = d.gfx; S.gfxSet = true; }
   if (LITE && !S.gfxSet) lightenGfx(); else setGfx(S.gfx); if (LITE) { const t = setInterval(() => { if (!running) return; clearInterval(t); setTimeout(() => toast('This phone closed the game before, so it now runs in a lighter way. Settings, Graphics: High brings the full look back.', 7), 3500); }, 1000); } setPlayerCar(); applyAtmos(); fetchWeather(); loadPhotoTextures().then(() => LITE || loadStrada()); loadFacades(); camSnap = true; t0 = last = performance.now(); requestAnimationFrame(frame); $('go').disabled = false; bar(100, 'Ready'); $('next1').disabled = false; modesReady(); window.BEJ_READY = true; if (window.BEJ_TIDY) setTimeout(window.BEJ_TIDY, 15000); setTimeout(() => { if (!backAfterReload()) applyQuery(); }, 0);
 };
 if (hot && hot.ready) hot.ready(boot); else boot(hot && hot.data || {});
