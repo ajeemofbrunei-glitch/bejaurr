@@ -1298,7 +1298,7 @@ sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.02;
 scene.add(sun, sun.target);
 
 const texOf = (cv, rep) => { const t = new THREE.CanvasTexture(cv); t.encoding = THREE.sRGBEncoding; t.anisotropy = ANISO; t.wrapS = t.wrapT = THREE.RepeatWrapping; if (rep) t.repeat.set(rep, rep); return t; };
-const cnv = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); return c; };
+const cnv = (w, h, draw) => { const c = document.createElement('canvas'), f = LITE && w * h >= 60000 && !/ImageData/.test(String(draw)) ? 2 : 1, g = c.getContext('2d'); c.width = Math.ceil(w / f); c.height = Math.ceil(h / f); if (f > 1) g.scale(1 / f, 1 / f); draw(g, w, h); return c; }; // drawn signs and walls: in the lighter mode at half their size, a quarter of the memory
 
 // sky dome
 const skyGeo = new THREE.SphereGeometry(5200, 40, 20);
@@ -1536,69 +1536,6 @@ roadMat.onBeforeCompile = sh => {
     .replace('#include <map_fragment>', '#include <map_fragment>\n  float pud = smoothstep(.5, .6, texture2D(tPud, vWP.xz / 11.).r) * uWet;\n  diffuseColor.rgb *= mix(1., .6, uWet); diffuseColor.rgb *= mix(1., .45, pud);')
     .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n  roughnessFactor = mix(roughnessFactor, .34, uWet); roughnessFactor = mix(roughnessFactor, .025, pud);');
 };
-const townAt = (x, y) => { let n = 0; for (const b of bgrid.near(x, y, 1)) if (b.nb !== 'house' && Math.abs(b.x - x) < 70 && Math.abs(b.y - y) < 70 && Math.hypot(b.x - x, b.y - y) < 70 && ++n >= 3) return true; return false; };
-(() => { const P = [], I = [], kerbMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .9 });
-  kerbMat.onBeforeCompile = sh => { sh.vertexShader = 'varying vec3 vKW;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vKW = (modelMatrix * vec4(transformed, 1.)).xyz;'); sh.fragmentShader = 'varying vec3 vKW;\n' + sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n  float kc = mod(floor(vKW.x * .9) + floor(vKW.z * .9), 2.);\n  diffuseColor.rgb *= mix(vec3(.82, .82, .8), vec3(.05, .055, .06), kc);'); };
-  for (const w of roads) if (!isTrunk(w) && w.t !== 'R') { const pts = densify(w.p, 6); let run = []; const flush = () => { if (run.length > 1) edges(run, w.rw || RW[w.t], -.3, .45, (x, z) => H(x, z) + RY[w.t] - .02 + (w.lift ? liftOf(w, x, z) : 0), P, I); run = []; }; for (let i = 0; i < pts.length; i++) { if (townAt(pts[i][0], pts[i][1]) && !(w.r3 && R3.raised(w, pts[i][0], pts[i][1]))) run.push(pts[i]); else { if (run.length) run.push(pts[i]); flush(); } } flush(); }
-  if (P.length) meshFrom(P, I, kerbMat); })();
-// concrete power poles with overhead wires along town streets in Kuala Belait and Tutong (street photos show them there, not in Seria)
-(() => { const poles = [], wire = [];
-  for (const w of roads) { if (isTrunk(w) || w.t === 'P') continue; const mx = w.p[w.p.length >> 1][0]; if (!(mx < -6000 || (mx > 20000 && mx < 42000))) continue;
-    const pts = densify(w.p, 4); let acc = 0, last = null; const side = (w.p.length % 2) ? 1 : -1;
-    for (let i = 1; i < pts.length; i++) { const [ax, ay] = pts[i - 1], [bx, by] = pts[i], l = Math.hypot(bx - ax, by - ay) || 1; acc += l; if (acc < 38) continue; acc = 0;
-      if (!townAt(bx, by)) { last = null; continue; } const ux = (bx - ax) / l, uy = (by - ay) / l, off = (w.rw || RW[w.t]) / 2 + 2.6, x = bx + uy * off * side, y = by - ux * off * side;
-      if ([...segs.near(x, y, 1)].some(sg => segDist(sg, x, y).d < sg.w / 2 + 1.2) || nearBuilding(x, y, .6)) { last = null; continue; }
-      const top = H(x, y) + 8.2; poles.push([x, y]); if (last && Math.hypot(last[0] - x, last[1] - y) < 60) for (const dz of [0, -.6]) { const mx2 = (last[0] + x) / 2, my2 = (last[1] + y) / 2, mt = (last[2] + top) / 2 + dz - .7; wire.push(last[0], last[2] + dz, last[1], mx2, mt, my2, mx2, mt, my2, x, top + dz, y); } last = [x, y, top]; } }
-  if (poles.length) { const g = new THREE.CylinderGeometry(.13, .19, 8.6, 6); g.translate(0, 4.3, 0); const cross = new THREE.BoxGeometry(1.4, .12, .12); cross.translate(0, 8.1, 0);
-    const pm2 = new THREE.MeshStandardMaterial({ color: L(0xb9b6ad), roughness: .85 }), im = new THREE.InstancedMesh(g, pm2, poles.length), ic = new THREE.InstancedMesh(cross, pm2, poles.length), mm = new THREE.Matrix4();
-    poles.forEach(([x, y], i) => { mm.makeTranslation(x, H(x, y) - .1, y); im.setMatrixAt(i, mm); ic.setMatrixAt(i, mm); }); for (const o of [im, ic]) { o.castShadow = true; o.frustumCulled = false; scene.add(o); }
-    const wg = new THREE.BufferGeometry(); wg.setAttribute('position', new THREE.Float32BufferAttribute(wire, 3)); scene.add(new THREE.LineSegments(wg, new THREE.LineBasicMaterial({ color: 0x1b1b1b }))); window.BEJ_PPOLES = poles.length; } })();
-// the red brick footpaths beside town streets (street photos of Seria, Kuala Belait and Tutong): 1.8 m each side, outside the kerb
-(() => { const P = [], I = [], brickT = new THREE.CanvasTexture(cnv(256, 256, (g, w, h) => { g.fillStyle = '#7d3a2c'; g.fillRect(0, 0, w, h); for (let j = 0; j < 16; j++) for (let i = 0; i < 8; i++) { const o = j % 2 ? 16 : 0; g.fillStyle = ['#9a4a36', '#8c4231', '#a3553f', '#93473a'][(i * 3 + j * 5) % 4]; g.fillRect(i * 32 + o - 16 + 1, j * 16 + 1, 30, 14); } }));
-  brickT.wrapS = brickT.wrapT = THREE.RepeatWrapping; brickT.encoding = THREE.sRGBEncoding; brickT.anisotropy = ANISO;
-  const brickM = new THREE.MeshStandardMaterial({ map: brickT, roughness: .9 }); brickM.onBeforeCompile = sh => { sh.vertexShader = 'varying vec2 vBW;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vBW = (modelMatrix * vec4(transformed, 1.)).xz;'); sh.fragmentShader = 'varying vec2 vBW;\n' + sh.fragmentShader.replace('#include <map_fragment>', 'vec4 texelColor = texture2D(map, vBW / 4.); texelColor = mapTexelToLinear(texelColor); diffuseColor *= texelColor;'); };
-  for (const w of roads) if (!isTrunk(w) && w.t !== 'R') { const pts = densify(w.p, 6); let run = []; const flush = () => { if (run.length > 1) edges(run, w.rw || RW[w.t], .15, 2.25, (x, z) => H(x, z) + RY[w.t] - .035 + (w.lift ? liftOf(w, x, z) : 0), P, I, strip(w, run) ? [-1] : [1, -1]); run = []; }; for (let i = 0; i < pts.length; i++) { if (townAt(pts[i][0], pts[i][1]) && !cutNear(w, pts[i][0], pts[i][1])) run.push(pts[i]); else { if (run.length) run.push(pts[i]); flush(); } } flush(); }
-  if (P.length) meshFrom(P, I, brickM); })();
-// a strip of bare earth and gravel along the edge of roads outside town, where the grass is worn away
-await step(29);
-(() => { const P = [], I = [], earthMat = new THREE.MeshStandardMaterial({ color: L(0x8f7a5c), roughness: 1, map: noiseTex(6, 3) });
-  for (const w of roads) if (w.t !== 'R' && !w.ring) for (const sd of [1, -1]) { const pts = densify(w.p, 6), m = (w.rw || RW[w.t]) / 2 + .6; let run = []; const flush = () => { if (run.length > 1) edges(run, w.rw || RW[w.t], -.3, 1.2, (x, z) => H(x, z) + RY[w.t] - .045 + (w.lift ? liftOf(w, x, z) : 0), P, I, [sd]); run = []; }; for (let i = 0; i < pts.length; i++) { const q = pts[i], a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; if (townAt(q[0], q[1]) || cutNear(w, q[0], q[1]) || onOtherRoad(q[0], q[1], w, 2.5) || (w.r3 && onRoadAny(q[0] - (b[1] - a[1]) / l * m * sd, q[1] + (b[0] - a[0]) / l * m * sd, w, .4)) || (w.lift && liftOf(w, q[0], q[1]) > .3)) flush(); else run.push(q); } flush(); } // none on a raised deck: there the deck ends at its wall
-  if (P.length) meshFrom(P, I, earthMat, 3); })();
-await step(34);
-roadMat.polygonOffset = true; roadMat.polygonOffsetFactor = -1; roadMat.polygonOffsetUnits = -2;
-const roadMatHW = new THREE.MeshStandardMaterial({ polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2, map: asphaltTex, color: new THREE.Color(1.32, 1.3, 1.26), roughness: .9, metalness: 0, envMapIntensity: .7 }); roadMatHW.onBeforeCompile = roadMat.onBeforeCompile;
-(() => { const P = [], I = [], P2 = [], I2 = [], P3 = [], I3 = []; for (const w of roads) { const hw = isTrunk(w), nb = BRIDGE_V2 && (SEABR.includes(w) || w.navAp), yf = w.lift ? (x, z) => H(x, z) + RY[w.t] + liftOf(w, x, z) : (x, z) => H(x, z) + RY[w.t];
-    if (w.r3 && w.r3.tunnel) continue;
-    if (!w.cut) { ribbon(densify(w.p, 6), (w.rw || RW[w.t]), yf, nb ? P3 : hw ? P2 : P, nb ? I3 : hw ? I2 : I, true); continue; }
-    // a road that passes under a highway bridge: leave out the part that would lie on the highway
-    let run = []; const pts = densify(w.p, 3), flush = () => { if (run.length > 1) ribbon(run, (w.rw || RW[w.t]), yf, P, I, false); run = []; };
-    for (const q of pts) { let under = false; if (!w.navAp && !w.ramp && !w.sea && cutNear(w, q[0], q[1])) for (const sg of segs.near(q[0], q[1], 1)) if (sg.trunk && segDist(sg, q[0], q[1]).d < sg.w / 2 + (w.rw || RW[w.t]) / 2 + .5) { under = true; break; } if (under) flush(); else run.push(q); } flush(); } if (R3) { const t0 = performance.now(); R3.seams(P, I, (x, z) => H(x, z) + .105); R3.tapers(P, I, (x, z) => H(x, z) + .11); R3.log.seamMs = Math.round(performance.now() - t0); } meshFrom(P, I, roadMat, 7); meshFrom(P2, I2, roadMatHW, 7); if (P3.length) meshFrom(P3, I3, new THREE.MeshStandardMaterial({ polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2, color: L(0x7e8388), roughness: .82, metalness: 0, envMapIntensity: .6 }), 7); })(); // the bridge (opened 2020): smooth, even, newer asphalt
-await step(41);
-const wearTex = (() => { const t = noiseTex(16, 3); return t; })();
-const markMat = new THREE.MeshStandardMaterial({ color: L(0xe8e5da), roughness: .6, envMapIntensity: .5, alphaMap: wearTex, alphaTest: .36 });
-const yellowMat = new THREE.MeshStandardMaterial({ color: L(0xe3b81a), roughness: .6, envMapIntensity: .5, alphaMap: wearTex, alphaTest: .36 });
-(() => {
-  const W0 = { P: [], I: [] }, WC = { P: [], I: [] }, Y = { P: [], I: [] }; let curW = null; // WC: fresh, unworn paint on the new bridge
-  const dashes = (o, pts, off, wid, y, dash, gap) => { let carry = 0; for (let i = 1; i < pts.length; i++) { const [ax, ay] = pts[i - 1], [bx, by] = pts[i]; const len = Math.hypot(bx - ax, by - ay); if (len < .01) continue; const ux = (bx - ax) / len, uy = (by - ay) / len, nx = -uy, ny = ux; let s = carry; while (s < len) { const e = Math.min(len, s + dash); if (e > s && !(curW.r3 ? R3.over(ax + ux * (s + e) / 2 + nx * off, ay + uy * (s + e) / 2 + ny * off, curW, segs, segDist, curW.slip ? .6 : -.3) : curW.ramp ? onRoadAny(ax + ux * (s + e) / 2 + nx * off, ay + uy * (s + e) / 2 + ny * off, curW, .6) : onOtherRoad(ax + ux * (s + e) / 2 + nx * off, ay + uy * (s + e) / 2 + ny * off, curW, -.3))) { let e2 = e; if (gap === 0 && !curW.ramp && off !== 0) { const sd = Math.sign(off), mx = ax + ux * (s + e) / 2 + nx * (off + sd * 1.8), my = ay + uy * (s + e) / 2 + ny * (off + sd * 1.8); for (const sg of segs.near(mx, my, 0)) if (sg.wid.ramp && sg.wid !== curW && segDist(sg, mx, my).d < sg.w / 2 + .3) { e2 = s + Math.min(3, e - s); break; } } /* where a slip road joins alongside, its edge line is broken so cars can cross it */ ribbon([[ax + ux * s + nx * off, ay + uy * s + ny * off], [ax + ux * e2 + nx * off, ay + uy * e2 + ny * off]], wid, y, o.P, o.I); } s += dash + gap; } carry = gap === 0 ? 0 : s - len; } };
-  if (R3 && R3.tap) for (const q of R3.tap) { curW = q.w; dashes(W0, q.p, 0, .15, (x, z) => H(x, z) + RY[q.w.t] + .04, 6, 0); }
-  for (const w of roads) {
-    curW = w; const W = BRIDGE_V2 && (w.sea || w.navAp) ? WC : W0; const ry = RY[w.t] + .04, y = w.lift ? (x, z) => H(x, z) + ry + liftOf(w, x, z) : (x, z) => H(x, z) + ry, h = (w.rw || RW[w.t]) / 2 - .45;
-    // a highway carriageway: hard shoulder on the left, two lanes, a thin strip by the median (left is -n here)
-    if (w.r3) { R3.paint(w, (off, wid, dash, gap, to) => dashes(to || W, w.p, off, wid, y, dash, gap)); continue; }
-    if (w.ramp) { dashes(W, w.p, h, .2, y, 6, 0); dashes(W, w.p, -h, .2, y, 6, 0); }
-    else if (isTrunk(w)) { if (w.lanes >= 3) { dashes(W, w.p, -5, .2, y, 6, 0); dashes(W, w.p, -1.97, .16, y, 3, 7); dashes(W, w.p, 1.07, .16, y, 3, 7); } else { dashes(W, w.p, -3.2, .2, y, 6, 0); dashes(W, w.p, .45, .16, y, 3, 7); } dashes(W, w.p, 4.1, .2, y, 6, 0);
-      let next = 300 + ((w.p[0][0] * 7 + w.p[0][1] * 3) % 500 + 500) % 500, run = 0;
-      for (let i = 1; i < w.p.length; i++) { const [ax, ay] = w.p[i - 1], [bx, by] = w.p[i], len = Math.hypot(bx - ax, by - ay); if (len < .01) continue; const ux = (bx - ax) / len, uy = (by - ay) / len, nx = -uy, ny = ux;
-        while (next < run + len) { const s0 = next - run; for (let k = 0; k < 6; k++) { const sb = s0 + k * 4.5; if (sb > len) break; const cx = ax + ux * sb, cy = ay + uy * sb; for (const [o0, o1] of [[-2.95, .2], [.7, 3.85]]) { const p0 = [cx + nx * o0, cy + ny * o0], p1 = [cx + nx * o1, cy + ny * o1]; if (!onOtherRoad((p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2, curW, -.3)) ribbon([p0, p1], .5, y, Y.P, Y.I); } } next += 900; }
-        run += len; } }
-    else if (w.lanes >= 4 && w.t !== 'R') { dashes(W, w.p, -.15, .14, y, 6, 0); dashes(W, w.p, .15, .14, y, 6, 0); dashes(W, w.p, h / 2, .14, y, 3, 6); dashes(W, w.p, -h / 2, .14, y, 3, 6); dashes(W, w.p, h, .16, y, 6, 0); dashes(W, w.p, -h, .16, y, 6, 0); }
-    else if (w.t === 'P' || w.t === 'S') { dashes(W, w.p, 0, .16, y, 3, 6); dashes(W, w.p, h, .16, y, 6, 0); dashes(W, w.p, -h, .16, y, 6, 0); }
-    else if (w.t === 'T') { dashes(W, w.p, 0, .14, y, 2.5, 6); dashes(W, w.p, h - .1, .13, y, 6, 0); dashes(W, w.p, -h + .1, .13, y, 6, 0); }
-  }
-  meshFrom(W0.P, W0.I, markMat, 2.2); if (WC.P.length) meshFrom(WC.P, WC.I, new THREE.MeshStandardMaterial({ color: L(0xeeece4), roughness: .55, envMapIntensity: .5 }), 2.2); if (Y.P.length) meshFrom(Y.P, Y.I, yellowMat, 2.2);
-})();
-
-// the overpass decks: concrete side walls with a parapet, the underside of the deck and piers that stand clear of the highway
 const worldChunks = []; let chunkT = 0;
 // a smaller store for numbers that stay between lo and 1 (normals, colours): 16 bits each and not 32. Finer than a screen can show. null = keep them as they are
 const small16 = (nm, arr) => { if (!(arr instanceof Float32Array) || (nm !== 'normal' && nm !== 'color')) return null; const lo = nm === 'normal' ? -1.0001 : 0; for (let i = 0; i < arr.length; i++) if (!(arr[i] >= lo && arr[i] <= 1.0001)) return null; return nm === 'normal' ? [Int16Array, 32767] : [Uint16Array, 65535]; };
@@ -1637,7 +1574,71 @@ const cutUp = (skip, early) => {
     scene.remove(o); g.dispose(); o.geometry = NOGEO; // the pieces hold everything now: let the whole one go
   }
 };
-cutUp(new Set([ground, sea, surf]), true);
+// what runs along every road of the country is made a part at a time, one stretch of land after the other, and each part is cut into squares at once. Made in one go it took over 600 MB for a moment, and phones closed the game there
+const LAND = new Set([ground, sea, surf]), PART = 300000, ROADSQ = roads.map(w => { const [x, y] = w.p[w.p.length >> 1], i = Math.floor(x / 5000), j = Math.floor(y / 5000); return [i * 1000 + (i & 1 ? -j : j), w]; }).sort((a, b) => a[0] - b[0]).map(q => q[1]);
+const inParts = async (stores, work, list = ROADSQ) => { // stores: [P, I, material, uvScale, how the mesh is finished]; work(road) fills them
+  const flush = () => { for (const [P, I, mat, uv, end] of stores) if (P.length) { const m = meshFrom(P, I, mat, uv); if (end) end(m); P.length = 0; I.length = 0; } cutUp(LAND, true); };
+  for (const w of list) { work(w); if (stores.reduce((n, q) => n + q[0].length, 0) > PART) { flush(); await new Promise(r => setTimeout(r, 0)); } } flush(); };
+const townAt = (x, y) => { let n = 0; for (const b of bgrid.near(x, y, 1)) if (b.nb !== 'house' && Math.abs(b.x - x) < 70 && Math.abs(b.y - y) < 70 && Math.hypot(b.x - x, b.y - y) < 70 && ++n >= 3) return true; return false; };
+await (async () => { const P = [], I = [], kerbMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .9 });
+  kerbMat.onBeforeCompile = sh => { sh.vertexShader = 'varying vec3 vKW;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vKW = (modelMatrix * vec4(transformed, 1.)).xyz;'); sh.fragmentShader = 'varying vec3 vKW;\n' + sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n  float kc = mod(floor(vKW.x * .9) + floor(vKW.z * .9), 2.);\n  diffuseColor.rgb *= mix(vec3(.82, .82, .8), vec3(.05, .055, .06), kc);'); };
+  await inParts([[P, I, kerbMat]], w => { if (!isTrunk(w) && w.t !== 'R') { const pts = densify(w.p, 6); let run = []; const flush = () => { if (run.length > 1) edges(run, w.rw || RW[w.t], -.3, .45, (x, z) => H(x, z) + RY[w.t] - .02 + (w.lift ? liftOf(w, x, z) : 0), P, I); run = []; }; for (let i = 0; i < pts.length; i++) { if (townAt(pts[i][0], pts[i][1]) && !(w.r3 && R3.raised(w, pts[i][0], pts[i][1]))) run.push(pts[i]); else { if (run.length) run.push(pts[i]); flush(); } } flush(); } }); })();
+// concrete power poles with overhead wires along town streets in Kuala Belait and Tutong (street photos show them there, not in Seria)
+(() => { const poles = [], wire = [];
+  for (const w of roads) { if (isTrunk(w) || w.t === 'P') continue; const mx = w.p[w.p.length >> 1][0]; if (!(mx < -6000 || (mx > 20000 && mx < 42000))) continue;
+    const pts = densify(w.p, 4); let acc = 0, last = null; const side = (w.p.length % 2) ? 1 : -1;
+    for (let i = 1; i < pts.length; i++) { const [ax, ay] = pts[i - 1], [bx, by] = pts[i], l = Math.hypot(bx - ax, by - ay) || 1; acc += l; if (acc < 38) continue; acc = 0;
+      if (!townAt(bx, by)) { last = null; continue; } const ux = (bx - ax) / l, uy = (by - ay) / l, off = (w.rw || RW[w.t]) / 2 + 2.6, x = bx + uy * off * side, y = by - ux * off * side;
+      if ([...segs.near(x, y, 1)].some(sg => segDist(sg, x, y).d < sg.w / 2 + 1.2) || nearBuilding(x, y, .6)) { last = null; continue; }
+      const top = H(x, y) + 8.2; poles.push([x, y]); if (last && Math.hypot(last[0] - x, last[1] - y) < 60) for (const dz of [0, -.6]) { const mx2 = (last[0] + x) / 2, my2 = (last[1] + y) / 2, mt = (last[2] + top) / 2 + dz - .7; wire.push(last[0], last[2] + dz, last[1], mx2, mt, my2, mx2, mt, my2, x, top + dz, y); } last = [x, y, top]; } }
+  if (poles.length) { const g = new THREE.CylinderGeometry(.13, .19, 8.6, 6); g.translate(0, 4.3, 0); const cross = new THREE.BoxGeometry(1.4, .12, .12); cross.translate(0, 8.1, 0);
+    const pm2 = new THREE.MeshStandardMaterial({ color: L(0xb9b6ad), roughness: .85 }), im = new THREE.InstancedMesh(g, pm2, poles.length), ic = new THREE.InstancedMesh(cross, pm2, poles.length), mm = new THREE.Matrix4();
+    poles.forEach(([x, y], i) => { mm.makeTranslation(x, H(x, y) - .1, y); im.setMatrixAt(i, mm); ic.setMatrixAt(i, mm); }); for (const o of [im, ic]) { o.castShadow = true; o.frustumCulled = false; scene.add(o); }
+    const wg = new THREE.BufferGeometry(); wg.setAttribute('position', new THREE.Float32BufferAttribute(wire, 3)); scene.add(new THREE.LineSegments(wg, new THREE.LineBasicMaterial({ color: 0x1b1b1b }))); window.BEJ_PPOLES = poles.length; } })();
+// the red brick footpaths beside town streets (street photos of Seria, Kuala Belait and Tutong): 1.8 m each side, outside the kerb
+await (async () => { const P = [], I = [], brickT = new THREE.CanvasTexture(cnv(256, 256, (g, w, h) => { g.fillStyle = '#7d3a2c'; g.fillRect(0, 0, w, h); for (let j = 0; j < 16; j++) for (let i = 0; i < 8; i++) { const o = j % 2 ? 16 : 0; g.fillStyle = ['#9a4a36', '#8c4231', '#a3553f', '#93473a'][(i * 3 + j * 5) % 4]; g.fillRect(i * 32 + o - 16 + 1, j * 16 + 1, 30, 14); } }));
+  brickT.wrapS = brickT.wrapT = THREE.RepeatWrapping; brickT.encoding = THREE.sRGBEncoding; brickT.anisotropy = ANISO;
+  const brickM = new THREE.MeshStandardMaterial({ map: brickT, roughness: .9 }); brickM.onBeforeCompile = sh => { sh.vertexShader = 'varying vec2 vBW;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vBW = (modelMatrix * vec4(transformed, 1.)).xz;'); sh.fragmentShader = 'varying vec2 vBW;\n' + sh.fragmentShader.replace('#include <map_fragment>', 'vec4 texelColor = texture2D(map, vBW / 4.); texelColor = mapTexelToLinear(texelColor); diffuseColor *= texelColor;'); };
+  await inParts([[P, I, brickM]], w => { if (!isTrunk(w) && w.t !== 'R') { const pts = densify(w.p, 6); let run = []; const flush = () => { if (run.length > 1) edges(run, w.rw || RW[w.t], .15, 2.25, (x, z) => H(x, z) + RY[w.t] - .035 + (w.lift ? liftOf(w, x, z) : 0), P, I, strip(w, run) ? [-1] : [1, -1]); run = []; }; for (let i = 0; i < pts.length; i++) { if (townAt(pts[i][0], pts[i][1]) && !cutNear(w, pts[i][0], pts[i][1])) run.push(pts[i]); else { if (run.length) run.push(pts[i]); flush(); } } flush(); } }); })();
+// a strip of bare earth and gravel along the edge of roads outside town, where the grass is worn away
+await step(29);
+await (async () => { const P = [], I = [], earthMat = new THREE.MeshStandardMaterial({ color: L(0x8f7a5c), roughness: 1, map: noiseTex(6, 3) });
+  await inParts([[P, I, earthMat, 3]], w => { if (w.t !== 'R' && !w.ring) for (const sd of [1, -1]) { const pts = densify(w.p, 6), m = (w.rw || RW[w.t]) / 2 + .6; let run = []; const flush = () => { if (run.length > 1) edges(run, w.rw || RW[w.t], -.3, 1.2, (x, z) => H(x, z) + RY[w.t] - .045 + (w.lift ? liftOf(w, x, z) : 0), P, I, [sd]); run = []; }; for (let i = 0; i < pts.length; i++) { const q = pts[i], a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; if (townAt(q[0], q[1]) || cutNear(w, q[0], q[1]) || onOtherRoad(q[0], q[1], w, 2.5) || (w.r3 && onRoadAny(q[0] - (b[1] - a[1]) / l * m * sd, q[1] + (b[0] - a[0]) / l * m * sd, w, .4)) || (w.lift && liftOf(w, q[0], q[1]) > .3)) flush(); else run.push(q); } flush(); } }); })(); // none on a raised deck: there the deck ends at its wall
+await step(34);
+roadMat.polygonOffset = true; roadMat.polygonOffsetFactor = -1; roadMat.polygonOffsetUnits = -2;
+const roadMatHW = new THREE.MeshStandardMaterial({ polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2, map: asphaltTex, color: new THREE.Color(1.32, 1.3, 1.26), roughness: .9, metalness: 0, envMapIntensity: .7 }); roadMatHW.onBeforeCompile = roadMat.onBeforeCompile;
+await (async () => { const P = [], I = [], P2 = [], I2 = [], P3 = [], I3 = [], bridgeM = new THREE.MeshStandardMaterial({ polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2, color: L(0x7e8388), roughness: .82, metalness: 0, envMapIntensity: .6 }), stores = [[P, I, roadMat, 7], [P2, I2, roadMatHW, 7], [P3, I3, bridgeM, 7]]; await inParts(stores, w => { const hw = isTrunk(w), nb = BRIDGE_V2 && (SEABR.includes(w) || w.navAp), yf = w.lift ? (x, z) => H(x, z) + RY[w.t] + liftOf(w, x, z) : (x, z) => H(x, z) + RY[w.t];
+    if (w.r3 && w.r3.tunnel) return;
+    if (!w.cut) { ribbon(densify(w.p, 6), (w.rw || RW[w.t]), yf, nb ? P3 : hw ? P2 : P, nb ? I3 : hw ? I2 : I, true); return; }
+    // a road that passes under a highway bridge: leave out the part that would lie on the highway
+    let run = []; const pts = densify(w.p, 3), flush = () => { if (run.length > 1) ribbon(run, (w.rw || RW[w.t]), yf, P, I, false); run = []; };
+    for (const q of pts) { let under = false; if (!w.navAp && !w.ramp && !w.sea && cutNear(w, q[0], q[1])) for (const sg of segs.near(q[0], q[1], 1)) if (sg.trunk && segDist(sg, q[0], q[1]).d < sg.w / 2 + (w.rw || RW[w.t]) / 2 + .5) { under = true; break; } if (under) flush(); else run.push(q); } flush(); }); if (R3) { const t0 = performance.now(); R3.seams(P, I, (x, z) => H(x, z) + .105); R3.tapers(P, I, (x, z) => H(x, z) + .11); R3.log.seamMs = Math.round(performance.now() - t0); } await inParts(stores, () => {}, []); })(); // the bridge (opened 2020): smooth, even, newer asphalt
+await step(41);
+const wearTex = (() => { const t = noiseTex(16, 3); return t; })();
+const markMat = new THREE.MeshStandardMaterial({ color: L(0xe8e5da), roughness: .6, envMapIntensity: .5, alphaMap: wearTex, alphaTest: .36 });
+const yellowMat = new THREE.MeshStandardMaterial({ color: L(0xe3b81a), roughness: .6, envMapIntensity: .5, alphaMap: wearTex, alphaTest: .36 });
+await (async () => {
+  const W0 = { P: [], I: [] }, WC = { P: [], I: [] }, Y = { P: [], I: [] }; let curW = null; // WC: fresh, unworn paint on the new bridge
+  const dashes = (o, pts, off, wid, y, dash, gap) => { let carry = 0; for (let i = 1; i < pts.length; i++) { const [ax, ay] = pts[i - 1], [bx, by] = pts[i]; const len = Math.hypot(bx - ax, by - ay); if (len < .01) continue; const ux = (bx - ax) / len, uy = (by - ay) / len, nx = -uy, ny = ux; let s = carry; while (s < len) { const e = Math.min(len, s + dash); if (e > s && !(curW.r3 ? R3.over(ax + ux * (s + e) / 2 + nx * off, ay + uy * (s + e) / 2 + ny * off, curW, segs, segDist, curW.slip ? .6 : -.3) : curW.ramp ? onRoadAny(ax + ux * (s + e) / 2 + nx * off, ay + uy * (s + e) / 2 + ny * off, curW, .6) : onOtherRoad(ax + ux * (s + e) / 2 + nx * off, ay + uy * (s + e) / 2 + ny * off, curW, -.3))) { let e2 = e; if (gap === 0 && !curW.ramp && off !== 0) { const sd = Math.sign(off), mx = ax + ux * (s + e) / 2 + nx * (off + sd * 1.8), my = ay + uy * (s + e) / 2 + ny * (off + sd * 1.8); for (const sg of segs.near(mx, my, 0)) if (sg.wid.ramp && sg.wid !== curW && segDist(sg, mx, my).d < sg.w / 2 + .3) { e2 = s + Math.min(3, e - s); break; } } /* where a slip road joins alongside, its edge line is broken so cars can cross it */ ribbon([[ax + ux * s + nx * off, ay + uy * s + ny * off], [ax + ux * e2 + nx * off, ay + uy * e2 + ny * off]], wid, y, o.P, o.I); } s += dash + gap; } carry = gap === 0 ? 0 : s - len; } };
+  if (R3 && R3.tap) for (const q of R3.tap) { curW = q.w; dashes(W0, q.p, 0, .15, (x, z) => H(x, z) + RY[q.w.t] + .04, 6, 0); }
+  const freshM = new THREE.MeshStandardMaterial({ color: L(0xeeece4), roughness: .55, envMapIntensity: .5 });
+  await inParts([[W0.P, W0.I, markMat, 2.2], [WC.P, WC.I, freshM, 2.2], [Y.P, Y.I, yellowMat, 2.2]], w => {
+    curW = w; const W = BRIDGE_V2 && (w.sea || w.navAp) ? WC : W0; const ry = RY[w.t] + .04, y = w.lift ? (x, z) => H(x, z) + ry + liftOf(w, x, z) : (x, z) => H(x, z) + ry, h = (w.rw || RW[w.t]) / 2 - .45;
+    // a highway carriageway: hard shoulder on the left, two lanes, a thin strip by the median (left is -n here)
+    if (w.r3) { R3.paint(w, (off, wid, dash, gap, to) => dashes(to || W, w.p, off, wid, y, dash, gap)); return; }
+    if (w.ramp) { dashes(W, w.p, h, .2, y, 6, 0); dashes(W, w.p, -h, .2, y, 6, 0); }
+    else if (isTrunk(w)) { if (w.lanes >= 3) { dashes(W, w.p, -5, .2, y, 6, 0); dashes(W, w.p, -1.97, .16, y, 3, 7); dashes(W, w.p, 1.07, .16, y, 3, 7); } else { dashes(W, w.p, -3.2, .2, y, 6, 0); dashes(W, w.p, .45, .16, y, 3, 7); } dashes(W, w.p, 4.1, .2, y, 6, 0);
+      let next = 300 + ((w.p[0][0] * 7 + w.p[0][1] * 3) % 500 + 500) % 500, run = 0;
+      for (let i = 1; i < w.p.length; i++) { const [ax, ay] = w.p[i - 1], [bx, by] = w.p[i], len = Math.hypot(bx - ax, by - ay); if (len < .01) continue; const ux = (bx - ax) / len, uy = (by - ay) / len, nx = -uy, ny = ux;
+        while (next < run + len) { const s0 = next - run; for (let k = 0; k < 6; k++) { const sb = s0 + k * 4.5; if (sb > len) break; const cx = ax + ux * sb, cy = ay + uy * sb; for (const [o0, o1] of [[-2.95, .2], [.7, 3.85]]) { const p0 = [cx + nx * o0, cy + ny * o0], p1 = [cx + nx * o1, cy + ny * o1]; if (!onOtherRoad((p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2, curW, -.3)) ribbon([p0, p1], .5, y, Y.P, Y.I); } } next += 900; }
+        run += len; } }
+    else if (w.lanes >= 4 && w.t !== 'R') { dashes(W, w.p, -.15, .14, y, 6, 0); dashes(W, w.p, .15, .14, y, 6, 0); dashes(W, w.p, h / 2, .14, y, 3, 6); dashes(W, w.p, -h / 2, .14, y, 3, 6); dashes(W, w.p, h, .16, y, 6, 0); dashes(W, w.p, -h, .16, y, 6, 0); }
+    else if (w.t === 'P' || w.t === 'S') { dashes(W, w.p, 0, .16, y, 3, 6); dashes(W, w.p, h, .16, y, 6, 0); dashes(W, w.p, -h, .16, y, 6, 0); }
+    else if (w.t === 'T') { dashes(W, w.p, 0, .14, y, 2.5, 6); dashes(W, w.p, h - .1, .13, y, 6, 0); dashes(W, w.p, -h + .1, .13, y, 6, 0); }
+  });
+})();
+
+// the overpass decks: concrete side walls with a parapet, the underside of the deck and piers that stand clear of the highway
 await step(48);
 (() => { if (OVER.length) {
   const P = [], I = [], piers = [], conc = new THREE.MeshStandardMaterial({ color: L(0xc9c5bc), roughness: .85, side: THREE.DoubleSide });
@@ -2180,6 +2181,9 @@ if (STAD) try { STAD.draw({ THREE, scene, H, L, texOf, cnv, chunks: bldChunks, s
 if (ISTA) try { ISTA.draw({ THREE, scene, H, L, texOf, cnv, chunks: bldChunks, small: MOBILE }); } catch (e) { console.warn('the istana is not drawn:', e.message); }
 if (ICON) try { ICON.draw({ THREE, scene, H, L, texOf, cnv, chunks: bldChunks, small: MOBILE, has: k => PK.ok(k) }); } catch (e) { console.warn('the teapot and the convention centre are not drawn:', e.message); }
 if (CAMPS) CAMPS.draw({ THREE, scene, H, L, texOf, cnv, chunks: bldChunks, lamp: lampHeadMat, ok: (x, y) => PK.ok(areaOf(x, y)), clear: (x, y, m) => { const r = nearest(segs, x, y); return !(r && r.d < r.s.w / 2 + m) && !nearBuilding(x, y, .5); }, solid: b => { const r = Math.hypot(b.hw, b.hd); boxes.push(b); bgrid.add(b, b.x - r, b.y - r, b.x + r, b.y + r); } });
+// the drawn buildings' slopes and colours take half the room as 16 bit numbers, on the phone's side and on the graphics side
+const slimBld = () => { for (const c of bldChunks) if (!c.slim) { c.slim = true; for (const m of c.ims) { const g = m && m.isMesh && m.geometry; if (!g || !g.attributes) continue; for (const nm of ['normal', 'color']) { const a = g.attributes[nm]; if (!a || a.isInstancedBufferAttribute || a.isInterleavedBufferAttribute || a.usage !== THREE.StaticDrawUsage || a.count < 200) continue; const q = small16(nm, a.array); if (!q) continue; const d = new q[0](a.array.length); for (let i = 0; i < d.length; i++) d[i] = Math.round(Math.max(-1, Math.min(1, a.array[i])) * q[1]); g.setAttribute(nm, new THREE.BufferAttribute(d, a.itemSize, true)); } } } };
+slimBld();
 const lampGlowMat = new THREE.MeshBasicMaterial({ map: glowTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false });
 (() => {
   const spots = [];
@@ -2869,6 +2873,7 @@ const POI = (window.BEJ_POI || '').trim().split('\n').filter(Boolean).map(l => {
     g.position.set(m.x, H(m.x, m.y) - .2, m.y); g.rotation.y = m.face !== undefined ? m.face : -along; g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); scene.add(g); }
   window.BEJ_BIGM = BIGM.map(m => m.k + '@' + Math.round(m.x) + ',' + Math.round(m.y)); })();
 (() => { if (NEARB && NEARB.park) NEARB.park.draw({ THREE, scene, H, L, waterLook, texOf, cnv, chunks: bldChunks, poleGrid, lampHead: lampHeadMat, glowMat: lampGlowMat }); })();
+slimBld();
 // ---------- the Ferris wheel inside Jerudong Park Playground: a white wheel on A-frame legs, seen from the highway (own model; place from OpenStreetMap and a street photo) ----------
 await step(92);
 if (PK.ok('jerudong')) { const wh = NEARB && NEARB.wheel, R = wh ? 12.5 : 15, [wx0, wy0] = wh || [57590, -36655]; let wx = wx0, wy = wy0; // wh: its place read from two street photos and the satellite picture, with the new Jerudong buildings on
