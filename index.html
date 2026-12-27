@@ -546,16 +546,17 @@ window.BEJ_FILES = /*files*/
 "camps.js":"872d304db90d",
 "data-belait-ground.js":"c3a73ee16acd",
 "data-belait-heights.js":"faa42c8c3a97",
-"data-belait-topology.js":"830e25e8192c",
+"data-belait-topology.js":"dd06909fa453",
 "data-bn.js":"e99c53c774b4",
 "data-brunei-ground.js":"2afe7d9258ee",
 "data-brunei-heights.js":"e203f362ea8a",
 "data-brunei-land.js":"8446417c4c3a",
-"data-brunei-topology.js":"e171c81bb6b1",
+"data-brunei-topology.js":"457c1eb4292c",
 "data-bsb-ground.js":"1cd523f9784c",
 "data-bsb-heights.js":"54d397a7f351",
-"data-bsb-topology.js":"fd09bdf4d49e",
+"data-bsb-topology.js":"11ced018505d",
 "data-homes.js":"f5cae88d63f3",
+"data-links-topology.js":"db4a177e980c",
 "data-muara-land.js":"90a59f0dc6ff",
 "data-poi.js":"30d73d6dea15",
 "data-roofs.js":"d1001838d727",
@@ -623,7 +624,7 @@ window.BEJ_FILES = /*files*/
 "posts/ujong.js":"0d2a80994de4",
 "posts/wharf.js":"db56052d0a13",
 "road-engine.js":"64a2855da930",
-"roads3-game.js":"1c967b3b782c",
+"roads3-game.js":"000a194f8efc",
 "terrain.bin":"6515d36523fd",
 "terrain.json":"94817fbbc9ef",
 "terrain2.bin":"f56ef2177d7c",
@@ -737,7 +738,7 @@ let CAMPS = null; // the camps, or null: then every line about them is passed ov
     try { await js('camps-data.js'); await js('camps-bld.js'); await js('camps.js'); CAMPS = window.BejCamps; } catch (e) { CAMPS = null; console.warn('camps stay off:', e.message); } } }
 // ---------- Stage 3 roads: one switch for each area. An area is turned on only after the owner's yes; off again brings back today's roads for that area alone ----------
 // With an area on, its new roads take the place of today's inside its edge, and routes, auto drive and traffic use them. ?roads3=bsb tries it on this phone only, ?roads3=off shows today's roads.
-const ROADS3 = { bsb: true, belait: true, tutong: true, brunei: true, temburong: true, tujoh: true }, ROADS3_FILE = { bsb: ['data-bsb-topology.js', 'data-bsb-heights.js', 'data-bsb-ground.js'], belait: ['data-belait-topology.js', 'data-belait-heights.js', 'data-belait-ground.js'], tutong: ['data-tutong-topology.js', 'data-tutong-heights.js', 'data-tutong-ground.js'], brunei: ['data-brunei-topology.js', 'data-brunei-heights.js', 'data-brunei-ground.js'], temburong: ['data-temburong-topology.js', 'data-temburong-heights.js', 'data-temburong-ground.js'], tujoh: ['data-tujoh-topology.js', 'data-tujoh-heights.js', 'data-tujoh-ground.js'] };
+const ROADS3 = { bsb: true, belait: true, tutong: true, brunei: true, temburong: true, tujoh: true, links: true }, ROADS3_FILE = { bsb: ['data-bsb-topology.js', 'data-bsb-heights.js', 'data-bsb-ground.js'], belait: ['data-belait-topology.js', 'data-belait-heights.js', 'data-belait-ground.js'], tutong: ['data-tutong-topology.js', 'data-tutong-heights.js', 'data-tutong-ground.js'], brunei: ['data-brunei-topology.js', 'data-brunei-heights.js', 'data-brunei-ground.js'], temburong: ['data-temburong-topology.js', 'data-temburong-heights.js', 'data-temburong-ground.js'], tujoh: ['data-tujoh-topology.js', 'data-tujoh-heights.js', 'data-tujoh-ground.js'], links: ['data-links-topology.js'] }; // links: 20 short access roads that join streets and ramps which were cut off; links: false leaves them out
 let ROADS3_LOST = false; // the new roads were wanted but did not load
 let R3 = null; // the new roads, or null: then every Stage 3 line below is passed over
 { const ask = (new URLSearchParams(location.search).get('roads3') || '').split(','), on = Object.keys(ROADS3).filter(k => (ROADS3[k] = !ask.includes('off') && (ROADS3[k] || ask.includes(k))) && ROADS3_FILE[k]);
@@ -749,7 +750,7 @@ let R3 = null; // the new roads, or null: then every Stage 3 line below is passe
 if (!R3) CAMPS = null; // the fences and gates are made for the new roads
 // ---------- real buildings round the seven McDonald's (places-game.js, places/<store>.js): one switch for each store, turned on only after the owner's yes (Bandar's town centre and the seven towns and villages: 27 December 2026) ----------
 // ?places=gadong or ?places=all tries them on this phone only, ?places=off shows the plain map boxes. Needs the area's download, like the other buildings there.
-const PLACES_ON = { kb: false, seria: true, jerudong: false, gadong: false, airport: false, lambak: false, tilong: false, bandar: true, tutong: true, bangar: true, muara: true, sengkurong: true, mulaut: true, limau: true, lamunin: true, pekan: true }, PLACES_PACK = { kb: 'kb', seria: 'seria', jerudong: 'jerudong', gadong: 'bandar', airport: 'bandar', lambak: 'bandar', tilong: 'bandar', bandar: 'bandar', tutong: 'tutong', bangar: 'temburong', muara: 'bandar', sengkurong: 'jerudong', mulaut: 'jerudong', limau: 'jerudong', lamunin: 'tutong', pekan: 'bandar' };
+const PLACES_ON = { kb: true, seria: true, jerudong: true, gadong: true, airport: true, lambak: true, tilong: true, bandar: true, tutong: true, bangar: true, muara: true, sengkurong: true, mulaut: true, limau: true, lamunin: true, pekan: true }, PLACES_PACK = { kb: 'kb', seria: 'seria', jerudong: 'jerudong', gadong: 'bandar', airport: 'bandar', lambak: 'bandar', tilong: 'bandar', bandar: 'bandar', tutong: 'tutong', bangar: 'temburong', muara: 'bandar', sengkurong: 'jerudong', mulaut: 'jerudong', limau: 'jerudong', lamunin: 'tutong', pekan: 'bandar' };
 let NEARB = null; // the new buildings, or null: then every line about them is passed over
 { const ask = (new URLSearchParams(location.search).get('places') || '').split(','), on = Object.keys(PLACES_ON).filter(k => !ask.includes('off') && (PLACES_ON[k] || ask.includes(k) || ask.includes('all')) && PK.ok(PLACES_PACK[k]));
   if (on.length) { const js = u => new Promise((ok, no) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = () => no(new Error(u + ' did not load')); document.head.appendChild(s); });
