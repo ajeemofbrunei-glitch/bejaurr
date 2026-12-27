@@ -728,11 +728,12 @@ window.BEJ_FILES = /*files*/
 "posts/tujoh.js":"27109b9c0725",
 "posts/ujong.js":"0d2a80994de4",
 "posts/wharf.js":"db56052d0a13",
-"quests-game.js":"c4be04dca539",
+"quests-game.js":"9eafd51a0fd6",
+"rewards.js":"35238f67352e",
 "road-engine.js":"cf5ab40d8a20",
 "roads3-game.js":"4c865d79f162",
 "stations-game.js":"12b2a9f4548e",
-"styles.js":"8c98192e4e56",
+"styles.js":"492f675365f7",
 "terrain.bin":"6515d36523fd",
 "terrain.json":"94817fbbc9ef",
 "terrain2.bin":"f56ef2177d7c",
@@ -3091,15 +3092,19 @@ let QUEST = null, questBusy = false, questKept = false; questOK = questOK && !!R
 async function questLoad() {
   if (QUEST || questBusy) return !!QUEST; questBusy = true;
   try { const js = u => new Promise((ok, no) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = () => { s.remove(); no(new Error(u + ' did not load')); }; document.head.appendChild(s); });
-    await js('quests-game.js'); let was = false, own = 0; const mine = () => !!route && !!QUEST && !!QUEST.now && route.to === QUEST.now.key, T = CARS.push(window.BejQuests.truck({ THREE, L, M4, mergeGeos, extrude, glassMat, trimMat, tyreMat, chromeMat, headMat, tailMat, blobMat })) - 1;
+    await js('quests-game.js'); let was = false, own = 0, stay = false; const mine = () => !!route && !!QUEST && !!QUEST.now && route.to === QUEST.now.key, T = CARS.push(window.BejQuests.truck({ THREE, L, M4, mergeGeos, extrude, glassMat, trimMat, tyreMat, chromeMat, headMat, tailMat, blobMat })) - 1;
     QUEST = window.BejQuests.start({ S, H, THREE, scene, toast, stores: MCD.map(m => ({ key: m[0], name: m[1], at: areaName(m[2], m[3]) })).filter(m => { const P = PLACES[m.key], a = areaOf(P.x, P.y); return P.inMap && PK.ok(a) && !closedArea(a); }), spot: k => PLACES[k].park || PLACES[k],
       way: (p, k) => { const n = R3.nearRoad(p.x, p.y, 60); siteGet(k); const W = n && R3.plan(n.r, n.s, k); return W ? W.reduce((m, l) => m + Math.abs(l.s1 - l.s0), 0) : null; },
       // the player's own car waits while the truck is out; saves and other players keep seeing that car
-      truck: on => { if (on === (S.car === T)) return; if (on) { own = S.car; CARS[T].base = carNo(); S.car = T; } else S.car = own; setPlayerCar(); }, inTruck: () => S.car === T,
+      truck: on => { if (on) { stay = S.car === T; if (stay) return; own = S.car; CARS[T].base = carNo(); S.car = T; } else { if (stay || S.car !== T) return; S.car = own; } setPlayerCar(); }, // stay: a player who has earned the truck and chose it keeps driving it after a delivery
+      inTruck: () => S.car === T,
+      rewards: () => window.BEJ_REWARDS || null, style: () => window.BEJ_STYLE || null, account: () => window.BEJ_ACCOUNT || null,
       put: p => { S.x = p.x; S.y = p.y; S.h = p.h; S.v = 0; S.steer = 0; cruiseOff(); if (S.auto) setAuto(false, true); if (R3) R3.me = null; camSnap = true; bldT = 0; },
       go: driveTo, going: mine, arrived: () => mine() && route.done, stop: () => { route = null; NAV.pts = []; if (S.auto) apPlanStart(); },
       hold: on => { for (const k in K) K[k] = false; if (inGarage) return; if (on) { was = S.paused; togglePause(true); $('pause').classList.remove('show'); } else togglePause(was); } }); }
   catch (e) { console.warn('deliveries:', e.message); } finally { questBusy = false; } return !!QUEST; }
+// the truck as the player's own, once it is earned: chosen in the garage like a car
+if (questOK) window.BEJ_TRUCK = { get on() { return !!CARS[S.car].build && !(QUEST && QUEST.now); }, async drive() { if (!await questLoad()) return false; const T = CARS.findIndex(c => c.build); if (S.car !== T) { CARS[T].base = carNo(); S.car = T; setPlayerCar(); } return true; } };
 if (questOK) { $('qBtn').hidden = false; try { questKept = !!JSON.parse(localStorage.getItem('bejaurr.quests') || '{}').now; } catch (_) {}
   $('qBtn').onclick = async () => { const ok = await questLoad(); if (ok) QUEST.open(); else toast('The deliveries did not load. Check your signal and try again.', 4); }; }
 const BOARD = {}; // where the red name board stands, for the stores that have a set place for it
@@ -4768,14 +4773,14 @@ const MP = (() => {
     else if (m.t === 'e' && m.why === 'name') { msg('That name can\'t be used online. Try another one.'); stop(); }
     else if (m.t === 'e' && m.why === 'code') { msg('Your online car wasn\'t found. Open it again with your private code.'); stop(); } }
   function stop() { wanted = false; const w = ws; ws = null; if (w) try { w.close(); } catch (_) {} clearAll(); setBadge(); }
-  async function forget() { if (!st.code) return; if (!confirm('Forget your online car? Your code will stop working.')) return; try { await post('delete', { code: st.code }); } catch (_) {} st = {}; keep(); stop(); $('onlOn').checked = false; $('onlBox').hidden = true; showCode(); FR.draw(); msg('Your online car is forgotten.'); }
+  async function forget() { if (!st.code) return; if (!confirm('Forget your online car? Your code will stop working.' + (window.BEJ_REWARDS && window.BEJ_REWARDS.s ? ' Your Bejaurr money and everything you got with it will be gone too.' : ''))) return; try { await post('delete', { code: st.code }); } catch (_) {} st = {}; keep(); if (window.BEJ_REWARDS) window.BEJ_REWARDS.load(); stop(); $('onlOn').checked = false; $('onlBox').hidden = true; showCode(); FR.draw(); msg('Your online car is forgotten.'); }
   async function start() { // called when driving starts
     if (!$('onlOn').checked) { stop(); return; } if (!BASE) { msg('Online play isn\'t switched on yet.'); return; }
     const name = $('onlName').value.replace(/\s+/g, ' ').trim(); if (!/^[A-Za-z0-9 _.-]{3,16}$/.test(name)) { msg('Pick a name of 3 to 16 letters or numbers.'); return; }
-    if (!st.code || st.name !== name) { try { const r = await post('new', { name, car: carNo(), col: S.col }); if (r.error) { msg(r.error === 'taken' ? 'Someone already uses that name. Try another one.' : r.error === 'name' ? 'That name can\'t be used online. Try another one.' : 'The server is busy. Try again in a while.'); return; } st = { name: r.name, code: r.code }; keep(); showCode(); FR.load(); } catch (_) { msg('The server can\'t be reached right now. You can still drive alone.'); return; } }
+    if (!st.code || st.name !== name) { try { const r = await post('new', { name, car: carNo(), col: S.col }); if (r.error) { msg(r.error === 'taken' ? 'Someone already uses that name. Try another one.' : r.error === 'name' ? 'That name can\'t be used online. Try another one.' : 'The server is busy. Try again in a while.'); return; } st = { name: r.name, code: r.code, ...(st.code ? { from: st.from || st.code } : {}) }; keep(); showCode(); FR.load(); if (window.BEJ_REWARDS) window.BEJ_REWARDS.load(); } catch (_) { msg('The server can\'t be reached right now. You can still drive alone.'); return; } }
     wanted = true; retryAt = 0; setBadge(); }
   async function openCode() { const c = $('onlIn').value.toUpperCase().trim(); if (!BASE) { msg('Online play isn\'t switched on yet.'); return; }
-    try { const r = await post('open', { code: c }); if (r.error) { msg('That code doesn\'t open a car. Check it and try again.'); return; } st = { name: r.name, code: c }; keep(); FR.load(); $('onlName').value = r.name; S.car = r.car % CARS.length; S.col = r.col % PAINT.length; setPlayerCar(); showCode(); msg('Your car is here: ' + CARS[S.car].name + '.'); }
+    try { const r = await post('open', { code: c }); if (r.error) { msg('That code doesn\'t open a car. Check it and try again.'); return; } st = { name: r.name, code: c }; keep(); FR.load(); if (window.BEJ_REWARDS) window.BEJ_REWARDS.load(); $('onlName').value = r.name; S.car = r.car % CARS.length; S.col = r.col % PAINT.length; setPlayerCar(); showCode(); msg('Your car is here: ' + CARS[S.car].name + '.'); }
     catch (_) { msg('The server can\'t be reached right now.'); } }
   function carChanged() { if (!st.code || !BASE) return; clearTimeout(saveT); saveT = setTimeout(() => { post('save', { code: st.code, car: carNo(), col: S.col }).catch(() => {}); hi(); }, 1500); }
   // chat with friends: tap a friend's green name bubble, a small box opens; nothing is saved
@@ -4990,6 +4995,10 @@ const MP = (() => {
   $('onlOn').onchange = () => { $('onlBox').hidden = !$('onlOn').checked; st.on = $('onlOn').checked; keep(); msg(BASE ? '' : 'Online play isn\'t switched on yet.'); };
   $('onlOpen').onclick = openCode;
   window.__mp = { R, LOG, CHAT, FR, VOICE, get ws() { return ws; }, st: () => st, friendDots: () => FR.dots() };
+  // for rewards.js: the player's name and private code. A name can be made without driving online. from: the account before a change of name, until its game money has come over
+  if (BASE) window.BEJ_ACCOUNT = { get code() { return st.code || ''; }, get name() { return st.name || ''; }, get from() { return st.from || ''; }, moved() { delete st.from; keep(); }, post,
+    async make(name) { name = String(name).replace(/\s+/g, ' ').trim(); if (!/^[A-Za-z0-9 _.-]{3,16}$/.test(name)) return 'Pick a name of 3 to 16 letters or numbers.'; if (st.code) return '';
+      try { const r = await post('new', { name, car: carNo(), col: S.col }); if (r.error) return r.error === 'taken' ? 'Someone already uses that name. Try another one.' : r.error === 'name' ? 'That name can\'t be used. Try another one.' : 'The server is busy. Try again in a while.'; st = { ...st, name: r.name, code: r.code }; keep(); $('onlName').value = r.name; showCode(); FR.load(); return ''; } catch (_) { return 'The server can\'t be reached right now. Try again when you have a signal.'; } } };
   return { start, update, carChanged, stop, base: BASE };
 })();
 function frame(now) {
@@ -5113,7 +5122,9 @@ $('go').onclick = () => { setTimeout(placeGauge, 30); setTimeout(lineSig, 80); M
   window.BEJ_MINELOAD = async () => { if (on || !(window.BEJ_MINESHOW || window.BEJ_MINEKEY || window.BEJ_TRIAL || has())) return; on = true;
     for (const f of ['mine-maker.js', 'mine-reader.js', 'mine-words.js', 'mine.js', 'mine-pay.js']) { try { await new Promise((ok, no) => { const s = document.createElement('script'); s.src = f; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); } catch (_) { on = false; console.warn('did not load: ' + f); return; } } };
   window.BEJ_MINELOAD();
-  if (window.BEJ_MINEKEY || window.BEJ_TRIAL) { const s = document.createElement('script'); s.src = 'styles.js'; document.head.appendChild(s); } })(); // plates and paint designs: the owner's own phone only
+  // plates and paint designs: for game money, with the truck deliveries; without those, on the owner's own phone only
+  const add = f => new Promise(ok => { const s = document.createElement('script'); s.src = f; s.onload = s.onerror = ok; document.head.appendChild(s); });
+  (function when() { if (!window.BEJ_GAME) return setTimeout(when, 250); /* the game is still being put together */ if (window.BEJ_TRUCK && window.BEJ_ACCOUNT) add('rewards.js').then(() => add('styles.js')); else if (window.BEJ_MINEKEY || window.BEJ_TRIAL) add('styles.js'); })(); })();
 </script>
 <script src="home-search.js?h=f36fca6e90fd"></script>
 </body>

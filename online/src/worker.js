@@ -4,6 +4,7 @@ import { zoneOf, ROOM_MAX, cleanName, cleanCar, cleanOwn, cleanChat, makeLimiter
 import { areaOf, AdminStore, adminWeb, errorsWeb, adminStub, addUse, useOf, phoneOf } from './admin.js';
 import { OrderStore, orderStub } from './orders.js';
 import { PhotoStore, photoWeb } from './photos.js';
+import { RewardStore } from './rewards.js';
 import adminPage from './admin.html';
 // number plates: up to 8 capital letters, numbers and spaces; one with a rude word is left off
 const cleanPlate = v => { const t = String(v || '').toUpperCase().replace(/[^A-Z0-9 ]/g, '').replace(/\s+/g, ' ').trim().slice(0, 8); return t && !cleanChat(t.toLowerCase()).includes('*') ? t : ''; };
@@ -172,7 +173,7 @@ export class Accounts extends DurableObject {
     // friends: one row per pair, a asked b; ok = 1 once b accepted
     this.sql.exec('CREATE TABLE IF NOT EXISTS fr (a TEXT, b TEXT, ok INTEGER, made INTEGER, PRIMARY KEY (a, b))');
     // convoys: a group of up to 8 friends with one shared chat; in = 1 once a player accepted the invite
-    this.sql.exec('CREATE TABLE IF NOT EXISTS cv (id TEXT PRIMARY KEY, leader TEXT, made INTEGER)'); this.sql.exec('CREATE TABLE IF NOT EXISTS cvm (cv TEXT, acc TEXT, inv TEXT, joined INTEGER, PRIMARY KEY (cv, acc))'); this.made = []; }
+    this.sql.exec('CREATE TABLE IF NOT EXISTS cv (id TEXT PRIMARY KEY, leader TEXT, made INTEGER)'); this.sql.exec('CREATE TABLE IF NOT EXISTS cvm (cv TEXT, acc TEXT, inv TEXT, joined INTEGER, PRIMARY KEY (cv, acc))'); this.made = []; this.rw = new RewardStore(this.sql); }
   convoyOf(id) { const r = [...this.sql.exec('SELECT cv FROM cvm WHERE acc = ? AND joined = 1', id)][0]; return r ? r.cv : null; }
   convoyInfo(id) { const cid = this.convoyOf(id);
     const invites = [...this.sql.exec('SELECT cvm.cv AS id, acc.name AS by FROM cvm JOIN acc ON acc.id = cvm.inv WHERE cvm.acc = ? AND cvm.joined = 0', id)];
@@ -198,9 +199,12 @@ export class Accounts extends DurableObject {
     const row = await this.check(b.code); if (!row) return { error: 'code' }; const k = { id: row.id };
     if (op.startsWith('friend')) return this.friendOp(op, row, b, now);
     if (op.startsWith('convoy')) return this.convoyOp(op, row, b, now);
+    if (op.startsWith('reward')) { const t = this.env.DEV === '1' ? Number(b.now) || now + (Number(this.env.CLOCK) || 0) * 3600e3 : now; // on a test server the clock can be set
+      if (op === 'rewardMove') { const from = await this.check(b.from); if (from) this.rw.move(from.id, k.id); return this.rw.state(k.id, t); }
+      return this.rw.handle(op, k.id, b, t); }
     if (op === 'open') { this.sql.exec('UPDATE acc SET seen = ? WHERE id = ?', now, k.id); return { name: row.name, car: row.car, col: row.col }; }
     if (op === 'save') { const c = cleanCar(b.car, b.col); this.sql.exec('UPDATE acc SET car = ?, col = ?, seen = ? WHERE id = ?', c.car, c.col, now, k.id); return { ok: true, ...c }; }
-    if (op === 'delete') { this.leave(k.id); this.sql.exec('DELETE FROM acc WHERE id = ?', k.id); this.sql.exec('DELETE FROM fr WHERE a = ? OR b = ?', k.id, k.id); this.sql.exec('DELETE FROM cvm WHERE acc = ?', k.id); return { ok: true }; }
+    if (op === 'delete') { this.leave(k.id); this.sql.exec('DELETE FROM acc WHERE id = ?', k.id); this.sql.exec('DELETE FROM fr WHERE a = ? OR b = ?', k.id, k.id); this.sql.exec('DELETE FROM cvm WHERE acc = ?', k.id); this.rw.drop(k.id); return { ok: true }; }
     return { error: 'op' };
   }
   friendOp(op, me, b, now) {
