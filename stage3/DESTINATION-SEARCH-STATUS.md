@@ -23,7 +23,7 @@ Branch `destination-search` (NOT LIVE until the owner's yes). Work order items 5
 - Tried in a desktop browser at phone size, both ways round. Not on a real phone.
 
 ## Long drives on auto (`results/nationwide-drives.txt`)
-Eight drives, 1,047 km together, all arrive, 0 hits.
+Eight drives, 1,056 km together, all arrive, 0 hits.
 - Fast: Sungai Tujoh to Batang Duri 197 km, Labu to Labi 173 km, Muara Beach to Kuala Balai 135 km, Jerudong to Seria and back 159 km.
 - Normal speed: Bangar to Kuala Belait 167 km, Kuala Belait to Bangar 167 km, Tutong to Muara 58 km.
 - The test marks Muara Beach to Kuala Balai as not passed, because the car was off the road for 4.3 s while turning round at the start.
