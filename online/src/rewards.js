@@ -11,7 +11,9 @@ export const EVENT = { odds: 1 / 3, kinds: { box: 1, tyre: 1, hot: 1, engine: 2 
   help: 10, helps: 3 }; // a friend who comes to a broken engine: both get this much; the helper at most this many times a day, and once a day for the same friend
 // ---- nasi katok deliveries, in the player's own car: so much for three stars, and so many paid ones a day
 export const KATOK = { pay: 5, day: 3 };
-const TABLES = ['rwkjob', 'rwkday', 'rw', 'rwjob', 'rwday', 'rwhave', 'rwev', 'rwcall', 'rwhelp'];
+// ---- the toll before the ASEAN Bridge, on the way to Miri: taken once for each time through
+export const TOLL = 3;
+const TABLES = ['rwtoll', 'rwkjob', 'rwkday', 'rw', 'rwjob', 'rwday', 'rwhave', 'rwev', 'rwcall', 'rwhelp'];
 const KM = { mcdKB: 96, mcdSeria: 82, mcdGadong: 16, mcdJer: 3.1, mcdTilong: 23, mcdAirport: 19, mcdLambak: 18 }; // the way by road from Bandtree
 const least = store => KM[store] * 1000 / 28 * .8 * 1000; // ms: the truck does 28 m/s at most, so a delivery much quicker than that was not driven
 export const dayOf = t => Math.floor((t + 8 * 3600e3) / 864e5), weekday = d => (d + 3) % 7; // day 0, 1 January 1970, was a Thursday; 0 is Monday
@@ -28,6 +30,7 @@ export class RewardStore {
     sql.exec('CREATE TABLE IF NOT EXISTS rwjob (acc TEXT PRIMARY KEY, id TEXT, store TEXT, day INTEGER, t INTEGER)'); // the paid delivery under way: one for each player
     sql.exec('CREATE TABLE IF NOT EXISTS rwday (acc TEXT, store TEXT, day INTEGER, pay INTEGER, stars INTEGER, job TEXT, PRIMARY KEY (acc, store, day))');
     sql.exec('CREATE TABLE IF NOT EXISTS rwhave (acc TEXT, item TEXT, price INTEGER, t INTEGER, PRIMARY KEY (acc, item))');
+    sql.exec('CREATE TABLE IF NOT EXISTS rwtoll (acc TEXT PRIMARY KEY, id TEXT)'); // the last time through the toll, so that asking twice takes it once
     sql.exec('CREATE TABLE IF NOT EXISTS rwkjob (acc TEXT PRIMARY KEY, id TEXT, day INTEGER, t INTEGER)'); // nasi katok: the paid order under way, and those delivered
     sql.exec('CREATE TABLE IF NOT EXISTS rwkday (acc TEXT, job TEXT, day INTEGER, pay INTEGER, stars INTEGER, PRIMARY KEY (acc, job))');
     sql.exec('CREATE TABLE IF NOT EXISTS rwev (acc TEXT, store TEXT, day INTEGER, kind TEXT, helped INTEGER, PRIMARY KEY (acc, store, day))'); // the surprise of a day's delivery: starting again brings the same one, so nobody can pick
@@ -54,7 +57,7 @@ export class RewardStore {
   open(acc, day) { const wd = weekday(day), week = this.rows('SELECT store, day FROM rwday WHERE acc = ? AND day >= ? AND day <= ?', acc, day - wd, day), today = week.filter(r => r.day === day).map(r => r.store);
     if (wd < 6) return PLAN[wd].filter(s => !today.includes(s)); return today.length ? [] : Object.keys(PAY).filter(s => !week.some(r => r.store === s)); }
   state(acc, now) { const day = dayOf(now), stores = this.rows('SELECT DISTINCT store FROM rwday WHERE acc = ?', acc).map(r => r.store);
-    return { money: this.money(acc), have: this.have(acc), stores, truck: stores.length >= Object.keys(PAY).length, day: weekday(day), open: this.open(acc, day), paid: this.rows('SELECT store FROM rwday WHERE acc = ? AND day = ?', acc, day).map(r => r.store), pay: PAY, price: PRICE, plan: PLAN, event: EVENT, katok: { pay: KATOK.pay, left: this.left(acc, day) } }; }
+    return { money: this.money(acc), have: this.have(acc), stores, truck: stores.length >= Object.keys(PAY).length, day: weekday(day), open: this.open(acc, day), paid: this.rows('SELECT store FROM rwday WHERE acc = ? AND day = ?', acc, day).map(r => r.store), pay: PAY, price: PRICE, plan: PLAN, event: EVENT, toll: TOLL, katok: { pay: KATOK.pay, left: this.left(acc, day) } }; }
   // how many nasi katok deliveries still pay on this day
   left(acc, day) { return Math.max(0, KATOK.day - this.rows('SELECT COUNT(*) AS n FROM rwkday WHERE acc = ? AND day = ?', acc, day)[0].n); }
   have(acc) { return this.rows('SELECT item FROM rwhave WHERE acc = ?', acc).map(r => r.item); }
@@ -75,6 +78,8 @@ export class RewardStore {
     if (op === 'rewardKatokDone') { const id = String(b.job || ''), old = this.rows('SELECT pay FROM rwkday WHERE acc = ? AND job = ?', acc, id)[0]; if (old) return { paid: old.pay, state: st() };
       const j = this.rows('SELECT * FROM rwkjob WHERE acc = ? AND id = ?', acc, id)[0]; if (!j) return { error: 'job', state: st() }; if (!Number.isInteger(b.stars) || b.stars < 1 || b.stars > 3) return { error: 'stars' }; if (now - j.t < 40000) return { error: 'fast' }; // the homes are 2 km away or more
       this.sql.exec('DELETE FROM rwkjob WHERE acc = ?', acc); if (now - j.t > 864e5 || !this.left(acc, j.day)) return { error: 'late', state: st() }; const pay = Math.round(KATOK.pay * SHARE[b.stars]); this.sql.exec('INSERT INTO rwkday VALUES (?, ?, ?, ?, ?)', acc, id, j.day, pay, b.stars); this.add(acc, pay); return { paid: pay, state: st() }; }
+    if (op === 'rewardToll') { const id = String(b.id || '').slice(0, 20); if (!id) return { error: 'id' }; if (this.rows('SELECT 1 FROM rwtoll WHERE acc = ? AND id = ?', acc, id).length) return { paid: TOLL, state: st() };
+      if (this.money(acc) < TOLL) return { paid: 0, state: st() }; this.sql.exec('INSERT OR REPLACE INTO rwtoll VALUES (?, ?)', acc, id); this.add(acc, -TOLL); return { paid: TOLL, state: st() }; } // Brunei's post asks for the toll both ways before anyone leaves; whoever has spent it since still gets home
     if (op === 'rewardBuy') { if (!own(PRICE, b.item)) return { error: 'item' }; const p = PRICE[b.item]; if (this.rows('SELECT 1 FROM rwhave WHERE acc = ? AND item = ?', acc, b.item).length) return { ok: true, state: st() }; if (this.money(acc) < p) return { error: 'money', state: st() };
       this.add(acc, -p); this.sql.exec('INSERT INTO rwhave VALUES (?, ?, ?, ?)', acc, b.item, p, now); return { ok: true, state: st() }; }
     return { error: 'op' }; }

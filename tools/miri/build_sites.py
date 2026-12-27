@@ -32,13 +32,14 @@ for k, S in M.SITES.items():
     open(f'{W}/around/places/{k}.js', 'w').write(f'x.{k} = ' + json.dumps(dict(b=B, hit=HB, pave=[], bays=[])) + ';\n')
 json.dump(game, open(W + '/around/game.json', 'w'))
 s = open(ROOT + '/tools/posts/build_posts.py').read()
-ST = """        elif t == 'st':
+ST = """        elif t == 'emart': X.setdefault('emart', []).append(it['v'])
+        elif t == 'st':
             P = Point(it['at']); l, w = min(segs, key=lambda s: s[0].distance(P)); q = l.interpolate(l.project(P)); (ax, ay), (bx, by) = l.coords[0], l.coords[-1]; L = l.length; ux, uy = (bx - ax) / L, (by - ay) / L; nx, ny = -uy, ux; a = math.atan2(uy, ux); bw, bd = it['size']; o = w / 2 + it.get('gap', .7) + bd / 2; X.setdefault('st', [])
             if hit(q.x + nx * o, q.y + ny * o, bw, bd, a, 'booth'): X['booth'].append([round(q.x + nx * o, 2), round(q.y + ny * o, 2), round(a, 3), bw, bd, '#f4f1e8', '#1c4f8f'])
             f, h = 2.7, w / 2 - .4; c, e = q.x + ux * f, q.y + uy * f; X['paint'].append([[round(v, 2) for v in (c + nx * h - ux * .2, e + ny * h - uy * .2, c - nx * h - ux * .2, e - ny * h - uy * .2, c - nx * h + ux * .2, e - ny * h + uy * .2, c + nx * h + ux * .2, e + ny * h + uy * .2)], '#f2f2ec'])
             gx, gy = q.x + ux * 4.2 + nx * (w / 2 + max(.7, it.get('gap', 0) + .1)), q.y + uy * 4.2 + ny * (w / 2 + max(.7, it.get('gap', 0) + .1)); hit(gx, gy, .4, .4, a, 'barrier'); X['st'].append([it['id'], it['what'], round(c, 2), round(e, 2), round(a, 3), w, [[round(gx, 2), round(gy, 2), round(math.atan2(-ny, -nx), 3), round(w * .93, 1)]]])
 """
-for a, b in (("from plans import PLANS", "from plans_miri import PLANS, SITES"), ("json.load(open(HERE + '/posts.json'))", "SITES"), ("        elif t == 'word':", ST + "        elif t == 'word':"), ("X['flag'].append([*it['at'], it.get('h', 9)])", "X['flag'].append([*it['at'], it.get('h', 9), it.get('kind', '')])"),
+for a, b in (("hip=it.get('hip', 0),", "hip=it.get('hip', 0), dark=it.get('dark', 0),"), ("from plans import PLANS", "from plans_miri import PLANS, SITES"), ("json.load(open(HERE + '/posts.json'))", "SITES"), ("        elif t == 'word':", ST + "        elif t == 'word':"), ("X['flag'].append([*it['at'], it.get('h', 9)])", "X['flag'].append([*it['at'], it.get('h', 9), it.get('kind', '')])"),
              ("        if b['k'] == 2: b['k'] =", "        if 0: b['k'] ="), ("One of Brunei's immigration posts and the buildings round it, made by tools/posts/build_posts.py.", "A place in Miri and the buildings round it, made by tools/miri/build_sites.py.")): assert a in s, a; s = s.replace(a, b)
 a, b = s.index("        m = g.minimum_rotated_rectangle; c = list"), s.index("        e = dict(p=ring(g)"); s = s[:a] + "        bx = FILL(g, tar.buffer(.5))\n" + s[b:]
 a, b = s.index("        H.append([round(o.x * 10)"), s.index("B.append(e)"); s = s[:a] + "        H += bx; " + s[b:]; s = s.replace("x=[len(H), 1], w=it.get('wall'", "x=[len(H), len(bx)], w=it.get('wall'")

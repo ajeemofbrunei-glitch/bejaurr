@@ -4,6 +4,7 @@ window.BEJ_REWARDS = (() => {
   // the plan, pay and prices to show before the server has answered; the server's own list decides. online/test/rewards-api.mjs checks that the two are the same
   const PLAN = [['mcdKB'], ['mcdSeria'], ['mcdGadong'], ['mcdJer'], ['mcdTilong'], ['mcdAirport', 'mcdLambak'], []], PAY = { mcdKB: 150, mcdSeria: 100, mcdGadong: 30, mcdJer: 15, mcdTilong: 35, mcdAirport: 30, mcdLambak: 30 };
   const PRICE = { plate: 900, stripes: 100, ombak: 100, kotak: 100, kilat: 100, api: 100, race: 200, carbon: 200, belukar: 200, rimba: 200, harimau: 200, songket: 300, senja: 300, batik: 300, simpur: 300, galaksi: 300 };
+  const TOLL = 3;
   const DAYS = ['Isnin (Monday)', 'Selasa (Tuesday)', 'Rabu (Wednesday)', 'Khamis (Thursday)', 'Jumaat (Friday)', 'Sabtu (Saturday)', 'Ahad (Sunday)'], KEY = 'bejaurr.rewards', A = () => window.BEJ_ACCOUNT, dayNo = () => Math.floor((Date.now() + 8 * 3600e3) / 864e5);
   let M = {}; try { M = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (_) {} // { id: whose, s: the server's last answer, at: the day it came, wait: deliveries done but not told to the server yet }
   const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(M)); } catch (_) {} }, heard = [], tell = () => { for (const f of heard) try { f(); } catch (e) { console.warn('rewards:', e.message); } };
@@ -23,5 +24,7 @@ window.BEJ_REWARDS = (() => {
     async start(store) { try { const r = store === 'katok' ? await post('rewardKatok', {}) : await post('rewardStart', { store, ...(R.want !== undefined ? { ev: R.want } : {}) }); /* want: for tests, and only a test server listens */ take(r.state); return r; } catch (_) { return { error: 'net' }; } },
     // { paid } or { wait: true } when the server can't be reached: it is told later
     async done(job, stars, less, k) { if (M.id !== id()) { M = { id: id() }; } M.wait = [...(M.wait || []).filter(w => w.job !== job), { job, stars, ...(less ? { less: 1 } : {}), ...(k ? { k } : {}) }].slice(-5); keep(); try { const r = await post(k ? 'rewardKatokDone' : 'rewardDone', { job, stars, ...(less ? { less: 1 } : {}) }); M.wait = M.wait.filter(w => w.job !== job); keep(); take(r.state); return r; } catch (_) { return { wait: true }; } },
+    // the toll on the way to Miri (border-game.js). Not kept for later when the signal is gone: then that trip is free
+    get toll() { return (st() || {}).toll || TOLL; }, async payToll() { const id = Math.random().toString(36).slice(2, 12); try { const r = await post('rewardToll', { id }); take(r.state); return r; } catch (_) { return { error: 'net' }; } },
     async buy(item) { try { const r = await post('rewardBuy', { item }); take(r.state); return r; } catch (_) { return { error: 'net' }; } } };
   R.load(); return R; })();

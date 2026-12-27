@@ -1,0 +1,9 @@
+// Checks the Miri toll against a local server, never the live one: the same set-up as rewards-api.mjs, then  node online/test/toll-api.mjs [http://127.0.0.1:8787]
+const B = process.argv[2] || 'http://127.0.0.1:8787'; let bad = 0; const ok = (n, c, x) => { console.log(c ? 'ok  ' : 'FAIL', n, c ? '' : JSON.stringify(x)); if (!c) bad++; };
+const post = async (op, b) => (await fetch(B + '/account/' + op, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) })).json(), { TOLL, KATOK } = await import('../src/rewards.js'), T = Date.UTC(2026, 9, 5) + 36e5;
+const { code } = await post('new', { name: 'Tol ' + Math.random().toString(36).slice(2, 7), car: 1, col: 1 }); let r = await post('rewards', { code, now: T }); ok('the game is told', r.toll === TOLL && r.money === 0, r);
+r = await post('rewardToll', { code, id: 'a', now: T }); ok('no money: free, never below zero', r.paid === 0 && r.state.money === 0, r);
+const j = await post('rewardKatok', { code, now: T }); await post('rewardKatokDone', { code, job: j.job, stars: 3, now: T + 3e5 }); r = await post('rewardToll', { code, id: 'b', now: T }); ok('taken', r.paid === TOLL && r.state.money === KATOK.pay - TOLL, r);
+r = await post('rewardToll', { code, id: 'b', now: T }); ok('asked twice, taken once', r.state.money === KATOK.pay - TOLL, r); r = await post('rewardToll', { code, id: 'c', now: T }); ok('too little left: free', r.paid === 0 && r.state.money === KATOK.pay - TOLL, r); ok('no id', (await post('rewardToll', { code })).error === 'id');
+ok('no name, no toll', (await post('rewardToll', { code: 'AAAA-AAAAAAAAAAAA', id: 'x' })).error === 'code'); await post('delete', { code });
+const src = (await import('node:fs')).readFileSync(new URL('../../rewards.js', import.meta.url), 'utf8'); ok('the same price in the game', +/TOLL = (\d+)/.exec(src)[1] === TOLL); console.log(bad ? bad + ' FAILED' : 'all good'); process.exit(bad ? 1 : 0);

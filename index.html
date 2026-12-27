@@ -638,7 +638,7 @@ window.BEJ_FILES = /*files*/
 "assets/trees/small/bamboo-clump.webp":"ec16fd0e0b8d",
 "assets/trees/tree_small_02.webp":"de9c3749e660",
 "beaches.js":"9317a98b77f5",
-"border-game.js":"6d0925e44615",
+"border-game.js":"def07cabaaf7",
 "camps-bld.js":"93312d7c77f1",
 "camps-data.js":"0b6edba10571",
 "camps.js":"872d304db90d",
@@ -746,16 +746,16 @@ window.BEJ_FILES = /*files*/
 "places/seria.js":"3339138141a4",
 "places/tilong.js":"b736fed84291",
 "places/tutong.js":"9d7ffc571acf",
-"posts-game.js":"3b4189c94700",
+"posts-game.js":"4b7102b76931",
 "posts/airport_t.js":"e1e6a5af7ec7",
 "posts/anduki.js":"c1e4bfdddfaa",
-"posts/emartr.js":"330958b8f8ff",
-"posts/emartt.js":"08b47b9e0cce",
-"posts/icqs.js":"612582d3f8cb",
+"posts/emartr.js":"ee87200aed34",
+"posts/emartt.js":"0b6b0cbe6483",
+"posts/icqs.js":"2ad6a67f9d67",
 "posts/kl.js":"47112d667db3",
 "posts/labu.js":"600398e94446",
 "posts/muara.js":"2688fd5888de",
-"posts/mytoll.js":"fb1c93f9525a",
+"posts/mytoll.js":"af9471cff5f6",
 "posts/putat.js":"fb3998f55e47",
 "posts/serasa.js":"45a5da806724",
 "posts/sub.js":"c04ce98e2d5e",
@@ -763,7 +763,7 @@ window.BEJ_FILES = /*files*/
 "posts/ujong.js":"0d2a80994de4",
 "posts/wharf.js":"db56052d0a13",
 "quests-game.js":"b4b0005c3025",
-"rewards.js":"f3feb1a14255",
+"rewards.js":"e0cca8cfabab",
 "road-engine.js":"b82eda52d349",
 "roads3-game.js":"da7be510db34",
 "stations-game.js":"12b2a9f4548e",
@@ -3004,7 +3004,7 @@ function sigLight(j, h, t) { const a = ((h % Math.PI) + Math.PI) % Math.PI, d = 
 // how far ahead to stop for a red light, or Infinity
 // ---------- the border at Sungai Tujoh and the toll before the ASEAN Bridge (border-game.js), with the Miri area only ----------
 let BORDER = null; if (POSTS && POSTS.moves) { const lay = (x, y) => { let best = null; for (const sg of segs.near(x, y, 0)) { const w = sg.wid.r3; if (!w || !w.r) continue; const q = segDist(sg, x, y); if (q.d < 6 && (!best || q.d < best.d)) best = { d: q.d, r: w.r, px: q.px, py: q.py }; } if (!best) return null; const { pts, cum } = best.r; let s = 0, bd = 1e9; for (let i = 1; i < pts.length; i++) { const q = segDist({ ax: pts[i - 1][0], ay: pts[i - 1][1], bx: pts[i][0], by: pts[i][1] }, best.px, best.py); if (q.d < bd) { bd = q.d; s = cum[i - 1] + (cum[i] - cum[i - 1]) * q.t; } } return { r: best.r, s }; };
-  BORDER = window.BejBorder.start({ S, H, L, THREE, scene, toast, traffic, auto: () => S.auto, half: () => CARS[S.car].L / 2, name: () => { try { return (window.BEJ_ACCOUNT && window.BEJ_ACCOUNT.name) || ''; } catch (_) { return ''; } }, where: lay, put: (c, r, s) => { Object.assign(c, { r, s, dir: 1, v: 0, vt: r.speed * .85, lane: laneFor(r, false), hs: null, wait: 0, stuck: 0 }); posOn(r, s, tp); c.x = tp.x; c.y = tp.y; c.h = tp.h; } });
+  BORDER = window.BejBorder.start({ S, H, L, THREE, scene, toast, traffic, auto: () => S.auto, half: () => CARS[S.car].L / 2, name: () => { try { return (window.BEJ_ACCOUNT && window.BEJ_ACCOUNT.name) || ''; } catch (_) { return ''; } }, money: () => window.BEJ_REWARDS || null, stop: () => setAuto(false, true), home: () => { route = null; NAV.pts = []; if (R3) { R3.me = null; R3.track(S); } camSnap = true; }, going: () => route && !route.done && /^emart/.test(route.to) ? route.to : '', laneOf: r => laneFor(r, false), where: lay, put: (c, r, s, lane) => { Object.assign(c, { r, s, dir: 1, v: 0, vt: r.speed * .85, lane, hs: null, wait: 0, stuck: 0 }); posOn(r, s, tp); c.x = tp.x; c.y = tp.y; c.h = tp.h; } });
   $('bPass').hidden = false; $('bPass').onclick = () => { closeSheet(); BORDER.book(); }; }
 // at the end of Brunei's road without the Miri download: offer it, once a visit
 let miriTold = !(MIRI_SHOWN && !MIRI); const miriOffer = () => { if (miriTold || S.x > -26640 || S.y > 2400 || Math.cos(S.h) > 0) return; miriTold = true; S.v = 0; cruiseOff(); if (S.auto) setAuto(false, true); toast('Malaysia is ahead. Download Miri to drive on, or turn back.', 5); packSheet('miri', 'kb-miri'); };
@@ -4130,7 +4130,7 @@ function autoPilotCore(c, depth = 0) {
   return apSteer(c, r, h, (d, out) => { posOn(r, clamp(AP.s + AP.dir * d, 0, r.len), out); if (AP.dir < 0) out.h += Math.PI; return out; }, 5, uturn);
 }
 const quickP = { x: 0, y: 0, h: 0 };
-function apSteer(c, r, h, sample, kmax, uturn) { const v = Math.max(0, S.v); if (r.r3) R3.lane(AP, r); else if (!r.oneway) AP.lt = AP.arrive ? Math.max(r.w / 4, r.w / 2 - 2.1) : r.w / 4; else if (AP.lt > 2 || AP.lt < -3) AP.lt = 1.375; if (AP.lo === null) AP.lo = AP.lt; if (r.r3 && r.oneway) { posOn(r, AP.s, quickP); const at = (S.x - quickP.x) * Math.sin(quickP.h) - (S.y - quickP.y) * Math.cos(quickP.h), k = Math.sign(AP.lo - AP.lt); if (Math.abs(at) < 14 && (at - AP.lt) * k < (AP.lo - AP.lt) * k && Math.abs(AP.lo) > r.w / 2 - .9) AP.lo = (at - AP.lt) * k > 0 ? at : AP.lt; } /* onto a narrower road from an outer lane: the new road comes to the car, so don't hold the old lane's distance from its middle */ AP.lo += clamp(AP.lt - AP.lo, -1.15 / 60, 1.15 / 60) * (r.oneway ? 1 : 30); const lane = AP.lo;
+function apSteer(c, r, h, sample, kmax, uturn) { const v = Math.max(0, S.v); if (r.r3) { R3.lane(AP, r); const q = BORDER && BORDER.window(); if (typeof q === 'number') AP.lt = q; } else if (!r.oneway) AP.lt = AP.arrive ? Math.max(r.w / 4, r.w / 2 - 2.1) : r.w / 4; else if (AP.lt > 2 || AP.lt < -3) AP.lt = 1.375; if (AP.lo === null) AP.lo = AP.lt; if (r.r3 && r.oneway) { posOn(r, AP.s, quickP); const at = (S.x - quickP.x) * Math.sin(quickP.h) - (S.y - quickP.y) * Math.cos(quickP.h), k = Math.sign(AP.lo - AP.lt); if (Math.abs(at) < 14 && (at - AP.lt) * k < (AP.lo - AP.lt) * k && Math.abs(AP.lo) > r.w / 2 - .9) AP.lo = (at - AP.lt) * k > 0 ? at : AP.lt; } /* onto a narrower road from an outer lane: the new road comes to the car, so don't hold the old lane's distance from its middle */ AP.lo += clamp(AP.lt - AP.lo, -1.15 / 60, 1.15 / 60) * (r.oneway ? 1 : 30); const lane = AP.lo;
   const tx = apP.x + Math.sin(h) * lane, ty = apP.y - Math.cos(h) * lane;
   const a0 = Math.atan2(ty - S.y, tx - S.x) - S.h, a = Math.atan2(Math.sin(a0), Math.cos(a0)), dist = Math.max(4, Math.hypot(tx - S.x, ty - S.y));
   // a target behind the car (sin near 0) would give no steer at all: turn fully toward it instead
