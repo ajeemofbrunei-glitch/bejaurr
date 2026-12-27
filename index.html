@@ -669,7 +669,7 @@ window.BEJ_FILES = /*files*/
 "posts/ujong.js":"0d2a80994de4",
 "posts/wharf.js":"db56052d0a13",
 "road-engine.js":"64a2855da930",
-"roads3-game.js":"adf802dae4a7",
+"roads3-game.js":"a55f51910b65",
 "stations-game.js":"12b2a9f4548e",
 "terrain.bin":"6515d36523fd",
 "terrain.json":"94817fbbc9ef",
@@ -1091,6 +1091,12 @@ if (TERR && SEABR.length) { for (const w of roads) if (w.navAp) w.apFree = w.apF
   for (const w of roads) if (w.navAp && w.apFree.some(e => e[2] > 1)) { const st = TERR.step, n = TERR.N, full = (w.rw || RW[w.t]) / 2 + st * .75, out = full + 22, sgs = w.p.slice(1).map((b, k) => ({ ax: w.p[k][0], ay: w.p[k][1], bx: b[0], by: b[1] }));
     for (const t of TERR.map.values()) { const bx0 = TERR.x0 + t.ti * TERR.span, by0 = TERR.y0 + t.tj * TERR.span; if (!w.p.some(q => q[0] > bx0 - out && q[0] < bx0 + TERR.span + out && q[1] > by0 - out && q[1] < by0 + TERR.span + out)) continue;
       for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const x = bx0 + i * st, y = by0 + j * st; let q = null; for (const sg of sgs) { const r = segDist(sg, x, y); if (r.d < out && (!q || r.d < q.d)) q = r; } if (!q) continue; const id = j * n + i; const end = Math.min(...w.apFree.map(e => Math.hypot(q.px - e[0], q.py - e[1]))); /* the end itself stays as the next road has it */ t.g[id] += (refAt(w, q.px, q.py) - t.g[id]) * (1 - smooth01((q.d - full) / 22)) * smooth01(end / 60); } } }
+  // Jalan Kota Batu below the bridge's slip roads: the ground data stands on the treetops of the ridge, so the road climbed 21 m at up to 38%. Lowered to a road's slope, at most 4% up and down from its two ends
+  for (const w of roads) if (!w.r3 && !w.lift && w.t === 'P' && w.name === 'Jalan Kota Batu' && w.p.some(q => Math.hypot(q[0] - NAVB[0].x, q[1] - NAVB[0].y) < 900)) { const st = TERR.step, n = TERR.N, P = []; for (let k = 1; k < w.p.length; k++) { const [ax, ay] = w.p[k - 1], [bx, by] = w.p[k], m = Math.max(1, Math.round(Math.hypot(bx - ax, by - ay) / 10)); for (let i = k === 1 ? 0 : 1; i <= m; i++) P.push([ax + (bx - ax) * i / m, ay + (by - ay) * i / m]); }
+    const z = P.map(q => H(q[0], q[1])), step = (i, j) => .04 * Math.hypot(P[i][0] - P[j][0], P[i][1] - P[j][1]); for (let i = 1; i < P.length; i++) z[i] = Math.min(z[i], z[i - 1] + step(i, i - 1)); for (let i = P.length - 2; i >= 0; i--) z[i] = Math.min(z[i], z[i + 1] + step(i, i + 1));
+    const even = z.map((v, i) => { const r = Math.min(4, i, z.length - 1 - i); let a = 0; for (let k = -r; k <= r; k++) a += z[i + k]; return a / (2 * r + 1); }), full = (w.rw || RW[w.t]) / 2 + st * .75, out = full + 22;
+    for (const t of TERR.map.values()) { const bx0 = TERR.x0 + t.ti * TERR.span, by0 = TERR.y0 + t.tj * TERR.span; if (!P.some(q => q[0] > bx0 - out && q[0] < bx0 + TERR.span + out && q[1] > by0 - out && q[1] < by0 + TERR.span + out)) continue;
+      for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const x = bx0 + i * st, y = by0 + j * st; let d = out, v = 0; P.forEach((q, k) => { const e = Math.hypot(q[0] - x, q[1] - y); if (e < d) { d = e; v = even[k]; } }); const id = j * n + i; if (d < out && t.g[id] > v) t.g[id] += (v - t.g[id]) * (1 - smooth01((d - full) / 22)); } } }
   deckGround = (w, x, y, v) => { const ref = refAt(w, x, y); return smooth01(v / (w.sea ? 3 : 1.2)) * (ref - H(x, y)); }; }
 const densify = (pts, step) => { const out = [pts[0]]; for (let i = 1; i < pts.length; i++) { const [ax, ay] = pts[i - 1], [bx, by] = pts[i], n = Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay) / step)); for (let k = 1; k <= n; k++) out.push([ax + (bx - ax) * k / n, ay + (by - ay) * k / n]); } return out; };
 
