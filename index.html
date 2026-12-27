@@ -1721,16 +1721,18 @@ if (NEARB && NEARB.towns) try { NEARB.towns.draw({ THREE, scene, H, L, texOf, cn
 $('lfill').style.width = '55%'; $('load').textContent = 'Planting the trees…'; await new Promise(r => setTimeout(r, 0));
 // ---------- trees ----------
 const plantMats = [];
+// where the camera stands, for the cards that turn to face it (plants and people). three.js gives its own cameraPosition only to lit materials, so these unlit cards all faced one fixed point far away and looked like thin strips from the side
+const EYE = { value: new THREE.Vector3() };
 const PLANTS = await fetch('assets/trees/manifest.json').then(r => r.ok ? r.json() : null).catch(() => null);
 // a plant picture strip (rendered from a 3D model at 8 angles) shown on a card that turns to face the camera
 function impostor(id, list) {
   const info = PLANTS && PLANTS.plants[id]; if (!info || !list.length) return null;
   const tex = new THREE.TextureLoader().load('assets/trees/' + info.file); tex.encoding = THREE.sRGBEncoding; tex.anisotropy = ANISO;
   const hook = sh => {
-    sh.uniforms.uFrames = { value: info.frames }; sh.uniforms.uSize = { value: new THREE.Vector2(info.w, info.h) };
-    sh.vertexShader = 'uniform float uFrames; uniform vec2 uSize; attribute float iYaw;\n' + sh.vertexShader
+    sh.uniforms.uEye = EYE; sh.uniforms.uFrames = { value: info.frames }; sh.uniforms.uSize = { value: new THREE.Vector2(info.w, info.h) };
+    sh.vertexShader = 'uniform vec3 uEye; uniform float uFrames; uniform vec2 uSize; attribute float iYaw;\n' + sh.vertexShader
       .replace('#include <uv_vertex>', `vec3 ibase = (modelMatrix * instanceMatrix * vec4(0., 0., 0., 1.)).xyz;
-        vec3 tc = cameraPosition - ibase; tc.y = 0.; tc = normalize(tc + vec3(1e-4, 0., 0.));
+        vec3 tc = uEye - ibase; tc.y = 0.; tc = normalize(tc + vec3(1e-4, 0., 0.));
         float icy = cos(iYaw), isy = sin(iYaw);
         float ilx = tc.x * icy - tc.z * isy, ilz = tc.x * isy + tc.z * icy;
         float ifr = floor(mod(atan(ilx, ilz) / 6.2831853 * uFrames + .5, uFrames));
@@ -2746,10 +2748,10 @@ const PEOPLE = await fetch('assets/people/manifest.json').then(r => r.ok ? r.jso
 if (PEOPLE && Object.keys(PEOPLE).length) { const keys = Object.keys(PEOPLE).sort(), M = keys.length, K = Math.ceil(PEDS.length / M), sets = [];
   for (const k of keys) { const info = PEOPLE[k], tex = new THREE.TextureLoader().load('assets/people/' + info.file); tex.encoding = THREE.sRGBEncoding; tex.anisotropy = ANISO;
     const hook = sh => {
-      sh.uniforms.uViews = { value: info.views }; sh.uniforms.uFrames = { value: info.frames }; sh.uniforms.uSize = { value: new THREE.Vector2(info.w, info.h) };
-      sh.vertexShader = 'uniform float uViews; uniform float uFrames; uniform vec2 uSize; attribute float iYaw; attribute float iStep;\n' + sh.vertexShader
+      sh.uniforms.uEye = EYE; sh.uniforms.uViews = { value: info.views }; sh.uniforms.uFrames = { value: info.frames }; sh.uniforms.uSize = { value: new THREE.Vector2(info.w, info.h) };
+      sh.vertexShader = 'uniform vec3 uEye; uniform float uViews; uniform float uFrames; uniform vec2 uSize; attribute float iYaw; attribute float iStep;\n' + sh.vertexShader
         .replace('#include <uv_vertex>', `vec3 ibase = (modelMatrix * instanceMatrix * vec4(0., 0., 0., 1.)).xyz;
-          vec3 tc = cameraPosition - ibase; tc.y = 0.; tc = normalize(tc + vec3(1e-4, 0., 0.));
+          vec3 tc = uEye - ibase; tc.y = 0.; tc = normalize(tc + vec3(1e-4, 0., 0.));
           float icy = cos(iYaw), isy = sin(iYaw);
           float ilx = tc.x * icy - tc.z * isy, ilz = tc.x * isy + tc.z * icy;
           float iv = floor(mod(atan(ilx, ilz) / 6.2831853 * uViews + .5, uViews)), ist = floor(mod(iStep, uFrames));
@@ -4845,7 +4847,7 @@ function frame(now) {
   sunSprite.position.set(camPos.x + sd[0] * 4000, sd[1] * 4000, camPos.z + sd[2] * 4000);
   for (const j of jacks) j.beam.rotation.z = Math.sin(t * j.sp + j.ph) * .26;
   for (const c of clouds.children) { const u = c.userData; if (u.bx === undefined) { u.bx = c.position.x; u.bz = c.position.z; } c.position.x = S.x + ((u.bx + t * 3 - S.x) % 10000 + 15000) % 10000 - 5000; c.position.z = S.y + ((u.bz - S.y) % 9000 + 13500) % 9000 - 4500; }
-  updateGrass(S.x, S.y); updatePlants(camPos.x, camPos.z);
+  EYE.value.copy(camera.position); updateGrass(S.x, S.y); updatePlants(camPos.x, camPos.z);
   if (rain.visible) updateRain(dt, camPos.x, camPos.z, fx * S.v, fy * S.v);
   // engine sound: a simple automatic gearbox drives the pitch
   const v = Math.abs(S.v), gs = c.vmax / 5.5, gear = S.v < -.3 ? 0 : Math.min(6, 1 + Math.floor(v / gs)), manualNow = S.manual && !S.auto, rpm = manualNow ? manualRpm(c, IN.gas || 0) : gear ? 900 + ((v - (gear - 1) * gs) / gs) * 4800 + (gear > 1 ? 1200 : 0) : 900 + v * 300;
