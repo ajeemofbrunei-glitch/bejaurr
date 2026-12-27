@@ -10,6 +10,11 @@ const least = store => KM[store] * 1000 / 28 * .8 * 1000; // ms: the truck does 
 export const dayOf = t => Math.floor((t + 8 * 3600e3) / 864e5), weekday = d => (d + 3) % 7; // day 0, 1 January 1970, was a Thursday; 0 is Monday
 const own = (o, k) => typeof k === 'string' && Object.hasOwn(o, k);
 
+// what other players see of someone's car, in one short text: paint design, plate (1 or 0), number, truck (1 or 0), such as "senja.1.88.0".
+// Only what the player has bought is passed on, whatever a game sends; all: the owner's own phone, which has everything. The truck is let through for everyone, because anybody may be out on a delivery
+export function cleanLook(v, have, all) { const m = /^([a-z]{0,12})\.([01])\.(\d{0,4})\.([01])$/.exec(typeof v === 'string' ? v : ''); if (!m) return ''; const ok = x => own(PRICE, x) && (all || (have || []).includes(x)), skin = m[1] !== 'plate' && ok(m[1]) ? m[1] : '', plate = m[2] === '1' && ok('plate') ? 1 : 0;
+  return skin || plate || m[4] === '1' ? [skin, plate, plate || skin === 'race' ? m[3] : '', m[4]].join('.') : ''; }
+
 export class RewardStore {
   constructor(sql) { this.sql = sql;
     sql.exec('CREATE TABLE IF NOT EXISTS rw (acc TEXT PRIMARY KEY, money INTEGER)');
@@ -23,7 +28,8 @@ export class RewardStore {
   open(acc, day) { const wd = weekday(day), week = this.rows('SELECT store, day FROM rwday WHERE acc = ? AND day >= ? AND day <= ?', acc, day - wd, day), today = week.filter(r => r.day === day).map(r => r.store);
     if (wd < 6) return PLAN[wd].filter(s => !today.includes(s)); return today.length ? [] : Object.keys(PAY).filter(s => !week.some(r => r.store === s)); }
   state(acc, now) { const day = dayOf(now), stores = this.rows('SELECT DISTINCT store FROM rwday WHERE acc = ?', acc).map(r => r.store);
-    return { money: this.money(acc), have: this.rows('SELECT item FROM rwhave WHERE acc = ?', acc).map(r => r.item), stores, truck: stores.length >= Object.keys(PAY).length, day: weekday(day), open: this.open(acc, day), paid: this.rows('SELECT store FROM rwday WHERE acc = ? AND day = ?', acc, day).map(r => r.store), pay: PAY, price: PRICE, plan: PLAN }; }
+    return { money: this.money(acc), have: this.have(acc), stores, truck: stores.length >= Object.keys(PAY).length, day: weekday(day), open: this.open(acc, day), paid: this.rows('SELECT store FROM rwday WHERE acc = ? AND day = ?', acc, day).map(r => r.store), pay: PAY, price: PRICE, plan: PLAN }; }
+  have(acc) { return this.rows('SELECT item FROM rwhave WHERE acc = ?', acc).map(r => r.item); }
   drop(acc) { for (const t of ['rw', 'rwjob', 'rwday', 'rwhave']) this.sql.exec(`DELETE FROM ${t} WHERE acc = ?`, acc); }
   // everything goes over when a player takes a new name, which makes a new account
   move(from, to) { if (from === to || this.rows('SELECT 1 FROM rw WHERE acc = ? UNION SELECT 1 FROM rwhave WHERE acc = ?', to, to).length) return false; this.drop(to); for (const t of ['rw', 'rwjob', 'rwday', 'rwhave']) this.sql.exec(`UPDATE ${t} SET acc = ? WHERE acc = ?`, to, from); return true; }
