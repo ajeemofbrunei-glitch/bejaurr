@@ -5,7 +5,7 @@ Outlines come from OpenStreetMap and Overture Maps, heights from Google Open Bui
 
 | Place | Position (metres east, south) | Based on | Guess |
 |---|---|---|---|
-| The Empire Brunei | 59480, -40150 | Mapped outlines of all wings, heights up to 57 m, cinema, grand hall, country club | Cream and gold wall colours, windows, the glass front on the lagoon side, where the name hangs |
+| The Empire Brunei | 59480, -40150 | Mapped outlines, measured heights; photos on Wikimedia Commons: [from the sea](https://commons.wikimedia.org/wiki/File:The_Empire_Hotel_Brunei.jpg), [glass hall](https://commons.wikimedia.org/wiki/File:The_Empire_Hotel_and_Country_Club.Brunei._(14717102559).jpg), [theatre building](https://commons.wikimedia.org/wiki/File:The_Empire_Brunei_21_December_2024_01.jpg): red hip roofs, wide curved eaves, glass hall with forked column heads, two towers | The open porch at the land entrance and its name, the round hall's roof, windows and balconies of the wings, which wing carries which small roof |
 | Lagoon pool | 59340, -40220 | Shape from the satellite picture | The game's ground falls 14 m there, so the pool is in three steps. The real one is level |
 | Golf course | 58300 to 60300, -39900 to -38700 | Mapped fairways, greens, tees, bunkers and water; 18 holes, Jack Nicklaus | Flags |
 | Royal Brunei Polo & Riding Club | 56720, -37730 | Mapped buildings and three grounds; the club's name from map places | Look of the clubhouse. Lines and goals follow the usual size, 274 by 146 m, and 258 by 137 m on the third ground |

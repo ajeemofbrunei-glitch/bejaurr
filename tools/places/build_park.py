@@ -42,6 +42,12 @@ M = dict(
     porch=dict(x=round(m.centroid.x, 1), y=round(m.centroid.y, 1), a=round(a, 4), w=round(math.dist(u, v), 1), d=round(m.area / math.dist(u, v), 1), wings=entr),
     pool=dict(p=[r1(p) for p in list(find('land_use', 'w732807936').simplify(.5).exterior.coords)[:-1]]),
     pjsc=dict(p=[r1(p) for p in list(pj.exterior.coords)[:-1]]))
+# the garden's iron front fence with its three round pavilions, beside the road to the arch. The pavilions' places are read from a photo of 31 May 2022
+# (Commons, Jerudong Park 04: 55 mm lens, the arch and the first gate give the camera's place); one of them also shows in the height data
+A_, B_ = np.array((57408.6, -36621.)), np.array((57386., -36597.)); C_ = B_ + np.array((-.46, .888)) * 62
+def between(p, q, a, b, n): u = (q - p) / np.linalg.norm(q - p); return [*r1(p + u * a), *r1(q - u * b), n]
+M_ = (A_ + B_) / 2; D_ = B_ + (C_ - B_) * 13.2 / 62
+M['front'] = dict(domes=[[*r1(p), 3.1] for p in (A_, M_, B_)], runs=[between(A_, M_, 3.3, 3.3, 0), between(M_, B_, 3.3, 3.3, 1), between(B_, D_, 3.3, 0, 1), between(D_, C_, 0, 0, 0)])  # last: 1 = a gate
 # parts that stop a car: x, y, width, depth, turn
 S = []
 def solid(x, y, w, d, a, near=.5):
@@ -50,6 +56,8 @@ for t in (0, math.pi / 4): solid(M['arch']['x'], M['arch']['y'], 26, 26, t)
 for g in M['gates']:
     c_, s_ = math.cos(g['a']), math.sin(g['a']); L = g['l']
     for o in (-1, 1): solid(g['x'] + c_ * o * 5.6, g['y'] + s_ * o * 5.6, 4, 10, g['a']); solid(g['x'] + c_ * o * (L / 4 + 3.7), g['y'] + s_ * o * (L / 4 + 3.7), L / 2 - 7.5, 2.6, g['a'])
+for x, y, r in M['front']['domes']: solid(x, y, 4.6, 4.6, 0, 2)
+for x0, y0, x1, y1, n in M['front']['runs']: solid((x0 + x1) / 2, (y0 + y1) / 2, math.dist((x0, y0), (x1, y1)), .5, math.atan2(y1 - y0, x1 - x0), 2)
 g = M['arcade']; solid(g['x'], g['y'], g['l'], 2.4, g['a']); solid(M['clock']['x'], M['clock']['y'], 8, 8, M['clock']['a'])
 F = Polygon(M['fountain']['p']); b = F.minimum_rotated_rectangle; q = list(b.exterior.coords); a = math.atan2(q[1][1] - q[0][1], q[1][0] - q[0][0]); solid(b.centroid.x, b.centroid.y, math.dist(q[0], q[1]) * .9, math.dist(q[1], q[2]) * .8, a)
 for i in range(16): t = (i + .5) / 16 * math.tau; solid(M['amphi']['x'] + 48 * math.cos(t), M['amphi']['y'] + 48 * math.sin(t), 1.6, 1.6, t)
