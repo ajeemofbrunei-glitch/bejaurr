@@ -2,7 +2,7 @@
 
 `houses/<area>.bin` holds the real mapped houses of Brunei's housing areas (STKRJ, RPN, perumahan, perpindahan, private estates) that the game's older building list leaves out. `houses.js` puts them in the game. No road, store, landmark or `data-bn.js` is changed.
 
-- Switch: `HOUSES_ON` in `index.html` (off until the owner's yes). `?houses=1` tries them on one phone, `?houses=off` shows none.
+- Switch: `HOUSES_ON` in `index.html` (on since the owner's yes of 27 December 2026). `?houses=off` shows none.
 - They need the area's download, like the other buildings there, and all the new roads on (they are cut clear of those).
 
 ## Which buildings
