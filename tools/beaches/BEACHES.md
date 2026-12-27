@@ -41,3 +41,4 @@ The 42 access roads (3.6 km) are OpenStreetMap's own shapes, joined at its own p
 | On a road | No building or stall stands on a road |
 | Weight | About 75,000 triangles for all beaches together; at five beaches the picture is within 6% of today's or lighter |
 - Serasa again after the check of 27 December 2026: drove in, parked three times and left with no touch; 61,643 boxes and 15,437 roads with the beaches on, none of the new boxes on a road; 91,010 triangles for all beaches; switched off, still 61,444 boxes and 15,395 roads.
+- Serasa shoreline: near the water the bay is laid again exactly over the corners of ground that stood out of it (they also show in the game without the beaches); sand and bare ground at every beach now lie exactly on the drawn land.

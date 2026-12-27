@@ -152,7 +152,8 @@ for k, q in P.items():
                 if kind in ('hut8',): l = d = min(math.sqrt(l * d), 10.5)
                 items.append([kind, round(x - cx, 1), round(y - cy, 1), round(l, 1), round(d, 1), round(a, 3)]); hit.append([round((x - cx) * 10), round((y - cy) * 10), round(l * 10), round(d * 10), round(a * 1000)])
     # the sand by the water where the game had grass: a band along the game's own water edge, as deep as the satellite picture shows it
-    sea = unary_union([Polygon(w).buffer(0) for w in G['water'] if len(w) > 3 and Polygon(w).intersects(box(*area))]); sand = unary_union([sea.buffer(b[-1]).difference(sea.buffer(-3 if len(b) == 5 else -10)).intersection(box(*b[:4]) if len(b) == 5 else Polygon(b[0])) for b in q.get('sand', [])]) if q.get('sand') else Polygon(); sand = sand.difference(unary_union([road.buffer(.5), pave, pale]))
+    sea = unary_union([Polygon(w).buffer(0) for w in G['water'] if len(w) > 3 and Polygon(w).intersects(box(*area))]); sand = unary_union([sea.buffer(b[-1]).difference(sea.buffer(-3 if len(b) == 5 else -2)).intersection(box(*b[:4]) if len(b) == 5 else Polygon(b[0])) for b in q.get('sand', [])]) if q.get('sand') else Polygon(); sand = sand.difference(unary_union([road.buffer(.5), pave, pale]))
+    wet = sea.intersection(sea.boundary.buffer(48)).intersection(box(*q['wet'])).difference(sand).buffer(-.05) if q.get('wet') else Polygon() # water laid again close to the shore, where corners of the game's own ground stand out of it
     rock = [] # a wall of boulders along the game's own water edge, where a photo shows one
     for c in q.get('rock', []):
         ln = shapely.line_merge(sea.buffer(.9).boundary.intersection(Polygon(c)))
@@ -202,7 +203,7 @@ for k, q in P.items():
                 r0, g0, b0 = m2[:, i, j]
                 if g0 > r0 * 1.12 and g0 > b0 * 1.12 and 180 < g0 < 760 and not no.contains(Point(x, y)): cand.append((min(Point(x, y).distance(t) for t in (pave, pale) if not t.is_empty), x, y))
         tr = [round((v - c0) * 10) for _, x, y in sorted(cand)[:most] for v, c0 in ((x, cx), (y, cy))]
-    OUT[k] = dict(at=at, trees=tr, name=q['name'], pack=q['pack'], c=[cx, cy], r=rad, b=blds, hit=hit, pave=rings(pave), pale=rings(pale), sand=rings(sand), bays=[round((v - (cx if j % 2 == 0 else cy)) * 10) for t in bays for j, v in enumerate(t)], items=items, **({'rock': rock} if rock else {}), **({'tile': q['tile']} if q.get('tile') else {}), **({'mown': q['mown']} if q.get('mown') else {}))
+    OUT[k] = dict(at=at, trees=tr, name=q['name'], pack=q['pack'], c=[cx, cy], r=rad, b=blds, hit=hit, pave=rings(pave), pale=rings(pale), sand=rings(sand), bays=[round((v - (cx if j % 2 == 0 else cy)) * 10) for t in bays for j, v in enumerate(t)], items=items, **({'rock': rock} if rock else {}), **({'wet': rings(wet)} if q.get('wet') else {}), **({'tile': q['tile']} if q.get('tile') else {}), **({'mown': q['mown']} if q.get('mown') else {}))
     REPORT.append((k, 'roads', len(W), 'paved m2', round(pave.area), 'pale m2', round(pale.area), 'sand m2', round(sand.area), 'bays', len(used), 'trees', len(tr) // 2, 'board', at, 'things', len(items), 'buildings', len(blds), 'left out', bad)); print(*REPORT[-1])
 s = "// Brunei's public beaches: car parks, shelters, stalls and buildings. Built by tools/beaches/build_beaches.py; don't edit by hand. Sources, and what is a guess: tools/beaches/BEACHES.md.\n// Outlines: OpenStreetMap contributors (ODbL), Google Open Buildings and Microsoft (by way of Overture Maps). Bare ground: Copernicus Sentinel-2.\nwindow.BEJ_BEACHES = " + json.dumps(OUT, ensure_ascii=False, separators=(',', ':')) + ';\n'
 open(repo + '/data-beaches.js', 'w', encoding='utf-8', newline='\n').write(s); print(len(s), 'bytes')
