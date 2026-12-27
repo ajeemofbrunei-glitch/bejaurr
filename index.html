@@ -676,8 +676,8 @@ window.BEJ_FILES = /*files*/
 "posts/tujoh.js":"27109b9c0725",
 "posts/ujong.js":"0d2a80994de4",
 "posts/wharf.js":"db56052d0a13",
-"road-engine.js":"ddd2ba6c27ab",
-"roads3-game.js":"1d5c8b2c1351",
+"road-engine.js":"cf5ab40d8a20",
+"roads3-game.js":"c1833786dfb3",
 "stations-game.js":"12b2a9f4548e",
 "terrain.bin":"6515d36523fd",
 "terrain.json":"94817fbbc9ef",
@@ -1105,6 +1105,7 @@ if (TERR && SEABR.length) { // under the Temburong Bridge the ground lies low: t
       for (let j = Math.max(0, Math.floor((y0 - by0) / st)); j <= Math.min(n - 1, Math.ceil((y1 - by0) / st)); j++) for (let i = Math.max(0, Math.floor((x0 - bx0) / st)); i <= Math.min(n - 1, Math.ceil((x1 - bx0) / st)); i++) { const x = bx0 + i * st, y = by0 + j * st, id = j * n + i, q = segDist(sg, x, y); if (q.d >= out) continue;
         const wt = (1 - smooth01((q.d - full) / 40)) * smooth01((liftRaw(w, q.px, q.py) - 1) / 4), low = inPoly(x, y, seaPoly) ? -1.2 : .8; if (t.g[id] > low) t.g[id] += (low - t.g[id]) * wt; } } } } }
 const H = (x, y) => TERR ? bilT('g', x, y) : 0;
+if (R3) R3.Hof = H;
 if (TERR && SEABR.length) { for (const w of roads) if (w.navAp) w.apFree = w.apFree.map(e => [e[0], e[1], H(e[0], e[1])]);
   const refAt = (w, x, y) => { let r = 0; for (const e of w.sea ? [] : w.apFree) r += e[2] * (1 - smooth01(Math.hypot(x - e[0], y - e[1]) / 250)); return r; }; // the level a slip road comes down to
   // where a slip road comes down onto rising land, the land under it is evened out to that level, so that it doesn't stand higher than the slip road
@@ -2519,7 +2520,7 @@ function updateTraffic(dt) {
     if (c.hs === null) c.hs = h; let dh = Math.atan2(Math.sin(h - c.hs), Math.cos(h - c.hs)); c.hs += dh * Math.min(1, dt * 4);
     c.x = tp.x + Math.sin(h) * lane; c.y = tp.y - Math.cos(h) * lane; c.h = c.hs; if (c.r.r3) R3.ease(c, dt);
     const far = Math.hypot(c.x - camera.position.x, c.y - camera.position.z) > (MOBILE ? 650 : 1100); c.under = !c.r.oneway && XCUT.length > 0 && nearXcut(c.x, c.y, 16); c.car.grp.visible = !far && !c.under;
-    if (!far) { c.car.grp.position.set(c.x, H(c.x, c.y) + (c.r.r3 ? c.z3 || 0 : liftHere(c.x, c.y, c.h)) + .1, c.y); const sl = c.car.spec.L / 2, fx2 = Math.cos(c.h), fy2 = Math.sin(c.h); c.car.grp.quaternion.setFromEuler(eTmp.set(0, -c.h, Math.atan2(H(c.x + fx2 * sl, c.y + fy2 * sl) - H(c.x - fx2 * sl, c.y - fy2 * sl) + (c.r.r3 ? R3.tilt(c, sl) : 0), c.car.spec.L), 'YZX')); for (const w of c.car.wheels) w.children[0].rotation.z -= c.v * dt / c.car.spec.r; }
+    if (!far) { c.car.grp.position.set(c.x, H(c.x, c.y) + (c.r.r3 ? R3.flat(c.r.r3.way, R3.off(c.r, c.s), c.x, c.y, c.z3 || 0) : liftHere(c.x, c.y, c.h)) + .1, c.y); const sl = c.car.spec.L / 2, fx2 = Math.cos(c.h), fy2 = Math.sin(c.h); c.car.grp.quaternion.setFromEuler(eTmp.set(0, -c.h, Math.atan2(H(c.x + fx2 * sl, c.y + fy2 * sl) - H(c.x - fx2 * sl, c.y - fy2 * sl) + (c.r.r3 ? R3.tilt(c, sl) : 0), c.car.spec.L), 'YZX')); for (const w of c.car.wheels) w.children[0].rotation.z -= c.v * dt / c.car.spec.r; }
   }
 }
 
