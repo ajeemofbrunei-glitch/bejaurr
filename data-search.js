@@ -351,18 +351,18 @@ village|Ujong Kelinik||Sungai Siamas, Brunei-Muara|69976,-30123|74
 village|Ukong||Tutong|32430,-201|231
 village|Wasan||Batang Perhentian, Brunei-Muara|53766,-18654|46
 housing|(Suasa) Higher Point Residential I||Beribi, Brunei-Muara|65734,-31136|11
-housing|Anggerek Desa|perpindahan berakas|Pulaie, Brunei-Muara|69891,-36581|51
+housing|Anggerek Desa|perpindahan berakas|Pulaie, Brunei-Muara|69844,-36562|0
 housing|Armada Executive Housing Rimba Estate||Gadong, Brunei-Muara|63816,-38521|34
 housing|Armada Properties Tungku Estate||Gadong, Brunei-Muara|63638,-36454|21
 housing|Bamboo Garden||Sinarubai, Brunei-Muara|62132,-25836|12
 housing|Bunut Perpindahan||Bunut, Brunei-Muara|63418,-26978|37
 housing|Burong Pingai Berakas|perpindahan berakas|Pangkalan Gadong, Brunei-Muara|67729,-35821|9
-housing|CKC Terrace||Jangsak, Brunei-Muara|62807,-30249|81
+housing|CKC Terrace||Jangsak, Brunei-Muara|62740,-30294|0
 housing|D'Kiarong Villa||Kiarong, Brunei-Muara|66441,-31081|24
 housing|Dataran Jangsak||Jangsak, Brunei-Muara|60731,-30463|27
 housing|Desa Angkasa||Madewa, Brunei-Muara|63885,-27831|20
 housing|Desa Idaman||Kampong Tungkadeh, Brunei-Muara|69748,-33885|8
-housing|Desari Crest Villas||Sungai Akar, Brunei-Muara|71592,-37253|43
+housing|Desari Crest Villas||Sungai Akar, Brunei-Muara|71574,-37214|0
 housing|E1 Housing||Kampong Mumong, Belait|-6955,849|36
 housing|E6 Housing||Panaga, Belait|-4601,291|8
 housing|E7 Housing||Panaga, Belait|-4318,175|26
@@ -372,61 +372,61 @@ housing|F1 Housing||Kampong Mumong, Belait|-6644,1217|11
 housing|F10 Housing||Panaga, Belait|-3097,-38|29
 housing|F13 Housing||Panaga, Belait|-1856,-422|38
 housing|F19 Housing||Seria, Belait|641,-1087|21
-housing|F2 Housing||Kampong Mumong, Belait|-6143,1125|51
+housing|F2 Housing||Kampong Mumong, Belait|-6148,1074|0
 housing|F3 Housing||Kampong Mumong, Belait|-5749,1019|8
 housing|F4 Housing||Panaga, Belait|-5377,909|36
 housing|F5 Housing||Panaga, Belait|-5007,753|6
 housing|F6 Housing||Panaga, Belait|-4620,612|4
 housing|F7 Housing||Panaga, Belait|-4300,464|4
-housing|F8 Housing||Panaga, Belait|-3786,262|64
+housing|F8 Housing||Panaga, Belait|-3725,241|0
 housing|F9 Housing||Panaga, Belait|-3416,143|35
 housing|Fairview Garden||Pangkalan Gadong, Brunei-Muara|67190,-35137|35
 housing|G10 Housing||Panaga, Belait|-2856,349|30
 housing|G15 Housing||Seria, Belait|-927,-171|11
-housing|G17 Housing||Seria, Belait|9,-504|75
-housing|G18 Housing||Seria, Belait|414,-639|84
-housing|G19 Housing||Seria, Belait|818,-775|73
+housing|G17 Housing||Seria, Belait|77,-534|0
+housing|G18 Housing||Seria, Belait|493,-667|0
+housing|G19 Housing||Seria, Belait|748,-754|0
 housing|G3 Housing||Kampong Mumong, Belait|-5835,1363|12
 housing|G4 Housing||Panaga, Belait|-5435,1215|15
 housing|G5 Housing||Panaga, Belait|-5034,1178|0
 housing|G9 Housing||Panaga, Belait|-3215,586|3
 housing|H17 Housing||Seria, Belait|143,-102|2
 housing|H7 Housing||Panaga, Belait|-3838,1479|27
-housing|Haji Abdul Karim Apartment||Kampong Tungkadeh, Brunei-Muara|69055,-32944|48
+housing|Haji Abdul Karim Apartment||Kampong Tungkadeh, Brunei-Muara|69007,-32948|0
 housing|Higher Point Residential III||Lingkungan Diplomatik, Brunei-Muara|72285,-35825|33
 housing|Isah Park||Gadong, Brunei-Muara|62853,-36002|4
 housing|Istana Avenue (X1)||Kampong Mumong, Belait|-7014,1124|6
-housing|Istana Drive (X2)||Kampong Mumong, Belait|-7419,1617|81
+housing|Istana Drive (X2)||Kampong Mumong, Belait|-7445,1540|0
 housing|Istana Garden (Jurassic Park)||Kampong Pandan C, Belait|-7423,886|39
 housing|Istana Grove (Mumong)||Kampong Mumong, Belait|-7015,1305|19
 housing|J 16 Housing Area||Seria, Belait|-272,331|2
-housing|Jangsak Ville||Tanjong Bunut, Brunei-Muara|60868,-31496|88
+housing|Jangsak Ville||Tanjong Bunut, Brunei-Muara|60949,-31528|0
 housing|Jaya Bakti|perpindahan berakas|Pangkalan Gadong, Brunei-Muara|68156,-35815|12
-housing|Jaya Setia|perpindahan berakas|Serusop, Brunei-Muara|68842,-36783|191
+housing|Jaya Setia|perpindahan berakas|Serusop, Brunei-Muara|68972,-36923|0
 housing|Jerudong Valley 6999||Sengkurong B, Brunei-Muara|57326,-33375|1
 housing|JPCC Housing||Jerudong, Brunei-Muara|57637,-37025|12
 housing|Junjongan Villa||Batu Ampar, Brunei-Muara|57371,-19717|23
-housing|Kediaman Polis Kawalan Di Raja Istana Nurul Izzah||Jerudong, Brunei-Muara|56740,-35956|42
-housing|Lanesborough Residences||Madewa, Brunei-Muara|64288,-28356|84
-housing|Lavender Garden||Kiarong, Brunei-Muara|65917,-31787|54
+housing|Kediaman Polis Kawalan Di Raja Istana Nurul Izzah||Jerudong, Brunei-Muara|56740,-35914|0
+housing|Lanesborough Residences||Madewa, Brunei-Muara|64344,-28293|0
+housing|Lavender Garden||Kiarong, Brunei-Muara|65942,-31739|0
 housing|Lugu Cluster Housing Zone B||Lugu, Brunei-Muara|53726,-31895|9
 housing|Oasis Apartment||Kiulap, Brunei-Muara|67371,-32300|31
 housing|One Subok Villas||Subok, Brunei-Muara|72500,-32578|13
 housing|Orang Kaya Besar Imas|perpindahan berakas|Pulaie, Brunei-Muara|70858,-36842|29
 housing|Pancha Delima|perpindahan berakas|Serusop, Brunei-Muara|69994,-37049|28
-housing|Pangsa Mar'azmala||Kianggeh, Brunei-Muara|70188,-31656|60
+housing|Pangsa Mar'azmala||Kianggeh, Brunei-Muara|70211,-31712|0
 housing|Pangsapuri Seri Indera||Beribi, Brunei-Muara|63533,-30387|35
 housing|Pengiran Siraja Muda Delima Satu|perpindahan berakas|Serusop, Brunei-Muara|70333,-37448|18
 housing|Perkhemahan Lumut||Kampong Sungai Tali, Belait|11285,-3792|4
-housing|Perpindahan Mata-Mata||Mata-Mata, Brunei-Muara|62942,-32304|48
+housing|Perpindahan Mata-Mata||Mata-Mata, Brunei-Muara|62911,-32341|0
 housing|Perpindahan Serasa||Serasa, Brunei-Muara|81348,-44009|28
 housing|Perumahan Baitulmal||Selayun, Brunei-Muara|58914,-32465|12
 housing|Perumahan Jabatan Gerakan||Sungai Tilong, Brunei-Muara|73521,-38068|14
 housing|Perumahan Negara Lambak Kanan Kawasan 1||Lambak Kanan, Brunei-Muara|72660,-41114|34
 housing|Perumahan Negara Lambak Kanan Kawasan 2||Lambak Kanan, Brunei-Muara|72045,-42003|7
-housing|Perumahan Negara Lambak Kanan Kawasan 3||Lambak Kanan, Brunei-Muara|71576,-39574|118
-housing|Perumahan Negara Lambak Kanan Kawasan 4||Lambak Kanan, Brunei-Muara|71136,-40235|59
-housing|Perumahan Negara Lambak Kanan Kawasan 5||Lambak Kanan, Brunei-Muara|71220,-41157|48
+housing|Perumahan Negara Lambak Kanan Kawasan 3||Lambak Kanan, Brunei-Muara|71661,-39492|0
+housing|Perumahan Negara Lambak Kanan Kawasan 4||Lambak Kanan, Brunei-Muara|71195,-40239|0
+housing|Perumahan Negara Lambak Kanan Kawasan 5||Lambak Kanan, Brunei-Muara|71232,-41111|0
 housing|Perumahan Negara Lorong Tengah Seria|lorong tengah|Seria, Belait|2216,572|4
 housing|Perumahan Negara Lumut||Kampong Lumut, Belait|14083,-4651|21
 housing|Perumahan Negara Lumut Kawasan 1||Kampong Sungai Taring, Belait|13305,-4455|12
@@ -435,10 +435,10 @@ housing|Perumahan Negara Mentiri|perpindahan mentiri|Mentiri, Brunei-Muara|78703
 housing|Perumahan Negara Mentiri Kawasan A|perpindahan mentiri|Pangkalan Sibabau, Brunei-Muara|79857,-39870|4
 housing|Perumahan Negara Mentiri Kawasan B||Mentiri, Brunei-Muara|78662,-40248|13
 housing|Perumahan Negara Meragang||Kapok, Brunei-Muara|79385,-46767|29
-housing|Perumahan Negara Panchor|mengkubau|Panchor, Brunei-Muara|76508,-41481|184
+housing|Perumahan Negara Panchor|mengkubau|Panchor, Brunei-Muara|76647,-41361|0
 housing|Perumahan Negara Rimba Kawasan 1||Lambak, Brunei-Muara|64510,-39332|25
-housing|Perumahan Negara Rimba Kawasan 2||Lambak, Brunei-Muara|65813,-39105|202
-housing|Perumahan Negara Rimba Kawasan 3||Terunjing, Brunei-Muara|66869,-39584|69
+housing|Perumahan Negara Rimba Kawasan 2||Lambak, Brunei-Muara|66014,-39110|0
+housing|Perumahan Negara Rimba Kawasan 3||Terunjing, Brunei-Muara|66925,-39545|0
 housing|Perumahan Negara Rimba Kawasan 4||Rimba, Brunei-Muara|65871,-38024|0
 housing|Perumahan Negara Rimba Kawasan 5||Lambak, Brunei-Muara|65274,-40300|17
 housing|Perumahan Negara Salar||Salar, Brunei-Muara|77983,-44333|13
@@ -455,7 +455,7 @@ housing|RPN Kampong Pandan A||Kampong Pandan A, Belait|-11185,2488|5
 housing|RPN Kampong Pandan B||Kampong Pandan, Belait|-9755,2510|12
 housing|RPN Kampong Pandan C||Kampong Pandan, Belait|-9167,2488|17
 housing|RPN Lambak Kanan||Manggis, Brunei-Muara|71284,-39289|0
-housing|RPN Rataie|ratai stkrj rataie bangar|Bangar, Temburong|82590,-5883|53
+housing|RPN Rataie|ratai stkrj rataie bangar|Bangar, Temburong|82643,-5882|0
 housing|RPN Rimba||Terunjing, Brunei-Muara|66137,-39595|31
 housing|Salziela Garden||Selayun, Brunei-Muara|59486,-33228|13
 housing|Sanctuary By Stratus||Kiulap, Brunei-Muara|67473,-32430|0
@@ -477,19 +477,19 @@ housing|STKRJ Sungai Buloh||Sungai Buloh, Brunei-Muara|77516,-43153|20
 housing|STKRJ Tanah Jambu|strkj|Salambigar, Brunei-Muara|74401,-43122|24
 housing|STKRJ Telisai||Kampong Telisai, Tutong|26554,-13537|36
 housing|STKRJ Tungku||Katok, Brunei-Muara|64363,-34862|21
-housing|STKRJ Tungku Kawasan 1||Katok, Brunei-Muara|64580,-34720|93
+housing|STKRJ Tungku Kawasan 1||Katok, Brunei-Muara|64544,-34635|0
 housing|STKRJ Tungku Kawasan 2||Tungku, Brunei-Muara|63506,-35767|32
 housing|STKRJ Tungku Kawasan 3||Gadong, Brunei-Muara|62453,-35377|15
 housing|TAMAN BAHAGIA KAMPONG KILANAS||Kilanas, Brunei-Muara|60693,-28965|3
 housing|Taman Metutia||Sengkurong B, Brunei-Muara|57362,-33672|17
 housing|Taman Permata Hijau||Lambak B, Brunei-Muara|70412,-40220|2
-housing|Taman Seri Alam||Beribi, Brunei-Muara|63410,-30696|103
+housing|Taman Seri Alam||Beribi, Brunei-Muara|63327,-30635|0
 housing|Taman Seri Tilong||Sungai Tilong, Brunei-Muara|72690,-39113|0
 housing|Terrazza||Tanjong Bunut, Brunei-Muara|59429,-31952|16
-housing|The Residence||Tanjong Bunut, Brunei-Muara|60342,-30821|70
-housing|Trio||Kianggeh, Brunei-Muara|70235,-31152|87
+housing|The Residence||Tanjong Bunut, Brunei-Muara|60274,-30807|0
+housing|Trio||Kianggeh, Brunei-Muara|70316,-31183|0
 housing|Villa Sta. Maria||Sungai Hanching, Brunei-Muara|72881,-39662|31
-housing|Warisan Salmah Jaya||Serusop, Brunei-Muara|69239,-36915|54
+housing|Warisan Salmah Jaya||Serusop, Brunei-Muara|69185,-36911|0
 housing|YL Garden||Belimbing, Brunei-Muara|73343,-33614|1
 post|Kuala Lurah immigration post|border checkpoint limbang tedungan imigresen|Kuala Lurah, Brunei-Muara|55060,-14990|15
 post|Labu immigration post|border checkpoint lawas imigresen mengkalap|Temburong|101888,-20799|4
