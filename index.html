@@ -635,6 +635,7 @@ window.BEJ_FILES = /*files*/
 "houses/tutong.bin":"fbafdfc064b1",
 "places-coast.js":"206a6c284170",
 "places-game.js":"3ee25bb2035b",
+"places-labu.js":"5d24777198f7",
 "places-park.js":"0edc35e7d2f4",
 "places-town.js":"6bd39500e802",
 "places-towns.js":"81bc27872f23",
@@ -831,6 +832,11 @@ const STATIONS_ON = true;
 let STATIONS = null; // the stations, or null: then every line about them is passed over
 { const ask = new URLSearchParams(location.search).get('stations'); if (NEARB && ask !== 'off' && (STATIONS_ON || ask === 'on')) { const js = u => new Promise((ok, no) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = () => no(new Error(u + ' did not load')); document.head.appendChild(s); });
     try { await Promise.all(['data-stations.js', 'stations-game.js'].map(js)); STATIONS = window.BejStations; } catch (e) { STATIONS = null; console.warn('stations stay off:', e.message); } } }
+// ---------- the Mukim Labu monument in the roundabout after the Temburong Bridge (places-labu.js) ----------
+// ?labu=off leaves it out, for comparing; to take it out for everyone: LABU_ON = false. It stands on the rebuilt roundabout, so it needs the new roads.
+const LABU_ON = true;
+let LABU = null; // the monument, or null: then every line about it is passed over
+if (LABU_ON && R3 && ROADS3.temburong && PK.ok('temburong') && new URLSearchParams(location.search).get('labu') !== 'off') try { await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'places-labu.js'; s.onload = ok; s.onerror = () => no(new Error('places-labu.js did not load')); document.head.appendChild(s); }); LABU = window.BejLabu; } catch (e) { LABU = null; console.warn('the Labu monument stays off:', e.message); }
 // ---------- the real houses of the housing areas (houses.js, houses/<area>.bin): on since the owner's yes of 27 December 2026 ----------
 // ?houses=off shows none, for comparing; to take them out for everyone: HOUSES_ON = false. They are cut clear of the new roads, so they stay out if any of those is switched off. Each needs its area's download, like the other buildings there.
 const HOUSES_ON = true, HOUSES_AREAS = ['seria', 'kb', 'tutong', 'jerudong', 'bandar', 'temburong'];
@@ -1040,7 +1046,8 @@ if (NEARB) NEARB.swap({ boxes, bgrid, segs, segDist, names: NEARB.names }); // t
 if (STATIONS) STATIONS.swap({ boxes, bgrid, places: NEARB });
 const nearBuilding = (x, y, pad) => { for (const b of bgrid.near(x, y)) if (inBox(b, x, y, pad)) return true; return false; };
 const onWater = (x, y) => { if (y < coastY(x) + 8) return true; for (const P of waterPolys) if (x >= P.bb[0] && x <= P.bb[2] && y >= P.bb[1] && y <= P.bb[3] && inPoly(x, y, P)) return true; const r = nearest(wsegs, x, y); return !!(r && r.d < 12); };
-const clearSpot = (x, y, road, bpad) => { if (onWater(x, y) || (NEARB && (NEARB.paved(x, y) || NEARB.park && NEARB.park.keep(x, y)))) return false; const r = nearest(segs, x, y); if (r && r.d < r.s.w / 2 + road) return false; return !nearBuilding(x, y, bpad); };
+const clearSpot = (x, y, road, bpad) => { if (onWater(x, y) || (LABU && LABU.keep(x, y)) || (NEARB && (NEARB.paved(x, y) || NEARB.park && NEARB.park.keep(x, y)))) return false; const r = nearest(segs, x, y); if (r && r.d < r.s.w / 2 + road) return false; return !nearBuilding(x, y, bpad); };
+if (LABU) for (const b of LABU.boxes()) { const r = Math.hypot(b.hw, b.hd); boxes.push(b); bgrid.add(b, b.x - r, b.y - r, b.x + r, b.y + r); } // its wall stops the car
 if (HOUSES) HOUSES.join({ boxes, bgrid, places: NEARB ? NEARB.names.map(k => (window.BEJ_PLACES || {})[k]).filter(Boolean) : [], blocked: (x, y) => onSite(x, y, 6) || onWater(x, y) || !!(NEARB && (NEARB.paved(x, y) || NEARB.park && NEARB.park.keep(x, y))) }); // stores, landmarks and places with their own models keep theirs
 
 $('lfill').style.width = '15%'; $('load').textContent = 'Reading the hills…'; await new Promise(r => setTimeout(r, 0));
@@ -1914,6 +1921,7 @@ const lampHeadMat = new THREE.MeshBasicMaterial({ color: L(0x9a9a92) }), poleGri
 if (STATIONS) STATIONS.draw({ THREE, scene, H, L, texOf, cnv, lampHeadMat });
 if (POSTS) POSTS.draw({ THREE, scene, H, L, texOf, cnv, lampHeadMat, chunks: bldChunks });
 if (BEACH) try { BEACH.draw({ THREE, scene, H, L, chunks: bldChunks, lamp: lampHeadMat, sandTex }); } catch (e) { console.warn('beaches not drawn:', e.message); }
+if (LABU) try { LABU.draw({ THREE, scene, H, L, texOf, cnv, chunks: bldChunks }); } catch (e) { console.warn('the Labu monument is not drawn:', e.message); }
 if (CAMPS) CAMPS.draw({ THREE, scene, H, L, texOf, cnv, chunks: bldChunks, lamp: lampHeadMat, ok: (x, y) => PK.ok(areaOf(x, y)), clear: (x, y, m) => { const r = nearest(segs, x, y); return !(r && r.d < r.s.w / 2 + m) && !nearBuilding(x, y, .5); }, solid: b => { const r = Math.hypot(b.hw, b.hd); boxes.push(b); bgrid.add(b, b.x - r, b.y - r, b.x + r, b.y + r); } });
 const lampGlowMat = new THREE.MeshBasicMaterial({ map: glowTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false });
 {
@@ -3185,6 +3193,8 @@ const BOARD = {}; // where the red name board stands, for the stores that have a
 let route = null, routeDirty = true; document.body.classList.add('ingarage');
 // what's new: newest first; a dot shows on the front page until the latest one has been read
 const NEWS = [
+  { v: '2026-12-27zb', date: '27 Dec 2026, afternoon', title: 'The Labu monument', items: [
+    'The yellow and green flower monument stands in the middle of the roundabout after the Temburong Bridge. It lights up at night.'] },
   { v: '2026-12-27za', date: '27 Dec 2026, afternoon', title: 'The junction after the Temburong Bridge', items: [
     'The junction with Jalan Labu is a proper roundabout now, with one-lane slip roads round it, as on the map.',
     'Jalan Kota Batu no longer climbs a steep hill just before the bridge.',
@@ -4267,7 +4277,7 @@ function applyAtmos() {
   fog.near = w > 1 ? 60 : w ? 200 : 380; fog.far = w > 1 ? 900 : w ? 1800 : 2600;
   const night = t === 2;
   stars.visible = night && !grey; sunSprite.visible = !night && w === 0; clouds.visible = w < 2; cloudMat.emissive.copy(L(night ? 0x0a0e16 : t === 1 ? 0x9a6a5a : grey ? 0x6a7480 : 0x7f8a94));
-  scene.userData.lampGlow.visible = night || (t === 1 && w > 0); lampHeadMat.color.copy(L(night ? 0xffd9a0 : 0x9a9a92)); SIGNS.mats.forEach(m => { m.emissiveIntensity = night ? .1 : .06; }); if (window.BEJ_DOMEM) window.BEJ_DOMEM.emissive.setHex(night ? 0x5a4512 : 0x000000); if (NEARB && NEARB.towns) window.BejTown.night(night); if (NEARB && NEARB.park) NEARB.park.night(night); if (LANDMARK.arch) LANDMARK.arch.emissiveIntensity = night ? .55 : t === 1 ? .15 : 0; if (LANDMARK.base) LANDMARK.base.emissiveIntensity = night ? 2.2 : 0;
+  scene.userData.lampGlow.visible = night || (t === 1 && w > 0); lampHeadMat.color.copy(L(night ? 0xffd9a0 : 0x9a9a92)); SIGNS.mats.forEach(m => { m.emissiveIntensity = night ? .1 : .06; }); if (window.BEJ_DOMEM) window.BEJ_DOMEM.emissive.setHex(night ? 0x5a4512 : 0x000000); if (NEARB && NEARB.towns) window.BejTown.night(night); if (NEARB && NEARB.park) NEARB.park.night(night); if (LABU) LABU.night(night); if (LANDMARK.arch) LANDMARK.arch.emissiveIntensity = night ? .55 : t === 1 ? .15 : 0; if (LANDMARK.base) LANDMARK.base.emissiveIntensity = night ? 2.2 : 0;
   wallMat.emissive.copy(night ? L(0xffd49a) : new THREE.Color(0, 0, 0));
   const lightsOn = S.lights === 1 || (!S.lights && (night || w > 1)); headMat.emissiveIntensity = lightsOn ? 2.2 : .4; headLight.visible = lightsOn; for (const g of headGlows) g.visible = lightsOn; headLight.intensity = night ? 3.2 : 1.5; carFill.intensity = night ? 1.6 : t === 1 ? .5 : 0; $('iLight').classList.toggle('on', lightsOn); $('qLights').setAttribute('aria-pressed', lightsOn);
   for (const m of opticsMats) m.emissiveIntensity = lightsOn ? 1.6 : 0;
