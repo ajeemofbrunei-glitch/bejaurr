@@ -9,7 +9,6 @@ town|Sengkurong||Brunei-Muara|58099,-31218|25
 town|Seria||Belait|1406,-1013|7
 town|Tutong||Tutong|37946,-22299|27
 village|Anduki||Kampong Sungai Bera, Belait|7080,-3282|164
-village|Anggerek Desa||Pancha Delima, Brunei-Muara|69576,-36657|11
 village|Badas||Belait|11513,4957|50
 village|Bakut Berumput||Bakut Pengiran Siraja Muda A, Brunei-Muara|69357,-30921|274
 village|Bakut Pengiran Siraja Muda A||Bakut Berumput, Brunei-Muara|69229,-30872|255
@@ -34,16 +33,12 @@ village|Buang Tekurok||Sungai Asam, Brunei-Muara|68233,-28984|26
 village|Bukit Bendera||Tutong, Tutong|38268,-23121|19
 village|Bukit Beruang||Kampong Bukit Pasir, Tutong|32297,-13617|16
 village|Bukit Kota||Kampong Lamunin, Tutong|45142,-10103|26
-village|Bunut||Bunut Perpindahan, Brunei-Muara|63408,-27762|35
-village|Bunut Perpindahan||Bunut, Brunei-Muara|63329,-27196|37
+village|Bunut||Madewa, Brunei-Muara|63408,-27762|35
 village|Burong Lepas||Sinarubai, Brunei-Muara|60622,-24501|15
-village|Burong Pingai Berakas||Jaya Bakti, Brunei-Muara|67796,-35888|49
 village|Dato Gandi||Sungai Matan, Brunei-Muara|73521,-32050|103
 village|Dermaga Diraja Bandar Seri Begawan||Bandar Seri Begawan, Brunei-Muara|69408,-31155|38
 village|Gadong||Tungku, Brunei-Muara|62902,-35653|87
 village|Jangsak||Kilanas, Brunei-Muara|61973,-30443|21
-village|Jaya Bakti||Burong Pingai Berakas, Brunei-Muara|68152,-35829|2
-village|Jaya Setia||Jaya Bakti, Brunei-Muara|68331,-36275|38
 village|Jerudong||Peninjau, Brunei-Muara|58168,-36802|50
 village|Junjongan||Parit, Brunei-Muara|59045,-21210|200
 village|Kampong Agis-Agis||Kampong Sungai Lalit, Belait|18316,-6904|1
@@ -184,9 +179,7 @@ village|Mentiri||Panchor, Brunei-Muara|78035,-40420|2
 village|Meragang||Sabun, Brunei-Muara|81461,-47733|168
 village|Mulaut||Sengkurong, Brunei-Muara|58816,-29197|10
 village|Negalang Ering||Batu Apoi, Temburong|89604,-13496|169
-village|Orang Kaya Besar Imas||Pengiran Siraja Muda Delima Satu, Brunei-Muara|70831,-36805|35
 village|Panaga||Seria, Belait|-3497,454|2
-village|Pancha Delima||Anggerek Desa, Brunei-Muara|69932,-37144|7
 village|Panchor||Kilugus, Brunei-Muara|66643,-26367|10
 village|Panchor||Mentiri, Brunei-Muara|76714,-40838|7
 village|Panchor Murai||Batong, Brunei-Muara|54716,-21966|5
@@ -199,34 +192,12 @@ village|Pekan Seria Kawasan 1||Seria, Belait|1386,-1131|12
 village|Pekan Seria Kawasan 2||Seria, Belait|2562,-1038|33
 village|Pekilong Muara||Kampong Ayer, Brunei-Muara|69687,-30554|203
 village|Pelambaian||Subok, Brunei-Muara|72669,-31360|102
-village|Pengiran Siraja Muda Delima Satu||Orang Kaya Besar Imas, Brunei-Muara|70757,-37455|20
 village|Pengkalan Batu||Parit, Brunei-Muara|56684,-21494|11
 village|Peninjau||Jerudong, Brunei-Muara|59295,-36974|255
 village|Peramu||Kampong Ayer, Brunei-Muara|69437,-30635|224
-village|Perkhemahan Lumut||Kampong Sungai Tali, Belait|11285,-3792|4
-village|Perpindahan Mata-Mata||Mata-Mata, Brunei-Muara|62941,-32304|47
-village|Perumahan Negara Lambak Kanan Kawasan 1||Lambak Kanan, Brunei-Muara|72660,-41114|34
-village|Perumahan Negara Lambak Kanan Kawasan 2||Lambak Kanan, Brunei-Muara|72049,-41992|7
-village|Perumahan Negara Lambak Kanan Kawasan 3||Lambak Kanan, Brunei-Muara|71575,-39574|119
-village|Perumahan Negara Lambak Kanan Kawasan 4||Lambak Kanan, Brunei-Muara|71135,-40235|60
-village|Perumahan Negara Lambak Kanan Kawasan 5||Lambak Kanan, Brunei-Muara|71246,-41213|25
-village|Perumahan Negara Lorong Tengah||Seria, Belait|2221,602|2
-village|Perumahan Negara Lumut||Kampong Sungai Taring, Belait|13565,-4572|40
-village|Perumahan Negara Lumut Kawasan 1||Kampong Sungai Taring, Belait|13304,-4455|12
-village|Perumahan Negara Lumut Kawasan 2||Kampong Lumut, Belait|14285,-4882|34
-village|Perumahan Negara Mentiri Kawasan B||Mentiri, Brunei-Muara|78661,-40248|14
-village|Perumahan Negara Meragang||Kapok, Brunei-Muara|78824,-46424|72
-village|Perumahan Negara Panchor||Panchor, Brunei-Muara|76507,-41481|185
-village|Perumahan Negara Rimba Kawasan 1||Lambak, Brunei-Muara|64508,-39332|23
-village|Perumahan Negara Rimba Kawasan 2||Lambak, Brunei-Muara|65812,-39096|203
-village|Perumahan Negara Rimba Kawasan 3||Terunjing, Brunei-Muara|66884,-39534|33
-village|Perumahan Negara Rimba Kawasan 4||Rimba, Brunei-Muara|65871,-38024|0
-village|Perumahan Negara Rimba Kawasan 5||Lambak, Brunei-Muara|65274,-40300|17
-village|Perumahan Negara Salar||Salar, Brunei-Muara|77982,-44332|13
-village|Perumahan Negara Tanah Jambu||Salar, Brunei-Muara|77008,-45439|33
 village|Piasau-Piasau||Labu Estate, Temburong|97543,-19941|31
 village|Pintu Malim||Sungai Lampai, Brunei-Muara|70814,-29730|21
-village|Pulaie||Orang Kaya Besar Imas, Brunei-Muara|70772,-35913|217
+village|Pulaie||Lingkungan Diplomatik, Brunei-Muara|70772,-35913|217
 village|Puni||Batang Tuau, Temburong|80919,-10172|10
 village|Pusar Ulak||Kampong Sumbiling Lama, Brunei-Muara|68771,-32295|31
 village|Pusat Bandar||Bandar Seri Begawan, Brunei-Muara|69202,-31561|11
@@ -246,23 +217,13 @@ village|Sengkurong A||Sengkurong, Brunei-Muara|57579,-32099|39
 village|Sengkurong B||Sengkurong A, Brunei-Muara|57903,-33070|48
 village|Serasa||Muara, Brunei-Muara|82226,-45204|27
 village|Serdang||Sungai Matan, Brunei-Muara|74819,-33120|96
-village|Serusop||Pancha Delima, Brunei-Muara|69557,-37757|6
+village|Serusop||Madang, Brunei-Muara|69557,-37757|6
 village|Setia A||Sungai Siamas, Brunei-Muara|69876,-29665|196
 village|Setia B||Tarap Bau, Brunei-Muara|69962,-28810|247
 village|Setia Pahlawan||Kampong Ayer, Brunei-Muara|69590,-30744|321
 village|Sinarubai||Bengkurong, Brunei-Muara|61470,-25721|31
-village|STKRJ Kilugus||Kilugus, Brunei-Muara|65996,-25926|11
-village|STKRJ Lambak Kiri||Lambak, Brunei-Muara|68732,-41910|23
-village|STKRJ Lumapas||Kilugus, Brunei-Muara|66050,-25956|13
-village|STKRJ Mata-Mata Kawasan 1||Jangsak, Brunei-Muara|62270,-32035|15
-village|STKRJ Mata-Mata Kawasan 2||Mata-Mata, Brunei-Muara|62192,-33041|30
-village|STKRJ Mata-Mata Kawasan 3||Jangsak, Brunei-Muara|61796,-32219|22
-village|STKRJ Rimba||Rimba, Brunei-Muara|64380,-36454|28
-village|STKRJ Tungku Kawasan 1||Katok, Brunei-Muara|64581,-34714|87
-village|STKRJ Tungku Kawasan 2||Tungku, Brunei-Muara|63505,-35767|32
-village|STKRJ Tungku Kawasan 3||Gadong, Brunei-Muara|62452,-35377|14
 village|Subok||Pelambaian, Brunei-Muara|71840,-31903|87
-village|Sungai Akar||Orang Kaya Besar Imas, Brunei-Muara|71900,-36836|27
+village|Sungai Akar||Pulaie, Brunei-Muara|71900,-36836|27
 village|Sungai Asam||Lupak Luas, Brunei-Muara|68638,-29393|84
 village|Sungai Belukut||Serdang, Brunei-Muara|75812,-33871|15
 village|Sungai Besar||Pangkalan Sibabau, Brunei-Muara|77524,-36632|3
@@ -291,6 +252,147 @@ village|Tutong Kem||Kampong Tanah Burok, Tutong|38957,-24855|27
 village|Ujong Kelinik||Sungai Siamas, Brunei-Muara|69976,-30123|74
 village|Ukong||Tutong|32430,-201|231
 village|Wasan||Batang Perhentian, Brunei-Muara|53766,-18654|46
+housing|(Suasa) Higher Point Residential I||Beribi, Brunei-Muara|65734,-31136|11
+housing|Anggerek Desa|perpindahan berakas|Pulaie, Brunei-Muara|69891,-36581|51
+housing|Armada Executive Housing Rimba Estate||Gadong, Brunei-Muara|63816,-38521|34
+housing|Armada Properties Tungku Estate||Gadong, Brunei-Muara|63638,-36454|21
+housing|Bamboo Garden||Sinarubai, Brunei-Muara|62132,-25836|12
+housing|Bunut Perpindahan||Bunut, Brunei-Muara|63418,-26978|37
+housing|Burong Pingai Berakas|perpindahan berakas|Pangkalan Gadong, Brunei-Muara|67729,-35821|9
+housing|CKC Terrace||Jangsak, Brunei-Muara|62807,-30249|81
+housing|D'Kiarong Villa||Kiarong, Brunei-Muara|66441,-31081|24
+housing|Dataran Jangsak||Jangsak, Brunei-Muara|60731,-30463|27
+housing|Desa Angkasa||Madewa, Brunei-Muara|63885,-27831|20
+housing|Desa Idaman||Kampong Tungkadeh, Brunei-Muara|69748,-33885|8
+housing|Desari Crest Villas||Sungai Akar, Brunei-Muara|71592,-37253|43
+housing|E1 Housing||Kampong Mumong, Belait|-6955,849|36
+housing|E6 Housing||Panaga, Belait|-4601,291|8
+housing|E7 Housing||Panaga, Belait|-4318,175|26
+housing|E8 Housing||Panaga, Belait|-3886,39|40
+housing|E9 Housing||Panaga, Belait|-3590,-58|0
+housing|F1 Housing||Kampong Mumong, Belait|-6644,1217|11
+housing|F10 Housing||Panaga, Belait|-3097,-38|29
+housing|F13 Housing||Panaga, Belait|-1856,-422|38
+housing|F19 Housing||Seria, Belait|641,-1087|21
+housing|F2 Housing||Kampong Mumong, Belait|-6143,1125|51
+housing|F3 Housing||Kampong Mumong, Belait|-5749,1019|8
+housing|F4 Housing||Panaga, Belait|-5377,909|36
+housing|F5 Housing||Panaga, Belait|-5007,753|6
+housing|F6 Housing||Panaga, Belait|-4620,612|4
+housing|F7 Housing||Panaga, Belait|-4300,464|4
+housing|F8 Housing||Panaga, Belait|-3786,262|64
+housing|F9 Housing||Panaga, Belait|-3416,143|35
+housing|Fairview Garden||Pangkalan Gadong, Brunei-Muara|67190,-35137|35
+housing|G10 Housing||Panaga, Belait|-2856,349|30
+housing|G15 Housing||Seria, Belait|-927,-171|11
+housing|G17 Housing||Seria, Belait|9,-504|75
+housing|G18 Housing||Seria, Belait|414,-639|84
+housing|G19 Housing||Seria, Belait|818,-775|73
+housing|G3 Housing||Kampong Mumong, Belait|-5835,1363|12
+housing|G4 Housing||Panaga, Belait|-5435,1215|15
+housing|G5 Housing||Panaga, Belait|-5034,1178|0
+housing|G9 Housing||Panaga, Belait|-3215,586|3
+housing|H17 Housing||Seria, Belait|143,-102|2
+housing|H7 Housing||Panaga, Belait|-3838,1479|27
+housing|Haji Abdul Karim Apartment||Kampong Tungkadeh, Brunei-Muara|69055,-32944|48
+housing|Higher Point Residential III||Lingkungan Diplomatik, Brunei-Muara|72285,-35825|33
+housing|Isah Park||Gadong, Brunei-Muara|62853,-36002|4
+housing|Istana Avenue (X1)||Kampong Mumong, Belait|-7014,1124|6
+housing|Istana Drive (X2)||Kampong Mumong, Belait|-7419,1617|81
+housing|Istana Garden (Jurassic Park)||Kampong Pandan C, Belait|-7423,886|39
+housing|Istana Grove (Mumong)||Kampong Mumong, Belait|-7015,1305|19
+housing|J 16 Housing Area||Seria, Belait|-272,331|2
+housing|Jangsak Ville||Tanjong Bunut, Brunei-Muara|60868,-31496|88
+housing|Jaya Bakti|perpindahan berakas|Pangkalan Gadong, Brunei-Muara|68156,-35815|12
+housing|Jaya Setia|perpindahan berakas|Serusop, Brunei-Muara|68842,-36783|191
+housing|Jerudong Valley 6999||Sengkurong B, Brunei-Muara|57326,-33375|1
+housing|JPCC Housing||Jerudong, Brunei-Muara|57637,-37025|12
+housing|Junjongan Villa||Batu Ampar, Brunei-Muara|57371,-19717|23
+housing|Kediaman Polis Kawalan Di Raja Istana Nurul Izzah||Jerudong, Brunei-Muara|56740,-35956|42
+housing|Lanesborough Residences||Madewa, Brunei-Muara|64288,-28356|84
+housing|Lavender Garden||Kiarong, Brunei-Muara|65917,-31787|54
+housing|Lugu Cluster Housing Zone B||Lugu, Brunei-Muara|53726,-31895|9
+housing|Oasis Apartment||Kiulap, Brunei-Muara|67371,-32300|31
+housing|One Subok Villas||Subok, Brunei-Muara|72500,-32578|13
+housing|Orang Kaya Besar Imas|perpindahan berakas|Pulaie, Brunei-Muara|70858,-36842|29
+housing|Pancha Delima|perpindahan berakas|Serusop, Brunei-Muara|69994,-37049|28
+housing|Pangsa Mar'azmala||Kianggeh, Brunei-Muara|70188,-31656|60
+housing|Pangsapuri Seri Indera||Beribi, Brunei-Muara|63533,-30387|35
+housing|Pengiran Siraja Muda Delima Satu|perpindahan berakas|Serusop, Brunei-Muara|70333,-37448|18
+housing|Perkhemahan Lumut||Kampong Sungai Tali, Belait|11285,-3792|4
+housing|Perpindahan Mata-Mata||Mata-Mata, Brunei-Muara|62942,-32304|48
+housing|Perpindahan Serasa||Serasa, Brunei-Muara|81348,-44009|28
+housing|Perumahan Baitulmal||Selayun, Brunei-Muara|58914,-32465|12
+housing|Perumahan Jabatan Gerakan||Sungai Tilong, Brunei-Muara|73521,-38068|14
+housing|Perumahan Negara Lambak Kanan Kawasan 1||Lambak Kanan, Brunei-Muara|72660,-41114|34
+housing|Perumahan Negara Lambak Kanan Kawasan 2||Lambak Kanan, Brunei-Muara|72045,-42003|7
+housing|Perumahan Negara Lambak Kanan Kawasan 3||Lambak Kanan, Brunei-Muara|71576,-39574|118
+housing|Perumahan Negara Lambak Kanan Kawasan 4||Lambak Kanan, Brunei-Muara|71136,-40235|59
+housing|Perumahan Negara Lambak Kanan Kawasan 5||Lambak Kanan, Brunei-Muara|71220,-41157|48
+housing|Perumahan Negara Lorong Tengah Seria|lorong tengah|Seria, Belait|2216,572|4
+housing|Perumahan Negara Lumut||Kampong Lumut, Belait|14083,-4651|21
+housing|Perumahan Negara Lumut Kawasan 1||Kampong Sungai Taring, Belait|13305,-4455|12
+housing|Perumahan Negara Lumut Kawasan 2||Kampong Lumut, Belait|14288,-5070|11
+housing|Perumahan Negara Mentiri|perpindahan mentiri|Mentiri, Brunei-Muara|78703,-40442|8
+housing|Perumahan Negara Mentiri Kawasan A|perpindahan mentiri|Pangkalan Sibabau, Brunei-Muara|79857,-39870|4
+housing|Perumahan Negara Mentiri Kawasan B||Mentiri, Brunei-Muara|78662,-40248|13
+housing|Perumahan Negara Meragang||Kapok, Brunei-Muara|79385,-46767|29
+housing|Perumahan Negara Panchor|mengkubau|Panchor, Brunei-Muara|76508,-41481|184
+housing|Perumahan Negara Rimba Kawasan 1||Lambak, Brunei-Muara|64510,-39332|25
+housing|Perumahan Negara Rimba Kawasan 2||Lambak, Brunei-Muara|65813,-39105|202
+housing|Perumahan Negara Rimba Kawasan 3||Terunjing, Brunei-Muara|66869,-39584|69
+housing|Perumahan Negara Rimba Kawasan 4||Rimba, Brunei-Muara|65871,-38024|0
+housing|Perumahan Negara Rimba Kawasan 5||Lambak, Brunei-Muara|65274,-40300|17
+housing|Perumahan Negara Salar||Salar, Brunei-Muara|77983,-44333|13
+housing|Perumahan Negara Tanah Jambu|perpindahan tanah jambu|Salar, Brunei-Muara|77008,-45439|33
+housing|Perumahan Negara Tungku||Gadong, Brunei-Muara|63181,-35753|3
+housing|Rancangan Perumahan Negara Lugu||Lugu, Brunei-Muara|53690,-31881|24
+housing|Riverfront Residences||Kumbang Pasang, Brunei-Muara|67738,-33813|34
+housing|Riverside Residence||Kumbang Pasang, Brunei-Muara|67576,-33541|26
+housing|Rozaivilla||Sungai Hanching, Brunei-Muara|73808,-40105|28
+housing|RPN Bukit Beruang|perpindahan kawasan 1 2 3 4|Bukit Beruang, Tutong|32050,-13500|31
+housing|RPN Kampong Panaga||Panaga, Belait|-4776,1670|1
+housing|RPN Kampong Pandan||Kampong Pandan B, Belait|-9943,2112|25
+housing|RPN Kampong Pandan A||Kampong Pandan A, Belait|-11185,2488|5
+housing|RPN Kampong Pandan B||Kampong Pandan, Belait|-9755,2510|12
+housing|RPN Kampong Pandan C||Kampong Pandan, Belait|-9167,2488|17
+housing|RPN Lambak Kanan||Manggis, Brunei-Muara|71284,-39289|0
+housing|RPN Rataie|ratai stkrj rataie bangar|Bangar, Temburong|82590,-5883|53
+housing|RPN Rimba||Terunjing, Brunei-Muara|66137,-39595|31
+housing|Salziela Garden||Selayun, Brunei-Muara|59486,-33228|13
+housing|Sanctuary By Stratus||Kiulap, Brunei-Muara|67473,-32430|0
+housing|Serambi Heights||Kampong Tungkadeh, Brunei-Muara|68495,-32950|21
+housing|Skim Tanah Kurnia Rakyat Jati Rimba||Rimba, Brunei-Muara|64237,-36636|29
+housing|STKRJ Katok 'A'|stkrj tungku|Gadong, Brunei-Muara|62385,-35422|20
+housing|STKRJ Kilugus||Kilugus, Brunei-Muara|65997,-25926|12
+housing|STKRJ Lambak Kiri||Lambak Kiri, Brunei-Muara|69539,-42350|18
+housing|STKRJ Lorong Tiga Selatan Seria|perpindahan rakyat jati lorong 3 lg3|Kampong Lorong Tiga Selatan, Belait|899,929|1
+housing|STKRJ Lumapas||Kilugus, Brunei-Muara|66052,-25956|15
+housing|STKRJ Mata-Mata|stkrj katok b|Mata-Mata, Brunei-Muara|62002,-32962|5
+housing|STKRJ Mata-Mata Kawasan 1||Jangsak, Brunei-Muara|62271,-32034|14
+housing|STKRJ Mata-Mata Kawasan 2||Mata-Mata, Brunei-Muara|62193,-33041|31
+housing|STKRJ Mata-Mata Kawasan 3||Jangsak, Brunei-Muara|61791,-32244|17
+housing|STKRJ Mumong|mumong a|Kampong Pandan, Belait|-10331,2864|6
+housing|STKRJ Perpindahan Mata-Mata||Mata-Mata, Brunei-Muara|63153,-32033|5
+housing|STKRJ Rimba||Rimba, Brunei-Muara|64380,-36454|28
+housing|STKRJ Sungai Buloh||Sungai Buloh, Brunei-Muara|77516,-43153|20
+housing|STKRJ Tanah Jambu|strkj|Salambigar, Brunei-Muara|74401,-43122|24
+housing|STKRJ Telisai||Kampong Telisai, Tutong|26554,-13537|36
+housing|STKRJ Tungku||Katok, Brunei-Muara|64363,-34862|21
+housing|STKRJ Tungku Kawasan 1||Katok, Brunei-Muara|64580,-34720|93
+housing|STKRJ Tungku Kawasan 2||Tungku, Brunei-Muara|63506,-35767|32
+housing|STKRJ Tungku Kawasan 3||Gadong, Brunei-Muara|62453,-35377|15
+housing|TAMAN BAHAGIA KAMPONG KILANAS||Kilanas, Brunei-Muara|60693,-28965|3
+housing|Taman Metutia||Sengkurong B, Brunei-Muara|57362,-33672|17
+housing|Taman Permata Hijau||Lambak B, Brunei-Muara|70412,-40220|2
+housing|Taman Seri Alam||Beribi, Brunei-Muara|63410,-30696|103
+housing|Taman Seri Tilong||Sungai Tilong, Brunei-Muara|72690,-39113|0
+housing|Terrazza||Tanjong Bunut, Brunei-Muara|59429,-31952|16
+housing|The Residence||Tanjong Bunut, Brunei-Muara|60342,-30821|70
+housing|Trio||Kianggeh, Brunei-Muara|70235,-31152|87
+housing|Villa Sta. Maria||Sungai Hanching, Brunei-Muara|72881,-39662|31
+housing|Warisan Salmah Jaya||Serusop, Brunei-Muara|69239,-36915|54
+housing|YL Garden||Belimbing, Brunei-Muara|73343,-33614|1
 post|Kuala Lurah immigration post|border checkpoint limbang tedungan imigresen|Kuala Lurah, Brunei-Muara|55060,-14990|15
 post|Labu immigration post|border checkpoint lawas imigresen mengkalap|Temburong|101888,-20799|4
 post|Sungai Tujoh immigration post|sg tujuh border checkpoint miri imigresen|Sungai Tujoh, Belait|-26380,2225|17
@@ -318,9 +420,9 @@ sight|Dewan Majlis||Bandar Seri Begawan, Brunei-Muara|69396,-31694|81
 sight|Dinosaur Statue||Jerudong, Brunei-Muara|57504,-36852|62
 sight|Footbridge Across Canal||Kumbang Pasang, Brunei-Muara|67735,-33185|97
 sight|Glass-enclosed Viewing Tower||Lurong Sikuna, Brunei-Muara|69553,-30879|317
-sight|Hassanal Bolkiah National Stadium|stadium negara|Anggerek Desa, Brunei-Muara|69638,-35835|151
+sight|Hassanal Bolkiah National Stadium|stadium negara|Pulaie, Brunei-Muara|69638,-35835|151
 sight|Horse Statue||Jerudong, Brunei-Muara|57441,-36775|73
-sight|Istana Edinburgh||Jaya Bakti, Brunei-Muara|68926,-35356|118
+sight|Istana Edinburgh||Pulaie, Brunei-Muara|68926,-35356|118
 sight|Istana Nurul Iman|palace|Tumasek, Brunei-Muara|66906,-29588|314
 sight|Jerudong Park|playground theme park|Jerudong, Brunei-Muara|57526,-36561|24
 sight|Jerudong Park Bus Stop||Jerudong, Brunei-Muara|57290,-36533|41
@@ -340,7 +442,7 @@ sight|Luagan Lalak North Viewpoint||Belait|17524,9868|218
 sight|Luagan Lalak South Viewpoint||Belait|17469,9959|215
 sight|Lurah Saban||Kampong Panchor Dulit, Tutong|38953,-21509|434
 sight|Mahligai||Kampong Sungai Kedayan B, Brunei-Muara|68954,-31361|80
-sight|Makam Diluba||Bunut Perpindahan, Brunei-Muara|63510,-26740|254
+sight|Makam Diluba||Bunut, Brunei-Muara|63510,-26740|254
 sight|Malay Technology Museum||Pelambaian, Brunei-Muara|72380,-30767|80
 sight|Mandian Waterfall||Sengkurong, Brunei-Muara|61015,-33398|525
 sight|Marak Berapi Waterfall||Tanjong Bunut, Brunei-Muara|61071,-33196|482
@@ -355,10 +457,10 @@ sight|Pantai Peranginan Kg Sungai Liang||Kampong Sungai Liang, Belait|18626,-893
 sight|Park Tribute||Kampong Lumut, Belait|13453,-6240|105
 sight|Poni Divers||Muara, Brunei-Muara|83158,-42836|15
 sight|Pottery House||Kampong Ayer, Brunei-Muara|69553,-30629|202
-sight|Proboscis Monkey Sighting||Bunut Perpindahan, Brunei-Muara|63555,-26870|155
+sight|Proboscis Monkey Sighting||Bunut, Brunei-Muara|63555,-26870|155
 sight|Pulau Bakuku||Kampong Penabai, Tutong|34276,-20137|534
 sight|Raja Ayang Mausoleum||Bandar Seri Begawan, Brunei-Muara|69402,-31528|20
-sight|Royal Brunei Armed Forces Museum||Jaya Bakti, Brunei-Muara|68653,-35640|220
+sight|Royal Brunei Armed Forces Museum||Pulaie, Brunei-Muara|68653,-35640|220
 sight|Royal Brunei Polo & Riding Club|polo club|Jerudong, Brunei-Muara|56711,-37792|24
 sight|Royal Regalia Museum||Bandar Seri Begawan, Brunei-Muara|69206,-31823|46
 sight|Selangan Kaca Waterfall||Tanjong Bunut, Brunei-Muara|60610,-32896|327
@@ -400,7 +502,7 @@ bank|BIBD||Kiulap, Brunei-Muara|67523,-32748|42
 bank|BIBD||Sungai Kedayan, Brunei-Muara|68059,-31335|25
 bank|BIBD||Bandar Seri Begawan, Brunei-Muara|69330,-31359|15
 bank|BIBD||Serusop, Brunei-Muara|69513,-37435|33
-bank|BIBD||Pengiran Siraja Muda Delima Satu, Brunei-Muara|71352,-37848|45
+bank|BIBD||Manggis, Brunei-Muara|71352,-37848|45
 bank|BIBD||Mentiri, Brunei-Muara|78135,-41418|29
 bank|BIBD||Bangar, Temburong|83760,-11451|16
 bank|BIBD At-Tamwil Berhad||Mata-Mata, Brunei-Muara|64812,-32678|29
@@ -410,7 +512,7 @@ bank|HSBC||Kuala Belait, Belait|-13933,2288|23
 bank|Maybank||Seria, Belait|1383,-1021|26
 bank|Maybank||Kiarong, Brunei-Muara|66718,-32598|25
 bank|RHB||Kiarong, Brunei-Muara|66678,-32711|44
-bank|Standard & Chartered||Pengiran Siraja Muda Delima Satu, Brunei-Muara|71391,-37848|46
+bank|Standard & Chartered||Manggis, Brunei-Muara|71391,-37848|46
 bank|Standard Chartered||Kuala Belait, Belait|-13868,2372|11
 bank|Standard Chartered||Seria, Belait|1421,-1053|20
 bank|Standard Chartered||Tanjong Bunut, Brunei-Muara|59862,-31473|30
@@ -453,7 +555,7 @@ fuel|Stesen Minyak Koperasi Usahajaya Pekira Berhad||Jangsak, Brunei-Muara|61057
 fuel|Stesen Minyak Mabohai||Kampong Tungkadeh, Brunei-Muara|69004,-32859|20
 fuel|Stesen Minyak Negalang Maju||Negalang Ering, Temburong|90300,-13777|46
 fuel|Stesen Minyak Penyurat H A Bakar Bin Jambol||Tutong, Tutong|38157,-22156|28
-fuel|Stesen Minyak TAIB Delima||Anggerek Desa, Brunei-Muara|69204,-37046|23
+fuel|Stesen Minyak TAIB Delima||Serusop, Brunei-Muara|69204,-37046|23
 fuel|Stesen Minyak Tanjong Nangka||Tanjong Nangka, Brunei-Muara|57069,-30560|49
 fuel|Stesen Minyak Tasamul||Lumapas, Brunei-Muara|65351,-24031|50
 fuel|Syarikat Amanah Haji Abdullah||Kilanas, Brunei-Muara|60286,-29955|18
@@ -466,14 +568,14 @@ hospital|Ammaan Medical Clinic||Menglait, Brunei-Muara|66419,-33222|63
 hospital|Brunei Neuroscience, Stroke and Rehabilitation Centre||Jerudong, Brunei-Muara|57069,-38180|159
 hospital|C.Y. Lim||Menglait, Brunei-Muara|66607,-33479|15
 hospital|Chua & Arif Specialist Clinic||Pangkalan Gadong, Brunei-Muara|65981,-34468|137
-hospital|Crystal Image Enterprise||Anggerek Desa, Brunei-Muara|69053,-37139|99
+hospital|Crystal Image Enterprise||Serusop, Brunei-Muara|69053,-37139|99
 hospital|D. Lim||Menglait, Brunei-Muara|66373,-33506|16
 hospital|Dr Amir Clinic||Tutong, Tutong|37616,-22121|52
 hospital|E.R. Clinic||Beribi, Brunei-Muara|64420,-31406|40
 hospital|Family First Clinic||Kiarong, Brunei-Muara|65905,-31598|40
 hospital|Gleneagles JPMC||Jerudong, Brunei-Muara|56892,-37979|50
 hospital|Health Promotion Centre||Pulaie, Brunei-Muara|69926,-35052|68
-hospital|Health Screening Centre||Anggerek Desa, Brunei-Muara|69223,-37193|52
+hospital|Health Screening Centre||Serusop, Brunei-Muara|69223,-37193|52
 hospital|Hiland Clinic||Menglait, Brunei-Muara|66928,-33147|59
 hospital|Hiland Clinic||Serusop, Brunei-Muara|69355,-37850|23
 hospital|I Clinic||Tanjong Bunut, Brunei-Muara|59806,-31697|22
@@ -483,17 +585,17 @@ hospital|Kare Medical Clinic||Kiarong, Brunei-Muara|66894,-32158|15
 hospital|Klinik Chung||Menglait, Brunei-Muara|67322,-33921|61
 hospital|Klinik Dr. Amir||Sungai Kedayan, Brunei-Muara|68040,-31279|32
 hospital|Klinik Dr. Amir||Serusop, Brunei-Muara|69587,-37412|55
-hospital|Klinik Kesihatan Jubli Emas||Bunut Perpindahan, Brunei-Muara|62988,-26815|62
+hospital|Klinik Kesihatan Jubli Emas||Bunut, Brunei-Muara|62988,-26815|62
 hospital|klinik lama bukit sawat||Belait|26304,9332|12
 hospital|Klinik Noor Rohaya||Lambak, Brunei-Muara|69699,-40148|16
 hospital|Klinik Perdana Afiat||Sengkurong A, Brunei-Muara|57655,-31771|50
 hospital|Klinik TK Chhan||Kiarong, Brunei-Muara|66962,-32166|69
-hospital|Klinik Yong||Pancha Delima, Brunei-Muara|70017,-37517|31
-hospital|Kosi Clinical Lab Sdn Bhd||Anggerek Desa, Brunei-Muara|69051,-37156|89
+hospital|Klinik Yong||Serusop, Brunei-Muara|70017,-37517|31
+hospital|Kosi Clinical Lab Sdn Bhd||Serusop, Brunei-Muara|69051,-37156|89
 hospital|Lee Clinic & Dispensary||Menglait, Brunei-Muara|66411,-33469|17
 hospital|Lee Clinic & Dispensary||Menglait, Brunei-Muara|66840,-33547|24
 hospital|Lee Clinic & Dispensary||Kiulap, Brunei-Muara|67769,-32565|31
-hospital|Medical Reception Station||Anggerek Desa, Brunei-Muara|69006,-36456|32
+hospital|Medical Reception Station||Serusop, Brunei-Muara|69006,-36456|32
 hospital|Muara Health Centre||Muara, Brunei-Muara|83129,-46916|76
 hospital|National Isolation Centre||Bukit Bendera, Tutong|38352,-23356|81
 hospital|National Isolation Centre Extension||Bukit Bendera, Tutong|38188,-23312|106
@@ -559,7 +661,7 @@ mall|Hock Hua Hin Motor||Kuala Belait, Belait|-13888,2433|74
 mall|Hua Ho||Bebatik, Brunei-Muara|58734,-28082|26
 mall|Hua Ho||Tanjong Bunut, Brunei-Muara|59843,-31413|53
 mall|Hua Ho||Menglait, Brunei-Muara|66987,-33626|23
-mall|Hua Ho||Pancha Delima, Brunei-Muara|69807,-37488|58
+mall|Hua Ho||Serusop, Brunei-Muara|69807,-37488|58
 mall|Hua Ho||Salar, Brunei-Muara|78196,-43386|51
 mall|Hua Ho Department Store||Tutong, Tutong|37550,-22893|80
 mall|Hua Ho Department Store||Kilanas, Brunei-Muara|60659,-28224|62
@@ -567,7 +669,7 @@ mall|Hua Ho Department Store||Pangkalan Gadong, Brunei-Muara|66370,-34296|124
 mall|Hua Ho Department Store||Kiulap, Brunei-Muara|67583,-32791|47
 mall|Hua Ho Department Store||Sungai Orok, Brunei-Muara|74510,-39763|71
 mall|Hua Ho Gadong 2||Menglait, Brunei-Muara|66286,-33500|47
-mall|Hua Ho Manggis Mall||Pengiran Siraja Muda Delima Satu, Brunei-Muara|71371,-37782|85
+mall|Hua Ho Manggis Mall||Manggis, Brunei-Muara|71371,-37782|85
 mall|Hua Ho Sengkurong||Sengkurong, Brunei-Muara|58073,-31262|30
 mall|ISMA CO||Kampong Lumut, Belait|14248,-5930|13
 mall|Ismaco||Kampong Lumut, Belait|13925,-5978|6
@@ -603,7 +705,7 @@ mall|On 4th Floor||Dermaga Diraja Bandar Seri Begawan, Brunei-Muara|69425,-31256
 mall|One Station||Sungai Buloh, Brunei-Muara|78172,-41454|64
 mall|OneCity Shopping Centre||Sungai Orok, Brunei-Muara|74503,-39771|68
 mall|Orbit||Sungai Orok, Brunei-Muara|73998,-40875|23
-mall|Otaku Corner||Anggerek Desa, Brunei-Muara|69068,-37085|89
+mall|Otaku Corner||Serusop, Brunei-Muara|69068,-37085|89
 mall|Pertama Derpartment Store||Tagap, Brunei-Muara|57836,-34812|20
 mall|Pertama Jaya Department Store||Lambak, Brunei-Muara|70347,-39686|37
 mall|Perusahan Nasa||Lambak Kiri, Brunei-Muara|69569,-42893|14
@@ -616,7 +718,7 @@ mall|Seri Asli Sdn Bhd||Tanjong Bunut, Brunei-Muara|60011,-31430|20
 mall|Sherilyn Trading||Kampong Bukit Udal, Tutong|37303,-13736|6
 mall|Sim Kim Huat||Kampong Petani, Tutong|37395,-22160|124
 mall|Sim Kim Huat||Menglait, Brunei-Muara|66577,-33309|22
-mall|Sim Kim Huat Trading Co||Anggerek Desa, Brunei-Muara|69119,-37074|39
+mall|Sim Kim Huat Trading Co||Serusop, Brunei-Muara|69119,-37074|39
 mall|Sim Kim Huat Trading Co Sdn Bhd||Menglait, Brunei-Muara|66430,-33487|43
 mall|Sim Kim Huat Trading Co Sdn Bhd||Sungai Hanching, Brunei-Muara|73236,-40472|173
 mall|Sim Kim Huat Trading Co. Sdn Bhd||Mata-Mata, Brunei-Muara|64544,-32074|50
@@ -658,7 +760,7 @@ mall|Union Square||Salar, Brunei-Muara|78162,-43422|90
 mall|Usaha Tasbih||Kampong Bukit Sibut, Tutong|38016,-17105|23
 mall|Warisan Utamajaya Emporium & Supermarket||Manggis, Brunei-Muara|72139,-38126|27
 mall|Wesmart Mega Store||Rimba, Brunei-Muara|65685,-37665|26
-mall|WW Mart||Anggerek Desa, Brunei-Muara|69134,-36900|38
+mall|WW Mart||Serusop, Brunei-Muara|69134,-36900|38
 mall|YA-NUR - Lumut||Kampong Lumut II, Belait|12288,-5343|11
 mall|YA-NUR MiniMart||Kampong Sungai Taring, Belait|12888,-5600|9
 mall|Ya-Nur Trading Company Sdn Bhd||Bangar, Temburong|85642,-11905|24
@@ -684,7 +786,7 @@ market|Pasar Tani||Selayun, Brunei-Muara|58757,-32177|44
 market|Pasarneka Seria||Seria, Belait|1135,-60|141
 market|Ukong Mamagon||Tutong|36379,-6951|20
 mosque|Al-Muhtadee Billah Mosque||Sungai Kebun, Brunei-Muara|69534,-30389|28
-mosque|Ash-Shaliheen Mosque||Jaya Bakti, Brunei-Muara|68630,-34619|38
+mosque|Ash-Shaliheen Mosque||Kumbang Pasang, Brunei-Muara|68630,-34619|38
 mosque|Balai Ibadat Kampong Mata-Mata||Mata-Mata, Brunei-Muara|64151,-32640|28
 mosque|Balai Ibadat Kampong Sibut||Kampung Sibut, Temburong|87688,-882|22
 mosque|Balai Ibadat Persekutuan Pengakap||Mata-Mata, Brunei-Muara|64786,-32748|30
@@ -732,7 +834,7 @@ mosque|Masjid Kampong Belais||Puni, Temburong|80362,-7462|74
 mosque|Masjid Kampong Belimbing||Sungai Matan, Brunei-Muara|73468,-33209|52
 mosque|Masjid Kampong Bengkurong||Bengkurong, Brunei-Muara|61417,-26807|37
 mosque|Masjid Kampong Beribi||Beribi, Brunei-Muara|64710,-31260|44
-mosque|Masjid Kampong Bunut||Bunut Perpindahan, Brunei-Muara|63139,-27381|40
+mosque|Masjid Kampong Bunut||Bunut, Brunei-Muara|63139,-27381|40
 mosque|Masjid Kampong Kasat||Kasat, Brunei-Muara|69935,-24129|25
 mosque|Masjid Kampong Kilanas||Kilanas, Brunei-Muara|60512,-29335|40
 mosque|Masjid Kampong Lamunin||Bukit Kota, Tutong|45034,-9710|12
@@ -756,7 +858,7 @@ mosque|Masjid Pengiran Muda Abdul Mateen||Mulaut, Brunei-Muara|58561,-28621|95
 mosque|Masjid Perpindahan Lambak Kanan||Lambak Kanan, Brunei-Muara|72020,-40477|90
 mosque|Masjid Rancangan Perumahan Negara Kampung Rataie||Bangar, Temburong|82590,-5883|53
 mosque|Masjid Rancangan Perumahan Negara Kg Perpindahan Serasa||Serasa, Brunei-Muara|81529,-44011|53
-mosque|Masjid Sufri Bolkiah||Jaya Setia, Brunei-Muara|68172,-36112|51
+mosque|Masjid Sufri Bolkiah||Pangkalan Gadong, Brunei-Muara|68172,-36112|51
 mosque|Masjid Sultan Sharif Ali||Sengkurong, Brunei-Muara|58200,-31331|41
 mosque|Masjid Utama Mohammad Salleh||Bangar, Temburong|83585,-11352|98
 mosque|Masjid Yayasan Sultan Haji Hassanal Bolkiah||Bolkiah A, Brunei-Muara|70789,-27400|129
@@ -811,17 +913,17 @@ park|Meragang Beach|pantai|Meragang, Brunei-Muara|80400,-48135|124
 park|Merce Snooker Cafe||Kiulap, Brunei-Muara|67688,-32716|73
 park|Muara Beach|pantai|Muara, Brunei-Muara|84559,-47872|209
 park|Multipurpose Hall, Hassanal Bolkiah National Sports Complex||Pulaie, Brunei-Muara|70006,-35790|58
-park|National Swimming Pool, Hassanal Bolkiah National Sports Complex||Anggerek Desa, Brunei-Muara|69877,-35922|66
+park|National Swimming Pool, Hassanal Bolkiah National Sports Complex||Pulaie, Brunei-Muara|69877,-35922|66
 park|OGDC Park||Seria, Belait|1176,-1377|98
-park|Padang Dan Belapan||Anggerek Desa, Brunei-Muara|69911,-36072|102
+park|Padang Dan Belapan||Pulaie, Brunei-Muara|69911,-36072|102
 park|Padang Kompleks Dewan Kemasyarakatan Tutong||Bukit Bendera, Tutong|38186,-23027|74
 park|Panaga Golf Club||Kampong Mumong, Belait|-6036,589|205
-park|Peak Sports Hub||Anggerek Desa, Brunei-Muara|68895,-36811|136
+park|Peak Sports Hub||Serusop, Brunei-Muara|68895,-36811|136
 park|Peliunan Park||Batu Apoi, Temburong|87267,-12531|30
 park|Penabai Beach|pantai|Kampong Penabai, Tutong|34350,-21365|40
 park|Persiaran Damuan||Telanai, Brunei-Muara|65803,-29155|5
 park|Rimba Park||Lambak, Brunei-Muara|65757,-38635|76
-park|Royal Brunei Recreation Club||Jaya Setia, Brunei-Muara|67905,-36786|87
+park|Royal Brunei Recreation Club||Serusop, Brunei-Muara|67905,-36786|87
 park|Salar Industrial Park||Salar, Brunei-Muara|78941,-43608|51
 park|Serasa Beach|pantai|Muara, Brunei-Muara|83100,-43000|32
 park|Seria Arca||Seria, Belait|-14,-1241|74
@@ -854,7 +956,7 @@ park|Turf Field||Kampong Pandan, Belait|-9199,1751|27
 park|Tutong Aquatic Centre||Tutong, Tutong|37787,-23086|53
 park|Tutong Sports Complex||Bukit Bendera, Tutong|37894,-23024|54
 park|University Sport Complex||Lambak, Brunei-Muara|63317,-40922|224
-park|Youth Park||Anggerek Desa, Brunei-Muara|69353,-35723|75
+park|Youth Park||Pulaie, Brunei-Muara|69353,-35723|75
 public|Attorney General Chambers||Sungai Kedayan, Brunei-Muara|68381,-31577|35
 public|Balai Bomba Bangar||Bangar, Temburong|83722,-11612|14
 public|Balai Bomba Beribi||Beribi, Brunei-Muara|65226,-31773|38
@@ -869,11 +971,11 @@ public|Balai Raya Kampong Sungai Liang||Kampong Sungai Liang, Belait|19776,-8002
 public|Bandar Seri Begawan Fire Station||Kampong Sumbiling Lama, Brunei-Muara|68751,-31931|33
 public|Bandar Seri Begawan Library||Pusat Bandar, Brunei-Muara|69127,-31573|23
 public|Bangunan Mahkamah-Mahkamah Daerah Tutong||Bukit Bendera, Tutong|37713,-23282|103
-public|Berakas Fire station||Jaya Bakti, Brunei-Muara|68243,-35398|47
+public|Berakas Fire station||Pangkalan Gadong, Brunei-Muara|68243,-35398|47
 public|BFPO 11 Post Office||Seria, Belait|-476,278|49
 public|Bomba Shell||Panaga, Belait|-1765,-75|31
 public|BRIDEX International Conference Centre||Jerudong, Brunei-Muara|57374,-38132|117
-public|Brunei Fire and Rescue Department Headquater||Jaya Bakti, Brunei-Muara|68128,-35284|21
+public|Brunei Fire and Rescue Department Headquater||Pangkalan Gadong, Brunei-Muara|68128,-35284|21
 public|Bunut Post Office||Bunut, Brunei-Muara|63617,-27631|61
 public|Central Police Station||Bandar Seri Begawan, Brunei-Muara|69029,-31681|62
 public|Chit Chat Community Centre||Seria, Belait|-472,274|51
@@ -913,7 +1015,7 @@ public|Limau Manis Post Office||Batang Perhentian, Brunei-Muara|55199,-18159|29
 public|Lumapas Post Office||Kilugus, Brunei-Muara|66452,-24976|37
 public|Lumut Post Office||Kampong Lumut Tersusun, Belait|15992,-5762|58
 public|Magistrate Court||Sungai Kedayan, Brunei-Muara|68425,-31494|47
-public|Mail Processing Centre||Burong Pingai Berakas, Brunei-Muara|67654,-35561|90
+public|Mail Processing Centre||Pangkalan Gadong, Brunei-Muara|67654,-35561|90
 public|Mentiri Fire Station||Mentiri, Brunei-Muara|79452,-40651|45
 public|Muara Fire Station||Muara, Brunei-Muara|83014,-46765|35
 public|Muara Library||Muara, Brunei-Muara|83088,-46823|39
@@ -924,7 +1026,7 @@ public|Pejabat Pos Gadong||Menglait, Brunei-Muara|67170,-33790|33
 public|Pejabat Pos Lamunin||Kampong Lamunin, Tutong|44306,-8693|25
 public|Pejabat Pos Seri Kompleks||Parit, Brunei-Muara|67929,-31337|49
 public|Pelancaran Fire Station||Kampong Sumbiling Lama, Brunei-Muara|68660,-31886|26
-public|Perkhidmatan Mel Ekspress||Burong Pingai Berakas, Brunei-Muara|67693,-35561|66
+public|Perkhidmatan Mel Ekspress||Pangkalan Gadong, Brunei-Muara|67693,-35561|66
 public|Perpustakaan Sengkurong||Sengkurong, Brunei-Muara|57663,-31003|72
 public|Pondok Polis Pos Taman||Bandar Seri Begawan, Brunei-Muara|69364,-31393|11
 public|Pos Kawalan Polis Negara Brunei Darussalam||Sungai Tujoh, Belait|-26691,2097|13
@@ -958,7 +1060,7 @@ public|Tutong Fire Station||Tutong, Tutong|37572,-21931|30
 public|Tutong Municipal Department||Tutong, Tutong|37931,-22304|36
 public|Tutong Police Station||Tutong, Tutong|37476,-21859|35
 public|Tutong Post Office||Tutong, Tutong|37895,-22247|21
-public|Unit Operasi Wanita||Jaya Bakti, Brunei-Muara|68258,-35432|42
+public|Unit Operasi Wanita||Pangkalan Gadong, Brunei-Muara|68258,-35432|42
 public|Youth Centre||Bandar Seri Begawan, Brunei-Muara|69519,-31818|43
 school|A-Plus Tutorial||Menglait, Brunei-Muara|66672,-33694|41
 school|Al-Adnin Daycare||Lambak, Brunei-Muara|69665,-40256|12
@@ -984,7 +1086,7 @@ school|Chung Ching Middle School||Seria, Belait|1989,-394|92
 school|Chung Hwa Labi School||Labi, Belait|16450,22188|18
 school|Chung Hwa Middle School||Kuala Belait, Belait|-13827,2562|74
 school|Chung Hwa School||Kampong Petani, Tutong|37396,-22001|28
-school|Cosmopolitan College Of Commerce & Technology Sdn Bhd||Anggerek Desa, Brunei-Muara|69013,-37144|72
+school|Cosmopolitan College Of Commerce & Technology Sdn Bhd||Serusop, Brunei-Muara|69013,-37144|72
 school|Danau Primary School||Kampong Danau, Tutong|30070,-17623|70
 school|Dato Basir Primary School||Lambak Kanan, Brunei-Muara|72696,-42200|105
 school|Datu Ratna Haji Muhammad Jaafar Primary School||Kiarong, Brunei-Muara|66164,-31791|81
@@ -1006,7 +1108,7 @@ school|Institute of Brunei Technical Education Mechanical Campus||Gadong, Brunei
 school|Institute of Brunei Technical Education Nakhoda Ragam Campus||Lambak Kanan, Brunei-Muara|73311,-43084|254
 school|Institute of Brunei Technical Education Sultan Bolkiah Campus||Kampong Lorong Tiga Selatan, Belait|418,635|68
 school|Institute of Brunei Technical Education Sultan Saiful Rijal Campus||Serusop, Brunei-Muara|69093,-37558|80
-school|Institute of Brunei Technical Education Sultan Saiful Rijal Campus||Pengiran Siraja Muda Delima Satu, Brunei-Muara|70506,-37800|115
+school|Institute of Brunei Technical Education Sultan Saiful Rijal Campus||Madang, Brunei-Muara|70506,-37800|115
 school|International Graduate Studies College||Kiulap, Brunei-Muara|67516,-32818|105
 school|International School Brunei||Sungai Orok, Brunei-Muara|74728,-39517|155
 school|ISB Centre for Inclusive Learning||Panaga, Belait|-5172,627|25
@@ -1100,17 +1202,17 @@ school|Sekolah Menengah Sayyidina Husain||Sengkurong A, Brunei-Muara|57130,-3235
 school|Sekolah Nusa Laila Puteri||Tanjong Bunut, Brunei-Muara|60390,-31060|33
 school|Sekolah Persediaan Arab Temburong||Bangar, Temburong|83335,-11462|91
 school|Sekolah Pusat Tingkatan Enam Belait||Kampong Mumong, Belait|-6853,2544|121
-school|Sekolah Rendah Amar Pahlawan||Jaya Setia, Brunei-Muara|68288,-36199|41
+school|Sekolah Rendah Amar Pahlawan||Serusop, Brunei-Muara|68288,-36199|41
 school|Sekolah Rendah Amo||Kampung Sibut, Temburong|87535,-1908|28
-school|Sekolah Rendah Anggerek Desa||Anggerek Desa, Brunei-Muara|69446,-36996|57
+school|Sekolah Rendah Anggerek Desa||Serusop, Brunei-Muara|69446,-36996|57
 school|Sekolah Rendah Awang Haji Muhammad Yusof||Katimahar, Brunei-Muara|54967,-29033|87
 school|Sekolah Rendah Batang Mitus||Kampong Batang Mitus, Tutong|48978,-16542|38
 school|Sekolah Rendah Bebuloh||Bebuloh, Brunei-Muara|52327,-15251|72
-school|Sekolah Rendah Bendahara Sakam Bunut||Bunut Perpindahan, Brunei-Muara|63318,-27477|40
+school|Sekolah Rendah Bendahara Sakam Bunut||Bunut, Brunei-Muara|63318,-27477|40
 school|Sekolah Rendah Dato Marsal||Lambak, Brunei-Muara|71006,-39378|99
 school|Sekolah Rendah Dato Othman||Lambak Kiri, Brunei-Muara|69186,-42024|67
 school|Sekolah Rendah Datu Mahawangsa Lambak||Lambak, Brunei-Muara|69862,-40197|75
-school|Sekolah Rendah Delima Satu||Pengiran Siraja Muda Delima Satu, Brunei-Muara|70987,-37883|83
+school|Sekolah Rendah Delima Satu||Madang, Brunei-Muara|70987,-37883|83
 school|Sekolah Rendah Haji Tarif||Kampong Tamoi Tengah, Brunei-Muara|68196,-30422|316
 school|Sekolah Rendah Katok 'B'||Mata-Mata, Brunei-Muara|62295,-32786|89
 school|Sekolah Rendah Kiudang||Kampong Kiudang, Tutong|46577,-15430|82
@@ -1130,7 +1232,7 @@ school|Sekolah Rendah Semabat||Temburong|83952,4124|65
 school|Sekolah Rendah Sultan Abdul Bubin||Sungai Besar, Brunei-Muara|77939,-37493|61
 school|Sekolah Rendah Sultan Hassan||Bangar, Temburong|83554,-11523|44
 school|Sekolah Sinaran Mas||Kiarong, Brunei-Muara|66505,-32362|15
-school|Sekolah Tadika Jaya Datin Hajah Malai Rogayah||Jaya Bakti, Brunei-Muara|68258,-35892|45
+school|Sekolah Tadika Jaya Datin Hajah Malai Rogayah||Pangkalan Gadong, Brunei-Muara|68258,-35892|45
 school|Sekolah Tinggi Perempuan Raja Isteri||Kampong Tungkadeh, Brunei-Muara|68699,-32857|76
 school|Sekolah Tuisyen Imtiaz||Berakas B, Brunei-Muara|72974,-39222|88
 school|Sekolah Tunas Jaya PGGMB||Lambak, Brunei-Muara|69756,-40261|40
@@ -1141,7 +1243,7 @@ school|Sekolah Ugama Kupang||Kampong Ikas, Tutong|53189,-26782|46
 school|Sekolah Ugama Masin||Masin, Brunei-Muara|58558,-24986|64
 school|Sekolah Ugama Pengiran Al-Muhtadee Billah||Kampong Lurong Dalam, Brunei-Muara|68813,-30434|419
 school|Sekolah Ugama Pengiran Anak Puteri Amal Umi Kalthum Al-Islam||Mulaut, Brunei-Muara|58584,-29879|40
-school|Sekolah Ugama Pengiran Anak Puteri Hafizah Sururul Bolkiah||Jaya Setia, Brunei-Muara|68928,-36527|48
+school|Sekolah Ugama Pengiran Anak Puteri Hafizah Sururul Bolkiah||Serusop, Brunei-Muara|68928,-36527|48
 school|Sekolah Ugama Pengiran Anak Puteri Majeedah Nuurul Bulqiah||Tasek Meradun, Brunei-Muara|60915,-28129|42
 school|Sekolah Ugama Pengiran Anak Puteri Mutawakillah Hayatul Bolkiah||Serusop, Brunei-Muara|69409,-37582|75
 school|Sekolah Ugama Pengiran Muda Abdul Azim||Sabun, Brunei-Muara|82020,-46349|40
