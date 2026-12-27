@@ -696,7 +696,7 @@ window.BEJ_FILES = /*files*/
 "places-depot.js":"19b639c1ad96",
 "places-game.js":"0f9f5541dfcc",
 "places-icons.js":"be9a21d85402",
-"places-istana.js":"767126b32eb9",
+"places-istana.js":"e38586773d2a",
 "places-labu.js":"5d24777198f7",
 "places-park.js":"0edc35e7d2f4",
 "places-stadium.js":"e1b4cd313aa6",
@@ -1168,6 +1168,7 @@ for (const [k, name, x, y] of MCD) { if (x < WB.x0 || x > WB.x1 - 300 || y < WB.
     for (const o of [...bgrid.near(bx, by, 1)]) if (inBox(o, bx, by, hw + 2)) o.drop2 = true;
     boxes.push(b); const rr = Math.hypot(b.w, b.d) / 2; bgrid.add(b, bx - rr, by - rr, bx + rr, by + rr); }
   b.mcd = name; MCDB.push(b); }
+for (const o of boxes) if (STAD && STAD.keep(o.x, o.y) || ISTA && ISTA.keep(o.x, o.y) || ICON && ICON.keep(o.x, o.y)) o.drop2 = true; // plain boxes give way to the landmarks drawn by their own look
 { const kept = boxes.filter(b => !b.drop2); if (kept.length < boxes.length) { boxes.length = 0; boxes.push(...kept); bgrid.m.clear(); for (const b of boxes) { const r = Math.hypot(b.w, b.d) / 2; bgrid.add(b, b.x - r, b.y - r, b.x + r, b.y + r); } } }
 // Bandar's two great mosques get their own models; the plain map blocks on their sites are not drawn (they still stop the car)
 const BIGM = [['omar', 68984, -31450, 60], ['jame', 67066, -32396, 70], ['supa', -3380, 503, 50], ['pandan', -9438, 2067, 45], ['regalia', 69206, -31823, 45], ['secretariat', 69265, -31584, 45], ['clock', 69346, -31551, 6]].filter(([k, x, y]) => PK.ok(areaOf(x, y)) && (BANDAR_V2 || !['regalia', 'secretariat', 'clock'].includes(k)) && !(NEARB && NEARB.town && !['jame', 'supa', 'pandan'].includes(k))).map(([k, x, y, r]) => { let main = null;
