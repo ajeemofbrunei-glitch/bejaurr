@@ -44,6 +44,9 @@
       for (const w of f.ways) if (!W.has(w.id)) W.set(w.id, { ...w, level: levelOf(w) });
       for (const r of f.rules) if (!R.has(r.id)) R.set(r.id, r);
     }
+    // small moves where the map draws two roads closer together than they are wide, and names that short pieces lack (data-nudge.js)
+    const G = globalThis; if (G.BEJ_NUDGE) { let id = 0; for (const q of G.BEJ_NUDGE.split(' ')) { const [a, dx, dy] = q.split(','), p = N.get(id += n36(a)); if (p) { p.x += dx / 10; p.y += dy / 10; } } G.BEJ_NUDGE = null; }
+    for (const k in G.BEJ_ROADFIX || {}) { const w = W.get(+k), f = G.BEJ_ROADFIX[k]; if (w) { w.name = w.name || f[0]; w.cls = f[1] || w.cls; } }
     for (const w of W.values()) w.nodes.forEach((n, k) => N.get(n).ways.push({ way: w.id, at: k }));
     // a point is a joint when a road ends there or when it carries more than one road (or one road twice)
     const joint = n => n.ways.length > 1 || n.ways.some(q => { const w = W.get(q.way); return q.at === 0 || q.at === w.nodes.length - 1; });
