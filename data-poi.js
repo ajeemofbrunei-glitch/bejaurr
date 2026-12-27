@@ -94,6 +94,7 @@ fuel|Tumasek Petrol Station|67336,-30706
 hospital|A. Latip Clinic|78057,-38761
 hospital|Accident and Emergency Department|-13050,2354
 hospital|Ammaan Medical Clinic|66419,-33222
+hospital|Belait District Health Office|-11689,2621
 hospital|Brunei Neuroscience, Stroke and Rehabilitation Centre|57069,-38180
 hospital|C.Y. Lim|66607,-33479
 hospital|Chua & Arif Specialist Clinic|65981,-34468
@@ -132,6 +133,7 @@ hospital|Out Patient Department|-13104,2341
 hospital|Panaga Health Clinic|-1532,-563
 hospital|Pengiran Anak Puteri Hajah Muta-Wakkilah Hayatul Bolkiah Health Centre|65357,-36117
 hospital|Pengiran Isteri Hajah Mariam Hospital|84288,-11706
+hospital|Pengiran Muda Mahkota Pengiran Muda Haji Al-Muhtadee Billah Hospital|38378,-23450
 hospital|Pengkalan Batu Health Centre|55341,-18382
 hospital|Phlebotomy|-13134,2366
 hospital|Physician's Clinic|-13097,2416
@@ -141,11 +143,13 @@ hospital|Pusat Kesihatan Jubli Perak Sengkurong|58580,-31686
 hospital|Pusat Kesihatan Pengiran Anak Puteri Hajah Rashidah|68651,-30010
 hospital|Pusat Kesihatan Sungai Kelugos|50250,-22442
 hospital|Pusat Kesihatan Sungai Liang|19683,-7962
+hospital|Pusat Pemeriksaan Kesihatan|69221,-37197
 hospital|Raja Isteri Pengiran Anak Saleha Hospital|68230,-31867
 hospital|Rayyan Baharin Clinic|73350,-40388
 hospital|Rimba Dialysis Centre|65338,-35980
 hospital|Riverview Medical Clinic|66342,-34910
 hospital|Sekolah Ugama Tumpuan Telisai|26909,-14715
+hospital|Seria Health Centre|2091,-677
 hospital|Sg Besar Clinic|78003,-37906
 hospital|Sing Clinic|1305,-991
 hospital|Sing Clinic|67342,-33598
@@ -320,6 +324,8 @@ market|night market|66772,-33118
 mosque|Al-Muhtadee Billah Mosque|69534,-30389
 mosque|Ash-Shaliheen Mosque|68630,-34619
 mosque|Balai Ibadat Kampong Mata-Mata|64151,-32640
+mosque|Balai Ibadat Kampong Merangking|28906,9115
+mosque|Balai Ibadat Kampong Peramu|69348,-30626
 mosque|Balai Ibadat Kampong Sibut|87688,-882
 mosque|Balai Ibadat Persekutuan Pengakap|64786,-32748
 mosque|Balai Ibadat Perumahan Baitul Mal|58920,-32462
@@ -355,6 +361,7 @@ mosque|Kampong Sungai Hanching Mosque|73119,-39782
 mosque|Kampong Tanah Jambu Mosque|76110,-43324
 mosque|Liang River Village Mosque|19812,-8044
 mosque|Masjid Al-Ameerah Al-Hajjah Maryam|58281,-36946
+mosque|Masjid Ar-Rahim|45488,-24753
 mosque|Masjid Ar-Rahman|59510,-31811
 mosque|Masjid As-Salaam|59567,-22730
 mosque|Masjid Haji Abdul Azim|45359,-23331
@@ -366,17 +373,22 @@ mosque|Masjid Kampong Belais|80362,-7462
 mosque|Masjid Kampong Belimbing|73468,-33209
 mosque|Masjid Kampong Bengkurong|61417,-26807
 mosque|Masjid Kampong Beribi|64710,-31260
+mosque|Masjid Kampong Birau|48725,-19694
+mosque|Masjid Kampong Bukit Sawat|25771,8993
 mosque|Masjid Kampong Bunut|63139,-27381
 mosque|Masjid Kampong Kasat|69935,-24129
 mosque|Masjid Kampong Kilanas|60512,-29335
+mosque|Masjid Kampong Labi|16382,20588
 mosque|Masjid Kampong Lamunin|45034,-9710
 mosque|Masjid Kampong Masin|58573,-24825
 mosque|Masjid Kampong Penabai|33448,-20490
 mosque|Masjid Kampong Penapar|38806,-12898
+mosque|Masjid Kampong Pintu Malim|70672,-29585
 mosque|Masjid Kampong Puni|80375,-9347
 mosque|Masjid Kampong Putat|72997,-25323
 mosque|Masjid Kampong Selangan|86599,-4459
 mosque|Masjid Kampong Sungai Teraban|-16199,2037
+mosque|Masjid Kampong Tanjong Maya|38513,-15974
 mosque|Masjid Kampung Pengkalan Batu|56622,-21458
 mosque|Masjid Kg. Batu Marang|79411,-41650
 mosque|Masjid Kg. Kapok|80667,-46054
@@ -384,14 +396,19 @@ mosque|Masjid Lama Bukit Beruang|33278,-15127
 mosque|Masjid Lambak|69601,-40213
 mosque|Masjid Paduka Seri Begawan Sultan Omar Ali Saifuddien|55115,-29061
 mosque|Masjid Pehin Khatib Abdullah|56118,-27274
+mosque|Masjid Pengiran Anak Haji Mohammed Alam|36799,-23119
 mosque|Masjid Pengiran Anak Isteri Pengiran Anak Sarah|49607,-22106
 mosque|Masjid Pengiran Haji Abu Bakar|81459,-4870
 mosque|Masjid Pengiran Muda Abdul Mateen|58561,-28621
+mosque|Masjid Pengiran Muda Abdul Wakeel|46752,-16244
 mosque|Masjid Perpindahan Lambak Kanan|72020,-40477
 mosque|Masjid Rancangan Perumahan Negara Kampung Rataie|82590,-5883
 mosque|Masjid Rancangan Perumahan Negara Kg Perpindahan Serasa|81529,-44011
+mosque|Masjid STKRJ Kampong Lambak Kiri|69515,-42327
+mosque|Masjid STKRJ Lorong 3 Selatan Seria|1156,497
 mosque|Masjid Sufri Bolkiah|68172,-36112
 mosque|Masjid Sultan Sharif Ali|58200,-31331
+mosque|Masjid Universiti Brunei Darussalam|64181,-41168
 mosque|Masjid Utama Mohammad Salleh|83585,-11352
 mosque|Masjid Yayasan Sultan Haji Hassanal Bolkiah|70789,-27400
 mosque|Masjid Zainab, Lumut|13203,-5633
@@ -502,6 +519,9 @@ public|Brunei Fire and Rescue Department Headquater|68128,-35284
 public|Bunut Post Office|63617,-27631
 public|Central Police Station|69029,-31681
 public|Chit Chat Community Centre|-472,274
+public|Department of Electrical Services|66051,-34049
+public|Department of Immigration & National Registration|70223,-34418
+public|Department of Scientific Services|69763,-34979
 public|Dewan Bandaran Kuala Belait|-13896,2309
 public|Dewan Kemasyarakatan Kampong Benutan|44564,448
 public|Dewan Kemasyarakatan Kg. Pandan|-10651,2265
@@ -518,9 +538,27 @@ public|General Post Office|69375,-31598
 public|High Court Supreme Court|68503,-31604
 public|Hub Seria, KB|-55,-697
 public|International Convention Centre|70044,-35379
+public|Jabatan Adat Istiadat Negara|69382,-31866
+public|Jabatan Bandaran|68036,-34211
+public|Jabatan Daerah Brunei Dan Muara|67676,-35288
+public|Jabatan Imigresen dan Pendaftaran Kebangsaan|38775,-23722
+public|Jabatan Kerja Raya (JKR) Bahagian Mekanikal|60629,-25093
+public|Jabatan Kerja Raya|-11787,2993
+public|Jabatan Penerangan|67708,-35084
+public|Jabatan Pengangkutan Darat|64893,-32262
+public|Jabatan Perbekalan dan Stor Negara|65195,-33325
+public|Jabatan Perkhidmatan Air|69172,-32666
+public|Jabatan Perkhidmatan Awam|68229,-33107
+public|Jabatan Perkhidmatan Elektrik|69433,-31593
+public|Jabatan Perkhidmatan Farmasi|67936,-40952
+public|Jabatan Pertanian Dan Agrimakanan|67787,-35198
+public|Jabatan Saliran Dan Pembetungan|68006,-34896
 public|KOON FATT|-12240,1971
 public|Kampong Pandan Library|-9375,2265
 public|Kebun River Fire Station|69470,-30416
+public|Kementerian Hal Ehwal Dalam Negeri|69263,-31633
+public|Kementerian Hal Ehwal Ugama|69809,-34540
+public|Kementerian Pembangunan|67576,-35423
 public|Kompleks Dewan Kemasyarakatan Belalong|84454,-11885
 public|Kuala Belait Court|-12549,2025
 public|Kuala Belait Library|-13899,2069
@@ -584,6 +622,7 @@ public|Tutong Municipal Department|37931,-22304
 public|Tutong Police Station|37476,-21859
 public|Tutong Post Office|37895,-22247
 public|Unit Operasi Wanita|68258,-35432
+public|Unit Tanah-Tanah Perkuburan Islam|69633,-31243
 public|Youth Centre|69519,-31818
 public|家|83303,-46621
 school|A-Plus Tutorial|66672,-33694
@@ -591,6 +630,7 @@ school|Al-Adnin Daycare|69665,-40256
 school|Al-Falaah School|59320,-29516
 school|Al-Falaah School|71570,-35409
 school|Awang Semaun Secondary School|68953,-30073
+school|BICPA-FTMS Accountancy Academy|67011,-33042
 school|Bakti Dewa School|38008,-23477
 school|Bakti Dewa School|57466,-33007
 school|Bakti Dewa School|69918,-42783
@@ -607,6 +647,7 @@ school|Bukit Panggal Primary School|45435,-24659
 school|Bukit Udal Primary School|36835,-13752
 school|Cahaya Daycare|69416,-37828
 school|Chung Ching Middle School|1989,-394
+school|Chung Ching School|1732,-945
 school|Chung Hwa Labi School|16450,22188
 school|Chung Hwa Middle School|-13827,2562
 school|Chung Hwa School|37396,-22001
@@ -616,6 +657,7 @@ school|Dato Basir Primary School|72696,-42200
 school|Datu Ratna Haji Muhammad Jaafar Primary School|66164,-31791
 school|Engage Minds Learning|58527,-34795
 school|F.I.G.S Learning Centre|70620,-38528
+school|Fairview School|70828,-38245
 school|FasTracKids|64532,-29782
 school|Flying Colours Tuition School|67077,-33088
 school|Hajah Fatimah Tutorial School|66611,-33619
@@ -625,6 +667,8 @@ school|Hassanal Bolkiah Arabic Secondary Boys' School|67647,-31165
 school|His|62051,-40030
 school|Hornbill School|-355,52
 school|IBTE Business Campus|65834,-33175
+school|IBTE Kampus Agro-Teknologi|54736,-17684
+school|IBTE Mechanical|62444,-37211
 school|ISB Centre for Inclusive Learning|-5172,627
 school|Institut Tahfiz Al-Quran Sultan Haji Hassanal Bolkiah|67696,-30545
 school|Institute of Brunei Technical Education Agro-Technology Campus|54389,-17844
@@ -634,8 +678,10 @@ school|Institute of Brunei Technical Education Nakhoda Ragam Campus|73311,-43084
 school|Institute of Brunei Technical Education Sultan Bolkiah Campus|418,635
 school|Institute of Brunei Technical Education Sultan Saiful Rijal Campus|69093,-37558
 school|Institute of Brunei Technical Education Sultan Saiful Rijal Campus|70506,-37800
+school|Institute of Health Science|64394,-40959
 school|International Graduate Studies College|67516,-32818
 school|International School Brunei|74728,-39517
+school|International School of Brunei (ISB) Cawangan Belait|703,-1235
 school|Jerudong International School|62330,-40261
 school|Jigsaw Primary School|69177,-39053
 school|Joyful Kids Montessori School|64515,-29664
@@ -651,6 +697,7 @@ school|Katok Secondary School|61893,-31627
 school|Kemuda Institute|63310,-30265
 school|Kuala Belait Primary School|-14226,1933
 school|Labu Estate Primary School|96168,-17624
+school|Laksamana College of Business|68148,-31042
 school|Lambak Kanan Jalan 49 Primary School|72208,-40681
 school|Lamunin Primary School|44713,-9130
 school|Lifelong Learning Center|71509,-39664
@@ -669,6 +716,8 @@ school|Miftah An-Nur Islamic International School Sdn Bhd|71654,-35716
 school|Muhammad Alam Primary School|1149,-758
 school|Negalang Primary School|90186,-13859
 school|Nusa Jaya School|41578,-23534
+school|Nusa Laila Puteri (Kiulap)|68152,-32077
+school|Nusa Laila Puteri (Tanjung Bunut)|59645,-31859
 school|Nusa Laila Puteri School|78320,-43123
 school|PGGMB School|71430,-35686
 school|Paduka Seri Begawan Sultan Science College|70127,-37815
@@ -684,6 +733,7 @@ school|Pehin Datu Seri Maharaja Secondary School|78706,-39960
 school|Pelambayan Religious School|72748,-31021
 school|Penanjong Primary School|40345,-25982
 school|Pengiran Anak Puteri 'Azemah Ni'matul Bolkiah Religious School|77935,-40003
+school|Pengiran Anak Puteri Hajah Masna Religious School|67528,-30647
 school|Pengiran Anak Puteri Hajah Masna Secondary School|72476,-36067
 school|Pengiran Anak Puteri Hajah Rashidah Sa'adatul Bolkiah Secondary School|13206,-5268
 school|Pengiran Anak Puteri Norain Religious School|38282,-23634
@@ -700,8 +750,11 @@ school|Perdana Wazir Secondary School|-12439,2608
 school|Perpindahan Kampong Lambak Kanan Jalan 10 Primary School|71316,-41433
 school|Piasau-Piasau Primary School|97480,-20125
 school|Pintu Malim Primary School|70796,-29588
+school|Politeknik Brunei|68310,-33157
 school|Pulaie Primary School|70169,-36223
 school|Pusar Ulak Primary School|68602,-32250
+school|Pusat Latihan Kesenian dan Pertukangan Tangan|70164,-30984
+school|Pusat Pembangunan Belia|73710,-42812
 school|Raja Isteri Pengiran Anak Saleha Secondary School|49238,-20749
 school|Rimba Arabic School|65946,-38940
 school|Rimba I Primary School|66251,-37920
@@ -717,52 +770,96 @@ school|Sayyidina Abu Bakar Secondary School|72430,-41708
 school|Sayyidina Ali Secondary School|-8371,1749
 school|Sayyidina Hasan Secondary School|59641,-29494
 school|Sayyidina Umar Al-Khattab Secondary School|69654,-28550
+school|School of Business and Economics|63844,-40756
 school|Score-A-Smart Tuition School|58758,-31705
 school|Sekolah Alif|63401,-35281
+school|Sekolah Arab Belait|-9872,2686
 school|Sekolah Cahaya Bina Insan|59699,-30739
 school|Sekolah Chung Hwa Kiudang|46320,-14487
 school|Sekolah Chung Lian|20586,-8498
+school|Sekolah Freda Radin|71750,-37795
+school|Sekolah Kesuma Mekar|65362,-36543
+school|Sekolah Little Caliphs|77979,-42258
+school|Sekolah Menengah Chung Hwa|69569,-32047
 school|Sekolah Menengah Lambak Kiri|69365,-42147
 school|Sekolah Menengah Masin|58116,-25956
+school|Sekolah Menengah Muda Hashim|38536,-23738
 school|Sekolah Menengah Sayyidina Husain|57130,-32356
+school|Sekolah Menengah Sultan Sharif Ali|74360,-40342
+school|Sekolah Nurul Falah|40025,-25495
 school|Sekolah Nusa Laila Puteri|60390,-31060
+school|Sekolah Persediaan Arab BSB|67823,-30833
 school|Sekolah Persediaan Arab Temburong|83335,-11462
+school|Sekolah Pertama Tutong|37955,-23566
 school|Sekolah Pusat Tingkatan Enam Belait|-6853,2544
+school|Sekolah Rendah Ahmad Tajuddin|-14247,2079
 school|Sekolah Rendah Amar Pahlawan|68288,-36199
 school|Sekolah Rendah Amo|87535,-1908
 school|Sekolah Rendah Anggerek Desa|69446,-36996
 school|Sekolah Rendah Awang Haji Muhammad Yusof|54967,-29033
+school|Sekolah Rendah Bakiau|46030,-18089
 school|Sekolah Rendah Batang Mitus|48978,-16542
+school|Sekolah Rendah Batu Marang|79389,-41767
 school|Sekolah Rendah Bebuloh|52327,-15251
 school|Sekolah Rendah Bendahara Sakam Bunut|63318,-27477
+school|Sekolah Rendah Beribi Telanai|64332,-30256
+school|Sekolah Rendah Birau|48825,-19725
 school|Sekolah Rendah Dato Marsal|71006,-39378
+school|Sekolah Rendah Dato Mohd Yassin|78948,-40238
 school|Sekolah Rendah Dato Othman|69186,-42024
+school|Sekolah Rendah Dato Pemacha Saging Ukong|36297,-6910
 school|Sekolah Rendah Datu Mahawangsa Lambak|69862,-40197
 school|Sekolah Rendah Delima Satu|70987,-37883
+school|Sekolah Rendah Haji Mohd Jaafar Maun, Kiulap|68029,-31989
+school|Sekolah Rendah Haji Mohd Salleh Sungai Hanching|73026,-39931
 school|Sekolah Rendah Haji Tarif|68196,-30422
+school|Sekolah Rendah Iqra|71207,-37946
+school|Sekolah Rendah Jerudong|58114,-36792
+school|Sekolah Rendah Kapok|80886,-46242
 school|Sekolah Rendah Katok 'B'|62295,-32786
+school|Sekolah Rendah Keriam|41548,-23317
 school|Sekolah Rendah Kiudang|46577,-15430
+school|Sekolah Rendah Learning Tree|70026,-36512
+school|Sekolah Rendah Lubok Pulau|38383,-17679
 school|Sekolah Rendah Mabohai|68969,-33376
 school|Sekolah Rendah Masin|58332,-24555
+school|Sekolah Rendah Muda Hashim|38087,-22506
 school|Sekolah Rendah Mulaut|58703,-28884
 school|Sekolah Rendah Orang Kaya Ali Wanika Setia Diraja|53033,-26411
 school|Sekolah Rendah Orang Kaya Setia Bakti, Kilanas|60590,-29106
 school|Sekolah Rendah Pantai Berakas|68757,-43158
+school|Sekolah Rendah Penapar|39085,-12497
 school|Sekolah Rendah Pengiran Anak Puteri Besar|69055,-29756
 school|Sekolah Rendah Puni|80824,-10337
 school|Sekolah Rendah Putat|72525,-25215
 school|Sekolah Rendah Raja Isteri Fatimah|68816,-32757
 school|Sekolah Rendah Rataie|83054,-5833
+school|Sekolah Rendah Saba Darat|70051,-30561
 school|Sekolah Rendah Selangan|86531,-4330
 school|Sekolah Rendah Semabat|83952,4124
 school|Sekolah Rendah Sultan Abdul Bubin|77939,-37493
 school|Sekolah Rendah Sultan Hassan|83554,-11523
+school|Sekolah Rendah Sungai Liang|19699,-8392
+school|Sekolah Rendah Sungai Teraban|-15426,1786
+school|Sekolah Rendah Tentera Laut Diraja Brunei, Muara|83222,-47602
+school|Sekolah Rendah Tutong Kem|38905,-24388
+school|Sekolah Rising Star Child Development|65435,-35436
 school|Sekolah Sinaran Mas|66505,-32362
+school|Sekolah St. Angela's|2270,-1011
+school|Sekolah Suria Jaya Kindergarten|80307,-9623
+school|Sekolah Tadika ABC|-8721,1143
+school|Sekolah Tadika Alif|-12483,2352
 school|Sekolah Tadika Jaya Datin Hajah Malai Rogayah|68258,-35892
+school|Sekolah Tadika and Rendah P.G.G.M.B (Sg Akar)|71460,-35707
+school|Sekolah Taman Asuhan Pertiwi|68964,-33264
+school|Sekolah Taman Didikan Anak-Anak Polis Di Raja Brunei|64758,-33403
 school|Sekolah Tinggi Perempuan Raja Isteri|68699,-32857
+school|Sekolah Tinkerbell Learning|73786,-41099
 school|Sekolah Tuisyen Imtiaz|72974,-39222
+school|Sekolah Tunas Jaya PGGMB (Cawangan Madang)|71718,-39421
 school|Sekolah Tunas Jaya PGGMB|69756,-40261
 school|Sekolah Ugama (Arab) Menengah Perempuan Raja Isteri Pengiran Anak Hajah Saleha|61647,-32768
+school|Sekolah Ugama Arab Menengah Perempuan Raja Isteri Pengiran Anak Damit|67760,-30849
 school|Sekolah Ugama Bokok|81395,-5206
 school|Sekolah Ugama Katimahar|55142,-28811
 school|Sekolah Ugama Kupang|53189,-26782
@@ -783,6 +880,7 @@ school|Sengkurong Sixth Form Centre|58467,-28838
 school|Serasa Primary School|82279,-45994
 school|Seri Begawan Religious Teachers University College|67907,-31065
 school|Seri Mulia Sarjana International School|64687,-32661
+school|Seri Mulia Sarjana School Pra, Kg.Santul|62407,-30400
 school|Seri Mulia Sarjana School|61850,-30518
 school|Sinaran Pelangi School|58814,-31917
 school|Sinaut Primary School|47449,-23481
@@ -797,6 +895,7 @@ school|Stella's School|71902,-38308
 school|Sufri Bolkiah Secondary School|38449,-22967
 school|Sultan Hashim primary school, Batu Apoi|87832,-12286
 school|Sultan Hassan Secondary School|84203,-11845
+school|Sultan Hassanal Bolkiah Institute of Education|63939,-40944
 school|Sultan Muhammad Jamalul Alam Secondary School|68853,-32738
 school|Sultan Omar Ali Saifuddien College|68841,-32514
 school|Sultan Umar Ali Saifuddin Primary School|83317,-46796
