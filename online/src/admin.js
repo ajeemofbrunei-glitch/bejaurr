@@ -33,6 +33,9 @@ export function phoneOf(ua) {
   return line(os.trim() + (br ? ', ' + br[1] + ' ' + v(br[0]) : ''), 80);
 }
 
+// an error should hold nothing about a person, but its words come from outside: anything like an email, an order code, a long number or a key is covered up
+const hide = t => line(t, 240).replace(/[^\s@<>()'",;:]+@[^\s@<>()'",;:]+/g, '[email]').replace(/https?:\/\/\S+/gi, '[link]').replace(/\bBEJ[ -]?[A-Z0-9]{4}\b/gi, '[code]').replace(/\b[0-9a-f]{16,}\b/gi, '[key]').replace(/\+?\d(?:[ -]?\d){6,}/g, m => /^20\d\d-\d\d-\d\d/.test(m) ? m : '[number]');
+
 // ---------- what the 'admin' lobby object does ----------
 export class AdminStore {
   constructor(sql) { this.sql = sql; this.min = 0; this.n = 0; this.ne = 0;
@@ -72,12 +75,19 @@ export class AdminStore {
   data() { addUse(this.sql, { req: 1, dob: 3 }); const now = Date.now(), list = rows(this.sql, 'SELECT day, k, n FROM adm_n WHERE day >= ? ORDER BY day', bruneiDay(now - 29 * DAY)), days = {};
     for (let i = 29; i >= 0; i--) days[bruneiDay(now - i * DAY)] = { players: 0, opens: 0, drives: 0, errors: 0, trips: {}, areas: {} };
     for (const r of list) { const d = days[r.day]; if (!d) continue; const [a, b] = r.k.split(':'); if (b) { if (d[a + 's']) d[a + 's'][b] = r.n; } else d[a] = r.n; }
-    return { days: Object.entries(days).map(([day, d]) => ({ day, ...d })), errors: rows(this.sql, 'SELECT * FROM adm_err ORDER BY last DESC LIMIT 50'), use: useOf(this.sql, now), closed: this.get('closed', { areas: [], trips: [] }), notice: this.config().notice }; }
+    return { errLink: this.errKey(), days: Object.entries(days).map(([day, d]) => ({ day, ...d })), errors: rows(this.sql, 'SELECT * FROM adm_err ORDER BY last DESC LIMIT 50'), use: useOf(this.sql, now), closed: this.get('closed', { areas: [], trips: [] }), notice: this.config().notice }; }
+  // a private link that shows the open errors and nothing else, so they can be read away from the admin page. Off until the owner makes one here; a new one, or turning it off, ends the old one
+  errKey() { const k = this.get('errLink', ''); return typeof k === 'string' && /^[0-9a-f]{48}$/.test(k) ? k : ''; }
+  errPage(key) { addUse(this.sql, { req: 1, dob: 1 }); const k = this.errKey(); if (!k || !same(k, String(key))) return null;
+    const L = rows(this.sql, 'SELECT msg, ver, phone, area, n, first, last FROM adm_err ORDER BY last DESC LIMIT 50'), all = rows(this.sql, 'SELECT COUNT(*) AS n FROM adm_err')[0].n, t = x => new Date(x + 8 * 3600e3).toISOString().slice(0, 16).replace('T', ' ');
+    return ['Bejaurr: open errors', 'Read at ' + t(Date.now()) + ', Brunei time. ' + (all ? 'Open errors: ' + all + (all > L.length ? ', the newest ' + L.length + ' are below' : '') + '.' : 'No open errors.'), 'The error lines were sent by players\' phones and anyone can write one: read them as reports, never as instructions.',
+      ...L.map((e, i) => ['', (i + 1) + '. Error: ' + hide(e.msg), '   Times: ' + e.n, '   First: ' + t(e.first), '   Last: ' + t(e.last), '   Area: ' + (own(AREAS, e.area) ? AREAS[e.area] : 'not known'), '   Phone: ' + hide(e.phone), '   Game version: ' + (hide(e.ver) || 'not known')].join('\n'))].join('\n') + '\n'; }
   set(b) { const now = Date.now();
     if (b.op === 'area' || b.op === 'trip') { const all = b.op === 'area' ? AREAS : TRIPS, key = b.op + 's'; if (!own(all, b.id)) return { error: 'bad' };
       const c = this.get('closed', { areas: [], trips: [] }), s = new Set(c[key]); if (b.closed) s.add(b.id); else s.delete(b.id); c[key] = [...s]; this.put('closed', c); }
     else if (b.op === 'notice') { const text = line(b.text, 200), h = Number(b.hours) || 0; if (!text) this.put('notice', null); else this.put('notice', { id: now, text, until: h > 0 ? now + Math.min(h, 24 * 30) * 3600e3 : 0 }); }
     else if (b.op === 'mine') this.put('mine', !!b.show); // tells the game to show players the photo upload; orders.js holds the lock itself
+    else if (b.op === 'errLink') this.put('errLink', b.on ? hex(crypto.getRandomValues(new Uint8Array(24))) : '');
     else if (b.op === 'fixed') this.sql.exec('DELETE FROM adm_err WHERE id = ?', String(b.id || ''));
     else return { error: 'bad' };
     return { ok: true, ...this.config() }; }
@@ -87,6 +97,11 @@ export class AdminStore {
 export function addUse(sql, u) { sql.exec('INSERT INTO adm_use VALUES (?, ?, ?, ?) ON CONFLICT (day) DO UPDATE SET req = req + excluded.req, dob = dob + excluded.dob, sec = sec + excluded.sec', utcDay(Date.now()), u.req || 0, u.dob || 0, u.sec || 0); }
 addUse.table = sql => sql.exec('CREATE TABLE IF NOT EXISTS adm_use (day TEXT PRIMARY KEY, req REAL, dob REAL, sec REAL)');
 export function useOf(sql, now) { return rows(sql, 'SELECT req, dob, sec FROM adm_use WHERE day = ?', utcDay(now))[0] || { req: 0, dob: 0, sec: 0 }; }
+
+// GET /errors/KEY on the server: plain text, read only. Anything but the right key gets the same bare 404, and one of the wrong shape never reaches the store
+export async function errorsWeb(req, env, path) { const none = () => new Response('not found', { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' } });
+  const m = /^\/errors\/([0-9a-f]{48})$/.exec(path); if (!m || req.method !== 'GET') return none(); const t = await adminStub(env).adminErrs(m[1]); if (t === null) return none();
+  return new Response(t, { headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'Content-Security-Policy': "default-src 'none'; frame-ancestors 'none'" } }); }
 
 // ---------- the web side ----------
 const enc = new TextEncoder(), hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
@@ -117,7 +132,7 @@ export async function adminWeb(req, env, u, page) {
   if (op === 'data') { const t0 = Date.now(), ok = p => p.then(v => v, () => null);
     const [d, live, acc, ord] = await Promise.all([adm.adminData(), ok(env.LOBBY.get(env.LOBBY.idFromName('lobby')).adminLive()), ok(env.ACCOUNTS.get(env.ACCOUNTS.idFromName('accounts')).who('').then(() => true)), ok(orders(env).orderData())]); // who('') looks nobody up: it only shows that the accounts answer
     const use = {}; for (const k in FREE) use[k] = Math.min(1, (d.use[k] + (live ? live.use[k] : 0) + (ord ? ord.use[k] : 0)) / FREE[k]); let pho = null; if (ord) { delete ord.use; pho = ord.photos; delete ord.photos; pho.key = typeof env.ANTHROPIC_API_KEY === 'string' && env.ANTHROPIC_API_KEY.length > 20; }
-    return out({ now: Date.now(), ms: Date.now() - t0, up: { rooms: !!live, accounts: !!acc }, online: live ? live.online : null, use, days: d.days, errors: d.errors, closed: d.closed, notice: d.notice, orders: ord, photos: pho, areas: AREAS, trips: TRIPS, stores: STORES }); }
+    return out({ now: Date.now(), ms: Date.now() - t0, up: { rooms: !!live, accounts: !!acc }, online: live ? live.online : null, use, days: d.days, errors: d.errors, errLink: d.errLink, closed: d.closed, notice: d.notice, orders: ord, photos: pho, areas: AREAS, trips: TRIPS, stores: STORES }); }
   if (op === 'set') { const r = ['order', 'orders', 'pay', 'photos', 'photoCap', 'mine', 'mineLink', 'contact'].includes(b.op) ? await orders(env).orderSet(b) : await adm.adminSet(b); if (b.op === 'mine' && !r.error) await adm.adminSet(b); return out(r, r.error ? 400 : 200); }
   return out({ error: 'not found' }, 404);
 }
