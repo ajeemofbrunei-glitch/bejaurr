@@ -555,11 +555,11 @@ window.BEJ_FILES = /*files*/
 "data-bsb-ground.js":"1cd523f9784c",
 "data-bsb-heights.js":"54d397a7f351",
 "data-bsb-topology.js":"fd09bdf4d49e",
-"data-homes.js":"a3676dfe8c12",
+"data-homes.js":"914757aa47d6",
 "data-muara-land.js":"90a59f0dc6ff",
 "data-poi.js":"30d73d6dea15",
 "data-roofs.js":"d1001838d727",
-"data-search.js":"fc3fceaf74b1",
+"data-search.js":"9ef931be14dd",
 "data-tags.js":"1a8f274b1415",
 "data-temburong-ground.js":"4d011ab7ef51",
 "data-temburong-heights.js":"e22cb2c66116",
@@ -573,8 +573,8 @@ window.BEJ_FILES = /*files*/
 "data-tutong-heights.js":"ec92ec2e02f3",
 "data-tutong-land.js":"a8921f763758",
 "data-tutong-topology.js":"23153e21c924",
-"find-game.js":"3b68285c040a",
-"home-search.js":"ff544aad85c9",
+"find-game.js":"201712f24aae",
+"home-search.js":"53d915d036ea",
 "places-coast.js":"d25f447cf3c1",
 "places-game.js":"29bd28e82e1f",
 "places-park.js":"2a017a575487",
@@ -3061,6 +3061,9 @@ const BOARD = {}; // where the red name board stands, for the stores that have a
 let route = null, routeDirty = true; document.body.classList.add('ingarage');
 // what's new: newest first; a dot shows on the front page until the latest one has been read
 const NEWS = [
+  { v: '2026-12-27q', date: '27 Dec 2026', title: 'Housing areas in the search', items: [
+    'Find a place now knows the STKRJ, RPN and perumahan areas of all four districts, STKRJ Tanah Jambu among them.',
+    'Type the name the way you say it: STKRJ, RPN, Perumahan Negara or Skim Tanah Kurnia Rakyat Jati.'] },
   { v: '2026-12-27p', date: '27 Dec 2026', title: 'Bandar town centre', items: [
     "Omar 'Ali Saifuddien Mosque and the Yayasan look like the real ones, with the stone barge in the lagoon.",
     'The Royal Regalia Museum, Lapau, the Secretariat, the temple and the town streets have their real buildings.'] },
@@ -4737,5 +4740,5 @@ window.BEJ_GAME = { PLACES, driveTo, toast, inMap: (x, y) => x > WB.x0 && x < WB
 $('go').onclick = () => { setTimeout(placeGauge, 30); setTimeout(lineSig, 80); MP.start(); if (routeDirty) startRoute(S.route); routeDirty = false; document.body.classList.remove('ingarage'); $('garage').classList.add('hide'); inGarage = false; running = true; camSnap = true; startAudio(); if (actx && actx.state === 'suspended') actx.resume().catch(() => {}); };
 })();
 </script>
-<script src="home-search.js?h=ff544aad85c9"></script>
+<script src="home-search.js?h=53d915d036ea"></script>
 </body>

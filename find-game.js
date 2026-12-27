@@ -10,7 +10,7 @@
   const plain = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/['’‘.]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
   const words = s => plain(s).split(' ').filter(Boolean).flatMap(w => plain(SAME[w] || w).split(' ')).map(w => SAME[w] && !SAME[w].includes(' ') ? SAME[w] : w);
   // the government housing schemes under their short and long names
-  const SCHEME = [[/^(stkrj|skim tanah)/, 'stkrj skim tanah kurnia rakyat jati landless housing'], [/^(rpn|perumahan negara|rancangan perumahan)/, 'rpn rancangan perumahan negara national housing'], [/perpindahan/, 'resettlement housing']];
+  const SCHEME = [[/^(stkrj|skim tanah)/, 'stkrj skim tanah kurnia rakyat jati landless housing kampong'], [/^(rpn|perumahan negara|rancangan perumahan)/, 'rpn rancangan perumahan negara national housing kampong'], [/perpindahan/, 'resettlement housing']];
   const scheme = n => SCHEME.filter(q => q[0].test(n)).map(q => q[1]).join(' ');
   // true when b is a, or starts with a, give or take one wrong, missing or extra letter
   function close(a, b) { if (a.length < 5) return false; const lim = Math.min(b.length, a.length + 1); for (let n = a.length - 1; n <= lim; n++) { const c = b.slice(0, n); let i = 0; while (i < a.length && i < n && a[i] === c[i]) i++; let j = 0; while (j < a.length - i && j < n - i && a[a.length - 1 - j] === c[n - 1 - j]) j++; if (Math.max(a.length, n) - i - j <= 1) return true; if (a.length === n && n - i - j === 2 && a[i] === c[i + 1] && a[i + 1] === c[i]) return true; } return false; }
