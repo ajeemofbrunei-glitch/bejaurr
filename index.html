@@ -549,8 +549,9 @@ window.BEJ_FILES = /*files*/
 "data-bsb-ground.js":"1cd523f9784c",
 "data-bsb-heights.js":"54d397a7f351",
 "data-bsb-topology.js":"fd09bdf4d49e",
+"data-homes.js":"a3676dfe8c12",
 "data-muara-land.js":"90a59f0dc6ff",
-"data-poi.js":"7f8c799dd7eb",
+"data-poi.js":"30d73d6dea15",
 "data-tags.js":"1a8f274b1415",
 "data-temburong-ground.js":"4d011ab7ef51",
 "data-temburong-heights.js":"e22cb2c66116",
@@ -564,6 +565,7 @@ window.BEJ_FILES = /*files*/
 "data-tutong-heights.js":"ec92ec2e02f3",
 "data-tutong-land.js":"a8921f763758",
 "data-tutong-topology.js":"23153e21c924",
+"home-search.js":"ff544aad85c9",
 "places-game.js":"29bd28e82e1f",
 "places-town.js":"ebc03fc02c1b",
 "places-towns.js":"49ab7f3f58ee",
@@ -582,6 +584,18 @@ window.BEJ_FILES = /*files*/
 "places/seria.js":"3339138141a4",
 "places/tilong.js":"b736fed84291",
 "places/tutong.js":"974ad4d15bba",
+"posts-game.js":"8164f89f62a0",
+"posts/airport_t.js":"e1e6a5af7ec7",
+"posts/anduki.js":"c1e4bfdddfaa",
+"posts/kl.js":"47112d667db3",
+"posts/labu.js":"600398e94446",
+"posts/muara.js":"2688fd5888de",
+"posts/putat.js":"fb3998f55e47",
+"posts/serasa.js":"45a5da806724",
+"posts/sub.js":"c04ce98e2d5e",
+"posts/tujoh.js":"27109b9c0725",
+"posts/ujong.js":"0d2a80994de4",
+"posts/wharf.js":"db56052d0a13",
 "road-engine.js":"64a2855da930",
 "roads3-game.js":"731f578e2f8f",
 "terrain.bin":"6515d36523fd",
@@ -631,7 +645,7 @@ window.BEJ_ADM = (() => {
 <script src="data-temburong-land.js?h=ad988e8db0f6"></script>
 <script src="data-tujoh-land.js?h=0697a6e2029d"></script>
 <script src="data-tags.js?h=1a8f274b1415"></script>
-<script src="data-poi.js?h=7f8c799dd7eb"></script>
+<script src="data-poi.js?h=30d73d6dea15"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 addEventListener('error', e => { document.documentElement.dataset.err = (e.message || 'error') + ' @' + (e.lineno || 0); });
@@ -703,6 +717,13 @@ let NEARB = null; // the new buildings, or null: then every line about them is p
 { const ask = (new URLSearchParams(location.search).get('places') || '').split(','), on = Object.keys(PLACES_ON).filter(k => !ask.includes('off') && (PLACES_ON[k] || ask.includes(k) || ask.includes('all')) && PK.ok(PLACES_PACK[k]));
   if (on.length) { const js = u => new Promise((ok, no) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = () => no(new Error(u + ' did not load')); document.head.appendChild(s); });
     try { await Promise.all(['places-game.js', ...(on.some(k => ['bandar', 'tutong', 'bangar', 'muara', 'sengkurong', 'mulaut'].includes(k)) ? ['places-town.js', 'places-towns.js'] : []), ...on.map(k => 'places/' + k + '.js')].map(js)); NEARB = window.BejPlaces; NEARB.names = on; NEARB.town = on.includes('bandar') ? window.BejTown : null; if (NEARB.town) NEARB.town.join(NEARB); if (NEARB.towns = window.BejTowns || null) { NEARB.towns.on = on; NEARB.towns.join(NEARB); } } catch (e) { NEARB = null; console.warn('places stay off:', e.message); } } }
+// ---------- Brunei's immigration posts (posts-game.js, posts/<post>.js): one switch for each post, on since the owner's yes of 26 December 2026 ----------
+// ?posts=off shows none, for comparing. Their buildings are drawn by places-game.js. Sungai Tujoh needs its new road.
+const POSTS_ON = { kl: true, sub: true, tujoh: true, ujong: true, labu: true, airport_t: true, serasa: true, muara: true, putat: true, wharf: true, anduki: true }, POSTS_PACK = { kl: 'jerudong', sub: 'bandar', tujoh: 'kb', ujong: 'temburong', labu: 'temburong', airport_t: 'bandar', serasa: 'bandar', muara: 'bandar', putat: 'bandar', wharf: 'kb', anduki: 'seria' };
+let POSTS = null; // the posts, or null: then every line about them is passed over
+{ const ask = (new URLSearchParams(location.search).get('posts') || '').split(','), on = Object.keys(POSTS_ON).filter(k => !ask.includes('off') && (POSTS_ON[k] || ask.includes(k) || ask.includes('all')) && PK.ok(POSTS_PACK[k]) && (k !== 'tujoh' || ROADS3.tujoh));
+  if (on.length) { const js = u => new Promise((ok, no) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = () => no(new Error(u + ' did not load')); document.head.appendChild(s); });
+    try { await Promise.all([...(NEARB ? [] : ['places-game.js']), 'posts-game.js', ...on.map(k => 'posts/' + k + '.js')].map(js)); const N = NEARB || window.BejPlaces; N.names = [...(NEARB ? NEARB.names : []), ...on.map(k => 'post_' + k)]; NEARB = N; POSTS = window.BejPosts; POSTS.names = on; } catch (e) { POSTS = null; console.warn('posts stay off:', e.message); } } }
 const roads = WAYS.filter(w => (w.rw || RW[w.t]));
 const meanY = p => p.reduce((a, q) => a + q[1], 0) / p.length;
 const isTrunk = w => NAMED ? w.trunk : w.t === 'P' && Math.min(...w.p.map(q => q[1])) > -50 && Math.min(...w.p.map(q => q[0])) > 800;
@@ -909,7 +930,7 @@ const TERR = await (async () => { try {
   m.tiles.forEach(([ti, tj], k) => { const g = new Float32Array(N * N); for (let q = 0; q < N * N; q++) g[q] = raw[k * N * N + q] * m.scale; map.set(ti * 1000 + tj, { ti, tj, g, k }); });
   return Object.assign(m, { T, N, span, map });
 } catch (_) { return null; } })();
-if (R3) R3.ground(TERR, Object.entries(window.BEJ_GROUND || {}).sort((a, b) => (a[0] === 'tujoh') - (b[0] === 'tujoh')).map(q => q[1])); // Sungai Tujoh's ground is fitted to Belait's, so it goes on last, whichever file arrives first
+if (R3) R3.ground(TERR, Object.keys(ROADS3).map(k => (window.BEJ_GROUND || {})[k])); // always in the order the districts were built: each one's ground is fitted to those before it, whichever file arrives first
 const tileAt = (x, y) => TERR.map.get(Math.floor((x - TERR.x0) / TERR.span) * 1000 + Math.floor((y - TERR.y0) / TERR.span));
 const bilT = (key, x, y) => { const t = tileAt(x, y); if (!t) return 0; const g = t[key], fx = (x - TERR.x0) / TERR.step - t.ti * TERR.T, fy = (y - TERR.y0) / TERR.step - t.tj * TERR.T, n = TERR.N, i = Math.min(TERR.T - 1, fx | 0), j = Math.min(TERR.T - 1, fy | 0), tx = fx - i, ty = fy - j; const a = g[j * n + i], b = g[j * n + i + 1], c = g[(j + 1) * n + i], d = g[(j + 1) * n + i + 1]; return (a * (1 - tx) + b * tx) * (1 - ty) + (c * (1 - tx) + d * tx) * ty; };
 if (TERR) {
@@ -1501,6 +1522,7 @@ let plantAt = [1e9, 1e9];
 function updatePlants(px, py) { if (Math.hypot(px - plantAt[0], py - plantAt[1]) < 80) return; plantAt = [px, py]; const far = (MOBILE ? 2100 : 2700) ** 2;
   for (const im of plantTiles) { const dx = im.userData.c[0] - px, dy = im.userData.c[1] - py; im.count = dx * dx + dy * dy < far ? im.userData.n : 0; } }
 const trees = [];
+if (POSTS) POSTS.trees(trees);
 seed = 5;
 { const segL = []; let tot = 0; for (const w of roads) for (let i = 1; i < w.p.length; i++) { const l = Math.hypot(w.p[i][0] - w.p[i - 1][0], w.p[i][1] - w.p[i - 1][1]); tot += l; segL.push([tot, w.p[i - 1], w.p[i]]); }
   const pick = v => { let lo = 0, hi = segL.length - 1; while (lo < hi) { const m = (lo + hi) >> 1; if (segL[m][0] < v) lo = m + 1; else hi = m; } return segL[lo]; };
@@ -1643,6 +1665,7 @@ const nearMedian = (x, y, r) => { for (const sg of medGrid.near(x, y, 1)) if (se
 $('lfill').style.width = '72%'; $('load').textContent = 'Lighting the roads…'; await new Promise(r => setTimeout(r, 0));
 // ---------- street lamps along the main roads ----------
 const lampHeadMat = new THREE.MeshBasicMaterial({ color: L(0x9a9a92) }), poleGrid = new Grid(20);
+if (POSTS) POSTS.draw({ THREE, scene, H, L, texOf, cnv, lampHeadMat, chunks: bldChunks });
 const lampGlowMat = new THREE.MeshBasicMaterial({ map: glowTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false });
 {
   const spots = [];
@@ -2892,6 +2915,8 @@ const BOARD = {}; // where the red name board stands, for the stores that have a
 let route = null, routeDirty = true; document.body.classList.add('ingarage');
 // what's new: newest first; a dot shows on the front page until the latest one has been read
 const NEWS = [
+  { v: '2026-12-27l', date: '27 Dec 2026', title: 'Immigration posts', items: [
+    'All 12 posts now stand in the game: Kuala Lurah and its sub-post, Sungai Tujoh, Ujong Jalan, Labu, Putat, Serasa (two), Muara Port, Kuala Belait Wharf, Anduki and the airport.'] },
   { v: '2026-12-27k', date: '27 Dec 2026', title: 'Drive to Sungai Tujoh', items: [
     'The road from Kuala Belait now goes on past Rasau to the border at Sungai Tujoh.'] },
   { v: '2026-12-27j', date: '27 Dec 2026', title: 'New roads in Temburong', items: [
@@ -3996,7 +4021,8 @@ const MLAB = []; { const seen = new Map();
 let bigMap = false;
 // on the big map: drag to look around, pinch or scroll to zoom; a tap closes it again
 const MV = { dx: 0, dy: 0, z: 1, pts: new Map(), moved: false, d0: 0, z0: 1 };
-$('map').addEventListener('click', () => { if (MV.moved) { MV.moved = false; return; } bigMap = !bigMap; MV.dx = MV.dy = 0; MV.z = 1; document.body.classList.toggle('bigmap', bigMap); const c = $('map'); c.width = c.height = bigMap ? 720 : 264; });
+$('map').addEventListener('click', e => { if (MV.moved) { MV.moved = false; return; } if (bigMap && window.BEJ_PICK) { const r = $('map').getBoundingClientRect(), m = 1700 * MV.z / (r.width || 1); if (window.BEJ_PICK(S.x + MV.dx + (e.clientX - r.left - r.width / 2) * m, S.y + MV.dy + (e.clientY - r.top - r.height / 2) * m)) return; } // picking a home on the big map (home-search.js)
+  bigMap = !bigMap; MV.dx = MV.dy = 0; MV.z = 1; document.body.classList.toggle('bigmap', bigMap); const c = $('map'); c.width = c.height = bigMap ? 720 : 264; });
 { const cv = $('map'), mpp = () => (1700 * MV.z) / (cv.getBoundingClientRect ? cv.getBoundingClientRect().width || 1 : 1); // metres per screen pixel
   cv.addEventListener('pointerdown', e => { if (!bigMap) return; MV.pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); MV.moved = false; if (MV.pts.size === 2) { const [a, b] = [...MV.pts.values()]; MV.d0 = Math.hypot(a.x - b.x, a.y - b.y); MV.z0 = MV.z; } try { cv.setPointerCapture(e.pointerId); } catch (_) {} });
   cv.addEventListener('pointermove', e => { if (!bigMap || !MV.pts.has(e.pointerId)) return; const p = MV.pts.get(e.pointerId), ddx = e.clientX - p.x, ddy = e.clientY - p.y;
@@ -4014,6 +4040,7 @@ function drawMap() {
   mctx.clearRect(0, 0, W, W); mctx.drawImage(mapImg, ox, oy, span, span, 0, 0, W, W);
   if (window.__mp) for (const f of window.__mp.friendDots()) { let x = ((f.x - MX0) * MS - ox) * k, y = ((f.y - MY0) * MS - oy) * k; const dx = x - W / 2, dy = y - W / 2, dd = Math.hypot(dx, dy), lim = W / 2 - 9; if (dd > lim) { x = W / 2 + dx / dd * lim; y = W / 2 + dy / dd * lim; } mctx.fillStyle = f.cv ? '#ff9f1c' : '#16c060'; mctx.strokeStyle = '#fff'; mctx.lineWidth = 2.5; mctx.beginPath(); mctx.arc(x, y, 6.5, 0, 7); mctx.fill(); mctx.stroke(); } // friends: green dots, on the edge when far
   mctx.fillStyle = '#1b1f24'; for (const t of traffic) { const x = ((t.x - MX0) * MS - ox) * k, y = ((t.y - MY0) * MS - oy) * k; if (x > 0 && y > 0 && x < W && y < W) { mctx.beginPath(); mctx.arc(x, y, 4, 0, 7); mctx.fill(); } }
+  { const hp = window.BEJ_HOMEPT && window.BEJ_HOMEPT(); if (hp) { const u = W / 220; let x = ((hp.x - MX0) * MS - ox) * k, y = ((hp.y - MY0) * MS - oy) * k; const dx = x - W / 2, dy = y - W / 2, dd = Math.hypot(dx, dy), lim = W / 2 - 9 * u; if (dd > lim) { x = W / 2 + dx / dd * lim; y = W / 2 + dy / dd * lim; } mctx.fillStyle = '#8e44ad'; mctx.strokeStyle = '#fff'; mctx.lineWidth = 2.5 * u; mctx.beginPath(); mctx.moveTo(x, y - 9 * u); mctx.lineTo(x + 8 * u, y - u); mctx.lineTo(x + 5.5 * u, y - u); mctx.lineTo(x + 5.5 * u, y + 7 * u); mctx.lineTo(x - 5.5 * u, y + 7 * u); mctx.lineTo(x - 5.5 * u, y - u); mctx.lineTo(x - 8 * u, y - u); mctx.closePath(); mctx.fill(); mctx.stroke(); } } // the saved home: a purple house, on the edge when far
   if (TT.on) { const cp = TT.cps[TT.i]; let x = ((cp.x - MX0) * MS - ox) * k, y = ((cp.y - MY0) * MS - oy) * k; const dx = x - W / 2, dy = y - W / 2, dd = Math.hypot(dx, dy), lim = W / 2 - 10; if (dd > lim) { x = W / 2 + dx / dd * lim; y = W / 2 + dy / dd * lim; } mctx.fillStyle = '#ffb81c'; mctx.strokeStyle = '#1b1f24'; mctx.lineWidth = 3; mctx.beginPath(); mctx.arc(x, y, 9, 0, 7); mctx.fill(); mctx.stroke(); }
   if (NAV.pts.length > 1 && document.body.classList.contains('nav')) { mctx.lineCap = mctx.lineJoin = 'round'; for (const [lw, col] of [[11, '#fff'], [7, '#1e88e5']]) { mctx.strokeStyle = col; mctx.lineWidth = lw; mctx.beginPath(); let st = false; for (let i = Math.max(0, NAV.at - 1); i < NAV.pts.length; i++) { const x = ((NAV.pts[i][0] - MX0) * MS - ox) * k, y = ((NAV.pts[i][1] - MY0) * MS - oy) * k; if (st) mctx.lineTo(x, y); else { mctx.moveTo(x, y); st = true; } if (Math.abs(x - W / 2) > W * 1.5 || Math.abs(y - W / 2) > W * 1.5) break; } mctx.stroke(); }
     const P0 = PLACES[route.to]; let x = ((P0.x - MX0) * MS - ox) * k, y = ((P0.y - MY0) * MS - oy) * k; const dx = x - W / 2, dy = y - W / 2, dd = Math.hypot(dx, dy), lim = W / 2 - 12; if (dd > lim) { x = W / 2 + dx / dd * lim; y = W / 2 + dy / dd * lim; } mctx.fillStyle = '#1e88e5'; mctx.strokeStyle = '#fff'; mctx.lineWidth = 3; mctx.beginPath(); mctx.arc(x, y, 9, 0, 7); mctx.fill(); mctx.stroke(); }
@@ -4419,7 +4446,7 @@ const MP = (() => {
     if (own) own.visible = show; };
   function update(dt) { ownBubble(); FR.tick(); VOICE.tick(); if (!wanted) return; const now = performance.now();
     if (!ws && now > retryAt) connect();
-    if (ws && ws.readyState === 1) { if (running && now - sendT > 100) { sendT = now; ws.send(JSON.stringify({ t: 'p', x: Math.round(S.x * 10) / 10, y: Math.round(S.y * 10) / 10, h: Math.round(S.h * 1000) / 1000, v: Math.round(S.v * 10) / 10, s: ACC.hazard ? 2 : SIG.s })); }
+    if (ws && ws.readyState === 1) { if (running && now - sendT > 100 && !(window.BEJ_HIDE && window.BEJ_HIDE(S.x, S.y))) { sendT = now; ws.send(JSON.stringify({ t: 'p', x: Math.round(S.x * 10) / 10, y: Math.round(S.y * 10) / 10, h: Math.round(S.h * 1000) / 1000, v: Math.round(S.v * 10) / 10, s: ACC.hazard ? 2 : SIG.s })); }
       const z = zoneOf(S.x); if (z !== zone && Math.abs(S.x - ZB[Math.min(z, zone)]) > 800) { const w = ws; ws = null; clearAll(); try { w.close(); } catch (_) {} retryAt = 0; } }
     const tr = now - 150;
     for (const [id, r] of R) { if (!r.model && MODELS[r.k]) { r.model = true; scene.remove(r.car.grp); r.car = makeRemote(r.k, r.col, r.name, r.friend, r.plate); } const g = r.car.grp; if (now - r.seen > 10000) { g.visible = false; r.near = false; continue; } const b = r.buf; if (!b.length) { g.visible = false; r.near = false; continue; }
@@ -4542,7 +4569,10 @@ function applyQuery() {
 }
 function placeGauge() { const g = $('gauge'), r = $('gas').getBoundingClientRect(); if (!r.height) return; const room = r.top - 70, sz = Math.max(110, Math.min(150, room)); g.style.width = g.style.height = sz + 'px'; g.style.bottom = Math.round(innerHeight - r.top + 8) + 'px'; }
 addEventListener('resize', () => setTimeout(placeGauge, 60));
+// for home-search.js: what the search needs from the game
+window.BEJ_GAME = { PLACES, driveTo, toast, inMap: (x, y) => x > WB.x0 && x < WB.x1 - 300 && y > WB.y0 && y < WB.y1, showMap: (x, y) => { if (!bigMap) $('map').click(); MV.dx = x - S.x; MV.dy = y - S.y; } };
 $('go').onclick = () => { setTimeout(placeGauge, 30); setTimeout(lineSig, 80); MP.start(); if (routeDirty) startRoute(S.route); routeDirty = false; document.body.classList.remove('ingarage'); $('garage').classList.add('hide'); inGarage = false; running = true; camSnap = true; startAudio(); if (actx && actx.state === 'suspended') actx.resume().catch(() => {}); };
 })();
 </script>
+<script src="home-search.js?h=ff544aad85c9"></script>
 </body>

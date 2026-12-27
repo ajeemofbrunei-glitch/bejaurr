@@ -1,0 +1,101 @@
+{
+ "kl": {
+  "name": "Kuala Lurah",
+  "at": [
+   55036.5,
+   -14982.8
+  ],
+  "r": 170,
+  "pack": "jerudong"
+ },
+ "tujoh": {
+  "name": "Sungai Tujoh",
+  "at": [
+   -26286.6,
+   2233.6
+  ],
+  "r": 240,
+  "pack": "kb"
+ },
+ "ujong": {
+  "name": "Ujong Jalan",
+  "at": [
+   80013.7,
+   -9271.6
+  ],
+  "r": 170,
+  "pack": "temburong"
+ },
+ "labu": {
+  "name": "Labu",
+  "at": [
+   101889.6,
+   -20799.0
+  ],
+  "r": 170,
+  "pack": "temburong"
+ },
+ "airport_t": {
+  "name": "Airport",
+  "at": [
+   68296.3,
+   -37578.6
+  ],
+  "r": 290,
+  "pack": "bandar"
+ },
+ "serasa": {
+  "name": "Serasa ferry terminals",
+  "at": [
+   82976.4,
+   -45357.5
+  ],
+  "r": 190,
+  "pack": "bandar"
+ },
+ "muara": {
+  "name": "Muara Port",
+  "at": [
+   83775.3,
+   -46695.4
+  ],
+  "r": 150,
+  "pack": "bandar"
+ },
+ "putat": {
+  "name": "Putat",
+  "at": [
+   73899.8,
+   -25100.3
+  ],
+  "r": 150,
+  "pack": "bandar"
+ },
+ "wharf": {
+  "name": "Kuala Belait Wharf",
+  "at": [
+   -14108,
+   2550
+  ],
+  "r": 130,
+  "pack": "kb"
+ },
+ "anduki": {
+  "name": "Anduki",
+  "at": [
+   6557.8,
+   -3007.6
+  ],
+  "r": 230,
+  "pack": "seria"
+ },
+ "sub": {
+  "name": "Kuala Lurah Sub-Post",
+  "at": [
+   66283.5,
+   -22602.4
+  ],
+  "r": 150,
+  "pack": "bandar"
+ }
+}
