@@ -158,7 +158,6 @@ village,Kilanas,Brunei-Muara,60529,-29224,27,in the search,OpenStreetMap
 village,Kilugus,Brunei-Muara,66496,-25574,1,in the search,OpenStreetMap
 village,Kiulap,Brunei-Muara,67712,-32285,9,in the search,OpenStreetMap
 village,Kota Batu,Brunei-Muara,71608,-30494,44,in the search,OpenStreetMap
-village,Kuala Balai,Belait,413,16665,0,in the search,"far end of Jalan Mumong, the road to Kuala Balai (no village point in the map)"
 village,Kuala Lurah,Brunei-Muara,55444,-16126,18,in the search,OpenStreetMap
 village,Kulapis,Brunei-Muara,55930,-27981,18,in the search,OpenStreetMap
 village,Kumbang Pasang,Brunei-Muara,67884,-33403,0,in the search,OpenStreetMap
@@ -326,11 +325,19 @@ sight,Istana Nurul Iman,Brunei-Muara,66906,-29588,314,in the search,places
 sight,Jerudong Park,Brunei-Muara,57526,-36561,24,in the search,OpenStreetMap
 sight,Jerudong Park Bus Stop,Brunei-Muara,57290,-36533,41,in the search,OpenStreetMap
 sight,Kampong Ayer Cultural & Tourism Gallery,Brunei-Muara,69569,-30872,322,in the search,OpenStreetMap
+sight,Kg Bukit Puan,Belait,16671,7415,18,in the search,OpenStreetMap
+sight,Kg Bukit Sawat,Belait,26264,8831,103,in the search,OpenStreetMap
+sight,Kg Kuala Balai,Belait,375,16572,26,in the search,OpenStreetMap
+sight,Kg Merugi Bungkok,Belait,26279,9646,20,in the search,OpenStreetMap
 sight,Kg Sungai Mau,Belait,18832,6071,110,in the search,OpenStreetMap
+sight,Kg Ubok-Ubok,Belait,27377,10701,183,in the search,OpenStreetMap
 sight,Kota Batu Archaeological Park,Brunei-Muara,71801,-30645,107,in the search,OpenStreetMap
 sight,Kubah Makam Diraja Brunei,Brunei-Muara,68400,-31043,172,in the search,OpenStreetMap
 sight,Lapau,Brunei-Muara,69393,-31792,78,in the search,OpenStreetMap
 sight,Lion Statue,Brunei-Muara,57505,-36818,78,in the search,OpenStreetMap
+sight,Luagan Lalak Main Viewpoint,Belait,17507,9915,227,in the search,OpenStreetMap
+sight,Luagan Lalak North Viewpoint,Belait,17524,9868,218,in the search,OpenStreetMap
+sight,Luagan Lalak South Viewpoint,Belait,17469,9959,215,in the search,OpenStreetMap
 sight,Lurah Saban,Tutong,38953,-21509,434,in the search,OpenStreetMap
 sight,Mahligai,Brunei-Muara,68954,-31361,80,in the search,OpenStreetMap
 sight,Makam Diluba,Brunei-Muara,63510,-26740,254,in the search,OpenStreetMap
@@ -346,6 +353,7 @@ sight,Nurul Iman Palace,Brunei-Muara,66945,-29469,428,in the search,OpenStreetMa
 sight,Oil and Gas Discovery Centre,Belait,1072,-1348,92,in the search,OpenStreetMap
 sight,Pantai Peranginan Kg Sungai Liang,Belait,18626,-8938,127,in the search,OpenStreetMap
 sight,Park Tribute,Belait,13453,-6240,105,in the search,OpenStreetMap
+sight,Poni Divers,Brunei-Muara,83158,-42836,15,in the search,OpenStreetMap
 sight,Pottery House,Brunei-Muara,69553,-30629,202,in the search,OpenStreetMap
 sight,Proboscis Monkey Sighting,Brunei-Muara,63555,-26870,155,in the search,OpenStreetMap
 sight,Pulau Bakuku,Tutong,34276,-20137,534,in the search,OpenStreetMap
@@ -377,9 +385,12 @@ bank,Baiduri Bank,Brunei-Muara,66420,-34390,61,in the search,OpenStreetMap
 bank,Baiduri Bank,Brunei-Muara,67736,-32865,26,in the search,OpenStreetMap
 bank,Baiduri Bank,Brunei-Muara,67943,-33261,52,in the search,OpenStreetMap
 bank,Baiduri Bank,Brunei-Muara,69602,-37472,28,in the search,OpenStreetMap
+bank,Baiduri Bank,Brunei-Muara,83318,-46627,34,in the search,OpenStreetMap
 bank,Baiduri Finance,Brunei-Muara,65547,-32123,38,in the search,OpenStreetMap
+bank,Bank Bibd,Brunei-Muara,82831,-46850,28,in the search,OpenStreetMap
 bank,Bank Islam Brunei Darussalam,Belait,-13534,2928,29,in the search,OpenStreetMap
 bank,Bank Islam Brunei Darussalam,Brunei-Muara,70367,-35035,63,in the search,OpenStreetMap
+bank,Bibd,Brunei-Muara,82831,-46849,29,in the search,OpenStreetMap
 bank,BIBD,Tutong,37550,-22059,74,in the search,OpenStreetMap
 bank,BIBD,Brunei-Muara,58054,-31202,18,in the search,OpenStreetMap
 bank,BIBD,Brunei-Muara,59858,-31496,27,in the search,OpenStreetMap
@@ -391,6 +402,7 @@ bank,BIBD,Brunei-Muara,69330,-31359,15,in the search,OpenStreetMap
 bank,BIBD,Brunei-Muara,69513,-37435,33,in the search,OpenStreetMap
 bank,BIBD,Brunei-Muara,71352,-37848,45,in the search,OpenStreetMap
 bank,BIBD,Brunei-Muara,78135,-41418,29,in the search,OpenStreetMap
+bank,BIBD,Temburong,83760,-11451,16,in the search,OpenStreetMap
 bank,BIBD At-Tamwil Berhad,Brunei-Muara,64812,-32678,29,in the search,OpenStreetMap
 bank,BIBD ATM and CDM,Tutong,37439,-22730,49,in the search,OpenStreetMap
 bank,BOC,Brunei-Muara,66593,-32578,23,in the search,OpenStreetMap
@@ -416,6 +428,7 @@ fuel,Bebatik Petrol Station,Brunei-Muara,58367,-27085,34,in the search,OpenStree
 fuel,Gadong Filling Station,Brunei-Muara,67174,-33594,44,in the search,OpenStreetMap
 fuel,Gadong Shell Gas Station,Brunei-Muara,67150,-33726,33,in the search,OpenStreetMap
 fuel,IBA Petrol Station & Trading,Brunei-Muara,70365,-39881,62,in the search,OpenStreetMap
+fuel,KMMBT Petrol Station,Temburong,84033,-10726,29,in the search,OpenStreetMap
 fuel,KOPEKLAP Petrol Station,Tutong,37251,-19164,66,in the search,OpenStreetMap
 fuel,Mar'azmala Petrol Station,Brunei-Muara,58097,-38057,44,in the search,OpenStreetMap
 fuel,Minyak Shell Roxanna,Belait,1873,-1305,46,in the search,OpenStreetMap
@@ -428,13 +441,17 @@ fuel,Shell,Belait,-12740,2134,24,in the search,OpenStreetMap
 fuel,Shell,Belait,15316,-5824,50,in the search,OpenStreetMap
 fuel,Shell,Tutong,44850,-9443,29,in the search,OpenStreetMap
 fuel,Stesen Minyak Berakas,Brunei-Muara,69992,-42793,26,in the search,OpenStreetMap
+fuel,Stesen Minyak Dan Perkhidmatan Pengalayan,Brunei-Muara,79767,-45546,33,in the search,OpenStreetMap
+fuel,Stesen Minyak Dayang Masni POK Seri Diraja Haji Abdulah Dan Anak-Anak,Brunei-Muara,83426,-46576,58,in the search,OpenStreetMap
 fuel,Stesen Minyak Hjh Dyg Badariah,Brunei-Muara,61567,-33306,23,in the search,OpenStreetMap
 fuel,Stesen Minyak Keriam Tutong,Tutong,43685,-23552,31,in the search,OpenStreetMap
 fuel,Stesen Minyak Koperasi Ikatan Telok Mewah Berhad,Brunei-Muara,78019,-38879,53,in the search,OpenStreetMap
+fuel,Stesen Minyak Koperasi Peladang Kampung Sungai Teraban,Belait,-17787,2476,42,in the search,OpenStreetMap
 fuel,Stesen Minyak Koperasi Persatuan Tiba,Brunei-Muara,74335,-41396,22,in the search,OpenStreetMap
 fuel,Stesen Minyak Koperasi PPM Seria,Belait,1299,-916,20,in the search,OpenStreetMap
 fuel,Stesen Minyak Koperasi Usahajaya Pekira Berhad,Brunei-Muara,61057,-30334,22,in the search,OpenStreetMap
 fuel,Stesen Minyak Mabohai,Brunei-Muara,69004,-32859,20,in the search,OpenStreetMap
+fuel,Stesen Minyak Negalang Maju,Temburong,90300,-13777,46,in the search,OpenStreetMap
 fuel,Stesen Minyak Penyurat H A Bakar Bin Jambol,Tutong,38157,-22156,28,in the search,OpenStreetMap
 fuel,Stesen Minyak TAIB Delima,Brunei-Muara,69204,-37046,23,in the search,OpenStreetMap
 fuel,Stesen Minyak Tanjong Nangka,Brunei-Muara,57069,-30560,49,in the search,OpenStreetMap
@@ -467,6 +484,7 @@ hospital,Klinik Chung,Brunei-Muara,67322,-33921,61,in the search,OpenStreetMap
 hospital,Klinik Dr. Amir,Brunei-Muara,68040,-31279,32,in the search,OpenStreetMap
 hospital,Klinik Dr. Amir,Brunei-Muara,69587,-37412,55,in the search,OpenStreetMap
 hospital,Klinik Kesihatan Jubli Emas,Brunei-Muara,62988,-26815,62,in the search,OpenStreetMap
+hospital,klinik lama bukit sawat,Belait,26304,9332,12,in the search,OpenStreetMap
 hospital,Klinik Noor Rohaya,Brunei-Muara,69699,-40148,16,in the search,OpenStreetMap
 hospital,Klinik Perdana Afiat,Brunei-Muara,57655,-31771,50,in the search,OpenStreetMap
 hospital,Klinik TK Chhan,Brunei-Muara,66962,-32166,69,in the search,OpenStreetMap
@@ -476,11 +494,13 @@ hospital,Lee Clinic & Dispensary,Brunei-Muara,66411,-33469,17,in the search,Open
 hospital,Lee Clinic & Dispensary,Brunei-Muara,66840,-33547,24,in the search,OpenStreetMap
 hospital,Lee Clinic & Dispensary,Brunei-Muara,67769,-32565,31,in the search,OpenStreetMap
 hospital,Medical Reception Station,Brunei-Muara,69006,-36456,32,in the search,OpenStreetMap
+hospital,Muara Health Centre,Brunei-Muara,83129,-46916,76,in the search,OpenStreetMap
 hospital,National Isolation Centre,Tutong,38352,-23356,81,in the search,OpenStreetMap
 hospital,National Isolation Centre Extension,Tutong,38188,-23312,106,in the search,OpenStreetMap
 hospital,Out Patient Department,Belait,-13104,2341,107,in the search,OpenStreetMap
 hospital,Panaga Health Clinic,Belait,-1532,-563,84,in the search,OpenStreetMap
 hospital,Pengiran Anak Puteri Hajah Muta-Wakkilah Hayatul Bolkiah Health Centre,Brunei-Muara,65357,-36117,62,in the search,OpenStreetMap
+hospital,Pengiran Isteri Hajah Mariam Hospital,Temburong,84288,-11706,97,in the search,OpenStreetMap
 hospital,Pengkalan Batu Health Centre,Brunei-Muara,55341,-18382,87,in the search,OpenStreetMap
 hospital,Phlebotomy,Belait,-13134,2366,112,in the search,OpenStreetMap
 hospital,Physician's Clinic,Belait,-13097,2416,102,in the search,OpenStreetMap
@@ -615,6 +635,7 @@ mall,Soon Lee Mega Mart,Brunei-Muara,58727,-29817,64,in the search,OpenStreetMap
 mall,Soon Lee Mega Mart,Brunei-Muara,66153,-34512,54,in the search,OpenStreetMap
 mall,Soon Lee Mega Mart,Brunei-Muara,70335,-39526,53,in the search,OpenStreetMap
 mall,Soon Lee Megamart,Brunei-Muara,69389,-30347,62,in the search,OpenStreetMap
+mall,Soon Lee Megamart Kg Sabun,Brunei-Muara,82224,-47068,34,in the search,OpenStreetMap
 mall,SOON LEE P7,Belait,-9788,1651,36,in the search,OpenStreetMap
 mall,Supa Save,Belait,-3366,490,74,in the search,OpenStreetMap
 mall,Supa Save,Brunei-Muara,67758,-33294,112,in the search,OpenStreetMap
@@ -640,6 +661,7 @@ mall,Wesmart Mega Store,Brunei-Muara,65685,-37665,26,in the search,OpenStreetMap
 mall,WW Mart,Brunei-Muara,69134,-36900,38,in the search,OpenStreetMap
 mall,YA-NUR - Lumut,Belait,12288,-5343,11,in the search,OpenStreetMap
 mall,YA-NUR MiniMart,Belait,12888,-5600,9,in the search,OpenStreetMap
+mall,Ya-Nur Trading Company Sdn Bhd,Temburong,85642,-11905,24,in the search,OpenStreetMap
 mall,Yayasan Sultan Haji Hassanal Bolkiah Complex,Brunei-Muara,69133,-31221,83,in the search,OpenStreetMap
 mall,Yazid,Belait,-12036,2896,33,in the search,OpenStreetMap
 market,Gadong Night Market,Brunei-Muara,66744,-33182,7,in the search,OpenStreetMap
@@ -664,6 +686,7 @@ market,Ukong Mamagon,Tutong,36379,-6951,20,in the search,OpenStreetMap
 mosque,Al-Muhtadee Billah Mosque,Brunei-Muara,69534,-30389,28,in the search,OpenStreetMap
 mosque,Ash-Shaliheen Mosque,Brunei-Muara,68630,-34619,38,in the search,OpenStreetMap
 mosque,Balai Ibadat Kampong Mata-Mata,Brunei-Muara,64151,-32640,28,in the search,OpenStreetMap
+mosque,Balai Ibadat Kampong Sibut,Temburong,87688,-882,22,in the search,OpenStreetMap
 mosque,Balai Ibadat Persekutuan Pengakap,Brunei-Muara,64786,-32748,30,in the search,OpenStreetMap
 mosque,Balai Ibadat Perumahan Baitul Mal,Brunei-Muara,58920,-32462,14,in the search,OpenStreetMap
 mosque,Brunei Darussalam International Airport Surau,Brunei-Muara,68392,-37481,62,in the search,OpenStreetMap
@@ -675,6 +698,7 @@ mosque,Jefri Bolkiah Mosque,Brunei-Muara,55291,-23780,48,in the search,OpenStree
 mosque,Kampong Bukit Udal Mosque,Tutong,37179,-14110,35,in the search,OpenStreetMap
 mosque,Kampong Danau Mosque,Tutong,29856,-17303,60,in the search,OpenStreetMap
 mosque,Kampong Keriam Mosque,Tutong,41713,-23594,46,in the search,OpenStreetMap
+mosque,Kampong Labu Estate Mosque,Temburong,96341,-17541,20,in the search,OpenStreetMap
 mosque,Kampong Limau Manis Mosque,Brunei-Muara,56244,-18133,72,in the search,OpenStreetMap
 mosque,Kampong Lubok Pulau Mosque,Tutong,38238,-17612,121,in the search,OpenStreetMap
 mosque,Kampong Lumapas Mosque,Brunei-Muara,65443,-24153,126,in the search,OpenStreetMap
@@ -703,6 +727,8 @@ mosque,Masjid Haji Abdul Azim,Tutong,45359,-23331,36,in the search,OpenStreetMap
 mosque,Masjid Hassanal Bolkiah,Brunei-Muara,79063,-40001,73,in the search,OpenStreetMap
 mosque,Masjid Jubli Perak Sultan Haji Hassanal Bolkiah,Brunei-Muara,61936,-30570,92,in the search,OpenStreetMap
 mosque,Masjid Kampong Bang Dalam,Tutong,40389,-6485,25,in the search,OpenStreetMap
+mosque,Masjid Kampong Batu Apoi,Temburong,87953,-12128,76,in the search,OpenStreetMap
+mosque,Masjid Kampong Belais,Temburong,80362,-7462,74,in the search,OpenStreetMap
 mosque,Masjid Kampong Belimbing,Brunei-Muara,73468,-33209,52,in the search,OpenStreetMap
 mosque,Masjid Kampong Bengkurong,Brunei-Muara,61417,-26807,37,in the search,OpenStreetMap
 mosque,Masjid Kampong Beribi,Brunei-Muara,64710,-31260,44,in the search,OpenStreetMap
@@ -713,18 +739,26 @@ mosque,Masjid Kampong Lamunin,Tutong,45034,-9710,12,in the search,OpenStreetMap
 mosque,Masjid Kampong Masin,Brunei-Muara,58573,-24825,61,in the search,OpenStreetMap
 mosque,Masjid Kampong Penabai,Tutong,33448,-20490,29,in the search,OpenStreetMap
 mosque,Masjid Kampong Penapar,Tutong,38806,-12898,13,in the search,OpenStreetMap
+mosque,Masjid Kampong Puni,Temburong,80375,-9347,37,in the search,OpenStreetMap
 mosque,Masjid Kampong Putat,Brunei-Muara,72997,-25323,30,in the search,OpenStreetMap
+mosque,Masjid Kampong Selangan,Temburong,86599,-4459,23,in the search,OpenStreetMap
 mosque,Masjid Kampong Sungai Teraban,Belait,-16199,2037,78,in the search,OpenStreetMap
 mosque,Masjid Kampung Pengkalan Batu,Brunei-Muara,56622,-21458,51,in the search,OpenStreetMap
+mosque,Masjid Kg. Batu Marang,Brunei-Muara,79411,-41650,80,in the search,OpenStreetMap
+mosque,Masjid Kg. Kapok,Brunei-Muara,80667,-46054,114,in the search,OpenStreetMap
 mosque,Masjid Lama Bukit Beruang,Tutong,33278,-15127,33,in the search,OpenStreetMap
 mosque,Masjid Lambak,Brunei-Muara,69601,-40213,46,in the search,OpenStreetMap
 mosque,Masjid Paduka Seri Begawan Sultan Omar Ali Saifuddien,Brunei-Muara,55115,-29061,45,in the search,OpenStreetMap
 mosque,Masjid Pehin Khatib Abdullah,Brunei-Muara,56118,-27274,98,in the search,OpenStreetMap
 mosque,Masjid Pengiran Anak Isteri Pengiran Anak Sarah,Tutong,49607,-22106,103,in the search,OpenStreetMap
+mosque,Masjid Pengiran Haji Abu Bakar,Temburong,81459,-4870,39,in the search,OpenStreetMap
 mosque,Masjid Pengiran Muda Abdul Mateen,Brunei-Muara,58561,-28621,95,in the search,OpenStreetMap
 mosque,Masjid Perpindahan Lambak Kanan,Brunei-Muara,72020,-40477,90,in the search,OpenStreetMap
+mosque,Masjid Rancangan Perumahan Negara Kampung Rataie,Temburong,82590,-5883,53,in the search,OpenStreetMap
+mosque,Masjid Rancangan Perumahan Negara Kg Perpindahan Serasa,Brunei-Muara,81529,-44011,53,in the search,OpenStreetMap
 mosque,Masjid Sufri Bolkiah,Brunei-Muara,68172,-36112,51,in the search,OpenStreetMap
 mosque,Masjid Sultan Sharif Ali,Brunei-Muara,58200,-31331,41,in the search,OpenStreetMap
+mosque,Masjid Utama Mohammad Salleh,Temburong,83585,-11352,98,in the search,OpenStreetMap
 mosque,Masjid Yayasan Sultan Haji Hassanal Bolkiah,Brunei-Muara,70789,-27400,129,in the search,OpenStreetMap
 mosque,"Masjid Zainab, Lumut",Belait,13203,-5633,79,in the search,OpenStreetMap
 mosque,Mohammad Jamalul Alam Mosque,Belait,-14092,2188,46,in the search,OpenStreetMap
@@ -736,6 +770,7 @@ mosque,Raja Isteri Pengiran Anak Hajah Saleha Mosque,Brunei-Muara,64553,-36354,6
 mosque,Rashidah Sa'adatul Bolkiah Mosque,Brunei-Muara,72084,-36521,63,in the search,OpenStreetMap
 mosque,Serdang Mosque,Brunei-Muara,75619,-33549,114,in the search,OpenStreetMap
 mosque,Setia Ali Mosque,Belait,1776,-1165,31,in the search,OpenStreetMap
+mosque,Setia Ali Mosque,Brunei-Muara,82533,-46894,33,in the search,OpenStreetMap
 mosque,Sultan Omar 'Ali Saifuddien Mosque,Brunei-Muara,68984,-31450,85,in the search,OpenStreetMap
 mosque,Surau Asrama Putera,Brunei-Muara,66125,-32764,52,in the search,OpenStreetMap
 mosque,Surau Asrama Puteri,Brunei-Muara,66229,-32761,128,in the search,OpenStreetMap
@@ -782,6 +817,7 @@ park,Padang Dan Belapan,Brunei-Muara,69911,-36072,102,in the search,OpenStreetMa
 park,Padang Kompleks Dewan Kemasyarakatan Tutong,Tutong,38186,-23027,74,in the search,OpenStreetMap
 park,Panaga Golf Club,Belait,-6036,589,205,in the search,OpenStreetMap
 park,Peak Sports Hub,Brunei-Muara,68895,-36811,136,in the search,OpenStreetMap
+park,Peliunan Park,Temburong,87267,-12531,30,in the search,OpenStreetMap
 park,Penabai Beach,Tutong,34350,-21365,40,in the search,OpenStreetMap
 park,Persiaran Damuan,Brunei-Muara,65803,-29155,5,in the search,OpenStreetMap
 park,Rimba Park,Brunei-Muara,65757,-38635,76,in the search,OpenStreetMap
@@ -795,7 +831,9 @@ park,Sir Muda Omar 'Ali Saifuddien,Brunei-Muara,69248,-31458,84,in the search,Op
 park,Sport Complex,Brunei-Muara,62237,-40317,330,in the search,OpenStreetMap
 park,"Squash Centre, Hassanal Bolkiah National Sports Complex",Brunei-Muara,70162,-35784,214,in the search,OpenStreetMap
 park,Sungai Basong Recreational Park,Tutong,39193,-23532,200,in the search,OpenStreetMap
+park,Taman Aie Tenab,Temburong,99019,-8656,18,in the search,OpenStreetMap
 park,Taman Jubli Perak Sultan Haji Hassanal Bolkiah,Brunei-Muara,68547,-32487,110,in the search,OpenStreetMap
+park,Taman Mini Belalong,Temburong,84614,-11775,62,in the search,OpenStreetMap
 park,Taman Pangsa,Belait,-7366,1388,11,in the search,OpenStreetMap
 park,Taman Peraginan Tasek Lama,Brunei-Muara,69717,-32904,436,in the search,OpenStreetMap
 park,Taman Rekreasi Herba Kampong Putat,Brunei-Muara,73304,-25397,34,in the search,OpenStreetMap
@@ -818,6 +856,7 @@ park,Tutong Sports Complex,Tutong,37894,-23024,54,in the search,OpenStreetMap
 park,University Sport Complex,Brunei-Muara,63317,-40922,224,in the search,OpenStreetMap
 park,Youth Park,Brunei-Muara,69353,-35723,75,in the search,OpenStreetMap
 public,Attorney General Chambers,Brunei-Muara,68381,-31577,35,in the search,OpenStreetMap
+public,Balai Bomba Bangar,Temburong,83722,-11612,14,in the search,OpenStreetMap
 public,Balai Bomba Beribi,Brunei-Muara,65226,-31773,38,in the search,OpenStreetMap
 public,Balai Bomba Jerudong,Brunei-Muara,57843,-35537,49,in the search,OpenStreetMap
 public,Balai Bomba Pengkalan Batu,Brunei-Muara,56314,-20375,75,in the search,OpenStreetMap
@@ -845,6 +884,7 @@ public,Dewan Kemasyarakatan Lambak Kanan 1 Mukim Berakas B,Brunei-Muara,70937,-3
 public,Dewan Kemasyarakatan Lambak Kanan 2,Brunei-Muara,71731,-41592,31,in the search,OpenStreetMap
 public,Dewan Kemasyarakatan Mukim Kilanas,Brunei-Muara,60977,-25724,124,in the search,OpenStreetMap
 public,Dewan Kemasyarakatan Mukim Pengkalan Batu,Brunei-Muara,56972,-22294,208,in the search,OpenStreetMap
+public,Dewan Kemasyarakatan Rataie,Temburong,82599,-5754,50,in the search,OpenStreetMap
 public,Dewan Persidangan Kuala Belait,Belait,-13783,2124,56,in the search,OpenStreetMap
 public,Dewan Serbaguna Bukit Beruang,Tutong,33025,-13845,49,in the search,OpenStreetMap
 public,Dewan Serbaguna Kompleks Sukan Tutong,Tutong,37793,-22988,47,in the search,OpenStreetMap
@@ -855,12 +895,14 @@ public,"Hub Seria, KB",Belait,-55,-697,7,in the search,OpenStreetMap
 public,International Convention Centre,Brunei-Muara,70044,-35379,185,in the search,OpenStreetMap
 public,Kampong Pandan Library,Belait,-9375,2265,72,in the search,OpenStreetMap
 public,Kebun River Fire Station,Brunei-Muara,69470,-30416,41,in the search,OpenStreetMap
+public,Kompleks Dewan Kemasyarakatan Belalong,Temburong,84454,-11885,112,in the search,OpenStreetMap
 public,KOON FATT,Belait,-12240,1971,18,in the search,OpenStreetMap
 public,Kuala Belait,Belait,-12688,3093,48,in the search,OpenStreetMap
 public,Kuala Belait and Seria Municipal Department,Belait,-13894,2227,27,in the search,OpenStreetMap
 public,Kuala Belait Court,Belait,-12549,2025,80,in the search,OpenStreetMap
 public,Kuala Belait Library,Belait,-13899,2069,40,in the search,OpenStreetMap
 public,Kuala Belait Post Office,Belait,-13811,1909,27,in the search,OpenStreetMap
+public,Labi Fire Station,Belait,16217,24516,47,in the search,OpenStreetMap
 public,Lambak Kanan Fire Station,Brunei-Muara,71877,-40674,37,in the search,OpenStreetMap
 public,Lambak Kanan Library,Brunei-Muara,72963,-41889,63,in the search,OpenStreetMap
 public,Lamunin Fire Station,Tutong,43760,-8047,41,in the search,OpenStreetMap
@@ -872,7 +914,12 @@ public,Lumapas Post Office,Brunei-Muara,66452,-24976,37,in the search,OpenStreet
 public,Lumut Post Office,Belait,15992,-5762,58,in the search,OpenStreetMap
 public,Magistrate Court,Brunei-Muara,68425,-31494,47,in the search,OpenStreetMap
 public,Mail Processing Centre,Brunei-Muara,67654,-35561,90,in the search,OpenStreetMap
+public,Mentiri Fire Station,Brunei-Muara,79452,-40651,45,in the search,OpenStreetMap
+public,Muara Fire Station,Brunei-Muara,83014,-46765,35,in the search,OpenStreetMap
+public,Muara Library,Brunei-Muara,83088,-46823,39,in the search,OpenStreetMap
+public,Muara Post Office,Brunei-Muara,83155,-46799,42,in the search,OpenStreetMap
 public,Muara-Tutong Highway Police Post,Tutong,52352,-29719,21,in the search,OpenStreetMap
+public,Pejabat Pos Bangar,Temburong,83956,-11482,81,in the search,OpenStreetMap
 public,Pejabat Pos Gadong,Brunei-Muara,67170,-33790,33,in the search,OpenStreetMap
 public,Pejabat Pos Lamunin,Tutong,44306,-8693,25,in the search,OpenStreetMap
 public,Pejabat Pos Seri Kompleks,Brunei-Muara,67929,-31337,49,in the search,OpenStreetMap
@@ -880,6 +927,7 @@ public,Pelancaran Fire Station,Brunei-Muara,68660,-31886,26,in the search,OpenSt
 public,Perkhidmatan Mel Ekspress,Brunei-Muara,67693,-35561,66,in the search,OpenStreetMap
 public,Perpustakaan Sengkurong,Brunei-Muara,57663,-31003,72,in the search,OpenStreetMap
 public,Pondok Polis Pos Taman,Brunei-Muara,69364,-31393,11,in the search,OpenStreetMap
+public,Pos Kawalan Polis Negara Brunei Darussalam,Belait,-26691,2097,13,in the search,OpenStreetMap
 public,Pos Kejiranan Polis Kawasan Rancangan Perumahan Negara Lambak Kanan,Brunei-Muara,71675,-41605,36,in the search,OpenStreetMap
 public,Pos Polis Bebuloh,Brunei-Muara,52453,-14260,8,in the search,OpenStreetMap
 public,Pos Polis Kasat,Brunei-Muara,69960,-24347,19,in the search,OpenStreetMap
@@ -887,6 +935,7 @@ public,Pos Polis Kg Bebuloh,Brunei-Muara,52237,-15216,24,in the search,OpenStree
 public,Pos Polis Kiulap,Brunei-Muara,67652,-33173,15,in the search,OpenStreetMap
 public,Pos Polis Lumapas,Brunei-Muara,66274,-22590,5,in the search,OpenStreetMap
 public,Pos Polis Lumapas,Brunei-Muara,66432,-25082,25,in the search,OpenStreetMap
+public,Pos Polis Puni,Temburong,80915,-10330,15,in the search,OpenStreetMap
 public,Pos Polis Putat Kampong Air,Brunei-Muara,73900,-25098,20,in the search,OpenStreetMap
 public,Pos Polis Telisai,Tutong,26786,-14113,40,in the search,OpenStreetMap
 public,Pusat Belia Daerah Tutong,Tutong,38173,-22776,32,in the search,OpenStreetMap
@@ -902,6 +951,7 @@ public,Seria Fire Station,Belait,2201,-1067,43,in the search,OpenStreetMap
 public,Seria Library,Belait,1726,-157,31,in the search,OpenStreetMap
 public,Sungai Liang Police Station,Belait,19638,-7907,26,in the search,OpenStreetMap
 public,Syariah Court,Brunei-Muara,69062,-31838,71,in the search,OpenStreetMap
+public,Temburong District Library,Temburong,84680,-11645,64,in the search,OpenStreetMap
 public,The Library,Brunei-Muara,62428,-40262,269,in the search,OpenStreetMap
 public,Tutong District Library,Tutong,37928,-23421,64,in the search,OpenStreetMap
 public,Tutong Fire Station,Tutong,37572,-21931,30,in the search,OpenStreetMap
@@ -931,6 +981,7 @@ school,Bukit Panggal Primary School,Tutong,45435,-24659,54,in the search,OpenStr
 school,Bukit Udal Primary School,Tutong,36835,-13752,64,in the search,OpenStreetMap
 school,Cahaya Daycare,Brunei-Muara,69416,-37828,21,in the search,OpenStreetMap
 school,Chung Ching Middle School,Belait,1989,-394,92,in the search,OpenStreetMap
+school,Chung Hwa Labi School,Belait,16450,22188,18,in the search,OpenStreetMap
 school,Chung Hwa Middle School,Belait,-13827,2562,74,in the search,OpenStreetMap
 school,Chung Hwa School,Tutong,37396,-22001,28,in the search,OpenStreetMap
 school,Cosmopolitan College Of Commerce & Technology Sdn Bhd,Brunei-Muara,69013,-37144,72,in the search,OpenStreetMap
@@ -972,6 +1023,7 @@ school,Katok 'A' Primary School,Brunei-Muara,62802,-34975,86,in the search,OpenS
 school,Katok Secondary School,Brunei-Muara,61893,-31627,118,in the search,OpenStreetMap
 school,Kemuda Institute,Brunei-Muara,63310,-30265,74,in the search,OpenStreetMap
 school,Kuala Belait Primary School,Belait,-14226,1933,41,in the search,OpenStreetMap
+school,Labu Estate Primary School,Temburong,96168,-17624,25,in the search,OpenStreetMap
 school,Lambak Kanan Jalan 49 Primary School,Brunei-Muara,72208,-40681,85,in the search,OpenStreetMap
 school,Lamunin Primary School,Tutong,44713,-9130,37,in the search,OpenStreetMap
 school,Lifelong Learning Center,Brunei-Muara,71509,-39664,174,in the search,OpenStreetMap
@@ -983,13 +1035,16 @@ school,Ma'had Islam Brunei,Tutong,37472,-23273,171,in the search,OpenStreetMap
 school,Maktab Duli Pengiran Muda Al-Muhtadee Billah,Brunei-Muara,66071,-32904,84,in the search,OpenStreetMap
 school,Menglait Secondary School,Brunei-Muara,67258,-34131,81,in the search,OpenStreetMap
 school,Mentiri Primary School,Brunei-Muara,77975,-40636,91,in the search,OpenStreetMap
+school,Meragang Sixth Form Centre,Brunei-Muara,80328,-47658,99,in the search,OpenStreetMap
 school,Micronet International College,Brunei-Muara,58059,-35958,12,in the search,OpenStreetMap
 school,Micronet International College,Brunei-Muara,66744,-33479,142,in the search,OpenStreetMap
 school,Miftah An-Nur Islamic International School Sdn Bhd,Brunei-Muara,71654,-35716,90,in the search,OpenStreetMap
 school,Muhammad Alam Primary School,Belait,1149,-758,81,in the search,OpenStreetMap
+school,Negalang Primary School,Temburong,90186,-13859,50,in the search,OpenStreetMap
 school,Nusa Jaya School,Tutong,41578,-23534,30,in the search,OpenStreetMap
 school,Nusa Laila Puteri School,Brunei-Muara,78320,-43123,42,in the search,OpenStreetMap
 school,Paduka Seri Begawan Sultan Science College,Brunei-Muara,70127,-37815,196,in the search,OpenStreetMap
+school,Pai Yuek School,Temburong,82472,-10806,80,in the search,OpenStreetMap
 school,Panaga Primary School,Belait,-3974,727,104,in the search,OpenStreetMap
 school,Panaga School Rampayoh,Belait,-4772,294,106,in the search,OpenStreetMap
 school,Panaga School Teraja,Belait,-5047,602,65,in the search,OpenStreetMap
@@ -1006,6 +1061,7 @@ school,Pengiran Anak Puteri Hajah Rashidah Sa'adatul Bolkiah Secondary School,Be
 school,Pengiran Anak Puteri Norain Religious School,Tutong,38282,-23634,55,in the search,OpenStreetMap
 school,Pengiran Anak Puteri Rashidah Sa'adatul Bolkiah Religious School,Belait,1326,-171,49,in the search,OpenStreetMap
 school,Pengiran Dipa Negara Pengiran Jaya Primary School,Tutong,36650,-21746,73,in the search,OpenStreetMap
+school,Pengiran Isteri Hajjah Mariam Secondary School,Brunei-Muara,82138,-46451,103,in the search,OpenStreetMap
 school,Pengiran Jaya Negara Pengiran Haji Abu Bakar Secondary School,Belait,-9759,1894,160,in the search,OpenStreetMap
 school,Pengiran Kesuma Negara Bukit Beruang Primary School,Tutong,32586,-14701,110,in the search,OpenStreetMap
 school,Pengiran Muda Mahkota Primary School,Tutong,33993,-20800,59,in the search,OpenStreetMap
@@ -1015,6 +1071,7 @@ school,Pengkalan Batu Primary School,Brunei-Muara,57096,-21430,82,in the search,
 school,Perdana Wazir Secondary School,Belait,-12439,2608,127,in the search,OpenStreetMap
 school,Perpindahan Kampong Lambak Kanan Jalan 10 Primary School,Brunei-Muara,71316,-41433,88,in the search,OpenStreetMap
 school,PGGMB School,Brunei-Muara,71430,-35686,90,in the search,OpenStreetMap
+school,Piasau-Piasau Primary School,Temburong,97480,-20125,75,in the search,OpenStreetMap
 school,Pintu Malim Primary School,Brunei-Muara,70796,-29588,36,in the search,OpenStreetMap
 school,Pulaie Primary School,Brunei-Muara,70169,-36223,86,in the search,OpenStreetMap
 school,Pusar Ulak Primary School,Brunei-Muara,68602,-32250,79,in the search,OpenStreetMap
@@ -1041,8 +1098,10 @@ school,Sekolah Menengah Lambak Kiri,Brunei-Muara,69365,-42147,77,in the search,O
 school,Sekolah Menengah Masin,Brunei-Muara,58116,-25956,135,in the search,OpenStreetMap
 school,Sekolah Menengah Sayyidina Husain,Brunei-Muara,57130,-32356,231,in the search,OpenStreetMap
 school,Sekolah Nusa Laila Puteri,Brunei-Muara,60390,-31060,33,in the search,OpenStreetMap
+school,Sekolah Persediaan Arab Temburong,Temburong,83335,-11462,91,in the search,OpenStreetMap
 school,Sekolah Pusat Tingkatan Enam Belait,Belait,-6853,2544,121,in the search,OpenStreetMap
 school,Sekolah Rendah Amar Pahlawan,Brunei-Muara,68288,-36199,41,in the search,OpenStreetMap
+school,Sekolah Rendah Amo,Temburong,87535,-1908,28,in the search,OpenStreetMap
 school,Sekolah Rendah Anggerek Desa,Brunei-Muara,69446,-36996,57,in the search,OpenStreetMap
 school,Sekolah Rendah Awang Haji Muhammad Yusof,Brunei-Muara,54967,-29033,87,in the search,OpenStreetMap
 school,Sekolah Rendah Batang Mitus,Tutong,48978,-16542,38,in the search,OpenStreetMap
@@ -1062,15 +1121,21 @@ school,Sekolah Rendah Orang Kaya Ali Wanika Setia Diraja,Tutong,53033,-26411,94,
 school,"Sekolah Rendah Orang Kaya Setia Bakti, Kilanas",Brunei-Muara,60590,-29106,34,in the search,OpenStreetMap
 school,Sekolah Rendah Pantai Berakas,Brunei-Muara,68757,-43158,80,in the search,OpenStreetMap
 school,Sekolah Rendah Pengiran Anak Puteri Besar,Brunei-Muara,69055,-29756,81,in the search,OpenStreetMap
+school,Sekolah Rendah Puni,Temburong,80824,-10337,76,in the search,OpenStreetMap
 school,Sekolah Rendah Putat,Brunei-Muara,72525,-25215,60,in the search,OpenStreetMap
 school,Sekolah Rendah Raja Isteri Fatimah,Brunei-Muara,68816,-32757,44,in the search,OpenStreetMap
+school,Sekolah Rendah Rataie,Temburong,83054,-5833,62,in the search,OpenStreetMap
+school,Sekolah Rendah Selangan,Temburong,86531,-4330,82,in the search,OpenStreetMap
+school,Sekolah Rendah Semabat,Temburong,83952,4124,65,in the search,OpenStreetMap
 school,Sekolah Rendah Sultan Abdul Bubin,Brunei-Muara,77939,-37493,61,in the search,OpenStreetMap
+school,Sekolah Rendah Sultan Hassan,Temburong,83554,-11523,44,in the search,OpenStreetMap
 school,Sekolah Sinaran Mas,Brunei-Muara,66505,-32362,15,in the search,OpenStreetMap
 school,Sekolah Tadika Jaya Datin Hajah Malai Rogayah,Brunei-Muara,68258,-35892,45,in the search,OpenStreetMap
 school,Sekolah Tinggi Perempuan Raja Isteri,Brunei-Muara,68699,-32857,76,in the search,OpenStreetMap
 school,Sekolah Tuisyen Imtiaz,Brunei-Muara,72974,-39222,88,in the search,OpenStreetMap
 school,Sekolah Tunas Jaya PGGMB,Brunei-Muara,69756,-40261,40,in the search,OpenStreetMap
 school,Sekolah Ugama (Arab) Menengah Perempuan Raja Isteri Pengiran Anak Hajah Saleha,Brunei-Muara,61647,-32768,93,in the search,OpenStreetMap
+school,Sekolah Ugama Bokok,Temburong,81395,-5206,42,in the search,OpenStreetMap
 school,Sekolah Ugama Katimahar,Brunei-Muara,55142,-28811,167,in the search,OpenStreetMap
 school,Sekolah Ugama Kupang,Tutong,53189,-26782,46,in the search,OpenStreetMap
 school,Sekolah Ugama Masin,Brunei-Muara,58558,-24986,64,in the search,OpenStreetMap
@@ -1079,6 +1144,7 @@ school,Sekolah Ugama Pengiran Anak Puteri Amal Umi Kalthum Al-Islam,Brunei-Muara
 school,Sekolah Ugama Pengiran Anak Puteri Hafizah Sururul Bolkiah,Brunei-Muara,68928,-36527,48,in the search,OpenStreetMap
 school,Sekolah Ugama Pengiran Anak Puteri Majeedah Nuurul Bulqiah,Brunei-Muara,60915,-28129,42,in the search,OpenStreetMap
 school,Sekolah Ugama Pengiran Anak Puteri Mutawakillah Hayatul Bolkiah,Brunei-Muara,69409,-37582,75,in the search,OpenStreetMap
+school,Sekolah Ugama Pengiran Muda Abdul Azim,Brunei-Muara,82020,-46349,40,in the search,OpenStreetMap
 school,Sekolah Ugama Pengiran Muda Abdul Malik Bengkurong,Brunei-Muara,61423,-26947,28,in the search,OpenStreetMap
 school,Sekolah Ugama Putat,Brunei-Muara,71636,-24872,48,in the search,OpenStreetMap
 school,Sekolah Ugama Salambigar,Brunei-Muara,74241,-41281,16,in the search,OpenStreetMap
@@ -1086,6 +1152,7 @@ school,Sekolah Yayasan Sultan Haji Hassanal Bolkiah,Brunei-Muara,71857,-35391,17
 school,Sengkarai Religious School,Tutong,36961,-22488,47,in the search,OpenStreetMap
 school,Sengkurong Primary School,Brunei-Muara,58172,-31144,63,in the search,OpenStreetMap
 school,Sengkurong Sixth Form Centre,Brunei-Muara,58467,-28838,213,in the search,OpenStreetMap
+school,Serasa Primary School,Brunei-Muara,82279,-45994,70,in the search,OpenStreetMap
 school,Seri Begawan Religious Teachers University College,Brunei-Muara,67907,-31065,115,in the search,OpenStreetMap
 school,Seri Mulia Sarjana International School,Brunei-Muara,64687,-32661,46,in the search,OpenStreetMap
 school,Seri Mulia Sarjana School,Brunei-Muara,61850,-30518,60,in the search,OpenStreetMap
@@ -1101,8 +1168,11 @@ school,St. Margaret’s School,Belait,1926,-512,30,in the search,OpenStreetMap
 school,Stella's School,Brunei-Muara,71745,-37074,26,in the search,OpenStreetMap
 school,Stella's School,Brunei-Muara,71902,-38308,35,in the search,OpenStreetMap
 school,Sufri Bolkiah Secondary School,Tutong,38449,-22967,187,in the search,OpenStreetMap
+school,"Sultan Hashim primary school, Batu Apoi",Temburong,87832,-12286,77,in the search,OpenStreetMap
+school,Sultan Hassan Secondary School,Temburong,84203,-11845,57,in the search,OpenStreetMap
 school,Sultan Muhammad Jamalul Alam Secondary School,Brunei-Muara,68853,-32738,7,in the search,OpenStreetMap
 school,Sultan Omar Ali Saifuddien College,Brunei-Muara,68841,-32514,117,in the search,OpenStreetMap
+school,Sultan Umar Ali Saifuddin Primary School,Brunei-Muara,83317,-46796,101,in the search,OpenStreetMap
 school,Sungai Besar Religious School,Brunei-Muara,77910,-37323,61,in the search,OpenStreetMap
 school,Sungai Tali Primary School,Belait,13447,-5339,168,in the search,OpenStreetMap
 school,Sunshine School,Brunei-Muara,63607,-30636,26,in the search,OpenStreetMap
@@ -1127,7 +1197,10 @@ sight,"""X"" Waterfall",Brunei-Muara,60603,-33074,,name says nothing,OpenStreetM
 sight,"""X"" Waterfall",Brunei-Muara,60605,-33814,,name says nothing,OpenStreetMap
 sight,Bedasur Waterfall,Brunei-Muara,60803,-33518,,no road near,OpenStreetMap
 sight,Betingkat Waterfall,Brunei-Muara,60766,-33583,,no road near,OpenStreetMap
+sight,Canopy Viewing Tower,Temburong,93457,5850,,no road near,OpenStreetMap
 sight,Dinosaur Statue,Brunei-Muara,57530,-37125,,double,OpenStreetMap
+sight,Hanging Bridge,Temburong,93170,5727,,no road near,OpenStreetMap
+sight,Hiking Trail,Temburong,93122,5829,,no road near,OpenStreetMap
 sight,Lion Statue,Brunei-Muara,57510,-36819,,double,OpenStreetMap
 sight,Lion Statue,Brunei-Muara,57514,-36819,,double,OpenStreetMap
 sight,Lion Statue,Brunei-Muara,57517,-36820,,double,OpenStreetMap
@@ -1262,6 +1335,7 @@ village,Mumong,Belait,-7354,2220,,double,OpenStreetMap place point
 village,Lumut,Belait,13827,-6118,,double,OpenStreetMap place point
 village,Sungai Liang,Belait,19748,-8000,,double,OpenStreetMap place point
 village,Sungai Tujoh,Belait,-26717,2172,,double,OpenStreetMap place point
+village,Kuala Balai,Belait,413,16665,,double,"far end of Jalan Mumong, the road to Kuala Balai (no village point in the map)"
 village,Bangar,Temburong,83769,-11350,,double,OpenStreetMap place point
 village,Puni,Temburong,80919,-10172,,double,OpenStreetMap place point
 village,Jerudong,Brunei-Muara,58168,-36802,,double,OpenStreetMap place point
@@ -1290,7 +1364,7 @@ village,Batang Tuau,Temburong,81546,-10763,,double,OpenStreetMap place point
 village,Kampung Sibut,Temburong,87696,-843,,double,OpenStreetMap place point
 village,Kuala Belait,Belait,-10041,5528,,double,geoBoundaries
 village,Seria,Belait,5242,1199,,double,geoBoundaries
-village,Kuala Balai,Belait,3825,16072,,double,geoBoundaries
+village,Kuala Balai,Belait,3825,16072,,no road near,geoBoundaries
 village,Liang,Belait,16498,-2790,,no road near,geoBoundaries
 village,Bukit Sawat,Belait,25835,6570,,no road near,geoBoundaries
 village,Rambai,Tutong,47526,13112,,no road near,geoBoundaries
@@ -1324,7 +1398,9 @@ bank,Baiduri Bank,Tutong,37621,-22913,,double,OpenStreetMap
 bus,Brunei International Airport Public Bus Station,Brunei-Muara,68540,-37574,,bus stop,OpenStreetMap
 bus,Bus to BSB and Miri,Belait,1545,-928,,bus stop,OpenStreetMap
 bus,Bus to Miri,Brunei-Muara,69550,-31261,,bus stop,OpenStreetMap
+bus,Muara Town Terminal,Brunei-Muara,83584,-46546,,bus stop,OpenStreetMap
 bus,Temburong Boat Jetty,Brunei-Muara,70234,-30198,,bus stop,OpenStreetMap
+bus,Terminal BSB Brunei,Temburong,83881,-11382,,bus stop,OpenStreetMap
 hospital,Finance,Belait,-13134,2387,,name says nothing,OpenStreetMap
 mall,First Emporium & Supermarket,Brunei-Muara,68137,-31350,,double,OpenStreetMap
 mall,Teguh Raya,Tutong,37597,-22141,,double,OpenStreetMap
@@ -1333,4 +1409,5 @@ mosque,Surau,Brunei-Muara,54640,-17907,,name says nothing,OpenStreetMap
 mosque,Surau,Brunei-Muara,57286,-36700,,name says nothing,OpenStreetMap
 mosque,Surau,Brunei-Muara,67834,-32856,,name says nothing,OpenStreetMap
 public,Bomba Shell,Belait,-1784,-55,,double,OpenStreetMap
+public,家,Brunei-Muara,83303,-46621,,name says nothing,OpenStreetMap
 school,Jumanji Tuition School,Brunei-Muara,72121,-38148,,double,OpenStreetMap
