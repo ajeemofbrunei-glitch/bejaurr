@@ -11,6 +11,8 @@ export function cleanName(n) {
   return n;
 }
 export const cleanCar = (k, col) => ({ car: Number.isInteger(k) && k >= 0 && k < 64 ? k : 0, col: Number.isInteger(col) && col >= 0 && col < 64 ? col : 0 });
+// a car a player made from a photo: one short line of numbers and colours in a fixed shape (mine.js writes it). Anything else is dropped, so it can't carry words or links
+export const cleanOwn = v => typeof v === 'string' && /^\d\.[0-9a-f]{6}\.[0-2]\.([0-9a-f]{6}|-)\.\d\d\.[0-9a-f]{6}\.[01]\.\d{1,3}\.\d{3}\.\d{3}\.\d{3}$/.test(v) ? v : '';
 // one player's messages: a bucket of 20 a second; a player who floods far past it is dropped
 export function makeLimiter() { return { tokens: 20, last: Date.now(), over: 0 }; }
 export function allow(L) {

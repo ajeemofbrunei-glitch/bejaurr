@@ -36,4 +36,7 @@ self.addEventListener('fetch', e => {
 // once the game has started, files that the newest page no longer names are let go
 self.addEventListener('message', e => { const L = e.data && e.data.t === 'files' && e.data.list; if (!L || typeof L !== 'object' || Object.keys(L).length < 20) return;
   e.waitUntil((async () => { const c = await caches.open(KEEP), want = new Set(Object.keys(L).map(f => new URL(f + '?h=' + L[f], scope).href));
-    for (const r of await c.keys()) if (new URL(r.url).searchParams.has('h') && !want.has(r.url)) await c.delete(r); })()); });
+    for (const r of await c.keys()) if (new URL(r.url).searchParams.has('h') && !want.has(r.url)) await c.delete(r);
+    // on a first visit most files come in before this helper is there. They are taken over from the browser's own store, without any download, so that the second visit is a quick one too
+    for (const u of Array.isArray(e.data.used) ? e.data.used : []) { if (!want.has(u) || await c.match(u)) continue; try { const res = await fetch(u, { cache: 'only-if-cached', mode: 'same-origin' }); if (!res.ok) continue; const b = await res.arrayBuffer();
+        if (await mark(b) === new URL(u).searchParams.get('h')) await c.put(u, new Response(b, { status: 200, headers: { 'Content-Type': res.headers.get('Content-Type') || 'application/octet-stream' } })); } catch (_) {} } })()); });

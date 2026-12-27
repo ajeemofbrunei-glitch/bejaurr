@@ -1,8 +1,9 @@
 // Bejaurr online server for Cloudflare Workers: a lobby that hands out rooms by map zone, rooms that pass car positions on, and player accounts.
 import { DurableObject } from 'cloudflare:workers';
-import { zoneOf, ROOM_MAX, cleanName, cleanCar, cleanChat, makeLimiter, allow, believable, nearest, newCode, splitCode, hashSecret } from './core.js';
+import { zoneOf, ROOM_MAX, cleanName, cleanCar, cleanOwn, cleanChat, makeLimiter, allow, believable, nearest, newCode, splitCode, hashSecret } from './core.js';
 import { areaOf, AdminStore, adminWeb, adminStub, addUse, useOf, phoneOf } from './admin.js';
-import { OrderStore } from './orders.js';
+import { OrderStore, orderStub } from './orders.js';
+import { PhotoStore, photoWeb } from './photos.js';
 import adminPage from './admin.html';
 // number plates: up to 8 capital letters, numbers and spaces; one with a rude word is left off
 const cleanPlate = v => { const t = String(v || '').toUpperCase().replace(/[^A-Z0-9 ]/g, '').replace(/\s+/g, ' ').trim().slice(0, 8); return t && !cleanChat(t.toLowerCase()).includes('*') ? t : ''; };
@@ -44,6 +45,12 @@ export default {
     }
     if (u.pathname === '/admin' || u.pathname.startsWith('/admin/')) { if (u.pathname === '/admin/set') cfg = null; return adminWeb(req, env, u, adminPage); }
     if ((u.pathname === '/config' && req.method === 'GET') || ((u.pathname === '/hello' || u.pathname === '/count') && req.method === 'POST')) return gameCounts(req, env, u.pathname);
+    if (u.pathname.startsWith('/photo/') && req.method === 'POST') { const o = req.headers.get('Origin') || ''; if (env.DEV !== '1' && !ORIGINS.includes(o)) return json(req, env, { error: 'not allowed' }, 403); return photoWeb(req, env, u.pathname.slice(7), orderStub(env), u.searchParams.get('t') || '', (o, s) => json(req, env, o, s)); }
+    if (u.pathname.startsWith('/order/') && req.method === 'POST') {
+      const o = req.headers.get('Origin') || ''; if (env.DEV !== '1' && !ORIGINS.includes(o)) return json(req, env, { error: 'not allowed' }, 403);
+      const text = await req.text(); if (text.length > 400) return json(req, env, { error: 'too big' }, 413); let b; try { b = JSON.parse(text); } catch (_) {} if (!b || typeof b !== 'object') return json(req, env, { error: 'bad' }, 400);
+      const r = await orderStub(env).order(u.pathname.slice(7), b, req.headers.get('CF-Connecting-IP') || '', u.searchParams.get('t') || ''); return json(req, env, r, r.error ? 400 : 200);
+    }
     if (u.pathname === '/health') return json(req, env, { ok: true });
     return new Response('Bejaurr online', { headers: cors(req, env) });
   }
@@ -76,10 +83,15 @@ export class Lobby extends DurableObject {
   async adminPassed(who) { this.adm.passed(who); }
   async adminData() { return this.adm.data(); }
   async adminSet(b) { return this.adm.set(b); }
-  // orders for a house or car made from a photo, for the admin page only so far: only ever called on the lobby object named 'orders', which holds no players
+  // orders for a house or car made from a photo: only ever called on the lobby object named 'orders', which holds no players
   get ords() { return this.ordS || (this.ordS = new OrderStore(this.sql)); }
-  async orderData() { return this.ords.data(); }
-  async orderSet(b) { return this.ords.set(b); }
+  async order(op, b, who, t) { return this.ords.handle(op, b, who, t); }
+  async orderData() { return { ...this.ords.data(), photos: this.phos.data() }; }
+  get phos() { return this.phoS || (this.phoS = new PhotoStore(this.sql)); }
+  async photoLeft(phone, t) { return this.ords.pass(t) ? this.phos.left(phone) : { open: false, left: 0 }; }
+  async photoTake(phone, line, t) { return this.ords.pass(t) ? this.phos.take(phone, line) : { error: 'closed' }; }
+  async photoDone(t, cost, back) { this.phos.done(t, cost, back); }
+  async orderSet(b) { return (b.op.startsWith('photo') ? this.phos : this.ords).set(b); }
 }
 
 const isFriend = (A, B) => !!((A.fr && B.name && A.fr.includes(B.name.toLowerCase())) || (B.fr && A.name && B.fr.includes(A.name.toLowerCase()))); // friendship is two-way
@@ -112,10 +124,10 @@ export class Room extends DurableObject {
       this.useN++;
       const acc = await this.env.ACCOUNTS.get(this.env.ACCOUNTS.idFromName('accounts')).who(m.code); if (!acc) { ws.send(JSON.stringify({ t: 'e', why: 'code' })); return; }
       if (!this.players.has(P.id)) return;
-      Object.assign(P, { name: acc.name, fr: acc.friends, aid: acc.id, ...cleanCar(m.car, m.col), plate: cleanPlate(m.plate) }); ws.serializeAttachment({ id: P.id, room: this.room, name: P.name, car: P.car, col: P.col, fr: P.fr, aid: P.aid, plate: P.plate });
+      Object.assign(P, { name: acc.name, fr: acc.friends, aid: acc.id, ...cleanCar(m.car, m.col), plate: cleanPlate(m.plate), own: cleanOwn(m.own) }); ws.serializeAttachment({ id: P.id, room: this.room, name: P.name, car: P.car, col: P.col, fr: P.fr, aid: P.aid, plate: P.plate, own: P.own });
       for (const o of this.players.values()) { if (o === P || !o.name) continue; const friend = isFriend(P, o);
-        try { o.ws.send(JSON.stringify({ t: 'j', id: P.id, name: P.name, car: P.car, col: P.col, plate: P.plate || '', friend })); } catch (_) {}
-        ws.send(JSON.stringify({ t: 'j', id: o.id, name: o.name, car: o.car, col: o.col, plate: o.plate || '', friend })); }
+        try { o.ws.send(JSON.stringify({ t: 'j', id: P.id, name: P.name, car: P.car, col: P.col, plate: P.plate || '', ...(P.own ? { own: P.own } : {}), friend })); } catch (_) {}
+        ws.send(JSON.stringify({ t: 'j', id: o.id, name: o.name, car: o.car, col: o.col, plate: o.plate || '', ...(o.own ? { own: o.own } : {}), friend })); }
       return; }
     if (m.t === 'c' && P.name) { if (now - (P.chatT || 0) < 700) return; const to = this.players.get(m.to), text = cleanChat(m.text);
       if (!to || to === P || !to.name || !text || !isFriend(P, to)) return; P.chatT = now;

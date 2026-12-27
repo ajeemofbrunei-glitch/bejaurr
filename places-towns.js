@@ -22,10 +22,10 @@ window.BejTowns = (() => {
         up: [{ x: -102.6, y: 178, w: 24, d: 27, a: .372, h: 9.4, rise: 2.4, top: .45, roof: 0xb58b79 }, { x: -102.6, y: 178, w: 11.5, d: 13, a: .372, h: 12.6, rise: 2.8, top: 0, roof: 0xb58b79 }] } },
   };
   P.names = Object.keys(T);
-  const live = () => P.on.filter(k => T[k]).map(k => T[k]);
+  let liveL = null, liveOn = null; const live = () => { if (!liveL || liveOn !== P.on || liveL.n !== P.on.length) { liveL = P.on.filter(k => T[k]).map(k => T[k]); liveL.n = P.on.length; liveOn = P.on; } return liveL; }; // asked for every tree: the list is made once
   const oval = (t, x, y) => { const c = Math.cos(t.a), s = Math.sin(t.a), dx = x - t.x, dy = y - t.y, u = dx * c + dy * s, v = -dx * s + dy * c; return Math.hypot(Math.max(0, Math.abs(u) - (t.l - t.w) / 2), v) < t.w / 2; };
   // no wild trees on the town field and the running tracks
-  P.keep = (x, y) => live().some(t => { const u = x - t.c[0], v = y - t.c[1]; return t.keep.some(r => u > r[0] && u < r[2] && v > r[1] && v < r[3]) || !!t.track && oval(t.track, u, v); });
+  P.keep = (x, y) => live().some(t => { const u = x - t.c[0], v = y - t.c[1]; if (u > 1000 || u < -1000 || v > 1000 || v < -1000) return false; return t.keep.some(r => u > r[0] && u < r[2] && v > r[1] && v < r[3]) || !!t.track && oval(t.track, u, v); });
   P.join = N => { const old = N.paved, swap = N.swap; N.paved = (x, y) => old(x, y) || P.keep(x, y);
     // the minarets and the planters of Bangar's shade trees stop a car too
     N.swap = o => { swap(o); for (const t of live()) for (const [u, v, r] of [...(t.mosque && t.mosque.minaret ? [t.mosque.minaret] : []), ...(t.posts || [])]) { const x = t.c[0] + u, y = t.c[1] + v; if ([...o.segs.near(x, y, 2)].some(s => o.segDist(s, x, y).d < s.w / 2 + r)) continue; const b = { x, y, hw: r, hd: r, w: 2 * r, d: 2 * r, a: 0, c: 1, s: 0, nb: 'minaret' }; o.boxes.push(b); o.bgrid.add(b, x - r, y - r, x + r, y + r); } }; };
