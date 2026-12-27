@@ -94,6 +94,7 @@ const same = (a, b) => { if (a.length !== b.length) return false; let d = 0; for
 const COOKIE = '__Host-bejadmin', STAY = 30 * DAY;
 const out = (o, s = 200, h = {}) => new Response(JSON.stringify(o), { status: s, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...h } });
 const cookie = (v, age) => ({ 'Set-Cookie': `${COOKIE}=${v}; Path=/; Max-Age=${age}; HttpOnly; Secure; SameSite=Strict` });
+const orders = env => env.LOBBY.get(env.LOBBY.idFromName('orders')); // orders.js
 export const adminStub = env => env.LOBBY.get(env.LOBBY.idFromName('admin'));
 const signedIn = async (req, pass) => { const m = new RegExp('(?:^|; )' + COOKIE + '=(\\d+)\\.([0-9a-f]{64})(?:;|$)').exec(req.headers.get('Cookie') || ''); return !!m && Number(m[1]) > Date.now() && same(m[2], await hmac(pass, 'bejaurr-admin|' + m[1])); };
 
@@ -113,9 +114,9 @@ export async function adminWeb(req, env, u, page) {
   if (op === 'logout') return out({ ok: true }, 200, cookie('', 0));
   if (!(await signedIn(req, pass))) return out({ error: 'signin' }, 401);
   if (op === 'data') { const t0 = Date.now(), ok = p => p.then(v => v, () => null);
-    const [d, live, acc] = await Promise.all([adm.adminData(), ok(env.LOBBY.get(env.LOBBY.idFromName('lobby')).adminLive()), ok(env.ACCOUNTS.get(env.ACCOUNTS.idFromName('accounts')).who('').then(() => true))]); // who('') looks nobody up: it only shows that the accounts answer
-    const use = {}; for (const k in FREE) use[k] = Math.min(1, (d.use[k] + (live ? live.use[k] : 0)) / FREE[k]);
-    return out({ now: Date.now(), ms: Date.now() - t0, up: { rooms: !!live, accounts: !!acc }, online: live ? live.online : null, use, days: d.days, errors: d.errors, closed: d.closed, notice: d.notice, areas: AREAS, trips: TRIPS, stores: STORES }); }
-  if (op === 'set') { const r = await adm.adminSet(b); return out(r, r.error ? 400 : 200); }
+    const [d, live, acc, ord] = await Promise.all([adm.adminData(), ok(env.LOBBY.get(env.LOBBY.idFromName('lobby')).adminLive()), ok(env.ACCOUNTS.get(env.ACCOUNTS.idFromName('accounts')).who('').then(() => true)), ok(orders(env).orderData())]); // who('') looks nobody up: it only shows that the accounts answer
+    const use = {}; for (const k in FREE) use[k] = Math.min(1, (d.use[k] + (live ? live.use[k] : 0) + (ord ? ord.use[k] : 0)) / FREE[k]); if (ord) delete ord.use;
+    return out({ now: Date.now(), ms: Date.now() - t0, up: { rooms: !!live, accounts: !!acc }, online: live ? live.online : null, use, days: d.days, errors: d.errors, closed: d.closed, notice: d.notice, orders: ord, areas: AREAS, trips: TRIPS, stores: STORES }); }
+  if (op === 'set') { const r = ['order', 'orders', 'pay'].includes(b.op) ? await orders(env).orderSet(b) : await adm.adminSet(b); return out(r, r.error ? 400 : 200); }
   return out({ error: 'not found' }, 404);
 }

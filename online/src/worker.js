@@ -2,6 +2,7 @@
 import { DurableObject } from 'cloudflare:workers';
 import { zoneOf, ROOM_MAX, cleanName, cleanCar, cleanChat, makeLimiter, allow, believable, nearest, newCode, splitCode, hashSecret } from './core.js';
 import { areaOf, AdminStore, adminWeb, adminStub, addUse, useOf, phoneOf } from './admin.js';
+import { OrderStore } from './orders.js';
 import adminPage from './admin.html';
 // number plates: up to 8 capital letters, numbers and spaces; one with a rude word is left off
 const cleanPlate = v => { const t = String(v || '').toUpperCase().replace(/[^A-Z0-9 ]/g, '').replace(/\s+/g, ' ').trim().slice(0, 8); return t && !cleanChat(t.toLowerCase()).includes('*') ? t : ''; };
@@ -75,6 +76,10 @@ export class Lobby extends DurableObject {
   async adminPassed(who) { this.adm.passed(who); }
   async adminData() { return this.adm.data(); }
   async adminSet(b) { return this.adm.set(b); }
+  // orders for a house or car made from a photo, for the admin page only so far: only ever called on the lobby object named 'orders', which holds no players
+  get ords() { return this.ordS || (this.ordS = new OrderStore(this.sql)); }
+  async orderData() { return this.ords.data(); }
+  async orderSet(b) { return this.ords.set(b); }
 }
 
 const isFriend = (A, B) => !!((A.fr && B.name && A.fr.includes(B.name.toLowerCase())) || (B.fr && A.name && B.fr.includes(A.name.toLowerCase()))); // friendship is two-way

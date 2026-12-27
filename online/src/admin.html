@@ -74,6 +74,9 @@ textarea{min-height:84px;resize:vertical;display:block;margin-top:12px}
 .er{border-bottom:1px solid var(--line);padding:14px 0}
 .er b{display:block;overflow-wrap:anywhere;line-height:1.35}.er p{font-size:15px;color:var(--soft);margin-top:3px}
 .er button{min-height:44px;margin-top:8px;font-size:15px}
+/* orders */
+.or{border:1.5px solid var(--line);border-radius:14px;padding:13px 14px;margin-top:12px}.or .top{display:flex;justify-content:space-between;gap:12px;align-items:baseline;font-weight:800}.or .top b{font-size:25px;line-height:1.1;letter-spacing:.02em}.or p{font-size:15px;color:var(--soft);margin-top:3px;overflow-wrap:anywhere}
+.or a.no{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;color:inherit}#odN b{color:var(--ink)}#pf label{display:block;font-weight:700;font-size:15px;margin:12px 0 5px}
 footer{border-top:1px solid var(--line);margin-top:34px;padding:16px 0 32px;font-size:15px;color:var(--soft)}
 #msg{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#14211c;color:#fff;border:1px solid #55645d;border-radius:12px;padding:11px 16px;font-weight:700;width:max-content;max-width:calc(100vw - 32px);z-index:9}
 dialog{border:0;border-radius:18px;padding:22px;width:min(400px,calc(100vw - 32px));background:var(--bg);color:var(--ink)}dialog::backdrop{background:rgba(5,20,14,.6)}
@@ -102,6 +105,12 @@ code{font-family:ui-monospace,monospace;font-size:.92em;background:var(--field);
 
 <main class="w" id="room" hidden><div class="cols">
 <div>
+  <section id="odBox"><h2>Orders</h2><p class="note" id="odN"></p><div id="odW"></div>
+    <details id="odO"><summary id="odOS"></summary><p class="note">They have a code but haven't said they've paid. If you see one of these codes in your bank, you can approve it here.</p><div id="odOL"></div></details>
+    <details id="odD"><summary>Settled orders</summary><div id="odDL"></div></details>
+    <details id="odP"><summary>Where players pay</summary><p class="note">Players see these when they order. Check every number twice: money sent to a wrong number goes to someone else.</p>
+      <form id="pf"><label for="pfN">Account name</label><input id="pfN" maxlength="60" autocomplete="off"><label for="pfA">BIBD account number</label><input id="pfA" inputmode="numeric" maxlength="24" autocomplete="off"><label for="pfM">vCard mobile number</label><input id="pfM" inputmode="tel" maxlength="16" autocomplete="off"><div class="row"><button class="go">Save</button></div></form></details>
+    <div id="odS"></div></section>
   <section><h2>Open and closed areas</h2><p class="note">Closing an area closes every trip that drives through it. Games already open pick it up within about 5 minutes.</p>
     <div id="areas"></div>
     <details id="tripBox"><summary id="tripSum">Close one trip only</summary><div id="trips"></div></details></section>
@@ -159,12 +168,30 @@ function draw() {
   // free limit: the fullest of the three things Cloudflare counts
   const u = Math.max(D.use.req, D.use.dob, D.use.sec), p = Math.round(u * 100); $('pct').textContent = (p < 1 ? 'Under 1' : 'About ' + p) + '% used today'; $('meter').firstElementChild.style.width = Math.max(1, p) + '%'; $('meter').className = 'meter' + (u >= .9 ? ' full' : u >= .7 ? ' warn' : '');
   $('limT').textContent = u >= .9 ? 'Nearly used up. When it runs out, online play and this page stop until 8 am. Driving alone still works.' : 'Starts again at 8 am. If it runs out, online play and this page stop until then. Driving alone still works.';
-  drawDays(); drawBars();
+  drawOrders(); drawDays(); drawBars();
   // errors
   $('erN').textContent = D.errors.length ? 'Newest first. Tap Fixed to clear one; it comes back if it happens again.' : 'None. Errors from players\' phones show here.';
   $('ers').replaceChildren(...(allE ? D.errors : D.errors.slice(0, 3)).map(e => el('div', { class: 'er' }, el('b', {}, e.msg), el('p', {}, plural(e.n, 'time', 'times') + ', last ' + when(e.last) + (e.area ? ', in ' + (D.areas[e.area] || e.area) : '')), el('p', {}, e.phone), el('p', {}, 'Game version: ' + (e.ver || 'unknown')), el('button', { class: 'no', type: 'button', on: () => set({ op: 'fixed', id: e.id }, 'Cleared') }, 'Fixed'))));
   $('em').hidden = D.errors.length <= 3; $('em').textContent = allE ? 'Show the newest 3' : 'Show all ' + D.errors.length;
   $('upd').textContent = 'Updated ' + clock(D.now) + '. Refreshes every minute while open.'; }
+
+// orders: the owner finds the code in the bank app, then approves it here
+const bnd = c => 'BND ' + (c / 100).toFixed(2), what = o => o.kind === 'house' ? 'Own house' : 'Own car';
+function drawOrders() { const O = D.orders, box = $('odBox'); box.hidden = !O; if (!O) return;
+  $('odN').replaceChildren(O.wait.length ? el('b', {}, plural(O.wait.length, 'order needs', 'orders need') + ' you. ') : 'Nothing waits for you. ', O.wait.length ? 'Look for each code in your BIBD app before you approve.' : '', ' Approved this month: ' + O.month.n + ', ' + bnd(O.month.cents) + '.');
+  const card = (o, ...kids) => el('div', { class: 'or' }, el('div', { class: 'top' }, el('b', {}, o.code), el('span', {}, bnd(o.cents))), el('p', {}, what(o) + (o.email ? ', receipt to ' + o.email : '')), ...kids), yes = o => el('button', { class: 'go', type: 'button', on: () => approve(o) }, 'Approve');
+  $('odW').replaceChildren(...O.wait.map(o => card(o, el('p', {}, 'Said they paid ' + when(o.said)), el('div', { class: 'row' }, yes(o), el('button', { class: 'no', type: 'button', on: () => reject(o) }, 'Can\'t find it')))));
+  $('odO').hidden = !O.open.length; $('odOS').textContent = 'Not paid yet (' + O.open.length + ')'; $('odOL').replaceChildren(...O.open.map(o => card(o, el('p', {}, 'Started ' + when(o.made)), el('div', { class: 'row' }, yes(o)))));
+  $('odD').hidden = !O.done.length; $('odDL').replaceChildren(...O.done.map(o => card(o, el('p', {}, (o.st === 'ok' ? 'Approved ' : 'Payment not found, ') + when(o.done)), ...(o.st === 'ok' && o.email ? [el('div', { class: 'row' }, el('a', { class: 'no', style: 'min-height:48px', href: receipt(o) }, 'Write the receipt email'))] : []))));
+  const f = $('pf'); if (!pfNew && !f.contains(document.activeElement)) { $('pfN').value = O.pay.name; $('pfA').value = O.pay.acc; $('pfM').value = O.pay.mob; }
+  const b = el('button', { class: 'sw', type: 'button', role: 'switch', 'aria-checked': String(O.pay.open), on: () => orders(!O.pay.open) }, el('span', {}, el('b', {}, 'Take orders'), el('i', {}, !O.game ? 'Opens once the photo upload is in the game' : O.ready ? 'Players can buy their own house or car' : 'First fill in where players pay')), el('em', {}, O.pay.open ? 'On' : 'Off'), el('u')); b.disabled = !O.ready || !O.game; $('odS').replaceChildren(b); }
+// opens the owner's own mail app with the receipt written: the server sends no email
+const receipt = o => 'mailto:' + encodeURIComponent(o.email) + '?subject=' + encodeURIComponent('Your Bejaurr receipt, ' + o.code) + '&body=' + encodeURIComponent('Hi,\n\nThank you. Your payment for Bejaurr has arrived.\n\nOrder: ' + o.code + '\nItem: ' + what(o) + ' made from your photo\nPaid: ' + bnd(o.cents) + '\nDate: ' + new Date(o.done).toLocaleDateString('en-GB', { timeZone: 'Asia/Brunei', day: 'numeric', month: 'long', year: 'numeric' }) + '\n\nOpen the game on the same phone and it will be there.\n\nBejaurr');
+async function approve(o) { if (!(await ask('Approve ' + o.code + '?', 'Only if ' + bnd(o.cents) + ' with this code is in your BIBD account. The player gets their ' + o.kind + ' straight away, and this can\'t be taken back.', 'Approve'))) return; if (await set({ op: 'order', code: o.code, to: 'ok' }, o.code + ' is approved')) $('odD').open = true; }
+async function reject(o) { if (!(await ask('Can\'t find ' + o.code + '?', 'The player is told that the payment wasn\'t found, and can check it and tell you again.', 'Tell them'))) return; set({ op: 'order', code: o.code, to: 'no' }, 'The player will be told'); }
+async function orders(open) { if (open && !(await ask('Take orders?', 'Players will see your payment details and can start paying you.', 'Turn on'))) return; set({ op: 'orders', open }, open ? 'Players can order now' : 'Orders are off'); }
+let pfNew = false; $('pf').oninput = () => { pfNew = true; }; // typed but not saved yet: a refresh leaves it alone
+$('pf').onsubmit = async e => { e.preventDefault(); const v = { op: 'pay', name: $('pfN').value, acc: $('pfA').value, mob: $('pfM').value }; if (!(v.name.trim() && v.acc.trim() || v.mob.trim())) { if (!D.orders.ready || !(await ask('Remove your payment details?', 'Orders turn off until you add them again.', 'Remove'))) return say('Add the account name and number, or a vCard number.'); } document.activeElement.blur(); pfNew = false; if (!(await set(v, 'Saved'))) pfNew = true; };
 
 function drawDays() { const L = D.days.slice(-14), t = L[13], y = L[12], top = Math.max(1, ...L.map(d => d.players));
   const n = (v, l) => el('div', {}, el('b', {}, num(v)), l); $('day').replaceChildren(n(t.players, 'players today'), n(y.players, 'yesterday'), n(t.drives, 'drives today'));
