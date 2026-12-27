@@ -520,6 +520,42 @@ window.BEJ_FILES = /*files*/
 "assets/cars2/stinger96.glb":"2ede982e0cf2",
 "assets/facades/atlas.jpg":"9c6fa270ba7b",
 "assets/facades/atlas.json":"04e1c89864cb",
+"assets/mine/cars.json":"e14541a62dfe",
+"assets/mine/compact-body.jpg":"78bd9eb358fd",
+"assets/mine/compact-wheel.jpg":"84b02506f882",
+"assets/mine/compact.json":"648fc137440e",
+"assets/mine/coupe-body.jpg":"c01f32165423",
+"assets/mine/coupe-wheel.jpg":"5bc364bbcb68",
+"assets/mine/coupe.json":"cd383314eb0a",
+"assets/mine/hatchback-body.jpg":"8b6bad27a26a",
+"assets/mine/hatchback-wheel.jpg":"68cccfb85b79",
+"assets/mine/hatchback.json":"6eb3a7455823",
+"assets/mine/metal.jpg":"ec80df7f53a1",
+"assets/mine/mpv-body.jpg":"9ee0adced900",
+"assets/mine/mpv-wheel.jpg":"ffb0217fff54",
+"assets/mine/mpv.json":"c067fe0ea590",
+"assets/mine/offroader-body.jpg":"70316ead4500",
+"assets/mine/offroader-wheel.jpg":"d653d9e9fced",
+"assets/mine/offroader.json":"6304f708d9b8",
+"assets/mine/optics.jpg":"cd6f6e8fcbc7",
+"assets/mine/pickup-body.jpg":"91c82ef93602",
+"assets/mine/pickup-wheel.jpg":"0914897abb35",
+"assets/mine/pickup.json":"95e905a8a710",
+"assets/mine/plaster.jpg":"fdd932dfd8a9",
+"assets/mine/samples.json":"dd86e294adb7",
+"assets/mine/sedan-body.jpg":"c99412bc3cff",
+"assets/mine/sedan-wheel.jpg":"a317ee4c4697",
+"assets/mine/sedan.json":"109709a95d25",
+"assets/mine/sports-body.jpg":"e7d562aff102",
+"assets/mine/sports-wheel.jpg":"35315b4a4444",
+"assets/mine/sports.json":"e2c8a710e5bc",
+"assets/mine/suv-body.jpg":"b1587d930d28",
+"assets/mine/suv-wheel.jpg":"216278443881",
+"assets/mine/suv.json":"19875058e7de",
+"assets/mine/tiles.jpg":"5fd55c0366f9",
+"assets/mine/wagon-body.jpg":"245cb5989d25",
+"assets/mine/wagon-wheel.jpg":"bbca5ab5004f",
+"assets/mine/wagon.json":"fd6173dc9cb7",
 "assets/people/female_adult_01.webp":"43cd6ace078d",
 "assets/people/female_adult_02.webp":"8fdfb3f7209b",
 "assets/people/female_adult_03.webp":"5b14143700bf",
@@ -626,14 +662,18 @@ window.BEJ_FILES = /*files*/
 "data-tutong-land.js":"a8921f763758",
 "data-tutong-topology.js":"23153e21c924",
 "find-game.js":"201712f24aae",
-"home-search.js":"34ed328c2112",
-"houses.js":"c2fa7c728da8",
+"home-search.js":"f36fca6e90fd",
+"houses.js":"4569a89d59b9",
 "houses/bandar.bin":"6985c013d84e",
 "houses/jerudong.bin":"05b1e1aef7f6",
 "houses/kb.bin":"9c072dc000bd",
 "houses/seria.bin":"aa09bd7de17f",
 "houses/temburong.bin":"91122bef051a",
 "houses/tutong.bin":"fbafdfc064b1",
+"mine-maker.js":"0263cae92d68",
+"mine-pay.js":"a43b16349eea",
+"mine-reader.js":"7b7c16c9195c",
+"mine.js":"60921b14a1cb",
 "places-coast.js":"206a6c284170",
 "places-game.js":"0f9f5541dfcc",
 "places-labu.js":"5d24777198f7",
@@ -708,7 +748,7 @@ window.BEJ_ADM = (() => {
   const A = { cfg: { areas: [], trips: [], notice: null }, on: null, where: () => '' }, told = new Set(); let askT = 0;
   const post = (path, b) => fetch(BASE + path, { method: 'POST', body: JSON.stringify(b), keepalive: true }).then(r => r.ok ? r.json() : null);
   const area = () => { try { return A.where() || ''; } catch (_) { return ''; } };
-  const take = c => { if (!c || !Array.isArray(c.areas) || !Array.isArray(c.trips)) return; A.cfg = c; put('bejaurr.closed', { t: Date.now(), c }); if (A.on) A.on(c); };
+  const take = c => { if (!c || !Array.isArray(c.areas) || !Array.isArray(c.trips)) return; A.cfg = c; put('bejaurr.closed', { t: Date.now(), c }); if (A.on) A.on(c); if (c.mine === true) { window.BEJ_MINESHOW = true; if (window.BEJ_MINELOAD) window.BEJ_MINELOAD(); } }; // mine: the photo upload is shown to players
   { const k = get('bejaurr.closed'); if (BASE && k && k.c && Array.isArray(k.c.areas) && Array.isArray(k.c.trips) && Date.now() - k.t < 864e5) A.cfg = k.c; } // what was closed last time, until the server answers
   A.count = trip => { if (BASE) post('/count', { trip, area: area() }).catch(() => {}); };
   A.err = t => { t = String(t || '').replace(/https?:\/\/[^\s)]*\/([^\s)\/?#]*)[^\s)]*/g, '$1').replace(/\s+/g, ' ').trim().slice(0, 240); // file names only, never a full web address
@@ -1745,10 +1785,10 @@ const domes = [], pillars = [], fences = [], stilts = [], arcades = [], stPorch 
     bldChunks.push({ x: cx, y: cy, ims });
   }
   if (stPorch.length) { const im = new THREE.InstancedMesh(porchG, new THREE.MeshStandardMaterial({ color: L(0xa8382c), roughness: .6 }), stPorch.length), pq = new THREE.Quaternion();
-    stPorch.forEach(([x, y, a, w], i) => { pq.setFromEuler(new THREE.Euler(0, -a, 0)); m.compose(V(x, H(x, y), y), pq, V(5, 1, w)); im.setMatrixAt(i, m); }); im.frustumCulled = false; im.castShadow = true; im.receiveShadow = true; scene.add(im); window.BEJ_STPORCH = stPorch.length; }
+    stPorch.forEach(([x, y, a, w], i) => { pq.setFromEuler(new THREE.Euler(0, -a, 0)); m.compose(V(x, H(x, y), y), pq, V(5, 1, w)); im.setMatrixAt(i, m); }); im.material.userData.fence = true; im.frustumCulled = false; im.castShadow = true; im.receiveShadow = true; scene.add(im); window.BEJ_STPORCH = stPorch.length; }
   // the house front walls: white or cream, about 1.2 m high, with a coping
   if (fences.length) { const g = new THREE.BoxGeometry(1, 1, .16); g.translate(0, .5, 0); const im = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ roughness: .85 }), fences.length), cq = new THREE.Quaternion(), FC = [0xf2efe6, 0xe9e2cf, 0xf6f6f2, 0xdfe6e9];
-    fences.forEach(([x, y, a, l], i) => { cq.setFromEuler(new THREE.Euler(0, -a, 0)); m.compose(V(x, H(x, y) - .1, y), cq, V(l, 1, 1)); im.setMatrixAt(i, m); im.setColorAt(i, L(FC[i % 4])); }); im.frustumCulled = false; im.castShadow = true; im.receiveShadow = true; scene.add(im); window.BEJ_FENCES = fences.length; }
+    fences.forEach(([x, y, a, l], i) => { cq.setFromEuler(new THREE.Euler(0, -a, 0)); m.compose(V(x, H(x, y) - .1, y), cq, V(l, 1, 1)); im.setMatrixAt(i, m); im.setColorAt(i, L(FC[i % 4])); }); im.material.userData.fence = true; im.frustumCulled = false; im.castShadow = true; im.receiveShadow = true; scene.add(im); window.BEJ_FENCES = fences.length; }
   // mosques get a gold dome; petrol-station canopies stand on four pillars
   if (domes.length) { const g = new THREE.SphereGeometry(1, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), im = new THREE.InstancedMesh(g, (window.BEJ_DOMEM = new THREE.MeshStandardMaterial({ color: L(0xd9a92e), metalness: .7, roughness: .3, emissive: L(0x000000) })), domes.length);
     domes.forEach(([x, y, h, r], i) => { m.compose(V(x, h, y), new THREE.Quaternion(), V(r, r * 1.15, r)); im.setMatrixAt(i, m); }); im.frustumCulled = false; im.castShadow = true; scene.add(im); }
@@ -2270,6 +2310,7 @@ function carGeos(k) {
   return carGeoCache[k] = g;
 }
 function buildCar(k, col, hero) {
+  if (CARS[k].mine) return window.BEJ_MINE.car(hero); // the player's own car, made from a photo (mine.js)
   if (MODELS[k]) return buildModelCar(k, col, hero);
   const c = CARS[k], G = carGeos(k), grp = new THREE.Group(), body = new THREE.Group(); grp.add(body);
   const add = (geo, mat, parent = body) => { const m = new THREE.Mesh(geo, mat); m.castShadow = !!hero; parent.add(m); return m; };
@@ -2329,6 +2370,7 @@ function buildModelCar(k, col, hero) {
 // ---------- the player's car ----------
 const S = { lights: 0, tilt: false, x: 0, y: 0, h: 0, v: 0, steer: 0, cam: 0, car: 0, col: 0, time: 0, wx: 0, cruise: 0, trip: 0, tRun: 0, vmaxSeen: 0, snd: true, auto: false, hits: 0, dmg: 0, manual: false, gm: 1, wipe: 0, gfx: 0, gfxSet: false, paused: false };
 let player = null;
+const carNo = () => CARS[S.car].mine ? CARS[S.car].base : S.car; // a car made from a photo is only on this phone: saves and other players get the ordinary car it is built on
 window.__me = () => ({ car: S.car, name: CARS[S.car].name, col: S.col, loaded: !CARS[S.car].extra || !!MODELS[S.car], paint: player ? window.__paintOf(player.grp) : null });
 const carFill = new THREE.PointLight(L(0xdfe6ff), 0, 11, 1.2); // soft light over your own car at night, so a dark car stays visible
 const headLight = new THREE.SpotLight(L(0xfff2d8), 0, 110, .55, .5, 1.2); headLight.visible = false;
@@ -4303,7 +4345,7 @@ const backAfterReload = () => { let b = null; try { b = JSON.parse(sessionStorag
   lightenGfx(); routeDirty = false; $('go').onclick(); if (b.find && b.find.name) PLACES.find = b.find; if (b.to && PLACES[b.to]) driveTo(b.to); if (b.auto) setAuto(true); togglePause(true); return true; }; // the pause card is up, so the first tap also starts the sound
 
 // ---------- keep the drive between visits ----------
-const saveNow = () => { try { localStorage.setItem('bejaurr.save', JSON.stringify({ x: S.x, y: S.y, h: S.h, cam: S.cam, car: S.car, col: S.col, time: S.time, wx: S.wx, trip: S.trip, manual: S.manual, quick: S.quick, gfx: S.gfxSet ? S.gfx : -1, wipe: S.wipe, lights: S.lights | 0, route: S.route })); } catch (_) {} };
+const saveNow = () => { try { localStorage.setItem('bejaurr.save', JSON.stringify({ x: S.x, y: S.y, h: S.h, cam: S.cam, car: carNo(), col: S.col, time: S.time, wx: S.wx, trip: S.trip, manual: S.manual, quick: S.quick, gfx: S.gfxSet ? S.gfx : -1, wipe: S.wipe, lights: S.lights | 0, route: S.route })); } catch (_) {} };
 setInterval(() => { if (running && !inGarage) saveNow(); }, 5000);
 addEventListener('pagehide', saveNow);
 
@@ -4317,7 +4359,7 @@ $('cars').addEventListener('click', e => { const b = e.target.closest('[data-car
   pi.addEventListener('input', () => { const v = cleanPlate(pi.value); if (v !== pi.value) pi.value = v; PLATE.t = v; try { localStorage.setItem('bejaurr.plate', v.trim()); } catch (_) {} show(); clearTimeout(pt); pt = setTimeout(() => { addPlates(player, PLATE.t); MP.carChanged(); }, 350); }); }
 $('cols').addEventListener('click', e => { const b = e.target.closest('[data-col]'); if (b) { S.col = +b.dataset.col; setPlayerCar(); MP.carChanged(); } });
 function refreshGarage() { const hex = '#' + PAINT[S.col].toString(16).padStart(6, '0'), c = CARS[S.car]; for (const b of document.querySelectorAll('[data-car]')) { b.setAttribute('aria-pressed', +b.dataset.car === S.car); const sw = b.querySelector('.sw'); if (sw) sw.style.background = +b.dataset.car === S.car ? hex : 'rgba(255,255,255,.12)'; }
-  if (c) { $('pvName').textContent = c.name + ' · ' + PAINT_NAMES[S.col]; $('pvSpec').textContent = 'Top ' + Math.round(c.vmax * 3.6) + ' km/h · 0–100 in ' + est0to100(c).toFixed(1) + ' s'; $('pvTag').textContent = c.sub; } for (const b of document.querySelectorAll('[data-col]')) b.setAttribute('aria-pressed', +b.dataset.col === S.col); }
+  if (c) { $('pvName').textContent = c.name + (c.mine ? '' : ' · ' + PAINT_NAMES[S.col]); $('pvSpec').textContent = 'Top ' + Math.round(c.vmax * 3.6) + ' km/h · 0–100 in ' + est0to100(c).toFixed(1) + ' s'; $('pvTag').textContent = c.sub; } for (const b of document.querySelectorAll('[data-col]')) b.setAttribute('aria-pressed', +b.dataset.col === S.col); }
 let inGarage = true;
 const frontStep = n => { $('garage').dataset.step = n; if (+n === 3) requestAnimationFrame(drawRouteMap); };
 // Free roam drives alone (not shown online to anyone); Online asks for a name the first time and shows friends and other players
@@ -4653,17 +4695,19 @@ const MP = (() => {
     g.fillStyle = friend ? '#0f5f33' : '#1d3b5c'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(name, cx, y0 + h / 2 + 2, 280); const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding;
     const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false, sizeAttenuation: false, fog: false, toneMapped: false })); sp.scale.set(.2, .075, 1); sp.center.set(.5, 0); return sp; }; // same size on screen near or far, tail at the bottom
   // another player's car: the same model they drive (a downloaded one is fetched, and swapped in when it arrives), their name bubble and blinkers
-  const makeRemote = (k, col, name, friend, plate) => { const car = addCarLamps(buildCar(k, col, false), k); addPlates(car, plate); const lb = label(name, friend); lb.position.set(0, 2.3, 0); car.grp.add(lb); car.nameLb = lb; const sp0 = car.spec || CARS[k];
+  const makeRemote = (k, col, name, friend, plate, own) => { const car = addCarLamps(own ? own() : buildCar(k, col, false), k); addPlates(car, plate); const lb = label(name, friend); lb.position.set(0, 2.3, 0); car.grp.add(lb); car.nameLb = lb; const sp0 = car.spec || CARS[k];
     car.blink = [0, 1, 2, 3].map(i => { const b = new THREE.Sprite(hazMat); b.scale.set(.9, .9, .9); b.position.set((i < 2 ? 1 : -1) * (sp0.L / 2 - .05), sp0.ly || .8, (i % 2 ? 1 : -1) * (sp0.W / 2 - .1)); b.visible = false; car.grp.add(b); return b; }); car.grp.visible = false; scene.add(car.grp); return car; };
-  const removeOne = id => { const r = R.get(id); if (r) { scene.remove(r.car.grp); R.delete(id); } };
+  const removeOne = id => { const r = R.get(id); if (r) { scene.remove(r.car.grp); if (r.own) window.BEJ_MINE.drop(r.car.grp); R.delete(id); } };
   const clearAll = () => { for (const id of [...R.keys()]) removeOne(id); };
   function connect() { if (!BASE || !st.name || ws) return; zone = zoneOf(S.x); let w; try { w = new WebSocket(BASE.replace(/^http/, 'ws') + '/ws?x=' + [0, 23000, 45000, 68000][zone]); /* only the room's area, never the car's own place */ } catch (_) { retryAt = performance.now() + retry * 1000; return; } ws = w; told = false; log('connect zone ' + zone);
     w.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch (_) { return; } if (m.t !== 'p') log('got ' + m.t + (m.room ? ' ' + m.room : '') + (m.name ? ' ' + m.name : '')); on(m); };
     w.onclose = e => { log('closed ' + e.code + ' ' + (e.reason || '')); if (ws !== w) return; ws = null; clearAll(); if (wanted) { retryAt = performance.now() + retry * 1000; retry = Math.min(60, retry * 2); } setBadge(); }; w.onerror = () => {}; }
-  function hi() { if (ws && ws.readyState === 1) ws.send(JSON.stringify({ t: 'hi', code: st.code, car: S.car, col: S.col, plate: PLATE.t.trim() })); }
+  function hi() { if (ws && ws.readyState === 1) ws.send(JSON.stringify({ t: 'hi', code: st.code, car: carNo(), col: S.col, plate: PLATE.t.trim(), own: window.BEJ_MINE && window.BEJ_MINE.wire() || undefined })); }
   function on(m) {
     if (m.t === 'w') { retry = 2; hi(); setBadge(); }
-    else if (m.t === 'j') { removeOne(m.id); const k = m.car % CARS.length; ensureExtra(k); R.set(m.id, { name: m.name, k, col: m.col % PAINT.length, car: makeRemote(k, m.col % PAINT.length, m.name, m.friend, m.plate), plate: m.plate || '', buf: [], seen: performance.now(), friend: !!m.friend, model: !!MODELS[k] }); }
+    else if (m.t === 'j') { removeOne(m.id); const k = m.car % CARS.length; ensureExtra(k); R.set(m.id, { name: m.name, k, col: m.col % PAINT.length, car: makeRemote(k, m.col % PAINT.length, m.name, m.friend, m.plate), plate: m.plate || '', buf: [], seen: performance.now(), friend: !!m.friend, model: !!MODELS[k] });
+      // their own car, made from a photo: the ordinary one drives until its body has loaded
+      if (m.own && window.BEJ_MINE) { const r = R.get(m.id); window.BEJ_MINE.remote(m.own).then(own => { if (!own || R.get(m.id) !== r) return; scene.remove(r.car.grp); r.model = true; r.own = own; r.car = makeRemote(r.k, r.col, r.name, r.friend, r.plate, own); }).catch(() => {}); } }
     else if (m.t === 'c' || m.t === 'cs' || m.t === 'gm') CHAT.got(m);
     else if (m.t === 'vm') VOICE.got(m);
     else if (m.t === 'e' && m.why === 'noconvoy') toast('You\'re not in a convoy now.', 2.5);
@@ -4677,12 +4721,12 @@ const MP = (() => {
   async function start() { // called when driving starts
     if (!$('onlOn').checked) { stop(); return; } if (!BASE) { msg('Online play isn\'t switched on yet.'); return; }
     const name = $('onlName').value.replace(/\s+/g, ' ').trim(); if (!/^[A-Za-z0-9 _.-]{3,16}$/.test(name)) { msg('Pick a name of 3 to 16 letters or numbers.'); return; }
-    if (!st.code || st.name !== name) { try { const r = await post('new', { name, car: S.car, col: S.col }); if (r.error) { msg(r.error === 'taken' ? 'Someone already uses that name. Try another one.' : r.error === 'name' ? 'That name can\'t be used online. Try another one.' : 'The server is busy. Try again in a while.'); return; } st = { name: r.name, code: r.code }; keep(); showCode(); FR.load(); } catch (_) { msg('The server can\'t be reached right now. You can still drive alone.'); return; } }
+    if (!st.code || st.name !== name) { try { const r = await post('new', { name, car: carNo(), col: S.col }); if (r.error) { msg(r.error === 'taken' ? 'Someone already uses that name. Try another one.' : r.error === 'name' ? 'That name can\'t be used online. Try another one.' : 'The server is busy. Try again in a while.'); return; } st = { name: r.name, code: r.code }; keep(); showCode(); FR.load(); } catch (_) { msg('The server can\'t be reached right now. You can still drive alone.'); return; } }
     wanted = true; retryAt = 0; setBadge(); }
   async function openCode() { const c = $('onlIn').value.toUpperCase().trim(); if (!BASE) { msg('Online play isn\'t switched on yet.'); return; }
     try { const r = await post('open', { code: c }); if (r.error) { msg('That code doesn\'t open a car. Check it and try again.'); return; } st = { name: r.name, code: c }; keep(); FR.load(); $('onlName').value = r.name; S.car = r.car % CARS.length; S.col = r.col % PAINT.length; setPlayerCar(); showCode(); msg('Your car is here: ' + CARS[S.car].name + '.'); }
     catch (_) { msg('The server can\'t be reached right now.'); } }
-  function carChanged() { if (!st.code || !BASE) return; clearTimeout(saveT); saveT = setTimeout(() => { post('save', { code: st.code, car: S.car, col: S.col }).catch(() => {}); hi(); }, 1500); }
+  function carChanged() { if (!st.code || !BASE) return; clearTimeout(saveT); saveT = setTimeout(() => { post('save', { code: st.code, car: carNo(), col: S.col }).catch(() => {}); hi(); }, 1500); }
   // chat with friends: tap a friend's green name bubble, a small box opens; nothing is saved
   const CHAT = (() => {
     const box = $('chat'), log = $('chatLog'), inp = $('chatIn'), toast = $('chatToast'), conv = new Map(); let with_ = null, toastT = 0, unread = 0, marked = '';
@@ -4895,7 +4939,7 @@ const MP = (() => {
   $('onlOn').onchange = () => { $('onlBox').hidden = !$('onlOn').checked; st.on = $('onlOn').checked; keep(); msg(BASE ? '' : 'Online play isn\'t switched on yet.'); };
   $('onlOpen').onclick = openCode;
   window.__mp = { R, LOG, CHAT, FR, VOICE, get ws() { return ws; }, st: () => st, friendDots: () => FR.dots() };
-  return { start, update, carChanged, stop };
+  return { start, update, carChanged, stop, base: BASE };
 })();
 function frame(now) {
   if (++frameN % 30 === 1) document.documentElement.dataset.f = frameN;
@@ -4970,7 +5014,7 @@ function frame(now) {
 
 // keep the drive across reloads of a new version
 const hot = window.claude && window.claude.hot;
-if (hot && hot.snapshot) hot.snapshot(() => ({ x: S.x, y: S.y, h: S.h, cam: S.cam, car: S.car, col: S.col, time: S.time, wx: S.wx, trip: S.trip, manual: S.manual }));
+if (hot && hot.snapshot) hot.snapshot(() => ({ x: S.x, y: S.y, h: S.h, cam: S.cam, car: carNo(), col: S.col, time: S.time, wx: S.wx, trip: S.trip, manual: S.manual }));
 const boot = async d => {
   if (!d || typeof d.x !== 'number') { try { d = JSON.parse(localStorage.getItem('bejaurr.save') || 'null') || d; } catch (_) {} }
   await SKY.ready;
@@ -5002,9 +5046,22 @@ function applyQuery() {
 function placeGauge() { const g = $('gauge'), r = $('gas').getBoundingClientRect(); if (!r.height) return; const room = r.top - 70, sz = Math.max(110, Math.min(150, room)); g.style.width = g.style.height = sz + 'px'; g.style.bottom = Math.round(innerHeight - r.top + 8) + 'px'; }
 addEventListener('resize', () => setTimeout(placeGauge, 60));
 // for home-search.js: what the search needs from the game
-window.BEJ_GAME = { PLACES, driveTo, toast, inMap: (x, y) => x > WB.x0 && x < WB.x1 - 300 && y > WB.y0 && y < WB.y1, showMap: (x, y) => { if (!bigMap) $('map').click(); MV.dx = x - S.x; MV.dy = y - S.y; } };
+window.BEJ_GAME = { PLACES, driveTo, toast, inMap: (x, y) => x > WB.x0 && x < WB.x1 - 300 && y > WB.y0 && y < WB.y1, showMap: (x, y) => { if (!bigMap) $('map').click(); MV.dx = x - S.x; MV.dy = y - S.y; },
+  // for mine.js: the player's own house and car, made from photos
+  own: { THREE, scene, renderer, online: MP.base, S, H, CARS, PAINT, boxes, bgrid, segs, segDist, nearest, inBox, bldChunks, worldChunks, wallMat, aniso: ANISO, setPlayerCar, carChanged: () => MP.carChanged(), closeSheet, inGarage: () => inGarage,
+    show: (x, y, h, ax, ay) => { S.x = x; S.y = y; S.h = h; S.v = 0; S.steer = 0; cruiseOff(); S.cam = 0; camLabel(); look = Math.atan2(ay - y, ax - x) - h; lastDrag = performance.now() / 1000 + 6; camSnap = true; bldT = 0; routeDirty = false; if (inGarage) $('go').onclick(); } } };
 $('go').onclick = () => { setTimeout(placeGauge, 30); setTimeout(lineSig, 80); MP.start(); if (routeDirty) startRoute(S.route); routeDirty = false; document.body.classList.remove('ingarage'); $('garage').classList.add('hide'); inGarage = false; running = true; camSnap = true; startAudio(); if (actx && actx.state === 'suspended') actx.resume().catch(() => {}); };
 })();
 </script>
-<script src="home-search.js?h=34ed328c2112"></script>
+<script>
+// A house or car from a photo (mine*.js) is hidden from players until the owner shows it on the admin page. Until then its files load only on a phone that opened the owner's test link (?photos=..., kept on that phone; ?photos=off forgets it), or that already has a house, car or order of its own
+(() => { const get = k => { try { return localStorage.getItem(k); } catch (_) { return null; } }, u = new URL(location.href), a = u.searchParams.get('photos'); let on = false;
+  if (a !== null) { try { if (/^[0-9a-f]{32}$/.test(a)) localStorage.setItem('bejaurr.minekey', a); else if (a === 'off') localStorage.removeItem('bejaurr.minekey'); } catch (_) {} u.searchParams.delete('photos'); history.replaceState(null, '', u.pathname + u.search + u.hash); }
+  const key = get('bejaurr.minekey'), has = () => { try { const m = JSON.parse(get('bejaurr.mine') || '{}'), p = JSON.parse(get('bejaurr.minepay') || '{}'); return !!(m.house || m.car || p.order || p.have && (p.have.house || p.have.car)); } catch (_) { return false; } };
+  if (/^[0-9a-f]{32}$/.test(key || '')) window.BEJ_MINEKEY = '?t=' + key;
+  window.BEJ_MINELOAD = async () => { if (on || !(window.BEJ_MINESHOW || window.BEJ_MINEKEY || window.BEJ_TRIAL || has())) return; on = true;
+    for (const f of ['mine-maker.js', 'mine-reader.js', 'mine.js', 'mine-pay.js']) { try { await new Promise((ok, no) => { const s = document.createElement('script'); s.src = f; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); } catch (_) { on = false; console.warn('did not load: ' + f); return; } } };
+  window.BEJ_MINELOAD(); })();
+</script>
+<script src="home-search.js?h=f36fca6e90fd"></script>
 </body>

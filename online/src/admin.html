@@ -76,7 +76,7 @@ textarea{min-height:84px;resize:vertical;display:block;margin-top:12px}
 .er button{min-height:44px;margin-top:8px;font-size:15px}
 /* orders */
 .or{border:1.5px solid var(--line);border-radius:14px;padding:13px 14px;margin-top:12px}.or .top{display:flex;justify-content:space-between;gap:12px;align-items:baseline;font-weight:800}.or .top b{font-size:25px;line-height:1.1;letter-spacing:.02em}.or p{font-size:15px;color:var(--soft);margin-top:3px;overflow-wrap:anywhere}
-.or a.no{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;color:inherit}#odN b{color:var(--ink)}#pf label{display:block;font-weight:700;font-size:15px;margin:12px 0 5px}
+.or a.no,#mnL{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}.or a.no{color:inherit}#odN b{color:var(--ink)}#pf label{display:block;font-weight:700;font-size:15px;margin:12px 0 5px}
 footer{border-top:1px solid var(--line);margin-top:34px;padding:16px 0 32px;font-size:15px;color:var(--soft)}
 #msg{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#14211c;color:#fff;border:1px solid #55645d;border-radius:12px;padding:11px 16px;font-weight:700;width:max-content;max-width:calc(100vw - 32px);z-index:9}
 dialog{border:0;border-radius:18px;padding:22px;width:min(400px,calc(100vw - 32px));background:var(--bg);color:var(--ink)}dialog::backdrop{background:rgba(5,20,14,.6)}
@@ -105,12 +105,17 @@ code{font-family:ui-monospace,monospace;font-size:.92em;background:var(--field);
 
 <main class="w" id="room" hidden><div class="cols">
 <div>
+  <section id="mnBox"><h2>Photo upload</h2><p class="note" id="mnN"></p><div class="row" style="margin-top:12px"><a class="go" id="mnL" target="_blank" rel="noreferrer">Open the game with it</a></div><div id="mnS"></div>
+    <details><summary>Your test link</summary><p class="note">The button above opens the game with a key that only this page knows, and the phone that opens it keeps it. Don't share the link: whoever has it can use your photo previews. If someone gets it, make a new one.</p><div class="row"><button class="no" id="mnK" type="button">Make a new link</button></div></details></section>
   <section id="odBox"><h2>Orders</h2><p class="note" id="odN"></p><div id="odW"></div>
     <details id="odO"><summary id="odOS"></summary><p class="note">They have a code but haven't said they've paid. If you see one of these codes in your bank, you can approve it here.</p><div id="odOL"></div></details>
     <details id="odD"><summary>Settled orders</summary><div id="odDL"></div></details>
     <details id="odP"><summary>Where players pay</summary><p class="note">Players see these when they order. Check every number twice: money sent to a wrong number goes to someone else.</p>
       <form id="pf"><label for="pfN">Account name</label><input id="pfN" maxlength="60" autocomplete="off"><label for="pfA">BIBD account number</label><input id="pfA" inputmode="numeric" maxlength="24" autocomplete="off"><label for="pfM">vCard mobile number</label><input id="pfM" inputmode="tel" maxlength="16" autocomplete="off"><div class="row"><button class="go">Save</button></div></form></details>
     <div id="odS"></div></section>
+  <section id="phBox"><h2>Photo reading</h2><p class="note" id="phN"></p><div id="phS"></div>
+    <form id="phF"><label for="phC" style="display:block;font-weight:700;font-size:15px;margin:14px 0 5px">Most photos a day, all players together</label><div class="row"><input id="phC" type="number" inputmode="numeric" min="1" max="1000"><button class="go">Save</button></div></form>
+    <details id="phK"><summary>Add your Claude key</summary><p class="note">You make the key and put it in Cloudflare yourself. Never send it to anyone, and never in a chat.</p><ol class="note" style="padding-left:22px"><li>Open <a href="https://platform.claude.com">platform.claude.com</a>, sign in, add credit and make an API key. Set a monthly spend limit there too.</li><li>Open <a href="https://dash.cloudflare.com">dash.cloudflare.com</a>, tap <b>Workers &amp; Pages</b>, <b>bejaurr-online</b>, then <b>Settings</b>.</li><li>At <b>Variables and Secrets</b>, tap <b>Add</b>, choose the type <b>Secret</b>, and name it <code>ANTHROPIC_API_KEY</code>.</li><li>Paste the key as the value, then tap <b>Deploy</b>.</li></ol></details></section>
   <section><h2>Open and closed areas</h2><p class="note">Closing an area closes every trip that drives through it. Games already open pick it up within about 5 minutes.</p>
     <div id="areas"></div>
     <details id="tripBox"><summary id="tripSum">Close one trip only</summary><div id="trips"></div></details></section>
@@ -126,7 +131,7 @@ code{font-family:ui-monospace,monospace;font-size:.92em;background:var(--field);
   <section><h2>What they drive</h2><div class="seg" id="seg"><button data-d="1" type="button">Today</button><button data-d="7" type="button">7 days</button><button data-d="30" type="button">30 days</button></div>
     <h3>Trips picked</h3><div class="bars" id="tb"></div><button class="no" id="more" type="button" style="margin-top:14px;width:100%" hidden></button><h3 style="margin-top:24px">Areas picked</h3><div class="bars" id="ab"></div></section>
 </div></div>
-<footer><p id="upd"></p><p>Counts drives and errors only. Chat and voice are never recorded.</p><div class="row" style="max-width:340px"><button class="no" id="rf" type="button">Refresh</button><button class="no" id="lo" type="button">Sign out</button></div></footer>
+<footer><p id="upd"></p><p>Counts drives and errors only, and keeps an email for each order's receipt, wiped 90 days after. Players' photos are never kept here. Chat and voice are never recorded.</p><div class="row" style="max-width:340px"><button class="no" id="rf" type="button">Refresh</button><button class="no" id="lo" type="button">Sign out</button></div></footer>
 </main>
 <dialog id="ask" aria-labelledby="askT"><h2 id="askT"></h2><p id="askP"></p><div class="row"><button class="no" id="askN" type="button">Cancel</button><button class="go red" id="askY" type="button"></button></div></dialog>
 <div id="msg" role="status" hidden></div>
@@ -168,12 +173,29 @@ function draw() {
   // free limit: the fullest of the three things Cloudflare counts
   const u = Math.max(D.use.req, D.use.dob, D.use.sec), p = Math.round(u * 100); $('pct').textContent = (p < 1 ? 'Under 1' : 'About ' + p) + '% used today'; $('meter').firstElementChild.style.width = Math.max(1, p) + '%'; $('meter').className = 'meter' + (u >= .9 ? ' full' : u >= .7 ? ' warn' : '');
   $('limT').textContent = u >= .9 ? 'Nearly used up. When it runs out, online play and this page stop until 8 am. Driving alone still works.' : 'Starts again at 8 am. If it runs out, online play and this page stop until then. Driving alone still works.';
-  drawOrders(); drawDays(); drawBars();
+  drawMine(); drawOrders(); drawPhotos(); drawDays(); drawBars();
   // errors
   $('erN').textContent = D.errors.length ? 'Newest first. Tap Fixed to clear one; it comes back if it happens again.' : 'None. Errors from players\' phones show here.';
   $('ers').replaceChildren(...(allE ? D.errors : D.errors.slice(0, 3)).map(e => el('div', { class: 'er' }, el('b', {}, e.msg), el('p', {}, plural(e.n, 'time', 'times') + ', last ' + when(e.last) + (e.area ? ', in ' + (D.areas[e.area] || e.area) : '')), el('p', {}, e.phone), el('p', {}, 'Game version: ' + (e.ver || 'unknown')), el('button', { class: 'no', type: 'button', on: () => set({ op: 'fixed', id: e.id }, 'Cleared') }, 'Fixed'))));
   $('em').hidden = D.errors.length <= 3; $('em').textContent = allE ? 'Show the newest 3' : 'Show all ' + D.errors.length;
   $('upd').textContent = 'Updated ' + clock(D.now) + '. Refreshes every minute while open.'; }
+
+// the photo upload: hidden from players until it is shown here
+const GAME = 'https://bejaurr.ajeemofbrunei-9eb.workers.dev/';
+function drawMine() { const O = D.orders, P = D.photos; $('mnBox').hidden = !O; if (!O) return; const todo = [!O.ready && 'where players pay', !O.pay.open && 'Take orders', P && !P.key && 'your Claude key', P && P.key && !P.open && 'Read photos'].filter(Boolean);
+  $('mnN').textContent = (O.show ? 'Players see it in the game.' : 'Hidden from players. Only a phone that opened your test link sees it.') + (todo.length ? ' Still off or empty below: ' + todo.join(', ') + '.' : '');
+  $('mnL').href = GAME + '?photos=' + O.link;
+  $('mnS').replaceChildren(el('button', { class: 'sw', type: 'button', role: 'switch', 'aria-checked': String(O.show), on: () => showMine(!O.show) }, el('span', {}, el('b', {}, 'Show it to players'), el('i', {}, O.show ? 'Everyone can make a house or car' : 'Test it on your own phone first')), el('em', {}, O.show ? 'On' : 'Off'), el('u'))); }
+async function showMine(show) { if (!(await ask(show ? 'Show it to every player?' : 'Hide it from players?', show ? 'The photo buttons appear in the game within about 5 minutes. Each preview costs you, even when the player doesn\'t buy.' : 'New previews and orders stop. Players keep what they already have.', show ? 'Show it' : 'Hide it'))) return; set({ op: 'mine', show }, show ? 'Players will see it soon' : 'Hidden from players'); }
+$('mnK').onclick = async () => { if (await ask('Make a new link?', 'The old one stops working. Open the game with the button here again on your own phone.', 'Make it')) set({ op: 'mineLink' }, 'Done. The old link is off'); };
+
+// photo reading: what it has used and cost, and the switch
+const usd = n => 'US$' + n.toFixed(2);
+function drawPhotos() { const P = D.photos, box = $('phBox'); box.hidden = !P; if (!P) return;
+  $('phN').textContent = P.today + ' of ' + P.cap + ' photos read today, about ' + usd(P.cost) + '. This month: ' + P.month.n + ' photos, about ' + usd(P.month.cost) + '. Each player gets ' + P.each + ' a day.' + (P.failed ? ' ' + P.failed + ' failed today and ' + (P.failed === 1 ? 'wasn\'t' : 'weren\'t') + ' counted.' : '');
+  const b = el('button', { class: 'sw', type: 'button', role: 'switch', 'aria-checked': String(P.open && P.key), on: async () => { const open = !(P.open && P.key); if (open && !(await ask('Read players\' photos?', 'Each photo costs you about 4 to 9 US cents, up to ' + P.cap + ' photos a day.', 'Turn on'))) return; set({ op: 'photos', open }, open ? 'Photo reading is on' : 'Photo reading is off'); } }, el('span', {}, el('b', {}, 'Read photos'), el('i', {}, !P.key ? 'First add your Claude key' : D.orders.show ? 'Players can make a house or car from a photo' : 'Only your own phone until players see it')), el('em', {}, P.open && P.key ? 'On' : 'Off'), el('u')); b.disabled = !P.key; $('phS').replaceChildren(b);
+  if (document.activeElement !== $('phC')) $('phC').value = P.cap; $('phK').hidden = P.key; }
+$('phF').onsubmit = e => { e.preventDefault(); const n = Math.round(+$('phC').value); if (!(n >= 1 && n <= 1000)) return say('Pick a number from 1 to 1000.'); $('phC').blur(); set({ op: 'photoCap', cap: n }, 'At most ' + n + ' photos a day'); };
 
 // orders: the owner finds the code in the bank app, then approves it here
 const bnd = c => 'BND ' + (c / 100).toFixed(2), what = o => o.kind === 'house' ? 'Own house' : 'Own car';
@@ -184,12 +206,12 @@ function drawOrders() { const O = D.orders, box = $('odBox'); box.hidden = !O; i
   $('odO').hidden = !O.open.length; $('odOS').textContent = 'Not paid yet (' + O.open.length + ')'; $('odOL').replaceChildren(...O.open.map(o => card(o, el('p', {}, 'Started ' + when(o.made)), el('div', { class: 'row' }, yes(o)))));
   $('odD').hidden = !O.done.length; $('odDL').replaceChildren(...O.done.map(o => card(o, el('p', {}, (o.st === 'ok' ? 'Approved ' : 'Payment not found, ') + when(o.done)), ...(o.st === 'ok' && o.email ? [el('div', { class: 'row' }, el('a', { class: 'no', style: 'min-height:48px', href: receipt(o) }, 'Write the receipt email'))] : []))));
   const f = $('pf'); if (!pfNew && !f.contains(document.activeElement)) { $('pfN').value = O.pay.name; $('pfA').value = O.pay.acc; $('pfM').value = O.pay.mob; }
-  const b = el('button', { class: 'sw', type: 'button', role: 'switch', 'aria-checked': String(O.pay.open), on: () => orders(!O.pay.open) }, el('span', {}, el('b', {}, 'Take orders'), el('i', {}, !O.game ? 'Opens once the photo upload is in the game' : O.ready ? 'Players can buy their own house or car' : 'First fill in where players pay')), el('em', {}, O.pay.open ? 'On' : 'Off'), el('u')); b.disabled = !O.ready || !O.game; $('odS').replaceChildren(b); }
+  const b = el('button', { class: 'sw', type: 'button', role: 'switch', 'aria-checked': String(O.pay.open), on: () => orders(!O.pay.open) }, el('span', {}, el('b', {}, 'Take orders'), el('i', {}, !O.ready ? 'First fill in where players pay' : O.show ? 'Players can buy their own house or car' : 'Only your own phone can order until players see it')), el('em', {}, O.pay.open ? 'On' : 'Off'), el('u')); b.disabled = !O.ready; $('odS').replaceChildren(b); }
 // opens the owner's own mail app with the receipt written: the server sends no email
 const receipt = o => 'mailto:' + encodeURIComponent(o.email) + '?subject=' + encodeURIComponent('Your Bejaurr receipt, ' + o.code) + '&body=' + encodeURIComponent('Hi,\n\nThank you. Your payment for Bejaurr has arrived.\n\nOrder: ' + o.code + '\nItem: ' + what(o) + ' made from your photo\nPaid: ' + bnd(o.cents) + '\nDate: ' + new Date(o.done).toLocaleDateString('en-GB', { timeZone: 'Asia/Brunei', day: 'numeric', month: 'long', year: 'numeric' }) + '\n\nOpen the game on the same phone and it will be there.\n\nBejaurr');
 async function approve(o) { if (!(await ask('Approve ' + o.code + '?', 'Only if ' + bnd(o.cents) + ' with this code is in your BIBD account. The player gets their ' + o.kind + ' straight away, and this can\'t be taken back.', 'Approve'))) return; if (await set({ op: 'order', code: o.code, to: 'ok' }, o.code + ' is approved')) $('odD').open = true; }
 async function reject(o) { if (!(await ask('Can\'t find ' + o.code + '?', 'The player is told that the payment wasn\'t found, and can check it and tell you again.', 'Tell them'))) return; set({ op: 'order', code: o.code, to: 'no' }, 'The player will be told'); }
-async function orders(open) { if (open && !(await ask('Take orders?', 'Players will see your payment details and can start paying you.', 'Turn on'))) return; set({ op: 'orders', open }, open ? 'Players can order now' : 'Orders are off'); }
+async function orders(open) { if (open && !(await ask('Take orders?', D.orders.show ? 'Players will see your payment details and can start paying you.' : 'For now only your own phone can order. Players can once you show them the photo upload.', 'Turn on'))) return; set({ op: 'orders', open }, open ? 'Orders are on' : 'Orders are off'); }
 let pfNew = false; $('pf').oninput = () => { pfNew = true; }; // typed but not saved yet: a refresh leaves it alone
 $('pf').onsubmit = async e => { e.preventDefault(); const v = { op: 'pay', name: $('pfN').value, acc: $('pfA').value, mob: $('pfM').value }; if (!(v.name.trim() && v.acc.trim() || v.mob.trim())) { if (!D.orders.ready || !(await ask('Remove your payment details?', 'Orders turn off until you add them again.', 'Remove'))) return say('Add the account name and number, or a vCard number.'); } document.activeElement.blur(); pfNew = false; if (!(await set(v, 'Saved'))) pfNew = true; };
 

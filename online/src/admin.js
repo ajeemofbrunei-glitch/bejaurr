@@ -47,7 +47,7 @@ export class AdminStore {
   get(k, d) { const r = rows(this.sql, 'SELECT v FROM adm_kv WHERE k = ?', k)[0]; try { return r ? JSON.parse(r.v) : d; } catch (_) { return d; } }
   put(k, v) { this.sql.exec('INSERT OR REPLACE INTO adm_kv VALUES (?, ?)', k, JSON.stringify(v)); }
   // what every game asks for: closed areas, closed trips and the notice
-  config() { const c = this.get('closed', { areas: [], trips: [] }), n = this.get('notice', null); return { areas: c.areas, trips: c.trips, notice: n && (!n.until || n.until > Date.now()) ? { id: n.id, text: n.text, until: n.until || 0 } : null }; }
+  config() { const c = this.get('closed', { areas: [], trips: [] }), n = this.get('notice', null); return { areas: c.areas, trips: c.trips, mine: this.get('mine', false) === true, notice: n && (!n.until || n.until > Date.now()) ? { id: n.id, text: n.text, until: n.until || 0 } : null }; }
 
   hello(b, asks) { addUse(this.sql, { req: 1 + asks, dob: 1 });
     if (!this.busy()) { this.add('opens'); if (b && b.first === 1) { this.add('players'); this.tidy(); } }
@@ -77,6 +77,7 @@ export class AdminStore {
     if (b.op === 'area' || b.op === 'trip') { const all = b.op === 'area' ? AREAS : TRIPS, key = b.op + 's'; if (!own(all, b.id)) return { error: 'bad' };
       const c = this.get('closed', { areas: [], trips: [] }), s = new Set(c[key]); if (b.closed) s.add(b.id); else s.delete(b.id); c[key] = [...s]; this.put('closed', c); }
     else if (b.op === 'notice') { const text = line(b.text, 200), h = Number(b.hours) || 0; if (!text) this.put('notice', null); else this.put('notice', { id: now, text, until: h > 0 ? now + Math.min(h, 24 * 30) * 3600e3 : 0 }); }
+    else if (b.op === 'mine') this.put('mine', !!b.show); // tells the game to show players the photo upload; orders.js holds the lock itself
     else if (b.op === 'fixed') this.sql.exec('DELETE FROM adm_err WHERE id = ?', String(b.id || ''));
     else return { error: 'bad' };
     return { ok: true, ...this.config() }; }
@@ -115,8 +116,8 @@ export async function adminWeb(req, env, u, page) {
   if (!(await signedIn(req, pass))) return out({ error: 'signin' }, 401);
   if (op === 'data') { const t0 = Date.now(), ok = p => p.then(v => v, () => null);
     const [d, live, acc, ord] = await Promise.all([adm.adminData(), ok(env.LOBBY.get(env.LOBBY.idFromName('lobby')).adminLive()), ok(env.ACCOUNTS.get(env.ACCOUNTS.idFromName('accounts')).who('').then(() => true)), ok(orders(env).orderData())]); // who('') looks nobody up: it only shows that the accounts answer
-    const use = {}; for (const k in FREE) use[k] = Math.min(1, (d.use[k] + (live ? live.use[k] : 0) + (ord ? ord.use[k] : 0)) / FREE[k]); if (ord) delete ord.use;
-    return out({ now: Date.now(), ms: Date.now() - t0, up: { rooms: !!live, accounts: !!acc }, online: live ? live.online : null, use, days: d.days, errors: d.errors, closed: d.closed, notice: d.notice, orders: ord, areas: AREAS, trips: TRIPS, stores: STORES }); }
-  if (op === 'set') { const r = ['order', 'orders', 'pay'].includes(b.op) ? await orders(env).orderSet(b) : await adm.adminSet(b); return out(r, r.error ? 400 : 200); }
+    const use = {}; for (const k in FREE) use[k] = Math.min(1, (d.use[k] + (live ? live.use[k] : 0) + (ord ? ord.use[k] : 0)) / FREE[k]); let pho = null; if (ord) { delete ord.use; pho = ord.photos; delete ord.photos; pho.key = typeof env.ANTHROPIC_API_KEY === 'string' && env.ANTHROPIC_API_KEY.length > 20; }
+    return out({ now: Date.now(), ms: Date.now() - t0, up: { rooms: !!live, accounts: !!acc }, online: live ? live.online : null, use, days: d.days, errors: d.errors, closed: d.closed, notice: d.notice, orders: ord, photos: pho, areas: AREAS, trips: TRIPS, stores: STORES }); }
+  if (op === 'set') { const r = ['order', 'orders', 'pay', 'photos', 'photoCap', 'mine', 'mineLink'].includes(b.op) ? await orders(env).orderSet(b) : await adm.adminSet(b); if (b.op === 'mine' && !r.error) await adm.adminSet(b); return out(r, r.error ? 400 : 200); }
   return out({ error: 'not found' }, 404);
 }

@@ -1,0 +1,18 @@
+// Checks that the photo upload stays hidden until the owner shows it, against a local server, never the live one: the same set-up as admin-api.mjs, then  node online/test/photos-hidden.mjs [http://127.0.0.1:8787]
+const B = process.argv[2] || 'http://127.0.0.1:8787'; let bad = 0, ck = ''; const ok = (n, c, x) => { console.log(c ? 'ok  ' : 'FAIL', n, c ? '' : JSON.stringify(x)); if (!c) bad++; };
+const adm = async (op, b) => { const r = await fetch(B + '/admin/' + op, { method: 'POST', headers: { Origin: B, Cookie: ck }, body: JSON.stringify(b || {}) }), c = r.headers.get('set-cookie'); if (c) ck = c.split(';')[0]; return r.json(); };
+const post = async (p, body) => (await fetch(B + p, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: typeof body === 'string' ? body : JSON.stringify(body) })).json(), phone = 'a'.repeat(32), buy = { kind: 'car', email: 'a@example.com' }, conf = async () => (await fetch(B + '/config')).json(), data = async () => (await adm('data')).orders;
+ok('no sign-in, no showing', (await adm('set', { op: 'mine', show: true })).error === 'signin'); ok('no sign-in, no link', !('orders' in await adm('data'))); await adm('login', { password: 'test-only-password' });
+let O = await data(); ok('hidden at first, with a link key', O.show === false && /^[0-9a-f]{32}$/.test(O.link), O); ok('the same key next time', (await data()).link === O.link);
+let c = await conf(); ok('the game is told it is hidden', c.mine === false && !JSON.stringify(c).includes(O.link), c);
+await adm('set', { op: 'pay', name: 'Test Name', acc: '00-01 23 45x', mob: '+673 000 0000' }); ok('orders on', (await adm('set', { op: 'orders', open: true })).ok); await adm('set', { op: 'photos', open: true });
+const k = '?t=' + O.link; for (const [n, q] of [['no key', ''], ['wrong key', '?t=' + 'b'.repeat(32)], ['empty key', '?t='], ['odd key', '?t=true']]) { const o = await post('/order/new' + q, buy), l = await post('/photo/left' + q, phone); ok('players are turned away: ' + n, o.error === 'closed' && !JSON.stringify(o).includes('Test') && l.open === false, [o, l]);
+  const r = await post('/photo/house' + q, phone + '\n/9j/' + 'A'.repeat(4000)); ok('and no photo is read: ' + n, !!r.error && !r.recipe && r.error === 'closed', r); }
+let P = (await adm('data')).photos; ok('nothing was counted or paid for', P.today === 0 && P.cost === 0 && P.failed === 0, P);
+const o = await post('/order/new' + k, buy), l = await post('/photo/left' + k, phone); ok('the owner\'s link can order and read photos', /^BEJ /.test(o.code) && o.to.acc === '00012345' && l.open === true && l.left === 3, [o, l]);
+await adm('set', { op: 'mineLink' }); O = await data(); ok('a new link turns the old one off', '?t=' + O.link !== k && (await post('/order/new' + k, buy)).error === 'closed' && /^BEJ /.test((await post('/order/new?t=' + O.link, buy)).code));
+ok('an order made before still answers', (await post('/order/state', { code: o.code, key: o.key })).st === 'new');
+ok('shown', (await adm('set', { op: 'mine', show: true })).ok); c = await conf(); ok('the game is told', c.mine === true, c); ok('players can order and send photos', /^BEJ /.test((await post('/order/new', buy)).code) && (await post('/photo/left', phone)).open === true);
+await adm('set', { op: 'mine', show: false }); c = await conf(); ok('hidden again', c.mine === false && (await post('/order/new', buy)).error === 'closed' && (await post('/photo/left', phone)).open === false, c);
+O = await data(); ok('payment details stay as they were', O.pay.name === 'Test Name' && O.pay.acc === '00012345' && O.pay.open, O.pay);
+console.log(bad ? bad + ' FAILED' : 'all good'); process.exit(bad ? 1 : 0);
