@@ -73,6 +73,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 #keys{left:50%;transform:translateX(-50%);bottom:96px;font-size:13px;opacity:.85;padding:4px 10px;border-radius:8px;pointer-events:none;white-space:nowrap}
 #osm{right:max(8px,env(safe-area-inset-right));bottom:2px;font-size:11px;opacity:.85}
 #osm a{color:#fff}
+@media(hover:none){#osm{pointer-events:none}} /* it lies along the lower edge of the pedals: a thumb on the brake must not open a web page. The same link is on the front page */
 #sheet{position:fixed;z-index:4;top:max(64px,calc(env(safe-area-inset-top) + 58px));left:max(10px,env(safe-area-inset-left));border-radius:16px;padding:10px;display:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:min(330px,calc(100vw - 20px))}
 #sheet.show{display:grid}
 #sheet button{height:48px;border-radius:12px;background:rgba(255,255,255,.1);font-weight:600;font-size:16px;text-align:start;padding:0 12px}
