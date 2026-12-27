@@ -2,17 +2,20 @@
 // It only picks a place: the way there, the line on the map and auto drive are the game's own.
 (function (root) {
   'use strict';
-  const LABEL = { town: 'Town', village: 'Village', post: 'Border post', sight: 'Landmark', bank: 'Bank', fuel: 'Petrol station', hospital: 'Hospital or clinic', mall: 'Shops', market: 'Market', mosque: 'Mosque', park: 'Park or beach', public: 'Public building', school: 'School', worship: 'Place of worship', food: "McDonald's" };
-  const CHIPS = [['town', 'Towns'], ['village', 'Villages'], ['sight', 'Landmarks'], ['park', 'Parks and beaches'], ['post', 'Border posts'], ['food', "McDonald's"], ['fuel', 'Petrol'], ['mall', 'Shops'], ['market', 'Markets'], ['mosque', 'Mosques'], ['hospital', 'Hospitals'], ['school', 'Schools'], ['bank', 'Banks'], ['public', 'Public buildings']];
-  const WEIGHT = { town: 0, food: 1, sight: 1, post: 1, park: 2, village: 2, hospital: 3, mall: 3, market: 3 };
+  const LABEL = { town: 'Town', village: 'Village', housing: 'Housing area', post: 'Border post', sight: 'Landmark', bank: 'Bank', fuel: 'Petrol station', hospital: 'Hospital or clinic', mall: 'Shops', market: 'Market', mosque: 'Mosque', park: 'Park or beach', public: 'Public building', school: 'School', worship: 'Place of worship', food: "McDonald's" };
+  const CHIPS = [['town', 'Towns'], ['village', 'Villages'], ['housing', 'Housing areas'], ['sight', 'Landmarks'], ['park', 'Parks and beaches'], ['post', 'Border posts'], ['food', "McDonald's"], ['fuel', 'Petrol'], ['mall', 'Shops'], ['market', 'Markets'], ['mosque', 'Mosques'], ['hospital', 'Hospitals'], ['school', 'Schools'], ['bank', 'Banks'], ['public', 'Public buildings']];
+  const WEIGHT = { town: 0, food: 1, sight: 1, post: 1, park: 2, village: 2, housing: 2, hospital: 3, mall: 3, market: 3 };
   // one spelling for words people write in more than one way
   const SAME = { kg: 'kampong', kampung: 'kampong', kpg: 'kampong', kb: 'kuala belait', bsb: 'bandar seri begawan', jpmc: 'jerudong park medical centre', ripas: 'raja isteri pengiran anak saleha', tasik: 'tasek', beach: 'pantai', masjid: 'mosque', surau: 'mosque', hosp: 'hospital', tujuh: 'tujoh', ujung: 'ujong', pangkalan: 'pengkalan', tanjung: 'tanjong', sg: 'sungai', sungei: 'sungai', jln: 'jalan', bukit: 'bukit', bt: 'bukit', petrol: 'fuel', airport: 'airport', mcd: 'mcdonalds', macdonald: 'mcdonalds', macdonalds: 'mcdonalds', mcdonald: 'mcdonalds', palace: 'istana', museum: 'muzium', centre: 'center' };
   const plain = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/['’‘.]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
   const words = s => plain(s).split(' ').filter(Boolean).flatMap(w => plain(SAME[w] || w).split(' ')).map(w => SAME[w] && !SAME[w].includes(' ') ? SAME[w] : w);
+  // the government housing schemes under their short and long names
+  const SCHEME = [[/^(stkrj|skim tanah)/, 'stkrj skim tanah kurnia rakyat jati landless housing'], [/^(rpn|perumahan negara|rancangan perumahan)/, 'rpn rancangan perumahan negara national housing'], [/perpindahan/, 'resettlement housing']];
+  const scheme = n => SCHEME.filter(q => q[0].test(n)).map(q => q[1]).join(' ');
   // true when b is a, or starts with a, give or take one wrong, missing or extra letter
   function close(a, b) { if (a.length < 5) return false; const lim = Math.min(b.length, a.length + 1); for (let n = a.length - 1; n <= lim; n++) { const c = b.slice(0, n); let i = 0; while (i < a.length && i < n && a[i] === c[i]) i++; let j = 0; while (j < a.length - i && j < n - i && a[a.length - 1 - j] === c[n - 1 - j]) j++; if (Math.max(a.length, n) - i - j <= 1) return true; if (a.length === n && n - i - j === 2 && a[i] === c[i + 1] && a[i + 1] === c[i]) return true; } return false; }
   function read(text) { return text.trim().split('\n').map(l => { const r = l.split('|'), [x, y] = r[4].split(',').map(Number); return { k: r[0], name: r[1], also: r[2], at: r[3], x, y, gap: +r[5] }; }); }
-  function ready(P) { for (const p of P) if (!p.w) { p.w = words(p.name); p.w2 = words((p.also || '') + ' ' + p.at + ' ' + (LABEL[p.k] || '') + ' ' + (p.k === 'fuel' ? 'petrol station' : '')); } return P; }
+  function ready(P) { for (const p of P) if (!p.w) { p.w = words(p.name); p.w2 = words((p.also || '') + ' ' + scheme(plain(p.name)) + ' ' + p.at + ' ' + (LABEL[p.k] || '') + ' ' + (p.k === 'fuel' ? 'petrol station' : '')); } return P; }
   // best first: whole name, start of the name, a word in the name, then other words and the district; nearer ones first among equals
   function search(P, text, at, kind, max = 40) {
     ready(P); const T = words(text), dist = p => at ? Math.hypot(p.x - at.x, p.y - at.y) : 0, out = [], all = T.join(' ');

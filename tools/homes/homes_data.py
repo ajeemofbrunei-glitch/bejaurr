@@ -6,7 +6,7 @@ G=json.load(open('/mnt/project-files/bejaurr-research-27-dec/out/perumahan/areas
 KC={'government scheme':'g','government resettlement (perpindahan)':'p','private or other named estate (from the name)':'e','named housing area, operator not stated in OpenStreetMap':'h','staff or institutional housing (from the name)':'s','kampong':'k'}
 A=[];AG=[];seen=set()
 for f in G['features']:
-    p=f['properties']; g=toM(shapely.make_valid(shapely.geometry.shape(f['geometry'])))
+    p=f['properties']; p['name']=p['name'].replace('STRKJ','STKRJ'); g=toM(shapely.make_valid(shapely.geometry.shape(f['geometry'])))
     key=(p['name'],KC[p['kind']])
     if key in seen: continue
     seen.add(key); c=g.representative_point()
