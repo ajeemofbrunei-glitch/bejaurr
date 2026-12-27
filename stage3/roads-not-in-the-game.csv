@@ -1,0 +1,12 @@
+district,type,name,map way id,length m,missing m,reason,game x,game y
+Brunei-Muara,trunk,Mentiri Tunnel 2,988355616,3546,3298,Mentiri Tunnel and its ramps: the map marks it under construction / closed,75918,-36358
+Brunei-Muara,trunk,Mentiri Tunnel 2,286437183,3470,3227,Mentiri Tunnel and its ramps: the map marks it under construction / closed,75961,-36353
+Brunei-Muara,trunk,,286437185,788,686,Mentiri Tunnel and its ramps: the map marks it under construction / closed,74139,-37402
+Brunei-Muara,trunk,,286437187,729,642,Mentiri Tunnel and its ramps: the map marks it under construction / closed,74261,-37619
+Brunei-Muara,trunk,,286437181,718,696,Mentiri Tunnel and its ramps: the map marks it under construction / closed,74336,-37595
+Brunei-Muara,trunk,,286437186,506,491,Mentiri Tunnel and its ramps: the map marks it under construction / closed,74181,-37313
+Belait,unclassified,,424064598,489,137,"In the game, drawn a few metres to the side",-12347,4298
+Tutong,residential,,,287,278,Only TomTom has this piece; OpenStreetMap does not. Not confirmed,47835,-16482
+Tutong,residential,,,73,64,Only TomTom has this piece; OpenStreetMap does not. Not confirmed,49566,-22195
+Tutong,residential,,,65,56,Only TomTom has this piece; OpenStreetMap does not. Not confirmed,49611,-22248
+Belait,residential,,,46,37,Only TomTom has this piece; OpenStreetMap does not. Not confirmed,19795,-8025

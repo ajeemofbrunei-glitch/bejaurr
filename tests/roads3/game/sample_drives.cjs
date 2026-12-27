@@ -1,0 +1,7 @@
+// a sample of drives both ways in every district, between places of the search list on open roads
+global.window={};const D='/home/user/ds',fs=require('fs'),R=require(D+'/road-engine.js'),F=require(D+'/find-game.js');require(D+'/data-search.js');const A=['bsb','belait','tutong','brunei','temburong','tujoh'];for(const a of A)for(const f of['topology','heights'])require(D+'/data-'+a+'-'+f+'.js');const N=R.load(A.map(a=>window.BEJ_TOPO[a]),A.map(a=>window.BEJ_HEIGHTS[a])),P=F.read(window.BEJ_SEARCH);
+let seed=+process.argv[2];const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const near=p=>N.near(p.x,p.y,60).filter(c=>{const w=N.ways.get(c.way);return !w.priv&&!/service|track|motorway|trunk/.test(w.cls)}).sort((a,b)=>a.d-b.d)[0];
+const Z={belait:p=>p.x<16000&&p.y>-15000,tutong:p=>p.x>25000&&p.x<50000,muara:p=>p.x>52000&&p.x<89000&&p.y<-22000,bandar:p=>Math.hypot(p.x-68000,p.y+33000)<6000,temburong:p=>p.x>80000&&p.y>-22000};
+const C=[[],[],[],[]];let i=0;for(const z in Z){const V=P.filter(p=>Z[z](p)&&near(p));let n=0,t=0;while(n<8&&t++<4000){const a=V[rnd()*V.length|0],b=V[rnd()*V.length|0],d=Math.hypot(a.x-b.x,a.y-b.y);if(d<3000||d>13000)continue;const ca=near(a),cb=near(b);n++;for(const[f,g,k,u]of[[ca,b,'>',a],[cb,a,'<',b]]){const w=N.ways.get(f.way),h=w.dir<0?f.h+Math.PI:f.h;C[i++%4].push({name:z+' '+a.name+' '+k+' '+b.name,at:[+f.px.toFixed(1),+f.py.toFixed(1),+h.toFixed(3)],to:[g.x,g.y],secs:2400,wait:120})}}console.log(z,V.length,'places')}
+C.forEach((c,i)=>fs.writeFileSync('smp'+i+'.json',JSON.stringify(c)));
