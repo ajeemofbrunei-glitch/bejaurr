@@ -643,6 +643,7 @@ window.BEJ_FILES = /*files*/
 "camps-bld.js":"93312d7c77f1",
 "camps-data.js":"0b6edba10571",
 "camps.js":"872d304db90d",
+"civic-game.js":"ab8eee342d98",
 "cockpit.js":"e1c58188c4f6",
 "data-beach-topology.js":"53384e803ba7",
 "data-beaches.js":"09a332a3d0ed",
@@ -657,6 +658,7 @@ window.BEJ_FILES = /*files*/
 "data-bsb-ground.js":"1cd523f9784c",
 "data-bsb-heights.js":"54d397a7f351",
 "data-bsb-topology.js":"a1cbc1ddc599",
+"data-civic.js":"71dbb7111e2b",
 "data-depot-topology.js":"68f105beaff5",
 "data-forest.js":"8080b77c527d",
 "data-grades.js":"06b7e96b62db",
@@ -977,6 +979,12 @@ const STATIONS_ON = true;
 let STATIONS = null; // the stations, or null: then every line about them is passed over
 { const ask = new URLSearchParams(location.search).get('stations'); if (NEARB && ask !== 'off' && (STATIONS_ON || ask === 'on')) { const js = loadJs;
     try { await Promise.all(['data-stations.js', 'stations-game.js'].map(js)); STATIONS = window.BejStations; } catch (e) { STATIONS = null; console.warn('stations stay off:', e.message); } } }
+// ---------- schools, health centres, mosques and balai ibadat that were missing (civic-game.js, data-civic.js): models of their own on their real sites ----------
+// ?civic=off shows none, for comparing; to take them out for everyone: CIVIC_ON = false. Each needs its area's download, like the other buildings there.
+const CIVIC_ON = true;
+let CIVIC = null; // those places, or null: then every line about them is passed over
+{ const ask = new URLSearchParams(location.search).get('civic'); if (NEARB && ask !== 'off' && (CIVIC_ON || ask === 'on')) { const js = loadJs;
+    try { await Promise.all(['data-civic.js', 'civic-game.js'].map(js)); CIVIC = window.BejCivic; } catch (e) { CIVIC = null; console.warn('civic places stay off:', e.message); } } }
 // ---------- Bandtree's warehouse (places-depot.js), with the truck deliveries only ----------
 let DEPOT = null; if (questOK && NEARB && NEARB.names.includes('bandtree')) try { await loadJs('places-depot.js'); DEPOT = window.BejDepot; } catch (e) { DEPOT = null; console.warn('places: Bandtree stays plain:', e.message); }
 // ---------- Istana Nurul Iman from outside, and Taman Persiaran Damuan beside it (places-istana.js) ----------
@@ -1223,8 +1231,9 @@ const BIGM = [['omar', 68984, -31450, 60], ['jame', 67066, -32396, 70], ['supa',
   return { k, x: main ? main.x : x, y: main ? main.y : y, a: main ? main.a : 0, w: main ? main.w : 40, d: main ? main.d : 30 }; });
 if (STATIONS) STATIONS.start(window.BEJ_STATIONS, (x, y) => PK.ok(areaOf(x, y)), segs).before(NEARB.names); // the fire, police and petrol stations
 if (MINI && NEARB) MINI.before(NEARB.names); // the town's own building file draws some of these as plain buildings: those are passed over
+if (CIVIC) CIVIC.start(window.BEJ_CIVIC, (x, y) => PK.ok(areaOf(x, y)), segs).before(NEARB.names); // the schools, health centres, mosques and balai ibadat
 (() => { if (NEARB) NEARB.swap({ boxes, bgrid, segs, segDist, names: NEARB.names }); })(); // the real outlines take the place of the plain boxes round each store; the stores and the landmarks above keep theirs
-(() => { if (STATIONS) STATIONS.swap({ boxes, bgrid, places: NEARB }); })();
+(() => { if (STATIONS) STATIONS.swap({ boxes, bgrid, places: NEARB }); if (CIVIC) CIVIC.swap({ boxes, bgrid, places: NEARB }); })();
 const nearBuilding = (x, y, pad) => { for (const b of bgrid.near(x, y)) if (inBox(b, x, y, pad)) return true; return false; };
 // the lakes and rivers' shapes sorted into 1 km squares, so that a test looks only at those near by
 const waterAt = new Map(); for (const P of waterPolys) for (let i = Math.floor(P.bb[0] / 1000); i <= Math.floor(P.bb[2] / 1000); i++) for (let j = Math.floor(P.bb[1] / 1000); j <= Math.floor(P.bb[3] / 1000); j++) { const k = i * 100003 + j, a = waterAt.get(k); a ? a.push(P) : waterAt.set(k, [P]); }
@@ -2221,6 +2230,7 @@ await step(73, 'Lighting the roads…');
 // ---------- street lamps along the main roads ----------
 const lampHeadMat = new THREE.MeshBasicMaterial({ color: L(0x9a9a92) }), poleGrid = new Grid(20);
 if (STATIONS) STATIONS.draw({ THREE, scene, H, L, texOf, cnv, lampHeadMat });
+if (CIVIC) CIVIC.draw({ THREE, scene, H, L, texOf, cnv });
 (() => { if (POSTS) POSTS.draw({ THREE, scene, H, L, texOf, cnv, lampHeadMat, chunks: bldChunks }); })();
 (() => { if (BEACH) try { BEACH.draw({ THREE, scene, H, L, chunks: bldChunks, lamp: lampHeadMat, sandTex }); } catch (e) { console.warn('beaches not drawn:', e.message); } })();
 if (DEPOT) try { DEPOT.draw({ THREE, scene, H, L, texOf, cnv, chunks: bldChunks }); } catch (e) { console.warn('places: Bandtree is not drawn:', e.message); }
@@ -2966,7 +2976,7 @@ if (PK.ok('jerudong')) { const wh = NEARB && NEARB.wheel, R = wh ? 12.5 : 15, [w
     for (const [w, h, d, m, x, y] of [[4.5, 1.6, 1.6, black, 0, 1.3], [1.6, 2.4, 1.8, black, -2.6, 1.7], [6.6, .3, 1.9, red, -.4, .45], [.5, .9, .5, black, 1.8, 2.5]]) { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, 0); o.castShadow = true; loco.add(o); }
     for (const x of [-2.6, -.8, 1, 2.2]) for (const z of [-.95, .95]) { const wh = new THREE.Mesh(new THREE.CylinderGeometry(.55, .55, .2, 14), red); wh.rotation.x = Math.PI / 2; wh.position.set(x, .5, z); loco.add(wh); } } }
 // mosques get a minaret beside the dome (white shaft, gold cap)
-(() => { const ms = POI.filter(p => p.k === 'mosque' && !BIGM.some(b => b.k !== 'supa' && Math.hypot(b.x - p.x, b.y - p.y) < 120) && !(NEARB && NEARB.town && Math.hypot(p.x - 68984, p.y + 31450) < 60) && !(NEARB && NEARB.towns && NEARB.towns.minaret(p.x, p.y))); if (ms.length) { const g = new THREE.CylinderGeometry(.9, 1.1, 22, 10); g.translate(0, 11, 0); const cap = new THREE.ConeGeometry(1.3, 3.4, 10); cap.translate(0, 23.7, 0);
+(() => { const ms = POI.filter(p => p.k === 'mosque' && !BIGM.some(b => b.k !== 'supa' && Math.hypot(b.x - p.x, b.y - p.y) < 120) && !(NEARB && NEARB.town && Math.hypot(p.x - 68984, p.y + 31450) < 60) && !(NEARB && NEARB.towns && NEARB.towns.minaret(p.x, p.y)) && !(CIVIC && CIVIC.has(p.x, p.y))); if (ms.length) { const g = new THREE.CylinderGeometry(.9, 1.1, 22, 10); g.translate(0, 11, 0); const cap = new THREE.ConeGeometry(1.3, 3.4, 10); cap.translate(0, 23.7, 0);
     const im = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ color: L(0xf4f1ea), roughness: .7 }), ms.length), ic = new THREE.InstancedMesh(cap, new THREE.MeshStandardMaterial({ color: L(0xd9a92e), metalness: .85, roughness: .3 }), ms.length), mm = new THREE.Matrix4();
     // a mosque of data-public.js: the minaret stands just outside a corner of its block, not through the dome
     const PQ = PUBLIC_ON && window.BEJ_PUBLIC ? window.BEJ_PUBLIC.split(' ').filter(q => /,m\d*$/.test(q)).map(q => q.split(',').map(parseFloat)) : [], PM = PQ.length ? boxes.filter(b => PQ.some(q => Math.hypot(q[0] - b.x, q[1] - b.y) < 4)) : [], at0 = [[9, 0], [-9, 0], [0, 9], [0, -9], [12, 12]];
@@ -5322,7 +5332,7 @@ function frame(now) {
   const live = running && !inGarage && !S.paused;
   if (live) { road = physics(dt); updateTrial(dt); if (QUEST) QUEST.tick(dt); else if (questKept) { questKept = false; questLoad(); } }
   if (R3) R3.track(S);
-  bumpT = Math.max(0, bumpT - dt); hitT = Math.max(0, hitT - dt); updAccident(dt, t); if (CAMPS) CAMPS.tick(dt, S.x, S.y, S.v, traffic, window.__mp && window.__mp.R); windU.value = t; waterTick(t, S.x, S.y); if (hillsMesh) { hillsMesh.position.set(S.x, 0, S.y); const sl = (coastY(S.x + 1500) - coastY(S.x - 1500)) / 3000; hillsMesh.rotation.y = Math.atan2(-sl, 1); } groundFollow(S.x, S.y); bldT -= dt; if (bldT <= 0) { bldT = .5; chunkVis(); if (HOUSES) HOUSES.follow(S.x, S.y); if (STATIONS) STATIONS.follow(S.x, S.y); if (MINI) MINI.follow(S.x, S.y); for (const ch of bldChunks) { const v = Math.hypot(ch.x - S.x, ch.y - S.y) < (ch.r || 3800); for (const im of ch.ims) inScene(im, v); } } { const tw = curWx > 1 ? 1 : 0; if (t < 2) roadU.uWet.value = tw; roadU.uWet.value += (tw - roadU.uWet.value) * Math.min(1, dt / (tw ? 25 : 150)); roadMat.envMapIntensity = .7 + roadU.uWet.value * 1.1; }
+  bumpT = Math.max(0, bumpT - dt); hitT = Math.max(0, hitT - dt); updAccident(dt, t); if (CAMPS) CAMPS.tick(dt, S.x, S.y, S.v, traffic, window.__mp && window.__mp.R); windU.value = t; waterTick(t, S.x, S.y); if (hillsMesh) { hillsMesh.position.set(S.x, 0, S.y); const sl = (coastY(S.x + 1500) - coastY(S.x - 1500)) / 3000; hillsMesh.rotation.y = Math.atan2(-sl, 1); } groundFollow(S.x, S.y); bldT -= dt; if (bldT <= 0) { bldT = .5; chunkVis(); if (HOUSES) HOUSES.follow(S.x, S.y); if (STATIONS) STATIONS.follow(S.x, S.y); if (MINI) MINI.follow(S.x, S.y); if (CIVIC) CIVIC.follow(S.x, S.y); for (const ch of bldChunks) { const v = Math.hypot(ch.x - S.x, ch.y - S.y) < (ch.r || 3800); for (const im of ch.ims) inScene(im, v); } } { const tw = curWx > 1 ? 1 : 0; if (t < 2) roadU.uWet.value = tw; roadU.uWet.value += (tw - roadU.uWet.value) * Math.min(1, dt / (tw ? 25 : 150)); roadMat.envMapIntensity = .7 + roadU.uWet.value * 1.1; }
   MP.update(dt);
   if (!S.paused) { updateTraffic(running ? dt : dt * .6); if (R3) R3.mind(traffic); updatePeds(running ? dt : dt * .6); updateSignals(dt); updateBoards(dt); if (BORDER && live) BORDER.tick(dt); if (!miriTold && live) miriOffer(); }
   const c = CARS[S.car];
