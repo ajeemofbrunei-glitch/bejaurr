@@ -7,7 +7,7 @@
 // With ALL on, the old address no longer opens the game: it sends every player on with what the game keeps on their phone (progress, home, account code, own car).
 // That travels in the part of the address after #, which the browser never sends to any server, and is wiped from the address at once.
 // An icon saved on an iPhone keeps its progress where no browser can reach it, so that one alone still opens the game at the old address.
-window.BEJ_SITE = (() => { const OLD = 'ajeemofbrunei-glitch.github.io', HOME = 'https://' + OLD + '/bejaurr/', SITE = 'https://bejaurr.ajeemofbrunei-9eb.workers.dev/', ALL = false, here = location.hostname, KEY = /^bejaurr\.[A-Za-z]{2,20}$/, NOT = ['bejaurr.open', 'bejaurr.closed', 'bejaurr.day', 'bejaurr.moved', 'bejaurr.moveNote', 'bejaurr.tryMove'];
+window.BEJ_SITE = (() => { const OLD = 'ajeemofbrunei-glitch.github.io', HOME = 'https://' + OLD + '/bejaurr/', SITE = 'https://bejaurr.ajeemofbrunei-9eb.workers.dev/', ALL = true, here = location.hostname, KEY = /^bejaurr\.[A-Za-z]{2,20}$/, NOT = ['bejaurr.open', 'bejaurr.closed', 'bejaurr.day', 'bejaurr.moved', 'bejaurr.moveNote', 'bejaurr.tryMove'];
   const get = k => { try { return localStorage.getItem(k); } catch (_) { return null; } }, q = new URLSearchParams(location.search);
   let to = ''; try { to = SITE ? new URL(SITE).hostname : ''; } catch (_) {}
   if (to && here === OLD && !navigator.standalone) {
@@ -628,20 +628,20 @@ window.BEJ_FILES = /*files*/
 "houses/seria.bin":"aa09bd7de17f",
 "houses/temburong.bin":"91122bef051a",
 "houses/tutong.bin":"fbafdfc064b1",
-"places-coast.js":"d25f447cf3c1",
+"places-coast.js":"206a6c284170",
 "places-game.js":"3ee25bb2035b",
-"places-park.js":"2a017a575487",
+"places-park.js":"0edc35e7d2f4",
 "places-town.js":"6bd39500e802",
 "places-towns.js":"81bc27872f23",
 "places/airport.js":"43ab5fb71a71",
 "places/bandar.js":"c09f90dcc815",
 "places/bangar.js":"507294726907",
-"places/beach.js":"bce2075b706f",
+"places/beach.js":"8990becf0610",
 "places/bukit.js":"022c0692f14d",
-"places/empire.js":"e22c70761131",
+"places/empire.js":"09aa176ad4ec",
 "places/gadong.js":"c582170fc270",
-"places/jerudong-coast.js":"66eb00b38cd2",
-"places/jerudong-park.js":"b727c5600541",
+"places/jerudong-coast.js":"6c68e41d5b0c",
+"places/jerudong-park.js":"7c93fa216413",
 "places/jerudong.js":"42ff99e37679",
 "places/jpmc.js":"0a3ee8973eb6",
 "places/kb.js":"4f5000975693",
@@ -3180,6 +3180,9 @@ const BOARD = {}; // where the red name board stands, for the stores that have a
 let route = null, routeDirty = true; document.body.classList.add('ingarage');
 // what's new: newest first; a dot shows on the front page until the latest one has been read
 const NEWS = [
+  { v: '2026-12-27y', date: '27 Dec 2026', title: 'Jerudong after real photos', items: [
+    'The Crystal Arch at Jerudong Park is built again: four white and gold legs, the diamond, and the glass fountain that lights up at night.',
+    'The garden has its dark stone gates with golden flames, iron fence and blue domed pavilions; The Empire has its great glass hall, towers and red roofs.'] },
   { v: '2026-12-27x', date: '27 Dec 2026', title: 'A smooth Temburong Bridge', items: [
     'The Temburong Bridge is level now, from Kota Batu to Temburong: no more bumps, steps in the road, or grass and sand along its edges.'] },
   { v: '2026-12-27w', date: '27 Dec 2026', title: 'Brunei\'s beaches', items: [

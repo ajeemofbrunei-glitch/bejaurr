@@ -188,7 +188,7 @@ def build(k):
         for q in o['ps']:
             q = shapely.geometry.polygon.orient(q.simplify(.25)); parts = []
             if o['tiers']:
-                mine = [t for t in o['tiers'] if q.buffer(.5).contains(t[0].representative_point()) and t[1] is not None]
+                mine = [t for t in o['tiers'] if q.buffer(.5).contains(t[0].representative_point()) and t[1] is not None and not any(X0 + b[0] < t[0].centroid.x < X0 + b[2] and Y0 + b[1] < t[0].centroid.y < Y0 + b[3] and t[1] > b[4] for b in o['L'].get('low', []))]  # low: [x0, y0, x1, y1, metres], a higher part that has its own model
                 if len(mine) > 1: base = min(t[1] for t in mine); parts = [[ring(shapely.geometry.polygon.orient(t[0].simplify(.3)).exterior.coords), round(t[1] * 10)] for t in mine if t[1] > base + 1]; o['h'] = max(3.5, base) if 'h' not in o['L'] else o['h']
             e = dict(p=ring(q.exterior.coords), k=KS[o['k']], h=round(o['h'] * 10), f=int(o['f']))
             if q.interiors: e['i'] = [ring(shapely.simplify(r, .25).coords) for r in q.interiors if Polygon(r).area > 12]
