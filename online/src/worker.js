@@ -5,7 +5,8 @@ import { areaOf, AdminStore, adminWeb, adminStub, addUse, useOf, phoneOf } from 
 import adminPage from './admin.html';
 // number plates: up to 8 capital letters, numbers and spaces; one with a rude word is left off
 const cleanPlate = v => { const t = String(v || '').toUpperCase().replace(/[^A-Z0-9 ]/g, '').replace(/\s+/g, ' ').trim().slice(0, 8); return t && !cleanChat(t.toLowerCase()).includes('*') ? t : ''; };
-const ORIGINS = ['https://ajeemofbrunei-glitch.github.io'];
+const SITE = 'https://bejaurr.ajeemofbrunei-9eb.workers.dev/'; // the game's new address, set by tools/move.mjs
+const ORIGINS = ['https://ajeemofbrunei-glitch.github.io', ...(SITE ? [new URL(SITE).origin] : [])];
 const cors = (req, env) => { const o = req.headers.get('Origin') || ''; const ok = ORIGINS.includes(o) || (env.DEV === '1'); return { 'Access-Control-Allow-Origin': ok ? o || '*' : ORIGINS[0], 'Access-Control-Allow-Methods': 'POST, GET, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Vary': 'Origin' }; };
 const json = (req, env, o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { 'Content-Type': 'application/json', ...cors(req, env) } });
 
