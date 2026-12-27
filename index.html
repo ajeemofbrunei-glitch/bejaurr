@@ -288,6 +288,7 @@ body.nohud #map{display:none}
 #lp .sl{grid-column:1;grid-row:2}#lp .sr{grid-column:2;grid-row:2}
 .steer{width:70px!important;height:92px!important}
 .ped.brk,.ped.hbk{width:88px!important}.ped.gas{width:74px!important}
+@media(max-width:345px){#topL #map{width:80px!important;height:80px!important}#topR{left:calc(max(10px,env(safe-area-inset-left)) + 88px)!important}.pad button{width:64px!important}#gas{width:66px!important}.ped.brk,.ped.hbk{width:66px!important}} /* the narrowest phones: brake clear of the steering arrow, home button clear of the map */
 #lookB{bottom:max(22px,calc(env(safe-area-inset-bottom) + 14px))!important;left:auto!important;right:calc(max(14px,env(safe-area-inset-right)) + 182px)}
 @media(orientation:portrait) and (max-width:411px){#lookB{right:auto!important;left:calc(max(14px,env(safe-area-inset-left)) + 108px)!important;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 114px)!important;width:46px;height:46px}} /* phones under 412 px wide: beside the wheel button, or it lies on the right steering button */
 @media(orientation:landscape) and (max-height:480px){#garage[data-step="1"]{padding-top:10px;padding-bottom:10px}#garage[data-step="1"] .splash{transform:none}#garage[data-step="1"] h1{font-size:min(56px,15vh)!important;line-height:1.02;margin-top:0!important}#garage[data-step="1"] .tag{margin:0 0 10px!important;font-size:16px!important}#garage[data-step="1"] #load{margin:0 0 10px!important}#garage[data-step="1"] #modes{margin-top:8px}#garage[data-step="1"] .newsB{margin-top:8px}} /* a phone held sideways: the whole front page fits */
@@ -458,7 +459,7 @@ body.ingarage .hud,body.ingarage #lp,body.ingarage #lookB,body.ingarage #rtbCard
     </div></div>
     <div class="nav"><button id="go" class="big" disabled>Start driving</button></div>
     </div>
-    <small>Phone: hold GAS and BRAKE on the right, steer on the left, drag the screen to look around. Roads, coast, rivers and building outlines © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors (ODbL). 3D by three.js (MIT). Cars from the Generic passenger car pack by Comrade1280 (CC BY 4.0); heights, trees and pumpjacks are invented.</small>
+    <small>Phone: hold GAS and BRAKE on the right, steer on the left, drag the screen to look around. Roads, coast, rivers and building outlines © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors (ODbL). Forest from <a href="https://worldcover2021.esa.int">ESA WorldCover 2021</a> (CC BY 4.0, contains modified Copernicus Sentinel data). 3D by three.js (MIT). Cars from the Generic passenger car pack by Comrade1280 (CC BY 4.0); heights, trees and pumpjacks are invented.</small>
   </div>
 </div>
 
@@ -698,7 +699,7 @@ window.BEJ_FILES = /*files*/
 "places-coast.js":"206a6c284170",
 "places-depot.js":"19b639c1ad96",
 "places-game.js":"0f9f5541dfcc",
-"places-icons.js":"a9e0b4a28aa5",
+"places-icons.js":"544175ca6bab",
 "places-istana.js":"e38586773d2a",
 "places-labu.js":"5d24777198f7",
 "places-park.js":"0edc35e7d2f4",
