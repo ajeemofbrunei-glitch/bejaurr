@@ -873,8 +873,8 @@ let CAMPS = null; // the camps, or null: then every line about them is passed ov
 // With an area on, its new roads take the place of today's inside its edge, and routes, auto drive and traffic use them. ?roads3=bsb tries it on this phone only, ?roads3=off shows today's roads.
 const ROADS3 = { bsb: true, belait: true, tutong: true, brunei: true, temburong: true, tujoh: true, links: true, links2: true, mentiri: true }, ROADS3_FILE = { bsb: ['data-bsb-topology.js', 'data-bsb-heights.js', 'data-bsb-ground.js'], belait: ['data-belait-topology.js', 'data-belait-heights.js', 'data-belait-ground.js'], tutong: ['data-tutong-topology.js', 'data-tutong-heights.js', 'data-tutong-ground.js'], brunei: ['data-brunei-topology.js', 'data-brunei-heights.js', 'data-brunei-ground.js'], temburong: ['data-temburong-topology.js', 'data-temburong-heights.js', 'data-temburong-ground.js'], tujoh: ['data-tujoh-topology.js', 'data-tujoh-heights.js', 'data-tujoh-ground.js'], links: ['data-links-topology.js'], links2: ['data-links2-topology.js'], mentiri: ['data-mentiri-topology.js', 'data-mentiri-heights.js'] }; // links: 20 short access roads that join streets and ramps which were cut off; links: false leaves them out
 // ---------- truck deliveries (quests-game.js) and their loading yard at Bandtree in Jerudong (data-depot-topology.js, places/bandtree.js) ----------
-// ?quests=on tries them on this phone, ?quests=off hides them; to turn them on for everyone, after the owner's yes: QUESTS_ON = true
-const QUESTS_ON = false, questAsk = new URLSearchParams(location.search).get('quests'); let questOK = questAsk !== 'off' && (QUESTS_ON || questAsk === 'on') && PK.ok('jerudong') && Object.values(ROADS3).every(Boolean);
+// on for everyone since 27 December 2026, on the owner's yes; ?quests=off hides them on this phone, and QUESTS_ON = false turns them off for everyone
+const QUESTS_ON = true, questAsk = new URLSearchParams(location.search).get('quests'); let questOK = questAsk !== 'off' && (QUESTS_ON || questAsk === 'on') && PK.ok('jerudong') && Object.values(ROADS3).every(Boolean);
 if (questOK) { ROADS3.depot = true; ROADS3_FILE.depot = ['data-depot-topology.js']; }
 // ---------- Brunei's beaches (beaches.js, data-beaches.js, data-beach-topology.js): car parks and their access roads, shelters and food stalls. On since the owner's yes of 27 December 2026 ----------
 // To take them out for everyone: BEACHES_ON = false. ?beach=off shows none, for comparing. Each beach needs its area's download, like the other buildings there; they need the Stage 3 roads.
@@ -3350,6 +3350,12 @@ const BOARD = {}; // where the red name board stands, for the stores that have a
 let route = null, routeDirty = true; document.body.classList.add('ingarage');
 // what's new: newest first; a dot shows on the front page until the latest one has been read
 const NEWS = [
+  { v: '2026-12-27ze', date: '27 Dec 2026, evening', title: 'Truck deliveries and the paint shop', items: [
+    'Tap the truck button on the driving screen. Load at Bandtree in Jerudong and bring the supplies to a McDonald\'s. Every hit costs a star.',
+    'Each day has its own stores that pay Bejaurr money. On Sunday you can catch up on one store you missed. You need a driver name to earn, and you can make one there.',
+    'Spend it on 15 paint designs and the Jubli Emas plate with your own number. Other players online see them too.',
+    'Do a paid delivery to all seven stores and the truck is yours to keep.',
+    'Bejaurr money is earned by driving only. It is not real money.'] },
   { v: '2026-12-27zd', date: '27 Dec 2026, evening', title: 'The Mentiri Tunnel, as planned', items: [
     'You can drive straight from Jalan Utama Mentiri to the Temburong Bridge through the Mentiri Tunnel, both ways, with slip roads for both directions of Jalan Utama Mentiri.',
     'It follows the planned route on the map. The real tunnel has not been built as far as we can see, so its look and its depth are our own idea.'] },
