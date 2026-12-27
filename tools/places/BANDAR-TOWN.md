@@ -1,6 +1,6 @@
 # Bandar town centre
 
-Everything within 620 m of the padang. Off for players (`bandar: false` in `PLACES_ON`, index.html). To look: add `?places=bandar` to the address.
+Everything within 620 m of the padang. On for players since 27 December 2026 (`PLACES_ON`, index.html). To compare with the plain map boxes: `?places=off`.
 
 - `places/bandar.js`, `inventory/bandar.csv`: made by `build_places.py <data> bandar`. 444 outlines found, 187 used; the CSV says why each other one was left out.
 - `looks/bandar.json`: hand notes. `"own": "name"` means that the building is drawn in `places-town.js`; its stopping boxes still come from the map outline.
