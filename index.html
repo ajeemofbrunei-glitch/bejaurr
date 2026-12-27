@@ -640,7 +640,7 @@ window.BEJ_FILES = /*files*/
 "camps-bld.js":"93312d7c77f1",
 "camps-data.js":"0b6edba10571",
 "camps.js":"872d304db90d",
-"cockpit.js":"145cd171a887",
+"cockpit.js":"e0a2524b1678",
 "data-beach-topology.js":"53384e803ba7",
 "data-beaches.js":"09a332a3d0ed",
 "data-belait-ground.js":"c3a73ee16acd",
@@ -1283,6 +1283,8 @@ let renderer; try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true
 catch (e) { $('load').textContent = 'This browser can\'t show 3D pictures right now. Close other tabs, or try another browser or phone.'; throw e; }
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, MOBILE ? 1.5 : 1.75));
 renderer.outputEncoding = THREE.sRGBEncoding;
+// The headlights and the soft light over your car are always there and only their brightness changes: adding or taking away a light makes the graphics chip prepare every surface in the world again, a long stop. A spot they don't reach skips their sums, so they cost next to nothing by day
+{ const C = THREE.ShaderChunk, k = 'RE_Direct( directLight, geometry, material, reflectedLight );', a = C.lights_fragment_begin.split(k); if (a.length === 4) C.lights_fragment_begin = a[0] + 'if ( directLight.color != vec3( 0.0 ) ) ' + k + a[1] + 'if ( directLight.color != vec3( 0.0 ) ) ' + k + a[2] + k + a[3]; }
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1;
 renderer.shadowMap.enabled = true;
@@ -2528,7 +2530,7 @@ let player = null;
 const carNo = () => CARS[S.car].base !== undefined ? CARS[S.car].base : S.car; // a car made from a photo, or the delivery truck: saves and older versions of the game get the ordinary car it is built on
 window.__me = () => ({ car: S.car, name: CARS[S.car].name, col: S.col, loaded: !CARS[S.car].extra || !!MODELS[S.car], paint: player ? window.__paintOf(player.grp) : null });
 const carFill = new THREE.PointLight(L(0xdfe6ff), 0, 11, 1.2); // soft light over your own car at night, so a dark car stays visible
-const headLight = new THREE.SpotLight(L(0xfff2d8), 0, 110, .55, .5, 1.2); headLight.visible = false;
+const headLight = new THREE.SpotLight(L(0xfff2d8), 0, 110, .55, .5, 1.2); headLight.intensity = 0; let carFillI = 0;
 const headTarget = new THREE.Object3D();
 // glow on your own car's headlamps: a bright core, a wide soft halo and a thin flare, strongest seen from in front
 const glowCanvas = (draw) => { const c = document.createElement('canvas'); c.width = c.height = 128; draw(c.getContext('2d')); return new THREE.CanvasTexture(c); };
@@ -3102,7 +3104,7 @@ for (const ev of ['pointerup', 'pointercancel']) canvas.addEventListener(ev, e =
 
 const CAMS = ['Chase', 'Bonnet', 'High', 'Orbit', 'Driver'];
 function camLabel() { $('camLbl').textContent = CAMS[S.cam]; }
-function cycleCam() { S.cam = (S.cam + 1) % 5; camLabel(); camSnap = true; }
+function cycleCam() { S.cam = (S.cam + 1) % 5; camLabel(); camSnap = true; warmCabin(); }
 function cruiseOff() { if (S.cruise) { S.cruise = 0; showCruise(); } }
 function toggleCruise() { if (S.cruise) S.cruise = 0; else { const v = Math.round(Math.max(S.v * 3.6, +$('cruR').value) / 5) * 5; $('cruR').value = clamp(v, 20, 200); S.cruise = +$('cruR').value / 3.6; } showCruise(); }
 function showCruise() { $('bCru').setAttribute('aria-pressed', !!S.cruise); $('qCruise').setAttribute('aria-pressed', !!S.cruise); $('iCru').classList.toggle('on', !!S.cruise); $('cruV').textContent = $('cruR').value + ' km/h'; }
@@ -3828,7 +3830,7 @@ $('bGoKB').onclick = () => { closeSheet(); const k = $('bGoKB').dataset.to || 'k
 $('bLook').onclick = () => { closeSheet(); lookKey = Math.PI; setTimeout(() => { lookKey = 0; }, 2500); };
 // headlights: auto (night or rain), on, off
 const LIGHTS = ['Auto', 'On', 'Off'];
-function cycleLights() { S.lights = ((S.lights | 0) + 1) % 3; $('bLights').innerHTML = 'Headlights: <b>' + LIGHTS[S.lights] + '</b>'; toast('Headlights: ' + LIGHTS[S.lights]); applyAtmos(); }
+function cycleLights() { S.lights = ((S.lights | 0) + 1) % 3; $('bLights').innerHTML = 'Headlights: <b>' + LIGHTS[S.lights] + '</b>'; toast('Headlights: ' + LIGHTS[S.lights]); applyLights(); }
 $('qLights').onclick = cycleLights; $('bLights').onclick = cycleLights;
 // tilt the phone to steer
 let tiltZero = null, tiltSteer = 0;
@@ -4255,6 +4257,9 @@ function ckMirror(w, h, pw, ph) {
 const CK_FINE = { test: n => !CARS.some(c => c.build && c.name === n) }; let CKF = null, ckfAsked = 0;
 function fineCabin(c) { if (!CK_FINE.test(c.name) || c.mine) return null; if (CKF) return CKF.has(c.name) ? CKF : null;
   if (!ckfAsked || (ckfAsked > 0 && performance.now() - ckfAsked > 8000)) { ckfAsked = -1; const s = document.createElement('script'); s.src = 'cockpit.js'; s.onload = () => { try { CKF = window.BejCockpit(THREE, { mirror: ckMirror }); CK.key = ''; } catch (e) { console.warn('plain cabin:', e.message); } }; s.onerror = () => { s.remove(); ckfAsked = performance.now(); }; document.head.appendChild(s); } return null; }
+// the driver's seat is made ready while the player is still on the way to it with the camera button: the file on the first tap, the cabin and its surfaces one view before, so the change itself is quick
+function warmCabin() { const n = S.cam; if (!n || n === 4 || !player) return; const c = CARS[S.car]; if (!fineCabin(c) && CK_FINE.test(c.name) && !c.mine) { if (n === 3) setTimeout(() => { if (S.cam === 3 && CKF) warmCabin(); }, 400); return; }
+  if (n === 3) setTimeout(() => { if (S.cam !== 3 || inGarage) return; const was = CK.grp; buildCockpit(); if (CK.grp === was) return; CK.grp.visible = false; player.grp.add(CK.grp); setTimeout(() => { if (S.cam === 3 && !inGarage) { if (composer) renderer.setRenderTarget(composer.renderTarget1); renderer.compile(scene, camera); renderer.setRenderTarget(null); } }, 60); }, 120); }
 function buildCockpit() {
   const c = CARS[S.car], st = ckStyle(c), W = c.W, Wi = W - .2, Hc = Math.max(...c.glass.map(p => p[1])), gx = c.glass[0][0], gtop = c.glass[1][0];
   const key = S.car + ':' + S.col + ':' + gx.toFixed(2) + ':' + Hc.toFixed(2) + (CK_FINE.test(c.name) ? player.body.uuid : ''); if (CK.key === key && CK.grp) return; CK.key = key; CK.st = st;
@@ -4375,16 +4380,18 @@ function updateCockpit(dt, kmh, rpm, gear) {
   CK.scT -= dt; if (CK.scT <= 0) { CK.scT = .5; const d = new Date(); CK.timeTxt = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); CK.radioTxt = radioI >= 0 ? RADIO[radioI].name : 'Radio off'; CK.roadTxt = document.body.classList.contains('nav') ? NAV.dist + '  ' + NAV.text : $('rname').textContent; ckDrawScreen(); }
   return true;
 }
-// the mirrors are drawn just before the main picture, a few at a time to keep phones smooth
+// the mirrors are drawn just before the main picture, one at a time to keep phones smooth
 function renderMirrors() {
-  if (S.cam !== 4 || inGarage || !CK.grp || !CK.grp.visible) return; CK.frame++;
+  if (S.cam !== 4 || inGarage || !CK.grp || !CK.grp.visible) { CK.frame = -1; return; } if (++CK.frame < 3) return; // the change to this view comes first, the mirrors just after it
   ckPM.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); ckFr.setFromProjectionMatrix(ckPM);
-  const slow = ADR.scale < .8 ? 3 : 2;
-  CK.mir.forEach((m, i) => { if ((CK.frame + i) % slow) return; m.m.getWorldPosition(ckTmp); if (!ckFr.containsPoint(ckTmp)) return;
+  const slow = ADR.scale < .8 ? 2 : 1, enc = composer ? THREE.LinearEncoding : renderer.outputEncoding; // coded like the main picture: otherwise every surface is prepared a second time for the mirrors, and swapped to and fro in every frame
+  if (CK.frame % slow) return; const seen = CK.mir.filter(m => ckFr.containsPoint(m.m.getWorldPosition(ckTmp))), turn = seen[(CK.frame / slow | 0) % seen.length]; // one mirror in a picture, never two, so that every picture takes about the same time
+  if (turn) [turn].forEach(m => { m.m.getWorldPosition(ckTmp);
+    if (m.rt.texture.encoding !== enc) { m.rt.texture.encoding = enc; m.m.material.needsUpdate = true; }
     m.cam.position.copy(ckTmp); player.grp.localToWorld(ckTmp2.set(m.m.position.x - 30, m.m.position.y + .4, m.kind === 'wing' ? m.m.position.z + m.s * 6 : m.m.position.z)); m.cam.lookAt(ckTmp2);
     m.cam.fov = m.kind === 'wing' ? 34 : 22; m.cam.updateProjectionMatrix();
     CK.grp.visible = false; const bv = player.body.visible; player.body.visible = m.kind === 'wing';
-    renderer.getClearColor(ckClear); const ca = renderer.getClearAlpha(); renderer.setClearColor(fog.color, 1); /* the sky is further than a mirror looks: without this it was black */ renderer.setRenderTarget(m.rt); renderer.render(scene, m.cam); renderer.setRenderTarget(null); renderer.setClearColor(ckClear, ca);
+    renderer.getClearColor(ckClear); const ca = renderer.getClearAlpha(); renderer.setClearColor(fog.color, 1); /* the sky is further than a mirror looks: without this it was black */ const au = renderer.shadowMap.autoUpdate; renderer.shadowMap.autoUpdate = false; /* the shadows of the picture before will do in a mirror */ renderer.setRenderTarget(m.rt); renderer.render(scene, m.cam); renderer.setRenderTarget(null); renderer.shadowMap.autoUpdate = au; renderer.setClearColor(ckClear, ca);
     player.body.visible = bv; CK.grp.visible = true; });
 }
 
@@ -4607,6 +4614,11 @@ let curTime = 0, curWx = 0, liveWx = null;
 const liveTime = () => { const d = new Date(), h = (d.getUTCHours() + 8) % 24 + d.getUTCMinutes() / 60; return h >= 6.6 && h < 17.8 ? 0 : (h >= 17.8 && h < 19.1) || (h >= 5.9 && h < 6.6) ? 1 : 2; };
 let wxAt = [0, 0];
 async function fetchWeather() { try { const lat = (4.605 - S.y / 110574).toFixed(3), lon = (114.3175 + S.x / (111320 * Math.cos(4.605 * Math.PI / 180))).toFixed(3); wxAt = [S.x, S.y]; const r = await fetch('https://api.open-meteo.com/v1/forecast?latitude=' + lat + '&longitude=' + lon + '&current=weather_code,precipitation&timezone=Asia%2FBrunei'); if (!r.ok) return; const j = await r.json(), c = j.current.weather_code, p = j.current.precipitation || 0; liveWx = c >= 51 || p > 0.1 ? 2 : c >= 2 ? 1 : 0; applyAtmos(); } catch (_) {} }
+// your own lamps only: switching them must not paint the sky and its reflections again
+function applyLights() {
+  const night = curTime === 2, lightsOn = S.lights === 1 || (!S.lights && (night || curWx > 1)); headMat.emissiveIntensity = lightsOn ? 2.2 : .4; for (const g of headGlows) g.visible = lightsOn; headLight.intensity = lightsOn ? night ? 3.2 : 1.5 : 0; carFillI = night ? 1.6 : curTime === 1 ? .5 : 0; $('iLight').classList.toggle('on', lightsOn); $('qLights').setAttribute('aria-pressed', lightsOn);
+  for (const m of opticsMats) m.emissiveIntensity = lightsOn ? 1.6 : 0;
+}
 function applyAtmos() {
   const t = curTime = S.time ? S.time - 1 : liveTime(), w = curWx = S.wx === 4 ? chgWx : S.wx ? S.wx - 1 : (liveWx === null ? 0 : liveWx);
   $('bTime').innerHTML = 'Time: <b>' + (S.time ? TN[t] : 'Live · ' + TN[t]) + '</b>'; $('bWx').innerHTML = 'Weather: <b>' + (S.wx === 4 ? 'Changing · ' + WN[w] : S.wx ? WN[w] : liveWx === null ? 'Live · no data' : 'Live · ' + WN[w]) + '</b>';
@@ -4619,8 +4631,7 @@ function applyAtmos() {
   stars.visible = night && !grey; sunSprite.visible = !night && w === 0; clouds.visible = w < 2; cloudMat.emissive.copy(L(night ? 0x0a0e16 : t === 1 ? 0x9a6a5a : grey ? 0x6a7480 : 0x7f8a94));
   scene.userData.lampGlow.visible = night || (t === 1 && w > 0); lampHeadMat.color.copy(L(night ? 0xffd9a0 : 0x9a9a92)); SIGNS.mats.forEach(m => { m.emissiveIntensity = night ? .1 : .06; }); if (window.BEJ_DOMEM) window.BEJ_DOMEM.emissive.setHex(night ? 0x5a4512 : 0x000000); if (NEARB && NEARB.towns) window.BejTown.night(night); if (NEARB && NEARB.park) NEARB.park.night(night); if (LABU) LABU.night(night); if (STAD) STAD.night(night); if (ISTA) ISTA.night(night); if (ICON) ICON.night(night); if (LANDMARK.arch) LANDMARK.arch.emissiveIntensity = night ? .55 : t === 1 ? .15 : 0; if (LANDMARK.base) LANDMARK.base.emissiveIntensity = night ? 2.2 : 0;
   wallMat.emissive.copy(night ? L(0xffd49a) : new THREE.Color(0, 0, 0));
-  const lightsOn = S.lights === 1 || (!S.lights && (night || w > 1)); headMat.emissiveIntensity = lightsOn ? 2.2 : .4; headLight.visible = lightsOn; for (const g of headGlows) g.visible = lightsOn; headLight.intensity = night ? 3.2 : 1.5; carFill.intensity = night ? 1.6 : t === 1 ? .5 : 0; $('iLight').classList.toggle('on', lightsOn); $('qLights').setAttribute('aria-pressed', lightsOn);
-  for (const m of opticsMats) m.emissiveIntensity = lightsOn ? 1.6 : 0;
+  applyLights();
   setCarLights(night || w > 1);
 
   seaMat.color.copy(L(night ? 0x061722 : grey ? 0x27454e : 0x0d3d50)); surf.material.color.copy(L(night ? 0x0f2a30 : grey ? 0x5d8078 : 0x3b8478)); riverMat.color.copy(L(night ? 0x14180f : 0x30362a)); waterMat.color.copy(L(night ? 0x0d1712 : 0x26392f));
@@ -5243,7 +5254,7 @@ function frame(now) {
   camPos.lerp(tmp, k); camLook.lerp(tmp2, camSnap || S.cam === 1 || inCab ? 1 : 1 - Math.exp(-dt * 8)); camSnap = false;
   camera.position.copy(camPos); if (ACC.shake > 0) camera.position.add(new THREE.Vector3((Math.random() - .5) * ACC.shake * .5, (Math.random() - .5) * ACC.shake * .4, (Math.random() - .5) * ACC.shake * .5)); camera.lookAt(camLook); updHeadGlow(); if (LANDMARK.water) LANDMARK.water.offset.y = (performance.now() / 1000 * -.9) % 1; if (NEARB && NEARB.park) NEARB.park.tick(S.x, S.y, performance.now() / 1000); if (LANDMARK.wheel) { const wa = performance.now() / 1000 * .05; LANDMARK.wheel.rot.rotation.z = wa; for (const c of LANDMARK.wheel.cabs) c.rotation.z = -wa; }
   camera.fov = inCab ? (camera.aspect < 1 ? 80 : 64) + Math.min(6, Math.abs(S.v) * .12) : (camera.aspect < 1 ? 74 : 60) + Math.min(14, Math.abs(S.v) * .3); camera.near = inCab ? .05 : .4; camera.updateProjectionMatrix(); document.body.classList.toggle('incab', inCab);
-  player.body.visible = !((S.cam === 1 || S.cam === 4) && !inGarage); player.wheels.forEach(w => { w.visible = !inCab; }); carFill.visible = !inCab;
+  player.body.visible = !((S.cam === 1 || S.cam === 4) && !inGarage); player.wheels.forEach(w => { w.visible = !inCab; }); carFill.intensity = inCab ? 0 : carFillI;
   // world follows the camera
   updateWipe(dt, (S.cam === 1 || S.cam === 4) && !inGarage && running && (curWx > 1 || drops.length > 0 || S.wipe === 1));
   const sd = scene.userData.sunDir; sun.position.set(S.x + sd[0] * 200, sd[1] * 200, S.y + sd[2] * 200); sun.target.position.set(S.x, hc, S.y); sun.position.y += hc;
