@@ -64,6 +64,7 @@
         for (let t = 0; t + 8 < a.length; t += 9) { const cx = (a[t] + a[t + 3] + a[t + 6]) / 3 + o.position.x, cz = (a[t + 2] + a[t + 5] + a[t + 8]) / 3 + o.position.z; if (Math.abs(cx - b.x) > 40 || Math.abs(cz - b.y) > 40 || !O.inBox(b, cx, cz, 1) || Math.max(a[t + 1], a[t + 4], a[t + 7]) + o.position.y < O.H(cx, cz) + .5) continue; back.push([t, a.slice(t, t + 9)]); for (let k = 3; k < 9; k++) a[t + k] = a[t + k % 3]; }
         if (back.length) { P.needsUpdate = true; undo.push(() => { for (const [t, v] of back) a.set(v, t); P.needsUpdate = true; }); } } }
     // its front wall goes too, and plants or posts that would stand inside the new house
+    undo.push(O.clearPlants(b.x, b.y, (x, y) => foot(x, y, .8)));
     for (const c of O.worldChunks) { const im = c.m; if (!im.isInstancedMesh || Math.abs(c.x - b.x) > 1100 || Math.abs(c.y - b.y) > 1100) continue; const A = im.instanceMatrix.array, fence = im.material.userData && im.material.userData.fence;
       for (let i = 0; i < im.count; i++) { const x = A[i * 16 + 12], y = A[i * 16 + 14]; if (Math.abs(x - b.x) > 30 || Math.abs(y - b.y) > 30) continue; if (fence ? O.inBox(b, x, y, 6.2) && near2(x, y) === b : foot(x, y, .8)) zero(im, i); } } }
   const near2 = (x, y) => { let best = null, bd = 1e9; for (const b of O.bgrid.near(x, y, 1)) { const dx = x - b.x, dy = y - b.y, u = Math.max(0, Math.abs(dx * b.c + dy * b.s) - b.hw), v = Math.max(0, Math.abs(-dx * b.s + dy * b.c) - b.hd), d = Math.hypot(u, v); if (d < bd) { bd = d; best = b; } } return best; };

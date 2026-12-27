@@ -53,7 +53,8 @@
    "file": "bamboo-clump.webp",
    "w": 2.874,
    "h": 7.985,
-   "frames": 8
+   "frames": 8,
+   "small": "small/bamboo-clump.webp"
   },
   "monstera": {
    "file": "monstera.webp",

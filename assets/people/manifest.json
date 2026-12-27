@@ -4,69 +4,79 @@
   "w": 1.0035103223633755,
   "h": 1.87497917461209,
   "views": 8,
-  "frames": 8
+  "frames": 8,
+  "small": "small/male_adult_01.webp"
  },
  "male_adult_02": {
   "file": "male_adult_02.webp",
   "w": 1.0191591600179684,
   "h": 1.8811084527149797,
   "views": 8,
-  "frames": 8
+  "frames": 8,
+  "small": "small/male_adult_02.webp"
  },
  "male_adult_03": {
   "file": "male_adult_03.webp",
   "w": 1.0691676147723161,
   "h": 1.8568098079646007,
   "views": 8,
-  "frames": 8
+  "frames": 8,
+  "small": "small/male_adult_03.webp"
  },
  "male_adult_04": {
   "file": "male_adult_04.webp",
   "w": 0.9956557793140413,
   "h": 1.9205299105122686,
   "views": 8,
-  "frames": 8
+  "frames": 8,
+  "small": "small/male_adult_04.webp"
  },
  "male_adult_05": {
   "file": "male_adult_05.webp",
   "w": 1.0277733625960355,
   "h": 1.8600273905904032,
   "views": 8,
-  "frames": 8
+  "frames": 8,
+  "small": "small/male_adult_05.webp"
  },
  "female_adult_01": {
   "file": "female_adult_01.webp",
   "w": 1.1090555922460574,
   "h": 1.8069961110968142,
   "views": 8,
-  "frames": 8
+  "frames": 8,
+  "small": "small/female_adult_01.webp"
  },
  "female_adult_02": {
   "file": "female_adult_02.webp",
   "w": 1.117692897462846,
   "h": 1.7989078573603183,
   "views": 8,
-  "frames": 8
+  "frames": 8,
+  "small": "small/female_adult_02.webp"
  },
  "female_adult_03": {
   "file": "female_adult_03.webp",
   "w": 1.0926816290616963,
   "h": 1.8030916384235025,
   "views": 8,
-  "frames": 8
+  "frames": 8,
+  "small": "small/female_adult_03.webp"
  },
  "female_adult_04": {
   "file": "female_adult_04.webp",
   "w": 1.1364930540132552,
   "h": 1.820417244709097,
   "views": 8,
-  "frames": 8
+  "frames": 8,
+  "small": "small/female_adult_04.webp"
  },
  "female_adult_05": {
   "file": "female_adult_05.webp",
   "w": 1.1069389315080636,
   "h": 1.801137800598517,
   "views": 8,
-  "frames": 8
+  "frames": 8,
+  "small": "small/female_adult_05.webp"
  }
 }
