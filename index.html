@@ -3575,9 +3575,14 @@ function apPark(c, P, d) { AP.parking = true; AP.pstuck = Math.abs(S.v) < .3 && 
   return { gas: dv > 0 ? clamp(dv / 2, 0, 1) : 0, brake: dv < -.5 ? clamp(-dv / 4, 0, 1) : 0, steer: clamp(want / maxS, -1, 1) }; }
 // would the car touch a building within d metres (back when d is below 0), with the wheel held as it is?
 function apWall(c, st, d) { if (R3 && Math.abs(R3.z) > 2) return false; const n = Math.ceil(Math.abs(d) / .5), q = d / n, R = c.W / 2 + .85, L = c.L / 2 * Math.sign(d); let x = S.x, y = S.y, h = S.h;
+  const on = d < 0 ? [...bgrid.near(x, y)].filter(b => inBox(b, x, y, R)) : []; // already against it: backing up is the way out, so it does not count
   for (let i = 0; i < n; i++) { h += q / (c.ax - c.rx) * Math.tan(st); x += Math.cos(h) * q; y += Math.sin(h) * q;
-    for (const b of bgrid.near(x, y)) if (!b.ghost && !b.noHit && (inBox(b, x, y, R) || inBox(b, x + Math.cos(h) * L, y + Math.sin(h) * L, 0))) return true; }
+    for (const b of bgrid.near(x, y)) if (!b.ghost && !b.noHit && !on.includes(b) && (inBox(b, x, y, R) || inBox(b, x + Math.cos(h) * L, y + Math.sin(h) * L, 0))) return true; }
   return false; }
+// the car leans on a building: back away in a straight line. Four times at one place without getting away: put back on the road, as the Back to road button does
+const apTouch = c => [...bgrid.near(S.x, S.y)].some(b => !b.ghost && !b.noHit && inBox(b, S.x, S.y, c.W / 2 + .95));
+function apTrap(c) { if (!apTouch(c)) return false; if (Math.hypot(S.x - (AP.trapX || 0), S.y - (AP.trapY || 0)) > 8) { AP.trapX = S.x; AP.trapY = S.y; AP.trapN = 0; } AP.backS = 0; if (++AP.trapN < 4 || !R3) return false;
+  AP.trapN = 0; const q = R3.back(S); if (!q) return false; S.x = q.x; S.y = q.y; S.h = q.h; S.v = 0; S.steer = 0; AP.backT = 0; AP.stuckT = 0; const f = apFind(); if (f) { AP.r = f.r; AP.s = f.s; AP.dir = f.dir; AP.plan = null; if (route && !route.done) apPlanStart(); } return true; }
 function autoPilot(c, depth = 0) {
   if (AP.arrive && depth === 0) { const a = autoPilotCore(c, 0); /* the brake pedal backs the car up once it has stopped, so it is let go there: the car stops and stays stopped */ return { gas: S.v < -.3 ? .4 : 0, brake: S.v > 6 ? .55 : S.v > .4 ? .35 : 0, steer: a.steer }; }
   // pushing on the gas but not moving (nose against a wall or kerb while turning round): back up a car length with the wheel the other way, then go on
@@ -3586,10 +3591,12 @@ function autoPilot(c, depth = 0) {
   const a = autoPilotCore(c, depth);
   // turning tightly in a narrow street with a building in the way: stop short of it and back up with the wheel the other way, as a driver does, instead of touching it
   if (depth === 0 && !AP.parking && (Math.abs(a.steer) > .3 || Math.abs(S.steer) > .06) && S.v > -.5 && S.v < 8.5 && performance.now() > (AP.wallGo || 0) && apWall(c, S.steer, Math.max(0, S.v) ** 2 / 13 + .8)) { if (S.v > .3) return { gas: 0, brake: 1, steer: a.steer };
-    const fx = Math.cos(S.h), fy = Math.sin(S.h); if (!apWall(c, S.steer, -2.5) && !traffic.some(t => { const dx = t.x - S.x, dy = t.y - S.y, ah = dx * fx + dy * fy; return ah < 0 && ah > -12 && Math.abs(dx * fy - dy * fx) < 3; }) && (AP.wallN = performance.now() - (AP.wallAt || 0) > 20000 ? 1 : (AP.wallN || 0) + 1) < 7) { AP.wallAt = performance.now(); AP.backT = 1.9; AP.backS = Math.sign(a.steer) || 1; return { gas: 0, brake: 0, steer: -AP.backS }; }
+    const fx = Math.cos(S.h), fy = Math.sin(S.h); if (!apWall(c, S.steer, -2.5) && !traffic.some(t => { const dx = t.x - S.x, dy = t.y - S.y, ah = dx * fx + dy * fy; return ah < 0 && ah > -12 && Math.abs(dx * fy - dy * fx) < 3; }) && (AP.wallN = performance.now() - (AP.wallAt || 0) > 20000 ? 1 : (AP.wallN || 0) + 1) < 7) { AP.wallAt = performance.now(); AP.backT = 1.9; AP.backS = Math.sign(a.steer) || 1; apTrap(c); return { gas: 0, brake: 0, steer: -AP.backS }; }
     AP.wallGo = performance.now() + 5000; } // no room behind either: go on as before
+  // picking up speed while still swinging out of a corner towards a building close to the road: ease off until the car is straight
+  if (depth === 0 && !AP.parking && S.v >= 8.5 && S.v < 16 && Math.abs(S.steer) > .015 && apWall(c, S.steer, S.v * S.v / 16)) return { gas: 0, brake: .6, steer: a.steer };
   if (a.gas > .2 && Math.abs(S.v) < .3 && !AP.parking) { if ((AP.stuckT = (AP.stuckT || 0) + 1 / 60) > 2) { AP.stuckT = 0; const fx = Math.cos(S.h), fy = Math.sin(S.h); /* only when nothing is behind: a car within 25 m behind and 4 m to the side means wait */ const back = traffic.filter(t => { const dx = t.x - S.x, dy = t.y - S.y, ah = dx * fx + dy * fy; return ah < 0 && ah > -25 && Math.abs(dx * fy - dy * fx) < 4; });
-    if (!back.length) { AP.backT = 1.6; AP.stuckN = 0; } else if ((AP.stuckN = (AP.stuckN || 0) + 1) > 3) { AP.stuckN = 0; for (const t of back) if ((t.v || 0) < .6) respawnCar(t, 300); } /* it queues behind us while we wait for it: after 8 s it takes another way */ AP.backS = Math.abs(a.steer) > .2 ? Math.sign(a.steer) : 1; } } else AP.stuckT = 0;
+    if (!back.length) { AP.backT = 1.6; AP.stuckN = 0; } else if ((AP.stuckN = (AP.stuckN || 0) + 1) > 3) { AP.stuckN = 0; for (const t of back) if ((t.v || 0) < .6) respawnCar(t, 300); } /* it queues behind us while we wait for it: after 8 s it takes another way */ AP.backS = Math.abs(a.steer) > .2 ? Math.sign(a.steer) : 1; apTrap(c); } } else AP.stuckT = 0;
   return a; }
 function autoPilotCore(c, depth = 0) {
   const sd = siteDrive(c); if (sd) return sd;
