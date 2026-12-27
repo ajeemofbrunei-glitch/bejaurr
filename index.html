@@ -217,6 +217,7 @@ body.nohud #map{display:none}
 #rpmBar{position:absolute;left:8px;right:8px;bottom:3px;height:3px;border-radius:2px;background:rgba(255,255,255,.15);overflow:hidden}
 #rpmFill{display:block;height:100%;width:0;background:linear-gradient(90deg,#fff 0,#fff 75%,#ff5a4a 82%)}
 #navCard{display:none;align-items:center;gap:10px;border-radius:16px;padding:8px 12px;background:linear-gradient(135deg,rgba(18,110,200,.92),rgba(10,70,140,.92));border:1px solid rgba(255,255,255,.25);color:#fff}body.nav #navCard{display:flex}body.ingarage #navCard{display:none!important}#navArr{width:44px;height:44px;flex:none}#navCard b{display:block;font-size:22px;line-height:1.05}#navCard span{display:block;font-size:14px;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:60vw}
+#questBar{display:flex;align-items:center;gap:10px;min-height:44px;border-radius:16px;padding:6px 12px;text-align:start;border:1px solid rgba(255,184,28,.55);font-size:15px;font-weight:700}#questBar[hidden],body.ingarage #questBar{display:none}#questBar span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#questBar b{color:var(--acc);letter-spacing:.06em;flex:none}
 #roadBar{display:flex;align-items:center;gap:10px;border-radius:16px;padding:8px 12px;text-align:start;border:1px solid rgba(255,255,255,.14)}
 #rchip{background:var(--acc);color:#1d1400;font-weight:800;border-radius:7px;padding:1px 7px;font-size:14px;flex:none}
 #rname{font-size:19px;font-weight:700;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -299,7 +300,7 @@ body.ingarage .hud,body.ingarage #lp,body.ingarage #lookB,body.ingarage #rtbCard
 /* landscape phones: the road name and the next turn are two slim lines at the top, between the map and the buttons, so nothing hides the road ahead */
 @media(orientation:landscape) and (max-height:500px) and (min-width:800px){#roadBar,#navCard{position:fixed;left:calc(max(10px,env(safe-area-inset-left)) + 268px);right:calc(max(10px,env(safe-area-inset-right)) + 282px);border-radius:12px;box-sizing:border-box}
 #roadBar{top:max(10px,env(safe-area-inset-top));height:32px;padding:0 10px;gap:7px}#rname{font-size:15px}#rchip{font-size:12px;padding:0 6px}#rnext{font-size:12px}
-#navCard{top:calc(max(10px,env(safe-area-inset-top)) + 37px);height:36px;padding:0 10px;gap:7px}#navArr{width:26px;height:26px}#navCard>div{display:flex;align-items:baseline;gap:8px;min-width:0;flex:1}#navCard b{font-size:17px;flex:none;white-space:nowrap}#navCard span{font-size:13px;min-width:0}#btnRow{margin-bottom:20px}#card{margin-right:152px;max-height:calc(100vh - 100px);overflow-y:auto;box-sizing:border-box}}
+#navCard{top:calc(max(10px,env(safe-area-inset-top)) + 37px);height:36px;padding:0 10px;gap:7px}#navArr{width:26px;height:26px}#questBar{position:fixed;left:calc(max(10px,env(safe-area-inset-left)) + 268px);right:calc(max(10px,env(safe-area-inset-right)) + 282px);top:calc(max(10px,env(safe-area-inset-top)) + 78px);min-height:0;height:32px;padding:0 10px;border-radius:12px;box-sizing:border-box;font-size:14px}#navCard>div{display:flex;align-items:baseline;gap:8px;min-width:0;flex:1}#navCard b{font-size:17px;flex:none;white-space:nowrap}#navCard span{font-size:13px;min-width:0}#btnRow{margin-bottom:20px}#card{margin-right:152px;max-height:calc(100vh - 100px);overflow-y:auto;box-sizing:border-box}}
 </style>
 </head>
 <body class="ingarage">
@@ -344,12 +345,14 @@ body.ingarage .hud,body.ingarage #lp,body.ingarage #lookB,body.ingarage #rtbCard
   </div>
   <button id="roadBar" class="glass" aria-expanded="false" aria-controls="card"><span id="rchip">JT</span><b id="rname">Jalan Tengah</b><span id="rnext"></span><span id="rcaret">&#9662;</span></button>
   <div id="navCard" class="glass"><canvas id="navArr" width="96" height="96"></canvas><div><b id="navDist">300 m</b><span id="navName">Turn right</span></div></div>
+  <button id="questBar" type="button" class="glass" hidden></button>
   <div id="card" class="glass">
     <div class="cl"><span>Now</span><b id="sNow">Jalan Tengah</b><em id="sArea"></em></div>
     <div class="cl"><span>Next</span><b id="sNext">–</b><em id="sNextD"></em></div>
     <div class="cg"><div><span>Trip</span><b id="sTrip">0.0 km</b></div><div><span>Avg</span><b id="sAvg">0 km/h</b></div><div><span>Max</span><b id="sMax">0 km/h</b></div><div><span>Hits</span><b id="sHits">0</b></div></div>
     <div class="cl ct"><b id="sTime">Day</b><b id="sClock">12:00</b><b id="sWx">Clear</b></div>
     <button id="bFind" type="button" class="findB">&#128269; Find a place</button>
+    <button id="bQuest" type="button" class="findB" hidden>&#128666; Truck deliveries</button>
     <div id="mcdL"><span>Drive to a McDonald's</span><div id="mcdB"></div></div>
     <span id="trip" hidden></span>
   </div>
@@ -640,6 +643,7 @@ window.BEJ_FILES = /*files*/
 "data-bsb-ground.js":"1cd523f9784c",
 "data-bsb-heights.js":"54d397a7f351",
 "data-bsb-topology.js":"11ced018505d",
+"data-depot-topology.js":"68f105beaff5",
 "data-homes.js":"f5cae88d63f3",
 "data-links-topology.js":"db4a177e980c",
 "data-links2-topology.js":"416f67b7355f",
@@ -684,6 +688,7 @@ window.BEJ_FILES = /*files*/
 "places-towns.js":"429294702050",
 "places/airport.js":"43ab5fb71a71",
 "places/bandar.js":"c09f90dcc815",
+"places/bandtree.js":"b441cf8fa942",
 "places/bangar.js":"507294726907",
 "places/beach.js":"8990becf0610",
 "places/bukit.js":"022c0692f14d",
@@ -717,8 +722,9 @@ window.BEJ_FILES = /*files*/
 "posts/tujoh.js":"27109b9c0725",
 "posts/ujong.js":"0d2a80994de4",
 "posts/wharf.js":"db56052d0a13",
+"quests-game.js":"43dce361cf09",
 "road-engine.js":"64a2855da930",
-"roads3-game.js":"15d7c0a0a4cd",
+"roads3-game.js":"da6f8894eb1e",
 "stations-game.js":"12b2a9f4548e",
 "styles.js":"8c98192e4e56",
 "terrain.bin":"6515d36523fd",
@@ -858,6 +864,10 @@ let CAMPS = null; // the camps, or null: then every line about them is passed ov
 // ---------- Stage 3 roads: one switch for each area. An area is turned on only after the owner's yes; off again brings back today's roads for that area alone ----------
 // With an area on, its new roads take the place of today's inside its edge, and routes, auto drive and traffic use them. ?roads3=bsb tries it on this phone only, ?roads3=off shows today's roads.
 const ROADS3 = { bsb: true, belait: true, tutong: true, brunei: true, temburong: true, tujoh: true, links: true, links2: true }, ROADS3_FILE = { bsb: ['data-bsb-topology.js', 'data-bsb-heights.js', 'data-bsb-ground.js'], belait: ['data-belait-topology.js', 'data-belait-heights.js', 'data-belait-ground.js'], tutong: ['data-tutong-topology.js', 'data-tutong-heights.js', 'data-tutong-ground.js'], brunei: ['data-brunei-topology.js', 'data-brunei-heights.js', 'data-brunei-ground.js'], temburong: ['data-temburong-topology.js', 'data-temburong-heights.js', 'data-temburong-ground.js'], tujoh: ['data-tujoh-topology.js', 'data-tujoh-heights.js', 'data-tujoh-ground.js'], links: ['data-links-topology.js'], links2: ['data-links2-topology.js'] }; // links: 20 short access roads that join streets and ramps which were cut off; links: false leaves them out
+// ---------- truck deliveries (quests-game.js) and their loading yard at Bandtree in Jerudong (data-depot-topology.js, places/bandtree.js) ----------
+// ?quests=on tries them on this phone, ?quests=off hides them; to turn them on for everyone, after the owner's yes: QUESTS_ON = true
+const QUESTS_ON = false, questAsk = new URLSearchParams(location.search).get('quests'); let questOK = questAsk !== 'off' && (QUESTS_ON || questAsk === 'on') && PK.ok('jerudong') && Object.values(ROADS3).every(Boolean);
+if (questOK) { ROADS3.depot = true; ROADS3_FILE.depot = ['data-depot-topology.js']; }
 // ---------- Brunei's beaches (beaches.js, data-beaches.js, data-beach-topology.js): car parks and their access roads, shelters and food stalls. On since the owner's yes of 27 December 2026 ----------
 // To take them out for everyone: BEACHES_ON = false. ?beach=off shows none, for comparing. Each beach needs its area's download, like the other buildings there; they need the Stage 3 roads.
 const BEACHES_ON = true;
@@ -878,7 +888,7 @@ let R3 = null; // the new roads, or null: then every Stage 3 line below is passe
 if (!R3) CAMPS = null; // the fences and gates are made for the new roads
 // ---------- real buildings round the seven McDonald's (places-game.js, places/<store>.js): one switch for each store, turned on only after the owner's yes (Bandar's town centre and the seven towns and villages: 27 December 2026) ----------
 // ?places=gadong or ?places=all tries them on this phone only, ?places=off shows the plain map boxes. Needs the area's download, like the other buildings there.
-const PLACES_ON = { kb: true, seria: true, jerudong: true, gadong: true, airport: true, lambak: true, tilong: true, bandar: true, tutong: true, bangar: true, muara: true, sengkurong: true, mulaut: true, limau: true, lamunin: true, pekan: true }, PLACES_PACK = { kb: 'kb', seria: 'seria', jerudong: 'jerudong', gadong: 'bandar', airport: 'bandar', lambak: 'bandar', tilong: 'bandar', bandar: 'bandar', tutong: 'tutong', bangar: 'temburong', muara: 'bandar', sengkurong: 'jerudong', mulaut: 'jerudong', limau: 'jerudong', lamunin: 'tutong', pekan: 'bandar' };
+const PLACES_ON = { kb: true, seria: true, jerudong: true, gadong: true, airport: true, lambak: true, tilong: true, bandar: true, tutong: true, bangar: true, muara: true, sengkurong: true, mulaut: true, limau: true, lamunin: true, pekan: true, bandtree: questOK && !!R3 }, PLACES_PACK = { bandtree: 'jerudong', kb: 'kb', seria: 'seria', jerudong: 'jerudong', gadong: 'bandar', airport: 'bandar', lambak: 'bandar', tilong: 'bandar', bandar: 'bandar', tutong: 'tutong', bangar: 'temburong', muara: 'bandar', sengkurong: 'jerudong', mulaut: 'jerudong', limau: 'jerudong', lamunin: 'tutong', pekan: 'bandar' };
 let NEARB = null; // the new buildings, or null: then every line about them is passed over
 { const ask = (new URLSearchParams(location.search).get('places') || '').split(','), on = Object.keys(PLACES_ON).filter(k => !ask.includes('off') && (PLACES_ON[k] || ask.includes(k) || ask.includes('all')) && PK.ok(PLACES_PACK[k]));
   if (on.length) { const js = u => new Promise((ok, no) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = () => no(new Error(u + ' did not load')); document.head.appendChild(s); });
@@ -2313,6 +2323,7 @@ function carGeos(k) {
   return carGeoCache[k] = g;
 }
 function buildCar(k, col, hero) {
+  if (CARS[k].build) return CARS[k].build(hero); // the delivery truck (quests-game.js)
   if (CARS[k].mine) return window.BEJ_MINE.car(hero); // the player's own car, made from a photo (mine.js)
   if (MODELS[k]) return buildModelCar(k, col, hero);
   const c = CARS[k], G = carGeos(k), grp = new THREE.Group(), body = new THREE.Group(); grp.add(body);
@@ -2373,7 +2384,7 @@ function buildModelCar(k, col, hero) {
 // ---------- the player's car ----------
 const S = { lights: 0, tilt: false, x: 0, y: 0, h: 0, v: 0, steer: 0, cam: 0, car: 0, col: 0, time: 0, wx: 0, cruise: 0, trip: 0, tRun: 0, vmaxSeen: 0, snd: true, auto: false, hits: 0, dmg: 0, manual: false, gm: 1, wipe: 0, gfx: 0, gfxSet: false, paused: false };
 let player = null;
-const carNo = () => CARS[S.car].mine ? CARS[S.car].base : S.car; // a car made from a photo is only on this phone: saves and other players get the ordinary car it is built on
+const carNo = () => CARS[S.car].base !== undefined ? CARS[S.car].base : S.car; // a car made from a photo, or the delivery truck, is only on this phone: saves and other players get the ordinary car it is built on
 window.__me = () => ({ car: S.car, name: CARS[S.car].name, col: S.col, loaded: !CARS[S.car].extra || !!MODELS[S.car], paint: player ? window.__paintOf(player.grp) : null });
 const carFill = new THREE.PointLight(L(0xdfe6ff), 0, 11, 1.2); // soft light over your own car at night, so a dark car stays visible
 const headLight = new THREE.SpotLight(L(0xfff2d8), 0, 110, .55, .5, 1.2); headLight.visible = false;
@@ -3060,6 +3071,22 @@ async function findOpen() {
     for (const id of ['card', 'qs']) $(id).classList.remove('show'); $('roadBar').setAttribute('aria-expanded', 'false'); $('rcaret').innerHTML = '&#9662;'; $('bQs').setAttribute('aria-expanded', 'false'); FIND.open(); }
   catch (e) { toast('The place list did not load. Check your signal and try again.', 4); } finally { findBusy = false; } }
 for (const id of ['bFind', 'qFind', 'frontFind']) $(id).onclick = findOpen;
+// ---------- truck deliveries: the button is shown only when they are on (QUESTS_ON, further up) ----------
+let QUEST = null, questBusy = false, questKept = false; questOK = questOK && !!R3 && !!NEARB && NEARB.on.includes('bandtree');
+async function questLoad() {
+  if (QUEST || questBusy) return !!QUEST; questBusy = true;
+  try { const js = u => new Promise((ok, no) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = () => { s.remove(); no(new Error(u + ' did not load')); }; document.head.appendChild(s); });
+    await js('quests-game.js'); let was = false, own = 0; const mine = () => !!route && !!QUEST && !!QUEST.now && route.to === QUEST.now.key, T = CARS.push(window.BejQuests.truck({ THREE, L, M4, mergeGeos, extrude, glassMat, trimMat, tyreMat, chromeMat, headMat, tailMat, blobMat })) - 1;
+    QUEST = window.BejQuests.start({ S, H, THREE, scene, toast, stores: MCD.map(m => ({ key: m[0], name: m[1], at: areaName(m[2], m[3]) })).filter(m => { const P = PLACES[m.key], a = areaOf(P.x, P.y); return P.inMap && PK.ok(a) && !closedArea(a); }), spot: k => PLACES[k].park || PLACES[k],
+      way: (p, k) => { const n = R3.nearRoad(p.x, p.y, 60); siteGet(k); const W = n && R3.plan(n.r, n.s, k); return W ? W.reduce((m, l) => m + Math.abs(l.s1 - l.s0), 0) : null; },
+      // the player's own car waits while the truck is out; saves and other players keep seeing that car
+      truck: on => { if (on === (S.car === T)) return; if (on) { own = S.car; CARS[T].base = carNo(); S.car = T; } else S.car = own; setPlayerCar(); }, inTruck: () => S.car === T,
+      put: p => { S.x = p.x; S.y = p.y; S.h = p.h; S.v = 0; S.steer = 0; cruiseOff(); if (S.auto) setAuto(false, true); if (R3) R3.me = null; camSnap = true; bldT = 0; },
+      go: driveTo, going: mine, arrived: () => mine() && route.done, stop: () => { route = null; NAV.pts = []; if (S.auto) apPlanStart(); },
+      hold: on => { for (const k in K) K[k] = false; if (inGarage) return; if (on) { was = S.paused; togglePause(true); $('pause').classList.remove('show'); } else togglePause(was); } }); }
+  catch (e) { console.warn('deliveries:', e.message); } finally { questBusy = false; } return !!QUEST; }
+if (questOK) { $('bQuest').hidden = false; try { questKept = !!JSON.parse(localStorage.getItem('bejaurr.quests') || '{}').now; } catch (_) {}
+  $('bQuest').onclick = async () => { const ok = await questLoad(); $('card').classList.remove('show'); $('roadBar').setAttribute('aria-expanded', 'false'); $('rcaret').innerHTML = '&#9662;'; if (ok) QUEST.open(); else toast('The deliveries did not load. Check your signal and try again.', 4); }; }
 const BOARD = {}; // where the red name board stands, for the stores that have a set place for it
 (() => { const wallM = new THREE.MeshStandardMaterial({ color: L(0x5c5f63), roughness: .8 }), redM = new THREE.MeshStandardMaterial({ color: L(0xb0141c), roughness: .55 }), yelM = new THREE.MeshStandardMaterial({ color: L(0xf2b51d), roughness: .5 }),
     glassM = new THREE.MeshStandardMaterial({ color: L(0x24323d), roughness: .08, metalness: .6, envMapIntensity: 1.2 }), roofM = new THREE.MeshStandardMaterial({ color: L(0x8a8d90), roughness: .9 }), laneM = new THREE.MeshStandardMaterial({ color: L(0x3d3f42), roughness: .95 });
@@ -4546,7 +4573,7 @@ const hazards = [0, 1, 2, 3].map(() => { const sp = new THREE.Sprite(hazMat); sp
 const SIG = { s: 0, turned: 0, straight: 0 };
 function setSig(v) { SIG.s = SIG.s === v ? 0 : v; SIG.turned = 0; SIG.straight = 0; $('sigL').classList.toggle('on', SIG.s === -1); $('sigR').classList.toggle('on', SIG.s === 1); $('sigH').classList.toggle('on', SIG.s === 2); }
 // in landscape each signal sits right over its pad button: left over the left arrow, hazard over the wheel, right over the right arrow
-function clearGauge() { const gz = $('gauge').getBoundingClientRect(); for (const id of ['roadBar', 'navCard']) { const el = $(id); el.style.marginRight = ''; if (!gz.width) continue; const r = el.getBoundingClientRect(); if (r.width && r.right > gz.left - 6 && r.bottom > gz.top && r.top < gz.bottom) el.style.marginRight = Math.ceil(r.right - gz.left + 10) + 'px'; } }
+function clearGauge() { const gz = $('gauge').getBoundingClientRect(); for (const id of ['roadBar', 'navCard', 'questBar']) { const el = $(id); el.style.marginRight = ''; if (!gz.width) continue; const r = el.getBoundingClientRect(); if (r.width && r.right > gz.left - 6 && r.bottom > gz.top && r.top < gz.bottom) el.style.marginRight = Math.ceil(r.right - gz.left + 10) + 'px'; } }
 function lineSig() { clearGauge(); const sg = $('sig'), land = innerWidth > innerHeight, pairs = [['sigL', '#lp .sl'], ['sigH', '#lp .wheelB'], ['sigR', '#lp .sr']];
   if (!land) { sg.classList.remove('lined'); sg.style.bottom = ''; for (const [id] of pairs) { const b = $(id); b.style.left = b.style.width = ''; } return; }
   let top = 1e9; const rs = pairs.map(([id, q]) => { const t = document.querySelector(q), r = t && t.getBoundingClientRect(); if (r && r.width) top = Math.min(top, r.top); return r; });
@@ -4950,7 +4977,7 @@ function frame(now) {
   const dt = clamp((now - last) / 1000, 0, .05); last = now; const t = (now - t0) / 1000;
   let road = null;
   const live = running && !inGarage && !S.paused;
-  if (live) { road = physics(dt); updateTrial(dt); }
+  if (live) { road = physics(dt); updateTrial(dt); if (QUEST) QUEST.tick(dt); else if (questKept) { questKept = false; questLoad(); } }
   if (R3) R3.track(S);
   bumpT = Math.max(0, bumpT - dt); hitT = Math.max(0, hitT - dt); updAccident(dt, t); if (CAMPS) CAMPS.tick(dt, S.x, S.y, S.v, traffic, window.__mp && window.__mp.R); windU.value = t; waterTick(t, S.x, S.y); if (hillsMesh) { hillsMesh.position.set(S.x, 0, S.y); const sl = (coastY(S.x + 1500) - coastY(S.x - 1500)) / 3000; hillsMesh.rotation.y = Math.atan2(-sl, 1); } groundFollow(S.x, S.y); bldT -= dt; if (bldT <= 0) { bldT = .5; chunkVis(); if (HOUSES) HOUSES.follow(S.x, S.y); if (STATIONS) STATIONS.follow(S.x, S.y); for (const ch of bldChunks) { const v = Math.hypot(ch.x - S.x, ch.y - S.y) < 3800; for (const im of ch.ims) im.visible = v; } } { const tw = curWx > 1 ? 1 : 0; if (t < 2) roadU.uWet.value = tw; roadU.uWet.value += (tw - roadU.uWet.value) * Math.min(1, dt / (tw ? 25 : 150)); roadMat.envMapIntensity = .7 + roadU.uWet.value * 1.1; }
   MP.update(dt);
