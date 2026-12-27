@@ -67,6 +67,7 @@
       // The game keeps its own long bridge to Temburong, so the engine leaves that road out. Closed ramps of the new roads run up to it half way: a car on the bridge was taken to be on such a ramp, and the ramp's edge was an invisible wall across the bridge. On the kept bridge no raised new road may count as the road under a car
       const near = N.near.bind(N), deck = []; for (const w of N.ways.values()) if (this.long(w)) for (let k = 1; k < w.nodes.length; k++) { const a = N.nodes.get(w.nodes[k - 1]), b = N.nodes.get(w.nodes[k]), dx = b.x - a.x, dy = b.y - a.y; deck.push({ x: a.x, y: a.y, dx, dy, l: dx * dx + dy * dy || 1, x0: Math.min(a.x, b.x) - 7, x1: Math.max(a.x, b.x) + 7, y0: Math.min(a.y, b.y) - 7, y1: Math.max(a.y, b.y) + 7 }); }
       const onDeck = (x, y) => deck.some(s => { if (x < s.x0 || x > s.x1 || y < s.y0 || y > s.y1) return false; const t = clamp(((x - s.x) * s.dx + (y - s.y) * s.dy) / s.l, 0, 1); return hyp(x - s.x - s.dx * t, y - s.y - s.dy * t) < 7; });
+      if (deck.length) this.deckAt = onDeck;
       if (deck.length) N.near = (x, y, max) => { const L = near(x, y, max); return L.some(q => q.z > 1.5) && onDeck(x, y) ? L.filter(q => q.z <= 1.5) : L; };
       WAYS.length = 0; for (const w of out) WAYS.push(w); return this; }
     // one drivable line for each new road, in the form the game's auto drive and traffic use: points, distances along it, width, one-way and pace
@@ -105,7 +106,7 @@
     // the road surface near the player's car, on the car's own level. null = not near the car, or no new road there: the game's own way of working it out is used
     level(x, y, S) { const me = this.me; if (!me || hyp(x - S.x, y - S.y) > 9) return null; let k = 0, z = 0; for (const c of this.N.near(x, y, 12)) { if (Math.abs(c.z - me.z) > 1.6) continue; const w = clamp((this.half(c.way) + .8 - c.d) / 2.5, 0, 1) ** 2; k += w; z += w * c.z; } return k > 1e-4 ? z / k : me.z; } // where two roads merge the surface goes over smoothly from one to the other
     // the same for somebody else's car: it remembers its road in `m`
-    follow(m, x, y, h) { if (!this.inside(x, y)) { m.r3 = null; return null; } m.r3 = this.N.match(m.r3 || null, x, y, h, 12); return m.r3 ? m.r3.z : 0; }
+    follow(m, x, y, h) { if (!this.inside(x, y) || (this.deckAt && this.deckAt(x, y))) { m.r3 = null; return null; } m.r3 = this.N.match(m.r3 || null, x, y, h, 12); return m.r3 ? m.r3.z : null; } // null also on the long bridge that the game keeps (Temburong): there the bridge's own height counts, or the car would stand on the sea
     // the lane auto drive aims for on road r
     lane(AP, r) { if (!r.oneway) AP.lt = AP.arrive ? Math.max(r.off, r.w / 2 - 2.1) : r.off; else if (AP.arrive || (AP.lt !== r.ll && AP.lt !== r.lr)) AP.lt = AP.arrive && AP.lo !== null && Math.abs(AP.lo - r.ll) > .6 && this.carLeft() ? AP.lo : r.ll; }
     // a car beside the player on the left, or just behind there: stopping at the kerb waits until it has gone by
