@@ -565,7 +565,7 @@ window.BEJ_FILES = /*files*/
 "data-tutong-heights.js":"ec92ec2e02f3",
 "data-tutong-land.js":"a8921f763758",
 "data-tutong-topology.js":"23153e21c924",
-"home-search.js":"f68cae7705a7",
+"home-search.js":"ff544aad85c9",
 "places-game.js":"29bd28e82e1f",
 "places-town.js":"ebc03fc02c1b",
 "places/airport.js":"43ab5fb71a71",
@@ -4031,7 +4031,7 @@ function drawMap() {
   mctx.clearRect(0, 0, W, W); mctx.drawImage(mapImg, ox, oy, span, span, 0, 0, W, W);
   if (window.__mp) for (const f of window.__mp.friendDots()) { let x = ((f.x - MX0) * MS - ox) * k, y = ((f.y - MY0) * MS - oy) * k; const dx = x - W / 2, dy = y - W / 2, dd = Math.hypot(dx, dy), lim = W / 2 - 9; if (dd > lim) { x = W / 2 + dx / dd * lim; y = W / 2 + dy / dd * lim; } mctx.fillStyle = f.cv ? '#ff9f1c' : '#16c060'; mctx.strokeStyle = '#fff'; mctx.lineWidth = 2.5; mctx.beginPath(); mctx.arc(x, y, 6.5, 0, 7); mctx.fill(); mctx.stroke(); } // friends: green dots, on the edge when far
   mctx.fillStyle = '#1b1f24'; for (const t of traffic) { const x = ((t.x - MX0) * MS - ox) * k, y = ((t.y - MY0) * MS - oy) * k; if (x > 0 && y > 0 && x < W && y < W) { mctx.beginPath(); mctx.arc(x, y, 4, 0, 7); mctx.fill(); } }
-  { const hp = window.BEJ_HOMEPT && window.BEJ_HOMEPT(); if (hp) { let x = ((hp.x - MX0) * MS - ox) * k, y = ((hp.y - MY0) * MS - oy) * k; const dx = x - W / 2, dy = y - W / 2, dd = Math.hypot(dx, dy), lim = W / 2 - 9; if (dd > lim) { x = W / 2 + dx / dd * lim; y = W / 2 + dy / dd * lim; } mctx.fillStyle = '#8e44ad'; mctx.strokeStyle = '#fff'; mctx.lineWidth = 2.5; mctx.beginPath(); mctx.moveTo(x, y - 9); mctx.lineTo(x + 8, y - 1); mctx.lineTo(x + 5.5, y - 1); mctx.lineTo(x + 5.5, y + 7); mctx.lineTo(x - 5.5, y + 7); mctx.lineTo(x - 5.5, y - 1); mctx.lineTo(x - 8, y - 1); mctx.closePath(); mctx.fill(); mctx.stroke(); } } // the saved home: a purple house, on the edge when far
+  { const hp = window.BEJ_HOMEPT && window.BEJ_HOMEPT(); if (hp) { const u = W / 220; let x = ((hp.x - MX0) * MS - ox) * k, y = ((hp.y - MY0) * MS - oy) * k; const dx = x - W / 2, dy = y - W / 2, dd = Math.hypot(dx, dy), lim = W / 2 - 9 * u; if (dd > lim) { x = W / 2 + dx / dd * lim; y = W / 2 + dy / dd * lim; } mctx.fillStyle = '#8e44ad'; mctx.strokeStyle = '#fff'; mctx.lineWidth = 2.5 * u; mctx.beginPath(); mctx.moveTo(x, y - 9 * u); mctx.lineTo(x + 8 * u, y - u); mctx.lineTo(x + 5.5 * u, y - u); mctx.lineTo(x + 5.5 * u, y + 7 * u); mctx.lineTo(x - 5.5 * u, y + 7 * u); mctx.lineTo(x - 5.5 * u, y - u); mctx.lineTo(x - 8 * u, y - u); mctx.closePath(); mctx.fill(); mctx.stroke(); } } // the saved home: a purple house, on the edge when far
   if (TT.on) { const cp = TT.cps[TT.i]; let x = ((cp.x - MX0) * MS - ox) * k, y = ((cp.y - MY0) * MS - oy) * k; const dx = x - W / 2, dy = y - W / 2, dd = Math.hypot(dx, dy), lim = W / 2 - 10; if (dd > lim) { x = W / 2 + dx / dd * lim; y = W / 2 + dy / dd * lim; } mctx.fillStyle = '#ffb81c'; mctx.strokeStyle = '#1b1f24'; mctx.lineWidth = 3; mctx.beginPath(); mctx.arc(x, y, 9, 0, 7); mctx.fill(); mctx.stroke(); }
   if (NAV.pts.length > 1 && document.body.classList.contains('nav')) { mctx.lineCap = mctx.lineJoin = 'round'; for (const [lw, col] of [[11, '#fff'], [7, '#1e88e5']]) { mctx.strokeStyle = col; mctx.lineWidth = lw; mctx.beginPath(); let st = false; for (let i = Math.max(0, NAV.at - 1); i < NAV.pts.length; i++) { const x = ((NAV.pts[i][0] - MX0) * MS - ox) * k, y = ((NAV.pts[i][1] - MY0) * MS - oy) * k; if (st) mctx.lineTo(x, y); else { mctx.moveTo(x, y); st = true; } if (Math.abs(x - W / 2) > W * 1.5 || Math.abs(y - W / 2) > W * 1.5) break; } mctx.stroke(); }
     const P0 = PLACES[route.to]; let x = ((P0.x - MX0) * MS - ox) * k, y = ((P0.y - MY0) * MS - oy) * k; const dx = x - W / 2, dy = y - W / 2, dd = Math.hypot(dx, dy), lim = W / 2 - 12; if (dd > lim) { x = W / 2 + dx / dd * lim; y = W / 2 + dy / dd * lim; } mctx.fillStyle = '#1e88e5'; mctx.strokeStyle = '#fff'; mctx.lineWidth = 3; mctx.beginPath(); mctx.arc(x, y, 9, 0, 7); mctx.fill(); mctx.stroke(); }
@@ -4565,5 +4565,5 @@ window.BEJ_GAME = { PLACES, driveTo, toast, inMap: (x, y) => x > WB.x0 && x < WB
 $('go').onclick = () => { setTimeout(placeGauge, 30); setTimeout(lineSig, 80); MP.start(); if (routeDirty) startRoute(S.route); routeDirty = false; document.body.classList.remove('ingarage'); $('garage').classList.add('hide'); inGarage = false; running = true; camSnap = true; startAudio(); if (actx && actx.state === 'suspended') actx.resume().catch(() => {}); };
 })();
 </script>
-<script src="home-search.js?h=f68cae7705a7"></script>
+<script src="home-search.js?h=ff544aad85c9"></script>
 </body>

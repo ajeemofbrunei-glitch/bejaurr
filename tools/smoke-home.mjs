@@ -19,7 +19,7 @@ for (const [tag, vp] of [['portrait', { width: 412, height: 915 }], ['landscape'
   const q = await page.evaluate(() => { const D = window.BEJ_HOMES; const n = D.n.find(n => n[1] && D.a[n[2]] && D.a[n[2]][3] === 'Belait'); return n ? n[0] + ' ' + n[1] : 'simpang 35'; });
   await page.fill('#hmIn', q); await page.waitForTimeout(800);
   await page.evaluate(() => { const b = document.querySelector('#hmList button'); if (b) b.click(); }); await page.waitForTimeout(500); await shot('3-house-number');
-  await page.fill('#hmIn', 'simpang 35'); await page.waitForTimeout(800);
+  await page.fill('#hmIn', 'simpang 35'); await page.waitForTimeout(800); await shot('3b-search-road');
   await page.evaluate(() => { const b = document.querySelector('#hmList button'); if (b) b.click(); }); await page.waitForTimeout(400);
   await page.evaluate(() => [...document.querySelectorAll('#hmAct button')].find(b => /Pick my house/.test(b.textContent)).click()); await page.waitForTimeout(2500); await shot('4-pick');
   const r = await page.evaluate(() => { const m = document.getElementById('map').getBoundingClientRect(); return [m.left + m.width / 2 + 20, m.top + m.height / 2 - 10]; });

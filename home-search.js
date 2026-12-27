@@ -36,12 +36,13 @@ body.bigmap #hmFind{display:block}body.hmPick #hmFind{background:#1e88e5}
   const hits = (text, toks) => toks.every(t => text.includes(t));
   function search(q) {
     index(); const qn = norm(q); if (qn.length < 2) return [];
-    const toks = qn.split(' '), num = toks.filter(t => /\d/.test(t)), words = toks.filter(t => !/\d/.test(t)), out = [];
-    // a house number: the first token with a digit is the number, the rest must match its road or area
-    if (num.length && words.length) for (let i = 0; i < D.n.length && out.length < 40; i++) { const n = D.n[i]; const nn = norm(n[0]); if (nn !== num[0] && !nn.startsWith(num[0] + ' ')) continue; const rest = toks.filter(t => t !== num[0]); if (hits(IN[i], rest)) out.push({ t: 'n', i, s: 0 }); }
-    for (let i = 0; i < D.a.length; i++) if (hits(IA[i], toks)) out.push({ t: 'a', i, s: IA[i].startsWith(qn) ? 1 : 2 });
-    for (let i = 0; i < D.r.length && out.length < 120; i++) if (hits(IR[i], toks)) out.push({ t: 'r', i, s: norm(D.r[i][0]) === qn ? 1 : 3 });
-    return out.sort((p, q) => p.s - q.s).slice(0, 60);
+    let toks = qn.split(' '); if (/^(no|nombor|nbr|rumah)$/.test(toks[0]) && toks.length > 1) toks = toks.slice(1);
+    const out = [];
+    // a house number only when the search starts with it, like "35 simpang 41"; the rest must match its road or area
+    if (toks.length > 1 && /\d/.test(toks[0])) for (let i = 0; i < D.n.length && out.length < 40; i++) { const nn = norm(D.n[i][0]); if (nn !== toks[0] && !nn.startsWith(toks[0] + ' ')) continue; if (hits(IN[i], toks.slice(1))) out.push({ t: 'n', i, s: 2 }); }
+    for (let i = 0; i < D.a.length; i++) if (hits(IA[i], toks)) out.push({ t: 'a', i, s: IA[i].startsWith(qn) ? 1 : 3 });
+    for (let i = 0; i < D.r.length && out.length < 160; i++) if (hits(IR[i], toks)) out.push({ t: 'r', i, s: norm(D.r[i][0]) === toks.join(' ') ? 0 : 4 });
+    const seen = new Set(); return out.sort((p, q) => p.s - q.s).filter(h => { const l = label(h), k = l.b + '|' + l.e; if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 60);
   }
   const label = h => h.t === 'a' ? { b: D.a[h.i][0], e: KIND[D.a[h.i][1]] + (D.a[h.i][2] ? ' · ' + D.a[h.i][2] : '') + (D.a[h.i][3] ? ' · ' + D.a[h.i][3] : ''), x: D.a[h.i][4], y: D.a[h.i][5] }
     : h.t === 'r' ? { b: D.r[h.i][0], e: areaTxt(D.r[h.i][1]), x: D.r[h.i][2], y: D.r[h.i][3] }
