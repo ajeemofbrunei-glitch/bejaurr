@@ -152,8 +152,11 @@
     // ---- the edge of the area ----
     // keep only the roads inside a shape: inside(x, y) says what is in, skip(road) leaves a whole road out, far(x0, y0, x1, y1) may say that a box is clear of the edge. Where a road runs over the edge there is a gate: the point where another road network takes over.
     // dir = +1 when the road leaves the shape there going the way its points run, -1 when it comes in
-    clip(inside, skip, far) { this.gates = []; this.grid = null;
-      for (const w of this.ways.values()) { w.in = []; if (skip && skip(w)) continue; const A = this.along(w.id), P = w.nodes.map(n => this.nodes.get(n)); let was = inside(P[0].x, P[0].y), from = 0;
+    // whole(road) = this road counts as inside from end to end, wherever it runs; where it ends without meeting another road of the map there is a gate
+    clip(inside, skip, far, whole) { this.gates = []; this.grid = null;
+      for (const w of this.ways.values()) { w.in = []; if (skip && skip(w)) continue; const A = this.along(w.id), P = w.nodes.map(n => this.nodes.get(n));
+        if (whole && whole(w)) { const L = A[A.length - 1], r = [0, L]; for (const e of [0, 1]) { const n = P[e ? P.length - 1 : 0]; if (this.arms(n.id) > 1) continue; r[e] = e ? L - .05 : .05; this.gates.push({ id: this.gates.length, way: w.id, s: r[e], x: n.x, y: n.y, dir: e ? 1 : -1, whole: true }); } w.in.push(r); continue; }
+        let was = inside(P[0].x, P[0].y), from = 0;
         if (far && far(Math.min(...P.map(q => q.x)), Math.min(...P.map(q => q.y)), Math.max(...P.map(q => q.x)), Math.max(...P.map(q => q.y)))) { if (was) w.in.push([0, A[A.length - 1]]); continue; }
         for (let k = 1; k < P.length; k++) { const a = P[k - 1], b = P[k], d = A[k] - A[k - 1], n = Math.max(1, Math.ceil(d / 4)), at = t => [a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t];
           for (let j = 1; j <= n; j++) { if (inside(...at(j / n)) === was) continue; let lo = (j - 1) / n, hi = j / n; for (let q = 0; q < 24; q++) { const m = (lo + hi) / 2; if (inside(...at(m)) === was) lo = m; else hi = m; }

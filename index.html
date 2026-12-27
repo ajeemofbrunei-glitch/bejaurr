@@ -605,6 +605,8 @@ window.BEJ_FILES = /*files*/
 "data-homes.js":"f5cae88d63f3",
 "data-links-topology.js":"db4a177e980c",
 "data-links2-topology.js":"416f67b7355f",
+"data-mentiri-heights.js":"a74cb2becb2a",
+"data-mentiri-topology.js":"afe180e78b30",
 "data-muara-land.js":"90a59f0dc6ff",
 "data-poi.js":"50ae127afff8",
 "data-public.js":"ede6aff45f15",
@@ -674,8 +676,8 @@ window.BEJ_FILES = /*files*/
 "posts/tujoh.js":"27109b9c0725",
 "posts/ujong.js":"0d2a80994de4",
 "posts/wharf.js":"db56052d0a13",
-"road-engine.js":"64a2855da930",
-"roads3-game.js":"15d7c0a0a4cd",
+"road-engine.js":"ddd2ba6c27ab",
+"roads3-game.js":"1d5c8b2c1351",
 "stations-game.js":"12b2a9f4548e",
 "terrain.bin":"6515d36523fd",
 "terrain.json":"94817fbbc9ef",
@@ -796,7 +798,7 @@ let CAMPS = null; // the camps, or null: then every line about them is passed ov
     try { await js('camps-data.js'); await js('camps-bld.js'); await js('camps.js'); CAMPS = window.BejCamps; } catch (e) { CAMPS = null; console.warn('camps stay off:', e.message); } } }
 // ---------- Stage 3 roads: one switch for each area. An area is turned on only after the owner's yes; off again brings back today's roads for that area alone ----------
 // With an area on, its new roads take the place of today's inside its edge, and routes, auto drive and traffic use them. ?roads3=bsb tries it on this phone only, ?roads3=off shows today's roads.
-const ROADS3 = { bsb: true, belait: true, tutong: true, brunei: true, temburong: true, tujoh: true, links: true, links2: true }, ROADS3_FILE = { bsb: ['data-bsb-topology.js', 'data-bsb-heights.js', 'data-bsb-ground.js'], belait: ['data-belait-topology.js', 'data-belait-heights.js', 'data-belait-ground.js'], tutong: ['data-tutong-topology.js', 'data-tutong-heights.js', 'data-tutong-ground.js'], brunei: ['data-brunei-topology.js', 'data-brunei-heights.js', 'data-brunei-ground.js'], temburong: ['data-temburong-topology.js', 'data-temburong-heights.js', 'data-temburong-ground.js'], tujoh: ['data-tujoh-topology.js', 'data-tujoh-heights.js', 'data-tujoh-ground.js'], links: ['data-links-topology.js'], links2: ['data-links2-topology.js'] }; // links: 20 short access roads that join streets and ramps which were cut off; links: false leaves them out
+const ROADS3 = { bsb: true, belait: true, tutong: true, brunei: true, temburong: true, tujoh: true, links: true, links2: true, mentiri: true }, ROADS3_FILE = { bsb: ['data-bsb-topology.js', 'data-bsb-heights.js', 'data-bsb-ground.js'], belait: ['data-belait-topology.js', 'data-belait-heights.js', 'data-belait-ground.js'], tutong: ['data-tutong-topology.js', 'data-tutong-heights.js', 'data-tutong-ground.js'], brunei: ['data-brunei-topology.js', 'data-brunei-heights.js', 'data-brunei-ground.js'], temburong: ['data-temburong-topology.js', 'data-temburong-heights.js', 'data-temburong-ground.js'], tujoh: ['data-tujoh-topology.js', 'data-tujoh-heights.js', 'data-tujoh-ground.js'], links: ['data-links-topology.js'], links2: ['data-links2-topology.js'], mentiri: ['data-mentiri-topology.js', 'data-mentiri-heights.js'] }; // links: 20 short access roads that join streets and ramps which were cut off; links: false leaves them out
 // ---------- Brunei's beaches (beaches.js, data-beaches.js, data-beach-topology.js): car parks and their access roads, shelters and food stalls. On since the owner's yes of 27 December 2026 ----------
 // To take them out for everyone: BEACHES_ON = false. ?beach=off shows none, for comparing. Each beach needs its area's download, like the other buildings there; they need the Stage 3 roads.
 const BEACHES_ON = true;
@@ -975,7 +977,9 @@ if (R3) R3.levels(OVER, XCUT, WAYS);
 window.BEJ_XCUT = XCUT.length;
 const nearXcut = (x, y, r = 14) => { for (const c of XCUT) if (Math.abs(c[0] - x) < r && Math.abs(c[1] - y) < r && Math.hypot(c[0] - x, c[1] - y) < r) return true; return false; };
 const softMax = (a, b, k) => { const h = Math.max(0, k - Math.abs(a - b)) / k; return Math.max(a, b) + h * h * k / 4; }; // the higher of two, with the corner between them rounded off
-const liftRaw = (w, x, y) => { if (w.r3) return R3.rise(w, x, y); if (w.navAp) { let v = navH(x, y, true); for (const e of w.apFree || []) v *= smooth01(Math.hypot(x - e[0], y - e[1]) / 160); return v; } if (w.sea) { const S0 = w.sea, onDeck = S0.up || (S0.up = [S0.a, S0.b].map(e => SEABR.includes(w) && navH(e[0], e[1]) > 12)) /* an end that is up on the Brunei Channel Bridge already needs no ramp */, d = Math.min(...[S0.a, S0.b].map((e, i) => onDeck[i] ? 1e9 : Math.hypot(x - e[0], y - e[1]))), k = Math.min(1, d / (S0.ramp || 600)), base = (S0.h || 12) * k * k * (3 - 2 * k); return NAVB.length && SEABR.includes(w) ? Math.max(softMax(base, navH(x, y, true), 5), navH(x, y)) : base; } if (!w.lift) return 0; let v = 0; for (const o of w.lift) { const d = Math.hypot(x - o.x, y - o.y) - o.half - 6; v = Math.max(v, d <= 0 ? 6.8 : d < 120 ? 3.4 + 3.4 * Math.cos(Math.PI * d / 120) : 0); } return v; };
+// the ramps of the bridge at Kota Batu came down to the ground here. With the Mentiri Tunnel they stay up and cross Jalan Kota Batu, as the map has it (bridge, level 2)
+const MENT = !!(R3 && ROADS3.mentiri), mentH = (x, y) => { const ux = -.8201, uy = -.5722, dx = x - 77402, dy = y + 35488, s = dx * ux + dy * uy, l = Math.abs(dx * uy - dy * ux); return s < 0 || s > 175 || l > 16 ? 0 : (17.8 - Math.min(s, 157) * .0656) * smooth01((16 - l) / 4); };
+const liftRaw = (w, x, y) => { if (w.r3) return R3.rise(w, x, y); if (w.navAp) { let v = navH(x, y, true); if (MENT) v = Math.max(v, mentH(x, y)); for (const e of w.apFree || []) v *= smooth01(Math.hypot(x - e[0], y - e[1]) / 160); return v; } if (w.sea) { const S0 = w.sea, onDeck = S0.up || (S0.up = [S0.a, S0.b].map(e => SEABR.includes(w) && navH(e[0], e[1]) > 12)) /* an end that is up on the Brunei Channel Bridge already needs no ramp */, d = Math.min(...[S0.a, S0.b].map((e, i) => onDeck[i] ? 1e9 : Math.hypot(x - e[0], y - e[1]))), k = Math.min(1, d / (S0.ramp || 600)), base = (S0.h || 12) * k * k * (3 - 2 * k); return NAVB.length && SEABR.includes(w) ? Math.max(softMax(base, navH(x, y, true), 5), navH(x, y)) : base; } if (!w.lift) return 0; let v = 0; for (const o of w.lift) { const d = Math.hypot(x - o.x, y - o.y) - o.half - 6; v = Math.max(v, d <= 0 ? 6.8 : d < 120 ? 3.4 + 3.4 * Math.cos(Math.PI * d / 120) : 0); } return v; };
 // a bridge deck is level: it stands at its own height above the sea and doesn't follow the bumps of the ground below it (the ground data has treetops in the Labu forest, up to 22 m high).
 // Only where a deck comes down to the shore does it go over to the ground. deckGround is set once the ground is ready
 let deckGround = null;
@@ -984,7 +988,9 @@ const cutNear = (w, x, y) => { if (w.r3) return R3.raised(w, x, y); if (!w.cut) 
 // a lifted or cut part of a road doesn't count as 'on the road' for the rails, barrier and paint of the road it crosses
 const ghost = (sg, x, y) => (sg.wid.lift && Math.abs(liftOf(sg.wid, x, y)) > 1.5) || (sg.wid.cut && cutNear(sg.wid, x, y));
 // how high is the deck under a car at (x, y) heading h? (0 off any deck)
-const liftHere = (x, y, h) => { if (R3) { const z = R3.level(x, y, S); if (z !== null) return z; } if (!OVER.length) return 0; const ch = Math.cos(h), sh = Math.sin(h); for (const sg of segs.near(x, y, 0)) { if (!sg.wid.lift) continue; const q = segDist(sg, x, y); if (q.d > sg.w / 2 + 1.5) continue; const sl = Math.hypot(sg.bx - sg.ax, sg.by - sg.ay) || 1; if (Math.abs(((sg.bx - sg.ax) * ch + (sg.by - sg.ay) * sh) / sl) < .7) continue; return liftOf(sg.wid, x, y); } return 0; };
+const liftHere = (x, y, h) => { if (R3) { const z = R3.level(x, y, S); if (z !== null) return z; } return oldLift(x, y, h) || 0; };
+const oldLift = (x, y, h) => { if (!OVER.length) return 0; const ch = Math.cos(h), sh = Math.sin(h); for (const sg of segs.near(x, y, 0)) { if (!sg.wid.lift) continue; const q = segDist(sg, x, y); if (q.d > sg.w / 2 + 1.5) continue; const sl = Math.hypot(sg.bx - sg.ax, sg.by - sg.ay) || 1; if (Math.abs(((sg.bx - sg.ax) * ch + (sg.by - sg.ay) * sh) / sl) < .7) continue; return liftOf(sg.wid, x, y); } return 0; };
+if (R3) R3.lift0 = (x, y, h) => [...segs.near(x, y, 0)].some(sg => !sg.wid.r3 && segDist(sg, x, y).d < sg.w / 2 + 1.5) ? oldLift(x, y, h) : null; // on one of the game's own roads: how high it is there
 // the deck under a point, whichever way the car faces: its height above the ground, and its centre line
 const deckSeg = (x, y) => { let best = null, bl = 0; for (const sg of segs.near(x, y, 0)) { if (!sg.wid.lift || !(sg.wid.sea || sg.wid.navAp)) continue; /* the Temburong Bridge decks */ const q = segDist(sg, x, y); if (q.d > sg.w / 2 + .3) continue; const l = liftOf(sg.wid, x, y); if (l > bl) { bl = l; best = sg; } } return best; };
 const deckLift = (x, y) => { let bl = 0; for (const sg of segs.near(x, y, 0)) { if (!sg.wid.lift || !(sg.wid.sea || sg.wid.navAp)) continue; if (segDist(sg, x, y).d > sg.w / 2 + .3) continue; bl = Math.max(bl, liftOf(sg.wid, x, y)); } return bl; };
@@ -1048,7 +1054,7 @@ if (NEARB) NEARB.swap({ boxes, bgrid, segs, segDist, names: NEARB.names }); // t
 if (STATIONS) STATIONS.swap({ boxes, bgrid, places: NEARB });
 const nearBuilding = (x, y, pad) => { for (const b of bgrid.near(x, y)) if (inBox(b, x, y, pad)) return true; return false; };
 const onWater = (x, y) => { if (y < coastY(x) + 8) return true; for (const P of waterPolys) if (x >= P.bb[0] && x <= P.bb[2] && y >= P.bb[1] && y <= P.bb[3] && inPoly(x, y, P)) return true; const r = nearest(wsegs, x, y); return !!(r && r.d < 12); };
-const clearSpot = (x, y, road, bpad) => { if (onWater(x, y) || (LABU && LABU.keep(x, y)) || (NEARB && (NEARB.paved(x, y) || NEARB.park && NEARB.park.keep(x, y)))) return false; const r = nearest(segs, x, y); if (r && r.d < r.s.w / 2 + road) return false; return !nearBuilding(x, y, bpad); };
+const clearSpot = (x, y, road, bpad) => { if (onWater(x, y) || (LABU && LABU.keep(x, y)) || (NEARB && (NEARB.paved(x, y) || NEARB.park && NEARB.park.keep(x, y)))) return false; const r = nearest(segs, x, y); if (r && r.d < r.s.w / 2 + road && !(r.s.wid.r3 && r.s.wid.r3.mined && ![...segs.near(x, y, 1)].some(s => !(s.wid.r3 && s.wid.r3.mined) && segDist(s, x, y).d < s.w / 2 + road))) /* over a tunnel through a hill the trees and the grass go on */ return false; return !nearBuilding(x, y, bpad); };
 if (LABU) for (const b of LABU.boxes()) { const r = Math.hypot(b.hw, b.hd); boxes.push(b); bgrid.add(b, b.x - r, b.y - r, b.x + r, b.y + r); } // its wall stops the car
 if (HOUSES) HOUSES.join({ boxes, bgrid, places: NEARB ? NEARB.names.map(k => (window.BEJ_PLACES || {})[k]).filter(Boolean) : [], blocked: (x, y) => onSite(x, y, 6) || onWater(x, y) || !!(NEARB && (NEARB.paved(x, y) || NEARB.park && NEARB.park.keep(x, y))) }); // stores, landmarks and places with their own models keep theirs
 
@@ -4529,7 +4535,7 @@ function physics(dt) {
   for (const p of PEDS) { if (!p.on || p.down > 0 || (R3 && Math.abs(R3.z) > 1.5)) continue; const dx = p.x - nx, dy = p.y - ny, al = dx * Math.cos(S.h) + dy * Math.sin(S.h), cr = -dx * Math.sin(S.h) + dy * Math.cos(S.h);
     if (Math.abs(al) < c.L / 2 + .3 && Math.abs(cr) < 1.15) { if (Math.abs(S.v) > 3) { const v = Math.abs(S.v); S.v *= .2; p.down = 3; accident(v, 'someone walking'); } else { p.back = 2.2; S.v *= .5; } } }
   // raised decks (the Temburong Bridge, flyovers): the side walls are solid. Driving into one is a crash and the car stays on the deck, never a drop into the sea
-  { const l0 = deckLift(S.x, S.y); if (l0 > 2.5 && deckLift(nx, ny) < l0 - 2) { const g = deckSeg(S.x, S.y);
+  { const l0 = R3 && R3.atEnd(S.x, S.y) ? 0 : deckLift(S.x, S.y); if (l0 > 2.5 && deckLift(nx, ny) < l0 - 2) { const g = deckSeg(S.x, S.y);
       if (g) { const dx = g.bx - g.ax, dy = g.by - g.ay, dl = Math.hypot(dx, dy) || 1, ux = dx / dl, uy = dy / dl, mx = nx - S.x, my = ny - S.y, along = mx * ux + my * uy;
         const f = Math.abs(Math.sin(Math.atan2(uy, ux) - S.h)); nx = S.x + ux * along * .5; ny = S.y + uy * along * .5; { const q = segDist(g, nx, ny), lim = g.w / 2 - 1.3; if (q.d > lim) { const k = lim / q.d; nx = q.px + (nx - q.px) * k; ny = q.py + (ny - q.py) * k; } } // slide along the wall, pushed back inside it
         if (f > .25 && Math.abs(S.v) > 5) accident(Math.abs(S.v) * Math.max(f, .5), 'the bridge wall'); else if (Math.abs(S.v) > 2) bump();
