@@ -17,11 +17,12 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.pat
 DATA = sys.argv[1]
 LON0, LAT0 = 114.3175, 4.605
 KX = 111320 * math.cos(math.radians(LAT0)); KY = 110574
-RAD = {'jerudong': 680, 'jpmc': 430, 'empire': 460, 'polo': 330, 'beach': 270, 'bukit': 230, 'bandar': 620}  # metres round each store; Jerudong reaches over the whole park, jpmc is the two hospitals by the sea and BRIDEX; empire, polo, beach and bukit are the coast north of it (no store there); bandar is the town centre of Bandar Seri Begawan
+RAD = {'jerudong': 680, 'jpmc': 430, 'empire': 460, 'polo': 330, 'beach': 270, 'bukit': 230, 'bandar': 620, 'tutong': 620, 'bangar': 500, 'muara': 620, 'sengkurong': 480, 'mulaut': 450, 'limau': 400, 'lamunin': 400}  # metres round each store; Jerudong reaches over the whole park, jpmc is the two hospitals by the sea and BRIDEX; empire, polo, beach and bukit are the coast north of it (no store there); bandar, tutong, bangar and muara are town centres, the last four villages
 NOT_IN = {'polo': ['jpmc']}  # circles that overlap: a building in both belongs to the one named here
 STORE = {'kb': (-9919, 1741, 'kb'), 'seria': (864, -1097, 'seria'), 'jerudong': (57291.3, -36840.2, 'jerudong'), 'gadong': (66450, -33367, 'bandar'),
          'airport': (69010, -37066, 'bandar'), 'lambak': (70350.2, -39812.6, 'bandar'), 'tilong': (73009.1, -39493.2, 'bandar'), 'jpmc': (57190, -38110, 'jerudong'),
-         'empire': (59430, -39980, 'jerudong'), 'polo': (56850, -37690, 'jerudong'), 'beach': (57975, -38740, 'jerudong'), 'bukit': (58985, -38960, 'jerudong'), 'bandar': (69230, -31500, 'bandar')}
+         'empire': (59430, -39980, 'jerudong'), 'polo': (56850, -37690, 'jerudong'), 'beach': (57975, -38740, 'jerudong'), 'bukit': (58985, -38960, 'jerudong'), 'bandar': (69230, -31500, 'bandar'),
+         'tutong': (37750, -22250, 'tutong'), 'bangar': (83700, -11430, 'temburong'), 'muara': (82850, -46720, 'bandar'), 'sengkurong': (58080, -31130, 'jerudong'), 'mulaut': (58650, -28800, 'jerudong'), 'limau': (55250, -18180, 'jerudong'), 'lamunin': (44250, -8600, 'tutong')}
 UTM = pyproj.Transformer.from_crs(4326, 32650, always_xy=True)
 def lonlat(x, y): return x / KX + LON0, -y / KY + LAT0
 def polys(g): return [p for p in getattr(g, 'geoms', [g]) if p.geom_type == 'Polygon' and p.area > .5]
@@ -155,7 +156,7 @@ def build(k):
             if l < min(12, lg * .5): continue
             m = Point((a[0] + b2[0]) / 2, (a[1] + b2[1]) / 2); v = min(street, key=lambda g: g.distance(m)); dd = v.distance(m); hid = LineString([m, v.interpolate(v.project(m))]).intersection(bl).length
             if best is None or dd + hid * 3 - l * .12 < best[0]: best = (dd + hid * 3 - l * .12, m, l)
-        if o['tiers'] and 'h' not in o['L'] and len(o['tiers']) > 1: o['sh'] = max(3.5, min(t[1] for t in o['tiers'] if t[1] is not None))  # the sign hangs on the lowest part's wall
+        if o['tiers'] and 'h' not in o['L'] and any(t[1] is not None for t in o['tiers']) and len(o['tiers']) > 1: o['sh'] = max(3.5, min(t[1] for t in o['tiers'] if t[1] is not None))  # the sign hangs on the lowest part's wall
         hh_ = o.get('sh', o['h']); hs = 1.7 if hh_ > 7 else 1.; w = min(best[2] * .8, len(nm) * hs * .62 + 1); o['L'] = dict(o['L'], sign=[dict(t=nm, at=[round(best[1].x - X0, 1), round(best[1].y - Y0, 1)], w=round(w, 1), h=hs, y=round(hh_ - (1.05 if hh_ > 7 else .75), 1), bg='#f2f0ea', fg='#1f2a44')])
     # ---- paved ground: service roads, car parks and the yards round shops, where the satellite does not see green
     m = S2.A.astype('float32'); green = (m[1] > m[0] * 1.02) & (m[1] < 1250); M = (~green).astype('uint8'); dry = unary_union([S2.fro(shapely.geometry.shape(q)) for q, v in rasterio.features.shapes(M, mask=M > 0) if v]).buffer(5)

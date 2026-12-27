@@ -1,0 +1,22 @@
+{
+ "buildings": {
+  "w476644271": {
+   "own": "sengkurong",
+   "name": "Masjid Sultan Sharif Ali",
+   "h": 10.5,
+   "note": "after four photos on Wikimedia Commons, looked at only: Sultan Sharif Ali Mosque 01, 02 and 03 (30 March 2024) and in 2025 (DSCF0247)"
+  },
+  "w476644308": {
+   "style": "office",
+   "h": 5.4
+  },
+  "w476644296": {
+   "style": "office"
+  },
+  "w658196210": {
+   "name": "",
+   "signText": "",
+   "note": "a name is on the map, left out: it may be a private person"
+  }
+ }
+}

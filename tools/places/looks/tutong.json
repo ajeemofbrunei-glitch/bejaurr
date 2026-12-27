@@ -1,0 +1,58 @@
+{
+ "buildings": {
+  "w485871198": {
+   "own": "tutong",
+   "name": "Masjid Hassanal Bolkiah",
+   "h": 11,
+   "note": "after two photos on Wikimedia Commons, looked at only: Hassanal Bolkiah Mosque 01 and 02 (19 November 2024)"
+  },
+  "w442745708": {
+   "style": "office"
+  },
+  "w874659137": {
+   "style": "office"
+  },
+  "w442745707": {
+   "style": "office",
+   "h": 4.6
+  },
+  "w453152597": {
+   "own": "tutong-tower",
+   "name": "",
+   "h": 32,
+   "note": "after a photo on Wikimedia Commons, looked at only: Tutong Town 21 December 2024 10. White and grey tower with a mall below; sides not in the photo, exact heights and the number of floors are a guess (the height data runs up to 61 m there)"
+  },
+  "w442745664": {
+   "style": "office",
+   "signText": "BALAI BOMBA TUTONG"
+  },
+  "w442745720": {
+   "style": "office"
+  },
+  "w485871196": {
+   "style": "school",
+   "wall": "#cdcfae",
+   "roof": "#8f7d52",
+   "name": "Pejabat Hal Ehwal Ugama Daerah Tutong",
+   "note": "long tan hipped roof and pale green walls after a photo on Wikimedia Commons, looked at only: Tutong 19 February 2023 01; matched to this outline by its place beside the mosque and its roof colour from the satellite, so a judgement"
+  },
+  "w518214658": {
+   "style": "canopy",
+   "h": 5.4
+  },
+  "w1011004631": {
+   "style": "canopy",
+   "h": 5.6,
+   "note": "stand by the town field"
+  },
+  "w438158052": {
+   "style": "shop"
+  },
+  "w874472488": {
+   "own": "tutong-og",
+   "name": "OG Complex",
+   "h": 8,
+   "note": "after a photo on Wikimedia Commons, looked at only: Tutong Town 21 December 2024 10. The front is from the photo, the long sides are a guess"
+  }
+ }
+}
