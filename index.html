@@ -700,7 +700,7 @@ window.BEJ_FILES = /*files*/
 "places-depot.js":"19b639c1ad96",
 "places-game.js":"0f9f5541dfcc",
 "places-icons.js":"544175ca6bab",
-"places-istana.js":"e38586773d2a",
+"places-istana.js":"f76dbcae7813",
 "places-labu.js":"5d24777198f7",
 "places-park.js":"0edc35e7d2f4",
 "places-stadium.js":"e1b4cd313aa6",
@@ -3017,7 +3017,7 @@ window.__pedNear = () => { for (const p of PEDS.slice(0, 10)) pedSpot(p, true, 2
 window.__pv = () => { const on = PEDS.filter(p => p.on); return { imp: !!PEDS.imp, on: on.length, near: on.map(p => Math.round(Math.hypot(p.x - S.x, p.y - S.y))).sort((a, b) => a - b).slice(0, 6) }; };
 // a place to walk: along the front of a building or house near the car, a little out from its wall and clear of every road
 function pedSpot(p, near, dmax) { for (let k = 0; k < (dmax ? 200 : 40); k++) { const a = S.h + (Math.random() < .7 ? (Math.random() - .5) * 2.1 : Math.random() * 6.283), d = dmax ? 6 + Math.random() * dmax : near ? 12 + Math.random() * 120 : 110 + Math.random() * 110, x = S.x + Math.cos(a) * d, y = S.y + Math.sin(a) * d;
-    const cand = [...bgrid.near(x, y, 1)].filter(b => !b.mcd || Math.random() < .5); if (!cand.length) continue; const b = cand[Math.floor(Math.random() * cand.length)];
+    const cand = [...bgrid.near(x, y, 1)].filter(b => !b.np && (!b.mcd || Math.random() < .5)); if (!cand.length) continue; const b = cand[Math.floor(Math.random() * cand.length)];
     const r = nearest(segs, b.x, b.y); if (!r || r.d > 70) continue; if (b.site && p.i % 8) continue; const dx = b.site ? -b.s : r.px - b.x, dy = b.site ? b.c : r.py - b.y; // at a store with its own site: a few people, along its front
     // the side of the building that faces the road
     const ux = b.c, uy = b.s, vx = -b.s, vy = b.c, du = dx * ux + dy * uy, dv = dx * vx + dy * vy;
