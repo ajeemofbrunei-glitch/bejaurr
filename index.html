@@ -867,8 +867,8 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const PACK_NAMES = { kb: 'Kuala Belait', tutong: 'Lumut and Tutong', jerudong: 'Jerudong', bandar: 'Bandar', temburong: 'Temburong' };
 // ---------- Miri in Malaysia, from the border at Sungai Tujoh to Emart Riam: roads, buildings and the border crossing (border-game.js). It is a download of its own, so a phone without it loads nothing of it ----------
 const EMARTR = [-35955, 28968], EMARTT = [-30624, 13935]; // on the shops' own car park lanes
-// NOT live yet: it waits for the owner's yes. MIRI_ON = true turns it on for everyone; until then only ?miri=on shows it, as if it were downloaded. ?miri=off leaves it out
-const MIRI_ON = false, miriAsk = new URLSearchParams(location.search).get('miri'), MIRI_SHOWN = miriAsk !== 'off' && (MIRI_ON || miriAsk === 'on' || miriAsk === 'ask'); if (MIRI_SHOWN) PACK_NAMES.miri = 'Miri, Malaysia';
+// live since 28 Dec 2026 on the owner's yes. MIRI_ON = false turns it off for everyone; ?miri=on shows it as if it were downloaded. ?miri=off leaves it out
+const MIRI_ON = true, miriAsk = new URLSearchParams(location.search).get('miri'), MIRI_SHOWN = miriAsk !== 'off' && (MIRI_ON || miriAsk === 'on' || miriAsk === 'ask'); if (MIRI_SHOWN) PACK_NAMES.miri = 'Miri, Malaysia';
 const areaOf = (x, y) => MIRI_SHOWN && x < -26790 ? 'miri' : x >= 75800 && y > -35700 ? 'temburong' : x < -4200 ? 'kb' : x < 11000 ? 'seria' : x < 50000 ? 'tutong' : x < 63000 ? 'jerudong' : 'bandar';
 const PK = { lost: new Set(), have: new Set(), ver: {}, info: {}, cache: 'bejaurr-packs-v1' };
 try { const saved = JSON.parse(localStorage.getItem('bejaurr.packs') || '{}'); for (const k in saved) if (PACK_NAMES[k]) { PK.have.add(k); PK.ver[k] = saved[k]; } } catch (_) {}
@@ -964,7 +964,7 @@ if (!R3 || !NEARB || !BEACH || !BEACH.on.length) BEACH = null; // the beaches us
 // ---------- Brunei's immigration posts (posts-game.js, posts/<post>.js): one switch for each post, on since the owner's yes of 26 December 2026 ----------
 // ?posts=off shows none, for comparing. Their buildings are drawn by places-game.js. Sungai Tujoh needs its new road.
 const POSTS_ON = { kl: true, sub: true, tujoh: true, ujong: true, labu: true, airport_t: true, serasa: true, muara: true, putat: true, wharf: true, anduki: true }, POSTS_PACK = { kl: 'jerudong', sub: 'bandar', tujoh: 'kb', ujong: 'temburong', labu: 'temburong', airport_t: 'bandar', serasa: 'bandar', muara: 'bandar', putat: 'bandar', wharf: 'kb', anduki: 'seria' };
-if (MIRI && R3 && ROADS3.miri) for (const k of ['icqs', 'mytoll', 'emartr', 'emartt']) { POSTS_ON[k] = true; POSTS_PACK[k] = 'miri'; } // Malaysia's border post, the toll plaza and the two Emarts: drawn the same way (tools/miri)
+if (MIRI && R3 && ROADS3.miri) for (const k of ['icqs', 'mytoll', 'emartr', 'emartt']) { POSTS_ON[k] = true; POSTS_PACK[k] = 'miri'; if (!PK.ok('kb')) POSTS_PACK.tujoh = 'miri'; } // the crossing needs Brunei's post too, also on a phone without Belait. Malaysia's border post, the toll plaza and the two Emarts: drawn the same way (tools/miri)
 let POSTS = null; // the posts, or null: then every line about them is passed over
 { const ask = (new URLSearchParams(location.search).get('posts') || '').split(','), on = Object.keys(POSTS_ON).filter(k => !ask.includes('off') && (POSTS_ON[k] || ask.includes(k) || ask.includes('all')) && PK.ok(POSTS_PACK[k]) && (k !== 'tujoh' || ROADS3.tujoh));
   if (on.length) { const js = loadJs;
@@ -3513,6 +3513,11 @@ const BOARD = {}; // where the red name board stands, for the stores that have a
 let route = null, routeDirty = true; document.body.classList.add('ingarage');
 // what's new: newest first; a dot shows on the front page until the latest one has been read
 const NEWS = [
+  { v: '2026-12-28e', date: '28 Dec 2026', title: 'Drive to Miri', items: [
+    'Cross the border at Sungai Tujoh and drive to Emart Riam. The game asks to download Miri first, less than 1 MB.',
+    'Two immigration stops: Brunei, then Malaysia. Stop beside the booth and get your passport stamped.',
+    'The toll is $3 Bejaurr money each way, so bring $6. Earn it in Quests.'
+  ] },
   { v: '2026-12-28d', date: '28 Dec 2026', title: 'Gentler roads', items: [
     'Main roads that climbed too steeply are gentler now, in all four districts. Real hills stay hills.',
     'No more grass across the road on hillsides, like at Jalan Residency and Jalan Kota Batu.'
