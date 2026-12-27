@@ -1,0 +1,24 @@
+// node drive.mjs <qs> '<json [[from,to],...]>'
+import pw from '/opt/node22/lib/node_modules/playwright/index.js';import fs from 'fs';
+const [,,qs,js]=process.argv,jobs=JSON.parse(js);
+const b=await pw.chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
+const p=await (await b.newContext({viewport:{width:200,height:120},serviceWorkers:'block'})).newPage();p.on('pageerror',e=>console.log('PAGEERR',e.message));
+await p.addInitScript(()=>{const r=performance.now.bind(performance);performance.now=()=>window.__sim===undefined?r():window.__sim;window.__real=r});
+await p.route(/^https?:\/\/(?!127)/,r=>{const u=r.request().url();const f=/three\.min\.js/.test(u)?'build/three.min.js':(u.match(/three@0\.128\.0\/(.*?)(\?|$)/)||[])[1];if(f&&fs.existsSync('/tmp/w/three/package/'+f))return r.fulfill({path:'/tmp/w/three/package/'+f,contentType:'text/javascript',headers:{'access-control-allow-origin':'*'}});return r.abort();});
+await p.route(/index\.html/,async r=>{const f=await r.fetch();let t=await f.text();const i=t.lastIndexOf('})();\n</script>');t=t.slice(0,i)+';window.__T={navReplan,aroutes,tripCheck,findGo,navPlan,apFind,NAV,nearest,segs,S,PLACES,AP,driveTo,setAuto,physics,updateTraffic,navUpdate,traffic,route:()=>route,R3:()=>R3,boxes,acc:""};{const a0=accident;accident=(v,w)=>{window.__T.acc+=w+" v"+Math.round(v)+" at "+Math.round(S.x)+","+Math.round(S.y)+"; ";a0(v,w)};const h0=hit;hit=(v,w)=>{window.__T.hit=(window.__T.hit||"")+(w||"something")+" at "+Math.round(S.x)+","+Math.round(S.y)+"; ";h0(v,w)}}'+t.slice(i);await r.fulfill({response:f,body:t});});
+await p.goto(`http://127.0.0.1:${process.env.PORT}/index.html?packs=all&muted=1&weather=clear&time=day&car=sedan&drive=1&graphics=fast&${qs}`,{waitUntil:'load',timeout:90000});
+await p.waitForFunction(()=>window.__T&&!document.body.classList.contains('ingarage'),null,{timeout:150000,polling:500});await p.waitForTimeout(2000);
+await p.evaluate(q=>{window.__quick=q},process.env.QUICK!=='0');await p.evaluate(()=>{window.requestAnimationFrame=()=>0});await p.waitForTimeout(500);
+
+
+const areas=JSON.parse(fs.readFileSync('/tmp/w/areas.json'));
+const r=await p.evaluate(([areas,part])=>{const T=window.__T,{S,PLACES,NAV}=T,R=T.R3(),o=[];let sd=99+part*7;const rnd=()=>(sd=sd*16807%2147483647)/2147483647;if(S.auto)T.setAuto(false,true);
+ const at=(x,y,flip)=>{const n=T.nearest(T.segs,x,y,60);if(!n)return null;S.x=n.px;S.y=n.py;S.h=Math.atan2(n.s.by-n.s.ay,n.s.bx-n.s.ax)+(flip?Math.PI:0);S.v=0;if(R){R.me=null;R.track(S)}return n};
+ const go=(x,y,f,name,tx,ty)=>{const n=at(x,y,f);if(!n)return ['noroad',''];T.findGo({name,x:tx,y:ty});if(NAV.pts.length>1){const P=NAV.pts,L=P[P.length-2];return ['ok',Math.round(Math.hypot(L[0]-tx,L[1]-ty))]}const w=R&&R.me&&R.N.ways.get(R.me.way);return ['none',n.s.name+' '+Math.round(S.x)+','+Math.round(S.y)+(w?' '+w.cls+(w.priv?' PRIVATE':'')+(w.dir?' oneway':''):' (not on a new road)')]};
+ const starts=[['Bandar',69268,-31500],['Gadong',66450,-33367],['Lambak',72660,-41114],['Muara',82850,-46720],['Mentiri',78703,-40442],['Seria',2000,-900],['Tutong',37750,-22250],['Bangar',83700,-11430],['Kota Batu',72500,-32300],['default',116,-760]];
+ const T0=window.__real();let n=0;const C={ok:0,none:0,noroad:0},B={},far={};
+ const add=(k,q)=>{n++;C[q[0]]++;if(q[0]!=='ok')(B[k]=B[k]||[]).push(q[1]);else if(q[1]>120)far[k.replace(/ from .*/,'')]=q[1]};
+ if(part===0){for(const [k,x,y] of starts)for(const f of[0,1]){add('TJ from '+k,go(x,y,f,'STKRJ Tanah Jambu',74401,-43122));add('TJ back to '+k,go(74401,-43122,f,k,x,y))}
+  const g=[];if(!g.length){for(const r of T.aroutes)for(let i=0;i<r.pts.length-1;i+=6)g.push({ax:(r.pts[i][0]+r.pts[i+1][0])/2,ay:(r.pts[i][1]+r.pts[i+1][1])/2});if(R)for(const w of R.N.ways.values()){const p=w.nodes.map(k=>Array.isArray(k)?k:(R.N.nodes.get?R.N.nodes.get(k):R.N.nodes[k])).filter(Boolean).map(k=>Array.isArray(k)?k:[k.x,k.y]);if(p&&p.length>1){const k=Math.floor(p.length/2);g.push({ax:p[k][0],ay:p[k][1]})}}}o.push("roads to pick from "+g.length);while(window.__real()-T0<45000){const q=g[Math.floor(rnd()*g.length)];const s=go(q.ax,q.ay,rnd()<.5,'STKRJ Tanah Jambu',74401,-43122);add('TJ random',s)}}
+ else for(const [i,[nm,x,y]] of areas.entries()){if(i%3!==part-1)continue;for(const j of[0,1]){const s=starts[Math.floor(rnd()*starts.length)];add(nm+' in from '+s[0],go(s[1],s[2],j,nm,x,y));add(nm+' OUT',go(x,y,j,s[0],s[1],s[2]))}if(window.__real()-T0>70000){o.push('stopped at '+i);break}}
+ o.push('roads3 '+!!R+' trips '+n+' '+JSON.stringify(C)+' ms '+Math.round(window.__real()-T0));for(const k in B)o.push('NONE '+k+' x'+B[k].length+': '+[...new Set(B[k])].slice(0,25).join(' | '));o.push('ends far: '+JSON.stringify(far));return o},[areas,+process.env.PART]).catch(e=>['FAIL '+e.message.slice(0,300)]);console.log(r.join('\n'));await b.close();
