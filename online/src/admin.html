@@ -93,7 +93,7 @@ code{font-family:ui-monospace,monospace;font-size:.92em;background:var(--field);
 <div id="test" hidden><div class="w">Test numbers, not real players. Tap anything: the live game doesn't change.</div></div>
 <header><div class="w"><div class="sign">
   <h1><span>Bejaurr control room</span><span id="up" role="status">Checking</span></h1>
-  <div id="live" hidden><div class="big"><b id="on">0</b><span id="onT">driving online now</span></div><p id="where"></p></div>
+  <div id="live" hidden><div class="big"><b id="on">0</b><span id="onT">driving online now</span></div><p id="where"></p><div class="big" style="margin-top:14px"><b id="pl">0</b><span>playing now, alone or online</span></div><p>Everyone with the game open in the last 5 minutes or so</p></div>
 </div></div></header>
 
 <div id="door" hidden>
@@ -165,6 +165,7 @@ function draw() {
   const good = D.up.rooms && D.up.accounts, o = D.online || { n: 0, areas: {} };
   $('up').textContent = good ? 'Online play is up' : 'Online play is down'; $('up').className = good ? '' : 'bad';
   $('on').textContent = D.online ? num(o.n) : '–'; $('onT').textContent = 'driving online now';
+  $('pl').textContent = num(D.playing);
   $('where').textContent = Object.entries(o.areas).sort((a, b) => b[1] - a[1]).map(([k, n]) => (D.areas[k] || k) + ' ' + n).join(' · ') || (D.online ? 'Nobody online at the moment' : 'The rooms aren\'t answering');
   // switches
   const cA = new Set(D.closed.areas), cT = new Set(D.closed.trips), T = Object.entries(D.trips), through = a => T.filter(([, t]) => t[1].includes(a));

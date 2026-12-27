@@ -776,8 +776,11 @@ window.BEJ_ADM = (() => {
   // a phone short of memory closes the page without a word: a mark that is still there next time shows that it did
   const mark = () => put('bejaurr.open', document.hidden ? null : 1);
   if (BASE) { if (get('bejaurr.open')) A.err('The game closed by itself while open, maybe out of memory'); mark(); document.addEventListener('visibilitychange', mark); addEventListener('pagehide', () => put('bejaurr.open', null)); addEventListener('pageshow', mark);
-    const today = bn(Date.now()).slice(0, 10), first = get('bejaurr.day') !== today; askT = Date.now(); post('/hello', { first: first ? 1 : 0 }).then(c => { if (c && first) put('bejaurr.day', today); take(c); }).catch(() => {});
-    const again = () => { if (document.hidden || Date.now() - askT < 290000) return; askT = Date.now(); fetch(BASE + '/config').then(r => r.ok ? r.json() : null).then(take).catch(() => {}); };
+    const today = bn(Date.now()).slice(0, 10), first = get('bejaurr.day') !== today;
+    // a random mark for this visit, so the admin page can say how many are playing now. It says nothing about the phone or the player, and goes when the tab closes
+    let sit = ''; try { sit = sessionStorage.getItem('bejaurr.sit') || ''; } catch (_) {} if (!/^[a-z0-9]{8}$/.test(sit)) { sit = [...crypto.getRandomValues(new Uint8Array(8))].map(x => (x % 36).toString(36)).join(''); try { sessionStorage.setItem('bejaurr.sit', sit); } catch (_) {} }
+    askT = Date.now(); post('/hello', { first: first ? 1 : 0, sit }).then(c => { if (c && first) put('bejaurr.day', today); take(c); }).catch(() => {});
+    const again = () => { if (document.hidden || Date.now() - askT < 290000) return; askT = Date.now(); fetch(BASE + '/config?sit=' + sit).then(r => r.ok ? r.json() : null).then(take).catch(() => {}); };
     setInterval(again, 60000); document.addEventListener('visibilitychange', again); }
   return A; })();
 </script>

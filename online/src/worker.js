@@ -15,19 +15,25 @@ const json = (req, env, o, s = 200) => new Response(JSON.stringify(o), { status:
 
 // closed areas, closed trips and the notice, kept for half a minute so that games asking don't each wake the store
 let cfg = null, cfgT = 0, asks = 0;
+// who is playing now: a random mark for each visit, passed on with the next call to the store, or within 20 seconds
+let sits = new Set(), sitWait = false; const sitOf = v => typeof v === 'string' && /^[a-z0-9]{8}$/.test(v) ? v : 'x' + Math.random().toString(36).slice(2, 9).padEnd(7, '0'); // a game from before this sends none
+const sitTake = () => { const L = [...sits]; sits = new Set(); return L; };
 // the game's own counts come as plain text, so the phone needn't ask permission first (that would count as a second request)
-async function gameCounts(req, env, path) {
+async function gameCounts(req, env, path, u, ctx) {
   const o = req.headers.get('Origin') || ''; if (env.DEV !== '1' && !ORIGINS.includes(o)) return json(req, env, { error: 'not allowed' }, 403);
   const n = asks; asks = 0; const adm = adminStub(env);
-  if (path === '/config') { if (!cfg || Date.now() - cfgT > 30000) { cfg = await adm.adminPoll(n); cfgT = Date.now(); } else asks = n + 1; return json(req, env, cfg); }
+  if (path === '/config') { if (sits.size < 2000) sits.add(sitOf(u.searchParams.get('sit')));
+    if (!cfg || Date.now() - cfgT > 30000) { cfg = await adm.adminPoll(n, sitTake()); cfgT = Date.now(); }
+    else { asks = n + 1; if (!sitWait && ctx && ctx.waitUntil) { sitWait = true; ctx.waitUntil(new Promise(r => setTimeout(r, 20000)).then(() => { sitWait = false; const L = sitTake(); return L.length ? adm.adminSits(L) : null; }).catch(() => { sitWait = false; })); } }
+    return json(req, env, cfg); }
   const text = await req.text(); if (text.length > 700) return json(req, env, { error: 'too big' }, 413);
   let b; try { b = JSON.parse(text); } catch (_) { return json(req, env, { error: 'bad request' }, 400); } if (!b || typeof b !== 'object') return json(req, env, { error: 'bad request' }, 400);
-  if (path === '/hello') { cfg = await adm.adminHello(b, n); cfgT = Date.now(); return json(req, env, cfg); }
+  if (path === '/hello') { sits.add(sitOf(b.sit)); cfg = await adm.adminHello(b, n, sitTake()); cfgT = Date.now(); return json(req, env, cfg); }
   asks = n; await adm.adminCount(b, phoneOf(req.headers.get('User-Agent'))); return json(req, env, { ok: true });
 }
 
 export default {
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     const u = new URL(req.url);
     if (req.method === 'OPTIONS') return new Response(null, { headers: cors(req, env) });
     if (u.pathname === '/ws') {
@@ -46,7 +52,7 @@ export default {
     }
     if (u.pathname === '/admin' || u.pathname.startsWith('/admin/')) { if (u.pathname === '/admin/set') cfg = null; return adminWeb(req, env, u, adminPage); }
     if (u.pathname.startsWith('/errors')) return errorsWeb(req, env, u.pathname);
-    if ((u.pathname === '/config' && req.method === 'GET') || ((u.pathname === '/hello' || u.pathname === '/count') && req.method === 'POST')) return gameCounts(req, env, u.pathname);
+    if ((u.pathname === '/config' && req.method === 'GET') || ((u.pathname === '/hello' || u.pathname === '/count') && req.method === 'POST')) return gameCounts(req, env, u.pathname, u, ctx);
     if (u.pathname.startsWith('/photo/') && req.method === 'POST') { const o = req.headers.get('Origin') || ''; if (env.DEV !== '1' && !ORIGINS.includes(o)) return json(req, env, { error: 'not allowed' }, 403); return photoWeb(req, env, u.pathname.slice(7), orderStub(env), u.searchParams.get('t') || '', (o, s) => json(req, env, o, s)); }
     if (u.pathname.startsWith('/order/') && req.method === 'POST') {
       const o = req.headers.get('Origin') || ''; if (env.DEV !== '1' && !ORIGINS.includes(o)) return json(req, env, { error: 'not allowed' }, 403);
@@ -78,8 +84,9 @@ export class Lobby extends DurableObject {
   async adminLive() { const now = Date.now(), areas = {}; let n = 0; for (const p of this.sql.exec('SELECT x, y FROM pres WHERE t > ?', now - 60000)) { const a = areaOf(p.x, p.y); areas[a] = (areas[a] || 0) + 1; n++; } return { online: { n, areas }, use: useOf(this.sql, now) }; }
   // the admin page's own counts and switches: only ever called on the lobby object named 'admin', which holds no players
   get adm() { return this.admS || (this.admS = new AdminStore(this.sql)); }
-  async adminHello(b, asks) { return this.adm.hello(b, asks); }
-  async adminPoll(asks) { return this.adm.poll(asks); }
+  async adminHello(b, asks, sits) { return this.adm.hello(b, asks, sits); }
+  async adminPoll(asks, sits) { return this.adm.poll(asks, sits); }
+  async adminSits(sits) { this.adm.sit(sits); }
   async adminCount(b, phone) { this.adm.count(b, phone); }
   async adminMayTry(who) { return this.adm.mayTry(who); }
   async adminPassed(who) { this.adm.passed(who); }

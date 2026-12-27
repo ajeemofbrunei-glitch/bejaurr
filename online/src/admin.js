@@ -43,6 +43,7 @@ export class AdminStore {
     sql.exec('CREATE TABLE IF NOT EXISTS adm_err (id TEXT PRIMARY KEY, msg TEXT, ver TEXT, phone TEXT, area TEXT, n INTEGER, first INTEGER, last INTEGER)');
     sql.exec('CREATE TABLE IF NOT EXISTS adm_kv (k TEXT PRIMARY KEY, v TEXT)');
     sql.exec('CREATE TABLE IF NOT EXISTS adm_try (who TEXT PRIMARY KEY, n INTEGER, t INTEGER)');
+    sql.exec('CREATE TABLE IF NOT EXISTS adm_sit (k TEXT PRIMARY KEY, t INTEGER)');
     addUse.table(sql); }
   // anyone can reach the counting addresses, so a flood is cut off each minute instead of filling the day's allowance
   busy(err) { const m = Math.floor(Date.now() / 60000); if (m !== this.min) { this.min = m; this.n = this.ne = 0; } return err ? ++this.ne > 30 : ++this.n > 240; }
@@ -52,10 +53,14 @@ export class AdminStore {
   // what every game asks for: closed areas, closed trips and the notice
   config() { const c = this.get('closed', { areas: [], trips: [] }), n = this.get('notice', null); return { areas: c.areas, trips: c.trips, mine: this.get('mine', false) === true, notice: n && (!n.until || n.until > Date.now()) ? { id: n.id, text: n.text, until: n.until || 0 } : null }; }
 
-  hello(b, asks) { addUse(this.sql, { req: 1 + asks, dob: 1 });
+  // who has the game open: each visit's random mark and when it last asked, wiped after 10 minutes. A game on the screen asks about every 5 minutes, alone or online
+  sit(L) { const now = Date.now(), m = Math.floor(now / 60000); if (m !== this.sitM) { this.sitM = m; this.sitN = 0; } if (!Array.isArray(L)) return;
+    for (const k of L) { if (++this.sitN > 1000) break; this.sql.exec('INSERT OR REPLACE INTO adm_sit VALUES (?, ?)', String(k).slice(0, 8), now); } this.sql.exec('DELETE FROM adm_sit WHERE t < ?', now - 600e3); }
+  playing() { return rows(this.sql, 'SELECT COUNT(*) AS n FROM adm_sit WHERE t > ?', Date.now() - 370e3)[0].n; }
+  hello(b, asks, sits) { addUse(this.sql, { req: 1 + asks, dob: 1 }); this.sit(sits);
     if (!this.busy()) { this.add('opens'); if (b && b.first === 1) { this.add('players'); this.tidy(); } }
     return this.config(); }
-  poll(asks) { addUse(this.sql, { req: 1 + asks, dob: 1 }); return this.config(); }
+  poll(asks, sits) { addUse(this.sql, { req: 1 + asks, dob: 1 }); this.sit(sits); return this.config(); }
   count(b, phone) { addUse(this.sql, { req: 1, dob: 1 });
     if (b && own(b, 'trip')) { if (this.busy()) return; const t = b.trip;
       const area = own(TRIPS, t) ? TRIPS[t][1][TRIPS[t][1].length - 1] : own(STORES, t) ? STORES[t][1] : t === 'free' && own(AREAS, b.area) ? b.area : null; if (!area) return;
@@ -75,7 +80,7 @@ export class AdminStore {
   data() { addUse(this.sql, { req: 1, dob: 3 }); const now = Date.now(), list = rows(this.sql, 'SELECT day, k, n FROM adm_n WHERE day >= ? ORDER BY day', bruneiDay(now - 29 * DAY)), days = {};
     for (let i = 29; i >= 0; i--) days[bruneiDay(now - i * DAY)] = { players: 0, opens: 0, drives: 0, errors: 0, trips: {}, areas: {} };
     for (const r of list) { const d = days[r.day]; if (!d) continue; const [a, b] = r.k.split(':'); if (b) { if (d[a + 's']) d[a + 's'][b] = r.n; } else d[a] = r.n; }
-    return { errLink: this.errKey(), days: Object.entries(days).map(([day, d]) => ({ day, ...d })), errors: rows(this.sql, 'SELECT * FROM adm_err ORDER BY last DESC LIMIT 50'), use: useOf(this.sql, now), closed: this.get('closed', { areas: [], trips: [] }), notice: this.config().notice }; }
+    return { errLink: this.errKey(), playing: this.playing(), days: Object.entries(days).map(([day, d]) => ({ day, ...d })), errors: rows(this.sql, 'SELECT * FROM adm_err ORDER BY last DESC LIMIT 50'), use: useOf(this.sql, now), closed: this.get('closed', { areas: [], trips: [] }), notice: this.config().notice }; }
   // a private link that shows the open errors and nothing else, so they can be read away from the admin page. Off until the owner makes one here; a new one, or turning it off, ends the old one
   errKey() { const k = this.get('errLink', ''); return typeof k === 'string' && /^[0-9a-f]{48}$/.test(k) ? k : ''; }
   errPage(key) { addUse(this.sql, { req: 1, dob: 1 }); const k = this.errKey(); if (!k || !same(k, String(key))) return null;
@@ -132,7 +137,7 @@ export async function adminWeb(req, env, u, page) {
   if (op === 'data') { const t0 = Date.now(), ok = p => p.then(v => v, () => null);
     const [d, live, acc, ord] = await Promise.all([adm.adminData(), ok(env.LOBBY.get(env.LOBBY.idFromName('lobby')).adminLive()), ok(env.ACCOUNTS.get(env.ACCOUNTS.idFromName('accounts')).who('').then(() => true)), ok(orders(env).orderData())]); // who('') looks nobody up: it only shows that the accounts answer
     const use = {}; for (const k in FREE) use[k] = Math.min(1, (d.use[k] + (live ? live.use[k] : 0) + (ord ? ord.use[k] : 0)) / FREE[k]); let pho = null; if (ord) { delete ord.use; pho = ord.photos; delete ord.photos; pho.key = typeof env.ANTHROPIC_API_KEY === 'string' && env.ANTHROPIC_API_KEY.length > 20; }
-    return out({ now: Date.now(), ms: Date.now() - t0, up: { rooms: !!live, accounts: !!acc }, online: live ? live.online : null, use, days: d.days, errors: d.errors, errLink: d.errLink, closed: d.closed, notice: d.notice, orders: ord, photos: pho, areas: AREAS, trips: TRIPS, stores: STORES }); }
+    return out({ now: Date.now(), ms: Date.now() - t0, up: { rooms: !!live, accounts: !!acc }, online: live ? live.online : null, playing: Math.max(d.playing, live ? live.online.n : 0), use, days: d.days, errors: d.errors, errLink: d.errLink, closed: d.closed, notice: d.notice, orders: ord, photos: pho, areas: AREAS, trips: TRIPS, stores: STORES }); }
   if (op === 'set') { const r = ['order', 'orders', 'pay', 'photos', 'photoCap', 'mine', 'mineLink', 'contact'].includes(b.op) ? await orders(env).orderSet(b) : await adm.adminSet(b); if (b.op === 'mine' && !r.error) await adm.adminSet(b); return out(r, r.error ? 400 : 200); }
   return out({ error: 'not found' }, 404);
 }
