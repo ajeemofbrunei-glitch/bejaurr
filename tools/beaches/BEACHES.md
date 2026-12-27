@@ -37,6 +37,6 @@ The 42 access roads (3.6 km) are OpenStreetMap's own shapes, joined at its own p
 |---|---|
 | Switch off | Nothing of the beaches is loaded; same 15,395 roads and 61,444 solid boxes as before |
 | Switch on | 14 beaches, 42 roads, 179 more solid boxes; no page error, also with one area downloaded and with the older roads or plain buildings chosen |
-| Drives | At every beach: on auto from a road 450 to 1,500 m away, by hand into bays or onto the ground, out again and back on auto. No crash. One light touch at Telisai's stalls |
+| Drives | At every beach: on auto from a road 450 to 1,500 m away, by hand into bays or onto the ground, out again and back on auto. No crash. One light touch each in one of the runs at Telisai and on the way out of Berakas |
 | On a road | No building or stall stands on a road |
 | Weight | About 75,000 triangles for all beaches together; at five beaches the picture is within 6% of today's or lighter |
