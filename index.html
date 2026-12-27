@@ -135,15 +135,13 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 #garage .in{max-width:760px;width:100%;margin-top:auto}
 .pick{display:grid;gap:12px;position:relative}.side,.sh,#gtext,.nav{position:relative;z-index:1}
 .pv,.mapv{display:block;position:relative;border-radius:22px;height:40vh;min-height:220px}
-.pv{border:2px solid rgba(255,255,255,.22);box-shadow:0 0 0 200vmax rgba(5,20,31,.72),inset 0 -90px 60px -40px rgba(5,20,31,.85);z-index:0}
+.pv{border:2px solid rgba(255,255,255,.22);box-shadow:0 0 0 200vmax rgba(5,20,31,.8),inset 0 -80px 50px -40px rgba(5,20,31,.85);z-index:0}
 #garage[data-step="2"]{background:none}#garage[data-step="3"]{background:linear-gradient(180deg,rgba(5,20,31,.55),rgba(5,20,31,.86))}
 .pvTag{position:absolute;left:12px;top:12px;padding:5px 12px;border-radius:12px;background:rgba(5,20,31,.7);border:1px solid rgba(255,255,255,.2);font-size:13px;font-weight:700}
-.pvFoot{position:absolute;left:0;right:0;bottom:10px;text-align:center}.pvFoot b{display:block;font-size:20px;font-weight:800}.pvFoot i{display:block;font-style:normal;font-size:13px;opacity:.85}
-.pvFoot #cols{justify-content:center;margin:8px 8px 0;gap:6px}.pvFoot #cols button{width:32px;height:32px}
+.pvFoot{position:absolute;left:13px;right:13px;bottom:10px;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px}.pvFoot b{font-size:18px;line-height:1.25;font-weight:800}.pvFoot i{font-style:normal;font-size:12.5px;opacity:.88}.pvFoot #pvCols{width:100%}
+.pvFoot #cols{margin:7px 0 0;gap:6px}.pvFoot #cols button{flex-basis:32px}
 .plRow{display:flex;gap:10px;align-items:center;margin-bottom:10px}.plRow input{flex:1;min-width:0;padding:11px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.35);color:#fff;font:inherit;font-size:17px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}.plPrev{flex:none;min-width:116px;padding:6px 12px;border-radius:6px;background:#0b0b0d;border:2px solid #e8e8e8;color:#f4f4f4;font-weight:800;font-size:20px;letter-spacing:.06em;text-align:center;white-space:pre}.plPrev.empty{opacity:.35}
 .side .lh{font-size:12px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;opacity:.7;margin:2px 2px 6px}
-#garage[data-step="2"] #cars{flex-direction:column;overflow:visible}#garage[data-step="2"] #cars button{width:100%;display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:center}
-#cars .sw{grid-row:1/4;width:30px;height:30px;border-radius:50%;border:2px solid rgba(255,255,255,.5)}
 .mapv{background:#0d2433;border:2px solid rgba(255,255,255,.18);overflow:hidden}.mapv canvas{width:100%;height:100%;display:block}
 .mapCap{position:absolute;left:12px;right:12px;bottom:10px;padding:8px 12px;border-radius:14px;background:rgba(5,20,31,.78)}.mapCap b{display:block;font-size:16px}.mapCap i{display:block;font-style:normal;font-size:13px;opacity:.85}
 .mapKey{position:absolute;right:12px;top:10px;font-size:12px;padding:4px 10px;border-radius:10px;background:rgba(5,20,31,.7);display:flex;gap:6px;align-items:center}.mapKey span{width:10px;height:10px;border-radius:50%;display:inline-block}.kA{background:#2fd27c}.kB{background:#ff5a4e}
@@ -151,20 +149,40 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 #garage h1{font-size:clamp(36px,8vw,56px);line-height:1.02;margin:0 0 6px;font-weight:800}
 #garage h1 em{font-style:normal;color:var(--acc)}
 #garage p{margin:0 0 12px;font-size:16px;opacity:.92}
-#cars{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
-#cars button{flex:none;scroll-snap-align:start;width:148px;text-align:start;border-radius:14px;padding:10px 12px;background:rgba(255,255,255,.08);border:2px solid transparent}
-#cars button[aria-pressed=true]{border-color:var(--acc);background:rgba(255,184,28,.14)}
-#cars b{display:block;font-size:18px;line-height:1.1}
-#cars i{display:block;font-style:normal;font-size:13px;opacity:.8}
-#cars span{display:block;font-size:13px;margin-top:4px}
-#cols{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 10px}
+#cols{display:flex;gap:7px;margin:4px 2px 8px}
+/* My garage: the page always fits the screen. The car stands in its frame, its things are beside or under it, and only the inside of a tab scrolls */
+#garage[data-step="2"]{padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));overflow:hidden;align-items:center}
+#garage[data-step="2"] .in{margin:0 auto;height:100%;max-height:1000px}#garage[data-step="2"] .in>small{display:none}
+#garage[data-step="2"] #st2{height:100%;display:grid;gap:8px;grid-template:"h" auto "p" minmax(120px,36%) "s" minmax(0,1fr) "n" auto/minmax(0,1fr)}
+#st2 .pv{grid-area:p;height:auto;min-height:0;position:relative}#st2 .nav{grid-area:n;margin:0}.gHead{grid-area:h;position:relative;z-index:1;display:flex;align-items:baseline;justify-content:space-between;gap:10px}#garage .gHead h2{margin:0;font-size:22px;line-height:1.2;font-weight:800;white-space:nowrap}.gHead .stepno{white-space:nowrap;font-size:12px;letter-spacing:.04em}
+.gSide{grid-area:s;position:relative;z-index:1;min-height:0;display:flex}#gMine,#gPick{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}#st2[data-view=add] #gMine,#st2[data-view=mine] #gPick{display:none}
+@media (min-aspect-ratio:1/1){#garage[data-step="2"] .in{max-height:720px}#garage[data-step="2"] #st2{gap:8px 14px;grid-template:"h s" auto "p s" minmax(0,1fr) "n s" auto/minmax(0,1.05fr) minmax(0,1fr)}}
+.pv .pvTag{max-width:calc(100% - 140px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}@media (max-aspect-ratio:1/1) and (max-height:720px){#garage[data-step="2"] #st2{grid-template-rows:auto minmax(110px,32%) minmax(0,1fr) auto}}
+.gBuy{display:flex;align-items:center;gap:8px}.gBuy>span{flex:1;min-width:0;font-size:13px;line-height:1.3;opacity:.95}.gBuy b{display:block;font-size:15px}.gBuy button{flex:none!important;min-height:44px!important;padding:0 13px!important;font-size:15px!important}
+.pvMap{position:absolute;right:10px;top:10px;font-size:11px;color:#fff;opacity:.75;text-decoration:none;text-shadow:0 1px 2px #000}#pvCols:empty{display:none}
+.gRow{flex:none;display:flex;gap:8px}#gStrip{flex:1;display:flex;gap:8px;overflow-x:auto;overscroll-behavior-x:contain;touch-action:pan-x;scrollbar-width:none}#gStrip::-webkit-scrollbar,.gX::-webkit-scrollbar{display:none}
+.gc{position:relative;flex:none;width:112px;border-radius:14px;border:2px solid transparent;background:rgba(255,255,255,.1);overflow:hidden}.gc[data-on]{border-color:var(--acc);background:rgba(255,184,28,.18)}.gc>button:first-child{display:block;width:100%;padding:3px 4px 6px;color:#fff;text-align:center;background:none}
+.gc canvas,#cars canvas{display:block;width:100%;aspect-ratio:192/109}.gc b,#cars b{display:block;font-size:14px;line-height:1.15;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gc i{display:block;font-style:normal;font-size:11.5px;line-height:1.25;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gc .gD{position:absolute;left:5px;top:5px;width:36px;height:24px;border-radius:6px;border:1px solid rgba(255,255,255,.55);background:url(assets/style/paints.jpg) 0 0/500% 300%;pointer-events:none}.gc .gOut{position:absolute;right:0;top:0;width:40px;height:40px;padding:0 5px 8px 0;display:grid;place-items:center;background:none;color:#fff}.gc .gOut span{width:22px;height:22px;border-radius:50%;background:rgba(5,20,31,.75);font-size:14px;line-height:22px;text-align:center}
+@media (max-width:379px){.gc{width:102px}#cars b{font-size:13px!important}#gKinds button,.gK button{padding:0 9px!important}#sy-plate canvas{width:104px!important;height:26px!important}}
+#gAdd{flex:none;width:74px;border-radius:14px;border:2px dashed rgba(255,255,255,.45);background:rgba(255,255,255,.06);color:#fff;font-size:13.5px;line-height:1.2;font-weight:700;padding:6px}#gAdd b{display:block;font-size:28px;line-height:1;color:var(--acc)}
+#gTabs{flex:none;display:flex;gap:4px;padding:3px;border-radius:14px;background:rgba(5,20,31,.55)}#gTabs button{flex:1;min-height:40px;border-radius:11px;background:none;color:#fff;font-size:15px;font-weight:700}#gTabs button[hidden]{display:none}#gTabs button[aria-selected=true]{background:rgba(255,255,255,.18);box-shadow:inset 0 -2px 0 var(--acc)}
+#gPane{flex:1;min-height:0;overflow-y:auto;overscroll-behavior-y:contain;touch-action:pan-y}#gPane>div,#gTruckT{display:none}#st2[data-tab=col] #gpCol,#st2[data-tab=plate] #gpPlate,#st2[data-tab=parts] #gpParts{display:block}#st2[data-truck] #gPane>div,#st2[data-truck] #gTabs{display:none!important}#st2[data-truck] #gTruckT{display:block;margin:8px 2px}
+#gAsk{flex:none;padding:10px 12px;border-radius:14px;background:#1f2937}#gAsk[hidden],#gAsk:not([hidden])~#gTabs,#gAsk:not([hidden])~#gPane{display:none}#gAsk p{margin:0 0 9px;font-size:15px;line-height:1.35}#gAsk div{display:flex;gap:8px}#gAsk button{flex:1;min-height:44px;border-radius:12px;background:rgba(255,255,255,.15);color:#fff;font-weight:700}#gAsk #gAskY{background:#b4372b}
+.gX{display:flex;gap:8px;overflow-x:auto;overscroll-behavior-x:contain;touch-action:pan-x pan-y;scrollbar-width:none;padding-bottom:2px}.gX>button{flex:none;width:96px}
+#gKinds,.gK{flex:none;display:flex;gap:6px;overflow-x:auto;touch-action:pan-x pan-y;scrollbar-width:none}#gKinds::-webkit-scrollbar,.gK::-webkit-scrollbar{display:none}#gKinds button,.gK button{flex:1 0 auto;min-height:38px;padding:0 11px;border-radius:19px;background:rgba(255,255,255,.12);color:#fff;font-size:14px;font-weight:700}#gKinds button[aria-pressed=true],.gK button[aria-pressed=true]{background:#fff;color:#14212b}
+#cars{flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;align-content:start}#cars button{position:relative;padding:4px 5px 8px;border-radius:14px;border:2px solid transparent;background:rgba(255,255,255,.1);color:#fff;text-align:center}#cars button[aria-pressed=true]{border-color:var(--acc);background:rgba(255,184,28,.18)}
+#cars b{white-space:normal;overflow-wrap:anywhere;font-size:13.5px}#cars i{display:block;font-style:normal;font-size:12px;line-height:1.25;opacity:.85}#mnCar,#mnEdit{grid-column:1/-1}#mnCar .sw{display:inline-block;width:26px;height:26px;border-radius:50%}
+#st2 .nav button{flex:1 1 auto;min-width:0;padding:0 14px;height:52px;font-size:18px;white-space:nowrap}#st2 .gSec,#st2.gGo #next2{flex:0 1 auto;border-radius:16px;background:rgba(255,255,255,.16);color:#fff;font-weight:700;box-shadow:none}#st2.gGo #next2{font-size:16px}
+#st2[data-view=mine] #gBack,#st2[data-view=mine] #gTake,#st2[data-view=add]:not(.gFirst) #next2,#st2.gFirst #gBack,#st2.gFirst #gTake,#st2:not(.gGo) #gDrive,#st2[data-view=add] #gDrive{display:none}
+@media (min-width:900px) and (min-height:700px){.gX{flex-wrap:wrap}}
 
 #routes{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;margin-bottom:12px}
 #routes button{flex:none;scroll-snap-align:start;width:170px;text-align:start;border-radius:14px;padding:9px 12px;background:rgba(255,255,255,.08);border:2px solid transparent}
 #routes button[aria-pressed=true]{border-color:var(--acc);background:rgba(255,184,28,.14)}
 #routes button:disabled{opacity:.45}
 #routes b{display:block;font-size:16px;line-height:1.15}#routes i{display:block;font-style:normal;font-size:12px;opacity:.8;margin-top:3px}
-#cols button{width:40px;height:40px;border-radius:50%;border:3px solid rgba(255,255,255,.35)}
+#cols button{flex:0 1 40px;aspect-ratio:1;border-radius:50%;border:3px solid rgba(255,255,255,.35)}
 #cols button[aria-pressed=true]{border-color:var(--acc);transform:scale(1.08)}
 #go{background:var(--acc);color:#1d1400;font-weight:800;font-size:20px;height:56px;padding:0 28px;border-radius:16px;box-shadow:0 6px 24px rgba(255,184,28,.35)}
 #go:disabled{opacity:.6}
@@ -399,7 +417,7 @@ body.ingarage .hud,body.ingarage #lp,body.ingarage #lookB,body.ingarage #rtbCard
   <div id="cruiseBox" class="glass"><div><span>Cruise speed</span><b id="cruV">80 km/h</b></div><input id="cruR" type="range" min="20" max="200" step="5" value="80" aria-label="Cruise speed"><button id="bCru" aria-pressed="false">Cruise</button><div id="cru" hidden></div></div>
 </div>
 <div id="sheet" class="glass" role="menu">
-  <button id="bCar">Change car</button>
+  <button id="bCar">My garage</button>
   <button id="bTime">Time: <b>Day</b></button>
   <button id="bWx">Weather: <b>Clear</b></button>
   <button id="bSnd">Sound: <b>On</b></button>
@@ -445,7 +463,7 @@ body.ingarage .hud,body.ingarage #lp,body.ingarage #lookB,body.ingarage #rtbCard
 <div id="flash"></div>
 <div id="acc" class="glass" role="alertdialog" aria-labelledby="accH"><h2 id="accH">Accident</h2><p id="accT"></p><button id="accFix">Recover</button><button id="accGo">Keep driving</button></div>
 <div id="glost" role="alertdialog" aria-modal="true" aria-labelledby="glostH"><div class="card glass"><h2 id="glostH">Bringing the picture back…</h2><p id="glostT"></p><button id="glostGo" hidden>Reload and carry on</button></div></div>
-<div id="pause" role="dialog" aria-modal="true" aria-labelledby="pauseH"><div class="card glass"><h2 id="pauseH">Paused</h2><button id="pResume">Keep driving</button><button id="pCar">Change car</button><button id="pTrial">Time trial</button></div></div>
+<div id="pause" role="dialog" aria-modal="true" aria-labelledby="pauseH"><div class="card glass"><h2 id="pauseH">Paused</h2><button id="pResume">Keep driving</button><button id="pCar">My garage</button><button id="pTrial">Time trial</button></div></div>
 <div id="wheel" role="dialog" aria-modal="true"><div class="card glass"><p id="wheelT">Connect your wheel or gamepad and press any button on it.</p><button id="wheelN">Next</button><button id="wheelX">Cancel</button></div></div>
 <div class="hud pad" id="rp">
   <div class="pcol"><button id="hb" data-k="hand" class="ped hbk" aria-label="Handbrake"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M9.5 17V7h3.2a3 3 0 0 1 0 6H9.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg></button><button id="brk" data-k="brake" class="ped brk" aria-label="Brake and reverse"><i>BRAKE</i></button></div>
@@ -463,15 +481,22 @@ body.ingarage .hud,body.ingarage #lp,body.ingarage #lookB,body.ingarage #rtbCard
       <div id="noteB" role="status" hidden><b>Notice</b><span id="noteT"></span></div>
       <button id="newsB" class="newsB" type="button"><i id="newsDot" hidden></i><span><b>What's new</b><em id="newsLine"></em></span><span aria-hidden="true">&#8250;</span></button></div>
     </div>
-    <div class="step" id="st2">
-    <div class="sh"><span class="stepno">Step 1 of 2</span><h2>Choose your car</h2></div>
-    <p id="gtext">Pick a car and a road, then drive real Brunei roads from Kuala Belait through Seria, Tutong and Jerudong to Bandar, laid out from OpenStreetMap data. Brunei drives on the left.</p>
-    <div class="pick"><div class="pv" id="pv"><span class="pvTag" id="pvTag"></span><div class="pvFoot"><b id="pvName"></b><i id="pvSpec"></i><div id="cols" role="group" aria-label="Colour"></div></div></div>
-    <div class="side"><div class="lh">Number plate</div><label class="plRow"><input id="plIn" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="e.g. BJR 1"><span class="plPrev" id="plPrev">BJR 1</span></label><div class="lh">Cars</div><div id="cars" role="group" aria-label="Car"></div></div></div>
-    <div class="nav"><button id="next2" class="big">Next: choose a road</button></div>
+    <div class="step" id="st2" data-view="mine" data-tab="col">
+    <div class="gHead"><h2 id="gT">My garage</h2><span class="stepno" id="gStep">Step 1 of 2</span></div>
+    <div class="pv" id="pv"><span class="pvTag" id="pvTag"></span><a class="pvMap" href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a><div class="pvFoot"><b id="pvName"></b><i id="pvSpec"></i><div id="pvCols"></div></div></div>
+    <div class="gSide">
+      <div id="gMine"><div class="gRow"><button id="gAdd" type="button"><b aria-hidden="true">+</b>Add a car</button><div id="gStrip" role="group" aria-label="My cars"></div></div>
+        <div id="gAsk" role="alertdialog" aria-labelledby="gAskT" hidden><p id="gAskT"></p><div><button id="gAskN" type="button">Keep it</button><button id="gAskY" type="button">Take it out</button></div></div>
+        <div id="gTabs" role="tablist"><button role="tab" data-tab="col" id="gtCol" aria-controls="gpCol">Colour</button><button role="tab" data-tab="plate" id="gtPlate" aria-controls="gpPlate">Plate</button><button role="tab" data-tab="parts" id="gtParts" aria-controls="gpParts" hidden>Parts</button></div>
+        <div id="gPane"><div id="gpCol" role="tabpanel" aria-labelledby="gtCol"><div id="cols" role="group" aria-label="Colour"></div></div>
+          <div id="gpPlate" role="tabpanel" aria-labelledby="gtPlate"><label class="plRow"><input id="plIn" aria-label="Number plate" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="e.g. BJR 1"><span class="plPrev" id="plPrev">BJR 1</span></label></div>
+          <div id="gpParts" role="tabpanel" aria-labelledby="gtParts"></div><p id="gTruckT" hidden>The delivery truck keeps its own paint. Tap one of your cars to change how it looks.</p></div></div>
+      <div id="gPick"><div id="gKinds" role="group" aria-label="Kind of car"></div><div id="cars" role="group" aria-label="Cars"></div></div>
+    </div>
+    <div class="nav"><button id="gBack" type="button" class="gSec">&#8249; Back</button><button id="gTake" type="button" class="big">Add to my garage</button><button id="next2" class="big">Next: choose a road</button><button id="gDrive" type="button" class="big">Back to driving</button></div>
     </div>
     <div class="step" id="st3">
-    <div class="sh"><button id="back3" class="back" aria-label="Back to cars">&#8249;</button><span class="stepno">Step 2 of 2</span><h2 id="routesH">Choose your road</h2></div>
+    <div class="sh"><button id="back3" class="back" aria-label="Back to my garage">&#8249;</button><span class="stepno">Step 2 of 2</span><h2 id="routesH">Choose your road</h2></div>
     <div class="pick"><div class="mapv" id="mapv"><canvas id="rmap" width="600" height="600"></canvas><div class="mapCap"><b id="rmName"></b><i id="rmSub"></i></div><div class="mapKey"><span class="kA"></span>Start <span class="kB"></span>Finish</div></div>
     <div class="side"><button id="frontFind" type="button" class="findB">&#128269; Find a place and drive there</button><div id="routes" role="group" aria-labelledby="routesH"></div><button id="pkMgr" type="button" class="pkMgr">&#8615; Downloads</button>
     <div id="onl"><label><input type="checkbox" id="onlOn"> Drive with anyone online</label>
@@ -612,6 +637,7 @@ window.BEJ_FILES = /*files*/
 "assets/strada/asphalt_r.jpg":"f7426bcb17f6",
 "assets/strada/paint_n.jpg":"f01170e6c5a4",
 "assets/strada/paint_r.jpg":"6e253280e032",
+"assets/style/cars.webp":"3b6d07eac8ac",
 "assets/style/great-vibes.woff2":"80702a61a2f7",
 "assets/style/mods.jpg":"b251b402b416",
 "assets/style/paints.jpg":"d7d787b951cb",
@@ -731,8 +757,8 @@ window.BEJ_FILES = /*files*/
 "mine-pay.js":"88b8f10e2bf8",
 "mine-reader.js":"7b7c16c9195c",
 "mine-words.js":"53c2cf3c5f74",
-"mine.js":"5cbced3d27f5",
-"mods.js":"16f4637434ab",
+"mine.js":"55a3376d0581",
+"mods.js":"44727bb48bfe",
 "places-bandar.js":"8d3c80b128af",
 "places-coast.js":"206a6c284170",
 "places-depot.js":"19b639c1ad96",
@@ -785,12 +811,12 @@ window.BEJ_FILES = /*files*/
 "posts/tujoh.js":"27109b9c0725",
 "posts/ujong.js":"0d2a80994de4",
 "posts/wharf.js":"db56052d0a13",
-"quests-game.js":"3edfbb793347",
-"rewards.js":"2b009da7caa6",
+"quests-game.js":"41a79f9a5225",
+"rewards.js":"a55c418de8cd",
 "road-engine.js":"b82eda52d349",
 "roads3-game.js":"da7be510db34",
 "stations-game.js":"12b2a9f4548e",
-"styles.js":"a7098e3e92f1",
+"styles.js":"530ec97ce373",
 "terrain.bin":"6515d36523fd",
 "terrain.json":"94817fbbc9ef",
 "terrain2.bin":"f56ef2177d7c",
@@ -2600,7 +2626,8 @@ function buildModelCar(k, col, hero) {
 // ---------- the player's car ----------
 const S = { lights: 0, tilt: false, x: 0, y: 0, h: 0, v: 0, steer: 0, cam: 0, car: 0, col: 0, time: 0, wx: 0, cruise: 0, trip: 0, tRun: 0, vmaxSeen: 0, snd: true, auto: false, hits: 0, dmg: 0, manual: false, gm: 1, wipe: 0, gfx: 0, gfxSet: false, paused: false };
 let player = null;
-const carNo = () => CARS[S.car].base !== undefined ? CARS[S.car].base : S.car; // a car made from a photo, or the delivery truck: saves and older versions of the game get the ordinary car it is built on
+const carNo = () => GAR.own ? GAR.own[0] : CARS[S.car].base !== undefined ? CARS[S.car].base : S.car; // GAR.own: the car being driven, while another one is only being looked at. base: a car made from a photo, or the delivery truck: saves and older versions of the game get the ordinary car it is built on
+const colNo = () => GAR.own ? GAR.own[1] : S.col;
 window.__me = () => ({ car: S.car, name: CARS[S.car].name, col: S.col, loaded: !CARS[S.car].extra || !!MODELS[S.car], paint: player ? window.__paintOf(player.grp) : null });
 const carFill = new THREE.PointLight(L(0xdfe6ff), 0, 11, 1.2); // soft light over your own car at night, so a dark car stays visible
 const headLight = new THREE.SpotLight(L(0xfff2d8), 0, 110, .55, .5, 1.2); headLight.intensity = 0; let carFillI = 0;
@@ -4705,23 +4732,107 @@ const backAfterReload = () => { let b = null; try { b = JSON.parse(sessionStorag
   if (b.lost) lightenGfx(); routeDirty = false; $('go').onclick(); if (b.find && b.find.name) PLACES.find = b.find; if (b.to && PLACES[b.to]) driveTo(b.to); if (b.auto) setAuto(true); togglePause(true); return true; }; // the pause card is up, so the first tap also starts the sound
 
 // ---------- keep the drive between visits ----------
-const saveNow = () => { try { localStorage.setItem('bejaurr.save', JSON.stringify({ x: S.x, y: S.y, h: S.h, cam: S.cam, car: carNo(), col: S.col, time: S.time, wx: S.wx, trip: S.trip, manual: S.manual, quick: S.quick, gfx: S.gfxSet ? S.gfx : -1, wipe: S.wipe, lights: S.lights | 0, sens: S.sens | 0, cool: S.coolSet ? +S.cool : -1, route: S.route })); } catch (_) {} };
+const saveNow = () => { try { localStorage.setItem('bejaurr.save', JSON.stringify({ x: S.x, y: S.y, h: S.h, cam: S.cam, car: carNo(), col: colNo(), time: S.time, wx: S.wx, trip: S.trip, manual: S.manual, quick: S.quick, gfx: S.gfxSet ? S.gfx : -1, wipe: S.wipe, lights: S.lights | 0, sens: S.sens | 0, cool: S.coolSet ? +S.cool : -1, route: S.route })); } catch (_) {} };
 setInterval(() => { if (running && !inGarage) saveNow(); }, 5000);
 addEventListener('pagehide', saveNow);
 
 // garage: car and colour choice
 const est0to100 = c => { let v = 0, t = 0; const cd = (.4 * c.acc - .25) / (c.vmax * c.vmax); while (v < 27.8 && t < 40) { v += (c.acc * (1 - .6 * v / c.vmax) - cd * v * v - .25) * .02; t += .02; } return t; };
-$('cars').innerHTML = CARS.map((c, i) => `<button data-car="${i}" aria-pressed="false"><span class="sw"></span><b>${c.name}</b><i>${c.sub}</i><span>Top ${Math.round(c.vmax * 3.6)} km/h · 0–100 in ${est0to100(c).toFixed(1)} s</span></button>`).join('');
 $('cols').innerHTML = PAINT.map((c, i) => `<button data-col="${i}" aria-pressed="false" aria-label="${PAINT_NAMES[i]}" style="background:#${c.toString(16).padStart(6, '0')}"></button>`).join('');
-$('cars').addEventListener('click', e => { const b = e.target.closest('[data-car]'); if (b) { S.car = +b.dataset.car; setPlayerCar(); MP.carChanged(); } });
-{ const pi = $('plIn'), show = () => { const t = PLATE.t.trim(); $('plPrev').textContent = t || 'No plate'; $('plPrev').classList.toggle('empty', !t); };
-  pi.value = PLATE.t; show(); let pt = 0;
-  pi.addEventListener('input', () => { const v = cleanPlate(pi.value); if (v !== pi.value) pi.value = v; PLATE.t = v; try { localStorage.setItem('bejaurr.plate', v.trim()); } catch (_) {} show(); clearTimeout(pt); pt = setTimeout(() => { addPlates(player, PLATE.t); MP.carChanged(); }, 350); }); }
-$('cols').addEventListener('click', e => { const b = e.target.closest('[data-col]'); if (b) { S.col = +b.dataset.col; setPlayerCar(); MP.carChanged(); } });
-function refreshGarage() { const hex = '#' + PAINT[S.col].toString(16).padStart(6, '0'), c = CARS[S.car]; for (const b of document.querySelectorAll('[data-car]')) { b.setAttribute('aria-pressed', +b.dataset.car === S.car); const sw = b.querySelector('.sw'); if (sw) sw.style.background = +b.dataset.car === S.car ? hex : 'rgba(255,255,255,.12)'; }
-  if (c) { $('pvName').textContent = c.name + (c.mine ? '' : ' · ' + PAINT_NAMES[S.col]); $('pvSpec').textContent = 'Top ' + Math.round(c.vmax * 3.6) + ' km/h · 0–100 in ' + est0to100(c).toFixed(1) + ' s'; $('pvTag').textContent = c.sub; } for (const b of document.querySelectorAll('[data-col]')) b.setAttribute('aria-pressed', +b.dataset.col === S.col); }
+// ---------- My garage: the player's own cars, each with its own colour, plate, paint design and parts ----------
+// The car being driven is kept where it always was (bejaurr.save, bejaurr.plate, bejaurr.style, bejaurr.mods). The garage (bejaurr.garage) holds a copy of that for each car, and lays a car's copy there when it is picked,
+// so everything else in the game works as before and nothing is lost if this is ever taken out. What a player has bought is on the server (rewards.js) and doesn't depend on the garage.
+const GAR = (() => {
+  const KEY = 'bejaurr.garage', MAX = 12, LS = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (_) { return null; } }, put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} };
+  const KINDS = [['Everyday', ['Compact', 'Hatchback', 'Sedan', 'Wagon', 'MPV']], ['Sporty', ['Sports car', 'Coupe', "Stinger '96", "Phoenix '93"]], ['4x4', ['SUV', 'Pickup', 'Off-roader', 'Box 4x4']], ['Classic', ['Muscle Classic', "Cruiser '53", "Lowrider '64"]]];
+  const PIC = ['Compact', 'Hatchback', 'MPV', 'Pickup', 'Sedan', 'Sports car', 'Coupe', 'SUV', 'Off-roader', 'Wagon', "Stinger '96", "Phoenix '93", 'Muscle Classic', "Cruiser '53", "Lowrider '64", 'Box 4x4']; // the order in assets/style/cars.webp (tools/cars/cars-picture.js)
+  for (const c of CARS) if (!KINDS.some(([, l]) => l.includes(c.name))) KINDS[0][1].push(c.name); // a new car that nobody has sorted yet
+  const own = k => !!CARS[k] && !CARS[k].build && !CARS[k].mine, idx = n => CARS.findIndex((c, k) => c.name === n && own(k)), el = (tag, o, ...k) => { const e = Object.assign(document.createElement(tag), o); e.append(...k.filter(Boolean)); return e; };
+  let D = { v: 1, at: 0, n: 1, cars: [] }, ready = false, first = false, tried = null, kind = '', out = 0; // tried: while another car is only being looked at, the parts it had. out: the car that is asked about before it goes
+  const st = $('st2'), keep = () => put(KEY, D), cur = () => D.cars.find(c => c.i === D.at), text = (v, n) => typeof v === 'string' ? v.slice(0, n) : '';
+  // what the car in use wears. The shop's files (styles.js, mods.js) come later, or not at all, so without them it is read and written where they keep it
+  const style = () => { const Y = window.BEJ_STYLE, y = Y ? Y.now() : LS('bejaurr.style') || {}; return { skin: text(y.skin, 12), sp: text(y.plate, 12), no: text(y.no, 4) }; }, parts = n => { const M = window.BEJ_MODS, o = M ? M.on(n) : (LS('bejaurr.mods') || {}).on || {}, p = M ? o : Object.hasOwn(o, n) && o[n] || {}, q = {}; for (const k in p) if (typeof p[k] === 'string' && p[k]) q[k] = p[k].slice(0, 12); return q; };
+  const setStyle = s => { const o = { skin: s.skin || '', plate: s.sp || '', ...(s.no ? { no: s.no } : {}) }; if (window.BEJ_STYLE) window.BEJ_STYLE.put(o); else if (LS('bejaurr.style') || o.skin || o.plate) put('bejaurr.style', Object.assign({ have: [] }, LS('bejaurr.style'), o)); };
+  const setParts = (n, on) => { if (window.BEJ_MODS) return window.BEJ_MODS.put(n, on); const m = LS('bejaurr.mods') || {}; if (!m.on || typeof m.on !== 'object') m.on = {}; if (!m.on[n] && !Object.keys(on).length) return; m.on[n] = { ...on }; put('bejaurr.mods', m); };
+  const setPlate = t => { PLATE.t = t; try { localStorage.setItem('bejaurr.plate', t); } catch (_) {} plateBox(); }, truckOn = on => { try { on ? localStorage.setItem('bejaurr.truck', '1') : localStorage.removeItem('bejaurr.truck'); } catch (_) {} };
+  const look = n => ({ plate: PLATE.t.trim(), ...style(), on: parts(n) }), fresh = (n, o) => { const s = { i: D.n++, car: n, col: S.col, ...look(n), ...o }; D.cars.push(s); return s; };
+
+  // ---------- opening the game ----------
+  // a garage kept on this phone; or, for a player from before it, their car as it stands, and beside it any other car they have put parts on; or somebody new, who chooses a first car
+  function boot() { const g = LS(KEY), was = LS('bejaurr.save'); if (g && Array.isArray(g.cars)) { const seen = new Set();
+      for (const c of g.cars.slice(0, 40)) if (c && idx(c.car) >= 0 && Number.isInteger(c.i) && !seen.has(c.i)) { seen.add(c.i); const on = {}; for (const k in c.on || {}) if (typeof c.on[k] === 'string') on[k] = c.on[k].slice(0, 12); D.cars.push({ i: c.i, car: c.car, col: clamp(c.col | 0, 0, PAINT.length - 1), plate: cleanPlate(c.plate).trim(), skin: text(c.skin, 12), sp: text(c.sp, 12), no: text(c.no, 4), on }); }
+      D.n = Math.max(0, ...seen) + 1; D.at = seen.has(g.at) ? g.at : D.cars.length ? D.cars[0].i : 0; }
+    if (!D.cars.length) { const m = (LS('bejaurr.mods') || {}).on || {}, more = Object.keys(m).filter(n => idx(n) >= 0 && idx(n) !== S.car && Object.keys(parts(n)).length).slice(0, MAX - 1);
+      if (!was || !(was.trip > 0 || was.car || was.col || MODE.last || PLATE.t || LS('bejaurr.online') || more.length)) first = true; else { D.at = fresh(CARS[own(S.car) ? S.car : 0].name).i; for (const n of more) fresh(n); keep(); } }
+    ready = true; if (first) { kind = ''; view('add'); } }
+
+  // ---------- keeping the copy of the car in use up to date ----------
+  function sync() { if (!ready || first || tried || !own(S.car)) return; const n = CARS[S.car].name, s = cur(); if (!s || s.car !== n) return came(); const was = JSON.stringify(s); Object.assign(s, { col: S.col }, look(n)); if (JSON.stringify(s) !== was) keep(); }
+  // a car that came some other way: with a private code, or by an older version of the game. It gets its own place, unless the same one stands here already
+  function came() { const n = CARS[S.car].name, s = D.cars.find(c => c.car === n && c.col === S.col); if (s) { D.at = s.i; wear(s); setTimeout(setPlayerCar); } else D.at = fresh(n).i; keep(); }
+  function open(k, col) { if (tried) back(); sync(); if (!own(k)) k = 0; first = false; ready = true; S.car = k; S.col = col; const s = cur(); if (!s || s.car !== CARS[k].name || s.col !== col) came(); truckOn(false); setPlayerCar(); redraw(); }
+
+  // ---------- picking, adding, taking out ----------
+  function wear(s) { setStyle(s); setParts(s.car, s.on); setPlate(s.plate); }
+  const redraw = () => { if (window.BEJ_STYLE) window.BEJ_STYLE.draw(); if (window.BEJ_MODS) window.BEJ_MODS.draw(); draw(); }, park = () => { truckOn(false); if (window.BEJ_MINE && window.BEJ_MINE.park) window.BEJ_MINE.park(); };
+  function go(i) { const s = D.cars.find(c => c.i === i); if (!s) return; settle(); sync(); D.at = i; keep(); out = 0; park(); wear(s); S.car = idx(s.car); S.col = s.col; setPlayerCar(); redraw(); MP.carChanged(); saveNow(); }
+  async function truck() { const T = window.BEJ_TRUCK, W = window.BEJ_REWARDS; if (!W.truck) return toast('Do a paid delivery to every store to keep the truck. You have ' + W.stores.length + ' of ' + Object.keys(W.pay).length + '.', 4); if (tried) back(); settle(); sync(); if (await T.drive()) { if (window.BEJ_MINE && window.BEJ_MINE.park) window.BEJ_MINE.park(); truckOn(true); MP.carChanged(); view('mine'); } }
+  // looking at a car under Add a car: it stands in the picture, and nothing is kept yet
+  function look1(k) { if (CARS[k].mine) { if (tried) undo(); S.car = k; truckOn(false); setPlayerCar(); MP.carChanged(); view('mine'); return; } const n = CARS[k].name; settle(); if (!tried) { sync(); tried = { on: {}, k: S.car, own: first ? null : [carNo(), S.col] }; } if (!(n in tried.on)) { tried.on[n] = parts(n); if (D.cars.some(c => c.car === n)) setParts(n, {}); } S.car = k; setPlayerCar(); redraw(); }
+  const undo = but => { for (const n in tried.on) if (n !== but) setParts(n, tried.on[n]); const k = tried.k; tried = null; return k; };
+  function add() { if (!first && !tried) return; if (!first && D.cars.length >= MAX) return toast('Your garage is full. Take a car out first.', 4); const n = own(S.car) ? CARS[S.car].name : 'Compact'; if (tried) undo(n); const s = fresh(n); D.at = s.i; first = false; keep(); park(); setPlayerCar(); redraw(); MP.carChanged(); saveNow(); view('mine'); }
+  function back() { if (tried) { const k = undo(), s = cur(); if (s) { wear(s); S.col = s.col; } S.car = own(k) && s ? idx(s.car) : k; setPlayerCar(); redraw(); MP.carChanged(); } view('mine'); }
+  function drop(i) { const k = D.cars.findIndex(c => c.i === i), s = D.cars[k]; if (!s || D.cars.length < 2) return; if (i === D.at) go((D.cars[k + 1] || D.cars[k - 1]).i); D.cars = D.cars.filter(c => c.i !== i); if (!D.cars.some(c => c.car === s.car)) setParts(s.car, s.on); /* its parts are on it again when it is added again */ out = 0; keep(); draw(); }
+  const settle = () => { if (window.BEJ_STYLE) window.BEJ_STYLE.settle(); if (window.BEJ_MODS) window.BEJ_MODS.settle(); }; // what was only tried on comes off
+
+  // ---------- the small pictures ----------
+  let sheet = null; const W = 192, H = 109, load = () => { if (sheet) return sheet; const i = new Image(), f = 'assets/style/cars.webp', h = (window.BEJ_FILES || {})[f]; sheet = new Promise(ok => { i.onload = () => ok(i); i.onerror = () => { sheet = null; ok(null); }; }); i.src = f + (h ? '?h=' + h : ''); return sheet; };
+  // a design that covers the whole body gives the picture its own colours, tail to nose
+  const OVER = { senja: [0x8a2470, 0xf7a544], batik: [0x1f4f91, 0x2f66ab], simpur: [0x1b6a44, 0x2f8a58], rimba: [0x14532d, 0x2b8a4c], harimau: [0xef8a1f, 0xf9a93f], galaksi: [0x1a1250, 0x43247f], belukar: [0x55613a, 0x7d8555] }, tint = s => OVER[s.skin] || [PAINT[s.col], PAINT[s.col]];
+  function pic(n, [c0, c1]) { const c = el('canvas', { width: W, height: H }), q = PIC.indexOf(n); c.setAttribute('aria-hidden', 'true'); if (q < 0) return c;
+    load().then(i => { if (!i) return; const g = c.getContext('2d', { willReadFrequently: true }), x = q % 6 * W, y = Math.floor(q / 6) * H, half = i.naturalHeight / 2; g.drawImage(i, x, y + half, W, H, 0, 0, W, H); const m = g.getImageData(0, 0, W, H).data; g.clearRect(0, 0, W, H); g.drawImage(i, x, y, W, H, 0, 0, W, H); const d = g.getImageData(0, 0, W, H), p = d.data, u = c => [c >> 16, c >> 8 & 255, c & 255], t0 = u(c0), t1 = u(c1);
+      for (let j = 0; j < p.length; j += 4) { const a = m[j] / 255 * (m[j + 3] / 255); if (!a) continue; const w = clamp((j / 4 % W / W - .15) / .65, 0, 1); for (let k = 0; k < 3; k++) { const v = p[j + k] / 255; p[j + k] = p[j + k] * (1 - a) + a * Math.min(255, (t0[k] + (t1[k] - t0[k]) * w) * Math.min(1, v * 1.08) ** 1.6 + 46 * Math.max(0, v - .72) / .28); } } g.putImageData(d, 0, 0); }); return c; }
+  function truckPic() { const c = el('canvas', { width: W, height: H }), g = c.getContext('2d'); g.translate(-8, 16); g.scale(.75, .75); g.fillStyle = '#f3f3f0'; g.fillRect(48, 14, 126, 58); g.beginPath(); g.moveTo(178, 74); g.lineTo(178, 18); g.quadraticCurveTo(208, 20, 214, 34); g.lineTo(224, 54); g.lineTo(224, 74); g.fill(); g.fillStyle = '#c8141b'; for (let x = 48; x < 174; x += 14) g.fillRect(x, 68, 7, 4); g.fillStyle = '#1b2733'; g.beginPath(); g.moveTo(190, 36); g.lineTo(213, 36); g.lineTo(221, 54); g.lineTo(190, 54); g.fill(); g.fillStyle = '#111'; for (const x of [80, 200]) { g.beginPath(); g.arc(x, 78, 12, 0, 7); g.fill(); } return c; }
+
+  // ---------- the screen ----------
+  const PAINTS = ['stripes', 'songket', 'senja', 'batik', 'simpur', 'ombak', 'rimba', 'harimau', 'api', 'kilat', 'race', 'kotak', 'carbon', 'galaksi', 'belukar']; // PIC in styles.js
+  const seen = () => inGarage && $('garage').dataset.step === '2', isTruck = () => !!CARS[S.car].build && !!(window.BEJ_TRUCK && window.BEJ_TRUCK.on); let drawn = '';
+  function card(key, on, picture, name, sub, tap) { const b = el('button', { type: 'button', onclick: tap }, picture, el('b', { textContent: name }), el('i', { textContent: sub })), c = el('div', { className: 'gc' }, b); b.setAttribute('aria-pressed', String(on)); if (on) c.dataset.on = 1; c.dataset.key = key; return c; }
+  function draw() { if (!ready || !seen()) return; const T = window.BEJ_TRUCK, RW = window.BEJ_REWARDS, truckNow = isTruck(), mk = CARS.findIndex(c => c.mine), add = st.dataset.view === 'add';
+    st.classList.toggle('gFirst', first); st.classList.toggle('gGo', running); $('gT').textContent = first ? 'Choose your first car' : add ? 'Add a car' : 'My garage'; $('gStep').hidden = running || add && !first; $('next2').textContent = running ? 'Choose a road' : 'Next: choose a road'; $('gtParts').hidden = !window.BEJ_MODS; if (!window.BEJ_MODS && st.dataset.tab === 'parts') tab('col');
+    if (truckNow) st.dataset.truck = 1; else delete st.dataset.truck; const cols = $('cols'), home = add ? $('pvCols') : $('gpCol'); if (cols.parentElement !== home) home.prepend(cols);
+    if (add) return tiles(); const strip = $('gStrip'), what = JSON.stringify([D, truckNow, RW && RW.truck, mk, own(S.car)]); 
+    { const s = D.cars.find(c => c.i === out); $('gAsk').hidden = !s; if (s) $('gAskT').textContent = 'Take the ' + PAINT_NAMES[s.col].toLowerCase() + ' ' + s.car + ' out of your garage? Its colour and plate go with it. Parts and paint you bought stay yours.'; }
+    if (what === drawn && strip.firstChild) return; drawn = what; const left = strip.scrollLeft, had = strip.childElementCount; strip.textContent = '';
+    for (const s of D.cars) { const on = own(S.car) && s.i === D.at, c = card(s.i, on, pic(s.car, tint(s)), s.car, s.sp ? 'Jubli Emas ' + s.no : s.plate || PAINT_NAMES[s.col], () => on || go(s.i)), q = PAINTS.indexOf(s.skin); if (q >= 0) { const d = el('span', { className: 'gD', title: 'Paint design' }); d.style.backgroundPosition = q % 5 * 25 + '% ' + Math.floor(q / 5) * 50 + '%'; c.append(d); }
+      if (on && D.cars.length > 1) { const x = el('button', { type: 'button', className: 'gOut', onclick: () => { out = s.i; drawn = ''; draw(); $('gAskN').focus({ preventScroll: true }); } }, el('span', { textContent: '×' })); x.setAttribute('aria-label', 'Take the ' + s.car + ' out'); c.append(x); } strip.append(c); }
+    if (mk >= 0) strip.append(card('mine', S.car === mk, el('canvas', { width: W, height: H }), 'My car', 'Made from a photo', () => { const b = $('mnCar'); if (b) b.click(); }));
+    if (T && RW && RW.truck) strip.append(card('truck', truckNow, truckPic(), 'Delivery truck', 'Drive it anywhere', () => truckNow || truck()));
+    strip.scrollLeft = left; const on = strip.querySelector('[data-on]'); if (on) { const a = on.offsetLeft - strip.offsetLeft, b = a + on.offsetWidth; if (!had || a < strip.scrollLeft || b > strip.scrollLeft + strip.clientWidth) strip.scrollLeft = Math.max(0, a - (strip.clientWidth - on.offsetWidth) / 2); } }
+  // Add a car: one kind at a time, so that a kind fits the screen
+  let laid = ''; function tiles() { const T = window.BEJ_TRUCK, RW = window.BEJ_REWARDS, L = KINDS.map(([k]) => k).concat(T && RW ? ['Truck'] : []); if (!L.includes(kind)) kind = (KINDS.find(([, l]) => l.includes(CARS[S.car].name)) || KINDS[0])[0]; const box = $('cars'), what = kind + S.col + style().skin + L.length + (RW && RW.truck) + JSON.stringify(D.cars.map(c => c.car));
+    if (what !== laid) { laid = what; $('gKinds').textContent = ''; for (const k of L) { const b = el('button', { type: 'button', textContent: k, onclick: () => { kind = k; tiles(); } }); b.setAttribute('aria-pressed', String(k === kind)); $('gKinds').append(b); } for (const b of [...box.children]) if (!/^mn/.test(b.id)) b.remove();
+      if (kind === 'Truck') box.append(el('button', { type: 'button', id: 'gTruck', onclick: truck }, truckPic(), el('b', { textContent: 'Delivery truck' }), el('i', { textContent: RW.truck ? 'Yours' : RW.stores.length + ' of ' + Object.keys(RW.pay).length + ' stores' }))); else for (const n of KINDS.find(([k]) => k === kind)[1]) { const k = idx(n), b = el('button', { type: 'button', title: CARS[k].sub }, pic(n, tint({ skin: style().skin, col: S.col })), el('b', { textContent: n }), el('i', { textContent: D.cars.some(c => c.car === n) ? 'You have one' : Math.round(CARS[k].vmax * 3.6) + ' km/h' })); b.dataset.car = k; box.append(b); } box.scrollTop = 0; }
+    for (const b of box.querySelectorAll('[data-car]')) b.setAttribute('aria-pressed', String(+b.dataset.car === S.car && (!!tried || first))); $('gTake').disabled = !tried; }
+  function view(v) { st.dataset.view = v; drawn = laid = ''; out = 0; if (v === 'add') kind = ''; draw(); }
+  function tab(t) { st.dataset.tab = t; $('gPane').scrollTop = 0; for (const b of $('gTabs').children) b.setAttribute('aria-selected', String(b.dataset.tab === t)); }
+  // the price and the Buy button come into view under the row that was tapped; what stands above that row goes out of view whole, never half
+  function reveal(row, bar) { const p = $('gPane'), at = e => e.getBoundingClientRect(), t = at(p).top - p.scrollTop, need = at(bar.firstChild).bottom - t + 10 - p.clientHeight; if (at(bar).height && need > 0) p.scrollTop = Math.max(need, at(row).top - t); }
+  // which page is showing: 2 is this one. Leaving it settles what was only being looked at, and lets its pictures go
+  function step(n) { if (n === 2) { view(first ? 'add' : 'mine'); return; } if (!ready || !st.dataset.view) return; if (first) { if (n === 3 || n === 0) add(); } else if (tried) back(); settle(); sync(); if (n === 0) { $('gStrip').textContent = ''; for (const b of [...$('cars').children]) if (!/^mn/.test(b.id)) b.remove(); drawn = laid = ''; sheet = null; } }
+  // number plate
+  const plateBox = () => { const t = PLATE.t.trim(), i = $('plIn'); if (i.value.trim() !== t) i.value = PLATE.t; $('plPrev').textContent = t || 'No plate'; $('plPrev').classList.toggle('empty', !t); };
+  { let pt = 0; plateBox(); $('plIn').addEventListener('input', () => { const i = $('plIn'), v = cleanPlate(i.value); if (v !== i.value) i.value = v; PLATE.t = v; try { localStorage.setItem('bejaurr.plate', v.trim()); } catch (_) {} plateBox(); clearTimeout(pt); pt = setTimeout(() => { addPlates(player, PLATE.t); sync(); draw(); MP.carChanged(); }, 350); }); }
+  $('cols').addEventListener('click', e => { const b = e.target.closest('[data-col]'); if (b) { S.col = +b.dataset.col; setPlayerCar(); if (!tried && !first) MP.carChanged(); } });
+  $('cars').addEventListener('click', e => { const b = e.target.closest('[data-car]'); if (b) look1(+b.dataset.car); });
+  $('gTabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) tab(b.dataset.tab); }); tab('col');
+  $('gAdd').onclick = () => { if (D.cars.length >= MAX) return toast('Your garage is full (' + MAX + ' cars). Take one out first.', 4); settle(); view('add'); }; $('gBack').onclick = back; $('gTake').onclick = add; $('gAskN').onclick = () => { out = 0; draw(); }; $('gAskY').onclick = () => drop(out);
+  return { get adding() { return st.dataset.view === 'add'; }, boot, sync, draw, open, step, go, tab, view, reveal, parts, get own() { return tried && tried.own; }, get cars() { return D; } }; })();
+window.BEJ_GARAGE = GAR;
+function refreshGarage() { const c = CARS[S.car]; GAR.sync(); GAR.draw();
+  if (c) { const Y = window.BEJ_STYLE, d = Y && !c.build && !c.mine && Y.shown.skin; $('pvName').textContent = c.name + (c.mine || c.build ? '' : ' · ' + (d ? Y.name(d) : PAINT_NAMES[S.col])); $('pvSpec').textContent = 'Top ' + Math.round(c.vmax * 3.6) + ' km/h · 0–100 in ' + est0to100(c).toFixed(1) + ' s'; $('pvTag').textContent = c.sub; } for (const b of document.querySelectorAll('[data-col]')) b.setAttribute('aria-pressed', +b.dataset.col === S.col); }
 let inGarage = true;
-const frontStep = n => { $('garage').dataset.step = n; if (+n === 3) requestAnimationFrame(drawRouteMap); };
+const frontStep = n => { $('garage').dataset.step = n; GAR.step(+n); if (+n === 3) requestAnimationFrame(drawRouteMap); };
 // Free roam drives alone (not shown online to anyone); Online asks for a name the first time and shows friends and other players
 // ---------- the iPhone home screen icon and Safari keep separate saves ----------
 function ICON_SAVES(openWith, code) {
@@ -4740,7 +4851,8 @@ const modesReady = () => { $('mFree').disabled = false; $('mOnl').disabled = !wi
 const pickMode = m => { MODE.last = m; try { localStorage.setItem('bejaurr.mode', m); } catch (_) {} const on = m === 'online', c = $('onlOn'); if (c.checked !== on) { c.checked = on; c.onchange && c.onchange(); } $('onl').hidden = !on || !window.BEJ_ONLINE_OK; if (on) $('routes').before($('onl')); $('routesH').textContent = on ? 'Your name, then your road' : 'Choose your road'; frontStep(2); };
 $('mFree').onclick = () => pickMode('free'); $('mOnl').onclick = () => pickMode('online');
 $('next1').onclick = () => frontStep(2); $('next2').onclick = () => frontStep(3); $('back3').onclick = () => frontStep(2);
-$('bCar').onclick = () => { closeSheet(); frontStep(2); inGarage = true; document.body.classList.add('ingarage'); S.v = 0; cruiseOff(); $('go').textContent = 'Back to driving'; $('gtext').textContent = 'Choose a car and a colour.'; $('garage').classList.remove('hide'); };
+$('gDrive').onclick = () => $('go').onclick();
+$('bCar').onclick = () => { closeSheet(); inGarage = true; frontStep(2); document.body.classList.add('ingarage'); S.v = 0; cruiseOff(); $('go').textContent = 'Back to driving'; $('garage').classList.remove('hide'); };
 
 // time of day and weather
 const TIMES = ['Live', 'Day', 'Sunset', 'Night'], TN = ['Day', 'Sunset', 'Night'], WX = ['Live', 'Clear', 'Cloudy', 'Rain', 'Changing'], WN = ['Clear', 'Cloudy', 'Rain'];
@@ -5033,8 +5145,8 @@ let pvOff = false; // the car step shows the turning car inside its frame: shift
 function garageFrame() { const on = inGarage && $('garage').dataset.step === '2', W = innerWidth, H = innerHeight;
   if (!on) { if (pvOff) { camera.clearViewOffset(); pvOff = false; } return 1; }
   const el = $('pv'); if (!el.getBoundingClientRect) return 1; const r = BEJ_FIT.rect(el); if (r.width < 10) return 1;
-  camera.setViewOffset(W, H, W / 2 - (r.left + r.width / 2), H / 2 - (r.top + r.height / 2 - r.height * .08), W, H); pvOff = true;
-  return clamp(H / r.height * .62, .9, 2.6); }
+  camera.setViewOffset(W, H, W / 2 - (r.left + r.width / 2), H / 2 - (r.top + r.height / 2 - r.height * (GAR.adding ? .13 : .05)), W, H); pvOff = true;
+  return clamp(H / r.height * .37, .5, 2.6); }
 const PACE = { hz: 1000 / 60, was: 0, quick: 0, draw: true };
 function resize() { PACE.draw = true; const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); if (composer) { composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(w, h); } camera.aspect = w / h; camera.updateProjectionMatrix(); }
 addEventListener('resize', resize); resize();
@@ -5105,7 +5217,7 @@ const MP = (() => {
   function connect() { if (!BASE || !st.name || ws) return; zone = zoneOf(S.x); let w; try { w = new WebSocket(BASE.replace(/^http/, 'ws') + '/ws?x=' + [0, 23000, 45000, 68000][zone]); /* only the room's area, never the car's own place */ } catch (_) { retryAt = performance.now() + retry * 1000; return; } ws = w; told = false; log('connect zone ' + zone);
     w.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch (_) { return; } if (m.t !== 'p') log('got ' + m.t + (m.room ? ' ' + m.room : '') + (m.name ? ' ' + m.name : '')); on(m); };
     w.onclose = e => { log('closed ' + e.code + ' ' + (e.reason || '')); if (ws !== w) return; ws = null; clearAll(); if (wanted) { retryAt = performance.now() + retry * 1000; retry = Math.min(60, retry * 2); } setBadge(); }; w.onerror = () => {}; }
-  function hi() { if (ws && ws.readyState === 1) ws.send(JSON.stringify({ t: 'hi', code: st.code, car: carNo(), col: S.col, plate: PLATE.t.trim(), own: window.BEJ_MINE && window.BEJ_MINE.wire() || undefined, look: (lookSent = lookNow()) || undefined, mods: (modsSent = modsNow()) || undefined, key: (lookSent || modsSent) && window.BEJ_MINEKEY ? window.BEJ_MINEKEY.slice(3) : undefined })); }
+  function hi() { if (ws && ws.readyState === 1) ws.send(JSON.stringify({ t: 'hi', code: st.code, car: carNo(), col: colNo(), plate: PLATE.t.trim(), own: window.BEJ_MINE && window.BEJ_MINE.wire() || undefined, look: (lookSent = lookNow()) || undefined, mods: (modsSent = modsNow()) || undefined, key: (lookSent || modsSent) && window.BEJ_MINEKEY ? window.BEJ_MINEKEY.slice(3) : undefined })); }
   function on(m) {
     if (m.t === 'w') { retry = 2; hi(); setBadge(); }
     else if (m.t === 'j') { removeOne(m.id); const k = m.car % CARS.length; ensureExtra(k); R.set(m.id, { name: m.name, k, col: m.col % PAINT.length, car: makeRemote(k, m.col % PAINT.length, m.name, m.friend, m.plate), plate: m.plate || '', buf: [], seen: performance.now(), friend: !!m.friend, model: !!MODELS[k], look: readLook(m.look), mods: String(m.mods || '') });
@@ -5125,12 +5237,12 @@ const MP = (() => {
   async function start() { // called when driving starts
     if (!$('onlOn').checked) { stop(); return; } if (!BASE) { msg('Online play isn\'t switched on yet.'); return; }
     const name = $('onlName').value.replace(/\s+/g, ' ').trim(); if (!/^[A-Za-z0-9 _.-]{3,16}$/.test(name)) { msg('Pick a name of 3 to 16 letters or numbers.'); return; }
-    if (!st.code || st.name !== name) { try { const r = await post('new', { name, car: carNo(), col: S.col }); if (r.error) { msg(r.error === 'taken' ? 'Someone already uses that name. Try another one.' : r.error === 'name' ? 'That name can\'t be used online. Try another one.' : 'The server is busy. Try again in a while.'); return; } st = { name: r.name, code: r.code, ...(st.code ? { from: st.from || st.code } : {}) }; keep(); showCode(); FR.load(); if (window.BEJ_REWARDS) window.BEJ_REWARDS.load(); } catch (_) { msg('The server can\'t be reached right now. You can still drive alone.'); return; } }
+    if (!st.code || st.name !== name) { try { const r = await post('new', { name, car: carNo(), col: colNo() }); if (r.error) { msg(r.error === 'taken' ? 'Someone already uses that name. Try another one.' : r.error === 'name' ? 'That name can\'t be used online. Try another one.' : 'The server is busy. Try again in a while.'); return; } st = { name: r.name, code: r.code, ...(st.code ? { from: st.from || st.code } : {}) }; keep(); showCode(); FR.load(); if (window.BEJ_REWARDS) window.BEJ_REWARDS.load(); } catch (_) { msg('The server can\'t be reached right now. You can still drive alone.'); return; } }
     wanted = true; retryAt = 0; setBadge(); }
   async function openCode() { const c = $('onlIn').value.toUpperCase().trim(); if (!BASE) { msg('Online play isn\'t switched on yet.'); return; }
-    try { const r = await post('open', { code: c }); if (r.error) { msg('That code doesn\'t open a car. Check it and try again.'); return; } st = { name: r.name, code: c }; keep(); FR.load(); if (window.BEJ_REWARDS) window.BEJ_REWARDS.load(); $('onlName').value = r.name; S.car = r.car % CARS.length; S.col = r.col % PAINT.length; setPlayerCar(); showCode(); msg('Your car is here: ' + CARS[S.car].name + '.'); }
+    try { const r = await post('open', { code: c }); if (r.error) { msg('That code doesn\'t open a car. Check it and try again.'); return; } st = { name: r.name, code: c }; keep(); FR.load(); if (window.BEJ_REWARDS) window.BEJ_REWARDS.load(); $('onlName').value = r.name; GAR.open(r.car % CARS.length, r.col % PAINT.length); showCode(); msg('Your car is here: ' + CARS[S.car].name + '.'); }
     catch (_) { msg('The server can\'t be reached right now.'); } }
-  function carChanged() { if (!st.code || !BASE) return; clearTimeout(saveT); saveT = setTimeout(() => { post('save', { code: st.code, car: carNo(), col: S.col }).catch(() => {}); hi(); }, 1500); }
+  function carChanged() { if (!st.code || !BASE) return; clearTimeout(saveT); saveT = setTimeout(() => { post('save', { code: st.code, car: carNo(), col: colNo() }).catch(() => {}); hi(); }, 1500); }
   // chat with friends: tap a friend's green name bubble, a small box opens; nothing is saved
   const CHAT = (() => {
     const box = $('chat'), log = $('chatLog'), inp = $('chatIn'), toast = $('chatToast'), conv = new Map(); let with_ = null, toastT = 0, unread = 0, marked = '';
@@ -5351,7 +5463,7 @@ const MP = (() => {
   if (BASE) ICON_SAVES(openWith, () => st.code || '');
   if (BASE) window.BEJ_ACCOUNT = { get online() { return !!(ws && ws.readyState === 1 && wanted); }, get hidden() { return !!HOMEZONE.on; }, get code() { return st.code || ''; }, get name() { return st.name || ''; }, get from() { return st.from || ''; }, moved() { delete st.from; keep(); }, post,
     async make(name) { name = String(name).replace(/\s+/g, ' ').trim(); if (!/^[A-Za-z0-9 _.-]{3,16}$/.test(name)) return 'Pick a name of 3 to 16 letters or numbers.'; if (st.code) return '';
-      try { const r = await post('new', { name, car: carNo(), col: S.col }); if (r.error) return r.error === 'taken' ? 'Someone already uses that name. Try another one.' : r.error === 'name' ? 'That name can\'t be used. Try another one.' : 'The server is busy. Try again in a while.'; st = { ...st, name: r.name, code: r.code }; keep(); $('onlName').value = r.name; showCode(); FR.load(); return ''; } catch (_) { return 'The server can\'t be reached right now. Try again when you have a signal.'; } } };
+      try { const r = await post('new', { name, car: carNo(), col: colNo() }); if (r.error) return r.error === 'taken' ? 'Someone already uses that name. Try another one.' : r.error === 'name' ? 'That name can\'t be used. Try another one.' : 'The server is busy. Try again in a while.'; st = { ...st, name: r.name, code: r.code }; keep(); $('onlName').value = r.name; showCode(); FR.load(); return ''; } catch (_) { return 'The server can\'t be reached right now. Try again when you have a signal.'; } } };
   return { start, update, carChanged, stop, base: BASE };
 })();
 function frame(now) {
@@ -5428,7 +5540,7 @@ function frame(now) {
 
 // keep the drive across reloads of a new version
 const hot = window.claude && window.claude.hot;
-if (hot && hot.snapshot) hot.snapshot(() => ({ x: S.x, y: S.y, h: S.h, cam: S.cam, car: carNo(), col: S.col, time: S.time, wx: S.wx, trip: S.trip, manual: S.manual }));
+if (hot && hot.snapshot) hot.snapshot(() => ({ x: S.x, y: S.y, h: S.h, cam: S.cam, car: carNo(), col: colNo(), time: S.time, wx: S.wx, trip: S.trip, manual: S.manual }));
 const boot = async d => {
   if (!d || typeof d.x !== 'number') { try { d = JSON.parse(localStorage.getItem('bejaurr.save') || 'null') || d; } catch (_) {} }
   await SKY.ready;
@@ -5437,7 +5549,7 @@ const boot = async d => {
   if (d && d.route && !ROUTES.some(r => r.id === d.route && (r.soon || r.lock))) { S.route = d.route; pickRoute(S.route); } // a route that's closed or not downloaded goes back to Carry on
   if (d && d.lights) { S.lights = d.lights % 3; $('bLights').innerHTML = 'Headlights: <b>' + LIGHTS[S.lights] + '</b>'; }
   if (d && d.manual) setManual(true); if (d && d.quick) setQuick(true); if (d && d.sens) setSens(d.sens | 0); if (d && d.cool >= 0) setCool(d.cool, true); if (d && d.wipe) { S.wipe = d.wipe % 3; $('bWipe').innerHTML = 'Wipers: <b>' + WIPE[S.wipe] + '</b>'; } if (d && d.gfx >= 0 && d.gfx !== undefined) { S.gfx = d.gfx; S.gfxSet = true; }
-  if (LITE && !S.gfxSet) lightenGfx(); else setGfx(S.gfx); if (LITE) { const t = setInterval(() => { if (!running) return; clearInterval(t); setTimeout(() => toast('This phone closed the game before, so it now runs in a lighter way. Settings, Graphics: High brings the full look back.', 7), 3500); }, 1000); } setPlayerCar(); applyAtmos(); fetchWeather(); loadPhotoTextures().then(() => LITE || loadStrada()); loadFacades(); camSnap = true; t0 = last = performance.now(); requestAnimationFrame(frame); $('go').disabled = false; bar(100, 'Ready'); $('next1').disabled = false; modesReady(); window.BEJ_READY = true; if (window.BEJ_TIDY) setTimeout(window.BEJ_TIDY, 15000); setTimeout(() => { if (!backAfterReload()) applyQuery(); }, 0);
+  if (LITE && !S.gfxSet) lightenGfx(); else setGfx(S.gfx); if (LITE) { const t = setInterval(() => { if (!running) return; clearInterval(t); setTimeout(() => toast('This phone closed the game before, so it now runs in a lighter way. Settings, Graphics: High brings the full look back.', 7), 3500); }, 1000); } GAR.boot(); setPlayerCar(); applyAtmos(); fetchWeather(); loadPhotoTextures().then(() => LITE || loadStrada()); loadFacades(); camSnap = true; t0 = last = performance.now(); requestAnimationFrame(frame); $('go').disabled = false; bar(100, 'Ready'); $('next1').disabled = false; modesReady(); window.BEJ_READY = true; if (window.BEJ_TIDY) setTimeout(window.BEJ_TIDY, 15000); setTimeout(() => { if (!backAfterReload()) applyQuery(); }, 0);
 };
 if (hot && hot.ready) hot.ready(boot); else boot(hot && hot.data || {});
 
@@ -5464,7 +5576,7 @@ window.BEJ_GAME = { PLACES, driveTo, toast, inMap: (x, y) => x > WB.x0 && x < WB
   // for mine.js: the player's own house and car, made from photos
   own: { THREE, scene, renderer, online: MP.base, S, H, CARS, PAINT, boxes, bgrid, segs, segDist, nearest, inBox, bldChunks, worldChunks, clearPlants, wallMat, aniso: ANISO, setPlayerCar, plateSpot, wheels: WHEELS, glassMat, carNow: () => player, carChanged: () => MP.carChanged(), closeSheet, inGarage: () => inGarage,
     show: (x, y, h, ax, ay) => { S.x = x; S.y = y; S.h = h; S.v = 0; S.steer = 0; cruiseOff(); S.cam = 0; camLabel(); look = Math.atan2(ay - y, ax - x) - h; lastDrag = performance.now() / 1000 + 6; camSnap = true; bldT = 0; routeDirty = false; if (inGarage) $('go').onclick(); } } };
-$('go').onclick = () => { setTimeout(placeGauge, 30); setTimeout(lineSig, 80); MP.start(); if (routeDirty) startRoute(S.route); routeDirty = false; document.body.classList.remove('ingarage'); $('garage').classList.add('hide'); inGarage = false; running = true; camSnap = true; startAudio(); if (actx && actx.state === 'suspended') actx.resume().catch(() => {}); };
+$('go').onclick = () => { GAR.step(0); setTimeout(placeGauge, 30); setTimeout(lineSig, 80); MP.start(); if (routeDirty) startRoute(S.route); routeDirty = false; document.body.classList.remove('ingarage'); $('garage').classList.add('hide'); inGarage = false; running = true; camSnap = true; startAudio(); if (actx && actx.state === 'suspended') actx.resume().catch(() => {}); };
 })();
 </script>
 <script>

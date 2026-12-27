@@ -1,5 +1,5 @@
 // Rewards for the truck deliveries: what this player has earned and bought, as the server says (online/src/rewards.js). Loaded with the deliveries only (questOK in index.html).
-// Game money only: it is earned by driving and has nothing to do with BND, mine-pay.js or the photo orders. The screens are in quests-game.js, and in styles.js on the Choose your car screen.
+// Game money only: it is earned by driving and has nothing to do with BND, mine-pay.js or the photo orders. The screens are in quests-game.js, and in styles.js and mods.js in My garage.
 window.BEJ_REWARDS = (() => {
   // the plan, pay and prices to show before the server has answered; the server's own list decides. online/test/rewards-api.mjs checks that the two are the same
   const PLAN = [['mcdKB'], ['mcdSeria'], ['mcdGadong'], ['mcdJer'], ['mcdTilong'], ['mcdAirport', 'mcdLambak'], []], PAY = { mcdKB: 150, mcdSeria: 100, mcdGadong: 30, mcdJer: 15, mcdTilong: 35, mcdAirport: 30, mcdLambak: 30 };

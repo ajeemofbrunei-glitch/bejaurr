@@ -37,14 +37,14 @@
   // another player's own car: gives back a function that builds it, once its body has loaded
   async function remote(t) { const R = unwire(t); if (!R) return null; const model = await loadBody(R.body); return () => put4(R, model, false, specOf(R, model.info, CARS[baseOf(R)])); }
   const drop = g => g.traverse(o => { if (o.isMesh && o.userData.mine) { if (o.material && o.material.dispose) o.material.dispose(); } });
-  window.BEJ_MINE = { car, wire, unwire, remote, drop };
+  window.BEJ_MINE = { park: () => { if (D.carOn) { D.carOn = false; keep(); } card(); }, /* another car from the garage was picked */ car, wire, unwire, remote, drop };
   // the first card in the list of cars: before a car is made it opens the photo sheet, after that it is the car itself, with a way to change it under it
   function card() { const L = $('cars'); if (!L) return; let b = $('mnCar'), c = $('mnEdit'); if (!b) { b = document.createElement('button'); b.id = 'mnCar'; b.type = 'button'; b.innerHTML = '<span class="sw"></span><b></b><i></i><span></span>'; b.addEventListener('click', () => { if (!D.car) open('car'); else if (!ready) setCar(true).catch(bad); }); L.prepend(b); }
     const have = !!D.car, sw = b.querySelector('.sw'), [t, i, x] = [b.children[1], b.children[2], b.children[3]]; if (have && ready) b.dataset.car = mine; else delete b.dataset.car;
     sw.textContent = have ? '' : '+'; sw.style.cssText = have ? 'background:' + D.car.colour : 'background:#1e88e5;color:#fff;font:700 22px/26px system-ui;text-align:center;margin-top:0'; b.style.background = have ? '' : 'rgba(30,136,229,.3)';
     t.textContent = have ? 'My car' : 'Make my own car'; i.textContent = have ? 'Made from a photo' : 'From a photo of your real car'; x.textContent = have ? 'Drives like the ' + NAME[D.car.body].replace(/^[A-Z](?=[a-z])/, q => q.toLowerCase()) : window.BEJ_PAY ? 'See it first. BND ' + window.BEJ_PAY.price + ' to keep it' : 'There\'s a sample to try too'; b.setAttribute('aria-pressed', String(have && S.car === mine));
     if (have && !c) { c = document.createElement('button'); c.id = 'mnEdit'; c.type = 'button'; c.innerHTML = '<b style="font-size:15px;grid-column:1/-1">Change my car</b>'; c.onclick = () => open('car'); b.after(c); } else if (!have && c) c.remove(); }
-  const choosing = () => O.inGarage() && $('garage').dataset.step === '2'; // on the Choose your car screen, where the car stands in the picture at the top
+  const choosing = () => O.inGarage() && $('garage').dataset.step === '2'; // in My garage, where the car stands in the picture at the top
   // picking another car in the list puts this one away; a colour picked there paints it
   $('cars').addEventListener('click', e => { const b = e.target.closest('[data-car]'); if (b) { D.carOn = +b.dataset.car === mine; keep(); card(); } });
   $('cols').addEventListener('click', e => { const b = e.target.closest('[data-col]'); if (!b || S.car !== mine || !D.car) return; D.car = Object.assign({}, D.car, { colour: '#' + O.PAINT[+b.dataset.col].toString(16).padStart(6, '0') }); keep(); setCar(false); draw(); });
