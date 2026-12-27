@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700;800&family=Noto+Naskh+Arabic:wght@700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700;800&family=Noto+Naskh+Arabic:wght@700&display=swap" media="print" onload="this.media='all'"> <!-- the letters load beside the game: when Google Fonts hangs, the game still starts, in the phone's own letters -->
 <style>
 :root{color-scheme:dark;--ink:#fff;--pill:rgba(8,24,34,.6);--acc:#ffb81c;--sea:#0d3b52}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -1009,7 +1009,8 @@ const densify = (pts, step) => { const out = [pts[0]]; for (let i = 1; i < pts.l
 
 // ---------- renderer and scene ----------
 const canvas = $('c');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, logarithmicDepthBuffer: true, powerPreference: 'high-performance' });
+let renderer; try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, logarithmicDepthBuffer: true, powerPreference: 'high-performance' }); }
+catch (e) { $('load').textContent = 'This browser can\'t show 3D pictures right now. Close other tabs, or try another browser or phone.'; throw e; }
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, MOBILE ? 1.5 : 1.75));
 renderer.outputEncoding = THREE.sRGBEncoding;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
