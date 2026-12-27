@@ -152,8 +152,11 @@
     // ---- the edge of the area ----
     // keep only the roads inside a shape: inside(x, y) says what is in, skip(road) leaves a whole road out, far(x0, y0, x1, y1) may say that a box is clear of the edge. Where a road runs over the edge there is a gate: the point where another road network takes over.
     // dir = +1 when the road leaves the shape there going the way its points run, -1 when it comes in
-    clip(inside, skip, far) { this.gates = []; this.grid = null;
-      for (const w of this.ways.values()) { w.in = []; if (skip && skip(w)) continue; const A = this.along(w.id), P = w.nodes.map(n => this.nodes.get(n)); let was = inside(P[0].x, P[0].y), from = 0;
+    // whole(road) = this road counts as inside from end to end, wherever it runs; where it ends without meeting another road of the map there is a gate
+    clip(inside, skip, far, whole) { this.gates = []; this.grid = null;
+      for (const w of this.ways.values()) { w.in = []; if (skip && skip(w)) continue; const A = this.along(w.id), P = w.nodes.map(n => this.nodes.get(n));
+        if (whole && whole(w)) { const L = A[A.length - 1], r = [0, L]; for (const e of [0, 1]) { const n = P[e ? P.length - 1 : 0]; if (this.arms(n.id) > 1) continue; r[e] = e ? L - .05 : .05; this.gates.push({ id: this.gates.length, way: w.id, s: r[e], x: n.x, y: n.y, dir: e ? 1 : -1, whole: true }); } w.in.push(r); continue; }
+        let was = inside(P[0].x, P[0].y), from = 0;
         if (far && far(Math.min(...P.map(q => q.x)), Math.min(...P.map(q => q.y)), Math.max(...P.map(q => q.x)), Math.max(...P.map(q => q.y)))) { if (was) w.in.push([0, A[A.length - 1]]); continue; }
         for (let k = 1; k < P.length; k++) { const a = P[k - 1], b = P[k], d = A[k] - A[k - 1], n = Math.max(1, Math.ceil(d / 4)), at = t => [a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t];
           for (let j = 1; j <= n; j++) { if (inside(...at(j / n)) === was) continue; let lo = (j - 1) / n, hi = j / n; for (let q = 0; q < 24; q++) { const m = (lo + hi) / 2; if (inside(...at(m)) === was) lo = m; else hi = m; }
@@ -168,7 +171,7 @@
         for (let x = Math.floor((Math.min(a.x, b.x) - 12) / 50); x <= Math.floor((Math.max(a.x, b.x) + 12) / 50); x++) for (let y = Math.floor((Math.min(a.y, b.y) - 12) / 50); y <= Math.floor((Math.max(a.y, b.y) + 12) / 50); y++) { const q = x * 100003 + y; G.has(q) ? G.get(q).push(s) : G.set(q, [s]); } } } return G; }
     // the roads near a point, one answer for each: where on it, how far off, which way it runs, and its height there
     near(x, y, max = 12) { const best = new Map(), G = this.segs(), R = Math.max(0, max - 12); for (let i = Math.floor((x - R) / 50); i <= Math.floor((x + R) / 50); i++) for (let j = Math.floor((y - R) / 50); j <= Math.floor((y + R) / 50); j++) for (const s of G.get(i * 100003 + j) || []) { const dx = s.b.x - s.a.x, dy = s.b.y - s.a.y, t = Math.max(0, Math.min(1, ((x - s.a.x) * dx + (y - s.a.y) * dy) / (dx * dx + dy * dy || 1))), px = s.a.x + dx * t, py = s.a.y + dy * t, d = Math.hypot(x - px, y - py); if (d > max) continue; const b = best.get(s.w.id); if (!b || d < b.d) best.set(s.w.id, { way: s.w.id, s: s.s + t * s.len, d, px, py, h: Math.atan2(dy, dx) }); }
-      for (const b of best.values()) b.z = this.heightAt(b.way, b.s) || 0; return [...best.values()]; }
+      for (const b of best.values()) { b.z = this.heightAt(b.way, b.s) || 0; if (this.flat) b.z = this.flat(b.way, b.s, x, y, b.z); } return [...best.values()]; }
     // follow a car: was = the last answer (or null). A road on another level, or one that the last road doesn't lead to, has to be much nearer to win
     match(was, x, y, h, max = 12) { let best = null; const ch = Math.cos(h), sh = Math.sin(h), last = was && this.ways.get(was.way), moved = was ? Math.hypot(x - was.x, y - was.y) : 1e9, near = moved < 60 ? was : null;
       for (const c of this.near(x, y, max)) { const w = this.ways.get(c.way), along = Math.cos(c.h) * ch + Math.sin(c.h) * sh; let k = c.d + (1 - Math.abs(along)) * 9; if (w.dir && along * w.dir < -.3) k += 6; if (w.priv) k += 2;

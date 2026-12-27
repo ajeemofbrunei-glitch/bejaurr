@@ -52,8 +52,7 @@ for p in got:
 WH = kept[0]
 for p in kept:
     big = p is WH; a = p.area; box = list(p.minimum_rotated_rectangle.exterior.coords); w, d = math.dist(box[0], box[1]), math.dist(box[1], box[2]); an = math.atan2(box[1][1] - box[0][1], box[1][0] - box[0][0]); m = p.minimum_rotated_rectangle.centroid
-    b = {'p': [v for x, y in list(p.exterior.coords)[:-1] for v in rel(x, y)], 'k': 9, 'h': 90 if big else 70 if a > 500 else 45, 'f': 1, 'w': '#e3e5e6' if big else '#d9d7d0', 'r': '#b9bec3' if big else '#a7adb2', 'x': [len(H), 1]}
-    if big: b['sign'] = [{'t': 'BANDTREE', 'at': [round(58064.6 - C[0], 1), round(-38300 - C[1], 1)], 'w': 16.0, 'h': 2.0, 'y': 6.2, 'bg': '#ffffff', 'fg': '#1f3f6b'}]
+    b = {'p': [v for x, y in list(p.exterior.coords)[:-1] for v in rel(x, y)], 'k': 9, 'h': 76 if big else 70 if a > 500 else 45, 'f': 1, 'w': '#e3e5e6' if big else '#d9d7d0', 'r': '#b9bec3' if big else '#a7adb2', 'x': [len(H), 1]}
     B.append(b); H.append([*rel(m.x, m.y), round(w * 10), round(d * 10), round(an * 1000)])
 yard = Polygon([(58045.5, -38285.3), (58083.7, -38314.6), (58098, -38309.5), (58047, -38266), (58022, -38296), (58031, -38303)]).difference(WH.buffer(.3)); yard = yard if yard.geom_type == 'Polygon' else max(yard.geoms, key=lambda q: q.area)
 J = {'c': list(C), 'r': R, 'pack': 'jerudong', 'b': B, 'hit': H, 'pave': [[[v for x, y in list(yard.exterior.coords)[:-1] for v in rel(x, y)]]], 'bays': []}
