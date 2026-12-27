@@ -83,7 +83,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 #garage[data-step="1"]{background:#061823 url(assets/ui/loading-tall.svg) center bottom/100% auto no-repeat;align-items:center}@media (min-aspect-ratio:1/1){#garage[data-step="1"]{background-image:url(assets/ui/loading-wide.svg);background-size:cover}}#garage[data-step="1"] .splash{transform:translateY(-6vh)}#garage[data-step="1"] .newsB{background:rgba(8,24,36,.9)!important;backdrop-filter:blur(4px)}
 #garage[data-step="1"] small{display:none}
 .splash{text-align:center;padding:0 8px}.splash h1{font-size:clamp(56px,16vw,96px)!important;margin-bottom:4px!important}.splash .tag{font-size:18px!important;opacity:.85;margin-bottom:34px!important}
-#lbar{height:8px;border-radius:4px;background:rgba(255,255,255,.14);overflow:hidden;max-width:420px;margin:0 auto 10px}#lfill{display:block;height:100%;width:3%;background:var(--acc);border-radius:4px;transition:width .4s}
+#lbar{height:8px;border-radius:4px;background:rgba(255,255,255,.14);overflow:hidden;max-width:420px;margin:0 auto 10px}#lfill{display:block;height:100%;width:100%;background:var(--acc);border-radius:4px;transform:scaleX(.03);transform-origin:left;transition:transform 1.6s cubic-bezier(.2,.6,.4,1)}
 .splash #load{display:block;margin:0 0 26px!important;font-size:15px}
 .pkS{position:fixed;inset:0;z-index:62;background:rgba(0,0,0,.5);display:grid;place-items:center;padding:12px}.pkS[hidden]{display:none}.pkC{max-width:440px}.frTop b#pkT{font-size:18px}.pkB{padding:4px 18px 18px;overflow:auto}.pkB p{margin:8px 0;line-height:1.4}.pkm{opacity:.82;font-size:14px}.pkBar{height:10px;border-radius:6px;background:rgba(255,255,255,.15);overflow:hidden;margin:12px 0}.pkBar i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}.pkBar[hidden]{display:none}.pkMsg{font-weight:700;color:#ffd166;min-height:1em}.pkA{display:flex;flex-direction:column;gap:10px;margin-top:10px}.pkA .big{width:100%;margin:0}.pkRm{padding:12px;border-radius:14px;border:1px solid rgba(255,120,110,.6);background:transparent;color:#ffb3ab;font:inherit;font-weight:700}.pkRm[hidden],#pkGo[hidden]{display:none}.pkMgr{margin:8px 16px 0;padding:8px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.2);background:rgba(10,24,38,.55);color:#fff;font:inherit;font-size:14px;align-self:flex-start}.pmList{display:flex;flex-direction:column;gap:8px}.pmList button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:12px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.16);background:rgba(0,0,0,.25);color:#fff;font:inherit;text-align:left}.pmList i{font-style:normal;font-size:13px;opacity:.8}#routes button.locked{border-style:dashed;opacity:.78}#routes button.locked .dl{display:inline-block;color:var(--acc);font-weight:900}
 #modes{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;max-width:420px;box-sizing:border-box;margin:8px auto 0}.mode{box-sizing:border-box;min-width:0}.mode{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:16px 16px 14px;border-radius:18px;background:rgba(8,26,38,.82);border:2px solid rgba(255,255,255,.16);color:#fff;min-height:104px;position:relative}.mode b{font-size:20px;font-weight:800}.mode i{font-style:normal;font-size:13px;opacity:.82;line-height:1.3}.mode.last{border-color:var(--acc);box-shadow:0 6px 24px rgba(255,184,28,.28)}.mode.last::after{content:'Last time';position:absolute;top:-10px;right:12px;background:var(--acc);color:#1d1400;font-size:11px;font-weight:800;padding:2px 8px;border-radius:9px}.mode:disabled{opacity:.4}#onl>label{display:none}
@@ -741,6 +741,10 @@ addEventListener('unhandledrejection', e => { document.documentElement.dataset.e
 const $ = id => document.getElementById(id);
 if (!window.THREE || !window.SERIA_WAYS) { $('load').textContent = 'Could not load the 3D engine. Check your connection and reload.'; throw new Error('missing'); }
 const MOBILE = matchMedia('(hover:none),(pointer:coarse)').matches;
+// the loading bar. bar(): how far along, never back. step(): the same, and lets the phone draw it before the next piece of work. The phone's drawing side moves the bar on its own, so it glides on while the page is busy.
+// The numbers come from timing each piece of work; they need no change when something is added
+let barAt = 3; const bar = (pct, text) => { if (pct > barAt) { barAt = pct; $('lfill').style.transform = 'scaleX(' + pct / 100 + ')'; } if (text) $('load').textContent = text; };
+const step = (pct, text) => { bar(pct, text); return new Promise(r => { if (document.hidden) return setTimeout(r, 0); requestAnimationFrame(function draw() { setTimeout(r, 0); }); setTimeout(r, 200); /* a page put away just now draws nothing: go on all the same */ }); };
 
 // ---------- helpers ----------
 // the direction each corner faces, for smooth shading: the same sum as three.js's own, straight on the numbers, which is several times quicker on the big road and water shapes
@@ -826,7 +830,7 @@ let R3 = null; // the new roads, or null: then every Stage 3 line below is passe
   if (on.length) { const js1 = u => new Promise((ok, no) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = () => { s.remove(); no(new Error(u + ' did not load')); }; document.head.appendChild(s); });
     // one lost file would bring back the old roads everywhere, and those have no way in to places like STKRJ Tanah Jambu: on a weak signal each file is asked for again, up to three times
     const js = async u => { for (let n = 0; ; n++) try { return await js1(u); } catch (e) { if (n >= 3) throw e; await new Promise(r => setTimeout(r, 700 * 2 ** n)); } };
-    try { const t = performance.now(); await Promise.all(['road-engine.js', 'roads3-game.js', ...on.flatMap(k => ROADS3_FILE[k])].map(js)); askRest(); R3 = window.BejRoads3.start(window.BejRoads.load(on.map(k => window.BEJ_TOPO[k]), on.map(k => window.BEJ_HEIGHTS[k])), on).swap(WAYS); window.__roads3 = R3; window.__roads3ms = Math.round(performance.now() - t); console.log('roads3', on.join(' '), window.__roads3ms + ' ms'); }
+    try { const t = performance.now(); let here = 0; await Promise.all(['road-engine.js', 'roads3-game.js', ...on.flatMap(k => ROADS3_FILE[k])].map((u, i, all) => js(u).then(() => bar(4 + 8 * ++here / all.length)))); askRest(); await step(12); R3 = window.BejRoads3.start(window.BejRoads.load(on.map(k => window.BEJ_TOPO[k]), on.map(k => window.BEJ_HEIGHTS[k])), on).swap(WAYS); window.__roads3 = R3; window.__roads3ms = Math.round(performance.now() - t); console.log('roads3', on.join(' '), window.__roads3ms + ' ms'); }
     catch (e) { R3 = null; window.__roads3 = null; ROADS3_LOST = true; console.warn('roads3 stays off:', e.message); } } }
 if (!R3) CAMPS = null; // the fences and gates are made for the new roads
 // ---------- real buildings round the seven McDonald's (places-game.js, places/<store>.js): one switch for each store, turned on only after the owner's yes (Bandar's town centre and the seven towns and villages: 27 December 2026) ----------
@@ -1077,7 +1081,7 @@ const clearSpot = (x, y, road, bpad) => { if (onWater(x, y) || (LABU && LABU.kee
 if (LABU) for (const b of LABU.boxes()) { const r = Math.hypot(b.hw, b.hd); boxes.push(b); bgrid.add(b, b.x - r, b.y - r, b.x + r, b.y + r); } // its wall stops the car
 (() => { if (HOUSES) HOUSES.join({ boxes, bgrid, places: NEARB ? NEARB.names.map(k => (window.BEJ_PLACES || {})[k]).filter(Boolean) : [], blocked: (x, y) => onSite(x, y, 6) || onWater(x, y) || !!(NEARB && (NEARB.paved(x, y) || NEARB.park && NEARB.park.keep(x, y))) }); })(); // stores, landmarks and places with their own models keep theirs
 
-$('lfill').style.width = '15%'; $('load').textContent = 'Reading the hills…'; await new Promise(r => setTimeout(r, 0));
+await step(20, 'Reading the hills…');
 // ---------- terrain (AWS Terrain Tiles, smoothed; flat if the file is missing) ----------
 // hills for the whole map come in 960 m tiles near the roads (terrain2); the older Seria-only file is the fallback
 const TERR = await (async () => { try {
@@ -1107,6 +1111,7 @@ const bilT = (key, x, y) => { const t = tileAt(x, y); if (!t) return 0; const g 
     for (const t of TERR.map.values()) { const bx0 = TERR.x0 + t.ti * TERR.span, by0 = TERR.y0 + t.tj * TERR.span; if (bx0 > x1 || bx0 + TERR.span < x0 || by0 > y1 || by0 + TERR.span < y0) continue;
       for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const x = bx0 + i * st, y = by0 + j * st; if (x < x0 || x > x1 || y < y0 || y > y1 || !inPoly(x, y, P)) continue;
         const r = nearest(segs, x, y, 1); if (r && r.d < r.s.w / 2 + 14) continue; t.g[j * n + i] = Math.min(t.g[j * n + i], -1.2); } } } } })();
+await step(22);
 if (TERR) for (const k in SITE) { // level ground for these store sites, sloping back to the land around them and leaving the roads as they are
   const q = SITE[k], st = TERR.step, n = TERR.N; let sum = 0, cnt = 0; for (let x = q.pad[0]; x <= q.pad[1]; x += 6) for (let z = q.pad[2]; z <= q.pad[3]; z += 6) { const [wx, wy] = siteW(q, [x, z]); sum += bilT('g', wx, wy); cnt++; }
   const lvl = sum / cnt; for (const t of TERR.map.values()) { const bx0 = TERR.x0 + t.ti * TERR.span, by0 = TERR.y0 + t.tj * TERR.span; if (bx0 > q.x + 120 || bx0 + TERR.span < q.x - 120 || by0 > q.y + 120 || by0 + TERR.span < q.y - 120) continue;
@@ -1272,6 +1277,7 @@ const terrainMesh = TERR && (() => {
   }
   return { material: mat };
 })();
+await step(24);
 const GSZ = 16000;
 const ground = (() => { const g = new THREE.PlaneGeometry(GSZ, GSZ, 200, 200); g.rotateX(-Math.PI / 2); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 3), 3)); const m = new THREE.Mesh(g, groundMat); m.receiveShadow = true; m.frustumCulled = false; if (TERR) m.position.y = -.25; scene.add(m); return m; })();
 let gcx = 1e9, gcz = 1e9;
@@ -1345,6 +1351,7 @@ const sea = flatShape(seaPoly, 0.07, seaMat);
 const riverMat = waterLook(new THREE.MeshStandardMaterial({ color: L(0x30362a), roughness: .1, metalness: 0 }), { wave: .6, body: .3 }); // the Brunei River runs a murky olive brown
 const wideWater = p => Math.max(p.bb[2] - p.bb[0], p.bb[3] - p.bb[1]) > 400;
 (() => { for (const p of waterPolys) if (!TERR || wideWater(p)) flatShape(p, TERR ? .5 : .08, wideWater(p) ? riverMat : waterMat); })();
+await step(25);
 (() => { if (!TERR) { const P = [], I = []; for (const p of rivers) ribbon(p, 16, .08, P, I, true); meshFrom(P, I, waterMat); }
 else { // Streams, lakes and ponds lie on the ground wherever that is. All of them used to be at 0.5 m, so most were buried under the land.
   // Each triangle is cut along the lines of the ground's own triangles, so it lies exactly 6 cm over the drawn ground. That dips under every road, so the water passes below them.
@@ -1372,6 +1379,7 @@ else { // Streams, lakes and ponds lie on the ground wherever that is. All of th
     const P2 = [], I2 = []; for (const tri of BEACH.wet(THREE)) for (const q of BEACH.lay(tri)) { const o = P2.length / 3; for (const p of q) P2.push(p[0], Math.max(.5, p[1]) + .03, p[2]); for (let k = 2; k < q.length; k++) I2.push(o, o + k - 1, o + k); } if (I2.length) meshFrom(P2, I2, riverMat); }
 } })();
 // the shallows and the surf: one thin strip along the beach, paler towards the sand, with foam lines that roll in
+await step(27);
 const surf = (() => { const W = 70, line = densify(coast, 25), P = [], A = [], I = []; let run = 0;
   line.forEach((q, i) => { const [nx, ny] = seaward(line, i); if (i) run += Math.hypot(q[0] - line[i - 1][0], q[1] - line[i - 1][1]);
     P.push(q[0] - nx * 14, .13, q[1] - ny * 14, q[0] + nx * W, .13, q[1] + ny * W); A.push(-14, run, W, run); if (i) { const k = i * 2; I.push(k - 2, k - 1, k, k, k - 1, k + 1); } });
@@ -1422,9 +1430,11 @@ const townAt = (x, y) => { let n = 0; for (const b of bgrid.near(x, y, 1)) if (b
   for (const w of roads) if (!isTrunk(w) && w.t !== 'R') { const pts = densify(w.p, 6); let run = []; const flush = () => { if (run.length > 1) edges(run, w.rw || RW[w.t], .15, 2.25, (x, z) => H(x, z) + RY[w.t] - .035 + (w.lift ? liftOf(w, x, z) : 0), P, I, strip(w, run) ? [-1] : [1, -1]); run = []; }; for (let i = 0; i < pts.length; i++) { if (townAt(pts[i][0], pts[i][1]) && !cutNear(w, pts[i][0], pts[i][1])) run.push(pts[i]); else { if (run.length) run.push(pts[i]); flush(); } } flush(); }
   if (P.length) meshFrom(P, I, brickM); })();
 // a strip of bare earth and gravel along the edge of roads outside town, where the grass is worn away
+await step(29);
 (() => { const P = [], I = [], earthMat = new THREE.MeshStandardMaterial({ color: L(0x8f7a5c), roughness: 1, map: noiseTex(6, 3) });
   for (const w of roads) if (w.t !== 'R' && !w.ring) for (const sd of [1, -1]) { const pts = densify(w.p, 6), m = (w.rw || RW[w.t]) / 2 + .6; let run = []; const flush = () => { if (run.length > 1) edges(run, w.rw || RW[w.t], -.3, 1.2, (x, z) => H(x, z) + RY[w.t] - .045 + (w.lift ? liftOf(w, x, z) : 0), P, I, [sd]); run = []; }; for (let i = 0; i < pts.length; i++) { const q = pts[i], a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; if (townAt(q[0], q[1]) || cutNear(w, q[0], q[1]) || onOtherRoad(q[0], q[1], w, 2.5) || (w.r3 && onRoadAny(q[0] - (b[1] - a[1]) / l * m * sd, q[1] + (b[0] - a[0]) / l * m * sd, w, .4)) || (w.lift && liftOf(w, q[0], q[1]) > .3)) flush(); else run.push(q); } flush(); } // none on a raised deck: there the deck ends at its wall
   if (P.length) meshFrom(P, I, earthMat, 3); })();
+await step(34);
 roadMat.polygonOffset = true; roadMat.polygonOffsetFactor = -1; roadMat.polygonOffsetUnits = -2;
 const roadMatHW = new THREE.MeshStandardMaterial({ polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2, map: asphaltTex, color: new THREE.Color(1.32, 1.3, 1.26), roughness: .9, metalness: 0, envMapIntensity: .7 }); roadMatHW.onBeforeCompile = roadMat.onBeforeCompile;
 (() => { const P = [], I = [], P2 = [], I2 = [], P3 = [], I3 = []; for (const w of roads) { const hw = isTrunk(w), nb = BRIDGE_V2 && (SEABR.includes(w) || w.navAp), yf = w.lift ? (x, z) => H(x, z) + RY[w.t] + liftOf(w, x, z) : (x, z) => H(x, z) + RY[w.t];
@@ -1433,6 +1443,7 @@ const roadMatHW = new THREE.MeshStandardMaterial({ polygonOffset: true, polygonO
     // a road that passes under a highway bridge: leave out the part that would lie on the highway
     let run = []; const pts = densify(w.p, 3), flush = () => { if (run.length > 1) ribbon(run, (w.rw || RW[w.t]), yf, P, I, false); run = []; };
     for (const q of pts) { let under = false; if (!w.navAp && !w.ramp && !w.sea && cutNear(w, q[0], q[1])) for (const sg of segs.near(q[0], q[1], 1)) if (sg.trunk && segDist(sg, q[0], q[1]).d < sg.w / 2 + (w.rw || RW[w.t]) / 2 + .5) { under = true; break; } if (under) flush(); else run.push(q); } flush(); } if (R3) { const t0 = performance.now(); R3.seams(P, I, (x, z) => H(x, z) + .105); R3.log.seamMs = Math.round(performance.now() - t0); } meshFrom(P, I, roadMat, 7); meshFrom(P2, I2, roadMatHW, 7); if (P3.length) meshFrom(P3, I3, new THREE.MeshStandardMaterial({ polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2, color: L(0x7e8388), roughness: .82, metalness: 0, envMapIntensity: .6 }), 7); })(); // the bridge (opened 2020): smooth, even, newer asphalt
+await step(41);
 const wearTex = (() => { const t = noiseTex(16, 3); return t; })();
 const markMat = new THREE.MeshStandardMaterial({ color: L(0xe8e5da), roughness: .6, envMapIntensity: .5, alphaMap: wearTex, alphaTest: .36 });
 const yellowMat = new THREE.MeshStandardMaterial({ color: L(0xe3b81a), roughness: .6, envMapIntensity: .5, alphaMap: wearTex, alphaTest: .36 });
@@ -1457,6 +1468,7 @@ const yellowMat = new THREE.MeshStandardMaterial({ color: L(0xe3b81a), roughness
 })();
 
 // the overpass decks: concrete side walls with a parapet, the underside of the deck and piers that stand clear of the highway
+await step(48);
 (() => { if (OVER.length) {
   const P = [], I = [], piers = [], conc = new THREE.MeshStandardMaterial({ color: L(0xc9c5bc), roughness: .85, side: THREE.DoubleSide });
   const quad = (a, b, c, d) => { const q = P.length / 3; P.push(...a, ...b, ...c, ...d); I.push(q, q + 1, q + 2, q + 1, q + 3, q + 2); };
@@ -1482,6 +1494,7 @@ const yellowMat = new THREE.MeshStandardMaterial({ color: L(0xe3b81a), roughness
 
 (() => { if (R3) R3.dig({ THREE, scene, H, RY, segs, segDist, densify, meshFrom, terrTiles, groundMat, grassTex, asphaltTex, markMat, L, span: TERR ? TERR.span : 0 }); })();
 // ---------- the Temburong Bridge's towers: white pointed arches over both carriageways, a slot window, a gold crescent on top ----------
+await step(50);
 if (SEABR.length && PK.ok('temburong') && !BRIDGE_V2) {
   const near = (w, x, y) => { let best = null; const pts = densify(w.p, 20); for (let i = 1; i < pts.length; i++) { const d = Math.hypot(pts[i][0] - x, pts[i][1] - y); if (!best || d < best.d) best = { d, x: pts[i][0], y: pts[i][1], a: Math.atan2(pts[i][1] - pts[i - 1][1], pts[i][0] - pts[i - 1][0]) }; } return best; };
   const A = SEABR[0], C0 = near(A, 84807, -31038); // the bridge's listed middle, 4.8857 N 115.0818 E
@@ -1574,7 +1587,7 @@ if (KEBUN.length && PK.ok('bandar')) {
   const cg = new THREE.BufferGeometry(); cg.setAttribute('position', new THREE.Float32BufferAttribute(cab, 3)); const cl = new THREE.LineSegments(cg, new THREE.LineBasicMaterial({ color: L(0xe6ebee) })); cl.frustumCulled = false; scene.add(cl);
   window.BEJ_KEBUN = { x: mx, y: my, a };
 }
-$('lfill').style.width = '40%'; $('load').textContent = 'Building the towns…'; await new Promise(r => setTimeout(r, 0));
+await step(51, 'Building the towns…');
 // ---------- buildings ----------
 const mergeGeos = parts => { let n = 0; const gs = parts.map(([g, m]) => { const c = (g.index ? g.toNonIndexed() : g.clone()); if (m) c.applyMatrix4(m); n += c.attributes.position.count; return c; }); const P = new Float32Array(n * 3), N = new Float32Array(n * 3), C = new Float32Array(n * 3); let o = 0; gs.forEach((g, k) => { P.set(g.attributes.position.array, o * 3); N.set(g.attributes.normal.array, o * 3); const col = parts[k][2]; if (col) for (let i = 0; i < g.attributes.position.count; i++) C.set([col.r, col.g, col.b], (o + i) * 3); else C.fill(1, o * 3, (o + g.attributes.position.count) * 3); o += g.attributes.position.count; g.dispose(); }); const out = new THREE.BufferGeometry(); out.setAttribute('position', new THREE.BufferAttribute(P, 3)); out.setAttribute('normal', new THREE.BufferAttribute(N, 3)); out.setAttribute('color', new THREE.BufferAttribute(C, 3)); return out; };
 const M4 = (x, y, z, rx = 0, ry = 0, rz = 0, sx = 1, sy = 1, sz = 1) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), new THREE.Vector3(sx, sy, sz));
@@ -1756,11 +1769,13 @@ const domes = [], pillars = [], fences = [], stilts = [], arcades = [], stPorch 
     pillars.forEach(([x, y, h0, h1], i) => { m.compose(V(x, h0, y), new THREE.Quaternion(), V(1, h1 - h0, 1)); im.setMatrixAt(i, m); }); im.frustumCulled = false; scene.add(im); }
 })();
 
+await step(53);
 if (HOUSES) HOUSES.start({ THREE, scene, H, L, wallMat, like: roofMat }); // drawn near the car only, by HOUSES.follow
 (() => { if (NEARB) NEARB.draw({ THREE, scene, H, L, texOf, cnv, wallMat, chunks: bldChunks }); })();
+await step(56);
 (() => { if (NEARB && NEARB.town) try { NEARB.town.draw({ THREE, scene, H, L, texOf, cnv, chunks: bldChunks, onWater, segs, segDist }); } catch (e) { console.warn('places: town landmarks not drawn:', e.message); } })(); // Bandar's town centre landmarks
 (() => { if (NEARB && NEARB.towns) try { NEARB.towns.draw({ THREE, scene, H, L, texOf, cnv, chunks: bldChunks, onWater, segs, segDist }); } catch (e) { console.warn('places: town mosques not drawn:', e.message); } })(); // the mosques and running tracks of the other towns
-$('lfill').style.width = '55%'; $('load').textContent = 'Planting the trees…'; await new Promise(r => setTimeout(r, 0));
+await step(58, 'Planting the trees…');
 // ---------- trees ----------
 const plantMats = [];
 // where the camera stands, for the cards that turn to face it (plants and people). three.js gives its own cameraPosition only to lit materials, so these unlit cards all faced one fixed point far away and looked like thin strips from the side
@@ -1813,13 +1828,16 @@ seed = 5;
 // the jungle edge along the highways: two or three rows of trees some way back from the outer verge
 (() => { for (const w of roads) if (isTrunk(w)) { const pts = densify(w.p, MOBILE ? 11 : 8); for (let i = 1; i < pts.length; i++) { const [ax, ay] = pts[i - 1], [bx, by] = pts[i], l = Math.hypot(bx - ax, by - ay) || 1, ux = (bx - ax) / l, uy = (by - ay) / l; for (let r = 0; r < 3; r++) { const off = RW.P / 2 + 12 + r * 6 + rnd() * 6, x = ax - uy * -off + ux * rnd() * l, y = ay + ux * -off + uy * rnd() * l; if (rnd() < .2) continue; if (clearSpot(x, y, 10, 3)) trees.push([x, y, rnd() < .12 ? 1 : 0, .95 + rnd() * .6]); } } } })();
 // the forest behind the roadside trees: rows of separate trees going back from the road, in place of a flat painted band
+await step(60);
 const FLAT_WALL = false;
 (() => { for (const w of roads) { if (w.t === 'R' || w.ring) continue; const hw = isTrunk(w), pts = densify(w.p, hw ? (MOBILE ? 15 : 11) : (MOBILE ? 20 : 15));
   for (let i = 1; i < pts.length; i++) { const [ax, ay] = pts[i - 1], [bx, by] = pts[i], l = Math.hypot(bx - ax, by - ay) || 1, ux = (bx - ax) / l, uy = (by - ay) / l;
     for (const side of hw ? [1] : [1, -1]) for (const r0 of hw ? [30, 40, 52, 66] : [24, 34, 46]) { const off = (w.rw || RW[w.t]) / 2 + r0 + rnd() * 8, t = rnd(), x = ax + ux * l * t + uy * off * side, y = ay + uy * l * t - ux * off * side;
       if (rnd() < .12 || townAt(x, y) || !clearSpot(x, y, 10, 4)) continue; trees.push([x, y, rnd() < .1 ? 1 : 0, 1 + rnd() * .5]); } } } })();
+await step(64);
 (() => { for (const P of woods) { const xs = P.map(p => p[0]), ys = P.map(p => p[1]); const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys); for (let k = 0; k < 260; k++) { const x = x0 + rnd() * (x1 - x0), y = y0 + rnd() * (y1 - y0); if (inPoly(x, y, P) && clearSpot(x, y, 3, 2)) trees.push([x, y, rnd() < .35 ? 1 : 0, .9 + rnd() * .6]); } } })();
 (() => { for (const w of roads) if (w.t === 'P' && !isTrunk(w)) { for (let i = 1; i < w.p.length; i++) { const [ax, ay] = w.p[i - 1], [bx, by] = w.p[i], len = Math.hypot(bx - ax, by - ay), ux = (bx - ax) / len, uy = (by - ay) / len; for (let s = 10; s < len; s += 24) for (const side of [-1, 1]) { if (rnd() < .3) continue; const off = RW.P / 2 + 5 + rnd() * 2, x = ax + ux * s - uy * off * side, y = ay + uy * s + ux * off * side; if (clearSpot(x, y, 3, 2)) trees.push([x, y, 1, .9 + rnd() * .4]); } } } })();
+await step(65);
 (() => {
   if (NEARB && NEARB.park) NEARB.park.trees(trees); if (BEACH) BEACH.trees(trees, clearSpot);
   const brownC = L(0x6e5038), leaf = [L(0x3d7a32), L(0x4a8a36), L(0x2f6a2c)];
@@ -1859,6 +1877,7 @@ const FLAT_WALL = false;
 
 // ---------- the jungle wall: a band of tree crowns some way back from roads outside town ----------
 // not drawn since the separate trees took its place (FLAT_WALL), so its picture isn't painted either: that alone held up the loading page. The dice go on from where the painting left them, so all that follows looks the same
+await step(72);
 if (!FLAT_WALL) seed = -1943705797; else {
   const tex = new THREE.CanvasTexture(cnv(1024, 256, g => { g.clearRect(0, 0, 1024, 256); seed = 3131;
     const crown = (x, y, r, dark) => { for (const dx of [-1024, 0, 1024]) { const cx = x + dx; if (cx < -r * 2 || cx > 1024 + r * 2) continue;
@@ -1948,7 +1967,7 @@ const MED = [], medGrid = new Grid(40), railGrid = new Grid(40);
 })();
 const nearMedian = (x, y, r) => { for (const sg of medGrid.near(x, y, 1)) if (segDist(sg, x, y).d < r) return true; return false; };
 
-$('lfill').style.width = '72%'; $('load').textContent = 'Lighting the roads…'; await new Promise(r => setTimeout(r, 0));
+await step(73, 'Lighting the roads…');
 // ---------- street lamps along the main roads ----------
 const lampHeadMat = new THREE.MeshBasicMaterial({ color: L(0x9a9a92) }), poleGrid = new Grid(20);
 if (STATIONS) STATIONS.draw({ THREE, scene, H, L, texOf, cnv, lampHeadMat });
@@ -2069,6 +2088,7 @@ const LANDMARK = { water: null, arch: null, base: null };
   spots.forEach(([x, y, a], i) => { q.setFromEuler(e.set(0, -a, 0)); m.compose(new THREE.Vector3(x, H(x, y), y), q, one); im.setMatrixAt(i, m); }); im.frustumCulled = false; scene.add(im); })();
 
 // ---------- guardrails along the highways ----------
+await step(76);
 (() => {
   const steel = new THREE.MeshStandardMaterial({ color: L(0xb9bec3), metalness: .75, roughness: .38, envMapIntensity: 1, side: THREE.DoubleSide });
   const P = [], I = [], posts = [], okp = [];
@@ -2086,6 +2106,7 @@ const LANDMARK = { water: null, arch: null, base: null };
     const pg = new THREE.BoxGeometry(.12, .85, .12); pg.translate(0, .42, 0); const im = new THREE.InstancedMesh(pg, steel, posts.length), mm = new THREE.Matrix4(); posts.forEach(([x, y], i) => { mm.makeTranslation(x, H(x, y), y); im.setMatrixAt(i, mm); }); im.frustumCulled = false; im.castShadow = true; scene.add(im); }
 })();
 // ---------- road signs and billboards (invented designs) ----------
+await step(79);
 (() => {
   const signTex = (lines, bg, fg, w = 512, h = 256) => { const t = new THREE.CanvasTexture(cnv(w, h, (g) => { g.fillStyle = bg; g.fillRect(0, 0, w, h); g.strokeStyle = fg; g.lineWidth = 8; g.strokeRect(10, 10, w - 20, h - 20); g.fillStyle = fg; g.textBaseline = 'middle'; lines.forEach((l, i) => { g.font = '700 ' + l[1] + 'px "Barlow Semi Condensed",Arial,sans-serif'; g.textAlign = l[2] || 'left'; g.fillText(l[0], l[2] === 'center' ? w / 2 : 36, h * (i + 1) / (lines.length + 1)); }); })); t.encoding = THREE.sRGBEncoding; t.anisotropy = ANISO; return t; };
   const post = new THREE.MeshStandardMaterial({ color: L(0x8d9297), metalness: .6, roughness: .5 });
@@ -2149,6 +2170,7 @@ const clouds = new THREE.Group(); scene.add(clouds);
 const worldChunks = []; let chunkT = 0;
 // a smaller store for numbers that stay between lo and 1 (normals, colours): 16 bits each and not 32. Finer than a screen can show. null = keep them as they are
 const small16 = (nm, arr) => { if (!(arr instanceof Float32Array) || (nm !== 'normal' && nm !== 'color')) return null; const lo = nm === 'normal' ? -1.0001 : 0; for (let i = 0; i < arr.length; i++) if (!(arr[i] >= lo && arr[i] <= 1.0001)) return null; return nm === 'normal' ? [Int16Array, 32767] : [Uint16Array, 65535]; };
+await step(79);
 (() => {
   const CS = 1000, skip = new Set([ground, grass, sea, surf, hillsMesh]); for (const t of terrTiles) { skip.add(t.m); worldChunks.push({ x: t.x, y: t.y, m: t.m, src: { visible: true }, make: t.make }); } for (const ch of bldChunks) for (const im of ch.ims) skip.add(im);
   const cell = (x, z) => (Math.floor(x / CS) + 1000) * 10000 + Math.floor(z / CS) + 1000, cc = k => { const j = k % 10000; return [((k - j) / 10000 - 1000 + .5) * CS, (j - 1000 + .5) * CS]; };
@@ -2174,9 +2196,10 @@ const small16 = (nm, arr) => { if (!(arr instanceof Float32Array) || (nm !== 'no
     scene.remove(o); g.dispose(); o.geometry = NOGEO; // the pieces hold everything now: let the whole one go
   }
 })();
+await step(89);
 const chunkVis = (force) => { const far = Math.max(1500, fog.far) + 760; let early = 2; /* ground tiles just out of sight are drawn up two at a time, so there is no hiccup when they come into view */ for (const c of worldChunks) { const v = c.src.visible && Math.abs(c.x - S.x) < far && Math.abs(c.y - S.y) < far; if (c.make) { const none = c.m.geometry === NOGEO; if (none && (v || (early > 0 && Math.abs(c.x - S.x) < far + 1200 && Math.abs(c.y - S.y) < far + 1200))) { if (!v) early--; c.m.geometry = c.make(); } else if (!v && !none && (Math.abs(c.x - S.x) > far + 3000 || Math.abs(c.y - S.y) > far + 3000)) { c.m.geometry.dispose(); c.m.geometry = NOGEO; } } if (c.m.visible !== v) c.m.visible = v; } };
 
-$('lfill').style.width = '85%'; $('load').textContent = 'Preparing the cars…'; await new Promise(r => setTimeout(r, 0));
+await step(89, 'Preparing the cars…');
 // ---------- cars: original low-poly designs in common body styles (nose along +x) ----------
 const CARS = [
   { name: 'Compact', model: 'Compact Body', sub: 'Small and nimble', L: 3.65, W: 1.66, r: .3, ax: 1.2, rx: -1.2, ly: .7, acc: 4.6, vmax: 44, steer: .66, bevel: .08,
@@ -2672,6 +2695,7 @@ const POI = (window.BEJ_POI || '').trim().split('\n').filter(Boolean).map(l => {
   window.BEJ_BIGM = BIGM.map(m => m.k + '@' + Math.round(m.x) + ',' + Math.round(m.y)); })();
 (() => { if (NEARB && NEARB.park) NEARB.park.draw({ THREE, scene, H, L, waterLook, texOf, cnv, chunks: bldChunks, poleGrid, lampHead: lampHeadMat, glowMat: lampGlowMat }); })();
 // ---------- the Ferris wheel inside Jerudong Park Playground: a white wheel on A-frame legs, seen from the highway (own model; place from OpenStreetMap and a street photo) ----------
+await step(92);
 if (PK.ok('jerudong')) { const wh = NEARB && NEARB.wheel, R = wh ? 12.5 : 15, [wx0, wy0] = wh || [57590, -36655]; let wx = wx0, wy = wy0; // wh: its place read from two street photos and the satellite picture, with the new Jerudong buildings on
   const ok = (x, y) => ![...segs.near(x, y, 2)].some(sg => segDist(sg, x, y).d < sg.w / 2 + 12) && !nearBuilding(x, y, 6) && !onWater(x, y);
   if (!wh && !ok(wx, wy)) { outer: for (let d = 8; d < 160; d += 8) for (let k = 0; k < 16; k++) { const a = k / 8 * Math.PI, px = wx0 + Math.cos(a) * d, py = wy0 + Math.sin(a) * d; if (ok(px, py)) { wx = px; wy = py; break outer; } } }
@@ -3408,7 +3432,7 @@ const NEWS = [
   $('newsB').onclick = () => { $('newsSheet').hidden = false; $('newsDot').hidden = true; try { localStorage.setItem('bejaurr.newsSeen', NEWS[0].v); } catch (_) {} };
   $('newsX').onclick = () => { $('newsSheet').hidden = true; }; $('newsSheet').addEventListener('click', e => { if (e.target === $('newsSheet')) $('newsSheet').hidden = true; }); }
 // keep game files on the phone so the next start is quick
-if ('serviceWorker' in navigator && location.protocol === 'https:') { navigator.serviceWorker.register('sw.js').catch(() => {}); window.BEJ_TIDY = () => navigator.serviceWorker.ready.then(g => g.active && g.active.postMessage({ t: 'files', list: window.BEJ_FILES })).catch(() => {}); }
+if ('serviceWorker' in navigator && location.protocol === 'https:') { navigator.serviceWorker.register('sw.js').catch(() => {}); window.BEJ_TIDY = () => navigator.serviceWorker.ready.then(g => g.active && g.active.postMessage({ t: 'files', list: window.BEJ_FILES, used: performance.getEntriesByType('resource').map(e => e.name).filter(u => u.startsWith(location.origin) && u.includes('?h=')) })).catch(() => {}); }
 // updates: an installed app keeps the old page open, so check now and then whether a newer page is on the server
 { let tag0 = null, shown = false; const tagOf = async () => { try { const r = await fetch(location.pathname, { method: 'HEAD', cache: 'no-store' }); return r.ok ? (r.headers.get('etag') || r.headers.get('last-modified')) : null; } catch (_) { return null; } };
   const check = async () => { if (shown || document.hidden) return; const t = await tagOf(); if (!t) return; if (tag0 === null) { tag0 = t; return; } if (t !== tag0) { shown = true; $('updBar').hidden = false; } };
@@ -4302,7 +4326,6 @@ const modesReady = () => { $('mFree').disabled = false; $('mOnl').disabled = !wi
 const pickMode = m => { MODE.last = m; try { localStorage.setItem('bejaurr.mode', m); } catch (_) {} const on = m === 'online', c = $('onlOn'); if (c.checked !== on) { c.checked = on; c.onchange && c.onchange(); } $('onl').hidden = !on || !window.BEJ_ONLINE_OK; if (on) $('routes').before($('onl')); $('routesH').textContent = on ? 'Your name, then your road' : 'Choose your road'; frontStep(2); };
 $('mFree').onclick = () => pickMode('free'); $('mOnl').onclick = () => pickMode('online');
 $('next1').onclick = () => frontStep(2); $('next2').onclick = () => frontStep(3); $('back3').onclick = () => frontStep(2);
-const stageAt = (pct, text) => { $('lfill').style.width = pct + '%'; if (text) $('load').textContent = text; };
 $('bCar').onclick = () => { closeSheet(); frontStep(2); inGarage = true; document.body.classList.add('ingarage'); S.v = 0; cruiseOff(); $('go').textContent = 'Back to driving'; $('gtext').textContent = 'Choose a car and a colour.'; $('garage').classList.remove('hide'); };
 
 // time of day and weather
@@ -4956,7 +4979,7 @@ const boot = async d => {
   if (d && d.route && !ROUTES.some(r => r.id === d.route && (r.soon || r.lock))) { S.route = d.route; pickRoute(S.route); } // a route that's closed or not downloaded goes back to Carry on
   if (d && d.lights) { S.lights = d.lights % 3; $('bLights').innerHTML = 'Headlights: <b>' + LIGHTS[S.lights] + '</b>'; }
   if (d && d.manual) setManual(true); if (d && d.quick) setQuick(true); if (d && d.wipe) { S.wipe = d.wipe % 3; $('bWipe').innerHTML = 'Wipers: <b>' + WIPE[S.wipe] + '</b>'; } if (d && d.gfx >= 0 && d.gfx !== undefined) { S.gfx = d.gfx; S.gfxSet = true; }
-  setGfx(S.gfx); setPlayerCar(); applyAtmos(); fetchWeather(); loadPhotoTextures().then(loadStrada); loadFacades(); camSnap = true; t0 = last = performance.now(); requestAnimationFrame(frame); $('go').disabled = false; stageAt(100, 'Ready'); $('next1').disabled = false; modesReady(); window.BEJ_READY = true; if (window.BEJ_TIDY) setTimeout(window.BEJ_TIDY, 15000); setTimeout(() => { if (!backAfterReload()) applyQuery(); }, 0);
+  setGfx(S.gfx); setPlayerCar(); applyAtmos(); fetchWeather(); loadPhotoTextures().then(loadStrada); loadFacades(); camSnap = true; t0 = last = performance.now(); requestAnimationFrame(frame); $('go').disabled = false; bar(100, 'Ready'); $('next1').disabled = false; modesReady(); window.BEJ_READY = true; if (window.BEJ_TIDY) setTimeout(window.BEJ_TIDY, 15000); setTimeout(() => { if (!backAfterReload()) applyQuery(); }, 0);
 };
 if (hot && hot.ready) hot.ready(boot); else boot(hot && hot.data || {});
 
