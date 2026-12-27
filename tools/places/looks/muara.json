@@ -4,7 +4,7 @@
    "own": "muara",
    "name": "Masjid Setia Ali",
    "h": 11,
-   "note": "minaret at the spot marked on OpenStreetMap. shape, roof peak and height from the 2023 height picture; the wall pattern, colours and dome shape are a guess"
+   "note": "after three photos on Wikimedia Commons, looked at only: Setia Ali Mosque 01 and 02 (24 December 2024), Masjid Setia Ali 20.05.2018"
   },
   "w524987044": {
    "style": "office",
@@ -23,6 +23,34 @@
   },
   "w1006864693": {
    "skip": "a field or a cleared site: the 2023 height data shows nothing standing here"
+  },
+  "6PQQ23H6+JM66": {
+   "style": "canopy",
+   "roof": "#5c8a62",
+   "h": 3.8,
+   "name": "",
+   "note": "the green rounded car porches beside the mosque (photos on Wikimedia Commons, Setia Ali Mosque 01 and 02)"
+  },
+  "6PQQ23H6+HJ2R": {
+   "style": "canopy",
+   "roof": "#5c8a62",
+   "h": 3.8,
+   "name": "",
+   "note": "the green rounded car porches beside the mosque (photos on Wikimedia Commons, Setia Ali Mosque 01 and 02)"
+  },
+  "6PQQ23H6+HJJQ": {
+   "style": "canopy",
+   "roof": "#5c8a62",
+   "h": 3.8,
+   "name": "",
+   "note": "the green rounded car porches beside the mosque (photos on Wikimedia Commons, Setia Ali Mosque 01 and 02)"
+  },
+  "6PQQ23H6+JJJ5": {
+   "style": "canopy",
+   "roof": "#5c8a62",
+   "h": 3.8,
+   "name": "",
+   "note": "the green rounded car porches beside the mosque (photos on Wikimedia Commons, Setia Ali Mosque 01 and 02)"
   }
  }
 }
