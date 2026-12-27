@@ -7,7 +7,7 @@
 // With ALL on, the old address no longer opens the game: it sends every player on with what the game keeps on their phone (progress, home, account code, own car).
 // That travels in the part of the address after #, which the browser never sends to any server, and is wiped from the address at once.
 // An icon saved on an iPhone keeps its progress where no browser can reach it, so that one alone still opens the game at the old address.
-window.BEJ_SITE = (() => { const OLD = 'ajeemofbrunei-glitch.github.io', HOME = 'https://' + OLD + '/bejaurr/', SITE = 'https://bejaurr.ajeemofbrunei-9eb.workers.dev/', ALL = true, here = location.hostname, KEY = /^bejaurr\.[A-Za-z]{2,20}$/, NOT = ['bejaurr.open', 'bejaurr.lite', 'bejaurr.closed', 'bejaurr.day', 'bejaurr.moved', 'bejaurr.moveNote', 'bejaurr.tryMove'];
+window.BEJ_SITE = (() => { const OLD = 'ajeemofbrunei-glitch.github.io', HOME = 'https://' + OLD + '/bejaurr/', SITE = 'https://bejaurr.ajeemofbrunei-9eb.workers.dev/', ALL = true, here = location.hostname, KEY = /^bejaurr\.[A-Za-z]{2,20}$/, NOT = ['bejaurr.open', 'bejaurr.lite', 'bejaurr.closed', 'bejaurr.icon', 'bejaurr.day', 'bejaurr.moved', 'bejaurr.moveNote', 'bejaurr.tryMove'];
   const get = k => { try { return localStorage.getItem(k); } catch (_) { return null; } }, q = new URLSearchParams(location.search);
   let to = ''; try { to = SITE ? new URL(SITE).hostname : ''; } catch (_) {}
   if (to && here === OLD && !navigator.standalone) {
@@ -24,6 +24,9 @@ window.BEJ_SITE = (() => { const OLD = 'ajeemofbrunei-glitch.github.io', HOME = 
           localStorage.setItem('bejaurr.moved', '1'); localStorage.setItem('bejaurr.moveNote', had ? '1' : '0'); window.BEJ_MOVED = true; } catch (e) { console.warn('move: ' + e.message); } }
       else if (to && here === to && !from && !ask) try { const n = [...crypto.getRandomValues(new Uint8Array(12))].map(x => x.toString(16).padStart(2, '0')).join(''); sessionStorage.setItem('bejaurr.ask', n); q.set('bejn', n); window.BEJ_GONE = HOME + '?' + q; } catch (_) {} } }
   return { real: here === OLD || !!to && here === to, url: SITE }; })();
+// an iPhone's home screen icon keeps its own saves, apart from Safari's, so it starts like a new phone. Safari hands the player's code and list of downloads to the icon in its start address (see iconLink below). Taken only by an icon, once, and only where no car is kept yet, so nobody else's link can plant one
+if (navigator.standalone === true && !window.BEJ_GONE) { const m = /^#icon=([A-Z0-9-]{0,17})~([a-z.]*)$/.exec(location.hash); if (m) { history.replaceState(null, '', location.pathname + location.search); try { const L = localStorage, o = JSON.parse(L.getItem('bejaurr.online') || '{}');
+  if (!L.getItem('bejaurr.icon')) { const P = m[2].split('.').filter(k => /^(kb|tutong|jerudong|bandar|temburong)$/.test(k)); if (P.length && !L.getItem('bejaurr.packs')) L.setItem('bejaurr.packs', JSON.stringify(Object.fromEntries(P.map(k => [k, 1])))); if (m[1] && !o.code) window.BEJ_ICONCODE = m[1]; else L.setItem('bejaurr.icon', '1'); } } catch (_) {} } }
 // sent on: the rest of this page is turned into plain text that nobody sees, so the game doesn't start here. A player who comes back to it, as from an old home screen icon, finds a button
 if (window.BEJ_GONE) { location.replace(window.BEJ_GONE); document.write('<body><plaintext hidden>');
   const back = () => { document.body.innerHTML = '<div style="position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:18px;padding:24px;text-align:center;background:#0d3b52;color:#fff;font:600 18px/1.4 system-ui,sans-serif"><b style="font-size:26px">Bejaurr has a new address</b><span>Your progress comes with you.</span><a style="padding:14px 28px;border-radius:14px;background:#ffb81c;color:#1d2a36;font-weight:800;text-decoration:none">Open Bejaurr</a></div>'; document.querySelector('a').href = window.BEJ_GONE; };
@@ -34,6 +37,7 @@ if (window.BEJ_GONE) { location.replace(window.BEJ_GONE); document.write('<body>
 <meta name="claude:search" content="Bejaurr is a 3D browser driving game on real roads of Seria, Brunei, built from OpenStreetMap data. Pick a city hatch, electric hatch, family MPV, double-cab pickup, sedan or coupe and drive Jalan Tengah and the Seria to Belait highway with traffic, palm trees, oil pumpjacks and the sea. Touch pedals on a phone or keyboard on a computer, with day, sunset and night, rain, cruise control, minimap and trip stats.">
 <meta name="theme-color" content="#0d3b52">
 <link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Bejaurr">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700;800&family=Noto+Naskh+Arabic:wght@700&display=swap" media="print" onload="this.media='all'"> <!-- the letters load beside the game: when Google Fonts hangs, the game still starts, in the phone's own letters -->
@@ -323,6 +327,7 @@ body.ingarage .hud,body.ingarage #lp,body.ingarage #lookB,body.ingarage #rtbCard
     e('mvOk').onclick = () => { try { localStorage.removeItem('bejaurr.moveNote'); } catch (_) {} e('moveSheet').hidden = true; };
     e('moveSheet').hidden = false; } }
 </script>
+<div id="icSheet" class="pkS" hidden><div class="frCard pkC" role="dialog" aria-labelledby="icT"><div class="frTop"><b id="icT">Do you play Bejaurr in Safari too?</b></div><div class="pkB"><p>This icon keeps its own saves, so it starts like a new phone. Bring your car, friends and money over:</p><p>1. Open Bejaurr in Safari and tap Online. Copy your private code there.<br>2. Paste it here.</p><input id="icIn" maxlength="17" autocomplete="off" autocapitalize="characters" placeholder="ABCD-EFGHJKLMNPQR" style="width:100%;box-sizing:border-box;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.3);color:#fff;font-size:16px"><p id="icMsg" class="pkm" role="status"></p><div class="pkA"><button id="icGo" class="big">Bring my car</button><button id="icNo" class="big">I'm new here</button></div></div></div></div>
 <div id="updBar" hidden><span>A new version of Bejaurr is ready</span><button id="updGo" type="button">Update</button><button id="updX" type="button" aria-label="Later">&#10005;</button></div>
 <div id="pkSheet" class="pkS" hidden><div class="frCard pkC"><div class="frTop"><b id="pkT">Download</b><button type="button" aria-label="Close" style="margin-left:auto;width:40px;height:40px;border-radius:50%;border:0;background:rgba(0,0,0,.3);color:#fff;font-size:18px" id="pkX">&#10005;</button></div><div class="pkB"><p id="pkS"></p><p id="pkU" class="pkm"></p><p id="pkZ" class="pkm"></p><div id="pkBar" class="pkBar" hidden><i></i></div><p id="pkMsg" class="pkMsg" role="status"></p><div class="pkA"><button id="pkGo" class="big">Download</button><button id="pkRm" class="pkRm" hidden>Remove from this phone</button></div></div></div></div><div id="pmSheet" class="pkS" hidden><div class="frCard pkC"><div class="frTop"><b>Downloads</b><button type="button" aria-label="Close" style="margin-left:auto;width:40px;height:40px;border-radius:50%;border:0;background:rgba(0,0,0,.3);color:#fff;font-size:18px" id="pmX">&#10005;</button></div><div class="pkB"><p>Seria is in the game already. Download the other areas to open their routes.</p><div id="pmList" class="pmList"></div></div></div></div>
 <div id="newsSheet" hidden><div class="frCard"><div class="frTop"><span class="frIco"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.4 5 5.6.8-4 3.9 1 5.5L12 15.6 7 18.2l1-5.5-4-3.9 5.6-.8z" fill="currentColor"/></svg></span><b>What's new</b><button id="newsX" type="button" aria-label="Close what's new">&#10005;</button></div><div class="frPanes" id="newsList"></div></div></div>
@@ -817,6 +822,8 @@ addEventListener('error', e => { document.documentElement.dataset.err = (e.messa
 addEventListener('unhandledrejection', e => { document.documentElement.dataset.err = 'promise: ' + ((e.reason && (e.reason.stack || e.reason.message)) || e.reason); });
 (async () => {
 const $ = id => document.getElementById(id);
+// a file of the game's own. One lost file used to take a whole layer away (all the real buildings, or the truck deliveries): on a weak signal it is asked for again, twice
+const loadJs = async u => { for (let n = 0; ; n++) try { return await new Promise((ok, no) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = () => { s.remove(); no(new Error(u + ' did not load')); }; document.head.appendChild(s); }); } catch (e) { if (n >= 2) throw e; await new Promise(r => setTimeout(r, 400 * 3 ** n)); } };
 if (!window.THREE || !window.SERIA_WAYS) { $('load').textContent = 'Could not load the 3D engine. Check your connection and reload.'; throw new Error('missing'); }
 const MOBILE = matchMedia('(hover:none),(pointer:coarse)').matches;
 const LITE = window.BEJ_LITE === true, IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || /Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1; // LITE: the phone closed the game before, see the note at BEJ_LITE. IOS: Safari closes a page that takes too much memory, so the glow, which needs a lot, stays off there unless the player picks High
@@ -842,17 +849,18 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 // ---------- downloads: every area but Seria is a pack the player downloads once (buildings and landmarks) ----------
 const PACK_NAMES = { kb: 'Kuala Belait', tutong: 'Lumut and Tutong', jerudong: 'Jerudong', bandar: 'Bandar', temburong: 'Temburong' };
 const areaOf = (x, y) => x >= 75800 && y > -35700 ? 'temburong' : x < -4200 ? 'kb' : x < 11000 ? 'seria' : x < 50000 ? 'tutong' : x < 63000 ? 'jerudong' : 'bandar';
-const PK = { have: new Set(), ver: {}, info: {}, cache: 'bejaurr-packs-v1' };
+const PK = { lost: new Set(), have: new Set(), ver: {}, info: {}, cache: 'bejaurr-packs-v1' };
 try { const saved = JSON.parse(localStorage.getItem('bejaurr.packs') || '{}'); for (const k in saved) if (PACK_NAMES[k]) { PK.have.add(k); PK.ver[k] = saved[k]; } } catch (_) {}
-PK.keep = () => { try { const o = {}; for (const k of PK.have) o[k] = PK.ver[k] || 1; localStorage.setItem('bejaurr.packs', JSON.stringify(o)); } catch (_) {} };
+// lost: on the list, but without a signal just now; it is tried again on the next visit
+PK.keep = () => { try { const o = {}; for (const k of [...PK.have, ...PK.lost]) o[k] = PK.ver[k] || 1; localStorage.setItem('bejaurr.packs', JSON.stringify(o)); } catch (_) {} };
 PK.ok = a => a === 'seria' || PK.have.has(a);
 try { PK.info = await fetch('packs/index.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : {}); } catch (_) { PK.info = {}; }
 if (window.caches) { let c = null; try { c = await caches.open(PK.cache); } catch (_) {}
   if (c) for (const k in PACK_NAMES) if (!PK.have.has(k)) try { if (await c.match('packs/' + k + '.js')) PK.have.add(k); } catch (_) {} // an area whose file is still on the phone counts as downloaded: for some hours on 27 December 2026 the list of downloads was emptied by mistake while the files stayed
   for (const k of [...PK.have]) { try { let res = c && await c.match('packs/' + k + '.js'); const v = (PK.info[k] || {}).v || 1;
       if (res && v > (PK.ver[k] || 1)) { try { const f = await fetch('packs/' + k + '.js?v=' + v, { cache: 'no-cache' }); if (f.ok) { const t = await f.text(); if (t.includes('BEJ_PACK')) { await c.put('packs/' + k + '.js', new Response(t, { headers: { 'content-type': 'text/javascript' } })); res = new Response(t); PK.ver[k] = v; } } } catch (_) {} } // the area has grown since it was downloaded
-      if (!res && window.BEJ_MOVED) { try { const f = await fetch('packs/' + k + '.js?v=' + v); if (f.ok) { const t = await f.text(); if (t.includes('BEJ_PACK')) { if (c) await c.put('packs/' + k + '.js', new Response(t, { headers: { 'content-type': 'text/javascript' } })); res = new Response(t); PK.ver[k] = v; } } } catch (_) {} } // the game has a new address: areas the player had are fetched once more
-      if (!res) { PK.have.delete(k); continue; } new Function(await res.text())(); const P = (window.BEJ_PACK || {})[k];
+      if (!res) { try { const f = await fetch('packs/' + k + '.js?v=' + v); if (f.ok) { const t = await f.text(); if (t.includes('BEJ_PACK')) { if (c) await c.put('packs/' + k + '.js', new Response(t, { headers: { 'content-type': 'text/javascript' } })); res = new Response(t); PK.ver[k] = v; } } } catch (_) {} } // an area on the player's list whose file isn't there (a new address, a new home screen icon, or a phone that cleared it) is fetched once more
+      if (!res) { PK.have.delete(k); PK.lost.add(k); continue; } new Function(await res.text())(); const P = (window.BEJ_PACK || {})[k];
       if (!P) { PK.have.delete(k); continue; } if (P.bld) window.SERIA_BLD += ' ' + P.bld; if (P.btag) window.BEJ_BTAG = (window.BEJ_BTAG || '') + ' ' + P.btag; } catch (_) { PK.have.delete(k); } }
   PK.keep(); }
 // test pictures only: ?packs=all loads every area for this visit without saving anything
@@ -862,7 +870,7 @@ window.BEJ_PK = PK;
 const EARLY = window.BEJ_EARLY; if (EARLY) { const my = k => PK.ok(k); EARLY.ask('script', ['wheels.js', 'places-game.js', 'posts-game.js', 'data-stations.js', 'stations-game.js', 'houses.js', ...(my('temburong') ? ['places-labu.js'] : []), ...(my('bandar') ? ['places-stadium.js', 'places-istana.js'] : []), ...(my('bandar') || my('kb') ? ['places-icons.js'] : [])]); EARLY.ask('fetch', ['seria', 'kb', 'tutong', 'jerudong', 'bandar', 'temburong'].filter(my).flatMap(k => ['houses/' + k + '.bin', 'houses/' + k + '-more.bin'])); }
 // named public buildings that the map lacked (data-public.js: schools, mosques, clinics, government and community buildings), as plain blocks like the rest. To take them out: PUBLIC_ON = false. ?public=off shows the game without them
 const PUBLIC_ON = true;
-if (PUBLIC_ON && new URLSearchParams(location.search).get('public') !== 'off') try { await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'data-public.js'; s.onload = ok; s.onerror = () => no(new Error('data-public.js did not load')); document.head.appendChild(s); });
+if (PUBLIC_ON && new URLSearchParams(location.search).get('public') !== 'off') try { await loadJs('data-public.js');
   for (const q of window.BEJ_PUBLIC.split(' ')) { const b = q.split(','); if (!PK.ok(areaOf(+b[0], +b[1]))) continue; window.SERIA_BLD += ' ' + b.slice(0, 5).join(','); window.BEJ_BTAG = (window.BEJ_BTAG || '') + ' ' + b[0] + ',' + b[1] + ',' + b[5]; } } catch (e) { console.warn('public buildings stay off:', e.message); }
 
 // ---------- map data ----------
@@ -890,7 +898,7 @@ const RY = { P: .13, S: .125, T: .12, R: .115 };
 // ?camps=on tries them on this phone only, ?camps=off shows none. The roads stay as they are; the fences and gates need the Stage 3 roads.
 const CAMPS_ON = true;
 let CAMPS = null; // the camps, or null: then every line about them is passed over
-{ const ask = new URLSearchParams(location.search).get('camps'); if (ask !== 'off' && (CAMPS_ON || ask === 'on')) { const js = u => new Promise((ok, no) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = () => no(new Error(u + ' did not load')); document.head.appendChild(s); });
+{ const ask = new URLSearchParams(location.search).get('camps'); if (ask !== 'off' && (CAMPS_ON || ask === 'on')) { const js = loadJs;
     try { await js('camps-data.js'); await js('camps-bld.js'); await js('camps.js'); CAMPS = window.BejCamps; } catch (e) { CAMPS = null; console.warn('camps stay off:', e.message); } } }
 // ---------- Stage 3 roads: one switch for each area. An area is turned on only after the owner's yes; off again brings back today's roads for that area alone ----------
 // With an area on, its new roads take the place of today's inside its edge, and routes, auto drive and traffic use them. ?roads3=bsb tries it on this phone only, ?roads3=off shows today's roads.
@@ -903,7 +911,7 @@ if (questOK) { ROADS3.depot = true; ROADS3_FILE.depot = ['data-depot-topology.js
 // To take them out for everyone: BEACHES_ON = false. ?beach=off shows none, for comparing. Each beach needs its area's download, like the other buildings there; they need the Stage 3 roads.
 const BEACHES_ON = true;
 let BEACH = null; // the beaches, or null: then every line about them is passed over
-{ const q = new URLSearchParams(location.search), ask = q.get('beach'); if (ask !== 'off' && (BEACHES_ON || ask === 'on') && !(q.get('roads3') || '').split(',').includes('off') && Object.values(ROADS3).every(Boolean)) { const js = u => new Promise((ok, no) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = () => no(new Error(u + ' did not load')); document.head.appendChild(s); });
+{ const q = new URLSearchParams(location.search), ask = q.get('beach'); if (ask !== 'off' && (BEACHES_ON || ask === 'on') && !(q.get('roads3') || '').split(',').includes('off') && Object.values(ROADS3).every(Boolean)) { const js = loadJs;
     try { await js('data-beaches.js'); await js('beaches.js'); BEACH = window.BejBeaches; ROADS3.beach = true; ROADS3_FILE.beach = ['data-beach-topology.js']; } catch (e) { BEACH = null; console.warn('beaches stay off:', e.message); } } }
 // next in line, once the roads are here: the hills, the ground's colours, the plants and the cars. They come in while the map is being put together
 const askRest = () => { if (!EARLY) return; const z = EARLY.zip; EARLY.ask('fetch', ['terrain2.json', z ? 'terrain2.z.bin' : 'terrain2.bin', 'assets/sat/ground.json', 'assets/trees/manifest.json', 'assets/sky/manifest.json', 'assets/people/manifest.json', 'assets/cars/cars.json']); EARLY.ask('image', ['assets/sat/ground.jpg']);
@@ -924,45 +932,45 @@ if (!R3) CAMPS = null; // the fences and gates are made for the new roads
 const PLACES_ON = { kb: true, seria: true, jerudong: true, gadong: true, airport: true, lambak: true, tilong: true, bandar: true, tutong: true, bangar: true, muara: true, sengkurong: true, mulaut: true, limau: true, lamunin: true, pekan: true, bandtree: questOK && !!R3 }, PLACES_PACK = { bandtree: 'jerudong', kb: 'kb', seria: 'seria', jerudong: 'jerudong', gadong: 'bandar', airport: 'bandar', lambak: 'bandar', tilong: 'bandar', bandar: 'bandar', tutong: 'tutong', bangar: 'temburong', muara: 'bandar', sengkurong: 'jerudong', mulaut: 'jerudong', limau: 'jerudong', lamunin: 'tutong', pekan: 'bandar' };
 let NEARB = null; // the new buildings, or null: then every line about them is passed over
 { const ask = (new URLSearchParams(location.search).get('places') || '').split(','), on = Object.keys(PLACES_ON).filter(k => !ask.includes('off') && (PLACES_ON[k] || ask.includes(k) || ask.includes('all')) && PK.ok(PLACES_PACK[k]));
-  if (on.length) { const js = u => new Promise((ok, no) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = () => no(new Error(u + ' did not load')); document.head.appendChild(s); });
+  if (on.length) { const js = loadJs;
     const park = on.includes('jerudong'); if (park) on.push('jpmc', 'polo', 'beach', 'bukit', 'empire'); // Jerudong brings the whole park, the two hospitals by the sea, and the coast up to The Empire
-    try { await Promise.all(['places-game.js', ...(on.some(k => ['bandar', 'tutong', 'bangar', 'muara', 'sengkurong', 'mulaut', 'pekan'].includes(k)) ? ['places-town.js', 'places-towns.js'] : []), ...(park ? ['places-park.js', 'places/jerudong-park.js', 'places-coast.js', 'places/jerudong-coast.js'] : []), ...on.map(k => 'places/' + k + '.js')].map(js)); NEARB = window.BejPlaces; NEARB.names = on; if (BEACH) BEACH.join(NEARB, PK.ok); NEARB.town = on.includes('bandar') ? window.BejTown : null; if (NEARB.town) NEARB.town.join(NEARB); if (NEARB.towns = window.BejTowns || null) { NEARB.towns.on = on; NEARB.towns.join(NEARB); } if (park) { NEARB.park = window.BejPark; NEARB.park.join(); window.BejCoast(NEARB.park); } } catch (e) { NEARB = null; console.warn('places stay off:', e.message); } } }
+    try { await Promise.all(['places-game.js', ...(on.some(k => ['bandar', 'tutong', 'bangar', 'muara', 'sengkurong', 'mulaut', 'pekan'].includes(k)) ? ['places-town.js', 'places-towns.js'] : []), ...(park ? ['places-park.js', 'places/jerudong-park.js', 'places-coast.js', 'places/jerudong-coast.js'] : []), ...on.map(k => 'places/' + k + '.js')].map(u => u.startsWith('places/') && !/jerudong-(park|coast)/.test(u) ? js(u).catch(e => { console.warn('left out:', e.message); on.splice(on.indexOf(u.slice(7, -3)), 1); }) : js(u))); NEARB = window.BejPlaces; NEARB.names = on; if (BEACH) BEACH.join(NEARB, PK.ok); NEARB.town = on.includes('bandar') ? window.BejTown : null; if (NEARB.town) NEARB.town.join(NEARB); if (NEARB.towns = window.BejTowns || null) { NEARB.towns.on = on; NEARB.towns.join(NEARB); } if (park) { NEARB.park = window.BejPark; NEARB.park.join(); window.BejCoast(NEARB.park); } } catch (e) { NEARB = null; console.warn('places stay off:', e.message); } } }
 if (!R3 || !NEARB || !BEACH || !BEACH.on.length) BEACH = null; // the beaches use the new roads and the real buildings' drawing
 // ---------- Brunei's immigration posts (posts-game.js, posts/<post>.js): one switch for each post, on since the owner's yes of 26 December 2026 ----------
 // ?posts=off shows none, for comparing. Their buildings are drawn by places-game.js. Sungai Tujoh needs its new road.
 const POSTS_ON = { kl: true, sub: true, tujoh: true, ujong: true, labu: true, airport_t: true, serasa: true, muara: true, putat: true, wharf: true, anduki: true }, POSTS_PACK = { kl: 'jerudong', sub: 'bandar', tujoh: 'kb', ujong: 'temburong', labu: 'temburong', airport_t: 'bandar', serasa: 'bandar', muara: 'bandar', putat: 'bandar', wharf: 'kb', anduki: 'seria' };
 let POSTS = null; // the posts, or null: then every line about them is passed over
 { const ask = (new URLSearchParams(location.search).get('posts') || '').split(','), on = Object.keys(POSTS_ON).filter(k => !ask.includes('off') && (POSTS_ON[k] || ask.includes(k) || ask.includes('all')) && PK.ok(POSTS_PACK[k]) && (k !== 'tujoh' || ROADS3.tujoh));
-  if (on.length) { const js = u => new Promise((ok, no) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = () => no(new Error(u + ' did not load')); document.head.appendChild(s); });
+  if (on.length) { const js = loadJs;
     try { await Promise.all([...(NEARB ? [] : ['places-game.js']), 'posts-game.js', ...on.map(k => 'posts/' + k + '.js')].map(js)); const N = NEARB || window.BejPlaces; N.names = [...(NEARB ? NEARB.names : []), ...on.map(k => 'post_' + k)]; NEARB = N; POSTS = window.BejPosts; POSTS.names = on; } catch (e) { POSTS = null; console.warn('posts stay off:', e.message); } } }
 // ---------- Brunei's fire, police and petrol stations (stations-game.js, data-stations.js): models of their own on their real sites ----------
 // ?stations=off shows none, for comparing; to take them out for everyone: STATIONS_ON = false. Each needs its area's download, like the other buildings there.
 const STATIONS_ON = true;
 let STATIONS = null; // the stations, or null: then every line about them is passed over
-{ const ask = new URLSearchParams(location.search).get('stations'); if (NEARB && ask !== 'off' && (STATIONS_ON || ask === 'on')) { const js = u => new Promise((ok, no) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = () => no(new Error(u + ' did not load')); document.head.appendChild(s); });
+{ const ask = new URLSearchParams(location.search).get('stations'); if (NEARB && ask !== 'off' && (STATIONS_ON || ask === 'on')) { const js = loadJs;
     try { await Promise.all(['data-stations.js', 'stations-game.js'].map(js)); STATIONS = window.BejStations; } catch (e) { STATIONS = null; console.warn('stations stay off:', e.message); } } }
 // ---------- Bandtree's warehouse (places-depot.js), with the truck deliveries only ----------
-let DEPOT = null; if (questOK && NEARB && NEARB.names.includes('bandtree')) try { await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'places-depot.js'; s.onload = ok; s.onerror = () => no(new Error('places-depot.js did not load')); document.head.appendChild(s); }); DEPOT = window.BejDepot; } catch (e) { DEPOT = null; console.warn('places: Bandtree stays plain:', e.message); }
+let DEPOT = null; if (questOK && NEARB && NEARB.names.includes('bandtree')) try { await loadJs('places-depot.js'); DEPOT = window.BejDepot; } catch (e) { DEPOT = null; console.warn('places: Bandtree stays plain:', e.message); }
 // ---------- Istana Nurul Iman from outside, and Taman Persiaran Damuan beside it (places-istana.js) ----------
 // ?istana=off leaves both out, for comparing; to take them out for everyone: ISTANA_ON = false
 const ISTANA_ON = true;
 let ISTA = null; // both, or null: then every line about them is passed over
-if (ISTANA_ON && R3 && PK.ok('bandar') && new URLSearchParams(location.search).get('istana') !== 'off') try { await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'places-istana.js'; s.onload = ok; s.onerror = () => no(new Error('places-istana.js did not load')); document.head.appendChild(s); }); ISTA = window.BejIstana; } catch (e) { ISTA = null; console.warn('the istana stays off:', e.message); }
+if (ISTANA_ON && R3 && PK.ok('bandar') && new URLSearchParams(location.search).get('istana') !== 'off') try { await loadJs('places-istana.js'); ISTA = window.BejIstana; } catch (e) { ISTA = null; console.warn('the istana stays off:', e.message); }
 // ---------- the teapot near Kuala Belait and the International Convention Centre (places-icons.js) ----------
 // ?icons=off leaves both out, for comparing; to take them out for everyone: ICONS_ON = false
 const ICONS_ON = true;
 let ICON = null; // both, or null: then every line about them is passed over
-if (ICONS_ON && R3 && (PK.ok('bandar') || PK.ok('kb')) && new URLSearchParams(location.search).get('icons') !== 'off') try { await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'places-icons.js'; s.onload = ok; s.onerror = () => no(new Error('places-icons.js did not load')); document.head.appendChild(s); }); ICON = window.BejIcons; } catch (e) { ICON = null; console.warn('the teapot and the convention centre stay off:', e.message); }
+if (ICONS_ON && R3 && (PK.ok('bandar') || PK.ok('kb')) && new URLSearchParams(location.search).get('icons') !== 'off') try { await loadJs('places-icons.js'); ICON = window.BejIcons; } catch (e) { ICON = null; console.warn('the teapot and the convention centre stay off:', e.message); }
 // ---------- the National Stadium at Berakas (places-stadium.js) ----------
 // ?stadium=off leaves it out, for comparing; to take it out for everyone: STADIUM_ON = false
 const STADIUM_ON = true;
 let STAD = null; // the stadium, or null: then every line about it is passed over
-if (STADIUM_ON && R3 && PK.ok('bandar') && new URLSearchParams(location.search).get('stadium') !== 'off') try { await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'places-stadium.js'; s.onload = ok; s.onerror = () => no(new Error('places-stadium.js did not load')); document.head.appendChild(s); }); STAD = window.BejStadium; } catch (e) { STAD = null; console.warn('the stadium stays off:', e.message); }
+if (STADIUM_ON && R3 && PK.ok('bandar') && new URLSearchParams(location.search).get('stadium') !== 'off') try { await loadJs('places-stadium.js'); STAD = window.BejStadium; } catch (e) { STAD = null; console.warn('the stadium stays off:', e.message); }
 // ---------- the Mukim Labu monument in the roundabout after the Temburong Bridge (places-labu.js) ----------
 // ?labu=off leaves it out, for comparing; to take it out for everyone: LABU_ON = false. It stands on the rebuilt roundabout, so it needs the new roads.
 const LABU_ON = true;
 let LABU = null; // the monument, or null: then every line about it is passed over
-if (LABU_ON && R3 && ROADS3.temburong && PK.ok('temburong') && new URLSearchParams(location.search).get('labu') !== 'off') try { await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'places-labu.js'; s.onload = ok; s.onerror = () => no(new Error('places-labu.js did not load')); document.head.appendChild(s); }); LABU = window.BejLabu; } catch (e) { LABU = null; console.warn('the Labu monument stays off:', e.message); }
+if (LABU_ON && R3 && ROADS3.temburong && PK.ok('temburong') && new URLSearchParams(location.search).get('labu') !== 'off') try { await loadJs('places-labu.js'); LABU = window.BejLabu; } catch (e) { LABU = null; console.warn('the Labu monument stays off:', e.message); }
 // ---------- the real houses of the housing areas (houses.js, houses/<area>.bin): on since the owner's yes of 27 December 2026 ----------
 // ?houses=off shows none, for comparing; to take them out for everyone: HOUSES_ON = false. They are cut clear of the new roads, so they stay out if any of those is switched off. Each needs its area's download, like the other buildings there.
 const HOUSES_ON = true, HOUSES_AREAS = ['seria', 'kb', 'tutong', 'jerudong', 'bandar', 'temburong'];
@@ -970,7 +978,7 @@ const HOUSES_ON = true, HOUSES_AREAS = ['seria', 'kb', 'tutong', 'jerudong', 'ba
 const MORE_ON = true;
 let HOUSES = null; // the houses, or null: then every line about them is passed over
 { const ask = new URLSearchParams(location.search).get('houses'), on = HOUSES_AREAS.filter(k => PK.ok(k));
-  if (ask !== 'off' && (HOUSES_ON || ask === '1') && R3 && Object.values(ROADS3).every(Boolean) && on.length) try { await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'houses.js'; s.onload = ok; s.onerror = () => no(new Error('houses.js did not load')); document.head.appendChild(s); }); HOUSES = await window.BejHouses.load(on, MORE_ON && new URLSearchParams(location.search).get('more') !== 'off'); } catch (e) { HOUSES = null; console.warn('houses stay off:', e.message); } }
+  if (ask !== 'off' && (HOUSES_ON || ask === '1') && R3 && Object.values(ROADS3).every(Boolean) && on.length) try { await loadJs('houses.js'); HOUSES = await window.BejHouses.load(on, MORE_ON && new URLSearchParams(location.search).get('more') !== 'off'); } catch (e) { HOUSES = null; console.warn('houses stay off:', e.message); } }
 const roads = WAYS.filter(w => (w.rw || RW[w.t]));
 const meanY = p => p.reduce((a, q) => a + q[1], 0) / p.length;
 const isTrunk = w => NAMED ? w.trunk : w.t === 'P' && Math.min(...w.p.map(q => q[1])) > -50 && Math.min(...w.p.map(q => q[0])) > 800;
@@ -1264,7 +1272,7 @@ if (R3) R3.Hof = H;
 // no road climbs steeper than a real road of its kind: the ground data stands on treetops, or on hills that the real road cuts through (highways climbed up to 16%, Jalan Kota Batu 22%). data-grades.js says how far each
 // corner of the ground's grid moves near such a road. To take it out: GRADES_ON = false. ?grades=off shows the hills as they were. It fits today's roads and ground: after changing those, build it again (tools/grades/build_grades.py)
 const GRADES_ON = true;
-if (GRADES_ON && TERR && R3 && new URLSearchParams(location.search).get('grades') !== 'off') try { await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'data-grades.js'; s.onload = ok; s.onerror = () => no(new Error('data-grades.js did not load')); document.head.appendChild(s); });
+if (GRADES_ON && TERR && R3 && new URLSearchParams(location.search).get('grades') !== 'off') try { await loadJs('data-grades.js');
   for (const l of window.BEJ_GRADES.split('\n')) { const q = l.split(' '), t = TERR.map.get(+q[0] * 1000 + +q[1]); if (!t) continue; for (let k = 2, i = 0; k < q.length; k += 2) { i += +q[k]; t.g[i] += q[k + 1] * .05; } } window.BEJ_GRADES = null; } catch (e) { console.warn('the hills stay as they were:', e.message); }
 const densify = (pts, step) => { const out = [pts[0]]; for (let i = 1; i < pts.length; i++) { const [ax, ay] = pts[i - 1], [bx, by] = pts[i], n = Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay) / step)); for (let k = 1; k <= n; k++) out.push([ax + (bx - ax) * k / n, ay + (by - ay) * k / n]); } return out; };
 
@@ -3206,6 +3214,9 @@ async function questLoad() {
 if (questOK) window.BEJ_TRUCK = { get on() { return !!CARS[S.car].build && !(QUEST && QUEST.now); }, async drive() { if (!await questLoad()) return false; const T = CARS.findIndex(c => c.build); if (S.car !== T) { CARS[T].base = carNo(); S.car = T; setPlayerCar(); } return true; } };
 if (questOK) { $('qBtn').hidden = false; try { questKept = !!JSON.parse(localStorage.getItem('bejaurr.quests') || '{}').now; } catch (_) {}
   $('qBtn').onclick = async () => { const ok = await questLoad(); if (ok) QUEST.open(); else toast('The deliveries did not load. Check your signal and try again.', 4); }; }
+// without Jerudong, or when something didn't load, the button stays and says what is missing
+else if (QUESTS_ON && questAsk !== 'off') { $('qBtn').hidden = false; $('qBtn').onclick = () => { if (!PK.ok('jerudong')) { packSheet('jerudong'); $('pkT').textContent = 'Truck deliveries'; $('pkS').textContent = 'The deliveries load at Bandtree in Jerudong. Download Jerudong once, and you can start.'; $('pkU').textContent = 'You come back to where you are now.'; }
+  else if (confirm('Some files for the deliveries did not load. Open the game again now? You come back to where you are.')) { keepDrive(); location.reload(); } }; }
 const BOARD = {}; // where the red name board stands, for the stores that have a set place for it
 (() => { const wallM = new THREE.MeshStandardMaterial({ color: L(0x5c5f63), roughness: .8 }), redM = new THREE.MeshStandardMaterial({ color: L(0xb0141c), roughness: .55 }), yelM = new THREE.MeshStandardMaterial({ color: L(0xf2b51d), roughness: .5 }),
     glassM = new THREE.MeshStandardMaterial({ color: L(0x24323d), roughness: .08, metalness: .6, envMapIntensity: 1.2 }), roofM = new THREE.MeshStandardMaterial({ color: L(0x8a8d90), roughness: .9 }), laneM = new THREE.MeshStandardMaterial({ color: L(0x3d3f42), roughness: .95 });
@@ -3764,11 +3775,11 @@ async function packGet(list, routeId) {
     return fail(e && e.name === 'QuotaExceededError' ? 'Your phone is short of space, so ' + packNames(list.join(',')) + ' could not be saved. Free up about ' + kbSize(total * 1.2) + ' and try again.' : 'This browser would not save the download. Try again, or use Chrome.'); }
   fill.style.width = '100%'; for (const area of list) { PK.have.add(area); PK.ver[area] = (PK.info[area] || {}).v || 1; } PK.keep();
   if (routeId) { S.route = routeId; try { const d = JSON.parse(localStorage.getItem('bejaurr.save') || '{}'); d.route = routeId; localStorage.setItem('bejaurr.save', JSON.stringify(d)); } catch (_) {} }
-  msg.textContent = packNames(list.join(',')) + (list.length > 1 ? ' are' : ' is') + ' ready. Restarting the game to add ' + (list.length > 1 ? 'them' : 'it') + '…'; go.textContent = 'Ready'; setTimeout(() => location.reload(), 1200); }
+  msg.textContent = packNames(list.join(',')) + (list.length > 1 ? ' are' : ' is') + ' ready. Restarting the game to add ' + (list.length > 1 ? 'them' : 'it') + '…'; go.textContent = 'Ready'; setTimeout(() => { keepDrive(); location.reload(); }, 1200); }
 async function packRemove(area) {
   if (!confirm('Remove ' + PACK_NAMES[area] + ' from this phone? Its routes lock again until you download it.')) return;
   try { const c = await caches.open(PK.cache); await c.delete('packs/' + area + '.js'); } catch (_) {}
-  PK.have.delete(area); PK.keep(); $('pkMsg').textContent = 'Removed. Restarting the game…'; setTimeout(() => location.reload(), 900); }
+  PK.have.delete(area); PK.lost.delete(area); PK.keep(); $('pkMsg').textContent = 'Removed. Restarting the game…'; setTimeout(() => location.reload(), 900); }
 $('pkMgr').onclick = () => { const h = Object.keys(PACK_NAMES).map(a => `<button data-pm="${a}"><b>${PACK_NAMES[a]}</b><i>${PK.have.has(a) ? 'Downloaded · tap to remove' : 'Not downloaded' + (packSize(a) ? ' · ' + packSize(a) : '')}</i></button>`).join('');
   $('pmList').innerHTML = h; $('pmSheet').hidden = false; };
 $('pmList').onclick = e => { const b = e.target.closest('[data-pm]'); if (b) { $('pmSheet').hidden = true; packSheet(b.dataset.pm); } };
@@ -4530,9 +4541,10 @@ canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); if (GLOST
 canvas.addEventListener('webglcontextrestored', () => { clearTimeout(GLOST.t); GLOST.on = false; $('glost').classList.remove('show');
   rebuildEnv(); camSnap = true; if (inGarage) return; // the reflections are drawn by the graphics chip, so they are made again
   if (GLOST.was) $('pause').classList.add('show'); else { togglePause(false); toast('The picture is back, with lighter graphics', 3.5); } });
-$('glostGo').onclick = () => { if (!inGarage) { saveNow(); try { sessionStorage.setItem('bejaurr.back', JSON.stringify({ to: route && !route.done ? route.to : '', find: PLACES.find, auto: S.auto })); } catch (_) {} } location.reload(); };
+const keepDrive = lost => { if (inGarage) return; saveNow(); try { sessionStorage.setItem('bejaurr.back', JSON.stringify({ to: route && !route.done ? route.to : '', find: PLACES.find, auto: S.auto, lost: lost ? 1 : 0 })); } catch (_) {} };
+$('glostGo').onclick = () => { keepDrive(true); location.reload(); };
 const backAfterReload = () => { let b = null; try { b = JSON.parse(sessionStorage.getItem('bejaurr.back') || 'null'); sessionStorage.removeItem('bejaurr.back'); } catch (_) {} if (!b) return false;
-  lightenGfx(); routeDirty = false; $('go').onclick(); if (b.find && b.find.name) PLACES.find = b.find; if (b.to && PLACES[b.to]) driveTo(b.to); if (b.auto) setAuto(true); togglePause(true); return true; }; // the pause card is up, so the first tap also starts the sound
+  if (b.lost) lightenGfx(); routeDirty = false; $('go').onclick(); if (b.find && b.find.name) PLACES.find = b.find; if (b.to && PLACES[b.to]) driveTo(b.to); if (b.auto) setAuto(true); togglePause(true); return true; }; // the pause card is up, so the first tap also starts the sound
 
 // ---------- keep the drive between visits ----------
 const saveNow = () => { try { localStorage.setItem('bejaurr.save', JSON.stringify({ x: S.x, y: S.y, h: S.h, cam: S.cam, car: carNo(), col: S.col, time: S.time, wx: S.wx, trip: S.trip, manual: S.manual, quick: S.quick, gfx: S.gfxSet ? S.gfx : -1, wipe: S.wipe, lights: S.lights | 0, sens: S.sens | 0, route: S.route })); } catch (_) {} };
@@ -4553,6 +4565,18 @@ function refreshGarage() { const hex = '#' + PAINT[S.col].toString(16).padStart(
 let inGarage = true;
 const frontStep = n => { $('garage').dataset.step = n; if (+n === 3) requestAnimationFrame(drawRouteMap); };
 // Free roam drives alone (not shown online to anyone); Online asks for a name the first time and shows friends and other players
+// ---------- the iPhone home screen icon and Safari keep separate saves ----------
+function ICON_SAVES(openWith, code) {
+  const done = () => { try { localStorage.setItem('bejaurr.icon', '1'); } catch (_) {} }, seen = () => { try { return !!localStorage.getItem('bejaurr.icon'); } catch (_) { return true; } }, base = new URL('.', location.href).href;
+  if (navigator.standalone === true) { const c = window.BEJ_ICONCODE, more = () => { const L = Object.keys(PACK_NAMES).filter(k => !PK.have.has(k)); if (L.length) { packSheet(L.join(',')); $('pkS').textContent = 'Your car is here. Download the areas too, so their buildings, landmarks and the truck deliveries are in the game.'; } };
+    if (c) openWith(c).then(ok => { if (ok) { done(); toast('Your car and friends came over from Safari.', 4); } }).catch(() => {}); // without a signal: tried again next time, as the icon always opens with the same address
+    else if (!code() && !PK.have.size && !seen()) { $('icSheet').hidden = false; $('icNo').onclick = () => { done(); $('icSheet').hidden = true; };
+      $('icGo').onclick = async () => { const v = $('icIn').value.trim(); if (!v) return; $('icGo').disabled = true; $('icMsg').textContent = 'Opening your car…'; let ok = false; try { ok = await openWith(v); } catch (_) {} $('icGo').disabled = false; if (!ok) { $('icMsg').textContent = $('onlMsg').textContent || 'That didn\'t work. Check the code and try again.'; return; } done(); $('icSheet').hidden = true; more(); }; }
+    return; }
+  if (!IOS) return; // in Safari: the address the icon will start with. It is kept on this phone only and never shows in the address bar, so it can't be shared by mistake
+  let was = ''; const link = document.querySelector('link[rel=manifest]'), set = () => { const c = code(), P = [...PK.have], k = c + '~' + P.join('.'); if (k === was || !link) return; was = k; if (!c && !P.length) { link.href = 'manifest.webmanifest'; return; }
+    link.href = 'data:application/manifest+json,' + encodeURIComponent(JSON.stringify({ name: 'Bejaurr', short_name: 'Bejaurr', start_url: base + '#icon=' + k, scope: base, display: 'fullscreen', orientation: 'landscape', background_color: '#0d3b52', theme_color: '#0d3b52', icons: [{ src: base + 'icon.svg', sizes: 'any', type: 'image/svg+xml' }] })); };
+  set(); setInterval(set, 3000); }
 const MODE = { last: (() => { try { return localStorage.getItem('bejaurr.mode') || ''; } catch (_) { return ''; } })() };
 const modesReady = () => { $('mFree').disabled = false; $('mOnl').disabled = !window.BEJ_ONLINE_OK; if (!window.BEJ_ONLINE_OK) $('mOnl').querySelector && ($('mOnl').lastElementChild.textContent = 'Not available right now'); $('mFree').classList.toggle('last', MODE.last === 'free'); $('mOnl').classList.toggle('last', MODE.last === 'online' && !!window.BEJ_ONLINE_OK); };
 const pickMode = m => { MODE.last = m; try { localStorage.setItem('bejaurr.mode', m); } catch (_) {} const on = m === 'online', c = $('onlOn'); if (c.checked !== on) { c.checked = on; c.onchange && c.onchange(); } $('onl').hidden = !on || !window.BEJ_ONLINE_OK; if (on) $('routes').before($('onl')); $('routesH').textContent = on ? 'Your name, then your road' : 'Choose your road'; frontStep(2); };
@@ -5056,7 +5080,7 @@ const MP = (() => {
     const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
     const av = (n, on) => `<span class="av${on ? ' on' : ''}" aria-hidden="true">${esc(n[0].toUpperCase())}</span>`;
     const draw = () => { const can = !!st.code && !!BASE, nOn = data.friends.filter(f => f.online).length, nReq = data.incoming.length;
-      $('frBtn').hidden = !can || !wanted; $('frOpen').hidden = !can; $('frOpenN').textContent = nReq ? nReq + ' new' : nOn ? nOn + ' online' : ''; $('frBtnN').textContent = (nReq + (data.invites || []).length) || ''; $('frReqN').textContent = nReq || '';
+      $('frBtn').hidden = !can; $('frOpen').hidden = !can; $('frOpenN').textContent = nReq ? nReq + ' new' : nOn ? nOn + ' online' : ''; $('frBtnN').textContent = (nReq + (data.invites || []).length) || ''; $('frReqN').textContent = nReq || '';
       $('frCount').textContent = data.friends.length + ' / 60'; $('frMyName').textContent = st.name || '';
       let h = ''; for (const f of [...data.friends].sort((a, b) => b.online - a.online || a.name.localeCompare(b.name))) { const r = [...R.entries()].find(([, q]) => q.name === f.name && q.friend);
         h += `<div class="fr">${av(f.name, f.online)}<span><b>${esc(f.name)}</b><i class="${f.online ? 'on' : ''}">${f.online ? 'Online, near ' + near(f.x, f.y) : 'Offline'}</i></span>${r ? `<button data-chat="${r[0]}">Chat</button>` : ''}${f.online ? `<button class="go" data-join="${esc(f.name)}">Join</button>` : ''}<button class="x" data-rem="${esc(f.name)}" data-ask="1" aria-label="Remove ${esc(f.name)}">&#10005;</button></div>`; }
@@ -5101,7 +5125,8 @@ const MP = (() => {
       if (t.dataset.rem) { if (t.dataset.ask && !confirm('Remove ' + t.dataset.rem + ' from your friends?')) return; apply(await call('friendRemove', { name: t.dataset.rem })); } };
     $('frList').addEventListener('click', onBtn); $('frReqList').addEventListener('click', onBtn); $('frCv').addEventListener('click', onBtn);
     for (const b of document.querySelectorAll('.frTabs button')) b.onclick = () => tab(b.dataset.tab);
-    $('frBtn').onclick = () => openSheet(); $('frOpen').onclick = () => openSheet(); $('frClose').onclick = closeSheet; $('frSheet').addEventListener('click', e => { if (e.target === $('frSheet')) closeSheet(); });
+    // in Free roam the button is there too: friends and chat need the player online, so it asks first
+    $('frBtn').onclick = async () => { if (!wanted) { if (!confirm('Go online? Other players see your name and your car, and you can meet your friends and chat.')) return; $('onlOn').checked = true; $('onlOn').onchange(); await start(); if (!wanted) { toast('You are not online yet. Check your signal and try again.', 4); return; } } openSheet(); }; $('frOpen').onclick = () => openSheet(); $('frClose').onclick = closeSheet; $('frSheet').addEventListener('click', e => { if (e.target === $('frSheet')) closeSheet(); });
     $('frAddB').onclick = async () => { const n = $('frName').value.trim(); if (!n) return; if (!st.code) { msg('Start driving online once first, so you have your own car.'); return; }
       const am = t => { $('frAddMsg').textContent = t; }; const r = await call('friendAdd', { name: n }); if (!r) { am('The server can\'t be reached right now.'); return; }
       if (r.error) { am(r.error === 'noplayer' ? 'No player is called ' + n + '. Check the spelling.' : r.error === 'self' ? 'That\'s you!' : r.error === 'full' ? 'Your friends list is full.' : 'Too many requests. Try again later.'); return; }
@@ -5111,7 +5136,7 @@ const MP = (() => {
     const inCv = n => !!(data.convoy && data.convoy.members.some(m => m.name === n && !m.waiting));
     const dots = () => { const out = [], seen = new Set(); for (const r of R.values()) if (r.friend && r.near) { const g = r.car.grp.position; out.push({ x: g.x, y: g.z, name: r.name, cv: inCv(r.name) }); seen.add(r.name); }
       for (const f of data.friends) if (f.online && !seen.has(f.name)) out.push({ x: f.x, y: f.y, name: f.name, cv: inCv(f.name) }); return out; };
-    const tick = () => { $('frBtn').hidden = !st.code || !BASE || !wanted; CHAT.mark(); const every = inGarage ? 20000 : 30000; if (st.code && BASE && (wanted || inGarage) && performance.now() - lastT > every) load(true); };
+    const tick = () => { $('frBtn').hidden = !st.code || !BASE; CHAT.mark(); const every = inGarage ? 20000 : 30000; if (st.code && BASE && (wanted || inGarage) && performance.now() - lastT > every) load(true); };
     return { load, draw, tick, dots, join, open: openSheet, close: closeSheet, convoy: () => data.convoy, online: () => data.friends.filter(f => f.online).map(f => f.name) };
   })();
   // your own name bubble over your own car (not in the driver's seat or bonnet views, where it would sit in front of the camera)
@@ -5142,6 +5167,9 @@ const MP = (() => {
   $('onlOpen').onclick = openCode;
   window.__mp = { R, LOG, CHAT, FR, VOICE, get ws() { return ws; }, st: () => st, friendDots: () => FR.dots() };
   // for rewards.js: the player's name and private code. A name can be made without driving online. from: the account before a change of name, until its game money has come over
+  // the home screen icon: opens the player's car with the code that came along or that they type in, then offers the downloads
+  const openWith = async c => { $('onlIn').value = c; await openCode(); return st.code === c.toUpperCase().trim(); };
+  if (BASE) ICON_SAVES(openWith, () => st.code || '');
   if (BASE) window.BEJ_ACCOUNT = { get online() { return !!(ws && ws.readyState === 1 && wanted); }, get hidden() { return !!HOMEZONE.on; }, get code() { return st.code || ''; }, get name() { return st.name || ''; }, get from() { return st.from || ''; }, moved() { delete st.from; keep(); }, post,
     async make(name) { name = String(name).replace(/\s+/g, ' ').trim(); if (!/^[A-Za-z0-9 _.-]{3,16}$/.test(name)) return 'Pick a name of 3 to 16 letters or numbers.'; if (st.code) return '';
       try { const r = await post('new', { name, car: carNo(), col: S.col }); if (r.error) return r.error === 'taken' ? 'Someone already uses that name. Try another one.' : r.error === 'name' ? 'That name can\'t be used. Try another one.' : 'The server is busy. Try again in a while.'; st = { ...st, name: r.name, code: r.code }; keep(); $('onlName').value = r.name; showCode(); FR.load(); return ''; } catch (_) { return 'The server can\'t be reached right now. Try again when you have a signal.'; } } };
