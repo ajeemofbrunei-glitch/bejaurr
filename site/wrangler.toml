@@ -1,0 +1,8 @@
+# The game's own files on Cloudflare, as a second Worker beside bejaurr-online. It has no code: it only hands out files, which is free and not limited on Cloudflare's free plan.
+# In Cloudflare: name "bejaurr", root directory "site", everything else as Cloudflare fills it in.
+# .assetsignore in the repo root lists what stays out (the server, the tools, raw data).
+name = "bejaurr"
+compatibility_date = "2025-09-01"
+
+[assets]
+directory = "../"
