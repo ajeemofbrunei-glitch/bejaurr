@@ -599,7 +599,7 @@ window.BEJ_FILES = /*files*/
 "data-bsb-topology.js":"11ced018505d",
 "data-homes.js":"f5cae88d63f3",
 "data-links-topology.js":"db4a177e980c",
-"data-links2-topology.js":"80625ad00f58",
+"data-links2-topology.js":"416f67b7355f",
 "data-muara-land.js":"90a59f0dc6ff",
 "data-poi.js":"50ae127afff8",
 "data-public.js":"ede6aff45f15",
@@ -669,7 +669,7 @@ window.BEJ_FILES = /*files*/
 "posts/ujong.js":"0d2a80994de4",
 "posts/wharf.js":"db56052d0a13",
 "road-engine.js":"64a2855da930",
-"roads3-game.js":"a55f51910b65",
+"roads3-game.js":"188dacd51084",
 "stations-game.js":"12b2a9f4548e",
 "terrain.bin":"6515d36523fd",
 "terrain.json":"94817fbbc9ef",
@@ -2478,7 +2478,9 @@ function updateTraffic(dt) {
     // give way to the player's car when our paths would cross in the next 2.5 s
     { const mvx = Math.cos(c.h) * c.v, mvy = Math.sin(c.h) * c.v, pvx = Math.cos(S.h) * S.v, pvy = Math.sin(S.h) * S.v, rx = S.x - c.x, ry = S.y - c.y, rvx = pvx - mvx, rvy = pvy - mvy, rv2 = rvx * rvx + rvy * rvy;
       if (!c.apart && rx * rx + ry * ry < 1800 && rv2 > .5) { const tc = -(rx * rvx + ry * rvy) / rv2; if (tc > 0 && tc < 2.5 && Math.hypot(rx + rvx * tc, ry + rvy * tc) < 3.2 && rx * fx + ry * fy > -1) target = Math.min(target, Math.max(0, c.v - 9 * (2.6 - tc))); } }
-    { const sd = c.r.r3 && Math.abs(c.z3 || 0) > 2 ? 99 : sigStop(c.x, c.y, c.h, 70); if (sd < 70 && (sd > c.v * c.v / 8 - 1 || c.v < 4)) target = Math.min(target, Math.max(0, sd * .5)); }
+    { const see = Math.max(70, c.v * c.v / 6 + 40); let sd = c.r.r3 && Math.abs(c.z3 || 0) > 2 ? 999 : sigStop(c.x, c.y, c.h, see); // a fast car sees the light from further away, so that it can still stop
+      if (c.r.r3 && sd > 90) for (const k of [25, 50]) { const q = R3.ahead(c, k); if (q && Math.abs(q.z) < 2) sd = Math.min(sd, k + sigStop(q.x, q.y, q.h, see - k)); } // and round the bend, along its own road
+      if (sd < see && (sd > c.v * c.v / 8 - 1 || c.v < 4)) target = Math.min(target, Math.sqrt(7 * Math.max(0, sd - .5))); }
     if (c.r.r3) target = Math.min(target, R3.gap(c, traffic, S));
     if (c.wait > 0) { c.wait -= dt; target = 0; }
     if (c.slowT > 0) { c.slowT -= dt; target = Math.min(target, c.crashed ? 0 : 8); }
