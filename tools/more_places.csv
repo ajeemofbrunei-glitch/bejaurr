@@ -109,3 +109,45 @@ public,Ministry of Transport and Infocommunications,kementerian pengangkutan dan
 public,Ministry of Culture Youth and Sports,kementerian kebudayaan belia dan sukan kkbs mcys,"Pulaie, Brunei-Muara",71008,-35378,104,OpenStreetMap w512470261,official name July 2026
 public,Ministry of Economy Trade and Industry,kementerian ekonomi perdagangan dan industri meti kepi primary resources and tourism,"Pulaie, Brunei-Muara",69521,-34736,73,OpenStreetMap w876528132,official name July 2026
 public,Ministry of Finance,kementerian kewangan mof finance and economy,"Pulaie, Brunei-Muara",70417,-35027,81,OpenStreetMap w316651950,official name July 2026
+# From the check of missing places of 28 December 2026: schools, health centres, mosques and balai ibadat with their models in data-civic.js, and well-known names.
+school,Sekolah Rendah Dato Maharaja Setia Dian Sukang,sukang primary,"Kampong Sukang, Belait",34072,32513,46,Ministry of Education list of schools (28 Dec 2026),mapped building there (Overture Maps)
+school,Sekolah Rendah Labi,labi primary,"Kampong Terunan, Belait",16399,21139,46,Ministry of Education list of schools (28 Dec 2026),mapped building there (Overture Maps)
+school,Sekolah Rendah Melilas,,"Kampong Melilas, Belait",37857,38307,41,Ministry of Education list of schools (28 Dec 2026),mapped building there (Overture Maps)
+school,Sekolah Rendah Merangking,,"Kampong Merangking Ulu, Belait",28575,8715,72,Ministry of Education list of schools (28 Dec 2026),mapped building there (Overture Maps)
+school,Sekolah Rendah Pengiran Setia Negara Pengiran Mohd Yusof,seria primary psn mohammad yusof,"Kampong Lorong Tiga Selatan, Belait",1352,984,82,Ministry of Education list of schools (28 Dec 2026),mapped building there (Overture Maps)
+school,Sekolah Rendah Orang Kaya Besar Imas Subok,okb subok primary,"Dato Gandi, Brunei-Muara",72749,-32423,62,Ministry of Education list of schools (28 Dec 2026),mapped building there (Overture Maps)
+school,Sekolah Rendah Tanah Jambu,tanah jambu primary,"Tanah Jambu, Brunei-Muara",75981,-43343,49,Ministry of Education list of schools (28 Dec 2026),mapped building there (Overture Maps)
+school,Sekolah Rendah Selapon,,"Kampong Selapon, Temburong",97717,-7859,32,Ministry of Education list of schools (28 Dec 2026),mapped building there (Overture Maps)
+school,Sekolah Rendah Abdul Rashid Tanjong Maya,,"Kampong Banguggos, Tutong",38735,-15547,57,Ministry of Education list of schools (28 Dec 2026),mapped building there (Overture Maps)
+school,Sekolah Rendah Benutan,,"Kampong Benutan, Tutong",44811,679,120,Ministry of Education list of schools (28 Dec 2026),mapped building there (Overture Maps)
+school,Sekolah Rendah Kampong Bukit,,"Kampong Bukit, Tutong",34078,517,81,Ministry of Education list of schools (28 Dec 2026),mapped building there (Overture Maps)
+school,Sekolah Rendah Panchong,,"Kampong Panchong, Tutong",40030,-3903,95,Ministry of Education list of schools (28 Dec 2026),mapped building there (Overture Maps)
+school,Sekolah Rendah Rambai,,"Kampong Rambai, Tutong",36989,-3705,57,Ministry of Education list of schools (28 Dec 2026),mapped building there (Overture Maps)
+school,Sekolah Rendah Bendahara Lama,kampong ayer water village,"Kampong Sungai Kedayan A, Brunei-Muara",68654,-31072,384,Ministry of Education list of schools (28 Dec 2026),mapped building there (Overture Maps)
+school,Sekolah Rendah Sungai Siamas,kampong ayer water village,"Kampong Ujong Klinik, Brunei-Muara",69920,-29951,92,Ministry of Education list of schools (28 Dec 2026),mapped building there (Overture Maps)
+school,Sekolah Cemerlang Abejess,seca kapok muara private,"Kapok, Brunei-Muara",80973,-46682,15,Ministry of Education list of private schools,mapped building there (Overture Maps)
+school,Sekolah Tangga Gemilang,tg school private,"Salar, Brunei-Muara",79539,-45109,17,Ministry of Education list of private schools,mapped building there (Overture Maps)
+hospital,Pusat Kesihatan Berakas,berakas health centre clinic klinik lambak kanan,"Lambak Kanan, Brunei-Muara",71951,-40169,95,Ministry of Health facilities page,mapped building there (Overture Maps)
+hospital,Pusat Kesihatan Lamunin,lamunin health centre clinic klinik,"Kampong Lamunin, Tutong",44064,-8275,72,Ministry of Health facilities page,mapped building there (Overture Maps)
+mosque,Masjid Kampong Bukit,,"Kampong Bukit, Tutong",34209,311,41,Tutong District Office list 2025,mapped building there (Overture Maps)
+mosque,Masjid Kampong Layong,,"Kampong Layong, Tutong",39932,-9506,60,Tutong District Office list 2025,mapped building there (Overture Maps)
+mosque,Masjid Al-Mashor,kampong sungai mau labi,"Kampong Sungai Mau, Belait",19076,5527,29,Ministry of Religious Affairs text of 2008,mapped building there (Overture Maps)
+mosque,Masjid Pehin Datu Imam Haji Abdul Mokti,kampong ayer tamoi,"Kampong Burong Pingai Ayer, Brunei-Muara",68435,-30133,274,Mosque list (built 1981),mapped building there (Overture Maps)
+mosque,Balai Ibadat Kampong Semabat,surau,"Kampong Semabat, Temburong",84058,4322,31,"Wikipedia, Mukim list (1994)",mapped building there (Overture Maps)
+mosque,Balai Ibadat Kampong Sukang,surau,"Kampong Sukang, Belait",34070,32464,57,"Wikipedia, Mukim Sukang",mapped building there (Overture Maps)
+mosque,Balai Ibadat Kampong Melilas,surau,"Kampong Melilas, Belait",38065,38397,37,mosque directory listing,mapped building there (Overture Maps)
+mosque,Balai Ibadat Sungai Pandan,kampong ayer surau,"Kampong Sungai Pandan B, Brunei-Muara",68989,-30515,437,Wikipedia (1992),mapped building there (Overture Maps)
+mosque,Balai Ibadat Nur Taqwa,ujong kelinik kampong ayer surau,"Sungai Siamas, Brunei-Muara",69861,-30209,143,OpenStreetMap mosque outline; Pelita Brunei news,mapped building there (Overture Maps)
+school,Syamde Bright Kindergarten,tadika,"Berakas B, Brunei-Muara",72724,-39338,28,Ministry of Education list of private schools,"START.md list, bruneimap"
+school,Jigsaw Playschool,tadika kiarong,"Kiarong, Brunei-Muara",66995,-32051,18,Ministry of Education list of private schools,"START.md list, bruneimap"
+mosque,Surau Maktab Teknik Sultan Saiful Rijal,mtssr ibte surau,"Kampong Pengiran Siraja Muda Delima Satu (1), Brunei-Muara",70702,-37761,15,"START.md list, bruneimap",Overture place 48 m away
+sight,Edinburgh Bridge,jambatan edinburgh,"Kampong Sumbiling Lama, Brunei-Muara",68549,-31864,0,Wikipedia coordinates,OpenStreetMap bridge 11 m away
+sight,Istana Manggalela,istana kota mangalela palace,"Kuala Belait, Belait",-7298,886,92,Wikipedia coordinates,a local history site: on Jalan Maulana
+sight,Rasau Bridge,jambatan rasau toll,"Kuala Belait, Belait",-12369,5077,0,OpenStreetMap bridge on Jalan Rasau,Overture place of its toll
+park,Sungai Liang Forest Recreation Park,taman rekreasi hutan arboretum,"Kampong Kaluyoh, Belait",20111,-7284,38,Overture place 0.86,local history site: on the road to Labi
+park,Wasai Wong Kadir Recreational Park,waterfall air terjun labi,"Kampong Mendaram Kecil, Belait",14480,29128,194,travel guide coordinates,Overture place 30 m away
+public,Hengyi Industries,pulau muara besar refinery kilang petrochemical pmb,"Pulau Muara Besar, Brunei-Muara",89403,-43744,139,OpenStreetMap plant,Overture place of its fire station
+sight,Pulau Muara Besar,pmb island bridge jambatan,"Muara, Brunei-Muara",85209,-44229,0,OpenStreetMap bridge end,"Wikipedia, Pulau Muara Besar Bridge"
+park,Bukit Patoi Forest Recreation Park,peradayan forest reserve hiking hutan rekreasi,"Labu, Temburong",95319,-16870,39,Overture place 0.71,travel guide and Wikipedia: on the road to Labu
+park,Louis Mini Zoo,zoo taman haiwan animals,"Kampong Sungai Kelugos, Tutong",49917,-22286,59,OpenStreetMap zoo,"hotel map listing, 5 m away"
+public,Terminal Bas Bandar Seri Begawan,bus terminal station stesen bas,"Dermaga Diraja Bandar Seri Begawan, Brunei-Muara",69475,-31269,32,OpenStreetMap building,Overture place

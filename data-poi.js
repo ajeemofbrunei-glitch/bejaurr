@@ -139,7 +139,9 @@ hospital|Phlebotomy|-13134,2366
 hospital|Physician's Clinic|-13097,2416
 hospital|Psychiatry Services|65962,-32365
 hospital|Pusat Kesihatan Bandar Seri Begawan|68467,-33269
+hospital|Pusat Kesihatan Berakas|71951,-40169
 hospital|Pusat Kesihatan Jubli Perak Sengkurong|58580,-31686
+hospital|Pusat Kesihatan Lamunin|44064,-8275
 hospital|Pusat Kesihatan Pengiran Anak Puteri Hajah Rashidah|68651,-30010
 hospital|Pusat Kesihatan Sungai Kelugos|50250,-22442
 hospital|Pusat Kesihatan Sungai Liang|19683,-7962
@@ -324,9 +326,13 @@ market|night market|66772,-33118
 mosque|Al-Muhtadee Billah Mosque|69534,-30389
 mosque|Ash-Shaliheen Mosque|68630,-34619
 mosque|Balai Ibadat Kampong Mata-Mata|64151,-32640
+mosque|Balai Ibadat Kampong Melilas|38065,38397
 mosque|Balai Ibadat Kampong Merangking|28906,9115
 mosque|Balai Ibadat Kampong Peramu|69348,-30626
+mosque|Balai Ibadat Kampong Semabat|84058,4322
 mosque|Balai Ibadat Kampong Sibut|87688,-882
+mosque|Balai Ibadat Kampong Sukang|34070,32464
+mosque|Balai Ibadat Nur Taqwa|69861,-30209
 mosque|Balai Ibadat Persekutuan Pengakap|64786,-32748
 mosque|Balai Ibadat Perumahan Baitul Mal|58920,-32462
 mosque|Brunei Darussalam International Airport Surau|68392,-37481
@@ -361,6 +367,7 @@ mosque|Kampong Sungai Hanching Mosque|73119,-39782
 mosque|Kampong Tanah Jambu Mosque|76110,-43324
 mosque|Liang River Village Mosque|19812,-8044
 mosque|Masjid Al-Ameerah Al-Hajjah Maryam|58281,-36946
+mosque|Masjid Al-Mashor|19076,5527
 mosque|Masjid Ar-Rahim|45488,-24753
 mosque|Masjid Ar-Rahman|59510,-31811
 mosque|Masjid As-Salaam|59567,-22730
@@ -374,13 +381,16 @@ mosque|Masjid Kampong Belimbing|73468,-33209
 mosque|Masjid Kampong Bengkurong|61417,-26807
 mosque|Masjid Kampong Beribi|64710,-31260
 mosque|Masjid Kampong Birau|48725,-19694
+mosque|Masjid Kampong Bukit|34209,311
 mosque|Masjid Kampong Bukit Sawat|25771,8993
 mosque|Masjid Kampong Bunut|63139,-27381
 mosque|Masjid Kampong Kasat|69935,-24129
 mosque|Masjid Kampong Kilanas|60512,-29335
 mosque|Masjid Kampong Labi|16382,20588
 mosque|Masjid Kampong Lamunin|45034,-9710
+mosque|Masjid Kampong Layong|39932,-9506
 mosque|Masjid Kampong Masin|58573,-24825
+mosque|Masjid Kampong Menunggol|73338,-28609
 mosque|Masjid Kampong Penabai|33448,-20490
 mosque|Masjid Kampong Penapar|38806,-12898
 mosque|Masjid Kampong Pintu Malim|70672,-29585
@@ -395,6 +405,7 @@ mosque|Masjid Kg. Kapok|80667,-46054
 mosque|Masjid Lama Bukit Beruang|33278,-15127
 mosque|Masjid Lambak|69601,-40213
 mosque|Masjid Paduka Seri Begawan Sultan Omar Ali Saifuddien|55115,-29061
+mosque|Masjid Pehin Datu Imam Haji Abdul Mokti|68435,-30133
 mosque|Masjid Pehin Khatib Abdullah|56118,-27274
 mosque|Masjid Pengiran Anak Haji Mohammed Alam|36799,-23119
 mosque|Masjid Pengiran Anak Isteri Pengiran Anak Sarah|49607,-22106
@@ -442,6 +453,7 @@ park|Batu Satu Park|68280,-31432
 park|Berakas Forest Reserve|67299,-42923
 park|Brunei RC Track|66324,-35024
 park|Bukit Beruang Hiking Trail|33006,-13394
+park|Bukit Patoi Forest Recreation Park|95319,-16870
 park|Golden Jubilee Crown Park|68910,-31364
 park|Hassanal Bolkiah National Stadium|69637,-35835
 park|Hockey Stadium, Hassanal Bolkiah National Sports Complex|70267,-35694
@@ -454,6 +466,7 @@ park|Kuala Belait Waterfront|-13694,2798
 park|Lagoon Pandan|-9319,2128
 park|Lawn Bowl Centre, Hassanal Bolkiah National Sports Complex|70089,-35910
 park|Lockdown Gym|66237,-34306
+park|Louis Mini Zoo|49917,-22286
 park|Lugu Lake Brunei|53976,-31529
 park|Lumut Beach Park|13437,-6287
 park|M Sherwani Sdn Bhd|60632,-28248
@@ -477,8 +490,10 @@ park|Sir Muda Omar 'Ali Saifuddien|69248,-31458
 park|Sport Complex|62237,-40317
 park|Squash Centre, Hassanal Bolkiah National Sports Complex|70162,-35784
 park|Sungai Basong Recreational Park|39193,-23532
+park|Sungai Liang Forest Recreation Park|20111,-7284
 park|Taman Aie Tenab|99019,-8656
 park|Taman Jubli Perak Sultan Haji Hassanal Bolkiah|68547,-32487
+park|Taman Mahkota Jubli Emas|68820,-31365
 park|Taman Mini Belalong|84614,-11775
 park|Taman Pangsa|-7366,1388
 park|Taman Peraginan Tasek Lama|69717,-32904
@@ -495,6 +510,7 @@ park|Turf Field|-9199,1751
 park|Tutong Aquatic Centre|37787,-23086
 park|Tutong Sports Complex|37894,-23024
 park|University Sport Complex|63317,-40922
+park|Wasai Wong Kadir Recreational Park|14480,29128
 park|Youth Park|69353,-35723
 public|Attorney General Chambers|68381,-31577
 public|BFPO 11 Post Office|-476,278
@@ -535,6 +551,7 @@ public|Dewan Serbaguna Bukit Beruang|33025,-13845
 public|Dewan Serbaguna Kompleks Sukan Tutong|37793,-22988
 public|FedEx Brunei|66376,-34949
 public|General Post Office|69375,-31598
+public|Hengyi Industries|89403,-43744
 public|High Court Supreme Court|68503,-31604
 public|Hub Seria, KB|-55,-697
 public|International Convention Centre|70044,-35379
@@ -615,6 +632,7 @@ public|Seria Library|1726,-157
 public|Sungai Liang Police Station|19638,-7907
 public|Syariah Court|69062,-31838
 public|Temburong District Library|84680,-11645
+public|Terminal Bas Bandar Seri Begawan|69475,-31269
 public|The Library|62428,-40262
 public|Tutong District Library|37928,-23421
 public|Tutong Fire Station|37572,-21931
@@ -683,6 +701,7 @@ school|International Graduate Studies College|67516,-32818
 school|International School Brunei|74728,-39517
 school|International School of Brunei (ISB) Cawangan Belait|703,-1235
 school|Jerudong International School|62330,-40261
+school|Jigsaw Playschool|66995,-32051
 school|Jigsaw Primary School|69177,-39053
 school|Joyful Kids Montessori School|64515,-29664
 school|Jumanji Tuition School|72101,-38104
@@ -706,6 +725,7 @@ school|Lumapas Religious School|66392,-24513
 school|Lumut Primary School|15660,-5780
 school|Luqman Darussalam School|57748,-31697
 school|Ma'had Islam Brunei|37472,-23273
+school|Maktab Anthony Abell|1501,-384
 school|Maktab Duli Pengiran Muda Al-Muhtadee Billah|66071,-32904
 school|Menglait Secondary School|67258,-34131
 school|Mentiri Primary School|77975,-40636
@@ -775,6 +795,7 @@ school|Score-A-Smart Tuition School|58758,-31705
 school|Sekolah Alif|63401,-35281
 school|Sekolah Arab Belait|-9872,2686
 school|Sekolah Cahaya Bina Insan|59699,-30739
+school|Sekolah Cemerlang Abejess|80973,-46682
 school|Sekolah Chung Hwa Kiudang|46320,-14487
 school|Sekolah Chung Lian|20586,-8498
 school|Sekolah Freda Radin|71750,-37795
@@ -792,6 +813,7 @@ school|Sekolah Persediaan Arab BSB|67823,-30833
 school|Sekolah Persediaan Arab Temburong|83335,-11462
 school|Sekolah Pertama Tutong|37955,-23566
 school|Sekolah Pusat Tingkatan Enam Belait|-6853,2544
+school|Sekolah Rendah Abdul Rashid Tanjong Maya|38735,-15547
 school|Sekolah Rendah Ahmad Tajuddin|-14247,2079
 school|Sekolah Rendah Amar Pahlawan|68288,-36199
 school|Sekolah Rendah Amo|87535,-1908
@@ -801,9 +823,12 @@ school|Sekolah Rendah Bakiau|46030,-18089
 school|Sekolah Rendah Batang Mitus|48978,-16542
 school|Sekolah Rendah Batu Marang|79389,-41767
 school|Sekolah Rendah Bebuloh|52327,-15251
+school|Sekolah Rendah Bendahara Lama|68654,-31072
 school|Sekolah Rendah Bendahara Sakam Bunut|63318,-27477
+school|Sekolah Rendah Benutan|44811,679
 school|Sekolah Rendah Beribi Telanai|64332,-30256
 school|Sekolah Rendah Birau|48825,-19725
+school|Sekolah Rendah Dato Maharaja Setia Dian Sukang|34072,32513
 school|Sekolah Rendah Dato Marsal|71006,-39378
 school|Sekolah Rendah Dato Mohd Yassin|78948,-40238
 school|Sekolah Rendah Dato Othman|69186,-42024
@@ -815,32 +840,44 @@ school|Sekolah Rendah Haji Mohd Salleh Sungai Hanching|73026,-39931
 school|Sekolah Rendah Haji Tarif|68196,-30422
 school|Sekolah Rendah Iqra|71207,-37946
 school|Sekolah Rendah Jerudong|58114,-36792
+school|Sekolah Rendah Kampong Bukit|34078,517
 school|Sekolah Rendah Kapok|80886,-46242
 school|Sekolah Rendah Katok 'B'|62295,-32786
 school|Sekolah Rendah Keriam|41548,-23317
 school|Sekolah Rendah Kiudang|46577,-15430
+school|Sekolah Rendah Labi|16399,21139
 school|Sekolah Rendah Learning Tree|70026,-36512
 school|Sekolah Rendah Lubok Pulau|38383,-17679
 school|Sekolah Rendah Mabohai|68969,-33376
 school|Sekolah Rendah Masin|58332,-24555
+school|Sekolah Rendah Melilas|37857,38307
+school|Sekolah Rendah Merangking|28575,8715
 school|Sekolah Rendah Muda Hashim|38087,-22506
 school|Sekolah Rendah Mulaut|58703,-28884
+school|Sekolah Rendah Nakhoda Abdul Rashid Menunggol|73420,-28442
 school|Sekolah Rendah Orang Kaya Ali Wanika Setia Diraja|53033,-26411
+school|Sekolah Rendah Orang Kaya Besar Imas Subok|72749,-32423
 school|Sekolah Rendah Orang Kaya Setia Bakti, Kilanas|60590,-29106
+school|Sekolah Rendah Panchong|40030,-3903
 school|Sekolah Rendah Pantai Berakas|68757,-43158
 school|Sekolah Rendah Penapar|39085,-12497
 school|Sekolah Rendah Pengiran Anak Puteri Besar|69055,-29756
+school|Sekolah Rendah Pengiran Setia Negara Pengiran Mohd Yusof|1352,984
 school|Sekolah Rendah Puni|80824,-10337
 school|Sekolah Rendah Putat|72525,-25215
 school|Sekolah Rendah Raja Isteri Fatimah|68816,-32757
+school|Sekolah Rendah Rambai|36989,-3705
 school|Sekolah Rendah Rataie|83054,-5833
 school|Sekolah Rendah Saba Darat|70051,-30561
 school|Sekolah Rendah Selangan|86531,-4330
+school|Sekolah Rendah Selapon|97717,-7859
 school|Sekolah Rendah Semabat|83952,4124
 school|Sekolah Rendah Sultan Abdul Bubin|77939,-37493
 school|Sekolah Rendah Sultan Hassan|83554,-11523
 school|Sekolah Rendah Sungai Liang|19699,-8392
+school|Sekolah Rendah Sungai Siamas|69920,-29951
 school|Sekolah Rendah Sungai Teraban|-15426,1786
+school|Sekolah Rendah Tanah Jambu|75981,-43343
 school|Sekolah Rendah Tentera Laut Diraja Brunei, Muara|83222,-47602
 school|Sekolah Rendah Tutong Kem|38905,-24388
 school|Sekolah Rising Star Child Development|65435,-35436
@@ -853,6 +890,7 @@ school|Sekolah Tadika Jaya Datin Hajah Malai Rogayah|68258,-35892
 school|Sekolah Tadika and Rendah P.G.G.M.B (Sg Akar)|71460,-35707
 school|Sekolah Taman Asuhan Pertiwi|68964,-33264
 school|Sekolah Taman Didikan Anak-Anak Polis Di Raja Brunei|64758,-33403
+school|Sekolah Tangga Gemilang|79539,-45109
 school|Sekolah Tinggi Perempuan Raja Isteri|68699,-32857
 school|Sekolah Tinkerbell Learning|73786,-41099
 school|Sekolah Tuisyen Imtiaz|72974,-39222
@@ -902,6 +940,7 @@ school|Sultan Umar Ali Saifuddin Primary School|83317,-46796
 school|Sungai Besar Religious School|77910,-37323
 school|Sungai Tali Primary School|13447,-5339
 school|Sunshine School|63607,-30636
+school|Syamde Bright Kindergarten|72724,-39338
 school|Tanah Jambu Religious School|76840,-43261
 school|Tanjong Maya Secondary School|37997,-16836
 school|Tumpuan Telisai Primary School|26993,-14443
@@ -940,12 +979,14 @@ sight|Darussalam Palace|68762,-31747
 sight|Dewan Majlis|69396,-31694
 sight|Dinosaur Statue|57504,-36852
 sight|Dinosaur Statue|57530,-37125
+sight|Edinburgh Bridge|68549,-31864
 sight|Footbridge Across Canal|67735,-33185
 sight|Glass-enclosed Viewing Tower|69553,-30879
 sight|Hanging Bridge|93170,5727
 sight|Hiking Trail|93122,5829
 sight|Horse Statue|57441,-36775
 sight|Istana Edinburgh|68926,-35356
+sight|Istana Manggalela|-7298,886
 sight|Jerudong Park Bus Stop|57290,-36533
 sight|Kampong Ayer Cultural & Tourism Gallery|69569,-30872
 sight|Kg Bukit Puan|16671,7415
@@ -985,7 +1026,9 @@ sight|Poni Divers|83158,-42836
 sight|Pottery House|69553,-30629
 sight|Proboscis Monkey Sighting|63555,-26870
 sight|Pulau Bakuku|34276,-20137
+sight|Pulau Muara Besar|85209,-44229
 sight|Raja Ayang Mausoleum|69402,-31528
+sight|Rasau Bridge|-12369,5077
 sight|Royal Brunei Armed Forces Museum|68653,-35640
 sight|Royal Regalia Museum|69206,-31823
 sight|Selangan Kaca Waterfall|60610,-32896
