@@ -69,6 +69,19 @@ for x in np.arange(x0, x1, 15):
         u, v = x + rng.uniform(-6, 6), y + rng.uniform(-6, 6); p = Point(u, v); h = H(u, v)
         if W.contains(p) and near.contains(p) and (h is None or h > 1.5): K['trees'].append([round(u), round(v)])
 if len(K['trees']) > 900: K['trees'] = [K['trees'][i] for i in sorted(rng.choice(len(K['trees']), 900, replace=False))]
+# red hip roofs on the highest parts of The Empire's hotel buildings (photos): the largest turned boxes that fit on each part, [x, y, length, width, turn, number of the building, height over it]
+from build_places import boxes_in
+t = open(f'{ROOT}/places/empire.js').read(); D = json.loads(t[t.index('= {"c"') + 2:t.rindex(';')]); X, Y = D['c']; K['roofs'] = []
+for i, b in enumerate(D['b']):
+    if b['k'] != 4: continue
+    T = [(Polygon([(X + q[j] / 10, Y + q[j + 1] / 10) for j in range(0, len(q), 2)]).buffer(0), h / 10) for q, h in b.get('t', [])]
+    for g, h in T:
+        for r in polys(g.difference(unary_union([o.buffer(1.5) for o, h2 in T if h2 > h])).buffer(-2.2, join_style=2)):
+            if r.area < 90: continue
+            for x, y, l, w, a in boxes_in(r, 2):
+                if min(l, w) > 5.5 and Point(x, y).distance(Point(59466, -40174)) > 34 and Point(x, y).distance(Point(59548, -40175)) > 27: K['roofs'].append([round(x, 1), round(y, 1), round(min(l, 34), 1), round(min(w, 16), 1), round(a, 3), i, h])
+K['porch'] = [[59398.2, -39880, 1.571, 36], [59420.6, -39921.8, .785, 13]]  # the theatre building's low porch roofs on its car park side (photo)
+assert not any(rect(x, y, l / 2, 4, a).intersects(road.buffer(-2.4)) for x, y, a, l in K['porch'])
 solid = unary_union([shapely.box(p[0] - .5, p[1] - .5, p[0] + .5, p[1] + .5) for p in K['trees']]); assert not solid.intersects(road)
 for f in ('fairway', 'green', 'tee', 'bunker', 'hazard', 'turf', 'sand'): assert unary_union([Polygon(list(zip(r[0][::2], r[0][1::2]))).buffer(0) for r in K[f]]).intersection(unary_union([l.buffer(w / 2) for l, w in seg])).area < 25, f
 p = f'{ROOT}/places/jerudong-coast.js'

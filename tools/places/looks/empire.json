@@ -4,46 +4,56 @@
    "style": "hotel",
    "name": "The Empire Brunei",
    "signText": "",
-   "wall": "#dccfb2",
-   "band": "#b89a62",
-   "note": "Outline and heights from data. Cream walls and gold bands are a guess; the glass front on the sea side is drawn in places-coast.js"
+   "wall": "#e2d3b2",
+   "band": "#c99f78",
+   "note": "Outline and heights from data. The glass hall, the two towers, the red roofs and the round hall are drawn in places-coast.js after photos (tools/places/JERUDONG-COAST.md)",
+   "low": [
+    [
+     4,
+     -226,
+     70,
+     -160,
+     45
+    ]
+   ]
   },
   "w515631740": {
    "style": "hotel",
-   "wall": "#dccfb2",
-   "band": "#b89a62"
+   "wall": "#e2d3b2",
+   "band": "#c99f78"
   },
   "w515631739": {
    "style": "hotel",
    "name": "The Empire: Lagoon Wing",
-   "wall": "#dccfb2",
-   "band": "#b89a62",
+   "wall": "#e2d3b2",
+   "band": "#c99f78",
    "signText": ""
   },
   "w515631742": {
    "style": "hotel",
-   "wall": "#dccfb2",
-   "band": "#b89a62"
+   "wall": "#e2d3b2",
+   "band": "#c99f78"
   },
   "w515631738": {
    "style": "hotel",
    "name": "The Empire: Seaview Wing",
-   "wall": "#dccfb2",
-   "band": "#b89a62"
+   "wall": "#e2d3b2",
+   "band": "#c99f78"
   },
   "w877722965": {
    "style": "hotel",
    "name": "The Empire: west wing (Heaven on Earth on the map)",
    "signText": "",
-   "wall": "#dccfb2",
-   "band": "#b89a62"
+   "wall": "#e2d3b2",
+   "band": "#c99f78"
   },
   "w479573591": {
    "style": "mall",
    "look": "mall",
    "signText": "TIMES CINEPLEX",
-   "wall": "#dccfb2",
-   "band": "#b89a62"
+   "wall": "#b89c82",
+   "band": "#e4d9c0",
+   "note": "Curved cream roofs, pyramids and stone colour after a photo of 21 December 2024 (Commons); roofs drawn in places-coast.js"
   },
   "w479573590": {
    "style": "mall",
