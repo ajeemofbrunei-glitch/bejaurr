@@ -25,12 +25,13 @@ jobs:
         with:
           python-version: "3.12"
       - name: Read named landmarks from Overpass
-        run: python -u tools/fetch_pois.py /tmp/data-poi.js && ls -la /tmp/data-poi.js && cp /tmp/data-poi.js data-poi.js
+        run: python -u tools/fetch_pois.py /tmp/data-poi.js data-poi.js && ls -la /tmp/data-poi.js && cp /tmp/data-poi.js data-poi.js && cat /tmp/data-poi-report.txt | head -3
       - name: Commit
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data-poi.js
+          node tools/files.mjs
+          git add data-poi.js index.html
           if git diff --cached --quiet; then echo "No changes"; exit 0; fi
           git commit -m "Named landmarks (OpenStreetMap, ODbL)"
           for i in 1 2 3; do git pull --rebase && git push && break; sleep 5; done

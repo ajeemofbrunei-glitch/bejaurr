@@ -17,11 +17,11 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.pat
 DATA = sys.argv[1]
 LON0, LAT0 = 114.3175, 4.605
 KX = 111320 * math.cos(math.radians(LAT0)); KY = 110574
-RAD = {'jerudong': 680, 'jpmc': 430, 'empire': 460, 'polo': 330, 'beach': 270, 'bukit': 230}  # metres round each store; Jerudong reaches over the whole park, jpmc is the two hospitals by the sea and BRIDEX; empire, polo, beach and bukit are the coast north of it (no store there)
+RAD = {'jerudong': 680, 'jpmc': 430, 'empire': 460, 'polo': 330, 'beach': 270, 'bukit': 230, 'bandar': 620}  # metres round each store; Jerudong reaches over the whole park, jpmc is the two hospitals by the sea and BRIDEX; empire, polo, beach and bukit are the coast north of it (no store there); bandar is the town centre of Bandar Seri Begawan
 NOT_IN = {'polo': ['jpmc']}  # circles that overlap: a building in both belongs to the one named here
 STORE = {'kb': (-9919, 1741, 'kb'), 'seria': (864, -1097, 'seria'), 'jerudong': (57291.3, -36840.2, 'jerudong'), 'gadong': (66450, -33367, 'bandar'),
          'airport': (69010, -37066, 'bandar'), 'lambak': (70350.2, -39812.6, 'bandar'), 'tilong': (73009.1, -39493.2, 'bandar'), 'jpmc': (57190, -38110, 'jerudong'),
-         'empire': (59430, -39980, 'jerudong'), 'polo': (56850, -37690, 'jerudong'), 'beach': (57975, -38740, 'jerudong'), 'bukit': (58985, -38960, 'jerudong')}
+         'empire': (59430, -39980, 'jerudong'), 'polo': (56850, -37690, 'jerudong'), 'beach': (57975, -38740, 'jerudong'), 'bukit': (58985, -38960, 'jerudong'), 'bandar': (69230, -31500, 'bandar')}
 UTM = pyproj.Transformer.from_crs(4326, 32650, always_xy=True)
 def lonlat(x, y): return x / KX + LON0, -y / KY + LAT0
 def polys(g): return [p for p in getattr(g, 'geoms', [g]) if p.geom_type == 'Polygon' and p.area > .5]
@@ -110,7 +110,7 @@ def build(k):
     st = next((b for b in G['b'] if b[5]), None); store = rect(*st[:5]) if st else Polygon(); pave = [store.buffer(.35, join_style=2)] if st else []
     for l in G['lots']: q = [(l['x'] + l['ux'] * a + l['uy'] * b, l['y'] + l['uy'] * a - l['ux'] * b) for a, b in ((l['s0'], -l['t']), (l['s1'], -l['t']), (l['s1'], l['t']), (l['s0'], l['t']))]; pave.append(Polygon(q).buffer(.6, join_style=2))
     keep = unary_union(pave); clear = unary_union([road, keep]); big = [b for b in G['b'] if b[6]]
-    out, rows, used = [], [], []
+    out, rows, used, own = [], [], [], []
     order = sorted(P, key=lambda b: (b['src'] != 'OpenStreetMap', -b['area']))
     for b in order:
         b['rec'] = b['rec'] or 'Overture ' + b['id']
@@ -119,7 +119,7 @@ def build(k):
         def drop(why): row.update(used='no', why=why); rows.append(row)
         if L.get('skip'): drop(L['skip']); continue
         if b['g'].centroid.distance(C) > R or any(b['g'].centroid.distance(Point(STORE[q][:2])) < RAD[q] + 25 for q in NOT_IN.get(k, [])): continue
-        if L.get('own'): used.append(g); row.update(used='yes', kind=L.get('style', 'plain'), guess=False, h=L.get('h', b['h'][0] if b['h'] else 0), fl=L.get('floors', 1), how='2.5D height', cut=0, roof=L.get('roof'), roofs='Sentinel-2', wall=L.get('wall')); rows.append(row); continue  # drawn by its own model in places-park.js
+        if L.get('own'): used.append(g); own.append(g) if isinstance(L['own'], str) else None; row.update(used='yes', kind=L.get('style', 'plain'), guess=False, h=L.get('h', b['h'][0] if b['h'] else 0), fl=L.get('floors', 1), how='2.5D height', cut=0, roof=L.get('roof'), roofs='Sentinel-2', wall=L.get('wall')); rows.append(row); continue  # drawn by its own model in places-park.js, or, where own is the model's name, in places-town.js (then its stopping boxes come from the outline, here)
         if b['name'] and 'McDonald' in b['name'] or st and g.intersection(store).area > .6 * g.area: drop("the McDonald's itself: kept as it is in the game"); continue
         if any(g.distance(Point(q[0], q[1])) < 4 or g.intersects(rect(q[0], q[1], q[2], q[3], q[4])) for q in big): drop('already has its own model in the game'); continue
         if not osm and (g.area < 40 or (b['pr'] or 0) < .5 or not b['h'] or b['h'][0] < 2.5): drop('machine-made outline that the 2023 height data does not confirm, or under 40 m2'); continue
@@ -197,6 +197,7 @@ def build(k):
             for f in ('sign', 'band', 'look', 'dome', 'roofType', 'glass'):
                 if f in o['L']: e[f] = o['L'][f]
             bx = boxes_in(q); e['x'] = [len(hit), len(bx)]; B.append(e); hit += [[*d(x, y), round(w * 10), round(dd * 10), round(a * 1000)] for x, y, w, dd, a in bx]
+    for g in own: hit += [[*d(x, y), round(w * 10), round(dd * 10), round(a * 1000)] for q in polys(g) for x, y, w, dd, a in boxes_in(q)]
     pav = [[ring(shapely.geometry.polygon.orient(q).exterior.coords)] + [ring(r.coords) for r in q.interiors if Polygon(r).area > 6] for q in PV]
     J = dict(c=[X0, Y0], r=R, pack=pack, b=B, hit=hit, pave=pav, bays=[v for a, b2 in by for v in d(*a) + d(*b2)]); J.update({f: LOOK[f] for f in ('extra',) if f in LOOK})
     os.makedirs(f'{ROOT}/tools/places/inventory', exist_ok=True)
