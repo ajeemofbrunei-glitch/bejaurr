@@ -1,0 +1,23 @@
+name: Test home search in headless Chrome
+on:
+  push:
+    branches: [home-search]
+    paths-ignore: ['shots-home/**']
+permissions:
+  contents: write
+jobs:
+  home:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm i playwright@1.49.1 && npx playwright install --with-deps chromium
+      - run: (python3 -m http.server 8000 >/dev/null 2>&1 &) && sleep 2 && node tools/smoke-home.mjs 2>&1 | tee shot-log.txt
+      - name: Keep the pictures on the branch
+        run: |
+          mkdir -p shots-home && cp shot-log.txt shots-home/ && for f in shot-*.png; do python3 -c "from PIL import Image; Image.open('$f').convert('RGB').save('shots-home/'+'$f'.replace('.png','.jpg'), quality=82)" 2>/dev/null || cp "$f" shots-home/; done
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add shots-home && git commit -m "Home search test pictures" && git push || true

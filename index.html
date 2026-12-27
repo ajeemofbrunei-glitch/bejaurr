@@ -193,6 +193,7 @@ body.nohud #map{display:none}
 #rname{font-size:19px;font-weight:700;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #rnext{font-size:14px;opacity:.85;white-space:nowrap}
 #mcdL{margin-top:8px}#mcdL>span{font-size:12px;opacity:.75;text-transform:uppercase;letter-spacing:.04em}#mcdB{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}#mcdB button{padding:7px 10px;border-radius:10px;background:rgba(219,0,7,.55);border:1px solid rgba(255,199,44,.6);font-size:13px;font-weight:700;color:#fff}#mcdB button[aria-pressed=true]{background:#db0007;border-color:#ffc72c}#mcdB button:disabled{opacity:.4}
+.findB{display:block;width:100%;min-height:46px;margin:8px 0 2px;padding:0 14px;border-radius:14px;border:1px solid rgba(255,255,255,.22);background:rgba(18,110,200,.55);color:#fff;font:inherit;font-size:16px;font-weight:700;text-align:start}.side .findB{margin:0 0 10px;min-height:50px}
 #rcaret{opacity:.8}
 #card{display:none;border-radius:16px;padding:10px 14px;border:1px solid rgba(255,255,255,.14)}
 #card.show{display:block}
@@ -304,10 +305,12 @@ body.ingarage .hud,body.ingarage #lp,body.ingarage #lookB,body.ingarage #rtbCard
     <div class="cl"><span>Next</span><b id="sNext">–</b><em id="sNextD"></em></div>
     <div class="cg"><div><span>Trip</span><b id="sTrip">0.0 km</b></div><div><span>Avg</span><b id="sAvg">0 km/h</b></div><div><span>Max</span><b id="sMax">0 km/h</b></div><div><span>Hits</span><b id="sHits">0</b></div></div>
     <div class="cl ct"><b id="sTime">Day</b><b id="sClock">12:00</b><b id="sWx">Clear</b></div>
+    <button id="bFind" type="button" class="findB">&#128269; Find a place</button>
     <div id="mcdL"><span>Drive to a McDonald's</span><div id="mcdB"></div></div>
     <span id="trip" hidden></span>
   </div>
   <div id="qs" class="glass">
+    <button id="qFind" aria-label="Find a place"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15 15l6 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><i>Find</i></button>
     <button id="qWipe" aria-label="Wipers"><svg viewBox="0 0 24 24"><path d="M3 18a9 9 0 0 1 18 0" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 18 6 9" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><i>Wipers</i></button>
     <button id="qLights" aria-label="Headlights"><svg viewBox="0 0 24 24"><path d="M13 6c4 0 7 2.7 7 6s-3 6-7 6z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 8h7M3 12h7M3 16h7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><i>Lights</i></button>
     <button id="qRadio" aria-label="Radio"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 8 17 3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="15.5" cy="14" r="2.4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6 13h4M6 16h4" stroke="currentColor" stroke-width="2"/></svg><i>Radio</i></button>
@@ -391,7 +394,7 @@ body.ingarage .hud,body.ingarage #lp,body.ingarage #lookB,body.ingarage #rtbCard
     <div class="step" id="st3">
     <div class="sh"><button id="back3" class="back" aria-label="Back to cars">&#8249;</button><span class="stepno">Step 2 of 2</span><h2 id="routesH">Choose your road</h2></div>
     <div class="pick"><div class="mapv" id="mapv"><canvas id="rmap" width="600" height="600"></canvas><div class="mapCap"><b id="rmName"></b><i id="rmSub"></i></div><div class="mapKey"><span class="kA"></span>Start <span class="kB"></span>Finish</div></div>
-    <div class="side"><div id="routes" role="group" aria-labelledby="routesH"></div><button id="pkMgr" type="button" class="pkMgr">&#8615; Downloads</button>
+    <div class="side"><button id="frontFind" type="button" class="findB">&#128269; Find a place and drive there</button><div id="routes" role="group" aria-labelledby="routesH"></div><button id="pkMgr" type="button" class="pkMgr">&#8615; Downloads</button>
     <div id="onl"><label><input type="checkbox" id="onlOn"> Drive with anyone online</label>
       <div id="onlBox" hidden><input id="onlName" maxlength="16" autocomplete="nickname" placeholder="Your name on the road (3 to 16 letters)">
         <div id="onlCode"></div>
@@ -549,8 +552,10 @@ window.BEJ_FILES = /*files*/
 "data-bsb-ground.js":"1cd523f9784c",
 "data-bsb-heights.js":"54d397a7f351",
 "data-bsb-topology.js":"fd09bdf4d49e",
+"data-homes.js":"a3676dfe8c12",
 "data-muara-land.js":"90a59f0dc6ff",
 "data-poi.js":"30d73d6dea15",
+"data-search.js":"fc3fceaf74b1",
 "data-tags.js":"1a8f274b1415",
 "data-temburong-ground.js":"4d011ab7ef51",
 "data-temburong-heights.js":"e22cb2c66116",
@@ -564,6 +569,8 @@ window.BEJ_FILES = /*files*/
 "data-tutong-heights.js":"ec92ec2e02f3",
 "data-tutong-land.js":"a8921f763758",
 "data-tutong-topology.js":"23153e21c924",
+"find-game.js":"3b68285c040a",
+"home-search.js":"ff544aad85c9",
 "places-coast.js":"d25f447cf3c1",
 "places-game.js":"29bd28e82e1f",
 "places-park.js":"3efd6c76333a",
@@ -596,7 +603,7 @@ window.BEJ_FILES = /*files*/
 "posts/ujong.js":"0d2a80994de4",
 "posts/wharf.js":"db56052d0a13",
 "road-engine.js":"64a2855da930",
-"roads3-game.js":"731f578e2f8f",
+"roads3-game.js":"ec9f100f9d4a",
 "terrain.bin":"6515d36523fd",
 "terrain.json":"94817fbbc9ef",
 "terrain2.bin":"f56ef2177d7c",
@@ -2673,6 +2680,22 @@ function driveTo(k) { const P = PLACES[k]; if (!P || !P.inMap) return; if (P.mcd
   for (const b of document.querySelectorAll('[data-mcd]')) b.setAttribute('aria-pressed', b.dataset.mcd === k);
   toast('Drive to ' + P.name + ', ' + (Math.hypot(P.x - S.x, P.y - S.y) / 1000).toFixed(1) + ' km away' + (S.auto ? '' : '. Press AUTO to let the car drive there.'), 3.5); }
 $('mcdB').addEventListener('click', e => { const b = e.target.closest('[data-mcd]'); if (b && !b.disabled) driveTo(b.dataset.mcd); });
+// ---------- find a place: any town, village or landmark in the list, with the same guidance and auto drive as the other trips. The search itself is find-game.js ----------
+let FIND = null, findBusy = false;
+function findGo(p) { if (p.key) { driveTo(p.key); return; } PLACES.find = { name: p.name, x: p.x, y: p.y, inMap: true }; driveTo('find'); if (!NAV.pts.length) toast('Drive onto a road, and the way to ' + p.name + ' will show.', 4); }
+async function findOpen() {
+  if (findBusy) return; findBusy = true;
+  try { if (!FIND) { const js = u => new Promise((ok, no) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = () => { s.remove(); no(new Error(u + ' did not load')); }; document.head.appendChild(s); });
+      await Promise.all(['find-game.js', 'data-search.js'].map(js)); let was = false;
+      FIND = window.BejFind.start({ at: () => S, going: () => route && !route.done && !inGarage && PLACES[route.to] ? PLACES[route.to].name : '',
+        stores: MCD.filter(m => PLACES[m[0]].inMap).map(([key, name, x, y]) => ({ key, k: 'food', name, also: 'food burger', at: areaName(x, y), x, y, gap: 0 })),
+        shut: p => { const c = closedArea(areaOf(p.x, p.y)); return c ? c + ' is being updated' : ''; },
+        hold: on => { for (const k in K) K[k] = false; if (inGarage) return; if (on) { was = S.paused; togglePause(true); $('pause').classList.remove('show'); } else togglePause(was); },
+        stop: () => { route = null; NAV.pts = []; if (S.auto) apPlanStart(); toast('Trip stopped', 2); },
+        go: p => { if (inGarage) { S.route = 'free'; routeDirty = true; $('go').onclick(); } findGo(p); } }); }
+    for (const id of ['card', 'qs']) $(id).classList.remove('show'); $('roadBar').setAttribute('aria-expanded', 'false'); $('rcaret').innerHTML = '&#9662;'; $('bQs').setAttribute('aria-expanded', 'false'); FIND.open(); }
+  catch (e) { toast('The place list did not load. Check your signal and try again.', 4); } finally { findBusy = false; } }
+for (const id of ['bFind', 'qFind', 'frontFind']) $(id).onclick = findOpen;
 const BOARD = {}; // where the red name board stands, for the stores that have a set place for it
 { const wallM = new THREE.MeshStandardMaterial({ color: L(0x5c5f63), roughness: .8 }), redM = new THREE.MeshStandardMaterial({ color: L(0xb0141c), roughness: .55 }), yelM = new THREE.MeshStandardMaterial({ color: L(0xf2b51d), roughness: .5 }),
     glassM = new THREE.MeshStandardMaterial({ color: L(0x24323d), roughness: .08, metalness: .6, envMapIntensity: 1.2 }), roofM = new THREE.MeshStandardMaterial({ color: L(0x8a8d90), roughness: .9 }), laneM = new THREE.MeshStandardMaterial({ color: L(0x3d3f42), roughness: .95 });
@@ -2915,6 +2938,9 @@ const BOARD = {}; // where the red name board stands, for the stores that have a
 let route = null, routeDirty = true; document.body.classList.add('ingarage');
 // what's new: newest first; a dot shows on the front page until the latest one has been read
 const NEWS = [
+  { v: '2026-12-27m', date: '27 Dec 2026', title: 'Find a place and drive there', items: [
+    'Tap Find in the ••• menu, or on the page where you choose your road, and type a town, village, beach, shop or landmark.',
+    'The map shows the way, and AUTO drives you there.'] },
   { v: '2026-12-27l', date: '27 Dec 2026', title: 'Immigration posts', items: [
     'All 12 posts now stand in the game: Kuala Lurah and its sub-post, Sungai Tujoh, Ujong Jalan, Labu, Putat, Serasa (two), Muara Port, Kuala Belait Wharf, Anduki and the airport.'] },
   { v: '2026-12-27k', date: '27 Dec 2026', title: 'Drive to Sungai Tujoh', items: [
@@ -3361,7 +3387,8 @@ function navUpdate(dt) {
 }
 // the trip ends by the road still to drive on the planned way, not by the straight-line distance, so the directions stay to the end;
 // on auto the car then slows down, keeps to the left and stops, and only then says it has arrived
-const navLeft = () => NAV.pts.length > 1 && NAV.cum && NAV.off < 40 ? NAV.cum[NAV.pts.length - 1] - NAV.cum[NAV.at] : null;
+// the last piece of the line goes over the ground from the road to the place itself: a car can't drive that, so the trip ends where the road does
+const navLeft = () => NAV.pts.length > 2 && NAV.cum && NAV.off < 40 ? Math.max(0, NAV.cum[NAV.pts.length - 2] - NAV.cum[NAV.at]) : null;
 function tripCheck() { if (!route || route.done) return; const P = PLACES[route.to]; if (!P) return;
   if (P.park) { if (!S.auto && Math.hypot(P.park.x - S.x, P.park.y - S.y) < 30) tripDone(P); return; } // on auto the car parks itself at the restaurant
   const left = navLeft(), dd = Math.hypot(P.x - S.x, P.y - S.y), near = (left !== null ? left < 45 : dd < 60) || dd < 45;
@@ -3881,9 +3908,9 @@ canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); if (GLOST
 canvas.addEventListener('webglcontextrestored', () => { clearTimeout(GLOST.t); GLOST.on = false; $('glost').classList.remove('show');
   rebuildEnv(); camSnap = true; if (inGarage) return; // the reflections are drawn by the graphics chip, so they are made again
   if (GLOST.was) $('pause').classList.add('show'); else { togglePause(false); toast('The picture is back, with lighter graphics', 3.5); } });
-$('glostGo').onclick = () => { if (!inGarage) { saveNow(); try { sessionStorage.setItem('bejaurr.back', JSON.stringify({ to: route && !route.done ? route.to : '', auto: S.auto })); } catch (_) {} } location.reload(); };
+$('glostGo').onclick = () => { if (!inGarage) { saveNow(); try { sessionStorage.setItem('bejaurr.back', JSON.stringify({ to: route && !route.done ? route.to : '', find: PLACES.find, auto: S.auto })); } catch (_) {} } location.reload(); };
 const backAfterReload = () => { let b = null; try { b = JSON.parse(sessionStorage.getItem('bejaurr.back') || 'null'); sessionStorage.removeItem('bejaurr.back'); } catch (_) {} if (!b) return false;
-  lightenGfx(); routeDirty = false; $('go').onclick(); if (b.to && PLACES[b.to]) driveTo(b.to); if (b.auto) setAuto(true); togglePause(true); return true; }; // the pause card is up, so the first tap also starts the sound
+  lightenGfx(); routeDirty = false; $('go').onclick(); if (b.find && b.find.name) PLACES.find = b.find; if (b.to && PLACES[b.to]) driveTo(b.to); if (b.auto) setAuto(true); togglePause(true); return true; }; // the pause card is up, so the first tap also starts the sound
 
 // ---------- keep the drive between visits ----------
 const saveNow = () => { try { localStorage.setItem('bejaurr.save', JSON.stringify({ x: S.x, y: S.y, h: S.h, cam: S.cam, car: S.car, col: S.col, time: S.time, wx: S.wx, trip: S.trip, manual: S.manual, quick: S.quick, gfx: S.gfxSet ? S.gfx : -1, wipe: S.wipe, lights: S.lights | 0, route: S.route })); } catch (_) {} };
@@ -4021,7 +4048,8 @@ const MLAB = []; { const seen = new Map();
 let bigMap = false;
 // on the big map: drag to look around, pinch or scroll to zoom; a tap closes it again
 const MV = { dx: 0, dy: 0, z: 1, pts: new Map(), moved: false, d0: 0, z0: 1 };
-$('map').addEventListener('click', () => { if (MV.moved) { MV.moved = false; return; } bigMap = !bigMap; MV.dx = MV.dy = 0; MV.z = 1; document.body.classList.toggle('bigmap', bigMap); const c = $('map'); c.width = c.height = bigMap ? 720 : 264; });
+$('map').addEventListener('click', e => { if (MV.moved) { MV.moved = false; return; } if (bigMap && window.BEJ_PICK) { const r = $('map').getBoundingClientRect(), m = 1700 * MV.z / (r.width || 1); if (window.BEJ_PICK(S.x + MV.dx + (e.clientX - r.left - r.width / 2) * m, S.y + MV.dy + (e.clientY - r.top - r.height / 2) * m)) return; } // picking a home on the big map (home-search.js)
+  bigMap = !bigMap; MV.dx = MV.dy = 0; MV.z = 1; document.body.classList.toggle('bigmap', bigMap); const c = $('map'); c.width = c.height = bigMap ? 720 : 264; });
 { const cv = $('map'), mpp = () => (1700 * MV.z) / (cv.getBoundingClientRect ? cv.getBoundingClientRect().width || 1 : 1); // metres per screen pixel
   cv.addEventListener('pointerdown', e => { if (!bigMap) return; MV.pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); MV.moved = false; if (MV.pts.size === 2) { const [a, b] = [...MV.pts.values()]; MV.d0 = Math.hypot(a.x - b.x, a.y - b.y); MV.z0 = MV.z; } try { cv.setPointerCapture(e.pointerId); } catch (_) {} });
   cv.addEventListener('pointermove', e => { if (!bigMap || !MV.pts.has(e.pointerId)) return; const p = MV.pts.get(e.pointerId), ddx = e.clientX - p.x, ddy = e.clientY - p.y;
@@ -4039,6 +4067,7 @@ function drawMap() {
   mctx.clearRect(0, 0, W, W); mctx.drawImage(mapImg, ox, oy, span, span, 0, 0, W, W);
   if (window.__mp) for (const f of window.__mp.friendDots()) { let x = ((f.x - MX0) * MS - ox) * k, y = ((f.y - MY0) * MS - oy) * k; const dx = x - W / 2, dy = y - W / 2, dd = Math.hypot(dx, dy), lim = W / 2 - 9; if (dd > lim) { x = W / 2 + dx / dd * lim; y = W / 2 + dy / dd * lim; } mctx.fillStyle = f.cv ? '#ff9f1c' : '#16c060'; mctx.strokeStyle = '#fff'; mctx.lineWidth = 2.5; mctx.beginPath(); mctx.arc(x, y, 6.5, 0, 7); mctx.fill(); mctx.stroke(); } // friends: green dots, on the edge when far
   mctx.fillStyle = '#1b1f24'; for (const t of traffic) { const x = ((t.x - MX0) * MS - ox) * k, y = ((t.y - MY0) * MS - oy) * k; if (x > 0 && y > 0 && x < W && y < W) { mctx.beginPath(); mctx.arc(x, y, 4, 0, 7); mctx.fill(); } }
+  { const hp = window.BEJ_HOMEPT && window.BEJ_HOMEPT(); if (hp) { const u = W / 220; let x = ((hp.x - MX0) * MS - ox) * k, y = ((hp.y - MY0) * MS - oy) * k; const dx = x - W / 2, dy = y - W / 2, dd = Math.hypot(dx, dy), lim = W / 2 - 9 * u; if (dd > lim) { x = W / 2 + dx / dd * lim; y = W / 2 + dy / dd * lim; } mctx.fillStyle = '#8e44ad'; mctx.strokeStyle = '#fff'; mctx.lineWidth = 2.5 * u; mctx.beginPath(); mctx.moveTo(x, y - 9 * u); mctx.lineTo(x + 8 * u, y - u); mctx.lineTo(x + 5.5 * u, y - u); mctx.lineTo(x + 5.5 * u, y + 7 * u); mctx.lineTo(x - 5.5 * u, y + 7 * u); mctx.lineTo(x - 5.5 * u, y - u); mctx.lineTo(x - 8 * u, y - u); mctx.closePath(); mctx.fill(); mctx.stroke(); } } // the saved home: a purple house, on the edge when far
   if (TT.on) { const cp = TT.cps[TT.i]; let x = ((cp.x - MX0) * MS - ox) * k, y = ((cp.y - MY0) * MS - oy) * k; const dx = x - W / 2, dy = y - W / 2, dd = Math.hypot(dx, dy), lim = W / 2 - 10; if (dd > lim) { x = W / 2 + dx / dd * lim; y = W / 2 + dy / dd * lim; } mctx.fillStyle = '#ffb81c'; mctx.strokeStyle = '#1b1f24'; mctx.lineWidth = 3; mctx.beginPath(); mctx.arc(x, y, 9, 0, 7); mctx.fill(); mctx.stroke(); }
   if (NAV.pts.length > 1 && document.body.classList.contains('nav')) { mctx.lineCap = mctx.lineJoin = 'round'; for (const [lw, col] of [[11, '#fff'], [7, '#1e88e5']]) { mctx.strokeStyle = col; mctx.lineWidth = lw; mctx.beginPath(); let st = false; for (let i = Math.max(0, NAV.at - 1); i < NAV.pts.length; i++) { const x = ((NAV.pts[i][0] - MX0) * MS - ox) * k, y = ((NAV.pts[i][1] - MY0) * MS - oy) * k; if (st) mctx.lineTo(x, y); else { mctx.moveTo(x, y); st = true; } if (Math.abs(x - W / 2) > W * 1.5 || Math.abs(y - W / 2) > W * 1.5) break; } mctx.stroke(); }
     const P0 = PLACES[route.to]; let x = ((P0.x - MX0) * MS - ox) * k, y = ((P0.y - MY0) * MS - oy) * k; const dx = x - W / 2, dy = y - W / 2, dd = Math.hypot(dx, dy), lim = W / 2 - 12; if (dd > lim) { x = W / 2 + dx / dd * lim; y = W / 2 + dy / dd * lim; } mctx.fillStyle = '#1e88e5'; mctx.strokeStyle = '#fff'; mctx.lineWidth = 3; mctx.beginPath(); mctx.arc(x, y, 9, 0, 7); mctx.fill(); mctx.stroke(); }
@@ -4444,7 +4473,7 @@ const MP = (() => {
     if (own) own.visible = show; };
   function update(dt) { ownBubble(); FR.tick(); VOICE.tick(); if (!wanted) return; const now = performance.now();
     if (!ws && now > retryAt) connect();
-    if (ws && ws.readyState === 1) { if (running && now - sendT > 100) { sendT = now; ws.send(JSON.stringify({ t: 'p', x: Math.round(S.x * 10) / 10, y: Math.round(S.y * 10) / 10, h: Math.round(S.h * 1000) / 1000, v: Math.round(S.v * 10) / 10, s: ACC.hazard ? 2 : SIG.s })); }
+    if (ws && ws.readyState === 1) { if (running && now - sendT > 100 && !(window.BEJ_HIDE && window.BEJ_HIDE(S.x, S.y))) { sendT = now; ws.send(JSON.stringify({ t: 'p', x: Math.round(S.x * 10) / 10, y: Math.round(S.y * 10) / 10, h: Math.round(S.h * 1000) / 1000, v: Math.round(S.v * 10) / 10, s: ACC.hazard ? 2 : SIG.s })); }
       const z = zoneOf(S.x); if (z !== zone && Math.abs(S.x - ZB[Math.min(z, zone)]) > 800) { const w = ws; ws = null; clearAll(); try { w.close(); } catch (_) {} retryAt = 0; } }
     const tr = now - 150;
     for (const [id, r] of R) { if (!r.model && MODELS[r.k]) { r.model = true; scene.remove(r.car.grp); r.car = makeRemote(r.k, r.col, r.name, r.friend, r.plate); } const g = r.car.grp; if (now - r.seen > 10000) { g.visible = false; r.near = false; continue; } const b = r.buf; if (!b.length) { g.visible = false; r.near = false; continue; }
@@ -4567,7 +4596,10 @@ function applyQuery() {
 }
 function placeGauge() { const g = $('gauge'), r = $('gas').getBoundingClientRect(); if (!r.height) return; const room = r.top - 70, sz = Math.max(110, Math.min(150, room)); g.style.width = g.style.height = sz + 'px'; g.style.bottom = Math.round(innerHeight - r.top + 8) + 'px'; }
 addEventListener('resize', () => setTimeout(placeGauge, 60));
+// for home-search.js: what the search needs from the game
+window.BEJ_GAME = { PLACES, driveTo, toast, inMap: (x, y) => x > WB.x0 && x < WB.x1 - 300 && y > WB.y0 && y < WB.y1, showMap: (x, y) => { if (!bigMap) $('map').click(); MV.dx = x - S.x; MV.dy = y - S.y; } };
 $('go').onclick = () => { setTimeout(placeGauge, 30); setTimeout(lineSig, 80); MP.start(); if (routeDirty) startRoute(S.route); routeDirty = false; document.body.classList.remove('ingarage'); $('garage').classList.add('hide'); inGarage = false; running = true; camSnap = true; startAudio(); if (actx && actx.state === 'suspended') actx.resume().catch(() => {}); };
 })();
 </script>
+<script src="home-search.js?h=ff544aad85c9"></script>
 </body>
