@@ -1,0 +1,104 @@
+# Well-known places that the search didn't know. From the second nationwide check of 27 December 2026. x and y are game metres, road = metres to the nearest road.
+# Landmarks: OpenStreetMap and a second map agree. Hotels, restaurants and cinemas: one business listing (confidence beside it) where a mapped building stands. "OpenStreetMap" in the last column: that map has the place, or the building it is in, by name too.
+# Data (c) OpenStreetMap contributors, ODbL 1.0; Overture Maps Foundation places (Meta), CDLA Permissive 2.0.
+kind,name,also,where,x,y,road,source,second
+mall,Times Square Shopping Centre,times square,"Serusop, Brunei-Muara",69058,-36986,94,OpenStreetMap,Overture place (Meta)
+mall,The Airport Mall,,"Serusop, Brunei-Muara",69055,-37069,101,OpenStreetMap,Overture place (Meta)
+public,Prime Minister's Office,jabatan perdana menteri jpm pmo,"Kumbang Pasang, Brunei-Muara",68849,-34821,174,OpenStreetMap,Overture place (Meta)
+sight,Raja Isteri Pengiran Anak Hajah Saleha Bridge,ripas bridge sungai kebun bridge jambatan,"Sungai Siamas, Brunei-Muara",70090,-30030,5,OpenStreetMap,Overture place (Meta)
+public,Muara Port,pelabuhan muara,"Muara, Brunei-Muara",83619,-46337,363,OpenStreetMap,Overture place (Meta)
+park,Taman Mahkota Jubli Emas,golden jubilee park,"Kampong Sungai Kedayan B, Brunei-Muara",68873,-31310,118,OpenStreetMap,Overture place (Meta)
+public,Brunei LNG,blng lumut,"Kampong Sungai Bakong, Belait",16227,-7093,427,OpenStreetMap,Overture place (Meta)
+school,Kolej Universiti Perguruan Ugama Seri Begawan,kupu sb,"Parit, Brunei-Muara",67925,-31059,116,OpenStreetMap,Overture place (Meta)
+mall,Utama Bowling Centre,bowling,"Sungai Kedayan, Brunei-Muara",68185,-31107,37,OpenStreetMap,Overture place (Meta)
+mall,Grand Seria Bowling Centre,gostrike bowling,"Pekan Seria Kawasan 1, Belait",868,-1110,59,OpenStreetMap,Overture place (Meta)
+sight,Temburong Bridge,jambatan sultan haji omar ali saifuddien jambatan temburong,"Pangkalan Sibabau, Brunei-Muara",77482,-36060,5,the road onto the bridge in the game,OpenStreetMap
+sight,Billionth Barrel Monument,monumen satu bilion tong seria,"Seria, Belait",-38,-1299,34,OpenStreetMap,Overture place (Meta)
+mall,Plaza Sutera Biru,kuala belait,"Kuala Belait, Belait",-13918,2659,35,OpenStreetMap,mapped building
+hotel,The Lanes Hotel,,"Kampong Petani, Tutong",37432,-22162,138,Overture place (Meta) 1.0,a mapped building stands there
+hotel,Radisson Hotel Brunei Darussalam,,"Pusat Bandar, Brunei-Muara",69333,-32021,15,Overture place (Meta) 1.0,OpenStreetMap
+hotel,Parkview Hotel,,"Jerudong, Brunei-Muara",58137,-37450,32,Overture place (Meta) 1.0,OpenStreetMap
+hotel,Mulia Hotel Brunei,,"Pulaie, Brunei-Muara",69620,-36233,58,Overture place (Meta) 1.0,OpenStreetMap
+hotel,Coconut Bay Lodge,,"Beribi, Brunei-Muara",63509,-30491,29,Overture place (Meta) 0.99,a mapped building stands there
+hotel,Badi'ah Hotel,,"Sungai Kedayan, Brunei-Muara",68149,-31395,39,Overture place (Meta) 0.99,OpenStreetMap
+hotel,The Brunei Hotel,,"Bandar Seri Begawan, Brunei-Muara",69522,-31388,12,Overture place (Meta) 0.99,a mapped building stands there
+hotel,Qing Yun Resthouse,,"Dermaga Diraja Bandar Seri Begawan, Brunei-Muara",69481,-31215,11,Overture place (Meta) 0.99,a mapped building stands there
+hotel,The Rizqun International Hotel,,"Menglait, Brunei-Muara",66585,-33217,47,Overture place (Meta) 0.99,a mapped building stands there
+hotel,The Centrepoint Hotel,,"Menglait, Brunei-Muara",66352,-33442,44,Overture place (Meta) 0.99,OpenStreetMap
+hotel,Grand City Hotel,,"Pangkalan Gadong, Brunei-Muara",66164,-34527,9,Overture place (Meta) 0.99,OpenStreetMap
+hotel,Kiulap Plaza Hotel,,"Kumbang Pasang, Brunei-Muara",67603,-32892,60,Overture place (Meta) 0.99,OpenStreetMap
+hotel,Al Afiah Hotel,,"Kiulap, Brunei-Muara",67851,-32691,46,Overture place (Meta) 0.99,a mapped building stands there
+hotel,Times Hotel,,"Serusop, Brunei-Muara",69059,-36999,97,Overture place (Meta) 0.99,OpenStreetMap
+hotel,Terrace Hotel,,"Pusar Ulak, Brunei-Muara",69245,-32110,14,Overture place (Meta) 0.99,a mapped building stands there
+hotel,Aman Hills Hotel,,"Manggis, Brunei-Muara",72145,-37910,31,Overture place (Meta) 0.99,OpenStreetMap
+hotel,Tat Place Hotel,,"Kuala Belait, Belait",-13919,2440,96,Overture place (Meta) 0.98,a mapped building stands there
+hotel,Garden Sentral Hotel,,"Kampong Mumong A, Belait",-10593,3637,38,Overture place (Meta) 0.98,OpenStreetMap
+hotel,Abdul Razak Hotel Apartment,,"Parit, Brunei-Muara",68124,-31005,20,Overture place (Meta) 0.98,OpenStreetMap
+hotel,The Capital Residence Suite,,"Bandar Seri Begawan, Brunei-Muara",69561,-31824,11,Overture place (Meta) 0.98,OpenStreetMap
+hotel,Freme Rainforest Lodge,,"Mukim Amo, Temburong",89291,2872,58,Overture place (Meta) 0.98,a mapped building stands there
+hotel,StarLodge,,"Peninjau, Brunei-Muara",58406,-36689,65,Overture place (Meta) 0.98,a mapped building stands there
+hotel,The Corner House and Cafe,,"Kuala Belait, Belait",-13980,2561,19,Overture place (Meta) 0.97,a mapped building stands there
+hotel,V Plaza Hotel,,"Kuala Belait, Belait",-13529,2946,41,Overture place (Meta) 0.97,OpenStreetMap
+hotel,Grand Topaz Hotel,,"Jerudong, Brunei-Muara",58091,-35993,30,Overture place (Meta) 0.97,a mapped building stands there
+hotel,Wafa Hotel and Apartment,,"Mata-Mata, Brunei-Muara",64527,-32079,66,Overture place (Meta) 0.97,a mapped building stands there
+hotel,Traders Inn,,"Mata-Mata, Brunei-Muara",64874,-32610,58,Overture place (Meta) 0.97,a mapped building stands there
+hotel,Higher Hotel,,"Kiulap, Brunei-Muara",67961,-32500,36,Overture place (Meta) 0.97,a mapped building stands there
+hotel,D'Anggerek Serviced Apartment,,"Pulaie, Brunei-Muara",69585,-36277,23,Overture place (Meta) 0.97,OpenStreetMap
+hotel,Roomz Hotel,,"Seria, Belait",1366,-1067,5,Overture place (Meta) 0.96,a mapped building stands there
+hotel,Jubilee Hotel,,"Bandar Seri Begawan, Brunei-Muara",69724,-31679,21,Overture place (Meta) 0.96,OpenStreetMap
+hotel,Sumbiling Eco Village,,"Mukim Amo, Temburong",88842,1957,321,Overture place (Meta) 0.96,a mapped building stands there
+hotel,Stoneville Hotel,,"Bangar, Temburong",83624,-11684,59,Overture place (Meta) 0.96,OpenStreetMap
+hotel,Whistler Lodge Brunei,,"Sungai Hanching, Brunei-Muara",72850,-39680,23,Overture place (Meta) 0.96,a mapped building stands there
+hotel,The Swiss Hotel Apartment,,"Kuala Belait, Belait",-13889,2396,43,Overture place (Meta) 0.95,a mapped building stands there
+hotel,Nsey Hotel & Apartments,,"Kuala Belait, Belait",-13891,2375,25,Overture place (Meta) 0.95,a mapped building stands there
+hotel,Keoja Hotel,,"Kuala Belait, Belait",-14062,2467,1,Overture place (Meta) 0.95,a mapped building stands there
+hotel,Hotel Sentosa,,"Kuala Belait, Belait",-14036,2417,0,Overture place (Meta) 0.95,OpenStreetMap
+hotel,Bintudoh Greenspring Resort,,"Kampong Lamunin, Tutong",44848,-7689,342,Overture place (Meta) 0.95,a mapped building stands there
+hotel,Ginasuite Kompleks27 Hotel,,"Menglait, Brunei-Muara",67279,-33418,9,Overture place (Meta) 0.95,a mapped building stands there
+mall,The Mall Cineplex,cinema wayang gambar movie,"Menglait, Brunei-Muara",66460,-33275,55,Overture place (Meta) 0.99,OpenStreetMap
+mall,Times Cineplex,cinema wayang gambar movie,"Kampong Mumong A, Belait",-10559,3623,42,Overture place (Meta) 0.92,a mapped building stands there
+mall,The Empire Cinema,cinema wayang gambar movie,"Peninjau, Brunei-Muara",59406,-39875,278,Overture place (Meta) 0.92,a mapped building stands there
+mall,White Screen Cinema,cinema wayang gambar movie,"Sungai Hanching, Brunei-Muara",73189,-40022,31,Overture place (Meta) 0.87,a mapped building stands there
+mall,Times Cineplex,cinema wayang gambar movie,"Tutong, Tutong",37454,-22676,32,Overture place (Meta) 0.85,a mapped building stands there
+mall,Central Mall Tutong,,"Kampong Petani, Tutong",37562,-22285,95,Overture place (Meta) 0.99,OpenStreetMap
+mall,Mid Valley Shopping Centre,,"Sungai Orok, Brunei-Muara",73722,-41307,78,Overture place (Meta) 0.99,OpenStreetMap
+mall,Seri Qlap Mall,,"Kumbang Pasang, Brunei-Muara",67574,-33067,60,Overture place (Meta) 0.98,OpenStreetMap
+mall,Impiana Jaya Complex,,"Kumbang Pasang, Brunei-Muara",67820,-32851,29,Overture place (Meta) 0.98,OpenStreetMap
+mall,KB Sentral,,"Kampong Mumong A, Belait",-10581,3636,48,Overture place (Meta) 0.97,OpenStreetMap
+mall,Citis Square,,"Bandar Seri Begawan, Brunei-Muara",69122,-31724,3,Overture place (Meta) 0.95,a mapped building stands there
+mall,Citis Square,,"Serusop, Brunei-Muara",69064,-36934,93,Overture place (Meta) 0.95,OpenStreetMap
+eat,Pondok Sari Wangi Seafood Restaurant,,"Jerudong, Brunei-Muara",57317,-36699,56,Overture place (Meta) 1.0,a mapped building stands there
+eat,Jollibee Yayasan,,"Bandar Seri Begawan, Brunei-Muara",69152,-31295,33,Overture place (Meta) 0.99,OpenStreetMap
+eat,Soto Pabo,,"Pintu Malim, Brunei-Muara",70565,-29704,17,Overture place (Meta) 0.99,OpenStreetMap
+eat,I-Lotus Restaurant,,"Rimba, Brunei-Muara",65357,-37547,22,Overture place (Meta) 0.99,a mapped building stands there
+eat,Jollibee Salambigar (Muara-Highway),,"Sungai Orok, Brunei-Muara",74138,-41007,23,Overture place (Meta) 0.99,a mapped building stands there
+eat,The Coffee Bean and Tea Leaf,,"Sungai Orok, Brunei-Muara",74453,-39833,44,Overture place (Meta) 0.99,a mapped building stands there
+eat,Jollibee Onecity Shopping Complex,,"Sungai Orok, Brunei-Muara",74505,-39785,56,Overture place (Meta) 0.99,OpenStreetMap
+eat,Excapade Japanese Restaurant,,"Kampong Pandan A, Belait",-11047,2177,80,Overture place (Meta) 0.98,a mapped building stands there
+eat,Jollibee KB Sentral,,"Kampong Mumong A, Belait",-10604,3667,10,Overture place (Meta) 0.98,OpenStreetMap
+eat,AyamKu Restaurant,,"Kampong Sungai Liang, Belait",20133,-8420,101,Overture place (Meta) 0.98,a mapped building stands there
+eat,Swensen's,,"Menglait, Brunei-Muara",66452,-33284,43,Overture place (Meta) 0.98,a mapped building stands there
+eat,Jollibee Seri Qlap Mall,,"Kumbang Pasang, Brunei-Muara",67562,-33072,52,Overture place (Meta) 0.98,OpenStreetMap
+eat,The Coffee Bean and Tea Leaf,,"Kumbang Pasang, Brunei-Muara",67781,-33268,130,Overture place (Meta) 0.98,a mapped building stands there
+eat,Pizza Hut Airport Mall,,"Serusop, Brunei-Muara",69051,-37031,92,Overture place (Meta) 0.98,OpenStreetMap
+eat,Jollibee,,"Serusop, Brunei-Muara",69892,-37535,26,Overture place (Meta) 0.98,a mapped building stands there
+eat,Jollibee Plaza Seria,,"Seria, Belait",1454,-989,31,Overture place (Meta) 0.97,OpenStreetMap
+eat,Jollibee Kilanas,,"Mulaut, Brunei-Muara",60464,-29126,26,Overture place (Meta) 0.97,OpenStreetMap
+eat,Starbucks,,"Beribi, Brunei-Muara",64395,-31228,47,Overture place (Meta) 0.97,a mapped building stands there
+eat,Jollibee Mulaut,,"Bebatik, Brunei-Muara",58752,-28101,34,Overture place (Meta) 0.96,a mapped building stands there
+eat,Jollibee Utama Bowling,,"Sungai Kedayan, Brunei-Muara",68189,-31082,20,Overture place (Meta) 0.96,OpenStreetMap
+eat,Jollibee,,"Serusop, Brunei-Muara",68326,-37608,181,Overture place (Meta) 0.96,a mapped building stands there
+eat,Jollibee,,"Serusop, Brunei-Muara",68470,-37524,14,Overture place (Meta) 0.96,a mapped building stands there
+eat,Ayamku,,"Seria, Belait",1079,-90,98,Overture place (Meta) 0.95,a mapped building stands there
+eat,Secret Recipe,,"Tanjong Bunut, Brunei-Muara",59809,-31530,66,Overture place (Meta) 0.95,a mapped building stands there
+eat,KFC,,"Menglait, Brunei-Muara",67379,-33575,27,Overture place (Meta) 0.95,a mapped building stands there
+eat,Pizza Hut Mentiri,,"Mentiri, Brunei-Muara",78075,-41209,12,Overture place (Meta) 0.95,a mapped building stands there
+eat,The Coffee Bean & Tea Leaf,,"Kampong Pandan B, Belait",-10804,1478,46,Overture place (Meta) 0.94,a mapped building stands there
+eat,Pizza Hut KB,,"Kampong Pandan A, Belait",-10966,2147,31,Overture place (Meta) 0.94,a mapped building stands there
+eat,SugarBun Mulaut,,"Bebatik, Brunei-Muara",58726,-28117,27,Overture place (Meta) 0.94,a mapped building stands there
+eat,Pizza Hut Sengkurong,,"Sengkurong, Brunei-Muara",58040,-31214,24,Overture place (Meta) 0.94,a mapped building stands there
+eat,The Coffee Bean and Tea Leaf,,"Bandar Seri Begawan, Brunei-Muara",69370,-31371,4,Overture place (Meta) 0.94,a mapped building stands there
+eat,Jollibee Centrepoint Hotel,,"Menglait, Brunei-Muara",66409,-33410,26,Overture place (Meta) 0.93,OpenStreetMap
+eat,The Coffee Bean & Tea Leaf,,"Menglait, Brunei-Muara",66358,-33461,26,Overture place (Meta) 0.93,a mapped building stands there
+eat,Tasconi's Pizza,,"Lambak, Brunei-Muara",69462,-38632,81,Overture place (Meta) 0.93,a mapped building stands there
+eat,Pizza Hut Serasa,,"Sabun, Brunei-Muara",82524,-46707,28,Overture place (Meta) 0.93,a mapped building stands there
