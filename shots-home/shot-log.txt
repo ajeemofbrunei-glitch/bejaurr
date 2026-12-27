@@ -1,0 +1,3 @@
+RUN portrait search for 295 Jalan Maharaja Anaknda {"saved":"{\"x\":66142,\"y\":-38310,\"label\":\"Simpang 35\"}","hideThere":[true,true,false]} {"nav":true,"navName":"Keep right onto Lebuhraya Telisai–Lumut"}
+RUN landscape search for 295 Jalan Maharaja Anaknda {"saved":"{\"x\":66149,\"y\":-38313,\"label\":\"Simpang 35\"}","hideThere":[true,true,false]} {"nav":true,"navName":"Keep right onto Lebuhraya Telisai–Lumut"}
+RUN small search for 295 Jalan Maharaja Anaknda {"saved":"{\"x\":66155,\"y\":-38315,\"label\":\"Simpang 35\"}","hideThere":[true,true,false]} {"nav":true,"navName":"Keep right onto Lebuhraya Telisai–Lumut"}
