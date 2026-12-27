@@ -735,7 +735,7 @@ window.BEJ_FILES = /*files*/
 "quests-game.js":"3aaaca45834d",
 "rewards.js":"5d293dca2703",
 "road-engine.js":"cf5ab40d8a20",
-"roads3-game.js":"4c865d79f162",
+"roads3-game.js":"c9dd133fdf4a",
 "stations-game.js":"12b2a9f4548e",
 "styles.js":"a7098e3e92f1",
 "terrain.bin":"6515d36523fd",
@@ -1531,7 +1531,7 @@ const roadMatHW = new THREE.MeshStandardMaterial({ polygonOffset: true, polygonO
     if (!w.cut) { ribbon(densify(w.p, 6), (w.rw || RW[w.t]), yf, nb ? P3 : hw ? P2 : P, nb ? I3 : hw ? I2 : I, true); continue; }
     // a road that passes under a highway bridge: leave out the part that would lie on the highway
     let run = []; const pts = densify(w.p, 3), flush = () => { if (run.length > 1) ribbon(run, (w.rw || RW[w.t]), yf, P, I, false); run = []; };
-    for (const q of pts) { let under = false; if (!w.navAp && !w.ramp && !w.sea && cutNear(w, q[0], q[1])) for (const sg of segs.near(q[0], q[1], 1)) if (sg.trunk && segDist(sg, q[0], q[1]).d < sg.w / 2 + (w.rw || RW[w.t]) / 2 + .5) { under = true; break; } if (under) flush(); else run.push(q); } flush(); } if (R3) { const t0 = performance.now(); R3.seams(P, I, (x, z) => H(x, z) + .105); R3.log.seamMs = Math.round(performance.now() - t0); } meshFrom(P, I, roadMat, 7); meshFrom(P2, I2, roadMatHW, 7); if (P3.length) meshFrom(P3, I3, new THREE.MeshStandardMaterial({ polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2, color: L(0x7e8388), roughness: .82, metalness: 0, envMapIntensity: .6 }), 7); })(); // the bridge (opened 2020): smooth, even, newer asphalt
+    for (const q of pts) { let under = false; if (!w.navAp && !w.ramp && !w.sea && cutNear(w, q[0], q[1])) for (const sg of segs.near(q[0], q[1], 1)) if (sg.trunk && segDist(sg, q[0], q[1]).d < sg.w / 2 + (w.rw || RW[w.t]) / 2 + .5) { under = true; break; } if (under) flush(); else run.push(q); } flush(); } if (R3) { const t0 = performance.now(); R3.seams(P, I, (x, z) => H(x, z) + .105); R3.tapers(P, I, (x, z) => H(x, z) + .11); R3.log.seamMs = Math.round(performance.now() - t0); } meshFrom(P, I, roadMat, 7); meshFrom(P2, I2, roadMatHW, 7); if (P3.length) meshFrom(P3, I3, new THREE.MeshStandardMaterial({ polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2, color: L(0x7e8388), roughness: .82, metalness: 0, envMapIntensity: .6 }), 7); })(); // the bridge (opened 2020): smooth, even, newer asphalt
 await step(41);
 const wearTex = (() => { const t = noiseTex(16, 3); return t; })();
 const markMat = new THREE.MeshStandardMaterial({ color: L(0xe8e5da), roughness: .6, envMapIntensity: .5, alphaMap: wearTex, alphaTest: .36 });
@@ -1539,6 +1539,7 @@ const yellowMat = new THREE.MeshStandardMaterial({ color: L(0xe3b81a), roughness
 (() => {
   const W0 = { P: [], I: [] }, WC = { P: [], I: [] }, Y = { P: [], I: [] }; let curW = null; // WC: fresh, unworn paint on the new bridge
   const dashes = (o, pts, off, wid, y, dash, gap) => { let carry = 0; for (let i = 1; i < pts.length; i++) { const [ax, ay] = pts[i - 1], [bx, by] = pts[i]; const len = Math.hypot(bx - ax, by - ay); if (len < .01) continue; const ux = (bx - ax) / len, uy = (by - ay) / len, nx = -uy, ny = ux; let s = carry; while (s < len) { const e = Math.min(len, s + dash); if (e > s && !(curW.r3 ? R3.over(ax + ux * (s + e) / 2 + nx * off, ay + uy * (s + e) / 2 + ny * off, curW, segs, segDist, curW.slip ? .6 : -.3) : curW.ramp ? onRoadAny(ax + ux * (s + e) / 2 + nx * off, ay + uy * (s + e) / 2 + ny * off, curW, .6) : onOtherRoad(ax + ux * (s + e) / 2 + nx * off, ay + uy * (s + e) / 2 + ny * off, curW, -.3))) { let e2 = e; if (gap === 0 && !curW.ramp && off !== 0) { const sd = Math.sign(off), mx = ax + ux * (s + e) / 2 + nx * (off + sd * 1.8), my = ay + uy * (s + e) / 2 + ny * (off + sd * 1.8); for (const sg of segs.near(mx, my, 0)) if (sg.wid.ramp && sg.wid !== curW && segDist(sg, mx, my).d < sg.w / 2 + .3) { e2 = s + Math.min(3, e - s); break; } } /* where a slip road joins alongside, its edge line is broken so cars can cross it */ ribbon([[ax + ux * s + nx * off, ay + uy * s + ny * off], [ax + ux * e2 + nx * off, ay + uy * e2 + ny * off]], wid, y, o.P, o.I); } s += dash + gap; } carry = gap === 0 ? 0 : s - len; } };
+  if (R3 && R3.tap) for (const q of R3.tap) { curW = q.w; dashes(W0, q.p, 0, .15, (x, z) => H(x, z) + RY[q.w.t] + .04, 6, 0); }
   for (const w of roads) {
     curW = w; const W = BRIDGE_V2 && (w.sea || w.navAp) ? WC : W0; const ry = RY[w.t] + .04, y = w.lift ? (x, z) => H(x, z) + ry + liftOf(w, x, z) : (x, z) => H(x, z) + ry, h = (w.rw || RW[w.t]) / 2 - .45;
     // a highway carriageway: hard shoulder on the left, two lanes, a thin strip by the median (left is -n here)
