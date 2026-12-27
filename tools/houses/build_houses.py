@@ -1,10 +1,10 @@
-"""Real mapped houses of the housing areas -> houses/<pack>.bin (10 bytes a box). Run after heights.py, from a folder with data/cand.pkl and data/game.json.
+"""Real mapped houses of the housing areas -> houses/<pack>.bin (10 bytes a box). Step 4, after cand.py, heights.py and roofs.py, in the same folder.
    python3 build_houses.py <repo>
 Nothing is invented: every box is an outline from OpenStreetMap, Google Open Buildings or Microsoft, cut clear of the game's roads and of the buildings the game already has."""
 import sys, json, pickle, math, os, struct, collections, csv, numpy as np, shapely
 from shapely.affinity import rotate
 REPO = sys.argv[1]; SET = 2.5  # metres kept free beside every road
-R, G, H, PR, AREAS, U = pickle.load(open('data/cand.pkl', 'rb')); gm = json.load(open('data/game.json'))
+R, G, AREAS, U = pickle.load(open('data/cand.pkl', 'rb')); H = np.load('data/h.npy'); ROOF = np.load('data/roof.npy'); gm = json.load(open('data/game.json'))
 S = np.array(gm['s']); roads = shapely.linestrings(S[:, :4].reshape(-1, 2, 2)); RT = shapely.STRtree(roads); RW = S[:, 4] / 2 + SET
 def box(x, y, w, d, a): c, s = math.cos(a), math.sin(a); return shapely.Polygon([(x + u * w / 2 * c - v * d / 2 * s, y + u * w / 2 * s + v * d / 2 * c) for u, v in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
 old = [box(*b[:5]) for b in gm['b']]; OT = shapely.STRtree(old)
@@ -37,13 +37,6 @@ def rects(g):
     for q in L: u, v = (q[0] + q[2]) / 2 - c.x, (q[1] + q[3]) / 2 - c.y; out.append([c.x + u * ca - v * sa, c.y + u * sa + v * ca, q[2] - q[0], q[3] - q[1], a])
     return out
 why = collections.Counter(); row = []; done = []; order = sorted(range(len(R)), key=lambda i: (R[i]['sources'][0]['dataset'] != 'OpenStreetMap', -G[i].area)); GT = shapely.STRtree(G); state = np.zeros(len(R), int)
-# the game's older plain boxes (drawn round the outline, often a long terrace as one shop block) give way where the real outlines cover them
-good = [i for i in order if R[i]['sources'][0]['dataset'] == 'OpenStreetMap' or (G[i].area >= 40 and H[i] >= 2.5)]; GT2 = shapely.STRtree([G[i].buffer(0) for i in good]); gone = set()
-for j, o in enumerate(old):
-    if gm['b'][j][5]: continue
-    q = [GT2.geometries[k] for k in GT2.query(o, predicate='intersects')]
-    if q and shapely.union_all(q).intersection(o).area > .5 * o.area: gone.add(j)
-print('older boxes that give way', len(gone))
 for i in order:
     r, g, h = R[i], G[i], H[i]; osm = r['sources'][0]['dataset'] == 'OpenStreetMap'; g = g if g.is_valid else g.buffer(0); g = max(getattr(g, 'geoms', [g]), key=lambda q: q.area); A0 = g.area; n = None
     if not osm and (A0 < 40 or not h >= 2.5): n = 'machine outline, small or nothing standing there in 2023'
@@ -52,7 +45,7 @@ for i in order:
         for j in GT.query(g):
             if state[j] == 1 and G[j].is_valid and G[j].intersection(g).area > .15 * A0: n = 'mapped twice'; break
     if not n:
-        o = [old[j] for j in OT.query(g, predicate='intersects') if j not in gone]
+        o = [old[j] for j in OT.query(g, predicate='intersects')]
         if o and shapely.union_all(o).intersection(g).area > .12 * A0: n = 'already in the game'
         elif o: g = g.difference(shapely.union_all(o).buffer(.3))
     if not n:
@@ -71,9 +64,9 @@ for i in order:
         else: continue
         if min(b[2], b[3]) >= 2: L.append(b)
     if not L: why['on a road in the game'] += 1; continue
-    state[i] = 1; why['kept'] += 1; why['kept, ' + r['sources'][0]['dataset']] += 1; why['floors %d' % fl] += 1; seed = i * 37 % 251
+    state[i] = 1; why['kept'] += 1; why['kept, ' + r['sources'][0]['dataset']] += 1; why['floors %d' % fl] += 1; col = ROOF[i] if np.isfinite(ROOF[i][0]) else np.array([140, 100, 90]); r4, g4, b4 = (int(v) for v in np.clip(np.round(col / 17), 0, 15)); seed = (r4 << 4 | g4, b4 << 4 | i * 37 % 16)
     for q, b in enumerate(L): row.append((b, kind, fl, seed, i))
-C = 512  # squares of 512 m; in each: x, y in 1/128 m, sides in 1/4 m, angle in 180/256 degrees, floors and kind, colour, and 1 = 'an older box of the game stands here and gives way'
+C = 512  # squares of 512 m; in each: x, y in 1/128 m, sides in 1/4 m, angle in 180/256 degrees, floors and kind, roof colour (4 bits each) and a number for the wall colour
 P = collections.defaultdict(lambda: collections.defaultdict(list))
 for b, kind, fl, seed, i in row:
     big = max(b[2], b[3])
@@ -82,9 +75,7 @@ for b, kind, fl, seed, i in row:
     for m in range(parts):
         for n in range(parts2):
             u, v = (m + .5) * w / parts - w / 2, (n + .5) * d / parts2 - d / 2; X, Y = x + u * c - v * s, y + u * s + v * c; k = (math.floor(X / C), math.floor(Y / C))
-            P[area(X, Y)][k].append(struct.pack('<HHBBBBBB', int((X - k[0] * C) * 128) & 65535, int((Y - k[1] * C) * 128) & 65535, max(8, min(255, round(w / parts * 4))), max(8, min(255, round(d / parts2 * 4))), round(a / math.pi * 256) & 255, fl | kind << 4, seed, 0))
-for j in gone:
-    X, Y = gm['b'][j][:2]; k = (math.floor(X / C), math.floor(Y / C)); P[area(X, Y)][k].append(struct.pack('<HHBBBBBB', int((X - k[0] * C) * 128) & 65535, int((Y - k[1] * C) * 128) & 65535, 0, 0, 0, 0, 0, 1))
+            P[area(X, Y)][k].append(struct.pack('<HHBBBBBB', int((X - k[0] * C) * 128) & 65535, int((Y - k[1] * C) * 128) & 65535, max(8, min(255, round(w / parts * 4))), max(8, min(255, round(d / parts2 * 4))), round(a / math.pi * 256) & 255, fl | kind << 4, *seed))
 os.makedirs(REPO + '/houses', exist_ok=True); tot = 0
 for k, cells in P.items():
     head = struct.pack('<4sHH', b'BJH1', len(cells), C); body = b''
