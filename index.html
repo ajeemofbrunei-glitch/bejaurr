@@ -675,7 +675,7 @@ window.BEJ_FILES = /*files*/
 "data-poi.js":"50ae127afff8",
 "data-public.js":"ede6aff45f15",
 "data-roofs.js":"d1001838d727",
-"data-search.js":"c1394b46ea0f",
+"data-search.js":"339a7ed6d895",
 "data-stations.js":"432d5abe27bc",
 "data-tags.js":"1a8f274b1415",
 "data-temburong-ground.js":"4d011ab7ef51",
@@ -717,9 +717,10 @@ window.BEJ_FILES = /*files*/
 "places-coast.js":"206a6c284170",
 "places-depot.js":"19b639c1ad96",
 "places-game.js":"0f9f5541dfcc",
-"places-icons.js":"1027234fd665",
+"places-icons.js":"8f2ce75e3527",
 "places-istana.js":"f76dbcae7813",
 "places-labu.js":"5d24777198f7",
+"places-ministries.js":"d9938bc7faeb",
 "places-park.js":"0edc35e7d2f4",
 "places-stadium.js":"e1b4cd313aa6",
 "places-town.js":"6bd39500e802",
@@ -992,6 +993,11 @@ if (ICONS_ON && R3 && (PK.ok('bandar') || PK.ok('kb')) && new URLSearchParams(lo
 const STADIUM_ON = true;
 let STAD = null; // the stadium, or null: then every line about it is passed over
 if (STADIUM_ON && R3 && PK.ok('bandar') && new URLSearchParams(location.search).get('stadium') !== 'off') try { await loadJs('places-stadium.js'); STAD = window.BejStadium; } catch (e) { STAD = null; console.warn('the stadium stays off:', e.message); }
+// ---------- eleven ministries by their own look (places-ministries.js) ----------
+// ?ministries=off leaves them out, for comparing; to take them out for everyone: MINISTRIES_ON = false
+const MINISTRIES_ON = true;
+let MINI = null; // the ministries, or null: then every line about them is passed over
+if (MINISTRIES_ON && R3 && PK.ok('bandar') && new URLSearchParams(location.search).get('ministries') !== 'off') try { await loadJs('places-ministries.js'); MINI = window.BejMinistries; } catch (e) { MINI = null; console.warn('the ministries stay off:', e.message); }
 // ---------- the Mukim Labu monument in the roundabout after the Temburong Bridge (places-labu.js) ----------
 // ?labu=off leaves it out, for comparing; to take it out for everyone: LABU_ON = false. It stands on the rebuilt roundabout, so it needs the new roads.
 const LABU_ON = true;
@@ -1208,26 +1214,28 @@ for (const [k, name, x, y] of MCD) { if (x < WB.x0 || x > WB.x1 - 300 || y < WB.
     for (const o of [...bgrid.near(bx, by, 1)]) if (inBox(o, bx, by, hw + 2)) o.drop2 = true;
     boxes.push(b); const rr = Math.hypot(b.w, b.d) / 2; bgrid.add(b, bx - rr, by - rr, bx + rr, by + rr); }
   b.mcd = name; MCDB.push(b); }
-for (const o of boxes) if (STAD && STAD.keep(o.x, o.y) || ISTA && ISTA.keep(o.x, o.y) || ICON && ICON.keep(o.x, o.y)) o.drop2 = true; // plain boxes give way to the landmarks drawn by their own look
+for (const o of boxes) if (STAD && STAD.keep(o.x, o.y) || ISTA && ISTA.keep(o.x, o.y) || ICON && ICON.keep(o.x, o.y) || MINI && !o.mcd && MINI.owns(o.x, o.y)) o.drop2 = true; // plain boxes give way to the landmarks drawn by their own look
 { const kept = boxes.filter(b => !b.drop2); if (kept.length < boxes.length) { boxes.length = 0; boxes.push(...kept); bgrid.m.clear(); for (const b of boxes) { const r = Math.hypot(b.w, b.d) / 2; bgrid.add(b, b.x - r, b.y - r, b.x + r, b.y + r); } } }
 // Bandar's two great mosques get their own models; the plain map blocks on their sites are not drawn (they still stop the car)
 const BIGM = [['omar', 68984, -31450, 60], ['jame', 67066, -32396, 70], ['supa', -3380, 503, 50], ['pandan', -9438, 2067, 45], ['regalia', 69206, -31823, 45], ['secretariat', 69265, -31584, 45], ['clock', 69346, -31551, 6]].filter(([k, x, y]) => PK.ok(areaOf(x, y)) && (BANDAR_V2 || !['regalia', 'secretariat', 'clock'].includes(k)) && !(NEARB && NEARB.town && !['jame', 'supa', 'pandan'].includes(k))).map(([k, x, y, r]) => { let main = null;
   for (const o of bgrid.near(x, y, 2)) if (Math.hypot(o.x - x, o.y - y) < r) { o.lm = true; if (!main || o.w * o.d > main.w * main.d) main = o; }
   return { k, x: main ? main.x : x, y: main ? main.y : y, a: main ? main.a : 0, w: main ? main.w : 40, d: main ? main.d : 30 }; });
 if (STATIONS) STATIONS.start(window.BEJ_STATIONS, (x, y) => PK.ok(areaOf(x, y)), segs).before(NEARB.names); // the fire, police and petrol stations
+if (MINI && NEARB) MINI.before(NEARB.names); // the town's own building file draws some of these as plain buildings: those are passed over
 (() => { if (NEARB) NEARB.swap({ boxes, bgrid, segs, segDist, names: NEARB.names }); })(); // the real outlines take the place of the plain boxes round each store; the stores and the landmarks above keep theirs
 (() => { if (STATIONS) STATIONS.swap({ boxes, bgrid, places: NEARB }); })();
 const nearBuilding = (x, y, pad) => { for (const b of bgrid.near(x, y)) if (inBox(b, x, y, pad)) return true; return false; };
 // the lakes and rivers' shapes sorted into 1 km squares, so that a test looks only at those near by
 const waterAt = new Map(); for (const P of waterPolys) for (let i = Math.floor(P.bb[0] / 1000); i <= Math.floor(P.bb[2] / 1000); i++) for (let j = Math.floor(P.bb[1] / 1000); j <= Math.floor(P.bb[3] / 1000); j++) { const k = i * 100003 + j, a = waterAt.get(k); a ? a.push(P) : waterAt.set(k, [P]); }
 const onWater = (x, y) => { if (y < coastY(x) + 8) return true; const near = waterAt.get(Math.floor(x / 1000) * 100003 + Math.floor(y / 1000)); if (near) for (const P of near) if (x >= P.bb[0] && x <= P.bb[2] && y >= P.bb[1] && y <= P.bb[3] && inPoly(x, y, P)) return true; const r = nearest(wsegs, x, y); return !!(r && r.d < 12); };
-const clearSpot = (x, y, road, bpad) => { if (onWater(x, y) || (LABU && LABU.keep(x, y)) || (STAD && STAD.keep(x, y)) || (ISTA && ISTA.keep(x, y)) || (ICON && ICON.keep(x, y)) || (NEARB && (NEARB.paved(x, y) || NEARB.park && NEARB.park.keep(x, y)))) return false; const r = nearest(segs, x, y); if (r && r.d < r.s.w / 2 + road && !(r.s.wid.r3 && r.s.wid.r3.mined && ![...segs.near(x, y, 1)].some(s => !(s.wid.r3 && s.wid.r3.mined) && segDist(s, x, y).d < s.w / 2 + road))) /* over a tunnel through a hill the trees and the grass go on */ return false; return !nearBuilding(x, y, bpad); };
+const clearSpot = (x, y, road, bpad) => { if (onWater(x, y) || (LABU && LABU.keep(x, y)) || (STAD && STAD.keep(x, y)) || (ISTA && ISTA.keep(x, y)) || (ICON && ICON.keep(x, y)) || (MINI && MINI.keep(x, y)) || (NEARB && (NEARB.paved(x, y) || NEARB.park && NEARB.park.keep(x, y)))) return false; const r = nearest(segs, x, y); if (r && r.d < r.s.w / 2 + road && !(r.s.wid.r3 && r.s.wid.r3.mined && ![...segs.near(x, y, 1)].some(s => !(s.wid.r3 && s.wid.r3.mined) && segDist(s, x, y).d < s.w / 2 + road))) /* over a tunnel through a hill the trees and the grass go on */ return false; return !nearBuilding(x, y, bpad); };
 if (DEPOT) for (const b of DEPOT.boxes()) { const r = Math.hypot(b.hw, b.hd); boxes.push(b); bgrid.add(b, b.x - r, b.y - r, b.x + r, b.y + r); } // the things in Bandtree's yard stop the car
 if (LABU) for (const b of LABU.boxes()) { const r = Math.hypot(b.hw, b.hd); boxes.push(b); bgrid.add(b, b.x - r, b.y - r, b.x + r, b.y + r); } // its wall stops the car
 if (STAD) for (const b of STAD.boxes()) { const r = Math.hypot(b.hw, b.hd); boxes.push(b); bgrid.add(b, b.x - r, b.y - r, b.x + r, b.y + r); } // the stands, the stairs and the light towers stop the car
 if (ISTA) for (const b of ISTA.boxes()) { const r = Math.hypot(b.hw, b.hd); boxes.push(b); bgrid.add(b, b.x - r, b.y - r, b.x + r, b.y + r); }
 if (ICON) for (const b of ICON.boxes(k => PK.ok(k))) { const r = Math.hypot(b.hw, b.hd); boxes.push(b); bgrid.add(b, b.x - r, b.y - r, b.x + r, b.y + r); }
-(() => { if (HOUSES) HOUSES.join({ boxes, bgrid, places: NEARB ? NEARB.names.map(k => (window.BEJ_PLACES || {})[k]).filter(Boolean) : [], blocked: (x, y) => onSite(x, y, 6) || !!(STAD && STAD.keep(x, y) || ISTA && ISTA.keep(x, y) || ICON && ICON.keep(x, y)) || onWater(x, y) || !!(NEARB && (NEARB.paved(x, y) || NEARB.park && NEARB.park.keep(x, y))) }); })(); // stores, landmarks and places with their own models keep theirs
+if (MINI) for (const b of MINI.boxes()) { const r = Math.hypot(b.hw, b.hd); boxes.push(b); bgrid.add(b, b.x - r, b.y - r, b.x + r, b.y + r); }
+(() => { if (HOUSES) HOUSES.join({ boxes, bgrid, places: NEARB ? NEARB.names.map(k => (window.BEJ_PLACES || {})[k]).filter(Boolean) : [], blocked: (x, y) => onSite(x, y, 6) || !!(STAD && STAD.keep(x, y) || ISTA && ISTA.keep(x, y) || ICON && ICON.keep(x, y) || MINI && MINI.owns(x, y)) || onWater(x, y) || !!(NEARB && (NEARB.paved(x, y) || NEARB.park && NEARB.park.keep(x, y))) }); })(); // stores, landmarks and places with their own models keep theirs
 
 await step(20, 'Reading the hills…');
 // ---------- terrain (AWS Terrain Tiles, smoothed; flat if the file is missing) ----------
@@ -1272,6 +1280,7 @@ if (TERR) for (const k in SITE) { // level ground for these store sites, sloping
     if (!shore.length && !inPoly(bx0 + TERR.span / 2, by0 + TERR.span / 2, seaPoly)) continue; // all land
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const x = bx0 + i * st, y = by0 + j * st; if (!inPoly(x, y, seaPoly) || shore.some(g => segDist(g, x, y).d < 32)) continue; const r = nearest(segs, x, y, 1); if (r && r.d < r.s.w / 2 + 14) continue; t.g[j * n + i] = Math.min(t.g[j * n + i], -1.2); } } } })();
 if (TERR && ICON && ICON.dig && PK.ok('bandar')) ICON.dig(TERR, segs, segDist); // level ground under the convention centre
+if (TERR && MINI) MINI.dig(TERR, segs, segDist); // level ground under the ministries
 if (TERR && NEARB && NEARB.town) NEARB.town.dig(TERR, segs, segDist); // the lagoon round Omar 'Ali Saifuddien Mosque
 (() => { if (TERR && SEABR.length) { // under the Temburong Bridge the ground lies low: the data's treetops and stray bumps would come up through the deck
   const st = TERR.step, n = TERR.N;
@@ -2029,7 +2038,7 @@ function updatePlants(px, py) { if (Math.hypot(px - plantAt[0], py - plantAt[1])
 // The map gives the place of the forest; each single tree, its kind and its size are drawn by lot. To take it out: FOREST_ON = false. ?forest=off shows the hills bare
 const FOREST_ON = true, forest = { bits: null, live: new Map(), todo: [], at: [1e9, 1e9] };
 if (FOREST_ON && PLANTS && new URLSearchParams(location.search).get('forest') !== 'off') await new Promise(done => { const sc = document.createElement('script'); sc.src = 'data-forest.js'; sc.onerror = done; sc.onload = () => { done(); const F = window.BEJ_FOREST; window.BEJ_FOREST = null; if (!F) return; const B = new Uint8Array(F.nx * F.ny); let at = 0, on = 0; for (const r of F.runs.split(' ')) { const n = parseInt(r, 36); if (on) B.fill(1, at, at + n); at += n; on ^= 1; } Object.assign(forest, { bits: B, F }); }; document.head.appendChild(sc); });
-const forestAt = (x, y) => { const F = forest.F, i = Math.floor((x - F.x0) / F.c), j = Math.floor((y - F.y0) / F.c); return i >= 0 && j >= 0 && i < F.nx && j < F.ny && forest.bits[j * F.nx + i] === 1; };
+const forestAt = (x, y) => { const F = forest.F, i = Math.floor((x - F.x0) / F.c), j = Math.floor((y - F.y0) / F.c); return i >= 0 && j >= 0 && i < F.nx && j < F.ny && forest.bits[j * F.nx + i] === 1 && !(MINI && MINI.open(x, y)); };
 // a stand of trees on one card, 44 m wide and 19 m high: single trees that far apart look like a park, not like jungle. Painted once from the pictures of the single trees, dark and thick towards the ground
 const groves = () => { const src = ['tree_small_02', 'jacaranda_tree', 'island_tree_01', 'tree_small_02', 'jacaranda_tree'].map(k => plantKind[k] && PLANTS.plants[k] && { im: plantKind[k].tex.image, p: PLANTS.plants[k] }).filter(q => q && q.im && q.im.width); if (src.length < 2) return false; let sd = 5; const rn = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
   for (const v of [0, 1]) { const W = MOBILE ? 768 : 1024, Hh = Math.round(W * 19 / 44), m = W / 44, c = document.createElement('canvas'); c.width = W; c.height = Hh; const g = c.getContext('2d'); if (!g) return false;
@@ -2076,6 +2085,7 @@ await step(64);
 await step(65);
 (() => {
   if (NEARB && NEARB.park) NEARB.park.trees(trees); if (BEACH) BEACH.trees(trees, clearSpot);
+  if (MINI) MINI.trees(trees, (x, y) => { const r = nearest(segs, x, y); return !(r && r.d < r.s.w / 2 + 2.5); });
   const brownC = L(0x6e5038), leaf = [L(0x3d7a32), L(0x4a8a36), L(0x2f6a2c)];
   const broadG = mergeGeos([[new THREE.CylinderGeometry(.22, .34, 3.2, 6), M4(0, 1.6, 0), brownC], [new THREE.IcosahedronGeometry(2.1, 0), M4(0, 4.4, 0), leaf[0]], [new THREE.IcosahedronGeometry(1.6, 0), M4(1.1, 4.9, .4), leaf[1]], [new THREE.IcosahedronGeometry(1.5, 0), M4(-.9, 5.1, -.6), leaf[2]]]);
   const fronds = [[new THREE.CylinderGeometry(.15, .24, 7.4, 6), M4(.15, 3.7, 0, 0, 0, -.04), brownC]];
@@ -2166,7 +2176,7 @@ grass.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(grassM
 const SANDG = new Grid(200); for (const a of GAREA) if (a.k === 's') SANDG.add(a, a.bb[0], a.bb[1], a.bb[2], a.bb[3]);
 const onSand = (x, y) => { for (const a of SANDG.near(x, y, 0)) if (x > a.bb[0] && x < a.bb[2] && y > a.bb[1] && y < a.bb[3] && inPoly(x, y, a.p)) return true; return false; };
 const grassTile = (i, j) => { const k = i * 100003 + j; let t = grassTiles.get(k); if (t) return t; const out = [], col = [], m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(); let s0 = seed; seed = k;
-  for (let n = 0; n < GPER; n++) { const x = (i + rnd()) * GT, y = (j + rnd()) * GT; if (!clearSpot(x, y, .6, .6) || (ISTA && ISTA.lawn(x, y)) || (ICON && ICON.lawn(x, y)) || onSand(x, y) || (R3 && R3.pv && R3.paved(x, y)) || inMcdLot(x, y)) continue; const rd = nearest(segs, x, y), off = rd ? rd.d - rd.s.w / 2 : 99, wild = off > 2.5 && vnoise(x / 16 + 3, y / 16) > .5, mown = !!BEACH && BEACH.mown(x, y), dry = vnoise(x / 34, y / 34 + 7);
+  for (let n = 0; n < GPER; n++) { const x = (i + rnd()) * GT, y = (j + rnd()) * GT; if (!clearSpot(x, y, .6, .6) || (ISTA && ISTA.lawn(x, y)) || (ICON && ICON.lawn(x, y)) || (MINI && MINI.lawn(x, y)) || onSand(x, y) || (R3 && R3.pv && R3.paved(x, y)) || inMcdLot(x, y)) continue; const rd = nearest(segs, x, y), off = rd ? rd.d - rd.s.w / 2 : 99, wild = off > 2.5 && vnoise(x / 16 + 3, y / 16) > .5, mown = !!BEACH && BEACH.mown(x, y), dry = vnoise(x / 34, y / 34 + 7);
     const sc = (.7 + rnd() * .9) * (mown ? .8 : 1), tall = (wild ? 2.6 + rnd() * 2.6 : .8 + rnd() * .6) * (mown ? wild ? .12 : .4 : 1); q.setFromEuler(e.set((rnd() - .5) * (wild ? .3 : .1), rnd() * 6.28, (rnd() - .5) * (wild ? .3 : .1))); m.compose(new THREE.Vector3(x, H(x, y), y), q, new THREE.Vector3(sc * (wild ? 1.4 : 1), sc * tall, sc * (wild ? 1.4 : 1))); out.push(...m.elements);
     const d = clamp((dry - .5) * 3, 0, 1) * (wild ? 1 : .7), g = .9 + rnd() * .2; col.push(g * (1 + .45 * d), g * (1 + .12 * d), g * (1 - .45 * d)); }
   seed = s0; t = { m: new Float32Array(out), c: new Float32Array(col) }; grassTiles.set(k, t); if (grassTiles.size > 600) grassTiles.delete(grassTiles.keys().next().value); return t; };
@@ -2213,6 +2223,7 @@ if (STATIONS) STATIONS.draw({ THREE, scene, H, L, texOf, cnv, lampHeadMat });
 if (DEPOT) try { DEPOT.draw({ THREE, scene, H, L, texOf, cnv, chunks: bldChunks }); } catch (e) { console.warn('places: Bandtree is not drawn:', e.message); }
 if (LABU) try { LABU.draw({ THREE, scene, H, L, texOf, cnv, chunks: bldChunks }); } catch (e) { console.warn('the Labu monument is not drawn:', e.message); }
 if (STAD) try { STAD.draw({ THREE, scene, H, L, texOf, cnv, chunks: bldChunks, small: MOBILE }); } catch (e) { console.warn('the stadium is not drawn:', e.message); }
+if (MINI) try { MINI.draw({ THREE, scene, H, L, texOf, cnv }); } catch (e) { MINI = null; console.warn('the ministries are not drawn:', e.message); } // each one is made when the car comes near, by MINI.follow
 if (ISTA) try { ISTA.draw({ THREE, scene, H, L, texOf, cnv, chunks: bldChunks, small: MOBILE }); } catch (e) { console.warn('the istana is not drawn:', e.message); }
 if (ICON) try { ICON.draw({ THREE, scene, H, L, texOf, cnv, chunks: bldChunks, small: MOBILE, has: k => PK.ok(k) }); } catch (e) { console.warn('the teapot and the convention centre are not drawn:', e.message); }
 if (CAMPS) CAMPS.draw({ THREE, scene, H, L, texOf, cnv, chunks: bldChunks, lamp: lampHeadMat, ok: (x, y) => PK.ok(areaOf(x, y)), clear: (x, y, m) => { const r = nearest(segs, x, y); return !(r && r.d < r.s.w / 2 + m) && !nearBuilding(x, y, .5); }, solid: b => { const r = Math.hypot(b.hw, b.hd); boxes.push(b); bgrid.add(b, b.x - r, b.y - r, b.x + r, b.y + r); } });
@@ -4704,7 +4715,7 @@ function applyAtmos() {
   fog.near = w > 1 ? 60 : w ? 200 : 380; fog.far = w > 1 ? 900 : w ? 1800 : 2600;
   const night = t === 2;
   stars.visible = night && !grey; sunSprite.visible = !night && w === 0; clouds.visible = w < 2; cloudMat.emissive.copy(L(night ? 0x0a0e16 : t === 1 ? 0x9a6a5a : grey ? 0x6a7480 : 0x7f8a94));
-  scene.userData.lampGlow.visible = night || (t === 1 && w > 0); lampHeadMat.color.copy(L(night ? 0xffd9a0 : 0x9a9a92)); SIGNS.mats.forEach(m => { m.emissiveIntensity = night ? .1 : .06; }); if (window.BEJ_DOMEM) window.BEJ_DOMEM.emissive.setHex(night ? 0x5a4512 : 0x000000); if (NEARB && NEARB.towns) window.BejTown.night(night); if (NEARB && NEARB.park) NEARB.park.night(night); if (LABU) LABU.night(night); if (STAD) STAD.night(night); if (ISTA) ISTA.night(night); if (ICON) ICON.night(night); if (LANDMARK.arch) LANDMARK.arch.emissiveIntensity = night ? .55 : t === 1 ? .15 : 0; if (LANDMARK.base) LANDMARK.base.emissiveIntensity = night ? 2.2 : 0;
+  scene.userData.lampGlow.visible = night || (t === 1 && w > 0); lampHeadMat.color.copy(L(night ? 0xffd9a0 : 0x9a9a92)); SIGNS.mats.forEach(m => { m.emissiveIntensity = night ? .1 : .06; }); if (window.BEJ_DOMEM) window.BEJ_DOMEM.emissive.setHex(night ? 0x5a4512 : 0x000000); if (NEARB && NEARB.towns) window.BejTown.night(night); if (NEARB && NEARB.park) NEARB.park.night(night); if (LABU) LABU.night(night); if (STAD) STAD.night(night); if (ISTA) ISTA.night(night); if (ICON) ICON.night(night); if (MINI) MINI.night(night); if (LANDMARK.arch) LANDMARK.arch.emissiveIntensity = night ? .55 : t === 1 ? .15 : 0; if (LANDMARK.base) LANDMARK.base.emissiveIntensity = night ? 2.2 : 0;
   wallMat.emissive.copy(night ? L(0xffd49a) : new THREE.Color(0, 0, 0));
   applyLights();
   setCarLights(night || w > 1);
@@ -5304,7 +5315,7 @@ function frame(now) {
   const live = running && !inGarage && !S.paused;
   if (live) { road = physics(dt); updateTrial(dt); if (QUEST) QUEST.tick(dt); else if (questKept) { questKept = false; questLoad(); } }
   if (R3) R3.track(S);
-  bumpT = Math.max(0, bumpT - dt); hitT = Math.max(0, hitT - dt); updAccident(dt, t); if (CAMPS) CAMPS.tick(dt, S.x, S.y, S.v, traffic, window.__mp && window.__mp.R); windU.value = t; waterTick(t, S.x, S.y); if (hillsMesh) { hillsMesh.position.set(S.x, 0, S.y); const sl = (coastY(S.x + 1500) - coastY(S.x - 1500)) / 3000; hillsMesh.rotation.y = Math.atan2(-sl, 1); } groundFollow(S.x, S.y); bldT -= dt; if (bldT <= 0) { bldT = .5; chunkVis(); if (HOUSES) HOUSES.follow(S.x, S.y); if (STATIONS) STATIONS.follow(S.x, S.y); for (const ch of bldChunks) { const v = Math.hypot(ch.x - S.x, ch.y - S.y) < 3800; for (const im of ch.ims) inScene(im, v); } } { const tw = curWx > 1 ? 1 : 0; if (t < 2) roadU.uWet.value = tw; roadU.uWet.value += (tw - roadU.uWet.value) * Math.min(1, dt / (tw ? 25 : 150)); roadMat.envMapIntensity = .7 + roadU.uWet.value * 1.1; }
+  bumpT = Math.max(0, bumpT - dt); hitT = Math.max(0, hitT - dt); updAccident(dt, t); if (CAMPS) CAMPS.tick(dt, S.x, S.y, S.v, traffic, window.__mp && window.__mp.R); windU.value = t; waterTick(t, S.x, S.y); if (hillsMesh) { hillsMesh.position.set(S.x, 0, S.y); const sl = (coastY(S.x + 1500) - coastY(S.x - 1500)) / 3000; hillsMesh.rotation.y = Math.atan2(-sl, 1); } groundFollow(S.x, S.y); bldT -= dt; if (bldT <= 0) { bldT = .5; chunkVis(); if (HOUSES) HOUSES.follow(S.x, S.y); if (STATIONS) STATIONS.follow(S.x, S.y); if (MINI) MINI.follow(S.x, S.y); for (const ch of bldChunks) { const v = Math.hypot(ch.x - S.x, ch.y - S.y) < 3800; for (const im of ch.ims) inScene(im, v); } } { const tw = curWx > 1 ? 1 : 0; if (t < 2) roadU.uWet.value = tw; roadU.uWet.value += (tw - roadU.uWet.value) * Math.min(1, dt / (tw ? 25 : 150)); roadMat.envMapIntensity = .7 + roadU.uWet.value * 1.1; }
   MP.update(dt);
   if (!S.paused) { updateTraffic(running ? dt : dt * .6); if (R3) R3.mind(traffic); updatePeds(running ? dt : dt * .6); updateSignals(dt); updateBoards(dt); if (BORDER && live) BORDER.tick(dt); if (!miriTold && live) miriOffer(); }
   const c = CARS[S.car];

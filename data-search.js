@@ -1156,9 +1156,9 @@ public|Jabatan Pertanian Dan Agrimakanan||Burong Pingai Berakas, Brunei-Muara|67
 public|Jabatan Saliran Dan Pembetungan||Jaya Bakti, Brunei-Muara|68006,-34896|33
 public|Kampong Pandan Library||Kampong Pandan, Belait|-9375,2265|72
 public|Kebun River Fire Station||Sungai Kebun, Brunei-Muara|69470,-30416|41
-public|Kementerian Hal Ehwal Dalam Negeri||Pusat Bandar, Brunei-Muara|69263,-31633|21
-public|Kementerian Hal Ehwal Ugama||Kampong Tungkadeh, Brunei-Muara|69809,-34540|123
-public|Kementerian Pembangunan||Burong Pingai Berakas, Brunei-Muara|67576,-35423|81
+public|Kementerian Hal Ehwal Dalam Negeri|ministry of home affairs moha khedn|Pusat Bandar, Brunei-Muara|69263,-31633|21
+public|Kementerian Hal Ehwal Ugama|ministry of religious affairs mora kheu|Kampong Tungkadeh, Brunei-Muara|69809,-34540|123
+public|Kementerian Pembangunan|ministry of development mod|Burong Pingai Berakas, Brunei-Muara|67576,-35423|81
 public|Kompleks Dewan Kemasyarakatan Belalong||Bangar, Temburong|84454,-11885|112
 public|KOON FATT||Kampong Pandan A, Belait|-12240,1971|18
 public|Kuala Belait||Kampong Pandan A, Belait|-12688,3093|48
@@ -1180,7 +1180,13 @@ public|Lumut Post Office||Kampong Lumut Tersusun, Belait|15992,-5762|58
 public|Magistrate Court||Sungai Kedayan, Brunei-Muara|68425,-31494|47
 public|Mail Processing Centre||Pangkalan Gadong, Brunei-Muara|67654,-35561|90
 public|Mentiri Fire Station||Mentiri, Brunei-Muara|79452,-40651|45
-public|Ministry of Finance and Economy||Pulaie, Brunei-Muara|70308,-35093|81
+public|Ministry of Culture Youth and Sports|kementerian kebudayaan belia dan sukan kkbs mcys|Pulaie, Brunei-Muara|71008,-35378|104
+public|Ministry of Defence|kementerian pertahanan mindef|Pulaie, Brunei-Muara|68555,-35518|98
+public|Ministry of Economy Trade and Industry|kementerian ekonomi perdagangan dan industri meti kepi primary resources and tourism|Pulaie, Brunei-Muara|69521,-34736|73
+public|Ministry of Education|kementerian pendidikan moe|Pangkalan Gadong, Brunei-Muara|68047,-35504|107
+public|Ministry of Finance|kementerian kewangan mof finance and economy|Pulaie, Brunei-Muara|70417,-35027|81
+public|Ministry of Health|kementerian kesihatan moh|Pulaie, Brunei-Muara|69636,-34918|45
+public|Ministry of Transport and Infocommunications|kementerian pengangkutan dan infokomunikasi mtic|Pulaie, Brunei-Muara|69615,-34663|81
 public|Muara Fire Station||Muara, Brunei-Muara|83014,-46765|35
 public|Muara Library||Muara, Brunei-Muara|83088,-46823|39
 public|Muara Port|pelabuhan muara|Muara, Brunei-Muara|83619,-46337|363
