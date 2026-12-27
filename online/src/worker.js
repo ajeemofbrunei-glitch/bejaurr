@@ -1,7 +1,7 @@
 // Bejaurr online server for Cloudflare Workers: a lobby that hands out rooms by map zone, rooms that pass car positions on, and player accounts.
 import { DurableObject } from 'cloudflare:workers';
 import { zoneOf, ROOM_MAX, cleanName, cleanCar, cleanOwn, cleanChat, makeLimiter, allow, believable, nearest, newCode, splitCode, hashSecret } from './core.js';
-import { areaOf, AdminStore, adminWeb, adminStub, addUse, useOf, phoneOf } from './admin.js';
+import { areaOf, AdminStore, adminWeb, errorsWeb, adminStub, addUse, useOf, phoneOf } from './admin.js';
 import { OrderStore, orderStub } from './orders.js';
 import { PhotoStore, photoWeb } from './photos.js';
 import adminPage from './admin.html';
@@ -44,6 +44,7 @@ export default {
       return json(req, env, r, r.error ? 400 : 200);
     }
     if (u.pathname === '/admin' || u.pathname.startsWith('/admin/')) { if (u.pathname === '/admin/set') cfg = null; return adminWeb(req, env, u, adminPage); }
+    if (u.pathname.startsWith('/errors')) return errorsWeb(req, env, u.pathname);
     if ((u.pathname === '/config' && req.method === 'GET') || ((u.pathname === '/hello' || u.pathname === '/count') && req.method === 'POST')) return gameCounts(req, env, u.pathname);
     if (u.pathname.startsWith('/photo/') && req.method === 'POST') { const o = req.headers.get('Origin') || ''; if (env.DEV !== '1' && !ORIGINS.includes(o)) return json(req, env, { error: 'not allowed' }, 403); return photoWeb(req, env, u.pathname.slice(7), orderStub(env), u.searchParams.get('t') || '', (o, s) => json(req, env, o, s)); }
     if (u.pathname.startsWith('/order/') && req.method === 'POST') {
@@ -83,6 +84,7 @@ export class Lobby extends DurableObject {
   async adminPassed(who) { this.adm.passed(who); }
   async adminData() { return this.adm.data(); }
   async adminSet(b) { return this.adm.set(b); }
+  async adminErrs(k) { return this.adm.errPage(k); }
   // orders for a house or car made from a photo: only ever called on the lobby object named 'orders', which holds no players
   get ords() { return this.ordS || (this.ordS = new OrderStore(this.sql)); }
   async order(op, b, who, t) { return this.ords.handle(op, b, who, t); }
