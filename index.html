@@ -541,9 +541,12 @@ window.BEJ_FILES = /*files*/
 "assets/trees/pachira_aquatica_01.webp":"68505cc7582e",
 "assets/trees/shrub_02.webp":"49a6c36f1dc2",
 "assets/trees/tree_small_02.webp":"de9c3749e660",
+"beaches.js":"9317a98b77f5",
 "camps-bld.js":"93312d7c77f1",
 "camps-data.js":"0b6edba10571",
 "camps.js":"872d304db90d",
+"data-beach-topology.js":"53384e803ba7",
+"data-beaches.js":"09a332a3d0ed",
 "data-belait-ground.js":"c3a73ee16acd",
 "data-belait-heights.js":"faa42c8c3a97",
 "data-belait-topology.js":"dd06909fa453",
@@ -627,7 +630,7 @@ window.BEJ_FILES = /*files*/
 "posts/ujong.js":"0d2a80994de4",
 "posts/wharf.js":"db56052d0a13",
 "road-engine.js":"64a2855da930",
-"roads3-game.js":"e5bb12519be7",
+"roads3-game.js":"adf802dae4a7",
 "stations-game.js":"12b2a9f4548e",
 "terrain.bin":"6515d36523fd",
 "terrain.json":"94817fbbc9ef",
@@ -747,6 +750,12 @@ let CAMPS = null; // the camps, or null: then every line about them is passed ov
 // ---------- Stage 3 roads: one switch for each area. An area is turned on only after the owner's yes; off again brings back today's roads for that area alone ----------
 // With an area on, its new roads take the place of today's inside its edge, and routes, auto drive and traffic use them. ?roads3=bsb tries it on this phone only, ?roads3=off shows today's roads.
 const ROADS3 = { bsb: true, belait: true, tutong: true, brunei: true, temburong: true, tujoh: true, links: true, links2: true }, ROADS3_FILE = { bsb: ['data-bsb-topology.js', 'data-bsb-heights.js', 'data-bsb-ground.js'], belait: ['data-belait-topology.js', 'data-belait-heights.js', 'data-belait-ground.js'], tutong: ['data-tutong-topology.js', 'data-tutong-heights.js', 'data-tutong-ground.js'], brunei: ['data-brunei-topology.js', 'data-brunei-heights.js', 'data-brunei-ground.js'], temburong: ['data-temburong-topology.js', 'data-temburong-heights.js', 'data-temburong-ground.js'], tujoh: ['data-tujoh-topology.js', 'data-tujoh-heights.js', 'data-tujoh-ground.js'], links: ['data-links-topology.js'], links2: ['data-links2-topology.js'] }; // links: 20 short access roads that join streets and ramps which were cut off; links: false leaves them out
+// ---------- Brunei's beaches (beaches.js, data-beaches.js, data-beach-topology.js): car parks and their access roads, shelters and food stalls. On since the owner's yes of 27 December 2026 ----------
+// To take them out for everyone: BEACHES_ON = false. ?beach=off shows none, for comparing. Each beach needs its area's download, like the other buildings there; they need the Stage 3 roads.
+const BEACHES_ON = true;
+let BEACH = null; // the beaches, or null: then every line about them is passed over
+{ const q = new URLSearchParams(location.search), ask = q.get('beach'); if (ask !== 'off' && (BEACHES_ON || ask === 'on') && !(q.get('roads3') || '').split(',').includes('off') && Object.values(ROADS3).every(Boolean)) { const js = u => new Promise((ok, no) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = () => no(new Error(u + ' did not load')); document.head.appendChild(s); });
+    try { await js('data-beaches.js'); await js('beaches.js'); BEACH = window.BejBeaches; ROADS3.beach = true; ROADS3_FILE.beach = ['data-beach-topology.js']; } catch (e) { BEACH = null; console.warn('beaches stay off:', e.message); } } }
 let ROADS3_LOST = false; // the new roads were wanted but did not load
 let R3 = null; // the new roads, or null: then every Stage 3 line below is passed over
 { const ask = (new URLSearchParams(location.search).get('roads3') || '').split(','), on = Object.keys(ROADS3).filter(k => (ROADS3[k] = !ask.includes('off') && (ROADS3[k] || ask.includes(k))) && ROADS3_FILE[k]);
@@ -763,7 +772,8 @@ let NEARB = null; // the new buildings, or null: then every line about them is p
 { const ask = (new URLSearchParams(location.search).get('places') || '').split(','), on = Object.keys(PLACES_ON).filter(k => !ask.includes('off') && (PLACES_ON[k] || ask.includes(k) || ask.includes('all')) && PK.ok(PLACES_PACK[k]));
   if (on.length) { const js = u => new Promise((ok, no) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = () => no(new Error(u + ' did not load')); document.head.appendChild(s); });
     const park = on.includes('jerudong'); if (park) on.push('jpmc', 'polo', 'beach', 'bukit', 'empire'); // Jerudong brings the whole park, the two hospitals by the sea, and the coast up to The Empire
-    try { await Promise.all(['places-game.js', ...(on.some(k => ['bandar', 'tutong', 'bangar', 'muara', 'sengkurong', 'mulaut', 'pekan'].includes(k)) ? ['places-town.js', 'places-towns.js'] : []), ...(park ? ['places-park.js', 'places/jerudong-park.js', 'places-coast.js', 'places/jerudong-coast.js'] : []), ...on.map(k => 'places/' + k + '.js')].map(js)); NEARB = window.BejPlaces; NEARB.names = on; NEARB.town = on.includes('bandar') ? window.BejTown : null; if (NEARB.town) NEARB.town.join(NEARB); if (NEARB.towns = window.BejTowns || null) { NEARB.towns.on = on; NEARB.towns.join(NEARB); } if (park) { NEARB.park = window.BejPark; NEARB.park.join(); window.BejCoast(NEARB.park); } } catch (e) { NEARB = null; console.warn('places stay off:', e.message); } } }
+    try { await Promise.all(['places-game.js', ...(on.some(k => ['bandar', 'tutong', 'bangar', 'muara', 'sengkurong', 'mulaut', 'pekan'].includes(k)) ? ['places-town.js', 'places-towns.js'] : []), ...(park ? ['places-park.js', 'places/jerudong-park.js', 'places-coast.js', 'places/jerudong-coast.js'] : []), ...on.map(k => 'places/' + k + '.js')].map(js)); NEARB = window.BejPlaces; NEARB.names = on; if (BEACH) BEACH.join(NEARB, PK.ok); NEARB.town = on.includes('bandar') ? window.BejTown : null; if (NEARB.town) NEARB.town.join(NEARB); if (NEARB.towns = window.BejTowns || null) { NEARB.towns.on = on; NEARB.towns.join(NEARB); } if (park) { NEARB.park = window.BejPark; NEARB.park.join(); window.BejCoast(NEARB.park); } } catch (e) { NEARB = null; console.warn('places stay off:', e.message); } } }
+if (!R3 || !NEARB || !BEACH || !BEACH.on.length) BEACH = null; // the beaches use the new roads and the real buildings' drawing
 // ---------- Brunei's immigration posts (posts-game.js, posts/<post>.js): one switch for each post, on since the owner's yes of 26 December 2026 ----------
 // ?posts=off shows none, for comparing. Their buildings are drawn by places-game.js. Sungai Tujoh needs its new road.
 const POSTS_ON = { kl: true, sub: true, tujoh: true, ujong: true, labu: true, airport_t: true, serasa: true, muara: true, putat: true, wharf: true, anduki: true }, POSTS_PACK = { kl: 'jerudong', sub: 'bandar', tujoh: 'kb', ujong: 'temburong', labu: 'temburong', airport_t: 'bandar', serasa: 'bandar', muara: 'bandar', putat: 'bandar', wharf: 'kb', anduki: 'seria' };
@@ -1234,9 +1244,9 @@ if (!TERR) { const P = [], I = []; for (const p of rivers) ribbon(p, 16, .08, P,
 else { // Streams, lakes and ponds lie on the ground wherever that is. All of them used to be at 0.5 m, so most were buried under the land.
   // Each triangle is cut along the lines of the ground's own triangles, so it lies exactly 6 cm over the drawn ground. That dips under every road, so the water passes below them.
   const P = [], I = [], st = TERR.step, n = TERR.N, T = TERR.T;
-  const top = (cx, cy, up) => { const i = Math.floor((cx - TERR.x0) / st), j = Math.floor((cy - TERR.y0) / st), t = TERR.map.get(Math.floor(i / T) * 1000 + Math.floor(j / T)); if (!t) return () => .5; // the plane of the ground triangle here
+  const top = (cx, cy, up, raw) => { const i = Math.floor((cx - TERR.x0) / st), j = Math.floor((cy - TERR.y0) / st), t = TERR.map.get(Math.floor(i / T) * 1000 + Math.floor(j / T)); if (!t) return () => .5; // the plane of the ground triangle here
     const o = (((j % T) + T) % T) * n + ((i % T) + T) % T, g = k => t.g[k] - (t.wb ? t.wb[k] / 255 * .9 : 0), road = t.wb && (t.wb[o] || t.wb[o + 1] || t.wb[o + n] || t.wb[o + n + 1]), x0 = TERR.x0 + i * st, y0 = TERR.y0 + j * st;
-    const b = g(o + 1), c = g(o + n), a = up ? b + c - g(o + n + 1) : g(o), dx = b - a, dy = c - a; return (x, y) => { const h = a + dx * (x - x0) / st + dy * (y - y0) / st + .06; return road ? h : Math.max(.5, h); }; };
+    const b = g(o + 1), c = g(o + n), a = up ? b + c - g(o + n + 1) : g(o), dx = b - a, dy = c - a; return (x, y) => { const h = a + dx * (x - x0) / st + dy * (y - y0) / st + .06; return road || raw ? h : Math.max(.5, h); }; };
   const split = (list, f) => { const out = []; for (const q of list) { const v = q.map(f), lo = Math.floor(Math.min(...v) + 1e-6), hi = Math.ceil(Math.max(...v) - 1e-6); let rest = q; // cut a flat piece at every whole number of f
       for (let k = lo + 1; k < hi; k++) { const A = [], B = []; for (let i = 0; i < rest.length; i++) { const p = rest[i], r = rest[(i + 1) % rest.length], a = f(p) - k, b = f(r) - k; if (a <= 0) A.push(p); if (a >= 0) B.push(p); if (a * b < 0) { const m = a / (a - b), z = [p[0] + (r[0] - p[0]) * m, p[1] + (r[1] - p[1]) * m]; A.push(z); B.push(z); } } if (A.length > 2) out.push(A); rest = B; if (rest.length < 3) break; }
       if (rest.length > 2) out.push(rest); } return out; };
@@ -1253,6 +1263,8 @@ else { // Streams, lakes and ponds lie on the ground wherever that is. All of th
   for (const p of waterPolys) if (!wideWater(p)) { const c = p.slice(0, -1).map(q => new THREE.Vector2(q[0], q[1])); each(c.map(q => [q.x, q.y]), THREE.ShapeUtils.triangulateShape(c, []).flat()); }
   for (const p of rivers) { const Q = [], J = []; ribbon(thin(p), 12, 0, Q, J, false); const pts = []; for (let k = 0; k < Q.length; k += 3) pts.push([Q[k], Q[k + 2]]); each(pts, J); }
   meshFrom(P, I, waterMat);
+  if (BEACH) { BEACH.lay = (tri, raw) => split(split(split([tri], gx), gy), p => gx(p) + gy(p)).map(q => { let cx = 0, cy = 0; for (const p of q) { cx += p[0] / q.length; cy += p[1] / q.length; } const u = gx([cx, cy]), v = gy([cx, cy]), h = top(cx, cy, u - Math.floor(u) + v - Math.floor(v) > 1, raw); return q.map(p => [p[0], h(p[0], p[1]), p[1]]); }); // a flat triangle in pieces that lie exactly on the drawn ground
+    const P2 = [], I2 = []; for (const tri of BEACH.wet(THREE)) for (const q of BEACH.lay(tri)) { const o = P2.length / 3; for (const p of q) P2.push(p[0], Math.max(.5, p[1]) + .03, p[2]); for (let k = 2; k < q.length; k++) I2.push(o, o + k - 1, o + k); } if (I2.length) meshFrom(P2, I2, riverMat); }
 }
 // the shallows and the surf: one thin strip along the beach, paler towards the sand, with foam lines that roll in
 const surf = (() => { const W = 70, line = densify(coast, 25), P = [], A = [], I = []; let run = 0;
@@ -1702,7 +1714,7 @@ for (const w of roads) { if (w.t === 'R' || w.ring) continue; const hw = isTrunk
 for (const P of woods) { const xs = P.map(p => p[0]), ys = P.map(p => p[1]); const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys); for (let k = 0; k < 260; k++) { const x = x0 + rnd() * (x1 - x0), y = y0 + rnd() * (y1 - y0); if (inPoly(x, y, P) && clearSpot(x, y, 3, 2)) trees.push([x, y, rnd() < .35 ? 1 : 0, .9 + rnd() * .6]); } }
 for (const w of roads) if (w.t === 'P' && !isTrunk(w)) { for (let i = 1; i < w.p.length; i++) { const [ax, ay] = w.p[i - 1], [bx, by] = w.p[i], len = Math.hypot(bx - ax, by - ay), ux = (bx - ax) / len, uy = (by - ay) / len; for (let s = 10; s < len; s += 24) for (const side of [-1, 1]) { if (rnd() < .3) continue; const off = RW.P / 2 + 5 + rnd() * 2, x = ax + ux * s - uy * off * side, y = ay + uy * s + ux * off * side; if (clearSpot(x, y, 3, 2)) trees.push([x, y, 1, .9 + rnd() * .4]); } } }
 {
-  if (NEARB && NEARB.park) NEARB.park.trees(trees);
+  if (NEARB && NEARB.park) NEARB.park.trees(trees); if (BEACH) BEACH.trees(trees, clearSpot);
   const brownC = L(0x6e5038), leaf = [L(0x3d7a32), L(0x4a8a36), L(0x2f6a2c)];
   const broadG = mergeGeos([[new THREE.CylinderGeometry(.22, .34, 3.2, 6), M4(0, 1.6, 0), brownC], [new THREE.IcosahedronGeometry(2.1, 0), M4(0, 4.4, 0), leaf[0]], [new THREE.IcosahedronGeometry(1.6, 0), M4(1.1, 4.9, .4), leaf[1]], [new THREE.IcosahedronGeometry(1.5, 0), M4(-.9, 5.1, -.6), leaf[2]]]);
   const fronds = [[new THREE.CylinderGeometry(.15, .24, 7.4, 6), M4(.15, 3.7, 0, 0, 0, -.04), brownC]];
@@ -1788,8 +1800,8 @@ grass.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(grassM
 const SANDG = new Grid(200); for (const a of GAREA) if (a.k === 's') SANDG.add(a, a.bb[0], a.bb[1], a.bb[2], a.bb[3]);
 const onSand = (x, y) => { for (const a of SANDG.near(x, y, 0)) if (x > a.bb[0] && x < a.bb[2] && y > a.bb[1] && y < a.bb[3] && inPoly(x, y, a.p)) return true; return false; };
 const grassTile = (i, j) => { const k = i * 100003 + j; let t = grassTiles.get(k); if (t) return t; const out = [], col = [], m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(); let s0 = seed; seed = k;
-  for (let n = 0; n < GPER; n++) { const x = (i + rnd()) * GT, y = (j + rnd()) * GT; if (!clearSpot(x, y, .6, .6) || onSand(x, y) || (R3 && R3.pv && R3.paved(x, y)) || inMcdLot(x, y)) continue; const rd = nearest(segs, x, y), off = rd ? rd.d - rd.s.w / 2 : 99, wild = off > 2.5 && vnoise(x / 16 + 3, y / 16) > .5, dry = vnoise(x / 34, y / 34 + 7);
-    const sc = .7 + rnd() * .9, tall = wild ? 2.6 + rnd() * 2.6 : .8 + rnd() * .6; q.setFromEuler(e.set((rnd() - .5) * (wild ? .3 : .1), rnd() * 6.28, (rnd() - .5) * (wild ? .3 : .1))); m.compose(new THREE.Vector3(x, H(x, y), y), q, new THREE.Vector3(sc * (wild ? 1.4 : 1), sc * tall, sc * (wild ? 1.4 : 1))); out.push(...m.elements);
+  for (let n = 0; n < GPER; n++) { const x = (i + rnd()) * GT, y = (j + rnd()) * GT; if (!clearSpot(x, y, .6, .6) || onSand(x, y) || (R3 && R3.pv && R3.paved(x, y)) || inMcdLot(x, y)) continue; const rd = nearest(segs, x, y), off = rd ? rd.d - rd.s.w / 2 : 99, wild = off > 2.5 && vnoise(x / 16 + 3, y / 16) > .5, mown = !!BEACH && BEACH.mown(x, y), dry = vnoise(x / 34, y / 34 + 7);
+    const sc = (.7 + rnd() * .9) * (mown ? .8 : 1), tall = (wild ? 2.6 + rnd() * 2.6 : .8 + rnd() * .6) * (mown ? wild ? .12 : .4 : 1); q.setFromEuler(e.set((rnd() - .5) * (wild ? .3 : .1), rnd() * 6.28, (rnd() - .5) * (wild ? .3 : .1))); m.compose(new THREE.Vector3(x, H(x, y), y), q, new THREE.Vector3(sc * (wild ? 1.4 : 1), sc * tall, sc * (wild ? 1.4 : 1))); out.push(...m.elements);
     const d = clamp((dry - .5) * 3, 0, 1) * (wild ? 1 : .7), g = .9 + rnd() * .2; col.push(g * (1 + .45 * d), g * (1 + .12 * d), g * (1 - .45 * d)); }
   seed = s0; t = { m: new Float32Array(out), c: new Float32Array(col) }; grassTiles.set(k, t); if (grassTiles.size > 600) grassTiles.delete(grassTiles.keys().next().value); return t; };
 let gti = 1e9, gtj = 1e9;
@@ -1831,6 +1843,7 @@ $('lfill').style.width = '72%'; $('load').textContent = 'Lighting the roads…';
 const lampHeadMat = new THREE.MeshBasicMaterial({ color: L(0x9a9a92) }), poleGrid = new Grid(20);
 if (STATIONS) STATIONS.draw({ THREE, scene, H, L, texOf, cnv, lampHeadMat });
 if (POSTS) POSTS.draw({ THREE, scene, H, L, texOf, cnv, lampHeadMat, chunks: bldChunks });
+if (BEACH) try { BEACH.draw({ THREE, scene, H, L, chunks: bldChunks, lamp: lampHeadMat, sandTex }); } catch (e) { console.warn('beaches not drawn:', e.message); }
 if (CAMPS) CAMPS.draw({ THREE, scene, H, L, texOf, cnv, chunks: bldChunks, lamp: lampHeadMat, ok: (x, y) => PK.ok(areaOf(x, y)), clear: (x, y, m) => { const r = nearest(segs, x, y); return !(r && r.d < r.s.w / 2 + m) && !nearBuilding(x, y, .5); }, solid: b => { const r = Math.hypot(b.hw, b.hd); boxes.push(b); bgrid.add(b, b.x - r, b.y - r, b.x + r, b.y + r); } });
 const lampGlowMat = new THREE.MeshBasicMaterial({ map: glowTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false });
 {
@@ -2422,7 +2435,7 @@ function updateTraffic(dt) {
 }
 
 // ---------- landmarks a local knows a road by, from the map's named places (OpenStreetMap) ----------
-const POI = (window.BEJ_POI || '').trim().split('\n').filter(Boolean).map(l => { const r = l.split('|'), [x, y] = r[2].split(',').map(Number); return { k: r[0], name: r[1], x, y }; });
+const POI = (window.BEJ_POI || '').trim().split('\n').filter(Boolean).map(l => { const r = l.split('|'), [x, y] = r[2].split(',').map(Number); return { k: r[0], name: r[1], x, y }; }); if (BEACH) POI.push(...BEACH.poi(POI));
 // ---------- Bandar's two great mosques, own models after photos: Omar 'Ali Saifuddien (white hall, one big gold dome, tall minaret, lagoon)
 // and Jame' Asr Hassanil Bolkiah (gold domes over a square hall, four minarets with gold caps) ----------
 { const white = new THREE.MeshStandardMaterial({ color: L(0xf5f3ec), roughness: .55 }), gold = new THREE.MeshStandardMaterial({ color: L(0xe0b030), roughness: .3, metalness: .75 }),
@@ -3102,6 +3115,9 @@ const BOARD = {}; // where the red name board stands, for the stores that have a
 let route = null, routeDirty = true; document.body.classList.add('ingarage');
 // what's new: newest first; a dot shows on the front page until the latest one has been read
 const NEWS = [
+  { v: '2026-12-27w', date: '27 Dec 2026', title: 'Brunei\'s beaches', items: [
+    'Drive right up to 14 beaches in Brunei-Muara, Tutong and Belait: their access roads, car parks, shelters and food stalls are in.',
+    'Among them Muara, Serasa with its welcome arch, Meragang, Berakas, Jerudong, Seri Kenangan, Telisai, Lumut, Seria and Kuala Belait.'] },
   { v: '2026-12-27v', date: '27 Dec 2026', title: 'Auto drive in the towns', items: [
     'Auto drive backs up before a building in narrow streets, and frees itself when it is stuck against one.',
     'More streets can be reached: Simpang 1280 and 38-7 off Jalan Tutong and Jalan Jerudong, Simpang 408 in Belait, and a few near Seria and Tutong.'] },
