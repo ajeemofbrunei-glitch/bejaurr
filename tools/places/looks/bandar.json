@@ -1,14 +1,15 @@
 {
  "buildings": {
-  "w45840473": {"own": "mosque", "style": "mosque", "h": 17, "source": "photo of the stone barge by Flickr user in Wikimedia Commons (17970479693), for looking at only; heights from Wikipedia and the 2.5D data", "note": "Omar 'Ali Saifuddien Mosque: 69 x 26 m, gold dome 52 m, main minaret 51 m"},
+  "6PPPVWPR+P8RF": {"skip": "a machine-made outline in the middle of the Yayasan square; a photo shows open paving there"},
+  "w45840473": {"own": "mosque", "style": "mosque", "h": 17, "source": "photo of the stone barge by Flickr user in Wikimedia Commons (17970479693), for looking at only; heights from Wikipedia and the 2.5D data", "note": "Omar 'Ali Saifuddien Mosque: 69 x 26 m, dome 52 m, minaret 51 m. Towers, grilles, arches, drum and dome after two photos (18404293330 and Yayasan & SOAS Mosque.JPG on Wikimedia Commons, looked at only); the north and east sides are a guess"},
   "w45820311": {"own": "regalia", "note": "Royal Regalia Museum: crescent plan, rotunda with a white dome, gold flowers and a 13.5 m umbrella spire (Wikipedia, UBD heritage page)"},
   "w157650911": {"own": "secretariat", "note": "Secretariat Building: E-shaped, white, brick-red roofs, verandah with three pylon entrances (UBD heritage page)"},
   "w438390409": {"own": "library", "note": "Dewan Bahasa dan Pustaka Library: flat-roofed block with a 30 x 6 m mosaic over the front (Wikipedia, UBD heritage page). The picture in the game is our own simple one, not a copy"},
   "w45984870": {"own": "lapau", "note": "Lapau: roof colour from Sentinel-2, columns and front are a guess"},
   "w45984853": {"own": "dewan", "note": "Dewan Majlis: columns and front are a guess"},
   "w283622314": {"own": "temple", "note": "Teng Yun Temple: red walls and pillars, Chinese roof with raised corners (seasia.co)"},
-  "w283084540": {"own": "yayasan", "note": "Yayasan complex, east block: three taller parts from the 2.5D data, roof colour from Sentinel-2; arches are a guess"},
-  "w283084539": {"own": "yayasan", "note": "Yayasan complex, west block: as the east block"},
+  "w283084540": {"own": "yayasan", "note": "Yayasan complex, east side: three buildings joined by links, heights from the 2.5D data; columns, brown tiles, green windows, eaves and gabled roofs after a photo (Yayasan & SOAS Mosque.JPG, Wikimedia Commons, looked at only)"},
+  "w283084539": {"own": "yayasan", "note": "Yayasan complex, west side: as the east side"},
   "w157650913": {"own": "stand", "name": "Grandstand, Taman Haji Sir Muda Omar 'Ali Saifuddien (north)"},
   "w157650912": {"own": "stand", "name": "Grandstand, Taman Haji Sir Muda Omar 'Ali Saifuddien (south)"},
   "w546294139": {"name": "Tamu Kianggeh", "signText": "TAMU KIANGGEH", "style": "shop", "roof": "#c9ccca", "h": 7, "floors": 2},
