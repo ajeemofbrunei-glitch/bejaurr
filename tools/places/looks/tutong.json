@@ -17,9 +17,10 @@
    "h": 4.6
   },
   "w453152597": {
-   "style": "flats",
+   "own": "tutong-tower",
    "name": "",
-   "note": "tower on a podium, 34 m by the middle value and up to 61 m; use not known"
+   "h": 32,
+   "note": "after a photo on Wikimedia Commons, looked at only: Tutong Town 21 December 2024 10. White and grey tower with a mall below; sides not in the photo, exact heights and the number of floors are a guess (the height data runs up to 61 m there)"
   },
   "w442745664": {
    "style": "office",
@@ -46,6 +47,12 @@
   },
   "w438158052": {
    "style": "shop"
+  },
+  "w874472488": {
+   "own": "tutong-og",
+   "name": "OG Complex",
+   "h": 8,
+   "note": "after a photo on Wikimedia Commons, looked at only: Tutong Town 21 December 2024 10. The front is from the photo, the long sides are a guess"
   }
  }
 }
