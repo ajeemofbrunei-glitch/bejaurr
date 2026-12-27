@@ -647,6 +647,7 @@ window.BEJ_FILES = /*files*/
 "data-bsb-heights.js":"54d397a7f351",
 "data-bsb-topology.js":"11ced018505d",
 "data-depot-topology.js":"68f105beaff5",
+"data-forest.js":"8080b77c527d",
 "data-grades.js":"5875c86e3acd",
 "data-homes.js":"f5cae88d63f3",
 "data-links-topology.js":"db4a177e980c",
@@ -759,7 +760,7 @@ window.BEJ_FILES = /*files*/
   const ask = (as, L) => { for (const u of L) { const a = named(u); if (a === u && !/^https:/.test(u)) continue; if (as === 'fetch') { if (!early.has(a)) early.set(a, f0.call(window, a).catch(() => null)); continue; } const l = document.createElement('link'); l.rel = 'preload'; l.as = as; l.href = a; document.head.appendChild(l); } };
   window.BEJ_EARLY = { ask, files: re => Object.keys(F).filter(f => re.test(f)),
     unpack: async u => { const r = await fetch(u); if (!r.ok) throw new Error(u); return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); }, zip: typeof DecompressionStream === 'function' };
-  ask('script', ['data-public.js', 'data-grades.js', 'data-nudge.js', 'camps-data.js', 'camps-bld.js', 'camps.js', 'data-beaches.js', 'beaches.js', 'road-engine.js', 'roads3-game.js', ...window.BEJ_EARLY.files(/^data-(bsb|belait|tutong|brunei|temburong|tujoh|links|links2|beach)-(topology|heights|ground)\.js$/)]);
+  ask('script', ['data-public.js', 'data-grades.js', 'data-nudge.js', 'data-forest.js', 'camps-data.js', 'camps-bld.js', 'camps.js', 'data-beaches.js', 'beaches.js', 'road-engine.js', 'roads3-game.js', ...window.BEJ_EARLY.files(/^data-(bsb|belait|tutong|brunei|temburong|tujoh|links|links2|beach)-(topology|heights|ground)\.js$/)]);
   const o0 = XMLHttpRequest.prototype.open; XMLHttpRequest.prototype.open = function (m, u, ...a) { return o0.call(this, m, named(String(u)), ...a); };
   for (const C of [HTMLImageElement, HTMLScriptElement]) { const d = Object.getOwnPropertyDescriptor(C.prototype, 'src'); Object.defineProperty(C.prototype, 'src', { ...d, set(u) { d.set.call(this, named(String(u))); } }); }
   // a new version went live while this page was still loading: start again on the new one, once
@@ -1386,6 +1387,7 @@ const terrainMesh = TERR && (() => {
       if (ga.length) { const farm = L(0xbccb6e), farm2 = L(0x9fbd5a), sand = L(0xe6d6a6);
         for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const x = x0 + i * st, z = z0 + j * st; const a = ga.find(A => x > A.bb[0] && x < A.bb[2] && z > A.bb[1] && z < A.bb[3] && inPoly(x, z, A.p)); if (!a) continue;
           const id = (j * n + i) * 3, c = a.k === 's' ? sand : (vnoise(x / 45, z / 45) > .5 ? farm : farm2), w = a.k === 's' ? .75 : .55; C[id] = C[id] * (1 - w) + c.r * w; C[id + 1] = C[id + 1] * (1 - w) + c.g * w; C[id + 2] = C[id + 2] * (1 - w) + c.b * w; } } }
+    if (forest.bits) for (let i = 0; i < n * n; i++) if (forestAt(P[i * 3], P[i * 3 + 2])) { C[i * 3] *= .62; C[i * 3 + 1] *= .68; C[i * 3 + 2] *= .6; } // shade on the forest floor
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('color', new THREE.BufferAttribute(C, 3)); g.setAttribute('uv', new THREE.BufferAttribute(U, 2)); g.setIndex(idx); g.computeVertexNormals(); g.computeBoundingSphere(); return g;
   };
   for (const tl of TERR.map.values()) {
@@ -1940,9 +1942,9 @@ const plantMats = [];
 const EYE = { value: new THREE.Vector3() };
 const PLANTS = await fetch('assets/trees/manifest.json').then(r => r.ok ? r.json() : null).catch(() => null);
 // a plant picture strip (rendered from a 3D model at 8 angles) shown on a card that turns to face the camera
-function impostor(id, list) {
-  const info = PLANTS && PLANTS.plants[id]; if (!info || !list.length) return null;
-  const tex = new THREE.TextureLoader().load('assets/trees/' + (MOBILE && info.small || info.file)); tex.encoding = THREE.sRGBEncoding; tex.anisotropy = ANISO;
+function impostor(id, list, own) {
+  const info = own || PLANTS && PLANTS.plants[id]; if (!info || !list.length && !own) return null;
+  const tex = own ? own.tex : new THREE.TextureLoader().load('assets/trees/' + (MOBILE && info.small || info.file)); tex.encoding = THREE.sRGBEncoding; tex.anisotropy = ANISO;
   const hook = sh => {
     sh.uniforms.uEye = EYE; sh.uniforms.uFrames = { value: info.frames }; sh.uniforms.uSize = { value: new THREE.Vector2(info.w, info.h) };
     sh.vertexShader = 'uniform vec3 uEye; uniform float uFrames; uniform vec2 uSize; attribute float iYaw;\n' + sh.vertexShader
@@ -1961,19 +1963,47 @@ function impostor(id, list) {
   const leafy = sh => { hook(sh); sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n  { float lu = dot(diffuseColor.rgb, vec3(.299, .587, .114)); vec3 sat = mix(vec3(lu), diffuseColor.rgb, 1.55); float leaf = smoothstep(.0, .06, diffuseColor.g - diffuseColor.r); diffuseColor.rgb = mix(diffuseColor.rgb, sat * vec3(.92, 1.08, .78), leaf); }'); };
   const mat = new THREE.MeshBasicMaterial({ map: tex, alphaTest: .5, side: THREE.DoubleSide }); mat.onBeforeCompile = leafy; plantMats.push(mat);
   const dmat = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: tex, alphaTest: .5, side: THREE.DoubleSide }); dmat.onBeforeCompile = hook;
+  plantKind[id] = { mat, dmat, h: info.h, tex };
   // split into 700 m squares. Each square keeps only five numbers a plant (place, height of the ground, size, turn); updatePlants makes the thing that is drawn when the car comes near, and lets it go again:
   // some 40,000 of them made at once for the whole country filled a phone's memory
   const tiles = new Map(); for (const t of list) { const k = Math.floor(t[0] / 700) * 100003 + Math.floor(t[1] / 700), a = tiles.get(k); a ? a.push(t) : tiles.set(k, [t]); }
   for (const part of tiles.values()) { const d = new Float32Array(part.length * 5); let cy = 0; part.forEach(([x, y, hgt], i) => { const z = H(x, y) - .15, o = i * 5; d[o] = x; d[o + 1] = z; d[o + 2] = y; d[o + 3] = hgt / info.h; d[o + 4] = rnd() * 6.283; cy += z; });
     plantTiles.push({ x: (Math.floor(part[0][0] / 700) + .5) * 700, y: (Math.floor(part[0][1] / 700) + .5) * 700, z: cy / part.length, n: part.length, d, mat, dmat, im: null }); }
 }
-const plantTiles = [];
+const plantTiles = [], plantKind = {};
 const plantMesh = q => { const g = new THREE.PlaneGeometry(1, 1), yaw = new Float32Array(q.n), d = q.d; g.translate(0, .5, 0); g.setAttribute('iYaw', new THREE.InstancedBufferAttribute(yaw, 1)); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(q.x, q.z, q.y), 560);
   const im = new THREE.InstancedMesh(g, q.mat, q.n), A = im.instanceMatrix.array; for (let i = 0; i < q.n; i++) { const o = i * 16, p = i * 5; A[o] = A[o + 5] = A[o + 10] = d[p + 3]; A[o + 12] = d[p]; A[o + 13] = d[p + 1]; A[o + 14] = d[p + 2]; A[o + 15] = 1; yaw[i] = d[p + 4]; }
   im.customDepthMaterial = q.dmat; im.castShadow = true; im.matrixAutoUpdate = false; return im; };
 let plantAt = [1e9, 1e9];
 function updatePlants(px, py) { if (Math.hypot(px - plantAt[0], py - plantAt[1]) < 80) return; plantAt = [px, py]; const thin = LITE ? 1300 : MOBILE ? 2100 : 2700, thick = Math.max(thin, 1500, fog.far) + 760; // squares with many plants are seen from further off
   for (const q of plantTiles) { const D = Math.hypot(q.x - px, q.y - py), far = q.n < 24 ? thin : thick; if (D < far) { if (!q.im) scene.add(q.im = plantMesh(q)); } else if (q.im && D > far + 300) { scene.remove(q.im); q.im.geometry.dispose(); q.im.dispose(); q.im = null; } } }
+// ---------- forest: where the land cover map shows trees, away from the roads ----------
+// data-forest.js says for every 60 m whether forest stands there (ESA WorldCover 2021, CC BY 4.0). The trees of a 700 m square are made only while the car is within about 2 km, so the hills are green without filling the memory.
+// The map gives the place of the forest; each single tree, its kind and its size are drawn by lot. To take it out: FOREST_ON = false. ?forest=off shows the hills bare
+const FOREST_ON = true, forest = { bits: null, live: new Map(), todo: [], at: [1e9, 1e9] };
+if (FOREST_ON && PLANTS && new URLSearchParams(location.search).get('forest') !== 'off') await new Promise(done => { const sc = document.createElement('script'); sc.src = 'data-forest.js'; sc.onerror = done; sc.onload = () => { done(); const F = window.BEJ_FOREST; window.BEJ_FOREST = null; if (!F) return; const B = new Uint8Array(F.nx * F.ny); let at = 0, on = 0; for (const r of F.runs.split(' ')) { const n = parseInt(r, 36); if (on) B.fill(1, at, at + n); at += n; on ^= 1; } Object.assign(forest, { bits: B, F }); }; document.head.appendChild(sc); });
+const forestAt = (x, y) => { const F = forest.F, i = Math.floor((x - F.x0) / F.c), j = Math.floor((y - F.y0) / F.c); return i >= 0 && j >= 0 && i < F.nx && j < F.ny && forest.bits[j * F.nx + i] === 1; };
+// a stand of trees on one card, 44 m wide and 19 m high: single trees that far apart look like a park, not like jungle. Painted once from the pictures of the single trees, dark and thick towards the ground
+const groves = () => { const src = ['tree_small_02', 'jacaranda_tree', 'island_tree_01', 'tree_small_02', 'jacaranda_tree'].map(k => plantKind[k] && PLANTS.plants[k] && { im: plantKind[k].tex.image, p: PLANTS.plants[k] }).filter(q => q && q.im && q.im.width); if (src.length < 2) return false; let sd = 5; const rn = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  for (const v of [0, 1]) { const W = MOBILE ? 768 : 1024, Hh = Math.round(W * 19 / 44), m = W / 44, c = document.createElement('canvas'); c.width = W; c.height = Hh; const g = c.getContext('2d'); if (!g) return false;
+    for (let row = 0; row < 3; row++) { const n = 9 + row * 2; for (let k = 0; k < n; k++) { const q = src[Math.floor(rn() * src.length)], fr = q.p.frames, fw = q.im.width / fr, f = Math.floor(rn() * fr), edge = Math.sin((k + .5) / n * Math.PI), h = [17.5, 14, 9.5][row] * (.72 + rn() * .28) * (.55 + .45 * Math.pow(edge, .5)), w = h * q.p.w / q.p.h * 1.15, x = 22 + ((k + .5 + (rn() - .5) * .7) / n - .5) * (43 - w) - w / 2, y = 19 - h + [0, 1.5, 2.5][row];
+      g.filter = 'none'; g.drawImage(q.im, f * fw, 0, fw, q.im.height, x * m, y * m, w * m, h * m); }
+      g.globalCompositeOperation = 'source-atop'; const a = g.createLinearGradient(0, 0, 0, Hh); a.addColorStop(0, 'rgba(20,44,14,' + [.22, .1, 0][row] + ')'); a.addColorStop(1, 'rgba(10,26,8,' + [.7, .5, .3][row] + ')'); g.fillStyle = a; g.fillRect(0, 0, W, Hh); g.globalCompositeOperation = 'source-over'; }
+    // the undergrowth closes the foot of the stand
+    g.globalCompositeOperation = 'destination-over'; g.fillStyle = 'rgb(22,42,16)'; for (let k = 0; k < 70; k++) { const x = 3 + rn() * 38, r = 1.2 + rn() * 1.8, y = 19 - rn() * 6 * Math.sin((x - 3) / 38 * Math.PI) - .4; g.beginPath(); g.arc(x * m, y * m, r * m, 0, 7); g.fill(); }
+    const tex = new THREE.CanvasTexture(c); impostor('grove' + v, [], { tex, w: 44, h: 19, frames: 1 }); }
+  return true; };
+const forestSquare = (ti, tj) => { const kinds = ['grove0', 'grove1'], G = MOBILE ? 33 : 28, n = Math.floor(700 / G), lists = kinds.map(() => []); let sd = (ti * 73856093 ^ tj * 19349663) >>> 0 || 1; const rn = () => ((sd = Math.imul(sd ^ sd >>> 15, 2246822519) + 0x9e3779b9 >>> 0) ^ sd >>> 13) / 4294967296 % 1;
+  for (const half of [0, 1]) for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { if ((i + j & 1) !== half) continue; const a = rn(), b = rn(), c = rn(), e = rn(), f = rn(), x = ti * 700 + (i + .1 + a * .8) * 700 / n, y = tj * 700 + (j + .1 + b * .8) * 700 / n; // every other place first, so that half of them still cover the square from far away
+    if (!forestAt(x, y) || !clearSpot(x, y, 34, 14) || onSite(x, y, 30) || openLawn(x, y) || onSand(x, y) || MCDB.some(q => Math.hypot(x - q.x, y - q.y) < 70)) continue; lists[c < .5 ? 0 : 1].push(x, H(x, y) - 1.6, y, 14 + e * 10, f * 6.283); }
+  return kinds.map((k, q) => { const L = lists[q], K = plantKind[k]; if (!L.length) return null; const d = new Float32Array(L); for (let i = 3; i < d.length; i += 5) d[i] /= K.h; const im = plantMesh({ x: (ti + .5) * 700, y: (tj + .5) * 700, z: d[1], n: d.length / 5, d, mat: K.mat, dmat: K.dmat }); im.castShadow = false; im.geometry.boundingSphere.radius = 640; im.userData.n = im.count; return im; }).filter(Boolean); };
+function updateForest(px, py) { if (!forest.bits || forest.off) return; if (!plantKind.grove0) { if (!plantKind.tree_small_02 || !plantKind.tree_small_02.tex.image || !plantKind.jacaranda_tree || !plantKind.jacaranda_tree.tex.image) return; if (!groves()) { forest.off = true; return; } } const R = MOBILE ? 2100 : 2700;
+  if (Math.hypot(px - forest.at[0], py - forest.at[1]) > 100) { const jump = Math.hypot(px - forest.at[0], py - forest.at[1]) > 1500; forest.at = [px, py]; forest.todo = [];
+    for (const [k, q] of forest.live) { const D = Math.hypot(q.x - px, q.y - py); if (D > R + 500) { for (const im of q.ims) { scene.remove(im); im.geometry.dispose(); im.dispose(); } forest.live.delete(k); } else for (const im of q.ims) im.count = D < 1300 ? im.userData.n : im.userData.n >> 1; }
+    for (let i = Math.floor((px - R) / 700); i <= Math.floor((px + R) / 700); i++) for (let j = Math.floor((py - R) / 700); j <= Math.floor((py + R) / 700); j++) { const x = (i + .5) * 700, y = (j + .5) * 700, D = Math.hypot(x - px, y - py); if (D < R + 100 && !forest.live.has(i * 100003 + j)) forest.todo.push([D, i, j, x, y]); }
+    forest.todo.sort((a, b) => a[0] - b[0]); if (jump) for (const q of forest.todo.splice(0, 12)) growSquare(q); }
+  else if (forest.todo.length) growSquare(forest.todo.shift()); } // one square a picture at most, the nearest first
+const growSquare = ([D, i, j, x, y]) => { const ims = forestSquare(i, j); for (const im of ims) { im.count = D < 1300 ? im.userData.n : im.userData.n >> 1; scene.add(im); } forest.live.set(i * 100003 + j, { x, y, ims }); };
 // takes the plants away where test(x, y) says so, within 30 m of a place (a house built from a photo). Gives back what puts them there again
 const clearPlants = (x, y, test) => { const was = []; for (const q of plantTiles) { if (Math.abs(q.x - x) > 400 || Math.abs(q.y - y) > 400) continue; let hit = false; for (let i = 0; i < q.n; i++) { const o = i * 5; if (Math.abs(q.d[o] - x) < 30 && Math.abs(q.d[o + 2] - y) < 30 && q.d[o + 3] && test(q.d[o], q.d[o + 2])) { was.push([q, o, q.d[o + 3]]); q.d[o + 3] = 0; hit = true; } } if (hit) remake(q); } return () => { for (const [q, o, v] of was) q.d[o + 3] = v; for (const q of new Set(was.map(w => w[0]))) remake(q); }; };
 const remake = q => { if (!q.im) return; scene.remove(q.im); q.im.geometry.dispose(); q.im.dispose(); scene.add(q.im = plantMesh(q)); };
@@ -5144,7 +5174,7 @@ function frame(now) {
   sunSprite.position.set(camPos.x + sd[0] * 4000, sd[1] * 4000, camPos.z + sd[2] * 4000);
   for (const j of jacks) j.beam.rotation.z = Math.sin(t * j.sp + j.ph) * .26;
   for (const c of clouds.children) { const u = c.userData; if (u.bx === undefined) { u.bx = c.position.x; u.bz = c.position.z; } c.position.x = S.x + ((u.bx + t * 3 - S.x) % 10000 + 15000) % 10000 - 5000; c.position.z = S.y + ((u.bz - S.y) % 9000 + 13500) % 9000 - 4500; }
-  EYE.value.copy(camera.position); updateGrass(S.x, S.y); updatePlants(camPos.x, camPos.z);
+  EYE.value.copy(camera.position); updateGrass(S.x, S.y); updatePlants(camPos.x, camPos.z); updateForest(camPos.x, camPos.z);
   if (rain.visible) updateRain(dt, camPos.x, camPos.z, fx * S.v, fy * S.v);
   // engine sound: a simple automatic gearbox drives the pitch
   const v = Math.abs(S.v), gs = c.vmax / 5.5, gear = S.v < -.3 ? 0 : Math.min(6, 1 + Math.floor(v / gs)), manualNow = S.manual && !S.auto, rpm = manualNow ? manualRpm(c, IN.gas || 0) : gear ? 900 + ((v - (gear - 1) * gs) / gs) * 4800 + (gear > 1 ? 1200 : 0) : 900 + v * 300;
