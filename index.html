@@ -574,7 +574,7 @@ window.BEJ_FILES = /*files*/
 "data-tutong-land.js":"a8921f763758",
 "data-tutong-topology.js":"23153e21c924",
 "find-game.js":"201712f24aae",
-"home-search.js":"53d915d036ea",
+"home-search.js":"34ed328c2112",
 "places-coast.js":"d25f447cf3c1",
 "places-game.js":"39b34e4d4543",
 "places-park.js":"2a017a575487",
@@ -4380,9 +4380,18 @@ const MP = (() => {
   const ZB = [12000, 34000, 56000], zoneOf = x => ZB.filter(b => x >= b).length;
   let st = (() => { try { return JSON.parse(localStorage.getItem('bejaurr.online') || 'null') || {}; } catch (_) { return {}; } })();
   const keep = () => { try { localStorage.setItem('bejaurr.online', JSON.stringify(st)); } catch (_) {} };
-  const R = new Map(), LOG = []; const log = t => { LOG.push(Math.round(performance.now() / 100) / 10 + ' ' + t); if (LOG.length > 40) LOG.shift(); }; let badgeT = 0, ws = null, zone = -1, sendT = 0, retry = 2, retryAt = 0, wanted = false, saveT = 0;
+  const R = new Map(), LOG = []; const log = t => { LOG.push(Math.round(performance.now() / 100) / 10 + ' ' + t); if (LOG.length > 40) LOG.shift(); }; let badgeT = 0, ws = null, zone = -1, sendT = 0, told = false, retry = 2, retryAt = 0, wanted = false, saveT = 0;
   const badge = document.createElement('div'); badge.id = 'onlBadge'; document.body.appendChild(badge);
-  const setBadge = () => { badge.classList.toggle('on', wanted); badge.textContent = !wanted ? '' : ws && ws.readyState === 1 ? 'Online · ' + [...R.values()].filter(r => r.near).length + ' nearby' : 'Offline · trying again'; };
+  // a saved home: inside a zone round it no position leaves this phone. The zone's middle lies a random way from the home (up to MOVE) and stays put, so the places where the car goes out of sight don't point at the house.
+  // It reads the saved home itself, so it also works when home-search.js didn't load
+  const HOMEZONE = (() => { const KEY = 'bejaurr.homeZone', R = 500, MOVE = 200; let boot, key = '', z = null, inside = false; // every place within R - MOVE = 300 m of the home is always hidden
+    const saved = () => { if (window.BEJ_HOMEPT) return window.BEJ_HOMEPT(); if (boot === undefined) { try { boot = JSON.parse(localStorage.getItem('bejaurr.home') || 'null'); } catch (_) { boot = null; } } return boot; };
+    const zoneFor = h => { let s = null; try { s = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (_) {} if (!h) { if (s) try { localStorage.removeItem(KEY); } catch (_) {} return null; }
+      if (!s || !(Math.hypot(h.x - s.x, h.y - s.y) <= MOVE)) { const a = Math.random() * Math.PI * 2, d = MOVE * Math.sqrt(Math.random()) * .99; s = { x: Math.round(h.x + Math.cos(a) * d), y: Math.round(h.y + Math.sin(a) * d) }; try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (_) {} } return s; };
+    const at = (x, y, more = 0) => { const h = saved(), k = h ? h.x + ',' + h.y : ''; if (k !== key) { key = k; z = zoneFor(h); } return !!z && Math.hypot(x - z.x, y - z.y) < R + more; };
+    return { at, get on() { return inside; }, check() { return inside = at(S.x, S.y, inside ? 40 : 0); } }; })();
+  window.BEJ_HIDE = (x, y) => HOMEZONE.at(x, y);
+  const setBadge = () => { badge.classList.toggle('on', wanted); badge.textContent = !wanted ? '' : !(ws && ws.readyState === 1) ? 'Offline · trying again' : HOMEZONE.on ? 'Online · hidden near home' : 'Online · ' + [...R.values()].filter(r => r.near).length + ' nearby'; };
   const post = (op, b) => fetch(BASE + '/account/' + op, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }).then(r => r.json());
   const msg = t => { $('onlMsg').textContent = t || ''; };
   const showCode = () => { $('onlCode').innerHTML = st.code ? 'Your private code: <b>' + st.code + '</b><br>Keep it to open your car on another phone. Don\'t share it. <button type="button" id="onlForget">Forget my online car</button>' : ''; const f = $('onlForget'); if (f) f.onclick = forget; };
@@ -4398,7 +4407,7 @@ const MP = (() => {
     car.blink = [0, 1, 2, 3].map(i => { const b = new THREE.Sprite(hazMat); b.scale.set(.9, .9, .9); b.position.set((i < 2 ? 1 : -1) * (sp0.L / 2 - .05), sp0.ly || .8, (i % 2 ? 1 : -1) * (sp0.W / 2 - .1)); b.visible = false; car.grp.add(b); return b; }); car.grp.visible = false; scene.add(car.grp); return car; };
   const removeOne = id => { const r = R.get(id); if (r) { scene.remove(r.car.grp); R.delete(id); } };
   const clearAll = () => { for (const id of [...R.keys()]) removeOne(id); };
-  function connect() { if (!BASE || !st.name || ws) return; zone = zoneOf(S.x); let w; try { w = new WebSocket(BASE.replace(/^http/, 'ws') + '/ws?x=' + Math.round(S.x)); } catch (_) { retryAt = performance.now() + retry * 1000; return; } ws = w; log('connect zone ' + zone);
+  function connect() { if (!BASE || !st.name || ws) return; zone = zoneOf(S.x); let w; try { w = new WebSocket(BASE.replace(/^http/, 'ws') + '/ws?x=' + [0, 23000, 45000, 68000][zone]); /* only the room's area, never the car's own place */ } catch (_) { retryAt = performance.now() + retry * 1000; return; } ws = w; told = false; log('connect zone ' + zone);
     w.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch (_) { return; } if (m.t !== 'p') log('got ' + m.t + (m.room ? ' ' + m.room : '') + (m.name ? ' ' + m.name : '')); on(m); };
     w.onclose = e => { log('closed ' + e.code + ' ' + (e.reason || '')); if (ws !== w) return; ws = null; clearAll(); if (wanted) { retryAt = performance.now() + retry * 1000; retry = Math.min(60, retry * 2); } setBadge(); }; w.onerror = () => {}; }
   function hi() { if (ws && ws.readyState === 1) ws.send(JSON.stringify({ t: 'hi', code: st.code, car: S.car, col: S.col, plate: PLATE.t.trim() })); }
@@ -4614,9 +4623,10 @@ const MP = (() => {
     if (own && (own.name !== st.name || own.parent !== (player && player.grp))) { if (own.parent) own.parent.remove(own); own.material.map.dispose(); own.material.dispose(); own = null; }
     if (show && !own) { own = label(st.name); own.name = st.name; own.position.set(0, 2.3, 0); player.grp.add(own); }
     if (own) own.visible = show; };
-  function update(dt) { ownBubble(); FR.tick(); VOICE.tick(); if (!wanted) return; const now = performance.now();
+  function update(dt) { ownBubble(); FR.tick(); VOICE.tick(); if (!wanted) return; const now = performance.now(), seen = !HOMEZONE.on, hid = HOMEZONE.check();
+    if (hid && seen && told && ws) { const w = ws; ws = null; clearAll(); try { w.close(); } catch (_) {} retryAt = 0; } // coming near home: leave and join again, so the server and the others forget the last place
     if (!ws && now > retryAt) connect();
-    if (ws && ws.readyState === 1) { if (running && now - sendT > 100 && !(window.BEJ_HIDE && window.BEJ_HIDE(S.x, S.y))) { sendT = now; ws.send(JSON.stringify({ t: 'p', x: Math.round(S.x * 10) / 10, y: Math.round(S.y * 10) / 10, h: Math.round(S.h * 1000) / 1000, v: Math.round(S.v * 10) / 10, s: ACC.hazard ? 2 : SIG.s })); }
+    if (ws && ws.readyState === 1) { if (running && now - sendT > 100 && !hid) { sendT = now; told = true; ws.send(JSON.stringify({ t: 'p', x: Math.round(S.x * 10) / 10, y: Math.round(S.y * 10) / 10, h: Math.round(S.h * 1000) / 1000, v: Math.round(S.v * 10) / 10, s: ACC.hazard ? 2 : SIG.s })); }
       const z = zoneOf(S.x); if (z !== zone && Math.abs(S.x - ZB[Math.min(z, zone)]) > 800) { const w = ws; ws = null; clearAll(); try { w.close(); } catch (_) {} retryAt = 0; } }
     const tr = now - 150;
     for (const [id, r] of R) { if (!r.model && MODELS[r.k]) { r.model = true; scene.remove(r.car.grp); r.car = makeRemote(r.k, r.col, r.name, r.friend, r.plate); } const g = r.car.grp; if (now - r.seen > 10000) { g.visible = false; r.near = false; continue; } const b = r.buf; if (!b.length) { g.visible = false; r.near = false; continue; }
@@ -4744,5 +4754,5 @@ window.BEJ_GAME = { PLACES, driveTo, toast, inMap: (x, y) => x > WB.x0 && x < WB
 $('go').onclick = () => { setTimeout(placeGauge, 30); setTimeout(lineSig, 80); MP.start(); if (routeDirty) startRoute(S.route); routeDirty = false; document.body.classList.remove('ingarage'); $('garage').classList.add('hide'); inGarage = false; running = true; camSnap = true; startAudio(); if (actx && actx.state === 'suspended') actx.resume().catch(() => {}); };
 })();
 </script>
-<script src="home-search.js?h=53d915d036ea"></script>
+<script src="home-search.js?h=34ed328c2112"></script>
 </body>
