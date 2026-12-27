@@ -634,11 +634,11 @@ window.BEJ_FILES = /*files*/
 "houses/temburong.bin":"91122bef051a",
 "houses/tutong.bin":"fbafdfc064b1",
 "places-coast.js":"206a6c284170",
-"places-game.js":"3ee25bb2035b",
+"places-game.js":"0f9f5541dfcc",
 "places-labu.js":"5d24777198f7",
 "places-park.js":"0edc35e7d2f4",
 "places-town.js":"6bd39500e802",
-"places-towns.js":"81bc27872f23",
+"places-towns.js":"429294702050",
 "places/airport.js":"43ab5fb71a71",
 "places/bandar.js":"c09f90dcc815",
 "places/bangar.js":"507294726907",
@@ -736,6 +736,11 @@ if (!window.THREE || !window.SERIA_WAYS) { $('load').textContent = 'Could not lo
 const MOBILE = matchMedia('(hover:none),(pointer:coarse)').matches;
 
 // ---------- helpers ----------
+// the direction each corner faces, for smooth shading: the same sum as three.js's own, straight on the numbers, which is several times quicker on the big road and water shapes
+{ const slow = THREE.BufferGeometry.prototype.computeVertexNormals; THREE.BufferGeometry.prototype.computeVertexNormals = function () { const at = this.attributes, pa = at.position; if (!this.index || !pa || pa.isInterleavedBufferAttribute || !(pa.array instanceof Float32Array) || (at.normal && (at.normal.isInterleavedBufferAttribute || !(at.normal.array instanceof Float32Array)))) return slow.call(this);
+    const p = pa.array, ix = this.index.array; let na = at.normal; if (na) na.array.fill(0); else this.setAttribute('normal', na = new THREE.BufferAttribute(new Float32Array(pa.count * 3), 3)); const n = na.array;
+    for (let i = 0; i < ix.length; i += 3) { const a = ix[i] * 3, b = ix[i + 1] * 3, c = ix[i + 2] * 3, bx = p[b], by = p[b + 1], bz = p[b + 2], cx = p[c] - bx, cy = p[c + 1] - by, cz = p[c + 2] - bz, ax = p[a] - bx, ay = p[a + 1] - by, az = p[a + 2] - bz, x = cy * az - cz * ay, y = cz * ax - cx * az, z = cx * ay - cy * ax, a0 = n[a], a1 = n[a + 1], a2 = n[a + 2], b0 = n[b], b1 = n[b + 1], b2 = n[b + 2], c0 = n[c], c1 = n[c + 1], c2 = n[c + 2]; n[a] = a0 + x; n[a + 1] = a1 + y; n[a + 2] = a2 + z; n[b] = b0 + x; n[b + 1] = b1 + y; n[b + 2] = b2 + z; n[c] = c0 + x; n[c + 1] = c1 + y; n[c + 2] = c2 + z; }
+    for (let i = 0; i < n.length; i += 3) { const x = n[i], y = n[i + 1], z = n[i + 2], k = 1 / (Math.sqrt(x * x + y * y + z * z) || 1); n[i] = x * k; n[i + 1] = y * k; n[i + 2] = z * k; } na.needsUpdate = true; }; }
 let seed = 20261221;
 const rnd = () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const L = h => new THREE.Color(h).convertSRGBToLinear();
@@ -778,7 +783,7 @@ const RWL = (t, trunk, L) => !L || trunk ? RW[t] : L === 1 ? Math.min(RW[t], t =
 const RY = { P: .13, S: .125, T: .12, R: .115 };
 // roundabouts: simplifying the map's lines shrank each closed ring to a single point, which broke the roads that meet there.
 // put the rings back from the extra map tags, and drop the leftover points
-{ const pl = p => { let l = 0; for (let i = 1; i < p.length; i++) l += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); return l; };
+(() => { const pl = p => { let l = 0; for (let i = 1; i < p.length; i++) l += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); return l; };
   const RINGS = (window.BEJ_RING || '').trim().split('\n').filter(Boolean).map(l => { const r = l.split('|'); return { t: r[0], p: r[1].split(' ').map(q => q.split(',').map(Number)), name: '', trunk: false, ring: true }; }).filter(r => r.p.length > 2);
   for (let i = WAYS.length - 1; i >= 0; i--) { const w = WAYS[i]; if ('PSTR'.includes(w.t) && pl(w.p) < 3) WAYS.splice(i, 1); }
   const near = (x, y, P) => { let m = 1e9; for (let i = 1; i < P.length; i++) { const ax = P[i - 1][0], ay = P[i - 1][1], dx = P[i][0] - ax, dy = P[i][1] - ay, l2 = dx * dx + dy * dy || 1, t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / l2)); m = Math.min(m, Math.hypot(x - ax - dx * t, y - ay - dy * t)); } return m; };
@@ -787,7 +792,7 @@ const RY = { P: .13, S: .125, T: .12, R: .115 };
     const near2 = WAYS.filter(w => 'PSTR'.includes(w.t) && !w.ring && w.p.some(q => q[0] > x0 - 200 && q[0] < x1 + 200 && q[1] > y0 - 200 && q[1] < y1 + 200));
     let n = 0, cov = 0; for (let i = 1; i < R.p.length; i++) { const [ax, ay] = R.p[i - 1], [bx, by] = R.p[i], k = Math.max(1, Math.round(Math.hypot(bx - ax, by - ay) / 3)); for (let j = 0; j < k; j++) { const x = ax + (bx - ax) * j / k, y = ay + (by - ay) * j / k; n++; if (near2.some(w => near(x, y, w.p) < 2.5)) cov++; } }
     return cov < n * .5; });
-  WAYS.push(...kept); window.BEJ_RINGS_ADDED = kept.length; }
+  WAYS.push(...kept); window.BEJ_RINGS_ADDED = kept.length; })();
 // ---------- Brunei's army camps (camps.js, camps-data.js, camps-bld.js): names on the map, outer fences, guard posts and gates that open for cars. Live on the owner's word, 27 December 2026. To take them out of the game: CAMPS_ON = false ----------
 // ?camps=on tries them on this phone only, ?camps=off shows none. The roads stay as they are; the fences and gates need the Stage 3 roads.
 const CAMPS_ON = true;
@@ -880,7 +885,9 @@ const C0 = (() => { const Cs = WAYS.filter(w => w.t === 'C').map(w => w.p); let 
 const CW = coast[coast.length - 1], seaPoly = coast.concat([[CW[0] - 6000, CW[1]], [CW[0] - 6000, -70000], [coast[0][0], -70000]]);
 // the play area, from the map data
 const WB = (() => { let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const w of WAYS) if (w.t !== 'C') for (const [x, y] of w.p) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } return { x0, x1, y0, y1 }; })();
-const coastY = x => { if (x >= coast[0][0]) return coast[0][1]; for (let i = 1; i < coast.length; i++) { const a = coast[i - 1], b = coast[i]; if (x >= b[0]) return a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]); } return coast[coast.length - 1][1]; };
+// asked for more than a million times while the map is built: the first point of the line that lies west of x is found by halving, not by walking along the whole coast
+const coastLow = new Float64Array(coast.length); for (let i = 0, m = 1e9; i < coast.length; i++) { m = Math.min(m, coast[i][0]); coastLow[i] = m; }
+const coastY = x => { if (x >= coast[0][0]) return coast[0][1]; let lo = 1, hi = coast.length; while (lo < hi) { const m = (lo + hi) >> 1; if (coastLow[m] <= x) hi = m; else lo = m + 1; } if (lo >= coast.length) return coast[coast.length - 1][1]; const a = coast[lo - 1], b = coast[lo]; return a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]); };
 // the sides of a big shape sorted into 64 m strips, so that a test looks only at the sides near its own height on the map
 const polyStrips = P => { const M = new Map(); for (let i = 0, j = P.length - 1; i < P.length; j = i++) for (let k = Math.floor(Math.min(P[i][1], P[j][1]) / 64); k <= Math.floor(Math.max(P[i][1], P[j][1]) / 64); k++) { const a = M.get(k); a ? a.push(i) : M.set(k, [i]); } return P.strips = M; };
 const inPoly = (x, y, P) => { let c = false; if (P.length > 24) { const L = (P.strips || polyStrips(P)).get(Math.floor(y / 64)); if (L) for (const i of L) { const a = P[i], b = P[i ? i - 1 : P.length - 1]; if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; }
@@ -890,17 +897,21 @@ class Grid {
   constructor(cell) { this.c = cell; this.m = new Map(); }
   key(i, j) { return i * 100003 + j; }
   add(o, x0, y0, x1, y1) { const c = this.c; for (let i = Math.floor(x0 / c); i <= Math.floor(x1 / c); i++) for (let j = Math.floor(y0 / c); j <= Math.floor(y1 / c); j++) { const k = this.key(i, j); let a = this.m.get(k); if (!a) this.m.set(k, a = []); a.push(o); } }
-  near(x, y, r = 1) { const c = this.c, i0 = Math.floor(x / c), j0 = Math.floor(y / c), out = new Set(); for (let i = i0 - r; i <= i0 + r; i++) for (let j = j0 - r; j <= j0 + r; j++) { const a = this.m.get(this.key(i, j)); if (a) for (const o of a) out.add(o); } return out; }
+  // everything in the squares round a place, each thing once, in the order it was put in. A thing already taken carries this search's number, which is quicker than a set
+  near(x, y, r = 1) { const c = this.c, m = this.m, i0 = Math.floor(x / c), j0 = Math.floor(y / c), out = [], k = ++Grid.no; for (let i = i0 - r; i <= i0 + r; i++) for (let j = j0 - r; j <= j0 + r; j++) { const a = m.get(i * 100003 + j); if (a) for (let n = 0; n < a.length; n++) { const o = a[n]; if (o._g !== k) { o._g = k; out.push(o); } } } return out; }
 }
+Grid.no = 0;
 const segs = new Grid(40), wsegs = new Grid(40), bgrid = new Grid(50);
-for (const w of roads) { const name = roadName(w), wd = (w.rw || RW[w.t]); for (let i = 1; i < w.p.length; i++) { const [ax, ay] = w.p[i - 1], [bx, by] = w.p[i]; segs.add({ ax, ay, bx, by, w: wd, name, t: w.t, trunk: isTrunk(w), wid: w }, Math.min(ax, bx) - wd, Math.min(ay, by) - wd, Math.max(ax, bx) + wd, Math.max(ay, by) + wd); } }
+(() => { for (const w of roads) { const name = roadName(w), wd = (w.rw || RW[w.t]); for (let i = 1; i < w.p.length; i++) { const [ax, ay] = w.p[i - 1], [bx, by] = w.p[i]; segs.add({ ax, ay, bx, by, w: wd, name, t: w.t, trunk: isTrunk(w), wid: w }, Math.min(ax, bx) - wd, Math.min(ay, by) - wd, Math.max(ax, bx) + wd, Math.max(ay, by) + wd); } } })();
 // is (x, y) on the surface of another road (not w)? used to keep lamps and painted lines off the road where two roads overlap or merge
-const onOtherRoad = (x, y, w, m) => { for (const sg of segs.near(x, y, 1)) { if (sg.wid === w || ghost(sg, x, y)) continue; const q = segDist(sg, x, y), L2 = Math.hypot(sg.bx - sg.ax, sg.by - sg.ay); if (q.t * L2 < 1.5 || (1 - q.t) * L2 < 1.5) continue; if (q.d < sg.w / 2 + m) return true; } return false; };
+const onOtherRoad = (x, y, w, m) => { for (const sg of segs.near(x, y, 1)) { if (sg.wid === w || farOff(sg, x, y, sg.w / 2 + m) || ghost(sg, x, y)) continue; const q = segDist(sg, x, y), L2 = Math.hypot(sg.bx - sg.ax, sg.by - sg.ay); if (q.t * L2 < 1.5 || (1 - q.t) * L2 < 1.5) continue; if (q.d < sg.w / 2 + m) return true; } return false; };
+// a piece of road whose whole length lies more than m from (x, y), seen from its corners alone: no need to measure it
+const farOff = (s, x, y, m) => (s.ax < s.bx ? x < s.ax - m || x > s.bx + m : x < s.bx - m || x > s.ax + m) || (s.ay < s.by ? y < s.ay - m || y > s.by + m : y < s.by - m || y > s.ay + m);
 // is (x, y) on or within m of any other road (no allowance at segment ends): a slip road's edge line stops at the nose where it meets the bridge
-const onRoadAny = (x, y, w, m) => { for (const sg of segs.near(x, y, 1)) { if (sg.wid === w) continue; if (segDist(sg, x, y).d < sg.w / 2 + m) return true; } return false; };
+const onRoadAny = (x, y, w, m) => { for (const sg of segs.near(x, y, 1)) { if (sg.wid === w || farOff(sg, x, y, sg.w / 2 + m)) continue; if (segDist(sg, x, y).d < sg.w / 2 + m) return true; } return false; };
 for (const p of rivers) for (let i = 1; i < p.length; i++) { const [ax, ay] = p[i - 1], [bx, by] = p[i]; wsegs.add({ ax, ay, bx, by, w: 16 }, Math.min(ax, bx) - 16, Math.min(ay, by) - 16, Math.max(ax, bx) + 16, Math.max(ay, by) + 16); }
 const segDist = (s, x, y) => { const dx = s.bx - s.ax, dy = s.by - s.ay, l2 = dx * dx + dy * dy || 1; const t = clamp(((x - s.ax) * dx + (y - s.ay) * dy) / l2, 0, 1); const px = s.ax + dx * t, py = s.ay + dy * t; return { d: Math.hypot(x - px, y - py), px, py, t }; };
-const nearest = (g, x, y, r = 1) => { let best = null; const c = g.c, i0 = Math.floor(x / c), j0 = Math.floor(y / c); for (let i = i0 - r; i <= i0 + r; i++) for (let j = j0 - r; j <= j0 + r; j++) { const L = g.m.get(g.key(i, j)); if (L) for (const s of L) { const q = segDist(s, x, y); if (!best || q.d - s.w / 2 < best.d - best.s.w / 2) { q.s = s; best = q; } } } return best; };
+const nearest = (g, x, y, r = 1) => { let best = null, bd = 0; const c = g.c, i0 = Math.floor(x / c), j0 = Math.floor(y / c); for (let i = i0 - r; i <= i0 + r; i++) for (let j = j0 - r; j <= j0 + r; j++) { const L = g.m.get(i * 100003 + j); if (L) for (let n = 0; n < L.length; n++) { const s = L[n], dx = s.bx - s.ax, dy = s.by - s.ay; let t = ((x - s.ax) * dx + (y - s.ay) * dy) / (dx * dx + dy * dy || 1); t = t > 1 ? 1 : t > 0 ? t : 0; const ex = x - s.ax - dx * t, ey = y - s.ay - dy * t, d = Math.sqrt(ex * ex + ey * ey) - s.w / 2; if (best === null || d < bd) { bd = d; best = s; } } } if (best === null) return null; const q = segDist(best, x, y); q.s = best; return q; };
 // ---------- bridges, from the map's bridge tags ----------
 // a side road that goes over the highway is lifted onto a deck (6.8 m up, with ramps either side);
 // a side road that passes under a highway bridge stops at the edge of the highway instead of crossing it flat
@@ -937,12 +948,12 @@ const NAVB = BRIDGE_V2 && SEABR.length ? [{ k: 'bcb', x: 77568, y: -35375, top: 
 const smooth01 = k => { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); };
 const navH = (x, y, apOnly) => { let v = 0; for (const n of NAVB) { if (apOnly && !n.ground) continue; const d = Math.hypot(x - n.x, y - n.y), f = smooth01((d - n.flat) / n.run); if (!n.ground && f >= 1) continue; /* beyond its climb the channel bridge adds nothing: the deck ends come down to the shore */ v = Math.max(v, n.ground ? n.top * (1 - f) : n.top - (n.top - 12) * f); } return v; };
 // the roads that lead up to the Brunei Channel Bridge at Kota Batu climb with it (the real ones are already raised at the interchange)
-if (NAVB.length) { const near = w => Math.min(...w.p.map(([x, y]) => Math.hypot(x - NAVB[0].x, y - NAVB[0].y))) <= 470, ends = w => [w.p[0], w.p[w.p.length - 1]], same = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]) < 1.5;
+(() => { if (NAVB.length) { const near = w => Math.min(...w.p.map(([x, y]) => Math.hypot(x - NAVB[0].x, y - NAVB[0].y))) <= 470, ends = w => [w.p[0], w.p[w.p.length - 1]], same = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]) < 1.5;
   const up = new Set(roads.filter(w => !w.sea && near(w) && (w.bridge || /Temburong Bridge/.test(w.name || ''))));
   // short links that join those pieces to each other or to the bridge (unnamed in the map data) climb with them, so no piece of the way up is left on the ground
   for (let grew = true; grew;) { grew = false; const lifted = [...up, ...SEABR]; for (const w of roads) { if (up.has(w) || w.sea || w.t !== 'P' || !near(w) || w.p.reduce((a, q, i) => i ? a + Math.hypot(q[0] - w.p[i - 1][0], q[1] - w.p[i - 1][1]) : 0, 0) > 200) continue; const e = ends(w); if (lifted.some(o => ends(o).some(q => same(q, e[0]))) && lifted.some(o => ends(o).some(q => same(q, e[1])))) { up.add(w); grew = true; } } }
   for (const w of up) { w.navAp = true; const lifted = [...up, ...SEABR].filter(o => o !== w); w.apFree = ends(w).filter(e => !lifted.some(o => o.p.some(q => same(q, e)))); // ends that meet a road on the ground come down to it
-    const o = { x: w.p[0][0], y: w.p[0][1], half: 0, w, sea: true }; w.lift = [o]; OVER.push(o); } }
+    const o = { x: w.p[0][0], y: w.p[0][1], half: 0, w, sea: true }; w.lift = [o]; OVER.push(o); } } })();
 // the Sungai Kebun bridge (Raja Isteri Pengiran Anak Hajah Saleha Bridge) over the Brunei River: a raised deck like the Temburong Bridge's
 // the new Bandar (raised Kebun bridge, Regalia, Secretariat, clock tower) stays off in the live game until it is ready
 const BANDAR_V2 = new URLSearchParams(location.search).get('bandar2') === '1';
@@ -950,16 +961,16 @@ const KEBUN = [];
 for (const w of BANDAR_V2 ? roads : []) { if (!/Hajah Saleha Bridge/.test(w.name || '')) continue; let len = 0; for (let i = 1; i < w.p.length; i++) len += Math.hypot(w.p[i][0] - w.p[i - 1][0], w.p[i][1] - w.p[i - 1][1]); if (len < 300) continue;
   w.sea = { a: w.p[0], b: w.p[w.p.length - 1], len, h: 16, ramp: 230 }; const o = { x: w.p[0][0], y: w.p[0][1], half: 0, w, sea: true }; (w.lift || (w.lift = [])).push(o); OVER.push(o); KEBUN.push(w); }
 // small roads mapped as crossing the highway with no junction: they pass under it, so they stop at its edge too
-for (const w of roads) { if (isTrunk(w) || !(w.t === 'R' || (w.t === 'T' && !w.name))) continue; const e0 = w.p[0], e1 = w.p[w.p.length - 1];
+(() => { for (const w of roads) { if (isTrunk(w) || !(w.t === 'R' || (w.t === 'T' && !w.name))) continue; const e0 = w.p[0], e1 = w.p[w.p.length - 1];
   for (let i = 1; i < w.p.length; i++) { const [ax, ay] = w.p[i - 1], [bx, by] = w.p[i]; for (const sg of segs.near((ax + bx) / 2, (ay + by) / 2, 2)) { if (!sg.trunk) continue; const h = segHit(ax, ay, bx, by, sg.ax, sg.ay, sg.bx, sg.by);
-    if (h && Math.hypot(h[0] - e0[0], h[1] - e0[1]) > 30 && Math.hypot(h[0] - e1[0], h[1] - e1[1]) > 30) (w.cut || (w.cut = [])).push(h); } } }
+    if (h && Math.hypot(h[0] - e0[0], h[1] - e0[1]) > 30 && Math.hypot(h[0] - e1[0], h[1] - e1[1]) > 30) (w.cut || (w.cut = [])).push(h); } } } })();
 // a road that crosses a dual-carriageway highway flat in the map (passing right through, or two roads meeting there from
 // opposite sides): on Brunei's highways these are bridges, so the road passes under and the highway runs on unbroken
 // traffic lights from the map (OpenStreetMap highway=traffic_signals)
 const SIGN0 = (window.BEJ_SIG || '').split(' ').filter(Boolean).map(t => t.split(',').map(Number));
 const nearSig = (x, y, r) => SIGN0.some(q => Math.abs(q[0] - x) < r && Math.abs(q[1] - y) < r);
 const XCUT = [];
-{ const tk = new Map(), key = (x, y) => Math.round(x / 3) + ',' + Math.round(y / 3);
+(() => { const tk = new Map(), key = (x, y) => Math.round(x / 3) + ',' + Math.round(y / 3);
   for (const w of roads) if (isTrunk(w)) w.p.forEach((q, k) => { for (const dx of [-1, 0, 1]) for (const dy of [-1, 0, 1]) { const kk = (Math.round(q[0] / 3) + dx) + ',' + (Math.round(q[1] / 3) + dy); if (!tk.has(kk)) tk.set(kk, { w, k }); } });
   const sideOf = (T, k, x, y) => { const a = T.w.p[Math.max(0, T.k - 1)], b = T.w.p[Math.min(T.w.p.length - 1, T.k + 1)]; return Math.sign((b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0])); };
   // only where the highway is a dual carriageway: the other carriageway runs alongside, 8 to 40 m away
@@ -970,7 +981,7 @@ const XCUT = [];
     w.p.forEach((q, k) => { const T = tk.get(key(q[0], q[1])); if (!T || !dual(T, q[0], q[1]) || nearSig(q[0], q[1], 60)) return;
       if (k > 0 && k < n - 1) { const s1 = sideOf(T, k, w.p[k - 1][0], w.p[k - 1][1]), s2 = sideOf(T, k, w.p[k + 1][0], w.p[k + 1][1]); if (s1 && s2 && s1 !== s2) { (w.cut || (w.cut = [])).push([q[0], q[1]]); XCUT.push([q[0], q[1]]); } }
       else { const nb = k ? w.p[k - 1] : w.p[1], sd = sideOf(T, k, nb[0], nb[1]), kk = key(q[0], q[1]); let a = ends.get(kk); if (!a) ends.set(kk, a = []); a.push({ w, q, sd }); } }); }
-  for (const a of ends.values()) if (a.some(o => o.sd > 0) && a.some(o => o.sd < 0)) for (const o of a) { (o.w.cut || (o.w.cut = [])).push([o.q[0], o.q[1]]); XCUT.push([o.q[0], o.q[1]]); } }
+  for (const a of ends.values()) if (a.some(o => o.sd > 0) && a.some(o => o.sd < 0)) for (const o of a) { (o.w.cut || (o.w.cut = [])).push([o.q[0], o.q[1]]); XCUT.push([o.q[0], o.q[1]]); } })();
 if (R3) R3.levels(OVER, XCUT, WAYS);
 window.BEJ_XCUT = XCUT.length;
 const nearXcut = (x, y, r = 14) => { for (const c of XCUT) if (Math.abs(c[0] - x) < r && Math.abs(c[1] - y) < r && Math.hypot(c[0] - x, c[1] - y) < r) return true; return false; };
@@ -995,7 +1006,7 @@ const inBox = (b, x, y, pad) => { const dx = x - b.x, dy = y - b.y, u = dx * b.c
 // keep every building wall at least 5 m from the edge of any road: the map's boxes are drawn round each footprint and often reach
 // over or right up to the road. Each side that comes too close is pulled back; a building left too thin is taken out
 const BSET = 5;
-for (const b of boxes) { const R = Math.ceil((Math.hypot(b.w, b.d) / 2 + 30) / 40);
+(() => { for (const b of boxes) { const R = Math.ceil((Math.hypot(b.w, b.d) / 2 + 30) / 40);
   for (const sg of segs.near(b.x, b.y, R)) { if (b.drop) break; const m = sg.w / 2 + BSET, L = Math.hypot(sg.bx - sg.ax, sg.by - sg.ay), n = Math.max(1, Math.ceil(L / 2));
     for (let k = 0; k <= n && !b.drop; k++) { const px = sg.ax + (sg.bx - sg.ax) * k / n, py = sg.ay + (sg.by - sg.ay) * k / n;
       if (!sg.wid.r3 && ghost(sg, px, py)) continue;
@@ -1006,7 +1017,7 @@ for (const b of boxes) { const R = Math.ceil((Math.hypot(b.w, b.d) / 2 + 30) / 4
       const keepU = remU * b.d, keepW = remW * b.w;
       if (Math.max(remU, remW) < 3.6) { b.drop = true; break; }
       if (keepU >= keepW && remU >= 3.6) { const near = su * u - m, far = -b.hw, half = (near - far) / 2, mid = su * (near + far) / 2; b.hw = half; b.w = half * 2; b.x += mid * b.c; b.y += mid * b.s; }
-      else { const near = sw * w - m, far = -b.hd, half = (near - far) / 2, mid = sw * (near + far) / 2; b.hd = half; b.d = half * 2; b.x -= mid * b.s; b.y += mid * b.c; } } } }
+      else { const near = sw * w - m, far = -b.hd, half = (near - far) / 2, mid = sw * (near + far) / 2; b.hd = half; b.d = half * 2; b.x -= mid * b.s; b.y += mid * b.c; } } } } })();
 { const kept = boxes.filter(b => !b.drop); window.BEJ_BDROP = boxes.length - kept.length; boxes.length = 0; boxes.push(...kept); bgrid.m.clear(); for (const b of boxes) { const r = Math.hypot(b.w, b.d) / 2; bgrid.add(b, b.x - r, b.y - r, b.x + r, b.y + r); } }
 // the three stores with aerial photos stand on their real site: place, which way the front looks (a), half sizes, the level ground around them (x0, x1, z0, z1),
 // the one-way driving path from the public road, round the drive-thru and back to the road, where a car stops, and other roads on the site with their width.
@@ -1044,13 +1055,15 @@ const BIGM = [['omar', 68984, -31450, 60], ['jame', 67066, -32396, 70], ['supa',
   for (const o of bgrid.near(x, y, 2)) if (Math.hypot(o.x - x, o.y - y) < r) { o.lm = true; if (!main || o.w * o.d > main.w * main.d) main = o; }
   return { k, x: main ? main.x : x, y: main ? main.y : y, a: main ? main.a : 0, w: main ? main.w : 40, d: main ? main.d : 30 }; });
 if (STATIONS) STATIONS.start(window.BEJ_STATIONS, (x, y) => PK.ok(areaOf(x, y)), segs).before(NEARB.names); // the fire, police and petrol stations
-if (NEARB) NEARB.swap({ boxes, bgrid, segs, segDist, names: NEARB.names }); // the real outlines take the place of the plain boxes round each store; the stores and the landmarks above keep theirs
-if (STATIONS) STATIONS.swap({ boxes, bgrid, places: NEARB });
+(() => { if (NEARB) NEARB.swap({ boxes, bgrid, segs, segDist, names: NEARB.names }); })(); // the real outlines take the place of the plain boxes round each store; the stores and the landmarks above keep theirs
+(() => { if (STATIONS) STATIONS.swap({ boxes, bgrid, places: NEARB }); })();
 const nearBuilding = (x, y, pad) => { for (const b of bgrid.near(x, y)) if (inBox(b, x, y, pad)) return true; return false; };
-const onWater = (x, y) => { if (y < coastY(x) + 8) return true; for (const P of waterPolys) if (x >= P.bb[0] && x <= P.bb[2] && y >= P.bb[1] && y <= P.bb[3] && inPoly(x, y, P)) return true; const r = nearest(wsegs, x, y); return !!(r && r.d < 12); };
+// the lakes and rivers' shapes sorted into 1 km squares, so that a test looks only at those near by
+const waterAt = new Map(); for (const P of waterPolys) for (let i = Math.floor(P.bb[0] / 1000); i <= Math.floor(P.bb[2] / 1000); i++) for (let j = Math.floor(P.bb[1] / 1000); j <= Math.floor(P.bb[3] / 1000); j++) { const k = i * 100003 + j, a = waterAt.get(k); a ? a.push(P) : waterAt.set(k, [P]); }
+const onWater = (x, y) => { if (y < coastY(x) + 8) return true; const near = waterAt.get(Math.floor(x / 1000) * 100003 + Math.floor(y / 1000)); if (near) for (const P of near) if (x >= P.bb[0] && x <= P.bb[2] && y >= P.bb[1] && y <= P.bb[3] && inPoly(x, y, P)) return true; const r = nearest(wsegs, x, y); return !!(r && r.d < 12); };
 const clearSpot = (x, y, road, bpad) => { if (onWater(x, y) || (LABU && LABU.keep(x, y)) || (NEARB && (NEARB.paved(x, y) || NEARB.park && NEARB.park.keep(x, y)))) return false; const r = nearest(segs, x, y); if (r && r.d < r.s.w / 2 + road) return false; return !nearBuilding(x, y, bpad); };
 if (LABU) for (const b of LABU.boxes()) { const r = Math.hypot(b.hw, b.hd); boxes.push(b); bgrid.add(b, b.x - r, b.y - r, b.x + r, b.y + r); } // its wall stops the car
-if (HOUSES) HOUSES.join({ boxes, bgrid, places: NEARB ? NEARB.names.map(k => (window.BEJ_PLACES || {})[k]).filter(Boolean) : [], blocked: (x, y) => onSite(x, y, 6) || onWater(x, y) || !!(NEARB && (NEARB.paved(x, y) || NEARB.park && NEARB.park.keep(x, y))) }); // stores, landmarks and places with their own models keep theirs
+(() => { if (HOUSES) HOUSES.join({ boxes, bgrid, places: NEARB ? NEARB.names.map(k => (window.BEJ_PLACES || {})[k]).filter(Boolean) : [], blocked: (x, y) => onSite(x, y, 6) || onWater(x, y) || !!(NEARB && (NEARB.paved(x, y) || NEARB.park && NEARB.park.keep(x, y))) }); })(); // stores, landmarks and places with their own models keep theirs
 
 $('lfill').style.width = '15%'; $('load').textContent = 'Reading the hills…'; await new Promise(r => setTimeout(r, 0));
 // ---------- terrain (AWS Terrain Tiles, smoothed; flat if the file is missing) ----------
@@ -1061,45 +1074,46 @@ const TERR = await (async () => { try {
   m.tiles.forEach(([ti, tj], k) => { const g = new Float32Array(N * N); for (let q = 0; q < N * N; q++) g[q] = raw[k * N * N + q] * m.scale; map.set(ti * 1000 + tj, { ti, tj, g, k }); });
   return Object.assign(m, { T, N, span, map });
 } catch (_) { return null; } })();
-if (R3) R3.ground(TERR, Object.keys(ROADS3).map(k => (window.BEJ_GROUND || {})[k])); // always in the order the districts were built: each one's ground is fitted to those before it, whichever file arrives first
+(() => { if (R3) R3.ground(TERR, Object.keys(ROADS3).map(k => (window.BEJ_GROUND || {})[k])); })(); // always in the order the districts were built: each one's ground is fitted to those before it, whichever file arrives first
 const tileAt = (x, y) => TERR.map.get(Math.floor((x - TERR.x0) / TERR.span) * 1000 + Math.floor((y - TERR.y0) / TERR.span));
 const bilT = (key, x, y) => { const t = tileAt(x, y); if (!t) return 0; const g = t[key], fx = (x - TERR.x0) / TERR.step - t.ti * TERR.T, fy = (y - TERR.y0) / TERR.step - t.tj * TERR.T, n = TERR.N, i = Math.min(TERR.T - 1, fx | 0), j = Math.min(TERR.T - 1, fy | 0), tx = fx - i, ty = fy - j; const a = g[j * n + i], b = g[j * n + i + 1], c = g[(j + 1) * n + i], d = g[(j + 1) * n + i + 1]; return (a * (1 - tx) + b * tx) * (1 - ty) + (c * (1 - tx) + d * tx) * ty; };
-if (TERR) {
+(() => { if (TERR) {
   // level the ground under each road and blend it into the hillside over a few metres
   const st = TERR.step, n = TERR.N; for (const t of TERR.map.values()) { t.g0 = t.g.slice(); t.wb = null; }
   for (const w of roads) { const hw = (w.rw || RW[w.t]) / 2, out = hw + 26; for (let k = 1; k < w.p.length; k++) { const [ax, ay] = w.p[k - 1], [bx, by] = w.p[k], sg = { ax, ay, bx, by };
     const ti0 = Math.floor((Math.min(ax, bx) - out - TERR.x0) / TERR.span), ti1 = Math.floor((Math.max(ax, bx) + out - TERR.x0) / TERR.span), tj0 = Math.floor((Math.min(ay, by) - out - TERR.y0) / TERR.span), tj1 = Math.floor((Math.max(ay, by) + out - TERR.y0) / TERR.span);
     for (let ti = ti0; ti <= ti1; ti++) for (let tj = tj0; tj <= tj1; tj++) { const t = TERR.map.get(ti * 1000 + tj); if (!t) continue; if (!t.wb) { t.wb = new Float32Array(n * n); t.tg = new Float32Array(n * n); }
       const bx0 = TERR.x0 + ti * TERR.span, by0 = TERR.y0 + tj * TERR.span, i0 = Math.max(0, Math.floor((Math.min(ax, bx) - out - bx0) / st)), i1 = Math.min(n - 1, Math.ceil((Math.max(ax, bx) + out - bx0) / st)), j0 = Math.max(0, Math.floor((Math.min(ay, by) - out - by0) / st)), j1 = Math.min(n - 1, Math.ceil((Math.max(ay, by) + out - by0) / st));
-      for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const q = segDist(sg, bx0 + i * st, by0 + j * st); if (q.d >= out) continue; let wt = 1 - clamp((q.d - hw - 2) / 22, 0, 1); wt = wt * wt * (3 - 2 * wt); const id = j * n + i; if (wt > t.wb[id]) { t.wb[id] = wt; t.tg[id] = bilT('g0', q.px, q.py) - .15; } } } } }
+      for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const gx = bx0 + i * st, gy = by0 + j * st, dx = bx - ax, dy = by - ay; let u = ((gx - ax) * dx + (gy - ay) * dy) / (dx * dx + dy * dy || 1); u = u > 1 ? 1 : u > 0 ? u : 0; const ex = gx - ax - dx * u, ey = gy - ay - dy * u; if (ex * ex + ey * ey > out * out + 1) continue; const q = segDist(sg, gx, gy); if (q.d >= out) continue; let wt = 1 - clamp((q.d - hw - 2) / 22, 0, 1); wt = wt * wt * (3 - 2 * wt); const id = j * n + i; if (wt > t.wb[id]) { t.wb[id] = wt; t.tg[id] = bilT('g0', q.px, q.py) - .15; } } } } }
   for (const t of TERR.map.values()) { if (t.wb) for (let id = 0; id < t.g.length; id++) if (t.wb[id] > 0) t.g[id] = t.g0[id] * (1 - t.wb[id]) + t.tg[id] * t.wb[id]; t.g0 = t.tg = null; }
-}
-if (TERR) { // under wide water (the Brunei River at Bandar) the ground drops below the water, except close to a road (bridges and the river bank roads)
+} })();
+(() => { if (TERR) { // under wide water (the Brunei River at Bandar) the ground drops below the water, except close to a road (bridges and the river bank roads)
   const st = TERR.step, n = TERR.N;
   for (const P of waterPolys) { const [x0, y0, x1, y1] = P.bb; if (Math.max(x1 - x0, y1 - y0) < 400) continue;
     for (const t of TERR.map.values()) { const bx0 = TERR.x0 + t.ti * TERR.span, by0 = TERR.y0 + t.tj * TERR.span; if (bx0 > x1 || bx0 + TERR.span < x0 || by0 > y1 || by0 + TERR.span < y0) continue;
       for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const x = bx0 + i * st, y = by0 + j * st; if (x < x0 || x > x1 || y < y0 || y > y1 || !inPoly(x, y, P)) continue;
-        const r = nearest(segs, x, y, 1); if (r && r.d < r.s.w / 2 + 14) continue; t.g[j * n + i] = Math.min(t.g[j * n + i], -1.2); } } } }
+        const r = nearest(segs, x, y, 1); if (r && r.d < r.s.w / 2 + 14) continue; t.g[j * n + i] = Math.min(t.g[j * n + i], -1.2); } } } } })();
 if (TERR) for (const k in SITE) { // level ground for these store sites, sloping back to the land around them and leaving the roads as they are
   const q = SITE[k], st = TERR.step, n = TERR.N; let sum = 0, cnt = 0; for (let x = q.pad[0]; x <= q.pad[1]; x += 6) for (let z = q.pad[2]; z <= q.pad[3]; z += 6) { const [wx, wy] = siteW(q, [x, z]); sum += bilT('g', wx, wy); cnt++; }
   const lvl = sum / cnt; for (const t of TERR.map.values()) { const bx0 = TERR.x0 + t.ti * TERR.span, by0 = TERR.y0 + t.tj * TERR.span; if (bx0 > q.x + 120 || bx0 + TERR.span < q.x - 120 || by0 > q.y + 120 || by0 + TERR.span < q.y - 120) continue;
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const x = bx0 + i * st, y = by0 + j * st; if (Math.hypot(x - q.x, y - q.y) > 110) continue; const [lx, lz] = siteL(q, x, y); let wt = 1 - clamp((sitePad(q, lx, lz) - st) / 24, 0, 1); if (wt <= 0) continue; wt = wt * wt * (3 - 2 * wt);
       const r = nearest(segs, x, y, 1); if (r) wt *= clamp((r.d - r.s.w / 2 - 1) / 8, 0, 1); t.g[j * n + i] = t.g[j * n + i] * (1 - wt) + lvl * wt; } } }
-if (TERR) { // the open sea: the ground data has stray bumps up to 0.7 m high out there, which showed as green patches on the water. The beach (32 m) and land near a road stay as they are
+(() => { if (TERR) { // the open sea: the ground data has stray bumps up to 0.7 m high out there, which showed as green patches on the water. The beach (32 m) and land near a road stay as they are
   const st = TERR.step, n = TERR.N; let lo = -1e9; for (const c of coast) lo = Math.max(lo, c[1]);
   for (const t of TERR.map.values()) { const bx0 = TERR.x0 + t.ti * TERR.span, by0 = TERR.y0 + t.tj * TERR.span; if (by0 > lo) continue;
     const shore = []; for (let i = 1; i < coast.length; i++) { const [ax, ay] = coast[i - 1], [bx, by] = coast[i]; if (Math.max(ax, bx) > bx0 - 40 && Math.min(ax, bx) < bx0 + TERR.span + 40 && Math.max(ay, by) > by0 - 40 && Math.min(ay, by) < by0 + TERR.span + 40) shore.push({ ax, ay, bx, by }); }
     if (!shore.length && !inPoly(bx0 + TERR.span / 2, by0 + TERR.span / 2, seaPoly)) continue; // all land
-    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const x = bx0 + i * st, y = by0 + j * st; if (!inPoly(x, y, seaPoly) || shore.some(g => segDist(g, x, y).d < 32)) continue; const r = nearest(segs, x, y, 1); if (r && r.d < r.s.w / 2 + 14) continue; t.g[j * n + i] = Math.min(t.g[j * n + i], -1.2); } } }
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const x = bx0 + i * st, y = by0 + j * st; if (!inPoly(x, y, seaPoly) || shore.some(g => segDist(g, x, y).d < 32)) continue; const r = nearest(segs, x, y, 1); if (r && r.d < r.s.w / 2 + 14) continue; t.g[j * n + i] = Math.min(t.g[j * n + i], -1.2); } } } })();
 if (TERR && NEARB && NEARB.town) NEARB.town.dig(TERR, segs, segDist); // the lagoon round Omar 'Ali Saifuddien Mosque
-if (TERR && SEABR.length) { // under the Temburong Bridge the ground lies low: the data's treetops and stray bumps would come up through the deck
+(() => { if (TERR && SEABR.length) { // under the Temburong Bridge the ground lies low: the data's treetops and stray bumps would come up through the deck
   const st = TERR.step, n = TERR.N;
   for (const w of SEABR) { const full = (w.rw || RW[w.t]) / 2 + st + 3, out = full + 40; for (let k = 1; k < w.p.length; k++) { const sg = { ax: w.p[k - 1][0], ay: w.p[k - 1][1], bx: w.p[k][0], by: w.p[k][1] }, x0 = Math.min(sg.ax, sg.bx) - out, x1 = Math.max(sg.ax, sg.bx) + out, y0 = Math.min(sg.ay, sg.by) - out, y1 = Math.max(sg.ay, sg.by) + out;
     for (const t of TERR.map.values()) { const bx0 = TERR.x0 + t.ti * TERR.span, by0 = TERR.y0 + t.tj * TERR.span; if (bx0 > x1 || bx0 + TERR.span < x0 || by0 > y1 || by0 + TERR.span < y0) continue;
       for (let j = Math.max(0, Math.floor((y0 - by0) / st)); j <= Math.min(n - 1, Math.ceil((y1 - by0) / st)); j++) for (let i = Math.max(0, Math.floor((x0 - bx0) / st)); i <= Math.min(n - 1, Math.ceil((x1 - bx0) / st)); i++) { const x = bx0 + i * st, y = by0 + j * st, id = j * n + i, q = segDist(sg, x, y); if (q.d >= out) continue;
-        const wt = (1 - smooth01((q.d - full) / 40)) * smooth01((liftRaw(w, q.px, q.py) - 1) / 4), low = inPoly(x, y, seaPoly) ? -1.2 : .8; if (t.g[id] > low) t.g[id] += (low - t.g[id]) * wt; } } } } }
-const H = (x, y) => TERR ? bilT('g', x, y) : 0;
-if (TERR && SEABR.length) { for (const w of roads) if (w.navAp) w.apFree = w.apFree.map(e => [e[0], e[1], H(e[0], e[1])]);
+        const wt = (1 - smooth01((q.d - full) / 40)) * smooth01((liftRaw(w, q.px, q.py) - 1) / 4), low = inPoly(x, y, seaPoly) ? -1.2 : .8; if (t.g[id] > low) t.g[id] += (low - t.g[id]) * wt; } } } } } })();
+// the ground's height: the same sum as bilT, written out, because the map asks for it millions of times. The last tile is kept at hand
+let hT = null, hI = 1e9, hJ = 1e9; const H = (x, y) => { if (!TERR) return 0; const u = x - TERR.x0, v = y - TERR.y0, ti = Math.floor(u / TERR.span), tj = Math.floor(v / TERR.span); if (ti !== hI || tj !== hJ) { hT = TERR.map.get(ti * 1000 + tj); hI = ti; hJ = tj; } const t = hT; if (!t) return 0; const g = t.g, fx = u / TERR.step - t.ti * TERR.T, fy = v / TERR.step - t.tj * TERR.T, n = TERR.N, i = Math.min(TERR.T - 1, fx | 0), j = Math.min(TERR.T - 1, fy | 0), tx = fx - i, ty = fy - j, a = g[j * n + i], b = g[j * n + i + 1], c = g[(j + 1) * n + i], d = g[(j + 1) * n + i + 1]; return (a * (1 - tx) + b * tx) * (1 - ty) + (c * (1 - tx) + d * tx) * ty; };
+(() => { if (TERR && SEABR.length) { for (const w of roads) if (w.navAp) w.apFree = w.apFree.map(e => [e[0], e[1], H(e[0], e[1])]);
   const refAt = (w, x, y) => { let r = 0; for (const e of w.sea ? [] : w.apFree) r += e[2] * (1 - smooth01(Math.hypot(x - e[0], y - e[1]) / 250)); return r; }; // the level a slip road comes down to
   // where a slip road comes down onto rising land, the land under it is evened out to that level, so that it doesn't stand higher than the slip road
   for (const w of roads) if (w.navAp && w.apFree.some(e => e[2] > 1)) { const st = TERR.step, n = TERR.N, full = (w.rw || RW[w.t]) / 2 + st * .75, out = full + 22, sgs = w.p.slice(1).map((b, k) => ({ ax: w.p[k][0], ay: w.p[k][1], bx: b[0], by: b[1] }));
@@ -1111,7 +1125,7 @@ if (TERR && SEABR.length) { for (const w of roads) if (w.navAp) w.apFree = w.apF
     const even = z.map((v, i) => { const r = Math.min(4, i, z.length - 1 - i); let a = 0; for (let k = -r; k <= r; k++) a += z[i + k]; return a / (2 * r + 1); }), full = (w.rw || RW[w.t]) / 2 + st * .75, out = full + 22;
     for (const t of TERR.map.values()) { const bx0 = TERR.x0 + t.ti * TERR.span, by0 = TERR.y0 + t.tj * TERR.span; if (!P.some(q => q[0] > bx0 - out && q[0] < bx0 + TERR.span + out && q[1] > by0 - out && q[1] < by0 + TERR.span + out)) continue;
       for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const x = bx0 + i * st, y = by0 + j * st; let d = out, v = 0; P.forEach((q, k) => { const e = Math.hypot(q[0] - x, q[1] - y); if (e < d) { d = e; v = even[k]; } }); const id = j * n + i; if (d < out && t.g[id] > v) t.g[id] += (v - t.g[id]) * (1 - smooth01((d - full) / 22)); } } }
-  deckGround = (w, x, y, v) => { const ref = refAt(w, x, y); return smooth01(v / (w.sea ? 3 : 1.2)) * (ref - H(x, y)); }; }
+  deckGround = (w, x, y, v) => { const ref = refAt(w, x, y); return smooth01(v / (w.sea ? 3 : 1.2)) * (ref - H(x, y)); }; } })();
 const densify = (pts, step) => { const out = [pts[0]]; for (let i = 1; i < pts.length; i++) { const [ax, ay] = pts[i - 1], [bx, by] = pts[i], n = Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay) / step)); for (let k = 1; k <= n; k++) out.push([ax + (bx - ax) * k / n, ay + (by - ay) * k / n]); } return out; };
 
 // ---------- renderer and scene ----------
@@ -1311,13 +1325,13 @@ const seaMat = waterLook(new THREE.MeshStandardMaterial({ color: L(0x0d3d50), ro
 const waterMat = waterLook(new THREE.MeshStandardMaterial({ color: L(0x26392f), roughness: .08, metalness: 0 }), { wave: .4, body: .2 });
 const seaward = (line, i) => { const q = line[i], a = line[Math.max(0, i - 2)], b = line[Math.min(line.length - 1, i + 2)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = (b[1] - a[1]) / l, ny = -(b[0] - a[0]) / l; return inPoly(q[0] + nx * 20, q[1] + ny * 20, seaPoly) ? [nx, ny] : [-nx, -ny]; }; // which way the sea lies from a point of the coast
 const sea = flatShape(seaPoly, 0.07, seaMat);
-{ // the beach follows the ground in steps across, and runs down under the water at its outer edge
+(() => { // the beach follows the ground in steps across, and runs down under the water at its outer edge
   const P = [], I = [], R = [-45, -30, -15, 0, 15, 30, 45], line = densify(coast, 20); line.forEach((q, i) => { const [nx, ny] = seaward(line, i); for (const d of R) { const x = q[0] + nx * d, y = q[1] + ny * d; P.push(x, d > 30 ? -.9 : H(x, y) + (d < -40 ? -.1 : .15), y); } if (i) for (let k = 1; k < R.length; k++) { const a = (i - 1) * R.length + k, b = i * R.length + k; I.push(a - 1, a, b - 1, b - 1, a, b); } });
-  const m = meshFrom(P, I, sandMat, 6), N = m.geometry.attributes.normal; if (N.getY(3) < 0) { m.geometry.setIndex(I.reverse()); m.geometry.computeVertexNormals(); } }
+  const m = meshFrom(P, I, sandMat, 6), N = m.geometry.attributes.normal; if (N.getY(3) < 0) { m.geometry.setIndex(I.reverse()); m.geometry.computeVertexNormals(); } })();
 const riverMat = waterLook(new THREE.MeshStandardMaterial({ color: L(0x30362a), roughness: .1, metalness: 0 }), { wave: .6, body: .3 }); // the Brunei River runs a murky olive brown
 const wideWater = p => Math.max(p.bb[2] - p.bb[0], p.bb[3] - p.bb[1]) > 400;
-for (const p of waterPolys) if (!TERR || wideWater(p)) flatShape(p, TERR ? .5 : .08, wideWater(p) ? riverMat : waterMat);
-if (!TERR) { const P = [], I = []; for (const p of rivers) ribbon(p, 16, .08, P, I, true); meshFrom(P, I, waterMat); }
+(() => { for (const p of waterPolys) if (!TERR || wideWater(p)) flatShape(p, TERR ? .5 : .08, wideWater(p) ? riverMat : waterMat); })();
+(() => { if (!TERR) { const P = [], I = []; for (const p of rivers) ribbon(p, 16, .08, P, I, true); meshFrom(P, I, waterMat); }
 else { // Streams, lakes and ponds lie on the ground wherever that is. All of them used to be at 0.5 m, so most were buried under the land.
   // Each triangle is cut along the lines of the ground's own triangles, so it lies exactly 6 cm over the drawn ground. That dips under every road, so the water passes below them.
   const P = [], I = [], st = TERR.step, n = TERR.N, T = TERR.T;
@@ -1342,7 +1356,7 @@ else { // Streams, lakes and ponds lie on the ground wherever that is. All of th
   meshFrom(P, I, waterMat);
   if (BEACH) { BEACH.lay = (tri, raw) => split(split(split([tri], gx), gy), p => gx(p) + gy(p)).map(q => { let cx = 0, cy = 0; for (const p of q) { cx += p[0] / q.length; cy += p[1] / q.length; } const u = gx([cx, cy]), v = gy([cx, cy]), h = top(cx, cy, u - Math.floor(u) + v - Math.floor(v) > 1, raw); return q.map(p => [p[0], h(p[0], p[1]), p[1]]); }); // a flat triangle in pieces that lie exactly on the drawn ground
     const P2 = [], I2 = []; for (const tri of BEACH.wet(THREE)) for (const q of BEACH.lay(tri)) { const o = P2.length / 3; for (const p of q) P2.push(p[0], Math.max(.5, p[1]) + .03, p[2]); for (let k = 2; k < q.length; k++) I2.push(o, o + k - 1, o + k); } if (I2.length) meshFrom(P2, I2, riverMat); }
-}
+} })();
 // the shallows and the surf: one thin strip along the beach, paler towards the sand, with foam lines that roll in
 const surf = (() => { const W = 70, line = densify(coast, 25), P = [], A = [], I = []; let run = 0;
   line.forEach((q, i) => { const [nx, ny] = seaward(line, i); if (i) run += Math.hypot(q[0] - line[i - 1][0], q[1] - line[i - 1][1]);
@@ -1370,13 +1384,13 @@ roadMat.onBeforeCompile = sh => {
     .replace('#include <map_fragment>', '#include <map_fragment>\n  float pud = smoothstep(.5, .6, texture2D(tPud, vWP.xz / 11.).r) * uWet;\n  diffuseColor.rgb *= mix(1., .6, uWet); diffuseColor.rgb *= mix(1., .45, pud);')
     .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n  roughnessFactor = mix(roughnessFactor, .34, uWet); roughnessFactor = mix(roughnessFactor, .025, pud);');
 };
-const townAt = (x, y) => { let n = 0; for (const b of bgrid.near(x, y, 1)) if (b.nb !== 'house' && Math.hypot(b.x - x, b.y - y) < 70 && ++n >= 3) return true; return false; };
-{ const P = [], I = [], kerbMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .9 });
+const townAt = (x, y) => { let n = 0; for (const b of bgrid.near(x, y, 1)) if (b.nb !== 'house' && Math.abs(b.x - x) < 70 && Math.abs(b.y - y) < 70 && Math.hypot(b.x - x, b.y - y) < 70 && ++n >= 3) return true; return false; };
+(() => { const P = [], I = [], kerbMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .9 });
   kerbMat.onBeforeCompile = sh => { sh.vertexShader = 'varying vec3 vKW;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vKW = (modelMatrix * vec4(transformed, 1.)).xyz;'); sh.fragmentShader = 'varying vec3 vKW;\n' + sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n  float kc = mod(floor(vKW.x * .9) + floor(vKW.z * .9), 2.);\n  diffuseColor.rgb *= mix(vec3(.82, .82, .8), vec3(.05, .055, .06), kc);'); };
   for (const w of roads) if (!isTrunk(w) && w.t !== 'R') { const pts = densify(w.p, 6); let run = []; const flush = () => { if (run.length > 1) edges(run, w.rw || RW[w.t], -.3, .45, (x, z) => H(x, z) + RY[w.t] - .02 + (w.lift ? liftOf(w, x, z) : 0), P, I); run = []; }; for (let i = 0; i < pts.length; i++) { if (townAt(pts[i][0], pts[i][1]) && !(w.r3 && R3.raised(w, pts[i][0], pts[i][1]))) run.push(pts[i]); else { if (run.length) run.push(pts[i]); flush(); } } flush(); }
-  if (P.length) meshFrom(P, I, kerbMat); }
+  if (P.length) meshFrom(P, I, kerbMat); })();
 // concrete power poles with overhead wires along town streets in Kuala Belait and Tutong (street photos show them there, not in Seria)
-{ const poles = [], wire = [];
+(() => { const poles = [], wire = [];
   for (const w of roads) { if (isTrunk(w) || w.t === 'P') continue; const mx = w.p[w.p.length >> 1][0]; if (!(mx < -6000 || (mx > 20000 && mx < 42000))) continue;
     const pts = densify(w.p, 4); let acc = 0, last = null; const side = (w.p.length % 2) ? 1 : -1;
     for (let i = 1; i < pts.length; i++) { const [ax, ay] = pts[i - 1], [bx, by] = pts[i], l = Math.hypot(bx - ax, by - ay) || 1; acc += l; if (acc < 38) continue; acc = 0;
@@ -1386,29 +1400,29 @@ const townAt = (x, y) => { let n = 0; for (const b of bgrid.near(x, y, 1)) if (b
   if (poles.length) { const g = new THREE.CylinderGeometry(.13, .19, 8.6, 6); g.translate(0, 4.3, 0); const cross = new THREE.BoxGeometry(1.4, .12, .12); cross.translate(0, 8.1, 0);
     const pm2 = new THREE.MeshStandardMaterial({ color: L(0xb9b6ad), roughness: .85 }), im = new THREE.InstancedMesh(g, pm2, poles.length), ic = new THREE.InstancedMesh(cross, pm2, poles.length), mm = new THREE.Matrix4();
     poles.forEach(([x, y], i) => { mm.makeTranslation(x, H(x, y) - .1, y); im.setMatrixAt(i, mm); ic.setMatrixAt(i, mm); }); for (const o of [im, ic]) { o.castShadow = true; o.frustumCulled = false; scene.add(o); }
-    const wg = new THREE.BufferGeometry(); wg.setAttribute('position', new THREE.Float32BufferAttribute(wire, 3)); scene.add(new THREE.LineSegments(wg, new THREE.LineBasicMaterial({ color: 0x1b1b1b }))); window.BEJ_PPOLES = poles.length; } }
+    const wg = new THREE.BufferGeometry(); wg.setAttribute('position', new THREE.Float32BufferAttribute(wire, 3)); scene.add(new THREE.LineSegments(wg, new THREE.LineBasicMaterial({ color: 0x1b1b1b }))); window.BEJ_PPOLES = poles.length; } })();
 // the red brick footpaths beside town streets (street photos of Seria, Kuala Belait and Tutong): 1.8 m each side, outside the kerb
-{ const P = [], I = [], brickT = new THREE.CanvasTexture(cnv(256, 256, (g, w, h) => { g.fillStyle = '#7d3a2c'; g.fillRect(0, 0, w, h); for (let j = 0; j < 16; j++) for (let i = 0; i < 8; i++) { const o = j % 2 ? 16 : 0; g.fillStyle = ['#9a4a36', '#8c4231', '#a3553f', '#93473a'][(i * 3 + j * 5) % 4]; g.fillRect(i * 32 + o - 16 + 1, j * 16 + 1, 30, 14); } }));
+(() => { const P = [], I = [], brickT = new THREE.CanvasTexture(cnv(256, 256, (g, w, h) => { g.fillStyle = '#7d3a2c'; g.fillRect(0, 0, w, h); for (let j = 0; j < 16; j++) for (let i = 0; i < 8; i++) { const o = j % 2 ? 16 : 0; g.fillStyle = ['#9a4a36', '#8c4231', '#a3553f', '#93473a'][(i * 3 + j * 5) % 4]; g.fillRect(i * 32 + o - 16 + 1, j * 16 + 1, 30, 14); } }));
   brickT.wrapS = brickT.wrapT = THREE.RepeatWrapping; brickT.encoding = THREE.sRGBEncoding; brickT.anisotropy = ANISO;
   const brickM = new THREE.MeshStandardMaterial({ map: brickT, roughness: .9 }); brickM.onBeforeCompile = sh => { sh.vertexShader = 'varying vec2 vBW;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vBW = (modelMatrix * vec4(transformed, 1.)).xz;'); sh.fragmentShader = 'varying vec2 vBW;\n' + sh.fragmentShader.replace('#include <map_fragment>', 'vec4 texelColor = texture2D(map, vBW / 4.); texelColor = mapTexelToLinear(texelColor); diffuseColor *= texelColor;'); };
   for (const w of roads) if (!isTrunk(w) && w.t !== 'R') { const pts = densify(w.p, 6); let run = []; const flush = () => { if (run.length > 1) edges(run, w.rw || RW[w.t], .15, 2.25, (x, z) => H(x, z) + RY[w.t] - .035 + (w.lift ? liftOf(w, x, z) : 0), P, I, strip(w, run) ? [-1] : [1, -1]); run = []; }; for (let i = 0; i < pts.length; i++) { if (townAt(pts[i][0], pts[i][1]) && !cutNear(w, pts[i][0], pts[i][1])) run.push(pts[i]); else { if (run.length) run.push(pts[i]); flush(); } } flush(); }
-  if (P.length) meshFrom(P, I, brickM); }
+  if (P.length) meshFrom(P, I, brickM); })();
 // a strip of bare earth and gravel along the edge of roads outside town, where the grass is worn away
-{ const P = [], I = [], earthMat = new THREE.MeshStandardMaterial({ color: L(0x8f7a5c), roughness: 1, map: noiseTex(6, 3) });
+(() => { const P = [], I = [], earthMat = new THREE.MeshStandardMaterial({ color: L(0x8f7a5c), roughness: 1, map: noiseTex(6, 3) });
   for (const w of roads) if (w.t !== 'R' && !w.ring) for (const sd of [1, -1]) { const pts = densify(w.p, 6), m = (w.rw || RW[w.t]) / 2 + .6; let run = []; const flush = () => { if (run.length > 1) edges(run, w.rw || RW[w.t], -.3, 1.2, (x, z) => H(x, z) + RY[w.t] - .045 + (w.lift ? liftOf(w, x, z) : 0), P, I, [sd]); run = []; }; for (let i = 0; i < pts.length; i++) { const q = pts[i], a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; if (townAt(q[0], q[1]) || cutNear(w, q[0], q[1]) || onOtherRoad(q[0], q[1], w, 2.5) || (w.r3 && onRoadAny(q[0] - (b[1] - a[1]) / l * m * sd, q[1] + (b[0] - a[0]) / l * m * sd, w, .4)) || (w.lift && liftOf(w, q[0], q[1]) > .3)) flush(); else run.push(q); } flush(); } // none on a raised deck: there the deck ends at its wall
-  if (P.length) meshFrom(P, I, earthMat, 3); }
+  if (P.length) meshFrom(P, I, earthMat, 3); })();
 roadMat.polygonOffset = true; roadMat.polygonOffsetFactor = -1; roadMat.polygonOffsetUnits = -2;
 const roadMatHW = new THREE.MeshStandardMaterial({ polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2, map: asphaltTex, color: new THREE.Color(1.32, 1.3, 1.26), roughness: .9, metalness: 0, envMapIntensity: .7 }); roadMatHW.onBeforeCompile = roadMat.onBeforeCompile;
-{ const P = [], I = [], P2 = [], I2 = [], P3 = [], I3 = []; for (const w of roads) { const hw = isTrunk(w), nb = BRIDGE_V2 && (SEABR.includes(w) || w.navAp), yf = w.lift ? (x, z) => H(x, z) + RY[w.t] + liftOf(w, x, z) : (x, z) => H(x, z) + RY[w.t];
+(() => { const P = [], I = [], P2 = [], I2 = [], P3 = [], I3 = []; for (const w of roads) { const hw = isTrunk(w), nb = BRIDGE_V2 && (SEABR.includes(w) || w.navAp), yf = w.lift ? (x, z) => H(x, z) + RY[w.t] + liftOf(w, x, z) : (x, z) => H(x, z) + RY[w.t];
     if (w.r3 && w.r3.tunnel) continue;
     if (!w.cut) { ribbon(densify(w.p, 6), (w.rw || RW[w.t]), yf, nb ? P3 : hw ? P2 : P, nb ? I3 : hw ? I2 : I, true); continue; }
     // a road that passes under a highway bridge: leave out the part that would lie on the highway
     let run = []; const pts = densify(w.p, 3), flush = () => { if (run.length > 1) ribbon(run, (w.rw || RW[w.t]), yf, P, I, false); run = []; };
-    for (const q of pts) { let under = false; if (!w.navAp && !w.ramp && !w.sea && cutNear(w, q[0], q[1])) for (const sg of segs.near(q[0], q[1], 1)) if (sg.trunk && segDist(sg, q[0], q[1]).d < sg.w / 2 + (w.rw || RW[w.t]) / 2 + .5) { under = true; break; } if (under) flush(); else run.push(q); } flush(); } if (R3) { const t0 = performance.now(); R3.seams(P, I, (x, z) => H(x, z) + .105); R3.log.seamMs = Math.round(performance.now() - t0); } meshFrom(P, I, roadMat, 7); meshFrom(P2, I2, roadMatHW, 7); if (P3.length) meshFrom(P3, I3, new THREE.MeshStandardMaterial({ polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2, color: L(0x7e8388), roughness: .82, metalness: 0, envMapIntensity: .6 }), 7); } // the bridge (opened 2020): smooth, even, newer asphalt
+    for (const q of pts) { let under = false; if (!w.navAp && !w.ramp && !w.sea && cutNear(w, q[0], q[1])) for (const sg of segs.near(q[0], q[1], 1)) if (sg.trunk && segDist(sg, q[0], q[1]).d < sg.w / 2 + (w.rw || RW[w.t]) / 2 + .5) { under = true; break; } if (under) flush(); else run.push(q); } flush(); } if (R3) { const t0 = performance.now(); R3.seams(P, I, (x, z) => H(x, z) + .105); R3.log.seamMs = Math.round(performance.now() - t0); } meshFrom(P, I, roadMat, 7); meshFrom(P2, I2, roadMatHW, 7); if (P3.length) meshFrom(P3, I3, new THREE.MeshStandardMaterial({ polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2, color: L(0x7e8388), roughness: .82, metalness: 0, envMapIntensity: .6 }), 7); })(); // the bridge (opened 2020): smooth, even, newer asphalt
 const wearTex = (() => { const t = noiseTex(16, 3); return t; })();
 const markMat = new THREE.MeshStandardMaterial({ color: L(0xe8e5da), roughness: .6, envMapIntensity: .5, alphaMap: wearTex, alphaTest: .36 });
 const yellowMat = new THREE.MeshStandardMaterial({ color: L(0xe3b81a), roughness: .6, envMapIntensity: .5, alphaMap: wearTex, alphaTest: .36 });
-{
+(() => {
   const W0 = { P: [], I: [] }, WC = { P: [], I: [] }, Y = { P: [], I: [] }; let curW = null; // WC: fresh, unworn paint on the new bridge
   const dashes = (o, pts, off, wid, y, dash, gap) => { let carry = 0; for (let i = 1; i < pts.length; i++) { const [ax, ay] = pts[i - 1], [bx, by] = pts[i]; const len = Math.hypot(bx - ax, by - ay); if (len < .01) continue; const ux = (bx - ax) / len, uy = (by - ay) / len, nx = -uy, ny = ux; let s = carry; while (s < len) { const e = Math.min(len, s + dash); if (e > s && !(curW.r3 ? R3.over(ax + ux * (s + e) / 2 + nx * off, ay + uy * (s + e) / 2 + ny * off, curW, segs, segDist, curW.slip ? .6 : -.3) : curW.ramp ? onRoadAny(ax + ux * (s + e) / 2 + nx * off, ay + uy * (s + e) / 2 + ny * off, curW, .6) : onOtherRoad(ax + ux * (s + e) / 2 + nx * off, ay + uy * (s + e) / 2 + ny * off, curW, -.3))) { let e2 = e; if (gap === 0 && !curW.ramp && off !== 0) { const sd = Math.sign(off), mx = ax + ux * (s + e) / 2 + nx * (off + sd * 1.8), my = ay + uy * (s + e) / 2 + ny * (off + sd * 1.8); for (const sg of segs.near(mx, my, 0)) if (sg.wid.ramp && sg.wid !== curW && segDist(sg, mx, my).d < sg.w / 2 + .3) { e2 = s + Math.min(3, e - s); break; } } /* where a slip road joins alongside, its edge line is broken so cars can cross it */ ribbon([[ax + ux * s + nx * off, ay + uy * s + ny * off], [ax + ux * e2 + nx * off, ay + uy * e2 + ny * off]], wid, y, o.P, o.I); } s += dash + gap; } carry = gap === 0 ? 0 : s - len; } };
   for (const w of roads) {
@@ -1426,10 +1440,10 @@ const yellowMat = new THREE.MeshStandardMaterial({ color: L(0xe3b81a), roughness
     else if (w.t === 'T') { dashes(W, w.p, 0, .14, y, 2.5, 6); dashes(W, w.p, h - .1, .13, y, 6, 0); dashes(W, w.p, -h + .1, .13, y, 6, 0); }
   }
   meshFrom(W0.P, W0.I, markMat, 2.2); if (WC.P.length) meshFrom(WC.P, WC.I, new THREE.MeshStandardMaterial({ color: L(0xeeece4), roughness: .55, envMapIntensity: .5 }), 2.2); if (Y.P.length) meshFrom(Y.P, Y.I, yellowMat, 2.2);
-}
+})();
 
 // the overpass decks: concrete side walls with a parapet, the underside of the deck and piers that stand clear of the highway
-if (OVER.length) {
+(() => { if (OVER.length) {
   const P = [], I = [], piers = [], conc = new THREE.MeshStandardMaterial({ color: L(0xc9c5bc), roughness: .85, side: THREE.DoubleSide });
   const quad = (a, b, c, d) => { const q = P.length / 3; P.push(...a, ...b, ...c, ...d); I.push(q, q + 1, q + 2, q + 1, q + 3, q + 2); };
   const FP = [], FI = [], quadF = (a, b, c, d) => { const q = FP.length / 3; FP.push(...a, ...b, ...c, ...d); FI.push(q, q + 1, q + 2, q + 1, q + 3, q + 2); }; // deck top beside the road: a grey concrete strip, not pale
@@ -1450,9 +1464,9 @@ if (OVER.length) {
   meshFrom(P, I, conc).castShadow = true; if (FP.length) meshFrom(FP, FI, new THREE.MeshStandardMaterial({ color: L(0x8a8d90), roughness: .9, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }));
   if (piers.length) { const g = new THREE.BoxGeometry(1, 1, 1); g.translate(0, .5, 0); const im = new THREE.InstancedMesh(g, conc, piers.length), m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
     piers.forEach(([x, y, g0, b, a], i) => { q.setFromEuler(e.set(0, -a, 0)); m.compose(new THREE.Vector3(x, g0 - .3, y), q, new THREE.Vector3(5.5, b - g0 + .3, .9)); im.setMatrixAt(i, m); }); im.castShadow = true; im.frustumCulled = false; scene.add(im); }
-}
+} })();
 
-if (R3) R3.dig({ THREE, scene, H, RY, segs, segDist, densify, meshFrom, terrTiles, groundMat, grassTex, asphaltTex, markMat, L, span: TERR ? TERR.span : 0 });
+(() => { if (R3) R3.dig({ THREE, scene, H, RY, segs, segDist, densify, meshFrom, terrTiles, groundMat, grassTex, asphaltTex, markMat, L, span: TERR ? TERR.span : 0 }); })();
 // ---------- the Temburong Bridge's towers: white pointed arches over both carriageways, a slot window, a gold crescent on top ----------
 if (SEABR.length && PK.ok('temburong') && !BRIDGE_V2) {
   const near = (w, x, y) => { let best = null; const pts = densify(w.p, 20); for (let i = 1; i < pts.length; i++) { const d = Math.hypot(pts[i][0] - x, pts[i][1] - y); if (!best || d < best.d) best = { d, x: pts[i][0], y: pts[i][1], a: Math.atan2(pts[i][1] - pts[i - 1][1], pts[i][0] - pts[i - 1][0]) }; } return best; };
@@ -1487,7 +1501,7 @@ if (SEABR.length && PK.ok('temburong') && !BRIDGE_V2) {
 }
 // ---------- Temburong Bridge, second version: pointed-arch towers like the real ones (white curved legs joined by a wall with a slot, gold crescent and star),
 // one at the Brunei Channel Bridge and two at the Eastern Channel Bridge, cables in two planes to the deck edges (own model from his photos and published sizes) ----------
-if (NAVB.length && PK.ok('temburong')) {
+(() => { if (NAVB.length && PK.ok('temburong')) {
   const near = (w, x, y) => { let best = null; const pts = densify(w.p, 10); for (let i = 1; i < pts.length; i++) { const d = Math.hypot(pts[i][0] - x, pts[i][1] - y); if (!best || d < best.d) best = { d, x: pts[i][0], y: pts[i][1], a: Math.atan2(pts[i][1] - pts[i - 1][1], pts[i][0] - pts[i - 1][0]) }; } return best; };
   const white = new THREE.MeshStandardMaterial({ color: L(0xf1f3f4), roughness: .55 }), gold = new THREE.MeshStandardMaterial({ color: L(0xd9a63a), metalness: .8, roughness: .3, emissive: 0x3a2a08 }), dark = new THREE.MeshBasicMaterial({ color: 0x24323d });
   const archGeo = (Ht, Wb) => { // outline across the road (x) and up (y): outer pointed arch, inner opening up to about 62% of the height
@@ -1518,7 +1532,7 @@ if (NAVB.length && PK.ok('temburong')) {
   if (lamps.length) { const g = new THREE.CylinderGeometry(.08, .1, 7, 5); g.translate(0, 3.5, 0); const im = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ color: L(0x9aa1a6), metalness: .5 }), lamps.length), m = new THREE.Matrix4();
     lamps.forEach(([x, y], i) => { m.makeTranslation(x, H(x, y) + liftOf(SEABR[0], x, y) + .3, y); im.setMatrixAt(i, m); }); im.frustumCulled = false; scene.add(im); }
   window.BEJ_NAVB = NAVB.map(n => n.k + '@' + Math.round(navH(n.x, n.y)) + 'm');
-}
+} })();
 // ---------- the Sungai Kebun bridge's tower: one white tower of about 157 m between the carriageways, a gold dome on top
 // (the real one is said to echo a mosque dome; this is our own simple shape from photos), cables fanning out both ways ----------
 if (KEBUN.length && PK.ok('bandar')) {
@@ -1613,18 +1627,18 @@ wallMat.onBeforeCompile = sh => {
 const bldChunks = []; let bldT = 0;
 // what kind of building each box is, from the map's building tags: house, flats, shop or office, shed or factory, school, mosque, public, canopy
 const BTAG = new Grid(40), RES = [];
-for (const t of (window.BEJ_BTAG || '').split(' ')) { const m = /^(-?\d+),(-?\d+),([a-z])(\d*)$/.exec(t); if (m) { const x = +m[1], y = +m[2]; BTAG.add({ x, y, k: m[3], lv: +m[4] || 0 }, x, y, x, y); } }
+(() => { for (const t of (window.BEJ_BTAG || '').split(' ')) { const m = /^(-?\d+),(-?\d+),([a-z])(\d*)$/.exec(t); if (m) { const x = +m[1], y = +m[2]; BTAG.add({ x, y, k: m[3], lv: +m[4] || 0 }, x, y, x, y); } } })();
 for (const l of (window.BEJ_AREA || '').trim().split('\n')) { if (l[0] !== 'h') continue; const P2 = l.slice(2).split(' ').map(q => q.split(',').map(Number)); if (P2.length < 4) continue; const xs = P2.map(p => p[0]), ys = P2.map(p => p[1]); RES.push({ P: P2, b: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)] }); }
 const inRes = (x, y) => RES.some(r => x > r.b[0] && x < r.b[2] && y > r.b[1] && y < r.b[3] && inPoly(x, y, r.P));
 const kindOf = b => { let best = null, bd = Math.max(b.hw, b.hd) + 3; for (const t of BTAG.near(b.x, b.y, 1)) { const d = Math.hypot(t.x - b.x, t.y - b.y); if (d < bd && inBox(b, t.x, t.y, 2)) { bd = d; best = t; } } const area = b.w * b.d;
   if (best && best.k !== 'y') return best; const lv = best ? best.lv : 0;
   return { k: area < 230 || (area < 450 && inRes(b.x, b.y)) ? 'h' : 'y', lv }; };
-if (CAMPS) { const add = new Set(window.BEJ_CAMPB.split(' ').map(q => { const b = q.split(','); return b[0] + ',' + b[1]; })); for (const b of boxes) if (add.has(Math.round(b.x) + ',' + Math.round(b.y))) b.co = true; }
+(() => { if (CAMPS) { const add = new Set(window.BEJ_CAMPB.split(' ').map(q => { const b = q.split(','); return b[0] + ',' + b[1]; })); for (const b of boxes) if (add.has(Math.round(b.x) + ',' + Math.round(b.y))) b.co = true; } })();
 if (CAMPS) CAMPS.pick(boxes, kindOf); // some plain shapes behind a camp fence get a made-up look, drawn by camps.js
 const HOUSE_WALL = [0xf4e3b5, 0xdcebcf, 0xd2e2ef, 0xf2d6c6, 0xf8f4ea, 0xe8dbee, 0xf6e6a6, 0xd8ebe3, 0xf0efe8, 0xe9f0c8];
 const HOUSE_ROOF = [0xa63d2c, 0x2f5f8f, 0x3d6e3f, 0x7a3b2e, 0x8a8f96, 0xb24a2c, 0x1f4f6e, 0x5d4637];
 const domes = [], pillars = [], fences = [], stilts = [], arcades = [], stPorch = [];
-{
+(() => {
   const wallG = new THREE.BoxGeometry(1, 1, 1); wallG.translate(0, .5, 0);
   // a hipped roof: a ridge along local x, sloping ends; built in a 1 x 1 x 1 box, stretched to each house
   const roofG = (() => { const r = .22, v = [[-.5, 0, -.5], [.5, 0, -.5], [.5, 0, .5], [-.5, 0, .5], [-r, 1, 0], [r, 1, 0]], f = [[0, 4, 5, 1], [2, 5, 4, 3], [1, 5, 2], [3, 4, 0]], P = [];
@@ -1726,12 +1740,12 @@ const domes = [], pillars = [], fences = [], stilts = [], arcades = [], stPorch 
     window.BEJ_STILT = [stilts.length, walks.length]; }
   if (pillars.length) { const g = new THREE.BoxGeometry(.4, 1, .4); g.translate(0, .5, 0); const im = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ color: L(0xe8e8e8), roughness: .6 }), pillars.length);
     pillars.forEach(([x, y, h0, h1], i) => { m.compose(V(x, h0, y), new THREE.Quaternion(), V(1, h1 - h0, 1)); im.setMatrixAt(i, m); }); im.frustumCulled = false; scene.add(im); }
-}
+})();
 
 if (HOUSES) HOUSES.start({ THREE, scene, H, L, wallMat, like: roofMat }); // drawn near the car only, by HOUSES.follow
-if (NEARB) NEARB.draw({ THREE, scene, H, L, texOf, cnv, wallMat, chunks: bldChunks });
-if (NEARB && NEARB.town) try { NEARB.town.draw({ THREE, scene, H, L, texOf, cnv, chunks: bldChunks, onWater, segs, segDist }); } catch (e) { console.warn('places: town landmarks not drawn:', e.message); } // Bandar's town centre landmarks
-if (NEARB && NEARB.towns) try { NEARB.towns.draw({ THREE, scene, H, L, texOf, cnv, chunks: bldChunks, onWater, segs, segDist }); } catch (e) { console.warn('places: town mosques not drawn:', e.message); } // the mosques and running tracks of the other towns
+(() => { if (NEARB) NEARB.draw({ THREE, scene, H, L, texOf, cnv, wallMat, chunks: bldChunks }); })();
+(() => { if (NEARB && NEARB.town) try { NEARB.town.draw({ THREE, scene, H, L, texOf, cnv, chunks: bldChunks, onWater, segs, segDist }); } catch (e) { console.warn('places: town landmarks not drawn:', e.message); } })(); // Bandar's town centre landmarks
+(() => { if (NEARB && NEARB.towns) try { NEARB.towns.draw({ THREE, scene, H, L, texOf, cnv, chunks: bldChunks, onWater, segs, segDist }); } catch (e) { console.warn('places: town mosques not drawn:', e.message); } })(); // the mosques and running tracks of the other towns
 $('lfill').style.width = '55%'; $('load').textContent = 'Planting the trees…'; await new Promise(r => setTimeout(r, 0));
 // ---------- trees ----------
 const plantMats = [];
@@ -1761,13 +1775,13 @@ function impostor(id, list) {
   const mat = new THREE.MeshBasicMaterial({ map: tex, alphaTest: .5, side: THREE.DoubleSide }); mat.onBeforeCompile = leafy; plantMats.push(mat);
   const dmat = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: tex, alphaTest: .5, side: THREE.DoubleSide }); dmat.onBeforeCompile = hook;
   // split into 700 m squares so only the squares in view and near the car are drawn
-  const tiles = new Map(); for (const t of list) { const k = Math.floor(t[0] / 700) + ',' + Math.floor(t[1] / 700); (tiles.get(k) || tiles.set(k, []).get(k)).push(t); }
-  const m = new THREE.Matrix4(), q = new THREE.Quaternion(); let first = null;
-  for (const [k, part] of tiles) { const g = new THREE.PlaneGeometry(1, 1); g.translate(0, .5, 0);
+  const tiles = new Map(); for (const t of list) { const k = Math.floor(t[0] / 700) * 100003 + Math.floor(t[1] / 700), a = tiles.get(k); a ? a.push(t) : tiles.set(k, [t]); }
+  let first = null;
+  for (const part of tiles.values()) { const g = new THREE.PlaneGeometry(1, 1); g.translate(0, .5, 0);
     const yaw = new Float32Array(part.length); g.setAttribute('iYaw', new THREE.InstancedBufferAttribute(yaw, 1));
     const im = new THREE.InstancedMesh(g, mat, part.length); let cx = 0, cy = 0, cz = 0;
-    part.forEach(([x, y, hgt], i) => { const sc = hgt / info.h, z = H(x, y) - .15; m.compose(new THREE.Vector3(x, z, y), q, new THREE.Vector3(sc, sc, sc)); im.setMatrixAt(i, m); yaw[i] = rnd() * 6.283; cx += x; cy += z; cz += y; });
-    const [ix, iy] = k.split(',').map(Number); cx = (ix + .5) * 700; cy /= part.length; cz = (iy + .5) * 700; g.boundingSphere = new THREE.Sphere(new THREE.Vector3(cx, cy, cz), 560);
+    const A = im.instanceMatrix.array; part.forEach(([x, y, hgt], i) => { const sc = hgt / info.h, z = H(x, y) - .15, o = i * 16; A[o] = A[o + 5] = A[o + 10] = sc; A[o + 12] = x; A[o + 13] = z; A[o + 14] = y; A[o + 15] = 1; yaw[i] = rnd() * 6.283; cx += x; cy += z; cz += y; });
+    const ix = Math.floor(part[0][0] / 700), iy = Math.floor(part[0][1] / 700); cx = (ix + .5) * 700; cy /= part.length; cz = (iy + .5) * 700; g.boundingSphere = new THREE.Sphere(new THREE.Vector3(cx, cy, cz), 560);
     im.customDepthMaterial = dmat; im.castShadow = true; im.receiveShadow = false; im.frustumCulled = true; im.userData.c = [cx, cz]; im.userData.n = part.length; plantTiles.push(im); scene.add(im); first = first || im; }
   return first;
 }
@@ -1778,21 +1792,21 @@ function updatePlants(px, py) { if (Math.hypot(px - plantAt[0], py - plantAt[1])
 const trees = [];
 if (POSTS) POSTS.trees(trees);
 seed = 5;
-{ const segL = []; let tot = 0; for (const w of roads) for (let i = 1; i < w.p.length; i++) { const l = Math.hypot(w.p[i][0] - w.p[i - 1][0], w.p[i][1] - w.p[i - 1][1]); tot += l; segL.push([tot, w.p[i - 1], w.p[i]]); }
+(() => { const segL = []; let tot = 0; for (const w of roads) for (let i = 1; i < w.p.length; i++) { const l = Math.hypot(w.p[i][0] - w.p[i - 1][0], w.p[i][1] - w.p[i - 1][1]); tot += l; segL.push([tot, w.p[i - 1], w.p[i]]); }
   const pick = v => { let lo = 0, hi = segL.length - 1; while (lo < hi) { const m = (lo + hi) >> 1; if (segL[m][0] < v) lo = m + 1; else hi = m; } return segL[lo]; };
   const want = MOBILE ? 9000 : 15000;
-  for (let k = 0; k < want * 4 && trees.length < want; k++) { const [, a, b] = pick(rnd() * tot), t = rnd(), dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, side = rnd() < .5 ? -1 : 1, off = 14 + Math.pow(rnd(), 1.6) * 420, x = a[0] + dx * t - dy / l * off * side, y = a[1] + dy * t + dx / l * off * side; if (clearSpot(x, y, 8, 3)) trees.push([x, y, rnd() < .3 ? 1 : 0, .8 + rnd() * .6]); } }
+  for (let k = 0; k < want * 4 && trees.length < want; k++) { const [, a, b] = pick(rnd() * tot), t = rnd(), dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, side = rnd() < .5 ? -1 : 1, off = 14 + Math.pow(rnd(), 1.6) * 420, x = a[0] + dx * t - dy / l * off * side, y = a[1] + dy * t + dx / l * off * side; if (clearSpot(x, y, 8, 3)) trees.push([x, y, rnd() < .3 ? 1 : 0, .8 + rnd() * .6]); } })();
 // the jungle edge along the highways: two or three rows of trees some way back from the outer verge
-for (const w of roads) if (isTrunk(w)) { const pts = densify(w.p, MOBILE ? 11 : 8); for (let i = 1; i < pts.length; i++) { const [ax, ay] = pts[i - 1], [bx, by] = pts[i], l = Math.hypot(bx - ax, by - ay) || 1, ux = (bx - ax) / l, uy = (by - ay) / l; for (let r = 0; r < 3; r++) { const off = RW.P / 2 + 12 + r * 6 + rnd() * 6, x = ax - uy * -off + ux * rnd() * l, y = ay + ux * -off + uy * rnd() * l; if (rnd() < .2) continue; if (clearSpot(x, y, 10, 3)) trees.push([x, y, rnd() < .12 ? 1 : 0, .95 + rnd() * .6]); } } }
+(() => { for (const w of roads) if (isTrunk(w)) { const pts = densify(w.p, MOBILE ? 11 : 8); for (let i = 1; i < pts.length; i++) { const [ax, ay] = pts[i - 1], [bx, by] = pts[i], l = Math.hypot(bx - ax, by - ay) || 1, ux = (bx - ax) / l, uy = (by - ay) / l; for (let r = 0; r < 3; r++) { const off = RW.P / 2 + 12 + r * 6 + rnd() * 6, x = ax - uy * -off + ux * rnd() * l, y = ay + ux * -off + uy * rnd() * l; if (rnd() < .2) continue; if (clearSpot(x, y, 10, 3)) trees.push([x, y, rnd() < .12 ? 1 : 0, .95 + rnd() * .6]); } } } })();
 // the forest behind the roadside trees: rows of separate trees going back from the road, in place of a flat painted band
 const FLAT_WALL = false;
-for (const w of roads) { if (w.t === 'R' || w.ring) continue; const hw = isTrunk(w), pts = densify(w.p, hw ? (MOBILE ? 15 : 11) : (MOBILE ? 20 : 15));
+(() => { for (const w of roads) { if (w.t === 'R' || w.ring) continue; const hw = isTrunk(w), pts = densify(w.p, hw ? (MOBILE ? 15 : 11) : (MOBILE ? 20 : 15));
   for (let i = 1; i < pts.length; i++) { const [ax, ay] = pts[i - 1], [bx, by] = pts[i], l = Math.hypot(bx - ax, by - ay) || 1, ux = (bx - ax) / l, uy = (by - ay) / l;
     for (const side of hw ? [1] : [1, -1]) for (const r0 of hw ? [30, 40, 52, 66] : [24, 34, 46]) { const off = (w.rw || RW[w.t]) / 2 + r0 + rnd() * 8, t = rnd(), x = ax + ux * l * t + uy * off * side, y = ay + uy * l * t - ux * off * side;
-      if (rnd() < .12 || townAt(x, y) || !clearSpot(x, y, 10, 4)) continue; trees.push([x, y, rnd() < .1 ? 1 : 0, 1 + rnd() * .5]); } } }
-for (const P of woods) { const xs = P.map(p => p[0]), ys = P.map(p => p[1]); const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys); for (let k = 0; k < 260; k++) { const x = x0 + rnd() * (x1 - x0), y = y0 + rnd() * (y1 - y0); if (inPoly(x, y, P) && clearSpot(x, y, 3, 2)) trees.push([x, y, rnd() < .35 ? 1 : 0, .9 + rnd() * .6]); } }
-for (const w of roads) if (w.t === 'P' && !isTrunk(w)) { for (let i = 1; i < w.p.length; i++) { const [ax, ay] = w.p[i - 1], [bx, by] = w.p[i], len = Math.hypot(bx - ax, by - ay), ux = (bx - ax) / len, uy = (by - ay) / len; for (let s = 10; s < len; s += 24) for (const side of [-1, 1]) { if (rnd() < .3) continue; const off = RW.P / 2 + 5 + rnd() * 2, x = ax + ux * s - uy * off * side, y = ay + uy * s + ux * off * side; if (clearSpot(x, y, 3, 2)) trees.push([x, y, 1, .9 + rnd() * .4]); } } }
-{
+      if (rnd() < .12 || townAt(x, y) || !clearSpot(x, y, 10, 4)) continue; trees.push([x, y, rnd() < .1 ? 1 : 0, 1 + rnd() * .5]); } } } })();
+(() => { for (const P of woods) { const xs = P.map(p => p[0]), ys = P.map(p => p[1]); const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys); for (let k = 0; k < 260; k++) { const x = x0 + rnd() * (x1 - x0), y = y0 + rnd() * (y1 - y0); if (inPoly(x, y, P) && clearSpot(x, y, 3, 2)) trees.push([x, y, rnd() < .35 ? 1 : 0, .9 + rnd() * .6]); } } })();
+(() => { for (const w of roads) if (w.t === 'P' && !isTrunk(w)) { for (let i = 1; i < w.p.length; i++) { const [ax, ay] = w.p[i - 1], [bx, by] = w.p[i], len = Math.hypot(bx - ax, by - ay), ux = (bx - ax) / len, uy = (by - ay) / len; for (let s = 10; s < len; s += 24) for (const side of [-1, 1]) { if (rnd() < .3) continue; const off = RW.P / 2 + 5 + rnd() * 2, x = ax + ux * s - uy * off * side, y = ay + uy * s + ux * off * side; if (clearSpot(x, y, 3, 2)) trees.push([x, y, 1, .9 + rnd() * .4]); } } } })();
+(() => {
   if (NEARB && NEARB.park) NEARB.park.trees(trees); if (BEACH) BEACH.trees(trees, clearSpot);
   const brownC = L(0x6e5038), leaf = [L(0x3d7a32), L(0x4a8a36), L(0x2f6a2c)];
   const broadG = mergeGeos([[new THREE.CylinderGeometry(.22, .34, 3.2, 6), M4(0, 1.6, 0), brownC], [new THREE.IcosahedronGeometry(2.1, 0), M4(0, 4.4, 0), leaf[0]], [new THREE.IcosahedronGeometry(1.6, 0), M4(1.1, 4.9, .4), leaf[1]], [new THREE.IcosahedronGeometry(1.5, 0), M4(-.9, 5.1, -.6), leaf[2]]]);
@@ -1802,8 +1816,10 @@ for (const w of roads) if (w.t === 'P' && !isTrunk(w)) { for (let i = 1; i < w.p
   const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .9, flatShading: true, side: THREE.DoubleSide, envMapIntensity: .6 });
   const mk = (g, list) => { const im = new THREE.InstancedMesh(g, mat, list.length); const q = new THREE.Quaternion(), e = new THREE.Euler(), m = new THREE.Matrix4(); list.forEach((t, i) => { q.setFromEuler(e.set((rnd() - .5) * .08, rnd() * 6.28, (rnd() - .5) * .08)); m.compose(new THREE.Vector3(t[0], H(t[0], t[1]) - .1, t[1]), q, new THREE.Vector3(t[3], t[3], t[3])); im.setMatrixAt(i, m); }); im.frustumCulled = false; im.castShadow = true; scene.add(im); };
   // keep the McDonald's restaurants in view: no trees in their grounds
-  for (let i = trees.length - 1; i >= 0; i--) if (MCDB.some(b => Math.hypot(trees[i][0] - b.x, trees[i][1] - b.y) < Math.max(b.w, b.d) / 2 + 22) || onSite(trees[i][0], trees[i][1], 12) || openLawn(trees[i][0], trees[i][1])) trees.splice(i, 1);
-  for (let i = trees.length - 1; i >= 0; i--) if (BIGM.some(b => Math.hypot(trees[i][0] - b.x, trees[i][1] - b.y) < Math.max(b.w, b.d) / 2 + (b.k === 'omar' ? 75 : 30))) trees.splice(i, 1); // open ground round the two great mosques
+  // and open ground round the two great mosques. Only trees within 400 m of one of these places are looked at closely
+  { const spots = [...MCDB.map(b => [b.x, b.y, Math.max(b.w, b.d) / 2 + 22]), ...BIGM.map(b => [b.x, b.y, Math.max(b.w, b.d) / 2 + (b.k === 'omar' ? 75 : 30)])], by = [...spots, ...Object.values(SITE).map(q => [q.x, q.y])]; let n = 0;
+    for (const t of trees) { const x = t[0], y = t[1]; let close = false; for (const p of by) if (Math.abs(x - p[0]) < 400 && Math.abs(y - p[1]) < 400) { close = true; break; }
+      if (close && (spots.some(p => Math.hypot(x - p[0], y - p[1]) < p[2]) || onSite(x, y, 12) || openLawn(x, y))) continue; trees[n++] = t; } trees.length = n; }
   const broad = trees.filter(t => !t[2]);
   if (PLANTS && PLANTS.plants.island_tree_01) {
     // real tree pictures: three island trees and a smaller pachira, roughly 6 to 15 m tall
@@ -1815,7 +1831,7 @@ for (const w of roads) if (w.t === 'P' && !isTrunk(w)) { for (let i = 1; i < w.p
     // shrubs and ferns along the road verges
     const bush = [], fern = []; seed = 515;
     for (const w of roads) { const step = w.t === 'R' ? 26 : 14; for (let i = 1; i < w.p.length; i++) { const [ax, ay] = w.p[i - 1], [bx, by] = w.p[i], len = Math.hypot(bx - ax, by - ay), ux = (bx - ax) / len, uy = (by - ay) / len; for (let s0 = rnd() * step; s0 < len; s0 += step * (.6 + rnd() * .8)) { const side = rnd() < .5 ? -1 : 1, off = (w.rw || RW[w.t]) / 2 + 2.2 + rnd() * 6, x = ax + ux * s0 - uy * off * side, y = ay + uy * s0 + ux * off * side; if (!clearSpot(x, y, 1.6, 1.5)) continue; if (rnd() < .45) bush.push([x, y, 2.2 + rnd() * 1.8]); else fern.push([x, y, .45 + rnd() * .35]); } } }
-    { const L = Object.values(SITE).flatMap(q => densify(q.lane, 3).map(p => siteW(q, p))); for (const A of [bush, fern]) for (let i = A.length - 1; i >= 0; i--) if (onSite(A[i][0], A[i][1], 1) || L.some(p => Math.hypot(p[0] - A[i][0], p[1] - A[i][1]) < 7)) A.splice(i, 1); } // none on a store's yard or driveway
+    { const by = Object.values(SITE).map(q => ({ x: q.x, y: q.y, L: densify(q.lane, 3).map(p => siteW(q, p)) })); for (const A of [bush, fern]) { let n = 0; for (const b of A) { const x = b[0], y = b[1]; if (by.some(q => Math.abs(q.x - x) < 400 && Math.abs(q.y - y) < 400 && (onSite(x, y, 1) || q.L.some(p => Math.hypot(p[0] - x, p[1] - y) < 7)))) continue; A[n++] = b; } A.length = n; } } // none on a store's yard or driveway
     if (PLANTS.plants['banana-plant']) {
       const ban = [], bam = [], shr = [], mon = [], fer = []; seed = 616;
       for (const b of bush) { const v = rnd(); if (v < .5) ban.push([b[0], b[1], 2.6 + rnd() * 1.4]); else if (v < .65) bam.push([b[0], b[1], 5.5 + rnd() * 2]); else shr.push(b); }
@@ -1825,10 +1841,11 @@ for (const w of roads) if (w.t === 'P' && !isTrunk(w)) { for (let i = 1; i < w.p
   } else mk(broadG, broad);
   const palms = trees.filter(t => t[2]);
   if (PLANTS && PLANTS.plants['coconut-palm']) { seed = 808; impostor('coconut-palm', palms.map(t => [t[0], t[1], 7.5 * t[3] * (.9 + rnd() * .3)])); } else mk(palmG, palms);
-}
+})();
 
 // ---------- the jungle wall: a band of tree crowns some way back from roads outside town ----------
-{
+// not drawn since the separate trees took its place (FLAT_WALL), so its picture isn't painted either: that alone held up the loading page. The dice go on from where the painting left them, so all that follows looks the same
+if (!FLAT_WALL) seed = -1943705797; else {
   const tex = new THREE.CanvasTexture(cnv(1024, 256, g => { g.clearRect(0, 0, 1024, 256); seed = 3131;
     const crown = (x, y, r, dark) => { for (const dx of [-1024, 0, 1024]) { const cx = x + dx; if (cx < -r * 2 || cx > 1024 + r * 2) continue;
       g.strokeStyle = '#3b2f22'; g.lineWidth = Math.max(2, r * .09); g.beginPath(); g.moveTo(cx, y + r * .4); g.lineTo(cx + (rnd() - .5) * r * .3, 256); g.stroke();
@@ -1894,7 +1911,7 @@ const offRoad = (x, y, m) => { for (const sg of segs.near(x, y, 1)) if (segDist(
 // ---------- the median between the two highway carriageways: its centre line, a steel barrier along it ----------
 // the carriageways are mapped as two lines usually 10 to 16 m apart, so the strip between them is narrow
 const MED = [], medGrid = new Grid(40), railGrid = new Grid(40);
-{
+(() => {
   for (const w of roads) { if (!isTrunk(w) || w.sea || w.navAp || w.ramp || w.slip || w.p[w.p.length - 1][0] <= w.p[0][0]) continue; const pts = densify(w.p, 4); let run = [];
     const flush = () => { if (run.length > 4) MED.push(run); run = []; };
     for (let i = 0; i < pts.length; i++) { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, ux = (b[0] - a[0]) / l, uy = (b[1] - a[1]) / l, [x, y] = pts[i]; if (w.r3 && R3.raised(w, x, y)) { flush(); continue; }
@@ -1914,19 +1931,19 @@ const MED = [], medGrid = new Grid(40), railGrid = new Grid(40);
   if (P.length) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals();
     const steel = new THREE.MeshStandardMaterial({ color: L(0xb9bec3), metalness: .75, roughness: .38, side: THREE.DoubleSide }); const m = new THREE.Mesh(g, steel); m.castShadow = true; scene.add(m);
     const pg = new THREE.BoxGeometry(.14, .85, .14); pg.translate(0, .42, 0); const im = new THREE.InstancedMesh(pg, steel, posts.length), mm = new THREE.Matrix4(); posts.forEach(([x, y], i) => { mm.makeTranslation(x, H(x, y), y); im.setMatrixAt(i, mm); }); im.frustumCulled = false; scene.add(im); }
-}
+})();
 const nearMedian = (x, y, r) => { for (const sg of medGrid.near(x, y, 1)) if (segDist(sg, x, y).d < r) return true; return false; };
 
 $('lfill').style.width = '72%'; $('load').textContent = 'Lighting the roads…'; await new Promise(r => setTimeout(r, 0));
 // ---------- street lamps along the main roads ----------
 const lampHeadMat = new THREE.MeshBasicMaterial({ color: L(0x9a9a92) }), poleGrid = new Grid(20);
 if (STATIONS) STATIONS.draw({ THREE, scene, H, L, texOf, cnv, lampHeadMat });
-if (POSTS) POSTS.draw({ THREE, scene, H, L, texOf, cnv, lampHeadMat, chunks: bldChunks });
-if (BEACH) try { BEACH.draw({ THREE, scene, H, L, chunks: bldChunks, lamp: lampHeadMat, sandTex }); } catch (e) { console.warn('beaches not drawn:', e.message); }
+(() => { if (POSTS) POSTS.draw({ THREE, scene, H, L, texOf, cnv, lampHeadMat, chunks: bldChunks }); })();
+(() => { if (BEACH) try { BEACH.draw({ THREE, scene, H, L, chunks: bldChunks, lamp: lampHeadMat, sandTex }); } catch (e) { console.warn('beaches not drawn:', e.message); } })();
 if (LABU) try { LABU.draw({ THREE, scene, H, L, texOf, cnv, chunks: bldChunks }); } catch (e) { console.warn('the Labu monument is not drawn:', e.message); }
 if (CAMPS) CAMPS.draw({ THREE, scene, H, L, texOf, cnv, chunks: bldChunks, lamp: lampHeadMat, ok: (x, y) => PK.ok(areaOf(x, y)), clear: (x, y, m) => { const r = nearest(segs, x, y); return !(r && r.d < r.s.w / 2 + m) && !nearBuilding(x, y, .5); }, solid: b => { const r = Math.hypot(b.hw, b.hd); boxes.push(b); bgrid.add(b, b.x - r, b.y - r, b.x + r, b.y + r); } });
 const lampGlowMat = new THREE.MeshBasicMaterial({ map: glowTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false });
-{
+(() => {
   const spots = [];
   // twin-arm lamps on the median, one arm over each carriageway
   for (const run of MED) { let acc = 30; for (let i = 1; i < run.length; i++) { acc += Math.hypot(run[i][0] - run[i - 1][0], run[i][1] - run[i - 1][1]); if (acc < 60) continue; acc = 0; const [x, y, ox, oy] = run[i], a = Math.atan2(oy, ox); spots.push([x, y, a], [x, y, a + Math.PI]); } }
@@ -1943,7 +1960,7 @@ const lampGlowMat = new THREE.MeshBasicMaterial({ map: glowTex, transparent: tru
   spots.forEach(([x, y, a, z = 0], i) => { q.setFromEuler(e.set(0, -a, 0)); m.compose(new THREE.Vector3(x, H(x, y) + z, y), q, one); for (const im of [pole, arm, head, glow]) im.setMatrixAt(i, m); });
   for (const im of [pole, arm, head, glow]) { im.frustumCulled = false; scene.add(im); }
   pole.castShadow = true; glow.visible = false; scene.userData.lampGlow = glow;
-}
+})();
 
 // ---------- power pylons and lines beside the highways (one line, on the verge of the eastbound carriageway) ----------
 {
@@ -2032,13 +2049,13 @@ const LANDMARK = { water: null, arch: null, base: null };
 }
 
 // ---------- marker posts on rural verges (white with a red reflector) ----------
-{ const spots = []; for (const w of roads) if (w.t !== 'R') { const pts = w.p; let acc = 0; for (let i = 1; i < pts.length; i++) { const [ax, ay] = pts[i - 1], [bx, by] = pts[i], len = Math.hypot(bx - ax, by - ay); if (len < .1) continue; const ux = (bx - ax) / len, uy = (by - ay) / len; for (let s = 50 - acc; s < len; s += 50) for (const side of isTrunk(w) ? [-1] : [-1, 1]) { const off = (w.rw || RW[w.t]) / 2 + .9, x = ax + ux * s - uy * off * side, y = ay + uy * s + ux * off * side; if (!(w.r3 && R3.raised(w, ax + ux * s, ay + uy * s)) && !townAt(x, y) && clearSpot(x, y, .6, 1)) spots.push([x, y, Math.atan2(uy, ux)]); } acc = (acc + len) % 50; } }
+(() => { const spots = []; for (const w of roads) if (w.t !== 'R') { const pts = w.p; let acc = 0; for (let i = 1; i < pts.length; i++) { const [ax, ay] = pts[i - 1], [bx, by] = pts[i], len = Math.hypot(bx - ax, by - ay); if (len < .1) continue; const ux = (bx - ax) / len, uy = (by - ay) / len; for (let s = 50 - acc; s < len; s += 50) for (const side of isTrunk(w) ? [-1] : [-1, 1]) { const off = (w.rw || RW[w.t]) / 2 + .9, x = ax + ux * s - uy * off * side, y = ay + uy * s + ux * off * side; if (!(w.r3 && R3.raised(w, ax + ux * s, ay + uy * s)) && !townAt(x, y) && clearSpot(x, y, .6, 1)) spots.push([x, y, Math.atan2(uy, ux)]); } acc = (acc + len) % 50; } }
   const g = mergeGeos([[new THREE.BoxGeometry(.12, 1, .12), M4(0, .5, 0), L(0xf2f2ee)], [new THREE.BoxGeometry(.13, .16, .13), M4(0, .82, 0), L(0xd0202a)]]);
   const im = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .6 }), spots.length), m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), one = new THREE.Vector3(1, 1, 1);
-  spots.forEach(([x, y, a], i) => { q.setFromEuler(e.set(0, -a, 0)); m.compose(new THREE.Vector3(x, H(x, y), y), q, one); im.setMatrixAt(i, m); }); im.frustumCulled = false; scene.add(im); }
+  spots.forEach(([x, y, a], i) => { q.setFromEuler(e.set(0, -a, 0)); m.compose(new THREE.Vector3(x, H(x, y), y), q, one); im.setMatrixAt(i, m); }); im.frustumCulled = false; scene.add(im); })();
 
 // ---------- guardrails along the highways ----------
-{
+(() => {
   const steel = new THREE.MeshStandardMaterial({ color: L(0xb9bec3), metalness: .75, roughness: .38, envMapIntensity: 1, side: THREE.DoubleSide });
   const P = [], I = [], posts = [], okp = [];
   // a rail stops where another road crosses or joins: side roads keep a gap, slip roads and other carriageways must not be crossed
@@ -2053,9 +2070,9 @@ const LANDMARK = { water: null, arch: null, base: null };
   }
   if (P.length) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals(); const m = new THREE.Mesh(g, steel); m.castShadow = true; scene.add(m);
     const pg = new THREE.BoxGeometry(.12, .85, .12); pg.translate(0, .42, 0); const im = new THREE.InstancedMesh(pg, steel, posts.length), mm = new THREE.Matrix4(); posts.forEach(([x, y], i) => { mm.makeTranslation(x, H(x, y), y); im.setMatrixAt(i, mm); }); im.frustumCulled = false; im.castShadow = true; scene.add(im); }
-}
+})();
 // ---------- road signs and billboards (invented designs) ----------
-{
+(() => {
   const signTex = (lines, bg, fg, w = 512, h = 256) => { const t = new THREE.CanvasTexture(cnv(w, h, (g) => { g.fillStyle = bg; g.fillRect(0, 0, w, h); g.strokeStyle = fg; g.lineWidth = 8; g.strokeRect(10, 10, w - 20, h - 20); g.fillStyle = fg; g.textBaseline = 'middle'; lines.forEach((l, i) => { g.font = '700 ' + l[1] + 'px "Barlow Semi Condensed",Arial,sans-serif'; g.textAlign = l[2] || 'left'; g.fillText(l[0], l[2] === 'center' ? w / 2 : 36, h * (i + 1) / (lines.length + 1)); }); })); t.encoding = THREE.sRGBEncoding; t.anisotropy = ANISO; return t; };
   const post = new THREE.MeshStandardMaterial({ color: L(0x8d9297), metalness: .6, roughness: .5 });
   const board = (x, y, a, w, h, ht, tex) => { const g = new THREE.Group(); g.position.set(x, H(x, y), y); g.rotation.y = -a; const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: tex, roughness: .55, envMapIntensity: .6 })); p.position.y = ht + h / 2; g.add(p); const back = new THREE.Mesh(new THREE.PlaneGeometry(w, h), post); back.rotation.y = Math.PI; back.position.set(0, ht + h / 2, -.06); g.add(back); for (const s of [-1, 1]) { const c = new THREE.Mesh(new THREE.CylinderGeometry(.09, .09, ht + h * .6, 8), post); c.position.set(s * w * .32, (ht + h * .6) / 2, -.1); c.castShadow = true; g.add(c); } p.castShadow = true; scene.add(g); };
@@ -2067,7 +2084,7 @@ const LANDMARK = { water: null, arch: null, base: null };
   const signC = new Map(), signFor = (x, east) => { const key = east ? (x < 0 ? 'e0' : x < 12000 ? 'e1' : x < 34000 ? 'e2' : 'e3') : (x > 42000 ? 'w3' : x > 16000 ? 'w2' : x > 3000 ? 'w1' : 'w0'); if (!signC.has(key)) { const L2 = { e0: ['Seria', 'Lumut  ·  Tutong'], e1: ['Lumut', 'Tutong  ·  Bandar Seri Begawan'], e2: ['Tutong', 'Jerudong  ·  Bandar Seri Begawan'], e3: ['Jerudong', 'Bandar Seri Begawan'], w3: ['Tutong', 'Lumut  ·  Seria'], w2: ['Lumut', 'Seria  ·  Kuala Belait'], w1: ['Seria', 'Kuala Belait'], w0: ['Kuala Belait', 'Pekan Belait'] }[key]; signC.set(key, signTex([[L2[0], 66], [L2[1], 40]], G, Wt)); } return signC.get(key); };
   const speedTex = new THREE.CanvasTexture(cnv(256, 320, g => { g.fillStyle = '#1f4fa0'; g.fillRect(0, 0, 256, 320); g.strokeStyle = '#fff'; g.lineWidth = 8; g.strokeRect(8, 8, 240, 304); g.fillStyle = '#fff'; g.beginPath(); g.arc(128, 150, 92, 0, 7); g.fill(); g.strokeStyle = '#d0202a'; g.lineWidth = 20; g.beginPath(); g.arc(128, 150, 82, 0, 7); g.stroke(); g.fillStyle = '#111'; g.font = '800 82px "Barlow Semi Condensed",Arial,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('100', 128, 154); g.fillStyle = '#fff'; g.font = '700 34px "Barlow Semi Condensed",Arial,sans-serif'; g.fillText('km/j', 128, 280); })); speedTex.encoding = THREE.sRGBEncoding;
   let k = 0; for (const w of roads) if (isTrunk(w) || (w.t === 'P' && plenL(w.p) > 800)) { const len = plenL(w.p), hw = isTrunk(w); for (let s = 320; s < len - 100; s += 1100) { const p = along(w, s, -1, RW.P / 2 + 3); if (!hw && p && clearSpot(p.x, p.y, 1, 3)) board(p.x, p.y, p.a - Math.PI / 2, 4.2, 2.1, 2.2, signFor(p.x, Math.cos(p.a) > 0)); const v = hw && along(w, s + 260, -1, RW.P / 2 + 2.2); if (v && clearSpot(v.x, v.y, .8, 2)) board(v.x, v.y, v.a - Math.PI / 2, 1.1, 1.38, 1.6, speedTex); const q = along(w, s + 520, -1, RW.P / 2 + 14); if (q && clearSpot(q.x, q.y, 6, 6)) board(q.x, q.y, q.a - Math.PI / 2, 9, 3, 5.5, ads[k % 3]); k++; } }
-}
+})();
 // ---------- forested hills on the inland horizon ----------
 let hillsMesh = null;
 const hillsTex = texOf(cnv(512, 256, (g, w) => { g.fillStyle = '#2c4a24'; g.fillRect(0, 0, 512, 256); seed = 9191; for (let i = 0; i < 2600; i++) { const x = rnd() * 512, y = rnd() * 256, r = 3 + rnd() * 9, l = rnd(); const gr = g.createRadialGradient(x - r * .3, y - r * .4, r * .1, x, y, r); gr.addColorStop(0, `rgb(${80 + l * 50},${120 + l * 50},${55 + l * 30})`); gr.addColorStop(.7, `rgb(${40 + l * 25},${72 + l * 30},${32 + l * 18})`); gr.addColorStop(1, 'rgba(20,40,18,0)'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); for (const dx of [-512, 512]) if (x + dx > -r && x + dx < 512 + r) { g.beginPath(); g.arc(x + dx, y, r, 0, 7); g.fill(); } } }));
@@ -2118,9 +2135,9 @@ const clouds = new THREE.Group(); scene.add(clouds);
 const worldChunks = []; let chunkT = 0;
 // a smaller store for numbers that stay between lo and 1 (normals, colours): 16 bits each and not 32. Finer than a screen can show. null = keep them as they are
 const small16 = (nm, arr) => { if (!(arr instanceof Float32Array) || (nm !== 'normal' && nm !== 'color')) return null; const lo = nm === 'normal' ? -1.0001 : 0; for (let i = 0; i < arr.length; i++) if (!(arr[i] >= lo && arr[i] <= 1.0001)) return null; return nm === 'normal' ? [Int16Array, 32767] : [Uint16Array, 65535]; };
-{
+(() => {
   const CS = 1000, skip = new Set([ground, grass, sea, surf, hillsMesh]); for (const t of terrTiles) { skip.add(t.m); worldChunks.push({ x: t.x, y: t.y, m: t.m, src: { visible: true }, make: t.make }); } for (const ch of bldChunks) for (const im of ch.ims) skip.add(im);
-  const cell = (x, z) => Math.floor(x / CS) + ',' + Math.floor(z / CS), cc = k => { const [i, j] = k.split(',').map(Number); return [(i + .5) * CS, (j + .5) * CS]; };
+  const cell = (x, z) => (Math.floor(x / CS) + 1000) * 10000 + Math.floor(z / CS) + 1000, cc = k => { const j = k % 10000; return [((k - j) / 10000 - 1000 + .5) * CS, (j - 1000 + .5) * CS]; };
   const keep = (src, m, x, y) => { m.castShadow = src.castShadow; m.receiveShadow = src.receiveShadow; m.renderOrder = src.renderOrder; if (src.customDepthMaterial) m.customDepthMaterial = src.customDepthMaterial; m.frustumCulled = src.isInstancedMesh ? false : true; m.matrixAutoUpdate = src.matrixAutoUpdate; m.position.copy(src.position); m.quaternion.copy(src.quaternion); m.scale.copy(src.scale); scene.add(m); worldChunks.push({ x, y, m, src }); };
   for (const o of scene.children.slice()) {
     if (skip.has(o) || !o.geometry) continue;
@@ -2129,18 +2146,20 @@ const small16 = (nm, arr) => { if (!(arr instanceof Float32Array) || (nm !== 'no
       if (groups.size < 2) continue;
       const inst = Object.entries(o.geometry.attributes).filter(([, a]) => a.isInstancedBufferAttribute);
       for (const [k, ids] of groups) { let geo = o.geometry; if (inst.length) { geo = new THREE.BufferGeometry(); for (const [n, a] of Object.entries(o.geometry.attributes)) if (!a.isInstancedBufferAttribute) geo.setAttribute(n, a); geo.setIndex(o.geometry.index); for (const [n, a] of inst) { const it = a.itemSize, d = new Float32Array(ids.length * it); ids.forEach((id, j) => { for (let c = 0; c < it; c++) d[j * it + c] = a.array[id * it + c]; }); geo.setAttribute(n, new THREE.InstancedBufferAttribute(d, it)); } }
-        const m = new THREE.InstancedMesh(geo, o.material, ids.length); ids.forEach((id, j) => { for (let c = 0; c < 16; c++) m.instanceMatrix.array[j * 16 + c] = arr[id * 16 + c]; }); const [x, y] = cc(k); keep(o, m, x, y); }
+        const m = new THREE.InstancedMesh(geo, o.material, ids.length); const A = m.instanceMatrix.array; for (let j = 0; j < ids.length; j++) { const o = ids[j] * 16, p = j * 16; for (let c = 0; c < 16; c++) A[p + c] = arr[o + c]; } const [x, y] = cc(k); keep(o, m, x, y); }
       scene.remove(o); o.instanceMatrix = new THREE.InstancedBufferAttribute(new Float32Array(0), 16); o.count = 0; if (inst.length) o.geometry = NOGEO; continue; // the pieces hold everything now: let the whole one go
     }
     const g = o.geometry, P = g.attributes.position;
-    if (!o.isMesh || o.isInstancedMesh || !g.index || P.count < 8000 || o.children.length) continue;
-    const idx = g.index.array, groups = new Map(); for (let t = 0; t < idx.length; t += 3) { const a = idx[t], b = idx[t + 1], c = idx[t + 2], k = cell((P.getX(a) + P.getX(b) + P.getX(c)) / 3 + o.position.x, (P.getZ(a) + P.getZ(b) + P.getZ(c)) / 3 + o.position.z); let q = groups.get(k); if (!q) groups.set(k, q = []); q.push(a, b, c); }
+    if (!o.isMesh || o.isInstancedMesh || !g.index || P.count < 8000 || o.children.length || P.isInterleavedBufferAttribute) continue;
+    const idx = g.index.array, pa = P.array, groups = new Map(); let lk = -1, lq = null; for (let t = 0; t < idx.length; t += 3) { const a = idx[t], b = idx[t + 1], c = idx[t + 2], k = cell((pa[a * 3] + pa[b * 3] + pa[c * 3]) / 3 + o.position.x, (pa[a * 3 + 2] + pa[b * 3 + 2] + pa[c * 3 + 2]) / 3 + o.position.z); if (k !== lk) { lk = k; lq = groups.get(k); if (!lq) groups.set(k, lq = []); } lq.push(a, b, c); }
     if (groups.size < 2) continue;
     const names = Object.keys(g.attributes), sm = Object.fromEntries(names.map(nm => [nm, small16(nm, g.attributes[nm].array)]));
-    for (const [k, tri] of groups) { const map = new Map(), ni = new Uint32Array(tri.length); let n = 0; for (let t = 0; t < tri.length; t++) { let v = map.get(tri[t]); if (v === undefined) { v = n++; map.set(tri[t], v); } ni[t] = v; } const geo = new THREE.BufferGeometry(); for (const nm of names) { const a = g.attributes[nm], it = a.itemSize, q = sm[nm], d = new (q ? q[0] : a.array.constructor)(n * it), f = q ? q[1] : 1; for (const [ov, nv] of map) for (let c = 0; c < it; c++) d[nv * it + c] = q ? Math.round(Math.max(-1, Math.min(1, a.array[ov * it + c])) * f) : a.array[ov * it + c]; geo.setAttribute(nm, new THREE.BufferAttribute(d, it, q ? true : a.normalized)); } geo.setIndex(new THREE.BufferAttribute(n < 65536 ? new Uint16Array(ni) : ni, 1)); geo.computeBoundingSphere(); const m = new THREE.Mesh(geo, o.material); const [x, y] = cc(k); keep(o, m, x, y); }
+    const newAt = new Int32Array(P.count).fill(-1), oldAt = new Int32Array(P.count); // where each corner went in the piece being made, and where each of its corners came from
+    for (const [k, tri] of groups) { const ni = new Uint32Array(tri.length); let n = 0; for (let t = 0; t < tri.length; t++) { const v0 = tri[t]; let v = newAt[v0]; if (v < 0) { v = newAt[v0] = n; oldAt[n++] = v0; } ni[t] = v; } for (let v = 0; v < n; v++) newAt[oldAt[v]] = -1; const geo = new THREE.BufferGeometry();
+      for (const nm of names) { const a = g.attributes[nm], src = a.array, it = a.itemSize, q = sm[nm], d = new (q ? q[0] : src.constructor)(n * it); if (q) { const f = q[1]; for (let v = 0, w = 0; v < n; v++) for (let c = 0, u = oldAt[v] * it; c < it; c++) { const e = src[u + c]; d[w++] = Math.round((e < -1 ? -1 : e > 1 ? 1 : e) * f); } } else for (let v = 0, w = 0; v < n; v++) for (let c = 0, u = oldAt[v] * it; c < it; c++) d[w++] = src[u + c]; geo.setAttribute(nm, new THREE.BufferAttribute(d, it, q ? true : a.normalized)); } geo.setIndex(new THREE.BufferAttribute(n < 65536 ? new Uint16Array(ni) : ni, 1)); geo.computeBoundingSphere(); const m = new THREE.Mesh(geo, o.material); const [x, y] = cc(k); keep(o, m, x, y); }
     scene.remove(o); g.dispose(); o.geometry = NOGEO; // the pieces hold everything now: let the whole one go
   }
-}
+})();
 const chunkVis = (force) => { const far = Math.max(1500, fog.far) + 760; let early = 2; /* ground tiles just out of sight are drawn up two at a time, so there is no hiccup when they come into view */ for (const c of worldChunks) { const v = c.src.visible && Math.abs(c.x - S.x) < far && Math.abs(c.y - S.y) < far; if (c.make) { const none = c.m.geometry === NOGEO; if (none && (v || (early > 0 && Math.abs(c.x - S.x) < far + 1200 && Math.abs(c.y - S.y) < far + 1200))) { if (!v) early--; c.m.geometry = c.make(); } else if (!v && !none && (Math.abs(c.x - S.x) > far + 3000 || Math.abs(c.y - S.y) > far + 3000)) { c.m.geometry.dispose(); c.m.geometry = NOGEO; } } if (c.m.visible !== v) c.m.visible = v; } };
 
 $('lfill').style.width = '85%'; $('load').textContent = 'Preparing the cars…'; await new Promise(r => setTimeout(r, 0));
@@ -2360,7 +2379,7 @@ const posOn = (r, s, out) => { s = clamp(s, 0, r.len); let lo = 0, hi = r.cum.le
 // Jawi spellings are copied from photos of the real highway signs (Lebuhraya Telisai Lumut, Lumut Belait, Tungku-Jerudong)
 // and from Wikipedia and Wikidata (Kuala Belait, Seria, Tutong, Muara, Bandar Seri Begawan)
 const SIGNS = { mats: [], list: [], tex: [] };
-{
+(() => {
   const JAWI = { 'Lebuhraya': 'لبوهراي', 'Kuala Belait': 'کوالا بلاءيت', 'Belait': 'بلاءيت', 'Seria': 'سريا', 'Lumut': 'لوموت', 'Telisai': 'تليساي', 'Tutong': 'توتوڠ', 'Muara': 'موارا', 'Tungku': 'توڠكو', 'Jerudong': 'جرودوڠ', 'Bandar Seri Begawan': 'باندر سري بݢاون' };
   const jawiOf = name => { if (JAWI[name]) return JAWI[name]; const w = name.split(' '), out = []; for (let i = 0; i < w.length; i++) { const two = w[i] + ' ' + (w[i + 1] || ''); if (JAWI[two]) { out.push(JAWI[two]); i++; } else if (JAWI[w[i]]) out.push(JAWI[w[i]]); else return null; } return out.join(' '); };
   const JF = '"Noto Naskh Arabic","Noto Sans Arabic","Amiri","Geeza Pro","Tahoma",serif', RF = '"Barlow Semi Condensed",sans-serif';
@@ -2433,7 +2452,7 @@ const SIGNS = { mats: [], list: [], tex: [] };
   SIGNS.n = atl.reduce((s, a) => s + a.n, 0);
   // the Jawi font arrives after the signs are drawn: draw them again once it has loaded
   if (document.fonts && document.fonts.load) Promise.all(['700 40px "Noto Naskh Arabic"', '700 40px "Barlow Semi Condensed"', '600 40px "Barlow Semi Condensed"'].map(f => document.fonts.load(f, 'لبوهراي Aa'))).then(() => { for (const [a, t] of SIGNS.tex) { a.draws.forEach(d => d()); t.needsUpdate = true; } }).catch(() => {});
-}
+})();
 
 if (R3) { R3.hand(routes); routes.push(...R3.lines()); }
 const traffic = [];
@@ -2521,7 +2540,7 @@ function updateTraffic(dt) {
 const POI = (window.BEJ_POI || '').trim().split('\n').filter(Boolean).map(l => { const r = l.split('|'), [x, y] = r[2].split(',').map(Number); return { k: r[0], name: r[1], x, y }; }); if (BEACH) POI.push(...BEACH.poi(POI));
 // ---------- Bandar's two great mosques, own models after photos: Omar 'Ali Saifuddien (white hall, one big gold dome, tall minaret, lagoon)
 // and Jame' Asr Hassanil Bolkiah (gold domes over a square hall, four minarets with gold caps) ----------
-{ const white = new THREE.MeshStandardMaterial({ color: L(0xf5f3ec), roughness: .55 }), gold = new THREE.MeshStandardMaterial({ color: L(0xe0b030), roughness: .3, metalness: .75 }),
+(() => { const white = new THREE.MeshStandardMaterial({ color: L(0xf5f3ec), roughness: .55 }), gold = new THREE.MeshStandardMaterial({ color: L(0xe0b030), roughness: .3, metalness: .75 }),
     blue = new THREE.MeshStandardMaterial({ color: L(0x2f5d8a), roughness: .5 }), dark = new THREE.MeshStandardMaterial({ color: L(0x2a2f36), roughness: .6 }), water = new THREE.MeshStandardMaterial({ color: L(0x3d7f8f), roughness: .08, metalness: .25 });
   const box = (g, w, h, d, x, y, z, m) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y + h / 2, z); g.add(o); return o; };
   const M2c = new Map(), M2 = c => { let mm = M2c.get(c); if (!mm) { mm = new THREE.MeshStandardMaterial({ color: L(c), roughness: .7 }); M2c.set(c, mm); } return mm; };
@@ -2634,8 +2653,8 @@ const POI = (window.BEJ_POI || '').trim().split('\n').filter(Boolean).map(l => {
       for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2 + Math.PI / 8, rr = Q * .3; cyl(g, 3.2, 3, Math.cos(a) * rr, 14.5, Math.sin(a) * rr, white, 12); onion(g, 3.4, Math.cos(a) * rr, 17.5, Math.sin(a) * rr); }
       for (const sx of [-1, 1]) for (const sz of [-1, 1]) { onion(g, 2.6, sx * (HW / 2 - 3) * .6, 14.5, sz * (HD / 2 - 3)); onion(g, 2.6, sx * (HW / 2 - 3), 14.5, sz * (HD / 2 - 3) * .6); minaret(g, sx * (HW / 2 + 3), sz * (HD / 2 + 3), 46, 2); } }
     g.position.set(m.x, H(m.x, m.y) - .2, m.y); g.rotation.y = m.face !== undefined ? m.face : -along; g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); scene.add(g); }
-  window.BEJ_BIGM = BIGM.map(m => m.k + '@' + Math.round(m.x) + ',' + Math.round(m.y)); }
-if (NEARB && NEARB.park) NEARB.park.draw({ THREE, scene, H, L, waterLook, texOf, cnv, chunks: bldChunks, poleGrid, lampHead: lampHeadMat, glowMat: lampGlowMat });
+  window.BEJ_BIGM = BIGM.map(m => m.k + '@' + Math.round(m.x) + ',' + Math.round(m.y)); })();
+(() => { if (NEARB && NEARB.park) NEARB.park.draw({ THREE, scene, H, L, waterLook, texOf, cnv, chunks: bldChunks, poleGrid, lampHead: lampHeadMat, glowMat: lampGlowMat }); })();
 // ---------- the Ferris wheel inside Jerudong Park Playground: a white wheel on A-frame legs, seen from the highway (own model; place from OpenStreetMap and a street photo) ----------
 if (PK.ok('jerudong')) { const wh = NEARB && NEARB.wheel, R = wh ? 12.5 : 15, [wx0, wy0] = wh || [57590, -36655]; let wx = wx0, wy = wy0; // wh: its place read from two street photos and the satellite picture, with the new Jerudong buildings on
   const ok = (x, y) => ![...segs.near(x, y, 2)].some(sg => segDist(sg, x, y).d < sg.w / 2 + 12) && !nearBuilding(x, y, 6) && !onWater(x, y);
@@ -2675,17 +2694,17 @@ if (PK.ok('jerudong')) { const wh = NEARB && NEARB.wheel, R = wh ? 12.5 : 15, [w
     for (const [w, h, d, m, x, y] of [[4.5, 1.6, 1.6, black, 0, 1.3], [1.6, 2.4, 1.8, black, -2.6, 1.7], [6.6, .3, 1.9, red, -.4, .45], [.5, .9, .5, black, 1.8, 2.5]]) { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, 0); o.castShadow = true; loco.add(o); }
     for (const x of [-2.6, -.8, 1, 2.2]) for (const z of [-.95, .95]) { const wh = new THREE.Mesh(new THREE.CylinderGeometry(.55, .55, .2, 14), red); wh.rotation.x = Math.PI / 2; wh.position.set(x, .5, z); loco.add(wh); } } }
 // mosques get a minaret beside the dome (white shaft, gold cap)
-{ const ms = POI.filter(p => p.k === 'mosque' && !BIGM.some(b => b.k !== 'supa' && Math.hypot(b.x - p.x, b.y - p.y) < 120) && !(NEARB && NEARB.town && Math.hypot(p.x - 68984, p.y + 31450) < 60) && !(NEARB && NEARB.towns && NEARB.towns.minaret(p.x, p.y))); if (ms.length) { const g = new THREE.CylinderGeometry(.9, 1.1, 22, 10); g.translate(0, 11, 0); const cap = new THREE.ConeGeometry(1.3, 3.4, 10); cap.translate(0, 23.7, 0);
+(() => { const ms = POI.filter(p => p.k === 'mosque' && !BIGM.some(b => b.k !== 'supa' && Math.hypot(b.x - p.x, b.y - p.y) < 120) && !(NEARB && NEARB.town && Math.hypot(p.x - 68984, p.y + 31450) < 60) && !(NEARB && NEARB.towns && NEARB.towns.minaret(p.x, p.y))); if (ms.length) { const g = new THREE.CylinderGeometry(.9, 1.1, 22, 10); g.translate(0, 11, 0); const cap = new THREE.ConeGeometry(1.3, 3.4, 10); cap.translate(0, 23.7, 0);
     const im = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ color: L(0xf4f1ea), roughness: .7 }), ms.length), ic = new THREE.InstancedMesh(cap, new THREE.MeshStandardMaterial({ color: L(0xd9a92e), metalness: .85, roughness: .3 }), ms.length), mm = new THREE.Matrix4();
     // a mosque of data-public.js: the minaret stands just outside a corner of its block, not through the dome
     const PQ = PUBLIC_ON && window.BEJ_PUBLIC ? window.BEJ_PUBLIC.split(' ').filter(q => /,m\d*$/.test(q)).map(q => q.split(',').map(parseFloat)) : [], PM = PQ.length ? boxes.filter(b => PQ.some(q => Math.hypot(q[0] - b.x, q[1] - b.y) < 4)) : [], at0 = [[9, 0], [-9, 0], [0, 9], [0, -9], [12, 12]];
     const atOf = p => { const b = PM.find(b => { const u = p.x - b.x, v = p.y - b.y; return Math.abs(u * b.c + v * b.s) < b.hw && Math.abs(-u * b.s + v * b.c) < b.hd; }); return b ? [[1, 1], [1, -1], [-1, 1], [-1, -1]].map(([i, j]) => { const u = i * (b.hw + 3), v = j * (b.hd + 3); return [b.x + u * b.c - v * b.s - p.x, b.y + u * b.s + v * b.c - p.y]; }).concat(at0) : at0; };
     ms.forEach((p, i) => { let x = p.x + 9, y = p.y; for (const [dx, dy] of atOf(p)) { const ok = ![...segs.near(p.x + dx, p.y + dy, 1)].some(sg => segDist(sg, p.x + dx, p.y + dy).d < sg.w / 2 + 2); if (ok) { x = p.x + dx; y = p.y + dy; break; } }
-      mm.makeTranslation(x, H(x, y) - .2, y); im.setMatrixAt(i, mm); ic.setMatrixAt(i, mm); }); for (const o of [im, ic]) { o.castShadow = true; o.frustumCulled = false; scene.add(o); } } }
+      mm.makeTranslation(x, H(x, y) - .2, y); im.setMatrixAt(i, mm); ic.setMatrixAt(i, mm); }); for (const o of [im, ic]) { o.castShadow = true; o.frustumCulled = false; scene.add(o); } } })();
 // a name board at the roadside for each named place near a road: brown for sights and parks, green for mosques, blue for the rest.
 // Boards are drawn only near the car, so a long map stays light on phones.
 const NB = [];
-{ const COLB = { sight: '#6b3d1f', park: '#6b3d1f', mosque: '#14633a', school: '#14457a', hospital: '#14457a', public: '#14457a', market: '#14457a', mall: '#14457a', fuel: '#14457a', bus: '#14457a', bank: '#14457a', worship: '#14457a', tower: '#14457a' };
+(() => { const COLB = { sight: '#6b3d1f', park: '#6b3d1f', mosque: '#14633a', school: '#14457a', hospital: '#14457a', public: '#14457a', market: '#14457a', mall: '#14457a', fuel: '#14457a', bus: '#14457a', bank: '#14457a', worship: '#14457a', tower: '#14457a' };
   const seen = [];
   for (const p of POI) { if (!COLB[p.k] || p.name.length > 46) continue; const r = nearest(segs, p.x, p.y, 2); if (!r || r.d > 80 || r.s.trunk) continue;
     if (seen.some(q => Math.hypot(q[0] - p.x, q[1] - p.y) < 60)) continue; seen.push([p.x, p.y]);
@@ -2693,7 +2712,7 @@ const NB = [];
     if ([...segs.near(x, y, 1)].some(sg => segDist(sg, x, y).d < sg.w / 2 + 1.2) || nearBuilding(x, y, .5)) continue;
     NB.push({ x, y, a: Math.atan2(r.s.by - r.s.ay, r.s.bx - r.s.ax), name: p.name, col: COLB[p.k], g: null }); }
   if (CAMPS) CAMPS.boards(NB);
-  window.BEJ_NB = NB.length; }
+  window.BEJ_NB = NB.length; })();
 const nbPost = new THREE.BoxGeometry(.12, 2.6, .12), nbBoard = new THREE.BoxGeometry(3.6, .9, .1), nbPostM = new THREE.MeshStandardMaterial({ color: L(0x8c9196), metalness: .5, roughness: .5 });
 let nbT = 0;
 function updateBoards(dt) { nbT -= dt; if (nbT > 0 || !NB.length) return; nbT = .7; const cx = camera.position.x, cy = camera.position.z;
@@ -2708,7 +2727,7 @@ function updateBoards(dt) { nbT -= dt; if (nbT > 0 || !NB.length) return; nbT = 
 // ---------- traffic lights: every junction the map marks with signals gets lights on poles at its corners,
 // a two-way cycle (one road green while the crossing road waits), and cars and auto drive stop at the line on red
 const JCT = [], jGrid = new Grid(120);
-{ for (const [x, y] of SIGN0) { let j = JCT.find(o => Math.hypot(o.x - x, o.y - y) < 45); if (!j) JCT.push(j = { x, y, n: 0 }); j.x = (j.x * j.n + x) / (j.n + 1); j.y = (j.y * j.n + y) / (j.n + 1); j.n++; }
+(() => { for (const [x, y] of SIGN0) { let j = JCT.find(o => Math.hypot(o.x - x, o.y - y) < 45); if (!j) JCT.push(j = { x, y, n: 0 }); j.x = (j.x * j.n + x) / (j.n + 1); j.y = (j.y * j.n + y) / (j.n + 1); j.n++; }
   const lampG = new THREE.SphereGeometry(.16, 10, 8), headG = new THREE.BoxGeometry(.42, 1.25, .32), poleG = new THREE.CylinderGeometry(.09, .11, 5.4, 8), armG = new THREE.BoxGeometry(.08, .08, 1);
   const poleM = new THREE.MeshStandardMaterial({ color: L(0x3a3d40), roughness: .6, metalness: .5 }), headM = new THREE.MeshStandardMaterial({ color: L(0x151515), roughness: .5 });
   const COL = [0xff2a1a, 0xffb000, 0x22ff66];
@@ -2730,7 +2749,7 @@ const JCT = [], jGrid = new Grid(120);
       const head = new THREE.Group(); head.position.set(px - j.x, gy + 4.6, py - j.y); head.rotation.y = Math.atan2(-Math.cos(a), -Math.sin(a)); g.add(head);
       const hb = new THREE.Mesh(headG, headM); head.add(hb); [0, 1, 2].forEach(c => { const l = new THREE.Mesh(lampG, j.mats[grp][c]); l.position.set(0, .38 - c * .38, .17); head.add(l); }); });
     jGrid.add(j, j.x, j.y, j.x, j.y); });
-  window.BEJ_JCT = JCT.filter(j => !j.dead).length; }
+  window.BEJ_JCT = JCT.filter(j => !j.dead).length; })();
 // light for a junction and a heading: 'g', 'y' or 'r'. Each road gets 18 s green, 3 s amber, then 2 s all red.
 const sigT0 = performance.now() / 1000;
 function sigLight(j, h, t) { const a = ((h % Math.PI) + Math.PI) % Math.PI, d = Math.abs(a - j.axA) % Math.PI, grp = j.two && Math.min(d, Math.PI - d) > Math.PI / 4 ? 1 : 0;
@@ -2957,7 +2976,7 @@ async function findOpen() {
   catch (e) { toast('The place list did not load. Check your signal and try again.', 4); } finally { findBusy = false; } }
 for (const id of ['bFind', 'qFind', 'frontFind']) $(id).onclick = findOpen;
 const BOARD = {}; // where the red name board stands, for the stores that have a set place for it
-{ const wallM = new THREE.MeshStandardMaterial({ color: L(0x5c5f63), roughness: .8 }), redM = new THREE.MeshStandardMaterial({ color: L(0xb0141c), roughness: .55 }), yelM = new THREE.MeshStandardMaterial({ color: L(0xf2b51d), roughness: .5 }),
+(() => { const wallM = new THREE.MeshStandardMaterial({ color: L(0x5c5f63), roughness: .8 }), redM = new THREE.MeshStandardMaterial({ color: L(0xb0141c), roughness: .55 }), yelM = new THREE.MeshStandardMaterial({ color: L(0xf2b51d), roughness: .5 }),
     glassM = new THREE.MeshStandardMaterial({ color: L(0x24323d), roughness: .08, metalness: .6, envMapIntensity: 1.2 }), roofM = new THREE.MeshStandardMaterial({ color: L(0x8a8d90), roughness: .9 }), laneM = new THREE.MeshStandardMaterial({ color: L(0x3d3f42), roughness: .95 });
   // each restaurant is built to match the photos you sent: its own shape, colours, name signs (English and Jawi) and windows.
   // The red panels are kept plain: no logos are copied.
@@ -3185,7 +3204,7 @@ const BOARD = {}; // where the red name board stands, for the stores that have a
     // where its red name board stands: beside the front, clear of the walls and lanes (the other stores keep theirs at the map point)
     if (/Seria/.test(k)) BOARD[k] = [-W / 2 - (/Lambak/.test(k) ? 5 : 7), F + 4];
     const ry = (x, z, t) => [x * Math.cos(t) + z * Math.sin(t), -x * Math.sin(t) + z * Math.cos(t)], toW = (x, z) => { const [a1, b1] = ry(x, z, f.rotation.y), [a2, b2] = ry(a1, b1, -b.a); return { x: b.x + a2, z: b.y + b2 }; }, wp = toW(sp[0], sp[1]), wb = toW(sp[0], 0); if (BOARD[k]) { const q = toW(...BOARD[k]); BOARD[k] = { x: q.x, y: q.z, a: f.rotation.y - b.a }; }
-    const key = (MCD.find(m => m[1] === k) || [])[0]; if (key && PLACES[key]) { PLACES[key].park = { x: wp.x, y: wp.z, h: Math.atan2(wb.z - wp.z, wb.x - wp.x) }; PLACES[key].x = wp.x; PLACES[key].y = wp.z; } } }  // trips are planned to the road in front of the doors
+    const key = (MCD.find(m => m[1] === k) || [])[0]; if (key && PLACES[key]) { PLACES[key].park = { x: wp.x, y: wp.z, h: Math.atan2(wb.z - wp.z, wb.x - wp.x) }; PLACES[key].x = wp.x; PLACES[key].y = wp.z; } } })();  // trips are planned to the road in front of the doors
 // a tall red sign with the restaurant's name at each one on the map
 { const cv = (txt) => cnv(512, 160, g => { g.fillStyle = '#a3141c'; g.fillRect(0, 0, 512, 160); g.fillStyle = '#7a0f15'; g.fillRect(0, 118, 512, 42); g.fillStyle = '#fff'; g.font = 'bold 54px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText("McDonald's", 256, 58); g.fillStyle = '#fff'; g.font = 'bold 30px system-ui, sans-serif'; g.fillText(txt, 256, 139); });
   const pole = new THREE.MeshStandardMaterial({ color: L(0x9aa0a6), roughness: .5, metalness: .6 });
@@ -4373,10 +4392,10 @@ function drawMapTile(cx, cy) {
 }
 const mctx = $('map').getContext('2d');
 // street names for the map: a label point every 240 m along each named road, with the road's direction there
-const MLAB = []; { const seen = new Map();
+const MLAB = []; (() => { const seen = new Map();
   for (const w of roads) { if (w.ring) continue; const n = roadName(w); if (!n || n === 'Slip road' || n === 'Side road' || n === 'Main road') continue;
     let acc = 120; for (let i = 1; i < w.p.length; i++) { const [ax, ay] = w.p[i - 1], [bx, by] = w.p[i], l = Math.hypot(bx - ax, by - ay); if (!l) continue;
-      while (acc <= l) { const t = acc / l; MLAB.push({ x: ax + (bx - ax) * t, y: ay + (by - ay) * t, a: Math.atan2(by - ay, bx - ax), n, big: w.t === 'P' }); acc += 240; } acc -= l; } } }
+      while (acc <= l) { const t = acc / l; MLAB.push({ x: ax + (bx - ax) * t, y: ay + (by - ay) * t, a: Math.atan2(by - ay, bx - ax), n, big: w.t === 'P' }); acc += 240; } acc -= l; } } })();
 // tap the small map to open a big one with more streets named; tap again to close
 let bigMap = false;
 // on the big map: drag to look around, pinch or scroll to zoom; a tap closes it again
