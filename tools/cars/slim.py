@@ -34,7 +34,8 @@ def tidy(A, I): # only the corners that are used
     u, inv = np.unique(I, return_inverse=True); return {k: a[u] for k, a in A.items()}, inv.reshape(-1, 3)
 DROP = {'stinger96': r'WheelStock|CaliperStock|Carbadges|Numberplates', 'phoenix93': r'^Wheel_', 'muscle': None, 'cruiser53': None, 'lowrider64': None, 'box4x4': r'Material\.015'}
 TURN = {'stinger96': ('x', 1, 4.4), 'phoenix93': ('x', -1, 4.75), 'muscle': ('z', 1, 4.85), 'cruiser53': ('z', 1, 5.6), 'lowrider64': ('z', 1, 5.4), 'box4x4': ('z', 1, 4.85)}
-for car in DROP:
+ONLY = sys.argv[2:] # one or two of the six cars by name, and then the car pack is left alone
+for car in ONLY or DROP:
     j, B = load(f'{SRC}/assets/cars2/{car}.glb'); W = worlds(j); P0 = []; wheels = []
     names = {}; par = {c: i for i, n in enumerate(j['nodes']) for c in n.get('children', [])}
     for i, n in enumerate(j['nodes']):
@@ -87,9 +88,15 @@ for car in DROP:
         if 'metallicRoughnessTexture' in p: r['metallicRoughnessTexture'] = {'index': tex(p['metallicRoughnessTexture']['index'], 'mr')}
         if 'normalTexture' in s and name != 'Body': o['normalTexture'] = {'index': tex(s['normalTexture']['index'], 'n')}
         o['pbrMetallicRoughness'] = r; mats.append(o); return len(mats) - 1
+    def script(o, v): # the name written over the chrome strip on both front wings, and the web address on the number plates
+        for y in range(192, 274):
+            x = 104 - (y - 200) * .175
+            for a, b in ((x + 2.6, x + 16), (608 - x - 16, 608 - x - 2.6)): o[y, int(round(a)):int(round(b))] = v
+        o[662:708, 760:948] = 1.
     def cruiser(im): # panels light, so that they take the paint; names, emblems and the maker's web address gone
-        a = np.asarray(im.convert('L').filter(ImageFilter.MedianFilter(3)), 'f4') / 255; o = np.where((a > .08) & (a < .32), .86 + (a - .13) * .6, np.where(a <= .08, a * .3, .55)); o[int(.835 * a.shape[0]):int(.91 * a.shape[0]), int(.25 * a.shape[1]):int(.34 * a.shape[1])] = .86; o[int(.05 * a.shape[0]):int(.085 * a.shape[0]), int(.27 * a.shape[1]):int(.33 * a.shape[1])] = .86; g = Image.fromarray((np.clip(o, 0, 1) * 255).astype('u1')); return g
-    def chrome(im): im = im.convert('RGB'); d = ImageDraw.Draw(im); d.rectangle([760, 660, 960, 710], fill=(250, 250, 250)); return im
+        a = np.asarray(im.convert('L').filter(ImageFilter.MedianFilter(3)), 'f4') / 255; o = np.where((a > .08) & (a < .32), .86 + (a - .13) * .6, np.where(a <= .08, a * .3, .7)); script(o, .86); o[int(.835 * a.shape[0]):int(.91 * a.shape[0]), int(.25 * a.shape[1]):int(.34 * a.shape[1])] = .86; o[int(.05 * a.shape[0]):int(.085 * a.shape[0]), int(.27 * a.shape[1]):int(.33 * a.shape[1])] = .86; g = Image.fromarray((np.clip(o, 0, 1) * 255).astype('u1')); return g
+    def chrome(im): # the chrome alone: everything else is cut out; its colour spreads a few dots over the edge
+        a = np.asarray(im.convert('L').filter(ImageFilter.MedianFilter(3))).copy(); script(a, 33); a[662:708, 760:948] = 250; h = len(a); a[int(.835 * h):int(.91 * h), int(.25 * h):int(.34 * h)] = 33; a[int(.05 * h):int(.085 * h), int(.27 * h):int(.33 * h)] = 33; c = Image.fromarray(a); m = Image.fromarray(np.clip((a / 255. - .42) * 3 + .5, 0, 1).__mul__(255).astype('u1')); return Image.merge('RGBA', [c.filter(ImageFilter.MaxFilter(9))] * 3 + [m])
     def phoenix(im): # the emblem on both doors and the tail
         im = im.convert('RGB'); W, H = im.size
         for x0, y0, x1, y1 in [(.585, .29, .65, .345), (.585, .905, .65, .965), (.012, .575, .05, .665)]:
@@ -99,15 +106,22 @@ for car in DROP:
     for mn, m, A, I in keep:
         if car == 'cruiser53' and mn == 'Body':
             t = j['images'][j['textures'][j['materials'][m]['pbrMetallicRoughness']['baseColorTexture']['index']]['source']]; v = j['bufferViews'][t['bufferView']]; g = np.asarray(Image.open(io.BytesIO(B[v.get('byteOffset', 0):v.get('byteOffset', 0) + v['byteLength']])).convert('L'), 'f4') / 255
-            g = g.copy(); h_ = len(g); g[int(.835 * h_):int(.91 * h_), int(.25 * h_):int(.34 * h_)] = .13; g[int(.05 * h_):int(.085 * h_), int(.27 * h_):int(.33 * h_)] = .13 # where the emblems were
-            uv = A['TEXCOORD_0'][I]; val = np.stack([g[np.clip(((uv * w[None, :, None]).sum(1)[:, 1] % 1 * 1024).astype(int), 0, 1023), np.clip(((uv * w[None, :, None]).sum(1)[:, 0] % 1 * 1024).astype(int), 0, 1023)] for w in np.array([[1/3, 1/3, 1/3], [.7, .15, .15], [.15, .7, .15], [.15, .15, .7]])]); k = (val > .4).sum(0) >= 2
-            for sel, e, nm in ((~k, 'cruiser', 'Body'), (k, 'chrome', 'Chrome')): a, i2 = tidy(A, I[sel]); prims.append((nm, material(m, e, nm), a, i2))
+            g = g.copy(); h_ = len(g); g[int(.835 * h_):int(.91 * h_), int(.25 * h_):int(.34 * h_)] = .13; g[int(.05 * h_):int(.085 * h_), int(.27 * h_):int(.33 * h_)] = .13; g = np.asarray(Image.fromarray((g * 255).astype('u1')).filter(ImageFilter.MedianFilter(3)), 'f4') / 255; script(g, .13) # where the emblems were
+            # chrome or panel: a triangle that holds both is in both, and the chrome lies a millimetre above the paint with the rest of it cut out by the picture, so its edge is as sharp as the picture
+            bary = np.array([[a, b, 12 - a - b] for a in range(13) for b in range(13 - a)], 'f8') / 12; uv = np.einsum('sc,tcd->tsd', bary, A['TEXCOORD_0'][I]); ch_ = (g[np.clip((uv[..., 1] % 1 * h_).astype(int), 0, h_ - 1), np.clip((uv[..., 0] % 1 * h_).astype(int), 0, h_ - 1)] > .42).mean(1)
+            for sel, e, nm in ((ch_ < .97, 'cruiser', 'Body'), (ch_ > .003, 'chrome', 'Chrome')):
+                a, i2 = tidy(A, I[sel]); print(nm, len(i2), 'triangles')
+                if e == 'chrome': a['POSITION'] = (a['POSITION'] + a['NORMAL'] * .0015).astype('f4')
+                o = material(m, e, nm); prims.append((nm, o, a, i2))
+                if e == 'chrome': mats[o].update(alphaMode='MASK', alphaCutoff=.5)
             continue
         e = 'phoenix' if mn == 'Body_Phoenix93' else None; key = (m, e)
         if key not in cache: cache[key] = material(m, e)
         if 'baseColorTexture' not in j['materials'][m].get('pbrMetallicRoughness', {}): A = {k: v for k, v in A.items() if k != 'TEXCOORD_0'}
         a, i2 = tidy(A, I); prims.append((mn, cache[key], a, i2))
     out = f'{HERE}/assets/cars2/{car}.glb'; write(out, prims, mats, texs, ext); print(car, os.path.getsize(f'{SRC}/assets/cars2/{car}.glb') // 1024, 'KB ->', os.path.getsize(out) // 1024, 'KB', len(prims), 'pieces', ext)
+
+if ONLY: sys.exit()
 
 # ---------- the car pack: its wheels go, with their pictures; cars.json gets each tyre's width ----------
 G = json.load(open(f'{SRC}/assets/cars/scene.gltf')); B = open(f'{SRC}/assets/cars/scene.bin', 'rb').read(); info = json.load(open(f'{SRC}/assets/cars/cars.json')); W = worlds(G); gone = set()
