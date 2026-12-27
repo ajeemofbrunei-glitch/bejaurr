@@ -1,0 +1,43 @@
+{
+ "buildings": {
+  "w509785391": {
+   "own": "muaraCream",
+   "h": 13,
+   "floors": 4,
+   "style": "shop",
+   "note": "the cream four-storey block; Wikimedia Commons, looked at only: Pekan Muara 20.05.2018 (with the camera's position), Muara Town in 2024 01 and 03"
+  },
+  "w509785395": {
+   "own": "muaraOrange",
+   "h": 10.6,
+   "floors": 3,
+   "style": "shop",
+   "note": "the orange and salmon three-storey block; Wikimedia Commons, looked at only: Pekan Muara 20.05.2018 (with the camera's position), Muara Town in 2024 01 and 03"
+  },
+  "w509785394": {
+   "style": "shop",
+   "h": 10.6,
+   "wall": "#efece4",
+   "note": "white, three storeys with a red sign board; Wikimedia Commons, looked at only: Pekan Muara 20.05.2018 (with the camera's position), Muara Town in 2024 01 and 03"
+  },
+  "w509785392": {
+   "style": "shop",
+   "h": 7.6,
+   "wall": "#ece6d4",
+   "roof": "#9a8f86",
+   "note": "cream, two storeys; Wikimedia Commons, looked at only: Pekan Muara 20.05.2018 (with the camera's position), Muara Town in 2024 01 and 03"
+  },
+  "w509785393": {
+   "style": "shop",
+   "h": 7.6,
+   "wall": "#ece6d4",
+   "note": "cream, two storeys; Wikimedia Commons, looked at only: Pekan Muara 20.05.2018 (with the camera's position), Muara Town in 2024 01 and 03"
+  },
+  "6PQQ23GC+X7X7": {
+   "skip": "something about 60 m tall in the 2023 height data, very likely a silo of the port and not a building with floors; no picture found, so it is left out"
+  },
+  "6PQQ23GC+X8VR": {
+   "skip": "something about 60 m tall in the 2023 height data, very likely a silo of the port and not a building with floors; no picture found, so it is left out"
+  }
+ }
+}

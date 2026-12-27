@@ -1,12 +1,11 @@
 // Find a place, and a saved home. Opens from the "Find" button on the big map (tap the small map to open it).
 // Data: data-homes.js (housing areas, kampongs, named roads in them, and the house numbers OpenStreetMap has), loaded only when the search first opens.
-// The saved home stays on this phone (localStorage 'bejaurr.home'). In online play the car's position is not sent within HIDE_M of the saved home, so other players can't see where a player lives.
+// The saved home stays on this phone (localStorage 'bejaurr.home'). In online play the car's position is not sent in a zone round the saved home (HOMEZONE in index.html), so other players can't see where a player lives.
 (function start() {
   const G = window.BEJ_GAME; if (!G) { setTimeout(start, 300); return; } // the game sets BEJ_GAME once it has loaded
-  const HIDE_M = 300, KEY = 'bejaurr.home', $ = id => document.getElementById(id);
+  const KEY = 'bejaurr.home', $ = id => document.getElementById(id);
   let home = null; try { home = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (_) {}
   const keep = () => { try { home ? localStorage.setItem(KEY, JSON.stringify(home)) : localStorage.removeItem(KEY); } catch (_) {} };
-  window.BEJ_HIDE = (x, y) => !!home && Math.hypot(x - home.x, y - home.y) < HIDE_M;
   window.BEJ_HOMEPT = () => home;
   const KIND = { g: 'Government housing', p: 'Resettlement village', e: 'Housing estate', h: 'Housing area', s: 'Staff housing', k: 'Kampong' };
   const css = document.createElement('style');
@@ -25,13 +24,13 @@ body.bigmap #hmFind{display:block}body.hmPick #hmFind{background:#1e88e5}
   sh.innerHTML = '<div id="hmBox" role="dialog" aria-labelledby="hmT"><div id="hmHead"><b id="hmT">Find a place</b><button id="hmX" type="button" aria-label="Close">&#10005;</button></div>'
     + '<input id="hmIn" type="search" autocomplete="off" enterkeyhint="search" placeholder="Kampong, perumahan, road, or house number and road">'
     + '<div id="hmAct"></div><div id="hmList"></div>'
-    + '<div id="hmNote">Your home is kept only on this phone. When you play online, other players can\'t see your car within 300 m of it. House numbers come from OpenStreetMap, which has about 1 in 16 houses.</div></div>';
+    + '<div id="hmNote">Your home is kept only on this phone. When you play online, your car is hidden near your home: always within 300 m of it, and a little further on some sides. House numbers come from OpenStreetMap, which has about 1 in 16 houses.</div></div>';
   document.body.appendChild(sh);
   let D = null, loading = null, sel = null;
   const load = () => loading || (loading = new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'data-homes.js'; s.onload = () => { D = window.BEJ_HOMES; ok(); }; s.onerror = () => { loading = null; no(new Error('data-homes.js did not load')); }; document.head.appendChild(s); }));
-  const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/kampung/g, 'kampong').replace(/\bkg\b\.?/g, 'kampong').replace(/\bspg\b\.?/g, 'simpang').replace(/\bjln\b\.?/g, 'jalan').replace(/\brpn\b/g, 'perumahan negara').replace(/['’`]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+  const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/kampung/g, 'kampong').replace(/\bkg\b\.?/g, 'kampong').replace(/\bspg\b\.?/g, 'simpang').replace(/\bjln\b\.?/g, 'jalan').replace(/\b(rpn|rancangan perumahan( negara)?)\b/g, 'perumahan negara').replace(/\bstrkj\b|\bskim tanah kurnia( rakyat( jati)?)?\b/g, 'stkrj').replace(/['’`]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
   let IA = null, IR = null, IN = null;
-  const index = () => { if (IA) return; IA = D.a.map(a => norm(a[0] + ' ' + a[2])); IR = D.r.map(r => norm(r[0] + ' ' + (D.a[r[1]] ? D.a[r[1]][0] : ''))); IN = D.n.map(n => norm(n[1] + ' ' + (D.a[n[2]] ? D.a[n[2]][0] : ''))); };
+  const index = () => { if (IA) return; IA = D.a.map(a => norm(a[0] + ' ' + a[2] + ('kgp'.includes(a[1]) ? ' kampong' : ''))); IR = D.r.map(r => norm(r[0] + ' ' + (D.a[r[1]] ? D.a[r[1]][0] : ''))); IN = D.n.map(n => norm(n[1] + ' ' + (D.a[n[2]] ? D.a[n[2]][0] : ''))); };
   const area = i => D.a[i] || null, areaTxt = i => { const a = area(i); return a ? a[0] + (a[3] ? ', ' + a[3] : '') : ''; };
   const hits = (text, toks) => toks.every(t => text.includes(t));
   function search(q) {

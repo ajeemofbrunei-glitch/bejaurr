@@ -1,0 +1,58 @@
+{
+ "buildings": {
+  "w397736271": {
+   "own": "bangar",
+   "name": "Masjid Utama Mohammad Salleh",
+   "h": 9,
+   "note": "after a photo on Wikimedia Commons, looked at only: Temburong 27 July 2023 62"
+  },
+  "w397736264": {
+   "style": "office",
+   "wall": "#dcdcc4",
+   "roof": "#5f8a48",
+   "note": "pale walls and green roofs after a photo on Wikimedia Commons, looked at only: Temburong 27 July 2023 31"
+  },
+  "w463867786": {
+   "style": "office",
+   "signText": "BALAI BOMBA BANGAR"
+  },
+  "w463867596": {
+   "style": "office",
+   "signText": "TERMINAL PERAHU BANGAR",
+   "note": "passenger jetty terminal, not in use today (Wikipedia)"
+  },
+  "w463867782": {
+   "style": "hotel"
+  },
+  "w463867791": {
+   "style": "office",
+   "h": 7
+  },
+  "w463867828": {
+   "style": "office"
+  },
+  "w463867644": {
+   "style": "office",
+   "h": 4.2
+  },
+  "w463867809": {
+   "style": "office",
+   "h": 4.2
+  },
+  "w463867649": {
+   "style": "office"
+  },
+  "w463867808": {
+   "style": "office",
+   "h": 4
+  },
+  "w463867648": {
+   "style": "plain"
+  },
+  "w261510675": {
+   "h": 8.3,
+   "style": "shop",
+   "note": "the pedestrian mall's row of shops: bright colours and white shutters on the south side after two photos on Wikimedia Commons, looked at only (New Pekan Bangar's Pedestrian Mall 2020-11-29; New pedestrian area, Bangar Town). That it is this side of the lane is a judgement"
+  }
+ }
+}
