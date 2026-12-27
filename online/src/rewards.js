@@ -4,7 +4,9 @@
 export const PLAN = [['mcdKB'], ['mcdSeria'], ['mcdGadong'], ['mcdJer'], ['mcdTilong'], ['mcdAirport', 'mcdLambak'], []]; // Monday to Sunday; Sunday is for one store missed that week
 export const PAY = { mcdKB: 150, mcdSeria: 100, mcdGadong: 30, mcdJer: 15, mcdTilong: 35, mcdAirport: 30, mcdLambak: 30 }, SHARE = [0, .5, .75, 1]; // for one, two and three stars
 // what can be bought: the plate, each paint design of styles.js by its name there, and from rfive on the car parts of mods.js. A design that is not in this list can't be bought
-export const PRICE = { plate: 900, stripes: 100, ombak: 100, kotak: 100, kilat: 100, api: 100, race: 200, carbon: 200, belukar: 200, rimba: 200, harimau: 200, songket: 300, senja: 300, batik: 300, simpur: 300, galaksi: 300, rfive: 100, rsteel: 100, rmulti: 150, rmesh: 150, rmag: 150, rsix: 150, rturbo: 200, rdish: 200, rwire: 200, rbead: 200, rgold: 300, rwireg: 300, slip: 100, sduck: 150, sroof: 150, sbar: 200, swing: 250, sgt: 400, tblue: 200, tpurple: 200, hslight: 100, hlow: 200, hlift: 300 };
+export const PRICE = { plate: 900, stripes: 100, ombak: 100, kotak: 100, kilat: 100, api: 100, race: 200, carbon: 200, belukar: 200, rimba: 200, harimau: 200, songket: 300, senja: 300, batik: 300, simpur: 300, galaksi: 300, rfive: 100, rsteel: 100, rmulti: 150, rmesh: 150, rmag: 150, rsix: 150, rturbo: 200, rdish: 200, rwire: 200, rbead: 200, rgold: 300, rwireg: 300, slip: 100, sduck: 150, sroof: 150, sbar: 200, swing: 250, sgt: 400, tblue: 200, tpurple: 200, hslight: 100, hlow: 200, hlift: 300, fkit: 150, kkit: 100, bkit: 150, fbar: 150, kstep: 100, brear: 150 };
+// a whole body kit, for less than its three parts: what it gives, and the most it costs. Someone who has some of it already pays only for the rest
+export const SETS = { kit: ['fkit', 'kkit', 'bkit'], steel: ['fbar', 'kstep', 'brear'] }, SET = { kit: 350, steel: 350 };
 // ---- surprises on the way, easy to change: about one paid delivery in three has one, and never more than one. The numbers say how often each kind comes, against the others
 export const EVENT = { odds: 1 / 3, kinds: { box: 1, tyre: 1, hot: 1, engine: 2 }, not: ['mcdJer'], // not: no surprises on this short trip
   less: .8, // the pay when the player goes on without the box that was left behind
@@ -25,8 +27,8 @@ export function cleanLook(v, have, all) { const m = /^([a-z]{0,12})\.([01])\.(\d
   return skin || plate || m[4] === '1' ? [skin, plate, plate || skin === 'race' ? m[3] : '', m[4]].join('.') : ''; }
 
 // the parts on their car, such as "rmesh.sduck.tblue.hlow": at most one of each kind (the first letter), and only what the player has bought
-export function cleanMods(v, have, all) { if (typeof v !== 'string' || v.length > 48) return ''; const seen = new Set(); return v.split('.').filter(x => /^[rsth][a-z]{2,11}$/.test(x) && MODS.has(x) && (all || (have || []).includes(x)) && !seen.has(x[0]) && seen.add(x[0])).join('.'); }
-const MODS = new Set(['rfive', 'rsteel', 'rmulti', 'rmesh', 'rmag', 'rsix', 'rturbo', 'rdish', 'rwire', 'rbead', 'rgold', 'rwireg', 'slip', 'sduck', 'sroof', 'sbar', 'swing', 'sgt', 'tblue', 'tpurple', 'hslight', 'hlow', 'hlift']);
+export function cleanMods(v, have, all) { if (typeof v !== 'string' || v.length > 64) return ''; const seen = new Set(); return v.split('.').filter(x => /^[rsthfkb][a-z]{2,11}$/.test(x) && MODS.has(x) && (all || (have || []).includes(x)) && !seen.has(x[0]) && seen.add(x[0])).join('.'); }
+const MODS = new Set(['rfive', 'rsteel', 'rmulti', 'rmesh', 'rmag', 'rsix', 'rturbo', 'rdish', 'rwire', 'rbead', 'rgold', 'rwireg', 'slip', 'sduck', 'sroof', 'sbar', 'swing', 'sgt', 'tblue', 'tpurple', 'hslight', 'hlow', 'hlift', ...Object.values(SETS).flat()]);
 
 export class RewardStore {
   constructor(sql) { this.sql = sql;
@@ -61,7 +63,7 @@ export class RewardStore {
   open(acc, day) { const wd = weekday(day), week = this.rows('SELECT store, day FROM rwday WHERE acc = ? AND day >= ? AND day <= ?', acc, day - wd, day), today = week.filter(r => r.day === day).map(r => r.store);
     if (wd < 6) return PLAN[wd].filter(s => !today.includes(s)); return today.length ? [] : Object.keys(PAY).filter(s => !week.some(r => r.store === s)); }
   state(acc, now) { const day = dayOf(now), stores = this.rows('SELECT DISTINCT store FROM rwday WHERE acc = ?', acc).map(r => r.store);
-    return { money: this.money(acc), have: this.have(acc), stores, truck: stores.length >= Object.keys(PAY).length, day: weekday(day), open: this.open(acc, day), paid: this.rows('SELECT store FROM rwday WHERE acc = ? AND day = ?', acc, day).map(r => r.store), pay: PAY, price: PRICE, plan: PLAN, event: EVENT, toll: TOLL, katok: { pay: KATOK.pay, left: this.left(acc, day) } }; }
+    return { money: this.money(acc), have: this.have(acc), stores, truck: stores.length >= Object.keys(PAY).length, day: weekday(day), open: this.open(acc, day), paid: this.rows('SELECT store FROM rwday WHERE acc = ? AND day = ?', acc, day).map(r => r.store), pay: PAY, price: PRICE, sets: SET, plan: PLAN, event: EVENT, toll: TOLL, katok: { pay: KATOK.pay, left: this.left(acc, day) } }; }
   // how many nasi katok deliveries still pay on this day
   left(acc, day) { return Math.max(0, KATOK.day - this.rows('SELECT COUNT(*) AS n FROM rwkday WHERE acc = ? AND day = ?', acc, day)[0].n); }
   have(acc) { return this.rows('SELECT item FROM rwhave WHERE acc = ?', acc).map(r => r.item); }
@@ -84,6 +86,8 @@ export class RewardStore {
       this.sql.exec('DELETE FROM rwkjob WHERE acc = ?', acc); if (now - j.t > 864e5 || !this.left(acc, j.day)) return { error: 'late', state: st() }; const pay = Math.round(KATOK.pay * SHARE[b.stars]); this.sql.exec('INSERT INTO rwkday VALUES (?, ?, ?, ?, ?)', acc, id, j.day, pay, b.stars); this.add(acc, pay); return { paid: pay, state: st() }; }
     if (op === 'rewardToll') { const id = String(b.id || '').slice(0, 20); if (!id) return { error: 'id' }; if (this.rows('SELECT 1 FROM rwtoll WHERE acc = ? AND id = ?', acc, id).length) return { paid: TOLL, state: st() };
       if (this.money(acc) < TOLL) return { paid: 0, state: st() }; this.sql.exec('INSERT OR REPLACE INTO rwtoll VALUES (?, ?)', acc, id); this.add(acc, -TOLL); return { paid: TOLL, state: st() }; } // Brunei's post asks for the toll both ways before anyone leaves; whoever has spent it since still gets home
+    if (op === 'rewardBuy' && own(SETS, b.item)) { const have = this.have(acc), L = SETS[b.item].filter(x => !have.includes(x)); if (!L.length) return { ok: true, state: st() }; const sum = L.reduce((a, x) => a + PRICE[x], 0), p = Math.min(SET[b.item], sum); if (this.money(acc) < p) return { error: 'money', state: st() };
+      this.add(acc, -p); for (const x of L) this.sql.exec('INSERT INTO rwhave VALUES (?, ?, ?, ?)', acc, x, Math.round(PRICE[x] * p / sum), now); return { ok: true, state: st() }; }
     if (op === 'rewardBuy') { if (!own(PRICE, b.item)) return { error: 'item' }; const p = PRICE[b.item]; if (this.rows('SELECT 1 FROM rwhave WHERE acc = ? AND item = ?', acc, b.item).length) return { ok: true, state: st() }; if (this.money(acc) < p) return { error: 'money', state: st() };
       this.add(acc, -p); this.sql.exec('INSERT INTO rwhave VALUES (?, ?, ?, ?)', acc, b.item, p, now); return { ok: true, state: st() }; }
     return { error: 'op' }; }

@@ -596,7 +596,7 @@ window.BEJ_FILES = /*files*/
 "assets/strada/paint_n.jpg":"f01170e6c5a4",
 "assets/strada/paint_r.jpg":"6e253280e032",
 "assets/style/great-vibes.woff2":"80702a61a2f7",
-"assets/style/mods.jpg":"419c148bf797",
+"assets/style/mods.jpg":"b251b402b416",
 "assets/style/paints.jpg":"d7d787b951cb",
 "assets/tex/grass_diff.jpg":"293b9eca5c9e",
 "assets/tex/grass_nor.jpg":"55916b865d4c",
@@ -713,7 +713,7 @@ window.BEJ_FILES = /*files*/
 "mine-reader.js":"7b7c16c9195c",
 "mine-words.js":"53c2cf3c5f74",
 "mine.js":"5cbced3d27f5",
-"mods.js":"0baf001516db",
+"mods.js":"16f4637434ab",
 "places-coast.js":"206a6c284170",
 "places-depot.js":"19b639c1ad96",
 "places-game.js":"0f9f5541dfcc",
@@ -764,8 +764,8 @@ window.BEJ_FILES = /*files*/
 "posts/tujoh.js":"27109b9c0725",
 "posts/ujong.js":"0d2a80994de4",
 "posts/wharf.js":"db56052d0a13",
-"quests-game.js":"b58f4069284c",
-"rewards.js":"d996cebb3221",
+"quests-game.js":"3edfbb793347",
+"rewards.js":"2b009da7caa6",
 "road-engine.js":"b82eda52d349",
 "roads3-game.js":"da7be510db34",
 "stations-game.js":"12b2a9f4548e",
@@ -3513,10 +3513,15 @@ const BOARD = {}; // where the red name board stands, for the stores that have a
 let route = null, routeDirty = true; document.body.classList.add('ingarage');
 // what's new: newest first; a dot shows on the front page until the latest one has been read
 const NEWS = [
-  { v: '2026-12-28e', date: '28 Dec 2026', title: 'Drive to Miri', items: [
+  { v: '2026-12-28f', date: '28 Dec 2026', title: 'Drive to Miri', items: [
     'Cross the border at Sungai Tujoh and drive to Emart Riam. The game asks to download Miri first, less than 1 MB.',
     'Two immigration stops: Brunei, then Malaysia. Stop beside the booth and get your passport stamped.',
     'The toll is $3 Bejaurr money each way, so bring $6. Earn it in Quests.'
+  ] },
+  { v: '2026-12-28e', date: '28 Dec 2026', title: 'Body kits', items: [
+    'New in the car parts: a front bumper, side skirts and a rear bumper, one by one or as a full kit for less.',
+    'The Pickup and the 4x4s get steel bumpers and side steps instead.',
+    'Try them free on the Choose your car screen. Friends online see them too.'
   ] },
   { v: '2026-12-28d', date: '28 Dec 2026', title: 'Gentler roads', items: [
     'Main roads that climbed too steeply are gentler now, in all four districts. Real hills stay hills.',
