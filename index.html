@@ -3482,7 +3482,7 @@ function siteDrive(c) {
   const fx = Math.cos(S.h), fy = Math.sin(S.h); if (l.i > w.e && l.i < w.x) for (const t of traffic) { const dx = t.x - S.x, dy = t.y - S.y, ah = dx * fx + dy * fy; if (!t.under && ah > 0 && ah < 9 && Math.abs(dx * fy - dy * fx) < 1.8) vt = 0; }
   const want = Math.abs(a) > 1.3 ? Math.sign(a) * 9 : Math.atan(2 * (c.ax - c.rx) * Math.sin(a) / Math.max(4, Math.hypot(T[0] - S.x, T[1] - S.y))), maxS = c.steer / (1 + v / 12), dv = vt - S.v;
   return { gas: dv > 0 ? clamp(dv / 2, .15, 1) : 0, brake: dv < -.5 && S.v > .3 ? clamp(-dv / 4, 0, 1) : 0, steer: clamp(want / maxS, -1, 1) }; }
-function apPlanStart() { AP.plan = null; AP.leg = 0; if (!route || route.done || !AP.r) return; const p = siteTrim(navPlan(AP.r, AP.s, route.to)); if (p && p.length) { AP.plan = p; AP.leg = 0; AP.r = p[0].r; AP.dir = p[0].dir; try { NAV.t = 0; NAV.pts = []; } catch (_) {} } }
+function apPlanStart() { AP.plan = null; AP.leg = 0; if (!route || route.done || !AP.r) return; const p = siteTrim(navPlan(AP.r, AP.s, route.to)); if (p && p.length) { AP.plan = p; AP.leg = 0; if (p[0].r !== AP.r && p[0].s0 !== undefined) AP.s = p[0].s0; /* the way may begin on the road next to this one: its own place along it, or auto believes it is lost */ AP.r = p[0].r; AP.dir = p[0].dir; try { NAV.t = 0; NAV.pts = []; } catch (_) {} } }
 
 // ---------- route guidance: a line on the map and the next turn, like a phone navigation app ----------
 const NAV = { pts: [], turns: [], at: 0, t: 0, off: 0, P: { x: 0, y: 0, h: 0 } };
@@ -3550,12 +3550,23 @@ function apPark(c, P, d) { AP.parking = true; AP.pstuck = Math.abs(S.v) < .3 && 
   const want = Math.abs(a) > 1.3 ? Math.sign(a) * 9 : Math.atan(2 * (c.ax - c.rx) * Math.sin(a) / Math.max(4, d)), maxS = c.steer / (1 + Math.abs(S.v) / 12);
   let vt = clamp(d * .45, 1.2, 7); if (Math.abs(a) > .8) vt = Math.min(vt, 3); const dv = vt - S.v;
   return { gas: dv > 0 ? clamp(dv / 2, 0, 1) : 0, brake: dv < -.5 ? clamp(-dv / 4, 0, 1) : 0, steer: clamp(want / maxS, -1, 1) }; }
+// would the car touch a building within d metres (back when d is below 0), with the wheel held as it is?
+function apWall(c, st, d) { if (R3 && Math.abs(R3.z) > 2) return false; const n = Math.ceil(Math.abs(d) / .5), q = d / n, R = c.W / 2 + .85, L = c.L / 2 * Math.sign(d); let x = S.x, y = S.y, h = S.h;
+  for (let i = 0; i < n; i++) { h += q / (c.ax - c.rx) * Math.tan(st); x += Math.cos(h) * q; y += Math.sin(h) * q;
+    for (const b of bgrid.near(x, y)) if (!b.ghost && !b.noHit && (inBox(b, x, y, R) || inBox(b, x + Math.cos(h) * L, y + Math.sin(h) * L, 0))) return true; }
+  return false; }
 function autoPilot(c, depth = 0) {
   if (AP.arrive && depth === 0) { const a = autoPilotCore(c, 0); /* the brake pedal backs the car up once it has stopped, so it is let go there: the car stops and stays stopped */ return { gas: S.v < -.3 ? .4 : 0, brake: S.v > 6 ? .55 : S.v > .4 ? .35 : 0, steer: a.steer }; }
   // pushing on the gas but not moving (nose against a wall or kerb while turning round): back up a car length with the wheel the other way, then go on
+  if (AP.backT > 0 && S.v < -.2 && apWall(c, S.steer, -(S.v * S.v / 8 + .6))) { AP.backT = 0; return { gas: .8, brake: 0, steer: -AP.backS }; } // a wall behind
   if (AP.backT > 0) { AP.backT -= 1 / 60; return { gas: 0, brake: S.v > -4 ? .7 : 0, steer: -AP.backS }; } // backs up a car length, never fast
   const a = autoPilotCore(c, depth);
-  if (a.gas > .2 && Math.abs(S.v) < .3 && !AP.parking) { if ((AP.stuckT = (AP.stuckT || 0) + 1 / 60) > 2) { AP.stuckT = 0; const fx = Math.cos(S.h), fy = Math.sin(S.h); /* only when nothing is behind: a car within 25 m behind and 4 m to the side means wait */ if (!traffic.some(t => { const dx = t.x - S.x, dy = t.y - S.y, ah = dx * fx + dy * fy; return ah < 0 && ah > -25 && Math.abs(dx * fy - dy * fx) < 4; })) AP.backT = 1.6; AP.backS = Math.abs(a.steer) > .2 ? Math.sign(a.steer) : 1; } } else AP.stuckT = 0;
+  // turning tightly in a narrow street with a building in the way: stop short of it and back up with the wheel the other way, as a driver does, instead of touching it
+  if (depth === 0 && !AP.parking && (Math.abs(a.steer) > .3 || Math.abs(S.steer) > .06) && S.v > -.5 && S.v < 8.5 && performance.now() > (AP.wallGo || 0) && apWall(c, S.steer, Math.max(0, S.v) ** 2 / 13 + .8)) { if (S.v > .3) return { gas: 0, brake: 1, steer: a.steer };
+    const fx = Math.cos(S.h), fy = Math.sin(S.h); if (!apWall(c, S.steer, -2.5) && !traffic.some(t => { const dx = t.x - S.x, dy = t.y - S.y, ah = dx * fx + dy * fy; return ah < 0 && ah > -12 && Math.abs(dx * fy - dy * fx) < 3; }) && (AP.wallN = performance.now() - (AP.wallAt || 0) > 20000 ? 1 : (AP.wallN || 0) + 1) < 7) { AP.wallAt = performance.now(); AP.backT = 1.9; AP.backS = Math.sign(a.steer) || 1; return { gas: 0, brake: 0, steer: -AP.backS }; }
+    AP.wallGo = performance.now() + 5000; } // no room behind either: go on as before
+  if (a.gas > .2 && Math.abs(S.v) < .3 && !AP.parking) { if ((AP.stuckT = (AP.stuckT || 0) + 1 / 60) > 2) { AP.stuckT = 0; const fx = Math.cos(S.h), fy = Math.sin(S.h); /* only when nothing is behind: a car within 25 m behind and 4 m to the side means wait */ const back = traffic.filter(t => { const dx = t.x - S.x, dy = t.y - S.y, ah = dx * fx + dy * fy; return ah < 0 && ah > -25 && Math.abs(dx * fy - dy * fx) < 4; });
+    if (!back.length) { AP.backT = 1.6; AP.stuckN = 0; } else if ((AP.stuckN = (AP.stuckN || 0) + 1) > 3) { AP.stuckN = 0; for (const t of back) if ((t.v || 0) < .6) respawnCar(t, 300); } /* it queues behind us while we wait for it: after 8 s it takes another way */ AP.backS = Math.abs(a.steer) > .2 ? Math.sign(a.steer) : 1; } } else AP.stuckT = 0;
   return a; }
 function autoPilotCore(c, depth = 0) {
   const sd = siteDrive(c); if (sd) return sd;
