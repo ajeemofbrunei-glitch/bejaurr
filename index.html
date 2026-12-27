@@ -714,8 +714,8 @@ window.BEJ_FILES = /*files*/
 "posts/tujoh.js":"27109b9c0725",
 "posts/ujong.js":"0d2a80994de4",
 "posts/wharf.js":"db56052d0a13",
-"quests-game.js":"3aaaca45834d",
-"rewards.js":"5d293dca2703",
+"quests-game.js":"b863b46c21ea",
+"rewards.js":"f6bd218334b3",
 "road-engine.js":"cf5ab40d8a20",
 "roads3-game.js":"4c865d79f162",
 "stations-game.js":"12b2a9f4548e",
@@ -3074,7 +3074,7 @@ let QUEST = null, questBusy = false, questKept = false; questOK = questOK && !!R
 async function questLoad() {
   if (QUEST || questBusy) return !!QUEST; questBusy = true;
   try { const js = u => new Promise((ok, no) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = () => { s.remove(); no(new Error(u + ' did not load')); }; document.head.appendChild(s); });
-    await js('quests-game.js'); let was = false, own = 0, stay = false; const mine = () => !!route && !!QUEST && !!QUEST.now && route.to === QUEST.now.key, T = CARS.push(window.BejQuests.truck({ THREE, L, M4, mergeGeos, extrude, glassMat, trimMat, tyreMat, chromeMat, headMat, tailMat, blobMat })) - 1;
+    await js('quests-game.js'); let was = false, own = 0, stay = false; const mine = () => !!route && !!QUEST && !!QUEST.now && route.to === (QUEST.now.to || QUEST.now.key), T = CARS.push(window.BejQuests.truck({ THREE, L, M4, mergeGeos, extrude, glassMat, trimMat, tyreMat, chromeMat, headMat, tailMat, blobMat })) - 1;
     QUEST = window.BejQuests.start({ S, H, THREE, scene, toast, stores: MCD.map(m => ({ key: m[0], name: m[1], at: areaName(m[2], m[3]) })).filter(m => { const P = PLACES[m.key], a = areaOf(P.x, P.y); return P.inMap && PK.ok(a) && !closedArea(a); }), spot: k => PLACES[k].park || PLACES[k],
       way: (p, k) => { const n = R3.nearRoad(p.x, p.y, 60); siteGet(k); const W = n && R3.plan(n.r, n.s, k); return W ? W.reduce((m, l) => m + Math.abs(l.s1 - l.s0), 0) : null; },
       // the player's own car waits while the truck is out; saves keep that car
@@ -3082,6 +3082,10 @@ async function questLoad() {
       inTruck: () => S.car === T,
       rewards: () => window.BEJ_REWARDS || null, style: () => window.BEJ_STYLE || null, account: () => window.BEJ_ACCOUNT || null,
       put: p => { S.x = p.x; S.y = p.y; S.h = p.h; S.v = 0; S.steer = 0; cruiseOff(); if (S.auto) setAuto(false, true); if (R3) R3.me = null; camSnap = true; bldT = 0; },
+      // surprises on the way: smoke, a bang, hazard lights (other players see those too), a flat wheel, a stop that is no store
+      auto: v => { if (v !== undefined && !!S.auto !== v) setAuto(v, true); return !!S.auto; }, hazard: on => { ACC.hazard = on; }, bang: v => { crashSound(v); ACC.shake = .5; }, flat: on => { const w = player && player.wheels[1]; if (w) { w.scale.y = on ? .8 : 1; w.position.y = on ? .34 : .42; } },
+      puff: (x, y, z, dark) => { const p = ACC.smoke.find(q => q.life <= 0); if (p) Object.assign(p, { life: 2.6, x, y, z: H(x, y) + z, k: dark ? 1.5 : 1.1 }); if (p) p.sp.material.color.setScalar(dark ? .45 : 2); }, area: (x, y) => areaName(x, y), inGarage: () => inGarage,
+      goTo: (k, name, p) => { PLACES[k] = { name, x: p.x, y: p.y, inMap: true }; driveTo(k); }, isTo: k => !!route && route.to === k,
       go: driveTo, going: mine, arrived: () => mine() && route.done, stop: () => { route = null; NAV.pts = []; if (S.auto) apPlanStart(); },
       hold: on => { for (const k in K) K[k] = false; if (inGarage) return; if (on) { was = S.paused; togglePause(true); $('pause').classList.remove('show'); } else togglePause(was); } }); }
   catch (e) { console.warn('deliveries:', e.message); } finally { questBusy = false; } return !!QUEST; }
@@ -4614,8 +4618,8 @@ function updAccident(dt, t) { ACC.t = Math.max(0, ACC.t - dt); ACC.shake = Math.
   if (SIG.s === -1 || SIG.s === 1) { const turning = SIG.s === -1 ? S.steer < -.18 : S.steer > .18; if (turning) SIG.turned += dt; else if (SIG.turned > .4) { SIG.straight += dt; if (SIG.straight > .5) setSig(SIG.s); } } // steer is negative to the left
   { const on = (t % .8) < .42, s = SIG.s === 2 || ACC.hazard ? 2 : SIG.s; $('iSigL').classList.toggle('on', on && (s === -1 || s === 2)); $('iSigR').classList.toggle('on', on && (s === 1 || s === 2)); }
   if (player) { const c = CARS[S.car]; hazards.forEach((h, i) => { if (h.parent !== player.grp) player.grp.add(h); h.position.set((i < 2 ? 1 : -1) * (c.L / 2 - .05), c.ly || .8, (i % 2 ? 1 : -1) * (c.W / 2 - .1)); h.visible = sigOn(i % 2 ? 1 : -1, t); }); }
-  if (S.dmg > .45 && player && (ACC.puffT -= dt) < 0) { ACC.puffT = .16 / S.dmg; const p = ACC.smoke.find(q => q.life <= 0); if (p) { const c = CARS[S.car]; p.life = 2.6; p.x = S.x + Math.cos(S.h) * c.L * .38; p.y = S.y + Math.sin(S.h) * c.L * .38; p.z = H(S.x, S.y) + 1.1; } }
-  for (const p of ACC.smoke) { if (p.life <= 0) { p.sp.visible = false; continue; } p.life -= dt; p.z += dt * 1.3; const a = p.life / 2.6, sz = 1 + (1 - a) * 3.5; p.sp.visible = true; p.sp.position.set(p.x, p.z, p.y); p.sp.scale.set(sz, sz, sz); p.sp.material.opacity = a * .55 * Math.min(1, S.dmg * 1.4); } }
+  if (S.dmg > .45 && player && (ACC.puffT -= dt) < 0) { ACC.puffT = .16 / S.dmg; const p = ACC.smoke.find(q => q.life <= 0); if (p) { const c = CARS[S.car]; p.life = 2.6; p.k = 0; p.sp.material.color.setScalar(1); p.x = S.x + Math.cos(S.h) * c.L * .38; p.y = S.y + Math.sin(S.h) * c.L * .38; p.z = H(S.x, S.y) + 1.1; } }
+  for (const p of ACC.smoke) { if (p.life <= 0) { p.sp.visible = false; continue; } p.life -= dt; p.z += dt * 1.3; const a = p.life / 2.6, sz = 1 + (1 - a) * 3.5; p.sp.visible = true; p.sp.position.set(p.x, p.z, p.y); p.sp.scale.set(sz, sz, sz); p.sp.material.opacity = a * .55 * (p.k || Math.min(1, S.dmg * 1.4)); } }
 // the nearest town and its district, for the info panel
 const AREA_NAMES = [['Kuala Belait, Belait', -13900, 2250], ['Seria, Belait', 144, -771], ['Lumut, Belait', 14700, -6745], ['Tutong', 37000, -22200], ['Jerudong, Brunei-Muara', 57440, -36668], ['Gadong, Brunei-Muara', 66450, -33367], ['Bandar Seri Begawan', 69200, -31300], ['Berakas, Brunei-Muara', 69010, -37066], ['Sungai Tilong, Brunei-Muara', 72991, -39499], ['Mentiri, Brunei-Muara', 77500, -40360], ['Tanah Jambu, Brunei-Muara', 73900, -43300], ['Serasa, Brunei-Muara', 82170, -44600], ['Muara, Brunei-Muara', 82850, -46500], ['Bangar, Temburong', PLACES.bangar.x, PLACES.bangar.y]];
 const areaName = (x, y) => AREA_NAMES.reduce((b, t) => { const d = Math.hypot(t[1] - x, t[2] - y); return d < b.d ? { d, n: t[0] } : b; }, { d: 1e9, n: '' }).n;
@@ -4775,6 +4779,7 @@ const MP = (() => {
       if (m.own && window.BEJ_MINE) { const r = R.get(m.id); window.BEJ_MINE.remote(m.own).then(own => { if (!own || R.get(m.id) !== r) return; r.model = true; r.own = own; remake(r); }).catch(() => {}); } }
     else if (m.t === 'c' || m.t === 'cs' || m.t === 'gm') CHAT.got(m);
     else if (m.t === 'vm') VOICE.got(m);
+    else if (questOK && (m.t === 'hp' || QUEST && /^h[akx]$/.test(m.t))) questLoad().then(ok => { if (ok) QUEST.heard(m); }); // a friend's truck broke down, or somebody answers ours
     else if (m.t === 'e' && m.why === 'noconvoy') toast('You\'re not in a convoy now.', 2.5);
     else if (m.t === 'e' && m.why === 'voicecap') toast('Voice through the game server is used up for today. Direct voice still works where the network allows.', 4);
     else if (m.t === 'p') { const r = R.get(m.id); if (!r) return; if (performance.now() - r.seen > 2000) r.buf.length = 0; r.buf.push({ t: performance.now(), x: m.x, y: m.y, h: m.h, v: m.v }); if (r.buf.length > 20) r.buf.shift(); r.seen = performance.now(); r.sig = m.s || 0; }
@@ -5006,7 +5011,7 @@ const MP = (() => {
   $('onlOpen').onclick = openCode;
   window.__mp = { R, LOG, CHAT, FR, VOICE, get ws() { return ws; }, st: () => st, friendDots: () => FR.dots() };
   // for rewards.js: the player's name and private code. A name can be made without driving online. from: the account before a change of name, until its game money has come over
-  if (BASE) window.BEJ_ACCOUNT = { get code() { return st.code || ''; }, get name() { return st.name || ''; }, get from() { return st.from || ''; }, moved() { delete st.from; keep(); }, post,
+  if (BASE) window.BEJ_ACCOUNT = { get online() { return !!(ws && ws.readyState === 1 && wanted); }, get hidden() { return !!HOMEZONE.on; }, get code() { return st.code || ''; }, get name() { return st.name || ''; }, get from() { return st.from || ''; }, moved() { delete st.from; keep(); }, post,
     async make(name) { name = String(name).replace(/\s+/g, ' ').trim(); if (!/^[A-Za-z0-9 _.-]{3,16}$/.test(name)) return 'Pick a name of 3 to 16 letters or numbers.'; if (st.code) return '';
       try { const r = await post('new', { name, car: carNo(), col: S.col }); if (r.error) return r.error === 'taken' ? 'Someone already uses that name. Try another one.' : r.error === 'name' ? 'That name can\'t be used. Try another one.' : 'The server is busy. Try again in a while.'; st = { ...st, name: r.name, code: r.code }; keep(); $('onlName').value = r.name; showCode(); FR.load(); return ''; } catch (_) { return 'The server can\'t be reached right now. Try again when you have a signal.'; } } };
   return { start, update, carChanged, stop, base: BASE };

@@ -208,14 +208,25 @@ export class Accounts extends DurableObject {
     const row = await this.check(b.code); if (!row) return { error: 'code' }; const k = { id: row.id };
     if (op.startsWith('friend')) return this.friendOp(op, row, b, now);
     if (op.startsWith('convoy')) return this.convoyOp(op, row, b, now);
+    if (op.startsWith('help')) return this.helpOp(op, row, b, now);
     if (op.startsWith('reward')) { const t = this.env.DEV === '1' ? Number(b.now) || now + (Number(this.env.CLOCK) || 0) * 3600e3 : now; // on a test server the clock can be set
       if (op === 'rewardMove') { const from = await this.check(b.from); if (from) this.rw.move(from.id, k.id); return this.rw.state(k.id, t); }
-      return this.rw.handle(op, k.id, b, t); }
+      if (this.env.DEV !== '1') delete b.ev; return this.rw.handle(op, k.id, b, t); }
     if (op === 'open') { this.sql.exec('UPDATE acc SET seen = ? WHERE id = ?', now, k.id); return { name: row.name, car: row.car, col: row.col }; }
     if (op === 'save') { const c = cleanCar(b.car, b.col); this.sql.exec('UPDATE acc SET car = ?, col = ?, seen = ? WHERE id = ?', c.car, c.col, now, k.id); return { ok: true, ...c }; }
     if (op === 'delete') { this.leave(k.id); this.sql.exec('DELETE FROM acc WHERE id = ?', k.id); this.sql.exec('DELETE FROM fr WHERE a = ? OR b = ?', k.id, k.id); this.sql.exec('DELETE FROM cvm WHERE acc = ?', k.id); this.rw.drop(k.id); return { ok: true }; }
     return { error: 'op' };
   }
+  // a truck that broke down on a delivery: its driver calls the friends who are online, and one of them drives there. The rules and the bonus are in rewards.js
+  async tell(names, msg) { if (!names.length) return 0; const rooms = await this.env.LOBBY.get(this.env.LOBBY.idFromName('lobby')).roomsOf(names); let n = 0; for (const [room, who] of Object.entries(rooms)) { n += who.length; await this.env.ROOM.get(this.env.ROOM.idFromName(room)).deliver(who, msg).catch(() => {}); } return n; }
+  async helpOp(op, me, b, now) { const T = this.env.DEV === '1' ? now + (Number(this.env.CLOCK) || 0) * 3600e3 : now, nameOf = id => ([...this.sql.exec('SELECT name FROM acc WHERE id = ?', id)][0] || {}).name;
+    if (op === 'helpCall') { const x = Math.round(+b.x), y = Math.round(+b.y); if (!(Math.abs(x) < 2e5 && Math.abs(y) < 2e5)) return { error: 'place' }; const id = this.rw.call(me.id, x, y, T); if (!id) return { error: 'soon' }; return { id, sent: await this.tell(this.friendNames(me.id), { t: 'hp', id, name: me.name, x, y }) }; }
+    if (op === 'helpOff') { const id = this.rw.uncall(me.id); if (id) await this.tell(this.friendNames(me.id), { t: 'hx', id, name: me.name }); return { ok: true }; }
+    const c = this.rw.called(b.id, T), who = c && c.acc !== me.id && nameOf(c.acc); if (!who || !this.friendNames(me.id).includes(who)) return { error: 'over' };
+    if (op === 'helpComing') { await this.tell([who], { t: 'ha', id: c.id, name: me.name }); return { ok: true }; }
+    if (op === 'helpDone') { const [p] = await this.env.LOBBY.get(this.env.LOBBY.idFromName('lobby')).presence([me.name]); if (!p.online || Math.hypot(p.x - c.x, p.y - c.y) > 300) return { error: 'far' }; // the room tells the lobby where everybody is every 20 s, so the game asks again
+      if (!this.rw.called(b.id, T)) return { error: 'over' }; const r = this.rw.helped(c, me.id, T); await this.tell([who], { t: 'hk', id: c.id, name: me.name, pay: r.mine }); return { ok: true, name: who, paid: r.theirs, state: this.rw.state(me.id, T) }; }
+    return { error: 'op' }; }
   friendOp(op, me, b, now) {
     const list = () => ({ friends: this.friendNames(me.id).map(name => ({ name })),
       incoming: [...this.sql.exec('SELECT acc.name AS name FROM fr JOIN acc ON acc.id = fr.a WHERE fr.b = ? AND fr.ok = 0', me.id)].map(r => r.name),
