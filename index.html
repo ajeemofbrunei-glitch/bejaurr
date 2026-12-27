@@ -560,10 +560,13 @@ window.BEJ_FILES = /*files*/
 "data-bsb-topology.js":"11ced018505d",
 "data-homes.js":"f5cae88d63f3",
 "data-links-topology.js":"db4a177e980c",
+"data-links2-topology.js":"80625ad00f58",
 "data-muara-land.js":"90a59f0dc6ff",
-"data-poi.js":"30d73d6dea15",
+"data-poi.js":"50ae127afff8",
+"data-public.js":"ede6aff45f15",
 "data-roofs.js":"d1001838d727",
 "data-search.js":"da7370b66bd1",
+"data-stations.js":"432d5abe27bc",
 "data-tags.js":"1a8f274b1415",
 "data-temburong-ground.js":"4d011ab7ef51",
 "data-temburong-heights.js":"e22cb2c66116",
@@ -587,7 +590,7 @@ window.BEJ_FILES = /*files*/
 "houses/temburong.bin":"91122bef051a",
 "houses/tutong.bin":"fbafdfc064b1",
 "places-coast.js":"d25f447cf3c1",
-"places-game.js":"39b34e4d4543",
+"places-game.js":"3ee25bb2035b",
 "places-park.js":"2a017a575487",
 "places-town.js":"6bd39500e802",
 "places-towns.js":"81bc27872f23",
@@ -627,7 +630,8 @@ window.BEJ_FILES = /*files*/
 "posts/ujong.js":"0d2a80994de4",
 "posts/wharf.js":"db56052d0a13",
 "road-engine.js":"64a2855da930",
-"roads3-game.js":"c4a3a2c4e928",
+"roads3-game.js":"adf802dae4a7",
+"stations-game.js":"12b2a9f4548e",
 "terrain.bin":"6515d36523fd",
 "terrain.json":"94817fbbc9ef",
 "terrain2.bin":"f56ef2177d7c",
@@ -676,7 +680,7 @@ window.BEJ_ADM = (() => {
 <script src="data-tujoh-land.js?h=0697a6e2029d"></script>
 <script src="data-tags.js?h=1a8f274b1415"></script>
 <script src="data-roofs.js?h=d1001838d727"></script>
-<script src="data-poi.js?h=30d73d6dea15"></script>
+<script src="data-poi.js?h=50ae127afff8"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 addEventListener('error', e => { document.documentElement.dataset.err = (e.message || 'error') + ' @' + (e.lineno || 0); });
@@ -711,6 +715,10 @@ if (PK.have.size && window.caches) { let c = null; try { c = await caches.open(P
 // test pictures only: ?packs=all loads every area for this visit without saving anything
 if (new URLSearchParams(location.search).get('packs') === 'all') for (const k in PACK_NAMES) if (!PK.have.has(k)) { try { const t = await fetch('packs/' + k + '.js').then(r => r.ok ? r.text() : ''); if (!t) continue; new Function(t)(); const P = (window.BEJ_PACK || {})[k]; if (P) { window.SERIA_BLD += ' ' + P.bld; window.BEJ_BTAG = (window.BEJ_BTAG || '') + ' ' + P.btag; PK.have.add(k); } } catch (_) {} }
 window.BEJ_PK = PK;
+// named public buildings that the map lacked (data-public.js: schools, mosques, clinics, government and community buildings), as plain blocks like the rest. To take them out: PUBLIC_ON = false. ?public=off shows the game without them
+const PUBLIC_ON = true;
+if (PUBLIC_ON && new URLSearchParams(location.search).get('public') !== 'off') try { await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'data-public.js'; s.onload = ok; s.onerror = () => no(new Error('data-public.js did not load')); document.head.appendChild(s); });
+  for (const q of window.BEJ_PUBLIC.split(' ')) { const b = q.split(','); if (!PK.ok(areaOf(+b[0], +b[1]))) continue; window.SERIA_BLD += ' ' + b.slice(0, 5).join(','); window.BEJ_BTAG = (window.BEJ_BTAG || '') + ' ' + b[0] + ',' + b[1] + ',' + b[5]; } } catch (e) { console.warn('public buildings stay off:', e.message); }
 
 // ---------- map data ----------
 const WAYS = window.SERIA_WAYS.trim().split('\n').map(l => { const r = l.split('|'); return { t: r[0], p: r[1].trim().split(' ').map(s => s.split(',').map(Number)), name: r[2] || '', trunk: r[3] === '1', bridge: /b/.test(r[4] || ''), lanes: +((/L(\d)/.exec(r[4] || '') || [])[1] || 0) }; });
@@ -741,10 +749,10 @@ let CAMPS = null; // the camps, or null: then every line about them is passed ov
     try { await js('camps-data.js'); await js('camps-bld.js'); await js('camps.js'); CAMPS = window.BejCamps; } catch (e) { CAMPS = null; console.warn('camps stay off:', e.message); } } }
 // ---------- Stage 3 roads: one switch for each area. An area is turned on only after the owner's yes; off again brings back today's roads for that area alone ----------
 // With an area on, its new roads take the place of today's inside its edge, and routes, auto drive and traffic use them. ?roads3=bsb tries it on this phone only, ?roads3=off shows today's roads.
-const ROADS3 = { bsb: true, belait: true, tutong: true, brunei: true, temburong: true, tujoh: true, links: true }, ROADS3_FILE = { bsb: ['data-bsb-topology.js', 'data-bsb-heights.js', 'data-bsb-ground.js'], belait: ['data-belait-topology.js', 'data-belait-heights.js', 'data-belait-ground.js'], tutong: ['data-tutong-topology.js', 'data-tutong-heights.js', 'data-tutong-ground.js'], brunei: ['data-brunei-topology.js', 'data-brunei-heights.js', 'data-brunei-ground.js'], temburong: ['data-temburong-topology.js', 'data-temburong-heights.js', 'data-temburong-ground.js'], tujoh: ['data-tujoh-topology.js', 'data-tujoh-heights.js', 'data-tujoh-ground.js'], links: ['data-links-topology.js'] }; // links: 20 short access roads that join streets and ramps which were cut off; links: false leaves them out
-// ---------- Brunei's beaches (beaches.js, data-beaches.js, data-beach-topology.js): car parks and their access roads, shelters and food stalls. OFF for players until the owner's yes ----------
-// To put them live: BEACHES_ON = true. ?beach=on tries them on this phone only, ?beach=off shows none. Each beach needs its area's download, like the other buildings there; they need the Stage 3 roads.
-const BEACHES_ON = false;
+const ROADS3 = { bsb: true, belait: true, tutong: true, brunei: true, temburong: true, tujoh: true, links: true, links2: true }, ROADS3_FILE = { bsb: ['data-bsb-topology.js', 'data-bsb-heights.js', 'data-bsb-ground.js'], belait: ['data-belait-topology.js', 'data-belait-heights.js', 'data-belait-ground.js'], tutong: ['data-tutong-topology.js', 'data-tutong-heights.js', 'data-tutong-ground.js'], brunei: ['data-brunei-topology.js', 'data-brunei-heights.js', 'data-brunei-ground.js'], temburong: ['data-temburong-topology.js', 'data-temburong-heights.js', 'data-temburong-ground.js'], tujoh: ['data-tujoh-topology.js', 'data-tujoh-heights.js', 'data-tujoh-ground.js'], links: ['data-links-topology.js'], links2: ['data-links2-topology.js'] }; // links: 20 short access roads that join streets and ramps which were cut off; links: false leaves them out
+// ---------- Brunei's beaches (beaches.js, data-beaches.js, data-beach-topology.js): car parks and their access roads, shelters and food stalls. On since the owner's yes of 27 December 2026 ----------
+// To take them out for everyone: BEACHES_ON = false. ?beach=off shows none, for comparing. Each beach needs its area's download, like the other buildings there; they need the Stage 3 roads.
+const BEACHES_ON = true;
 let BEACH = null; // the beaches, or null: then every line about them is passed over
 { const q = new URLSearchParams(location.search), ask = q.get('beach'); if (ask !== 'off' && (BEACHES_ON || ask === 'on') && !(q.get('roads3') || '').split(',').includes('off') && Object.values(ROADS3).every(Boolean)) { const js = u => new Promise((ok, no) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = () => no(new Error(u + ' did not load')); document.head.appendChild(s); });
     try { await js('data-beaches.js'); await js('beaches.js'); BEACH = window.BejBeaches; ROADS3.beach = true; ROADS3_FILE.beach = ['data-beach-topology.js']; } catch (e) { BEACH = null; console.warn('beaches stay off:', e.message); } } }
@@ -773,6 +781,12 @@ let POSTS = null; // the posts, or null: then every line about them is passed ov
 { const ask = (new URLSearchParams(location.search).get('posts') || '').split(','), on = Object.keys(POSTS_ON).filter(k => !ask.includes('off') && (POSTS_ON[k] || ask.includes(k) || ask.includes('all')) && PK.ok(POSTS_PACK[k]) && (k !== 'tujoh' || ROADS3.tujoh));
   if (on.length) { const js = u => new Promise((ok, no) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = () => no(new Error(u + ' did not load')); document.head.appendChild(s); });
     try { await Promise.all([...(NEARB ? [] : ['places-game.js']), 'posts-game.js', ...on.map(k => 'posts/' + k + '.js')].map(js)); const N = NEARB || window.BejPlaces; N.names = [...(NEARB ? NEARB.names : []), ...on.map(k => 'post_' + k)]; NEARB = N; POSTS = window.BejPosts; POSTS.names = on; } catch (e) { POSTS = null; console.warn('posts stay off:', e.message); } } }
+// ---------- Brunei's fire, police and petrol stations (stations-game.js, data-stations.js): models of their own on their real sites ----------
+// ?stations=off shows none, for comparing; to take them out for everyone: STATIONS_ON = false. Each needs its area's download, like the other buildings there.
+const STATIONS_ON = true;
+let STATIONS = null; // the stations, or null: then every line about them is passed over
+{ const ask = new URLSearchParams(location.search).get('stations'); if (NEARB && ask !== 'off' && (STATIONS_ON || ask === 'on')) { const js = u => new Promise((ok, no) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = () => no(new Error(u + ' did not load')); document.head.appendChild(s); });
+    try { await Promise.all(['data-stations.js', 'stations-game.js'].map(js)); STATIONS = window.BejStations; } catch (e) { STATIONS = null; console.warn('stations stay off:', e.message); } } }
 // ---------- the real houses of the housing areas (houses.js, houses/<area>.bin): on since the owner's yes of 27 December 2026 ----------
 // ?houses=off shows none, for comparing; to take them out for everyone: HOUSES_ON = false. They are cut clear of the new roads, so they stay out if any of those is switched off. Each needs its area's download, like the other buildings there.
 const HOUSES_ON = true, HOUSES_AREAS = ['seria', 'kb', 'tutong', 'jerudong', 'bandar', 'temburong'];
@@ -972,7 +986,9 @@ for (const [k, name, x, y] of MCD) { if (x < WB.x0 || x > WB.x1 - 300 || y < WB.
 const BIGM = [['omar', 68984, -31450, 60], ['jame', 67066, -32396, 70], ['supa', -3380, 503, 50], ['pandan', -9438, 2067, 45], ['regalia', 69206, -31823, 45], ['secretariat', 69265, -31584, 45], ['clock', 69346, -31551, 6]].filter(([k, x, y]) => PK.ok(areaOf(x, y)) && (BANDAR_V2 || !['regalia', 'secretariat', 'clock'].includes(k)) && !(NEARB && NEARB.town && !['jame', 'supa', 'pandan'].includes(k))).map(([k, x, y, r]) => { let main = null;
   for (const o of bgrid.near(x, y, 2)) if (Math.hypot(o.x - x, o.y - y) < r) { o.lm = true; if (!main || o.w * o.d > main.w * main.d) main = o; }
   return { k, x: main ? main.x : x, y: main ? main.y : y, a: main ? main.a : 0, w: main ? main.w : 40, d: main ? main.d : 30 }; });
+if (STATIONS) STATIONS.start(window.BEJ_STATIONS, (x, y) => PK.ok(areaOf(x, y)), segs).before(NEARB.names); // the fire, police and petrol stations
 if (NEARB) NEARB.swap({ boxes, bgrid, segs, segDist, names: NEARB.names }); // the real outlines take the place of the plain boxes round each store; the stores and the landmarks above keep theirs
+if (STATIONS) STATIONS.swap({ boxes, bgrid, places: NEARB });
 const nearBuilding = (x, y, pad) => { for (const b of bgrid.near(x, y)) if (inBox(b, x, y, pad)) return true; return false; };
 const onWater = (x, y) => { if (y < coastY(x) + 8) return true; for (const P of waterPolys) if (x >= P.bb[0] && x <= P.bb[2] && y >= P.bb[1] && y <= P.bb[3] && inPoly(x, y, P)) return true; const r = nearest(wsegs, x, y); return !!(r && r.d < 12); };
 const clearSpot = (x, y, road, bpad) => { if (onWater(x, y) || (NEARB && (NEARB.paved(x, y) || NEARB.park && NEARB.park.keep(x, y)))) return false; const r = nearest(segs, x, y); if (r && r.d < r.s.w / 2 + road) return false; return !nearBuilding(x, y, bpad); };
@@ -1825,6 +1841,7 @@ const nearMedian = (x, y, r) => { for (const sg of medGrid.near(x, y, 1)) if (se
 $('lfill').style.width = '72%'; $('load').textContent = 'Lighting the roads…'; await new Promise(r => setTimeout(r, 0));
 // ---------- street lamps along the main roads ----------
 const lampHeadMat = new THREE.MeshBasicMaterial({ color: L(0x9a9a92) }), poleGrid = new Grid(20);
+if (STATIONS) STATIONS.draw({ THREE, scene, H, L, texOf, cnv, lampHeadMat });
 if (POSTS) POSTS.draw({ THREE, scene, H, L, texOf, cnv, lampHeadMat, chunks: bldChunks });
 if (BEACH) try { BEACH.draw({ THREE, scene, H, L, chunks: bldChunks, lamp: lampHeadMat, sandTex }); } catch (e) { console.warn('beaches not drawn:', e.message); }
 if (CAMPS) CAMPS.draw({ THREE, scene, H, L, texOf, cnv, chunks: bldChunks, lamp: lampHeadMat, ok: (x, y) => PK.ok(areaOf(x, y)), clear: (x, y, m) => { const r = nearest(segs, x, y); return !(r && r.d < r.s.w / 2 + m) && !nearBuilding(x, y, .5); }, solid: b => { const r = Math.hypot(b.hw, b.hd); boxes.push(b); bgrid.add(b, b.x - r, b.y - r, b.x + r, b.y + r); } });
@@ -2577,7 +2594,10 @@ if (PK.ok('jerudong')) { const wh = NEARB && NEARB.wheel, R = wh ? 12.5 : 15, [w
 // mosques get a minaret beside the dome (white shaft, gold cap)
 { const ms = POI.filter(p => p.k === 'mosque' && !BIGM.some(b => b.k !== 'supa' && Math.hypot(b.x - p.x, b.y - p.y) < 120) && !(NEARB && NEARB.town && Math.hypot(p.x - 68984, p.y + 31450) < 60) && !(NEARB && NEARB.towns && NEARB.towns.minaret(p.x, p.y))); if (ms.length) { const g = new THREE.CylinderGeometry(.9, 1.1, 22, 10); g.translate(0, 11, 0); const cap = new THREE.ConeGeometry(1.3, 3.4, 10); cap.translate(0, 23.7, 0);
     const im = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ color: L(0xf4f1ea), roughness: .7 }), ms.length), ic = new THREE.InstancedMesh(cap, new THREE.MeshStandardMaterial({ color: L(0xd9a92e), metalness: .85, roughness: .3 }), ms.length), mm = new THREE.Matrix4();
-    ms.forEach((p, i) => { let x = p.x + 9, y = p.y; for (const [dx, dy] of [[9, 0], [-9, 0], [0, 9], [0, -9], [12, 12]]) { const ok = ![...segs.near(p.x + dx, p.y + dy, 1)].some(sg => segDist(sg, p.x + dx, p.y + dy).d < sg.w / 2 + 2); if (ok) { x = p.x + dx; y = p.y + dy; break; } }
+    // a mosque of data-public.js: the minaret stands just outside a corner of its block, not through the dome
+    const PQ = PUBLIC_ON && window.BEJ_PUBLIC ? window.BEJ_PUBLIC.split(' ').filter(q => /,m\d*$/.test(q)).map(q => q.split(',').map(parseFloat)) : [], PM = PQ.length ? boxes.filter(b => PQ.some(q => Math.hypot(q[0] - b.x, q[1] - b.y) < 4)) : [], at0 = [[9, 0], [-9, 0], [0, 9], [0, -9], [12, 12]];
+    const atOf = p => { const b = PM.find(b => { const u = p.x - b.x, v = p.y - b.y; return Math.abs(u * b.c + v * b.s) < b.hw && Math.abs(-u * b.s + v * b.c) < b.hd; }); return b ? [[1, 1], [1, -1], [-1, 1], [-1, -1]].map(([i, j]) => { const u = i * (b.hw + 3), v = j * (b.hd + 3); return [b.x + u * b.c - v * b.s - p.x, b.y + u * b.s + v * b.c - p.y]; }).concat(at0) : at0; };
+    ms.forEach((p, i) => { let x = p.x + 9, y = p.y; for (const [dx, dy] of atOf(p)) { const ok = ![...segs.near(p.x + dx, p.y + dy, 1)].some(sg => segDist(sg, p.x + dx, p.y + dy).d < sg.w / 2 + 2); if (ok) { x = p.x + dx; y = p.y + dy; break; } }
       mm.makeTranslation(x, H(x, y) - .2, y); im.setMatrixAt(i, mm); ic.setMatrixAt(i, mm); }); for (const o of [im, ic]) { o.castShadow = true; o.frustumCulled = false; scene.add(o); } } }
 // a name board at the roadside for each named place near a road: brown for sights and parks, green for mosques, blue for the rest.
 // Boards are drawn only near the car, so a long map stays light on phones.
@@ -3095,6 +3115,12 @@ const BOARD = {}; // where the red name board stands, for the stores that have a
 let route = null, routeDirty = true; document.body.classList.add('ingarage');
 // what's new: newest first; a dot shows on the front page until the latest one has been read
 const NEWS = [
+  { v: '2026-12-27w', date: '27 Dec 2026', title: 'Brunei\'s beaches', items: [
+    'Drive right up to 14 beaches in Brunei-Muara, Tutong and Belait: their access roads, car parks, shelters and food stalls are in.',
+    'Among them Muara, Serasa with its welcome arch, Meragang, Berakas, Jerudong, Seri Kenangan, Telisai, Lumut, Seria and Kuala Belait.'] },
+  { v: '2026-12-27v', date: '27 Dec 2026', title: 'Auto drive in the towns', items: [
+    'Auto drive backs up before a building in narrow streets, and frees itself when it is stuck against one.',
+    'More streets can be reached: Simpang 1280 and 38-7 off Jalan Tutong and Jalan Jerudong, Simpang 408 in Belait, and a few near Seria and Tutong.'] },
   { v: '2026-12-27u', date: '27 Dec 2026', title: 'The way to every housing area', items: [
     'The blue line now shows from any place you stand, also when the car faces the wrong way on a one-way road or is on a private road.',
     'Trips to a housing area end on a street, and roads that fail to load on a weak signal are asked for again.'] },
@@ -3524,7 +3550,7 @@ function siteDrive(c) {
   const fx = Math.cos(S.h), fy = Math.sin(S.h); if (l.i > w.e && l.i < w.x) for (const t of traffic) { const dx = t.x - S.x, dy = t.y - S.y, ah = dx * fx + dy * fy; if (!t.under && ah > 0 && ah < 9 && Math.abs(dx * fy - dy * fx) < 1.8) vt = 0; }
   const want = Math.abs(a) > 1.3 ? Math.sign(a) * 9 : Math.atan(2 * (c.ax - c.rx) * Math.sin(a) / Math.max(4, Math.hypot(T[0] - S.x, T[1] - S.y))), maxS = c.steer / (1 + v / 12), dv = vt - S.v;
   return { gas: dv > 0 ? clamp(dv / 2, .15, 1) : 0, brake: dv < -.5 && S.v > .3 ? clamp(-dv / 4, 0, 1) : 0, steer: clamp(want / maxS, -1, 1) }; }
-function apPlanStart() { AP.plan = null; AP.leg = 0; if (!route || route.done || !AP.r) return; const p = siteTrim(navPlan(AP.r, AP.s, route.to)); if (p && p.length) { AP.plan = p; AP.leg = 0; AP.r = p[0].r; AP.dir = p[0].dir; try { NAV.t = 0; NAV.pts = []; } catch (_) {} } }
+function apPlanStart() { AP.plan = null; AP.leg = 0; if (!route || route.done || !AP.r) return; const p = siteTrim(navPlan(AP.r, AP.s, route.to)); if (p && p.length) { AP.plan = p; AP.leg = 0; if (p[0].r !== AP.r && p[0].s0 !== undefined) AP.s = p[0].s0; /* the way may begin on the road next to this one: its own place along it, or auto believes it is lost */ AP.r = p[0].r; AP.dir = p[0].dir; try { NAV.t = 0; NAV.pts = []; } catch (_) {} } }
 
 // ---------- route guidance: a line on the map and the next turn, like a phone navigation app ----------
 const NAV = { pts: [], turns: [], at: 0, t: 0, off: 0, P: { x: 0, y: 0, h: 0 } };
@@ -3597,12 +3623,30 @@ function apPark(c, P, d) { AP.parking = true; AP.pstuck = Math.abs(S.v) < .3 && 
   const want = Math.abs(a) > 1.3 ? Math.sign(a) * 9 : Math.atan(2 * (c.ax - c.rx) * Math.sin(a) / Math.max(4, d)), maxS = c.steer / (1 + Math.abs(S.v) / 12);
   let vt = clamp(d * .45, 1.2, 7); if (Math.abs(a) > .8) vt = Math.min(vt, 3); const dv = vt - S.v;
   return { gas: dv > 0 ? clamp(dv / 2, 0, 1) : 0, brake: dv < -.5 ? clamp(-dv / 4, 0, 1) : 0, steer: clamp(want / maxS, -1, 1) }; }
+// would the car touch a building within d metres (back when d is below 0), with the wheel held as it is?
+function apWall(c, st, d) { if (R3 && Math.abs(R3.z) > 2) return false; const n = Math.ceil(Math.abs(d) / .5), q = d / n, R = c.W / 2 + .85, L = c.L / 2 * Math.sign(d); let x = S.x, y = S.y, h = S.h;
+  const on = d < 0 ? [...bgrid.near(x, y)].filter(b => inBox(b, x, y, R)) : []; // already against it: backing up is the way out, so it does not count
+  for (let i = 0; i < n; i++) { h += q / (c.ax - c.rx) * Math.tan(st); x += Math.cos(h) * q; y += Math.sin(h) * q;
+    for (const b of bgrid.near(x, y)) if (!b.ghost && !b.noHit && !on.includes(b) && (inBox(b, x, y, R) || inBox(b, x + Math.cos(h) * L, y + Math.sin(h) * L, 0))) return true; }
+  return false; }
+// the car leans on a building: back away in a straight line. Four times at one place without getting away: put back on the road, as the Back to road button does
+const apTouch = c => [...bgrid.near(S.x, S.y)].some(b => !b.ghost && !b.noHit && inBox(b, S.x, S.y, c.W / 2 + .95));
+function apTrap(c) { if (!apTouch(c)) return false; if (Math.hypot(S.x - (AP.trapX || 0), S.y - (AP.trapY || 0)) > 8) { AP.trapX = S.x; AP.trapY = S.y; AP.trapN = 0; } AP.backS = 0; if (++AP.trapN < 4 || !R3) return false;
+  AP.trapN = 0; const q = R3.back(S); if (!q) return false; S.x = q.x; S.y = q.y; S.h = q.h; S.v = 0; S.steer = 0; AP.backT = 0; AP.stuckT = 0; const f = apFind(); if (f) { AP.r = f.r; AP.s = f.s; AP.dir = f.dir; AP.plan = null; if (route && !route.done) apPlanStart(); } return true; }
 function autoPilot(c, depth = 0) {
   if (AP.arrive && depth === 0) { const a = autoPilotCore(c, 0); /* the brake pedal backs the car up once it has stopped, so it is let go there: the car stops and stays stopped */ return { gas: S.v < -.3 ? .4 : 0, brake: S.v > 6 ? .55 : S.v > .4 ? .35 : 0, steer: a.steer }; }
   // pushing on the gas but not moving (nose against a wall or kerb while turning round): back up a car length with the wheel the other way, then go on
+  if (AP.backT > 0 && S.v < -.2 && apWall(c, S.steer, -(S.v * S.v / 8 + .6))) { AP.backT = 0; return { gas: .8, brake: 0, steer: -AP.backS }; } // a wall behind
   if (AP.backT > 0) { AP.backT -= 1 / 60; return { gas: 0, brake: S.v > -4 ? .7 : 0, steer: -AP.backS }; } // backs up a car length, never fast
   const a = autoPilotCore(c, depth);
-  if (a.gas > .2 && Math.abs(S.v) < .3 && !AP.parking) { if ((AP.stuckT = (AP.stuckT || 0) + 1 / 60) > 2) { AP.stuckT = 0; const fx = Math.cos(S.h), fy = Math.sin(S.h); /* only when nothing is behind: a car within 25 m behind and 4 m to the side means wait */ if (!traffic.some(t => { const dx = t.x - S.x, dy = t.y - S.y, ah = dx * fx + dy * fy; return ah < 0 && ah > -25 && Math.abs(dx * fy - dy * fx) < 4; })) AP.backT = 1.6; AP.backS = Math.abs(a.steer) > .2 ? Math.sign(a.steer) : 1; } } else AP.stuckT = 0;
+  // turning tightly in a narrow street with a building in the way: stop short of it and back up with the wheel the other way, as a driver does, instead of touching it
+  if (depth === 0 && !AP.parking && (Math.abs(a.steer) > .3 || Math.abs(S.steer) > .06) && S.v > -.5 && S.v < 8.5 && performance.now() > (AP.wallGo || 0) && apWall(c, S.steer, Math.max(0, S.v) ** 2 / 13 + .8)) { if (S.v > .3) return { gas: 0, brake: 1, steer: a.steer };
+    const fx = Math.cos(S.h), fy = Math.sin(S.h); if (!apWall(c, S.steer, -2.5) && !traffic.some(t => { const dx = t.x - S.x, dy = t.y - S.y, ah = dx * fx + dy * fy; return ah < 0 && ah > -12 && Math.abs(dx * fy - dy * fx) < 3; }) && (AP.wallN = performance.now() - (AP.wallAt || 0) > 20000 ? 1 : (AP.wallN || 0) + 1) < 7) { AP.wallAt = performance.now(); AP.backT = 1.9; AP.backS = Math.sign(a.steer) || 1; apTrap(c); return { gas: 0, brake: 0, steer: -AP.backS }; }
+    AP.wallGo = performance.now() + 5000; } // no room behind either: go on as before
+  // picking up speed while still swinging out of a corner towards a building close to the road: ease off until the car is straight
+  if (depth === 0 && !AP.parking && S.v >= 8.5 && S.v < 16 && Math.abs(S.steer) > .015 && apWall(c, S.steer, S.v * S.v / 16)) return { gas: 0, brake: .6, steer: a.steer };
+  if (a.gas > .2 && Math.abs(S.v) < .3 && !AP.parking) { if ((AP.stuckT = (AP.stuckT || 0) + 1 / 60) > 2) { AP.stuckT = 0; const fx = Math.cos(S.h), fy = Math.sin(S.h); /* only when nothing is behind: a car within 25 m behind and 4 m to the side means wait */ const back = traffic.filter(t => { const dx = t.x - S.x, dy = t.y - S.y, ah = dx * fx + dy * fy; return ah < 0 && ah > -25 && Math.abs(dx * fy - dy * fx) < 4; });
+    if (!back.length) { AP.backT = 1.6; AP.stuckN = 0; } else if ((AP.stuckN = (AP.stuckN || 0) + 1) > 3) { AP.stuckN = 0; for (const t of back) if ((t.v || 0) < .6) respawnCar(t, 300); } /* it queues behind us while we wait for it: after 8 s it takes another way */ AP.backS = Math.abs(a.steer) > .2 ? Math.sign(a.steer) : 1; apTrap(c); } } else AP.stuckT = 0;
   return a; }
 function autoPilotCore(c, depth = 0) {
   const sd = siteDrive(c); if (sd) return sd;
@@ -4700,7 +4744,7 @@ function frame(now) {
   const live = running && !inGarage && !S.paused;
   if (live) { road = physics(dt); updateTrial(dt); }
   if (R3) R3.track(S);
-  bumpT = Math.max(0, bumpT - dt); hitT = Math.max(0, hitT - dt); updAccident(dt, t); if (CAMPS) CAMPS.tick(dt, S.x, S.y, S.v, traffic, window.__mp && window.__mp.R); windU.value = t; waterTick(t, S.x, S.y); if (hillsMesh) { hillsMesh.position.set(S.x, 0, S.y); const sl = (coastY(S.x + 1500) - coastY(S.x - 1500)) / 3000; hillsMesh.rotation.y = Math.atan2(-sl, 1); } groundFollow(S.x, S.y); bldT -= dt; if (bldT <= 0) { bldT = .5; chunkVis(); if (HOUSES) HOUSES.follow(S.x, S.y); for (const ch of bldChunks) { const v = Math.hypot(ch.x - S.x, ch.y - S.y) < 3800; for (const im of ch.ims) im.visible = v; } } { const tw = curWx > 1 ? 1 : 0; if (t < 2) roadU.uWet.value = tw; roadU.uWet.value += (tw - roadU.uWet.value) * Math.min(1, dt / (tw ? 25 : 150)); roadMat.envMapIntensity = .7 + roadU.uWet.value * 1.1; }
+  bumpT = Math.max(0, bumpT - dt); hitT = Math.max(0, hitT - dt); updAccident(dt, t); if (CAMPS) CAMPS.tick(dt, S.x, S.y, S.v, traffic, window.__mp && window.__mp.R); windU.value = t; waterTick(t, S.x, S.y); if (hillsMesh) { hillsMesh.position.set(S.x, 0, S.y); const sl = (coastY(S.x + 1500) - coastY(S.x - 1500)) / 3000; hillsMesh.rotation.y = Math.atan2(-sl, 1); } groundFollow(S.x, S.y); bldT -= dt; if (bldT <= 0) { bldT = .5; chunkVis(); if (HOUSES) HOUSES.follow(S.x, S.y); if (STATIONS) STATIONS.follow(S.x, S.y); for (const ch of bldChunks) { const v = Math.hypot(ch.x - S.x, ch.y - S.y) < 3800; for (const im of ch.ims) im.visible = v; } } { const tw = curWx > 1 ? 1 : 0; if (t < 2) roadU.uWet.value = tw; roadU.uWet.value += (tw - roadU.uWet.value) * Math.min(1, dt / (tw ? 25 : 150)); roadMat.envMapIntensity = .7 + roadU.uWet.value * 1.1; }
   MP.update(dt);
   if (!S.paused) { updateTraffic(running ? dt : dt * .6); if (R3) R3.mind(traffic); updatePeds(running ? dt : dt * .6); updateSignals(dt); updateBoards(dt); }
   const c = CARS[S.car];

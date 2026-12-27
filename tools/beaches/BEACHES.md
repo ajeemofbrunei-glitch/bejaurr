@@ -1,6 +1,6 @@
 # Brunei's public beaches: car parks, access roads, shelters and stalls
 
-27 December 2026 (Brunei). In the game **switched off for players** (`BEACHES_ON = false` in index.html). `?beach=on` tries them on one phone, `?beach=off` shows none.
+27 December 2026 (Brunei). In the game since the owner's yes of 27 December 2026 (`BEACHES_ON = true` in index.html; false takes them out for everyone). `?beach=off` shows none, for comparing.
 Positions are game metres (east, south of 114.3175 E, 4.605 N). Nothing is placed where no source shows it.
 
 | District | Beach | Middle | Roads and car parks | What stands there | Not found, or a guess |
@@ -42,3 +42,4 @@ The 42 access roads (3.6 km) are OpenStreetMap's own shapes, joined at its own p
 | Weight | About 75,000 triangles for all beaches together; at five beaches the picture is within 6% of today's or lighter |
 - Serasa again after the check of 27 December 2026: drove in, parked three times and left with no touch; 61,643 boxes and 15,437 roads with the beaches on, none of the new boxes on a road; 91,010 triangles for all beaches; switched off, still 61,444 boxes and 15,395 roads.
 - Serasa shoreline: near the water the bay is laid again exactly over the corners of ground that stood out of it (they also show in the game without the beaches); sand and bare ground at every beach now lie exactly on the drawn land.
+- Before going live, joined with the newest game (stations, public buildings, 99 landmarks): all 14 beaches driven to, parked at and left again; 61,931 boxes and 15,457 roads, none of the new boxes on a road; the nearest station or public building stands 50 m clear of the beaches' ground.
