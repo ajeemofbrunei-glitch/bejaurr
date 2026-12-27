@@ -699,7 +699,7 @@ window.BEJ_FILES = /*files*/
 "places-coast.js":"206a6c284170",
 "places-depot.js":"19b639c1ad96",
 "places-game.js":"0f9f5541dfcc",
-"places-icons.js":"544175ca6bab",
+"places-icons.js":"1027234fd665",
 "places-istana.js":"f76dbcae7813",
 "places-labu.js":"5d24777198f7",
 "places-park.js":"0edc35e7d2f4",
@@ -1237,6 +1237,7 @@ if (TERR) for (const k in SITE) { // level ground for these store sites, sloping
     const shore = []; for (let i = 1; i < coast.length; i++) { const [ax, ay] = coast[i - 1], [bx, by] = coast[i]; if (Math.max(ax, bx) > bx0 - 40 && Math.min(ax, bx) < bx0 + TERR.span + 40 && Math.max(ay, by) > by0 - 40 && Math.min(ay, by) < by0 + TERR.span + 40) shore.push({ ax, ay, bx, by }); }
     if (!shore.length && !inPoly(bx0 + TERR.span / 2, by0 + TERR.span / 2, seaPoly)) continue; // all land
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const x = bx0 + i * st, y = by0 + j * st; if (!inPoly(x, y, seaPoly) || shore.some(g => segDist(g, x, y).d < 32)) continue; const r = nearest(segs, x, y, 1); if (r && r.d < r.s.w / 2 + 14) continue; t.g[j * n + i] = Math.min(t.g[j * n + i], -1.2); } } } })();
+if (TERR && ICON && ICON.dig && PK.ok('bandar')) ICON.dig(TERR, segs, segDist); // level ground under the convention centre
 if (TERR && NEARB && NEARB.town) NEARB.town.dig(TERR, segs, segDist); // the lagoon round Omar 'Ali Saifuddien Mosque
 (() => { if (TERR && SEABR.length) { // under the Temburong Bridge the ground lies low: the data's treetops and stray bumps would come up through the deck
   const st = TERR.step, n = TERR.N;
@@ -2121,7 +2122,7 @@ grass.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(grassM
 const SANDG = new Grid(200); for (const a of GAREA) if (a.k === 's') SANDG.add(a, a.bb[0], a.bb[1], a.bb[2], a.bb[3]);
 const onSand = (x, y) => { for (const a of SANDG.near(x, y, 0)) if (x > a.bb[0] && x < a.bb[2] && y > a.bb[1] && y < a.bb[3] && inPoly(x, y, a.p)) return true; return false; };
 const grassTile = (i, j) => { const k = i * 100003 + j; let t = grassTiles.get(k); if (t) return t; const out = [], col = [], m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(); let s0 = seed; seed = k;
-  for (let n = 0; n < GPER; n++) { const x = (i + rnd()) * GT, y = (j + rnd()) * GT; if (!clearSpot(x, y, .6, .6) || (ISTA && ISTA.lawn(x, y)) || onSand(x, y) || (R3 && R3.pv && R3.paved(x, y)) || inMcdLot(x, y)) continue; const rd = nearest(segs, x, y), off = rd ? rd.d - rd.s.w / 2 : 99, wild = off > 2.5 && vnoise(x / 16 + 3, y / 16) > .5, mown = !!BEACH && BEACH.mown(x, y), dry = vnoise(x / 34, y / 34 + 7);
+  for (let n = 0; n < GPER; n++) { const x = (i + rnd()) * GT, y = (j + rnd()) * GT; if (!clearSpot(x, y, .6, .6) || (ISTA && ISTA.lawn(x, y)) || (ICON && ICON.lawn(x, y)) || onSand(x, y) || (R3 && R3.pv && R3.paved(x, y)) || inMcdLot(x, y)) continue; const rd = nearest(segs, x, y), off = rd ? rd.d - rd.s.w / 2 : 99, wild = off > 2.5 && vnoise(x / 16 + 3, y / 16) > .5, mown = !!BEACH && BEACH.mown(x, y), dry = vnoise(x / 34, y / 34 + 7);
     const sc = (.7 + rnd() * .9) * (mown ? .8 : 1), tall = (wild ? 2.6 + rnd() * 2.6 : .8 + rnd() * .6) * (mown ? wild ? .12 : .4 : 1); q.setFromEuler(e.set((rnd() - .5) * (wild ? .3 : .1), rnd() * 6.28, (rnd() - .5) * (wild ? .3 : .1))); m.compose(new THREE.Vector3(x, H(x, y), y), q, new THREE.Vector3(sc * (wild ? 1.4 : 1), sc * tall, sc * (wild ? 1.4 : 1))); out.push(...m.elements);
     const d = clamp((dry - .5) * 3, 0, 1) * (wild ? 1 : .7), g = .9 + rnd() * .2; col.push(g * (1 + .45 * d), g * (1 + .12 * d), g * (1 - .45 * d)); }
   seed = s0; t = { m: new Float32Array(out), c: new Float32Array(col) }; grassTiles.set(k, t); if (grassTiles.size > 600) grassTiles.delete(grassTiles.keys().next().value); return t; };
