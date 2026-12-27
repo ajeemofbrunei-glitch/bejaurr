@@ -618,6 +618,7 @@ window.BEJ_FILES = /*files*/
 "camps-bld.js":"93312d7c77f1",
 "camps-data.js":"0b6edba10571",
 "camps.js":"872d304db90d",
+"cockpit.js":"9b80d594521d",
 "data-beach-topology.js":"53384e803ba7",
 "data-beaches.js":"09a332a3d0ed",
 "data-belait-ground.js":"c3a73ee16acd",
@@ -724,7 +725,7 @@ window.BEJ_FILES = /*files*/
 "terrain2.bin":"f56ef2177d7c",
 "terrain2.json":"34542657a680",
 "terrain2.z.bin":"31e44811ad31",
-"wheels.js":"28f5f1d93fa1"}
+"wheels.js":"cb9da6b14805"}
 /*end files*/;
 { const F = window.BEJ_FILES, base = new URL('.', location.href).href;
   const named = u => { try { const x = new URL(u, base); if (x.search || !x.href.startsWith(base)) return u; const h = F[decodeURIComponent(x.pathname.slice(new URL(base).pathname.length))]; return h ? x.pathname + '?h=' + h : u; } catch (_) { return u; } };
@@ -2380,14 +2381,19 @@ const greyMaps = new Map(), greyMap = (t) => { if (!t || !t.image) return t; let
 const paintFor = (base, col, grey) => { const key = base.uuid + col; let m = modelPaint.get(key); if (!m) { m = new THREE.MeshPhysicalMaterial({ color: L(PAINT[col]), map: grey ? greyMap(base.map) : base.map, roughnessMap: base.roughnessMap, metalness: .15, roughness: .5, clearcoat: 1, clearcoatRoughness: .06, envMapIntensity: 1.1 }); m.userData.paint = col; modelPaint.set(key, m); } return m; };
 function buildModelCar(k, col, hero) {
   const md = MODELS[k], c = CARS[k], grp = new THREE.Group(), body = new THREE.Group(); grp.add(body);
-  for (const p of md.body) { const isGlass = /glass/i.test(p.name), isBody = /^body/i.test(p.name); let om = p.mat; if (/optic/i.test(p.name) && hero) { om = p.mat.clone(); om.emissive = new THREE.Color(1, .95, .85); om.emissiveIntensity = 0; opticsMats.length = 0; opticsMats.push(om); }
+  let tail = null;
+  for (const p of md.body) { const isGlass = /glass/i.test(p.name), isBody = /^body/i.test(p.name); let om = p.mat;
+    if (/optic/i.test(p.name) && hero) { // your own lamps: the front ones glow white with the lights on, the back ones red, and brighter when you brake
+      if (!p.ends) { const X = p.g.attributes.position, I = p.g.index.array, f = [], r = []; for (let i = 0; i < I.length; i += 3) (X.getX(I[i]) + X.getX(I[i + 1]) + X.getX(I[i + 2]) > 0 ? f : r).push(I[i], I[i + 1], I[i + 2]); p.ends = [f, r].map(L => { const g = new THREE.BufferGeometry(); for (const n in p.g.attributes) g.setAttribute(n, p.g.attributes[n]); g.setIndex(L); g.boundingSphere = p.g.boundingSphere; g.boundingBox = p.g.boundingBox; return g; }); }
+      const lit = i => { const m = p.mat.clone(); m.emissive = i ? new THREE.Color(1, .05, .03) : new THREE.Color(1, .95, .85); m.emissiveMap = p.mat.map; m.emissiveIntensity = 0; return m; }; const fm = lit(0), rm = lit(1); opticsMats.length = 0; opticsMats.push(fm); body.add(new THREE.Mesh(p.ends[0], fm)); tail = new THREE.Mesh(p.ends[1], rm); body.add(tail); continue; }
     const m = new THREE.Mesh(p.g, isGlass && !md.own ? glassMat : isBody ? paintFor(p.mat, col, md.own) : om); m.castShadow = !!hero && !isGlass; body.add(m); }
   let wheels = [];
   const ws = md.wheels.slice().sort((a, b) => b.c[0] - a.c[0] || a.c[2] - b.c[2]);
   if (WHEELS) wheels = WHEELS.make(c.name, ws.map(w => ({ c: [w.c[0], w.c[1], w.c[2]], r: w.c[1], w: w.w })), hero, grp);
   else for (const w of ws) { const piv = new THREE.Group(); piv.position.set(w.c[0], w.c[1], w.c[2]); const spin = new THREE.Group(), t = new THREE.CylinderGeometry(w.r, w.r, w.w, 24), f = new THREE.CylinderGeometry(w.r * .62, w.r * .62, w.w * 1.02, 16); t.rotateX(Math.PI / 2); f.rotateX(Math.PI / 2); spin.add(new THREE.Mesh(t, tyreMat), new THREE.Mesh(f, chromeMat)); piv.add(spin); grp.add(piv); wheels.push(piv); } // only if wheels.js did not load
+  if (hero && WHEELS) { const k = WHEELS.kit(c.name, body); if (k) for (const m of k.children.slice()) body.add(m); }
   const blob = new THREE.Mesh(new THREE.PlaneGeometry(c.L * 1.3, c.W * 1.55), blobMat); blob.rotation.x = -Math.PI / 2; blob.position.y = .03; grp.add(blob);
-  return { grp, body, wheels, spec: c, tail: null };
+  return { grp, body, wheels, spec: c, tail };
 }
 
 // ---------- the player's car ----------
@@ -4079,10 +4085,16 @@ function ckMirror(w, h, pw, ph) {
   const g = new THREE.PlaneGeometry(pw, ph); const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setX(i, 1 - uv.getX(i)); // flipped, like a mirror
   const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: rt.texture, toneMapped: false })); return { rt, cam, m, n: 0 };
 }
+// the detailed cabins (cockpit.js): asked for the first time someone sits in a car that has one, and built for that car only. Until it is there, and for cars without one, the plain cabin below
+const CK_FINE = /^(Hatchback)$/; let CKF = null, ckfAsked = 0;
+function fineCabin(c) { if (!CK_FINE.test(c.name) || c.mine) return null; if (CKF) return CKF.has(c.name) ? CKF : null;
+  if (!ckfAsked || (ckfAsked > 0 && performance.now() - ckfAsked > 8000)) { ckfAsked = -1; const s = document.createElement('script'); s.src = 'cockpit.js'; s.onload = () => { try { CKF = window.BejCockpit(THREE, { mirror: ckMirror }); CK.key = ''; } catch (e) { console.warn('plain cabin:', e.message); } }; s.onerror = () => { s.remove(); ckfAsked = performance.now(); }; document.head.appendChild(s); } return null; }
 function buildCockpit() {
   const c = CARS[S.car], st = ckStyle(c), W = c.W, Wi = W - .2, Hc = Math.max(...c.glass.map(p => p[1])), gx = c.glass[0][0], gtop = c.glass[1][0];
-  const key = S.car + ':' + S.col + ':' + gx.toFixed(2) + ':' + Hc.toFixed(2); if (CK.key === key && CK.grp) return; CK.key = key; CK.st = st;
-  if (CK.grp) { CK.grp.traverse(o => { if (o.geometry) o.geometry.dispose(); }); CK.grp.parent && CK.grp.parent.remove(CK.grp); CK.mir.forEach(m => m.rt.dispose()); }
+  const key = S.car + ':' + S.col + ':' + gx.toFixed(2) + ':' + Hc.toFixed(2) + (CK_FINE.test(c.name) ? player.body.uuid : ''); if (CK.key === key && CK.grp) return; CK.key = key; CK.st = st;
+  if (CK.fine) { CK.grp.parent && CK.grp.parent.remove(CK.grp); CK.fine.dispose(); CK.fine = null; }
+  else if (CK.grp) { CK.grp.traverse(o => { if (o.geometry) o.geometry.dispose(); }); CK.grp.parent && CK.grp.parent.remove(CK.grp); CK.mir.forEach(m => m.rt.dispose()); }
+  { const F = fineCabin(c); if (F) { const f = CK.fine = F.build(c, c.name, player.body); CK.grp = f.grp; CK.eye.copy(f.eye); CK.mir = f.mir; CK.wheel = f.wheel; CK.scCtx = CK.clCtx = null; CK.clT = CK.scT = 0; return; } }
   const G = CK.grp = new THREE.Group(); CK.mir = [];
   const dy = Math.min(c.glass[0][1] + .02, Hc - .5) + (st.upright ? .04 : 0), dz = Wi * .25;
   const ey = Math.min(Hc - .26, dy + (st.low ? .24 : .3) + (st.up || 0)), ex = Math.min(gx - .95, gtop - .25);
@@ -4150,7 +4162,7 @@ function buildCockpit() {
     add(new THREE.BoxGeometry(.06, .13, .19), paintMats[S.col], gx - .05, dy + .11, z, 0, -s * .25, 0); add(new THREE.BoxGeometry(.06, .04, .16), mBlack, gx - .02, dy + .02, s * (W / 2 - .02)); CK.mir.push(wm); }
   CK.clT = CK.scT = 0;
 }
-const ckTmp = new THREE.Vector3(), ckTmp2 = new THREE.Vector3(), ckFr = new THREE.Frustum(), ckPM = new THREE.Matrix4();
+const ckClear = new THREE.Color(), ckTmp = new THREE.Vector3(), ckTmp2 = new THREE.Vector3(), ckFr = new THREE.Frustum(), ckPM = new THREE.Matrix4();
 function ckDrawCluster(kmh, rpm, gear) {
   const g = CK.clCtx, st = CK.st, ink = st.ink, W = 512, Hh = 200; g.fillStyle = '#050607'; g.fillRect(0, 0, W, Hh);
   const dial = (cx, cy, r, v, max, labels, redFrom, txt, sub) => { const a0 = Math.PI * .78, sp = Math.PI * 1.44;
@@ -4189,7 +4201,10 @@ function ckDrawScreen() {
 function updateCockpit(dt, kmh, rpm, gear) {
   const on = S.cam === 4 && !inGarage && player; if (CK.grp) CK.grp.visible = !!on; if (!on) return false;
   buildCockpit(); if (CK.grp.parent !== player.grp) player.grp.add(CK.grp);
-  const c = CARS[S.car]; CK.wheel.rotation.x = -S.steer / (c.steer || .6) * 2.6;
+  const c = CARS[S.car];
+  if (CK.fine) { CK.scT -= dt; if (CK.scT <= 0) { CK.scT = .5; const d = new Date(); CK.timeTxt = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); CK.radioTxt = radioI >= 0 ? RADIO[radioI].name : 'Off'; CK.roadTxt = document.body.classList.contains('nav') ? NAV.dist + '  ' + NAV.text : $('rname').textContent; }
+    CK.fine.update(dt, { kmh: Math.abs(S.v) * 3.6, rpm, gear, steer: S.steer / (c.steer || .6), time: CK.timeTxt, radio: CK.radioTxt, road: CK.roadTxt, weather: ['Clear', 'Cloudy', 'Rain', 'Storm', 'Haze'][curWx] || '', left: $('iSigL').classList.contains('on'), right: $('iSigR').classList.contains('on'), night: curTime === 2 || $('iLight').classList.contains('on') }); return true; }
+  CK.wheel.rotation.x = -S.steer / (c.steer || .6) * 2.6;
   CK.clT -= dt; if (CK.clT <= 0) { CK.clT = 1 / 15; ckDrawCluster(kmh, Math.round(rpm), gear); }
   CK.scT -= dt; if (CK.scT <= 0) { CK.scT = .5; const d = new Date(); CK.timeTxt = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); CK.radioTxt = radioI >= 0 ? RADIO[radioI].name : 'Radio off'; CK.roadTxt = document.body.classList.contains('nav') ? NAV.dist + '  ' + NAV.text : $('rname').textContent; ckDrawScreen(); }
   return true;
@@ -4203,7 +4218,7 @@ function renderMirrors() {
     m.cam.position.copy(ckTmp); player.grp.localToWorld(ckTmp2.set(m.m.position.x - 30, m.m.position.y + .4, m.kind === 'wing' ? m.m.position.z + m.s * 6 : m.m.position.z)); m.cam.lookAt(ckTmp2);
     m.cam.fov = m.kind === 'wing' ? 34 : 22; m.cam.updateProjectionMatrix();
     CK.grp.visible = false; const bv = player.body.visible; player.body.visible = m.kind === 'wing';
-    renderer.setRenderTarget(m.rt); renderer.render(scene, m.cam); renderer.setRenderTarget(null);
+    renderer.getClearColor(ckClear); const ca = renderer.getClearAlpha(); renderer.setClearColor(fog.color, 1); /* the sky is further than a mirror looks: without this it was black */ renderer.setRenderTarget(m.rt); renderer.render(scene, m.cam); renderer.setRenderTarget(null); renderer.setClearColor(ckClear, ca);
     player.body.visible = bv; CK.grp.visible = true; });
 }
 
@@ -5020,7 +5035,7 @@ function frame(now) {
     const ca = S.h + look + lookK, cx = Math.cos(ca), cz = Math.sin(ca);
     if (S.cam === 0) { const d = (7 + c.L) * ZOOM.k, ht = (2.4 + c.W * .9) * (.35 + .65 * ZOOM.k) + lookP * 8; tmp.set(S.x - cx * d, hc + ht, S.y - cz * d); tmp.y = Math.max(tmp.y, H(tmp.x, tmp.z) + 1.5); if (R3) R3.view(tmp, hc, ht, 1.5, H); tmp2.set(S.x + fx * 5, hc + 1.3, S.y + fy * 5); }
     else if (S.cam === 1) { const hy = hc + Math.max(...c.glass.map(p => p[1])) - .2; tmp.set(S.x + fx * (c.glass[0][0] - .6), hy, S.y + fy * (c.glass[0][0] - .6)); tmp2.set(tmp.x + cx * 20, hy - .6 + lookP * 6, tmp.z + cz * 20); }
-    else if (S.cam === 4) { buildCockpit(); player.grp.updateMatrixWorld(); const pr = camera.aspect < 1, a = look + lookK + (pr ? -.1 : -.07); player.grp.localToWorld(tmp.copy(CK.eye)); player.grp.localToWorld(tmp2.set(CK.eye.x + Math.cos(a) * 20, CK.eye.y - (pr ? 3 : 1.6) + lookP * 6, CK.eye.z + Math.sin(a) * 20)); }
+    else if (S.cam === 4) { buildCockpit(); player.grp.updateMatrixWorld(); const pr = camera.aspect < 1, a = look + lookK + (pr ? -.1 : -.07); player.grp.localToWorld(tmp.copy(CK.eye)); player.grp.localToWorld(tmp2.set(CK.eye.x + Math.cos(a) * 20, CK.eye.y - (pr ? 3 : CK.fine ? CK.fine.pitch : 1.6) + lookP * 6, CK.eye.z + Math.sin(a) * 20)); }
     else if (S.cam === 2) { tmp.set(S.x - cx * 34 * ZOOM.k, hc + 62 * ZOOM.k, S.y - cz * 34 * ZOOM.k); tmp2.set(S.x + fx * 8, hc, S.y + fy * 8); }
     else { const d = (9 + c.L * 1.2) * ZOOM.k, ht = 2.2 * (.4 + .6 * ZOOM.k) + lookP * 12; tmp.set(S.x - cx * d, hc + ht, S.y - cz * d); tmp.y = Math.max(tmp.y, H(tmp.x, tmp.z) + 1.2); if (R3) R3.view(tmp, hc, ht, 1.2, H); tmp2.set(S.x, hc + 1, S.y); }
   }

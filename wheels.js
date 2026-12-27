@@ -107,6 +107,18 @@ window.BejWheels = (THREE, opt = {}) => {
     const want = smooth(.1, .28, far / c.sym);
     if (!c.hero) { const on = c.blurry ? want > .3 : want > .6; if (on !== c.blurry) { c.blurry = on; for (const w of c.L) { w.s.visible = !on; w.b.visible = on; } } return; }
     c.a += (want - c.a) * Math.min(1, dt * 7); const a = c.a < .02 ? 0 : c.a > .97 ? 1 : c.a; c.mat.opacity = a; c.mat.transparent = a < 1; for (const w of c.L) { w.s.visible = a < 1; w.b.visible = a > 0; } }
+  // ---------- small parts on the outside of your own car: window seals, lamps in the bumper, reflectors, the fin on the roof. They are laid on the body where a ray meets it, so they sit right on any shape ----------
+  const KIT = { Hatchback: { seal: [[.6, .914], [.3, .92], [-.02, .927], [-.31, .934], [-.6, .941], [-.85, .947], [-1.07, .953], [-1.3, .962]], fog: [.4, .6], reflector: [.47, .6], fin: -1.2 } };
+  function kit(name, body) { const K = KIT[name]; if (!K) return null; const b = bag(), ray = new THREE.Raycaster(), skins = body.children.filter(m => m.isMesh && m.material.userData && m.material.userData.paint !== undefined), O = new THREE.Vector3(), T = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
+    if (!skins.length) return null; const hit = (o, d) => { ray.set(O.set(...o), T.set(...d)); const list = []; for (const m of skins) { const g = m.geometry, q = m.matrixWorld; m.matrixWorld = new THREE.Matrix4(); m.raycast(ray, list); m.matrixWorld = q; } list.sort((x, y) => x.distance - y.distance); return list[0] ? { p: list[0].point.clone(), n: list[0].face.normal.clone() } : null; };
+    // a rounded bar or plate: w along, h up, d out, standing on the body
+    const plate = (B, h, w, t, d, m, col, along) => { if (!h) return; const n = h.n, r = (along ? along.clone() : new THREE.Vector3().crossVectors(up, n)).normalize(), u = new THREE.Vector3().crossVectors(n, r).normalize(), L = [[1, -.004], [1, d * .55], [.82, d]], q = L.map(([k, z]) => { const a = []; for (let i = 0; i < 16; i++) { const an = i / 16 * TAU, cx = Math.sign(Math.cos(an)) * Math.pow(Math.abs(Math.cos(an)), .5) * (w / 2 - (1 - k) * t * .5), cy = Math.sign(Math.sin(an)) * Math.pow(Math.abs(Math.sin(an)), .5) * t / 2 * k; a.push([h.p.x + r.x * cx + u.x * cy + n.x * z, h.p.y + r.y * cx + u.y * cy + n.y * z, h.p.z + r.z * cx + u.z * cy + n.z * z]); } return a; }); for (let j = 0; j < 2; j++) for (let i = 0; i < 16; i++) flat(B, [q[j][i], q[j][(i + 1) % 16], q[j + 1][(i + 1) % 16], q[j + 1][i]], m, col); flat(B, q[2], m, col); };
+    const RUBBER = c3(0x3a3b3d), LAMP = c3(0xf4f6f8), RED = c3(0xc01818);
+    for (const s of [1, -1]) { const side = (x, y) => hit([x, y, s * 2], [0, 0, -s]);
+      const S1 = K.seal.map(([x, y]) => side(x, y)); for (let i = 0; i + 1 < S1.length; i++) { const p = S1[i], q = S1[i + 1]; if (!p || !q) continue; const h = { p: p.p.clone().add(q.p).multiplyScalar(.5), n: p.n.clone().add(q.n).normalize() }; plate(b, h, p.p.distanceTo(q.p) + .004,   .022, .005, M.black, RUBBER, q.p.clone().sub(p.p).multiplyScalar(s > 0 ? -1 : 1).multiplyScalar(-1)); }
+      { const [y, z] = K.fog, h = hit([4, y, s * z], [-1, 0, 0]); plate(b, h, .12, .062, .008, M.chrome, LAMP); } { const [y, z] = K.reflector, h = hit([-4, y, s * z], [1, 0, 0]); plate(b, h, .13, .028, .004, M.dark, RED); } }
+    { const h = hit([K.fin, 3, 0], [0, -1, 0]); if (h) { const p = h.p, c = c3(0x111214), A = [p.x + .085, p.y - .004, 0], B2 = [p.x - .075, p.y - .004, .017], C2 = [p.x - .075, p.y - .004, -.017], T2 = [p.x - .062, p.y + .06, 0]; flat(b, [A, T2, B2], M.dark, c); flat(b, [A, C2, T2], M.dark, c); flat(b, [B2, T2, C2], M.dark, c); } }
+    const g = new THREE.Group(); g.add(new THREE.Mesh(once('kit' + name, () => geo(b)), mat)); return g; }
   const free = wheels => { if (wheels.look && wheels.look.mat) wheels.look.mat.dispose(); };
-  return { make, spin, free, FOR, D, mat };
+  return { make, spin, free, kit, FOR, D, mat };
 };
