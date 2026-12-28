@@ -18,6 +18,7 @@ The branch `main` is the live game. Checked on 27 December 2026, at commit 53600
 | Schools, mosques, clinics and offices that the map lacked | `PUBLIC_ON`, `data-public.js` | `?public=off` |
 | 14 beaches with their access roads, car parks, shelters and food stalls | `BEACHES_ON`, `data-beaches.js` | `?beach=off` |
 | Immigration posts | `POSTS_ON`, `posts/` | `?posts=off` |
+| Road signs, speed limits, billboards, stop lines and lane arrows, worked out from the road map (`tools/signs/build_signs.mjs`) | `SIGNS_ON`, `data-signs.js` | `?signs=off` |
 | Army camps: names, outer fences and gates | `CAMPS_ON` | `?camps=off` |
 | Find a place and drive there | `find-game.js`, `data-search.js` | |
 | Home search and a saved home | `home-search.js`, `data-homes.js` | |
