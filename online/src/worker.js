@@ -192,7 +192,7 @@ export class Room extends DurableObject {
   drop(ws) { const a = ws.deserializeAttachment(); if (this.env.DEV === '1') console.log('room', this.room, 'drop', JSON.stringify(a)); if (!a || !this.players.has(a.id)) return; this.players.delete(a.id); this.sendTo(null, null, { t: 'l', id: a.id }); this.tellLobby(); this.tellWhere(); }
 }
 
-const OWNER = 'ajeem', OWNER_SINCE = Date.UTC(2026, 11, 28, 6, 14);
+const OWNER = 'ajeem', OWNER_SINCE = Date.UTC(2026, 11, 28, 7, 40);
 // accounts: a name and a car, opened anywhere with the private code; only a salted hash of the code's secret part is kept
 export class Accounts extends DurableObject {
   constructor(ctx, env) { super(ctx, env); this.sql = ctx.storage.sql; this.sql.exec('CREATE TABLE IF NOT EXISTS acc (id TEXT PRIMARY KEY, salt TEXT, hash TEXT, name TEXT UNIQUE COLLATE NOCASE, car INTEGER, col INTEGER, made INTEGER, seen INTEGER)');
