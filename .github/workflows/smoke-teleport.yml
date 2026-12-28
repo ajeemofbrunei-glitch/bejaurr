@@ -1,0 +1,25 @@
+name: Teleport buttons in headless Chrome
+on:
+  push:
+    branches: [teleport-fix-test]
+    paths-ignore: ['shots/**']
+permissions:
+  contents: write
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { ref: main, path: old }
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm i --no-save playwright@1.49.1 && npx playwright install --with-deps chromium
+      - run: mkdir -p shots && (python3 -m http.server 8000 >/dev/null 2>&1 &) && (cd old && python3 -m http.server 8001 >/dev/null 2>&1 &) && sleep 2 && node tools/smoke-teleport.mjs
+      - name: Keep the results on the test branch
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add shots && git commit -m "Teleport test results" && git push || true
