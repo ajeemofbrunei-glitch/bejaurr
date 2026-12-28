@@ -96,6 +96,7 @@ export class Lobby extends DurableObject {
   async adminCount(b, phone) { this.adm.count(b, phone); }
   async adminMayTry(who) { return this.adm.mayTry(who); }
   async adminPassed(who) { this.adm.passed(who); }
+  async adminNote(kind, what, phone) { this.adm.note(kind, what, phone); }
   async adminData() { return this.adm.data(); }
   async adminSet(b) { return this.adm.set(b); }
   async adminErrs(k) { return this.adm.errPage(k); }

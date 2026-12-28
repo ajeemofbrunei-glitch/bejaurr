@@ -28,9 +28,8 @@ header{background:var(--sign);color:#fff;padding:14px 0 18px}
 .big{display:flex;align-items:baseline;gap:12px;margin-top:12px;font-weight:700;font-size:20px}
 .big b{font-size:72px;line-height:.95;font-weight:800;font-variant-numeric:tabular-nums}
 #where{margin-top:8px;font-size:16px;font-weight:600}
-main{padding-bottom:40px}
 .cols{display:grid;gap:0 48px}
-@media(min-width:820px){.cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(min-width:820px){.cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}}
 section{padding:26px 0 4px}
 h2{font-size:25px;line-height:1.1;font-weight:800;margin-bottom:4px}
 h3{font-size:16px;font-weight:700;margin:18px 0 8px}
@@ -81,8 +80,24 @@ textarea{min-height:84px;resize:vertical;display:block;margin-top:12px}
 /* orders */
 .or{border:1.5px solid var(--line);border-radius:14px;padding:13px 14px;margin-top:12px}.or .top{display:flex;justify-content:space-between;gap:12px;align-items:baseline;font-weight:800}.or .top b{font-size:25px;line-height:1.1;letter-spacing:.02em}.or p{font-size:15px;color:var(--soft);margin-top:3px;overflow-wrap:anywhere}
 .or a.no,#mnL{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}.or a.no{color:inherit}#odN b{color:var(--ink)}#pf label{display:block;font-weight:700;font-size:15px;margin:12px 0 5px}
+/* the five tabs: along the bottom on a phone, under the sign on a wide screen */
+#tabs{position:fixed;left:0;right:0;bottom:0;z-index:8;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+#tabs .w{display:flex;padding:0 6px}
+#tabs button{flex:1 1 0;min-height:62px;border:0;background:none;padding:7px 0 6px;font-size:13.5px;font-weight:700;color:var(--soft);position:relative;line-height:1.2}
+#tabs svg{display:block;width:24px;height:24px;margin:0 auto 2px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#tabs [aria-current=page]{color:var(--bar)}#tabs [aria-current=page]::before{content:"";position:absolute;top:-1px;left:22%;right:22%;height:3px;border-radius:0 0 3px 3px;background:var(--bar)}
+#tabs em{position:absolute;top:4px;left:calc(50% + 7px);min-width:19px;height:19px;border-radius:10px;padding:0 5px;background:#b3261e;color:#fff;font-style:normal;font-size:12px;line-height:19px}
+main{padding-bottom:calc(63px + env(safe-area-inset-bottom))}
+@media(min-width:820px){main{padding-bottom:0}#tabs{position:sticky;top:0;bottom:auto;border-top:0;border-bottom:1px solid var(--line)}#tabs .w{padding:0 16px}#tabs button{min-height:54px;font-size:16px;display:flex;align-items:center;justify-content:center;gap:8px}#tabs svg{margin:0}#tabs em{position:static}#tabs [aria-current=page]::before{top:auto;bottom:-1px}}
+body:not([data-tab=today]) #live{display:none}
+body[data-tab=today] main section:not([data-tab=today]),body[data-tab=players] main section:not([data-tab=players]),body[data-tab=controls] main section:not([data-tab=controls]),body[data-tab=health] main section:not([data-tab=health]),body[data-tab=shop] main section:not([data-tab=shop]){display:none}
+#dt{margin-top:8px;font-size:15px;font-weight:600}
+/* one line for each thing to look at, or each check */
+.go2{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:9px 0;border:0;border-bottom:1px solid var(--line);background:none;text-align:left}.go2 span{flex:1}.go2 b{display:block;font-weight:700;font-size:17px;line-height:1.25}.go2 i{font-style:normal;display:block;color:var(--soft);font-size:14px;line-height:1.35}
+.tag{flex:none;border-radius:99px;padding:3px 11px;font-size:14px;font-weight:700;font-style:normal;background:light-dark(#dff1e8,#123a2a);color:light-dark(#00472f,#8fe0bb)}.tag.warn{background:light-dark(#fff0cc,#3d2f08);color:light-dark(#6b4700,#ffd37a)}.tag.bad{background:var(--stopbg);color:var(--stop)}
+#dayT{width:100%;border-collapse:collapse;margin-top:12px;font-variant-numeric:tabular-nums;font-size:15px}#dayT th,#dayT td{padding:9px 0 9px 8px;border-bottom:1px solid var(--line);text-align:right;font-weight:700}#dayT th:first-child{text-align:left;padding-left:0;font-weight:600}#dayT thead th{color:var(--soft);font-size:13.5px;font-weight:600}
 footer{border-top:1px solid var(--line);margin-top:34px;padding:16px 0 32px;font-size:15px;color:var(--soft)}
-#msg{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#14211c;color:#fff;border:1px solid #55645d;border-radius:12px;padding:11px 16px;font-weight:700;width:max-content;max-width:calc(100vw - 32px);z-index:9}
+#msg{position:fixed;left:50%;bottom:calc(80px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#14211c;color:#fff;border:1px solid #55645d;border-radius:12px;padding:11px 16px;font-weight:700;width:max-content;max-width:calc(100vw - 32px);z-index:9}
 dialog{border:0;border-radius:18px;padding:22px;width:min(400px,calc(100vw - 32px));background:var(--bg);color:var(--ink)}dialog::backdrop{background:rgba(5,20,14,.6)}
 dialog h2{font-size:23px;margin-bottom:8px}
 #door{max-width:440px;margin:0 auto;padding:34px 16px}#door h2{margin-bottom:10px}#door ol{padding-left:22px;margin:12px 0}#door li{margin-bottom:8px}#door .go{width:100%;margin-top:12px}#door label{font-weight:700;display:block;margin:14px 0 6px}
@@ -91,12 +106,14 @@ code{font-family:ui-monospace,monospace;font-size:.92em;background:var(--field);
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
-<body>
+<body data-tab="today">
 <div id="test" hidden><div class="w">Test numbers, not real players. Tap anything: the live game doesn't change.</div></div>
 <header><div class="w"><div class="sign">
-  <h1><span>Bejaurr control room</span><span id="up" role="status">Checking</span></h1>
+  <h1><span>Bejaurr control room</span><span id="up" role="status">Checking</span></h1><p id="dt" hidden></p>
   <div id="live" hidden><div class="big"><b id="on">0</b><span id="onT">driving online now</span></div><p id="where"></p><div class="big" style="margin-top:14px"><b id="pl">0</b><span>playing now, alone or online</span></div><p>Everyone with the game open in the last 5 minutes or so</p></div>
 </div></div></header>
+
+<nav id="tabs" aria-label="Parts of the control room" hidden><div class="w"><button type="button" data-t="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg><span>Today</span></button><button type="button" data-t="players"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-4 3-6 6.5-6s6.5 2 6.5 6M16 5a3.3 3.3 0 0 1 0 6.4M18 14.6c2.2.8 3.5 2.6 3.5 5.4"/></svg><span>Players</span></button><button type="button" data-t="controls"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg><span>Controls</span></button><button type="button" data-t="health"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg><span>Health</span></button><button type="button" data-t="shop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 8h14l-1 12H6zM9 8V7a3 3 0 0 1 6 0v1"/></svg><span>Shop</span></button></div></nav>
 
 <div id="door" hidden>
   <form id="login" hidden><h2>Sign in</h2><p class="note">Only you can open this page. This phone stays signed in for 30 days.</p>
@@ -108,39 +125,41 @@ code{font-family:ui-monospace,monospace;font-size:.92em;background:var(--field);
 </div>
 
 <main class="w" id="room" hidden><div class="cols">
-<div>
-  <section><h2>Miri</h2><div class="day" id="miD"></div><table id="miT"></table><p class="note" id="miN"></p></section>
-  <section><h2>Your Bejaurr money</h2><p class="note">Fills your own player with game money, so you can try every design and part. It isn't real money, and players don't see this.</p>
-    <form id="gmF"><label for="gmN" style="display:block;font-weight:700;font-size:15px;margin:14px 0 5px">Your driver name in the game</label><input id="gmN" maxlength="16" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Your name on the road"><button class="go" id="gmB" style="width:100%;margin-top:10px">Fill my money</button></form><p id="gmT" role="status" style="font-weight:600;margin-top:10px" hidden></p></section>
-  <section id="mnBox"><h2>Photo upload</h2><p class="note" id="mnN"></p><div class="row" style="margin-top:12px"><a class="go" id="mnL" target="_blank" rel="noreferrer">Open the game with it</a></div><div id="mnS"></div>
-    <form id="ctF"><label for="ctM" style="display:block;font-weight:700;font-size:15px;margin:14px 0 5px">Contact email for players</label><div class="row"><input id="ctM" type="email" inputmode="email" maxlength="120" autocomplete="off" placeholder="name@example.com"><button class="go">Save</button></div><p class="note" style="margin-top:6px">Players see it in the refund and privacy words. An email made just for the game keeps your own private.</p></form>
-    <details><summary>Your test link</summary><p class="note">The button above opens the game with a key that only this page knows, and the phone that opens it keeps it. Don't share the link: whoever has it can use your photo previews. If someone gets it, make a new one.</p><div class="row"><button class="no" id="mnK" type="button">Make a new link</button></div></details></section>
-  <section id="odBox"><h2>Orders</h2><p class="note" id="odN"></p><div id="odW"></div>
+  <section data-tab="today"><h2>Needs a look</h2><div id="todo"></div></section>
+  <section data-tab="today"><h2 id="tdT">Today</h2><div class="day" id="day"></div><p class="note">A new day starts at midnight, Brunei time.</p></section>
+  <section data-tab="players"><h2>Miri</h2><div class="day" id="miD"></div><table id="miT"></table><p class="note" id="miN"></p></section>
+  <section data-tab="players"><h2>Players each day</h2><div id="chart" role="group" aria-label="Players each day, last 14 days"></div><div id="axis"><span></span><span>Today</span></div><p id="pick" role="status"></p></section>
+  <section data-tab="players"><h2>Day by day</h2><table id="dayT"></table><button class="no" id="dayM" type="button" style="margin-top:14px;width:100%"></button></section>
+  <section data-tab="players"><h2>What they drive</h2><div class="seg" id="seg"><button data-d="1" type="button">Today</button><button data-d="7" type="button">7 days</button><button data-d="30" type="button">30 days</button></div>
+    <h3>Trips picked</h3><div class="bars" id="tb"></div><button class="no" id="more" type="button" style="margin-top:14px;width:100%" hidden></button><h3 style="margin-top:24px">Areas picked</h3><div class="bars" id="ab"></div></section>
+  <section data-tab="controls"><h2>Open and closed areas</h2><p class="note">Closing an area closes every trip that drives through it. Games already open pick it up within about 5 minutes.</p>
+    <div id="areas"></div>
+    <details id="tripBox"><summary id="tripSum">Close one trip only</summary><div id="trips"></div></details></section>
+  <section data-tab="controls"><h2>Notice to players</h2><p class="note">Shows on the front page and once while driving.</p>
+    <div id="now" hidden><b id="nowT"></b><span class="note" id="nowU"></span></div>
+    <form id="nf"><label for="nt" hidden>Notice text</label><textarea id="nt" maxlength="200" placeholder="e.g. Bandar is closed tonight for new roads. Back tomorrow morning."></textarea>
+    <div class="row"><select id="nh" aria-label="How long it shows"><option value="3">Show for 3 hours</option><option value="24" selected>Show for 1 day</option><option value="72">Show for 3 days</option><option value="0">Until I remove it</option></select><button class="go" id="ng">Show it</button><button class="no" id="nx" type="button" hidden>Remove it</button></div></form></section>
+  <section data-tab="controls"><h2>History</h2><p class="note" id="hiN"></p><div id="his"></div><button class="no" id="hiM" type="button" style="margin-top:14px;width:100%" hidden></button></section>
+  <section data-tab="health"><h2>Is it working?</h2><div id="chk"></div></section>
+  <section data-tab="health"><h2>Free daily limit</h2><p id="pct"></p><div class="meter" id="meter"><i></i></div><p id="limT"></p><p class="note" style="margin-top:6px">An estimate from the server's own counts. Cloudflare's own page has the exact number.</p></section>
+  <section data-tab="health"><h2>Errors</h2><p class="note" id="erN"></p><div id="ers"></div><button class="no" id="em" type="button" style="margin-top:14px;width:100%" hidden></button><div id="elS"></div></section>
+  <section data-tab="shop" id="odBox"><h2>Orders</h2><p class="note" id="odN"></p><div id="odW"></div>
     <details id="odO"><summary id="odOS"></summary><p class="note">They have a code but haven't said they've paid. If you see one of these codes in your bank, you can approve it here.</p><div id="odOL"></div></details>
     <details id="odD"><summary>Settled orders</summary><div id="odDL"></div></details>
     <details id="odP"><summary>Where players pay</summary><p class="note">Players see these when they order. Check every number twice: money sent to a wrong number goes to someone else.</p>
       <form id="pf"><label for="pfN">Account name</label><input id="pfN" maxlength="60" autocomplete="off"><label for="pfA">BIBD account number</label><input id="pfA" inputmode="numeric" maxlength="24" autocomplete="off"><label for="pfM">vCard mobile number</label><input id="pfM" inputmode="tel" maxlength="16" autocomplete="off"><div class="row"><button class="go">Save</button></div></form></details>
     <div id="odS"></div></section>
-  <section id="phBox"><h2>Photo reading</h2><p class="note" id="phN"></p><div id="phS"></div>
+  <section data-tab="shop" id="mnBox"><h2>Photo upload</h2><p class="note" id="mnN"></p><div class="row" style="margin-top:12px"><a class="go" id="mnL" target="_blank" rel="noreferrer">Open the game with it</a></div><div id="mnS"></div>
+    <form id="ctF"><label for="ctM" style="display:block;font-weight:700;font-size:15px;margin:14px 0 5px">Contact email for players</label><div class="row"><input id="ctM" type="email" inputmode="email" maxlength="120" autocomplete="off" placeholder="name@example.com"><button class="go">Save</button></div><p class="note" style="margin-top:6px">Players see it in the refund and privacy words. An email made just for the game keeps your own private.</p></form>
+    <details><summary>Your test link</summary><p class="note">The button above opens the game with a key that only this page knows, and the phone that opens it keeps it. Don't share the link: whoever has it can use your photo previews. If someone gets it, make a new one.</p><div class="row"><button class="no" id="mnK" type="button">Make a new link</button></div></details></section>
+  <section data-tab="shop" id="phBox"><h2>Photo reading</h2><p class="note" id="phN"></p><div id="phS"></div>
     <form id="phF"><label for="phC" style="display:block;font-weight:700;font-size:15px;margin:14px 0 5px">Most photos a day, all players together</label><div class="row"><input id="phC" type="number" inputmode="numeric" min="1" max="1000"><button class="go">Save</button></div></form>
     <h3 style="margin-top:20px">Estimated cost</h3><div id="coL"></div><p class="note" id="coN" style="margin-top:8px"></p>
     <details id="phK"><summary>Add your Claude key</summary><p class="note">You make the key and put it in Cloudflare yourself. Never send it to anyone, and never in a chat.</p><ol class="note" style="padding-left:22px"><li>Open <a href="https://platform.claude.com">platform.claude.com</a>, sign in, add credit and make an API key. Set a monthly spend limit there too.</li><li>Open <a href="https://dash.cloudflare.com">dash.cloudflare.com</a>, tap <b>Workers &amp; Pages</b>, <b>bejaurr-online</b>, then <b>Settings</b>.</li><li>At <b>Variables and Secrets</b>, tap <b>Add</b>, choose the type <b>Secret</b>, and name it <code>ANTHROPIC_API_KEY</code>.</li><li>Paste the key as the value, then tap <b>Deploy</b>.</li></ol></details></section>
-  <section><h2>Open and closed areas</h2><p class="note">Closing an area closes every trip that drives through it. Games already open pick it up within about 5 minutes.</p>
-    <div id="areas"></div>
-    <details id="tripBox"><summary id="tripSum">Close one trip only</summary><div id="trips"></div></details></section>
-  <section><h2>Notice to players</h2><p class="note">Shows on the front page and once while driving.</p>
-    <div id="now" hidden><b id="nowT"></b><span class="note" id="nowU"></span></div>
-    <form id="nf"><label for="nt" hidden>Notice text</label><textarea id="nt" maxlength="200" placeholder="e.g. Bandar is closed tonight for new roads. Back tomorrow morning."></textarea>
-    <div class="row"><select id="nh" aria-label="How long it shows"><option value="3">Show for 3 hours</option><option value="24" selected>Show for 1 day</option><option value="72">Show for 3 days</option><option value="0">Until I remove it</option></select><button class="go" id="ng">Show it</button><button class="no" id="nx" type="button" hidden>Remove it</button></div></form></section>
-  <section><h2>Free daily limit</h2><p id="pct"></p><div class="meter" id="meter"><i></i></div><p id="limT"></p><p class="note" style="margin-top:6px">An estimate from the server's own counts. Cloudflare's own page has the exact number.</p></section>
-  <section><h2>Errors</h2><p class="note" id="erN"></p><div id="ers"></div><button class="no" id="em" type="button" style="margin-top:14px;width:100%" hidden></button><div id="elS"></div></section>
+  <section data-tab="shop"><h2>Your Bejaurr money</h2><p class="note">Fills your own player with game money, so you can try every design and part. It isn't real money, and players don't see this.</p>
+    <form id="gmF"><label for="gmN" style="display:block;font-weight:700;font-size:15px;margin:14px 0 5px">Your driver name in the game</label><input id="gmN" maxlength="16" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Your name on the road"><button class="go" id="gmB" style="width:100%;margin-top:10px">Fill my money</button></form><p id="gmT" role="status" style="font-weight:600;margin-top:10px" hidden></p></section>
 </div>
-<div>
-  <section><h2>Players each day</h2><div class="day" id="day"></div><div id="chart" role="group" aria-label="Players each day, last 14 days"></div><div id="axis"><span></span><span>Today</span></div><p id="pick" role="status"></p></section>
-  <section><h2>What they drive</h2><div class="seg" id="seg"><button data-d="1" type="button">Today</button><button data-d="7" type="button">7 days</button><button data-d="30" type="button">30 days</button></div>
-    <h3>Trips picked</h3><div class="bars" id="tb"></div><button class="no" id="more" type="button" style="margin-top:14px;width:100%" hidden></button><h3 style="margin-top:24px">Areas picked</h3><div class="bars" id="ab"></div></section>
-</div></div>
-<footer><p id="upd"></p><p>Counts drives, visits to Miri, downloads of it and errors only, and keeps an email for each order's receipt, wiped 90 days after. Players' photos are never kept here. Chat and voice are never recorded.</p><div class="row" style="max-width:340px"><button class="no" id="rf" type="button">Refresh</button><button class="no" id="lo" type="button">Sign out</button></div></footer>
+<footer><p id="upd"></p><p>Counts drives, visits to Miri, downloads of it and errors only, and keeps an email for each order's receipt, wiped 90 days after. The history of this page goes after 90 days too. Players' photos are never kept here. Chat and voice are never recorded.</p><div class="row" style="max-width:340px"><button class="no" id="rf" type="button">Refresh</button><button class="no" id="lo" type="button">Sign out</button></div></footer>
 </main>
 <dialog id="ask" aria-labelledby="askT"><h2 id="askT"></h2><p id="askP"></p><div class="row"><button class="no" id="askN" type="button">Cancel</button><button class="go red" id="askY" type="button"></button></div></dialog>
 <div id="msg" role="status" hidden></div>
@@ -150,21 +169,25 @@ const $ = id => document.getElementById(id), DEMO = window.BEJ_DEMO || null;
 // text only: error texts come from players' phones, so nothing from the server is ever put in as page code
 const el = (tag, o = {}, ...kids) => { const e = document.createElement(tag); for (const k in o) if (k === 'class') e.className = o[k]; else if (k === 'on') e.onclick = o[k]; else if (k === 'style') e.style.cssText = o[k]; else e.setAttribute(k, o[k]); e.append(...kids); return e; };
 const api = DEMO || (async (op, b) => { const r = await fetch('/admin/' + op, { method: 'POST', body: JSON.stringify(b || {}), credentials: 'same-origin' }); return r.json(); });
-let D = null, days = 7, sel = 13, all = false, allE = false, msgT = 0, busy = false;
+let D = null, days = 7, sel = 13, all = false, allE = false, msgT = 0, busy = false, allD = false, allH = false;
 const num = n => Number(n || 0).toLocaleString('en-GB'), plural = (n, a, b) => num(n) + ' ' + (n === 1 ? a : b);
 const day = (s, o = { day: 'numeric', month: 'short' }) => new Date(s + 'T00:00:00Z').toLocaleDateString('en-GB', { timeZone: 'UTC', ...o });
 const when = t => { const m = Math.max(0, Math.round((D.now - t) / 60000)); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? plural(Math.round(m / 60), 'hour', 'hours') + ' ago' : plural(Math.round(m / 1440), 'day', 'days') + ' ago'; };
-const clock = t => new Date(t).toLocaleString('en-GB', { timeZone: 'Asia/Brunei', weekday: 'short', hour: 'numeric', minute: '2-digit', hour12: true });
+// every date is whole, with its year, in Brunei time: "Mon 28 Dec 2026, 10:04 am"
+const bnT = (t, o) => new Date(t).toLocaleString('en-GB', { timeZone: 'Asia/Brunei', ...o }), hm = t => bnT(t, { hour: 'numeric', minute: '2-digit', hour12: true }).replace(/\s/g, ' ').toLowerCase(), full = t => bnT(t, { weekday: 'short' }) + ' ' + bnT(t, { day: 'numeric', month: 'short', year: 'numeric' }) + ', ' + hm(t), whole = s => day(s, { weekday: 'long' }) + ', ' + day(s, { day: 'numeric', month: 'long', year: 'numeric' });
+// the tab stays the same when the page is opened again
+const TABS = ['today', 'players', 'controls', 'health', 'shop'], tab = (t, top) => { if (!TABS.includes(t)) t = 'today'; document.body.dataset.tab = t; for (const b of $('tabs').querySelectorAll('button')) b.dataset.t === t ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); try { history.replaceState(null, '', '#' + t); } catch (_) {} if (top) scrollTo(0, 0); };
+$('tabs').onclick = e => { const b = e.target.closest('[data-t]'); if (b) tab(b.dataset.t, true); }; tab(location.hash.slice(1)); addEventListener('hashchange', () => tab(location.hash.slice(1), true));
 const say = t => { $('msg').textContent = t; $('msg').hidden = false; clearTimeout(msgT); msgT = setTimeout(() => { $('msg').hidden = true; }, 3500); };
 const ask = (t, p, yes, calm) => new Promise(ok => { $('askT').textContent = t; $('askP').textContent = p; $('askY').textContent = yes; $('askY').classList.toggle('red', !calm); const d = $('ask'); let v = false; $('askY').onclick = () => { v = true; d.close(); }; $('askN').onclick = () => d.close(); d.onclose = () => ok(v); d.showModal(); });
-const door = (which, text) => { $('door').hidden = false; $('room').hidden = $('live').hidden = true; $('login').hidden = which !== 'login'; $('setup').hidden = which !== 'setup'; $('up').textContent = which === 'setup' ? 'Not set up' : 'Private'; $('up').className = ''; $('doorMsg').textContent = which === 'login' && text || ''; if (which === 'setup' && text) $('setupT').textContent = text; };
+const door = (which, text) => { $('door').hidden = false; $('room').hidden = $('live').hidden = $('tabs').hidden = $('dt').hidden = true; $('login').hidden = which !== 'login'; $('setup').hidden = which !== 'setup'; $('up').textContent = which === 'setup' ? 'Not set up' : 'Private'; $('up').className = ''; $('doorMsg').textContent = which === 'login' && text || ''; if (which === 'setup' && text) $('setupT').textContent = text; };
 
 async function load(quiet) {
   if (busy) return; busy = true; let r = null; try { r = await api('data'); } catch (_) {} busy = false;
   if (!r) { $('up').textContent = 'No answer'; $('up').className = 'bad'; if (!quiet || !D) say(D ? 'The server isn\'t answering. If the free limit is used up, online play is back at 8 am.' : 'The server isn\'t answering. Check your signal and try again.'); return; }
   if (r.error === 'nopass') return door('setup'); if (r.error === 'short') return door('setup', 'The password in Cloudflare is too short. Change it to 10 characters or more.');
   if (r.error === 'signin') return door('login'); if (r.error) return say('Something went wrong. Try again.');
-  D = r; $('door').hidden = true; $('room').hidden = $('live').hidden = false; draw(); }
+  D = r; $('door').hidden = true; $('room').hidden = $('live').hidden = $('tabs').hidden = $('dt').hidden = false; draw(); }
 
 function draw() {
   const good = D.up.rooms && D.up.accounts, o = D.online || { n: 0, areas: {} };
@@ -179,17 +202,17 @@ function draw() {
   $('trips').replaceChildren(...T.map(([k, t]) => { const by = t[1].find(a => cA.has(a)); return sw(t[0], by ? 'Closed with ' + D.areas[by] : cT.has(k) ? 'Closed on its own' : 'Players can pick it', !by && !cT.has(k), () => flip('trip', k, t[0], !cT.has(k)), !!by); }));
   $('tripSum').textContent = 'Close one trip only' + (cT.size ? ' (' + cT.size + ' closed)' : '');
   // notice
-  $('now').hidden = $('nx').hidden = !D.notice; if (D.notice) { $('nowT').textContent = D.notice.text; $('nowU').textContent = D.notice.until ? 'Showing until ' + clock(D.notice.until) : 'Showing until you remove it'; } $('ng').textContent = D.notice ? 'Change it' : 'Show it';
+  $('now').hidden = $('nx').hidden = !D.notice; if (D.notice) { $('nowT').textContent = D.notice.text; $('nowU').textContent = D.notice.until ? 'Showing until ' + full(D.notice.until) : 'Showing until you remove it'; } $('ng').textContent = D.notice ? 'Change it' : 'Show it';
   // free limit: the fullest of the three things Cloudflare counts
   const u = Math.max(D.use.req, D.use.dob, D.use.sec), p = Math.round(u * 100); $('pct').textContent = (p < 1 ? 'Under 1' : 'About ' + p) + '% used today'; $('meter').firstElementChild.style.width = Math.max(1, p) + '%'; $('meter').className = 'meter' + (u >= .9 ? ' full' : u >= .7 ? ' warn' : '');
   $('limT').textContent = u >= .9 ? 'Nearly used up. When it runs out, online play and this page stop until 8 am. Driving alone still works.' : 'Starts again at 8 am. If it runs out, online play and this page stop until then. Driving alone still works.';
-  drawMiri(); drawMine(); drawOrders(); drawPhotos(); drawDays(); drawBars();
+  drawToday(u, p); drawTable(); drawHistory(); drawMiri(); drawMine(); drawOrders(); drawPhotos(); drawDays(); drawBars();
   // errors
   drawErrLink();
   $('erN').textContent = D.errors.length ? 'Newest first. Tap Fixed to clear one; it comes back if it happens again.' : 'None. Errors from players\' phones show here.';
-  $('ers').replaceChildren(...(allE ? D.errors : D.errors.slice(0, 3)).map(e => el('div', { class: 'er' }, el('b', {}, e.msg), el('p', {}, plural(e.n, 'time', 'times') + ', last ' + when(e.last) + (e.area ? ', in ' + (D.areas[e.area] || e.area) : '')), el('p', {}, e.phone), el('p', {}, 'Game version: ' + (e.ver || 'unknown')), el('button', { class: 'no', type: 'button', on: () => set({ op: 'fixed', id: e.id }, 'Cleared') }, 'Fixed'))));
+  $('ers').replaceChildren(...(allE ? D.errors : D.errors.slice(0, 3)).map(e => el('div', { class: 'er' }, el('b', {}, e.msg), el('p', {}, plural(e.n, 'time', 'times') + (e.area ? ', in ' + (D.areas[e.area] || e.area) : '')), el('p', {}, 'Last: ' + full(e.last) + ' (' + when(e.last) + ')'), el('p', {}, 'First: ' + full(e.first)), el('p', {}, e.phone), el('p', {}, 'Game version: ' + (e.ver || 'unknown')), el('button', { class: 'no', type: 'button', on: () => set({ op: 'fixed', id: e.id }, 'Cleared') }, 'Fixed'))));
   $('em').hidden = D.errors.length <= 3; $('em').textContent = allE ? 'Show the newest 3' : 'Show all ' + D.errors.length;
-  $('upd').textContent = 'Updated ' + clock(D.now) + '. Refreshes every minute while open.'; }
+  $('upd').textContent = 'Updated ' + full(D.now) + ', Brunei time. Refreshes every minute while open.'; }
 
 // the owner's own game money: the name is looked up first, and nothing changes before the yes. The name stays on this phone for the next time
 const ME = 'bejaurr.admin.me', bej = n => '$' + num(n), told = t => { $('gmT').textContent = t; $('gmT').hidden = !t; };
@@ -237,9 +260,9 @@ const bnd = c => 'BND ' + (c / 100).toFixed(2), what = o => o.kind === 'house' ?
 function drawOrders() { const O = D.orders, box = $('odBox'); box.hidden = !O; if (!O) return;
   $('odN').replaceChildren(O.wait.length ? el('b', {}, plural(O.wait.length, 'order needs', 'orders need') + ' you. ') : 'Nothing waits for you. ', O.wait.length ? 'Look for each code in your BIBD app before you approve.' : '', ' Approved this month: ' + O.month.n + ', ' + bnd(O.month.cents) + '.');
   const card = (o, ...kids) => el('div', { class: 'or' }, el('div', { class: 'top' }, el('b', {}, o.code), el('span', {}, bnd(o.cents))), el('p', {}, what(o) + (o.email ? ', receipt to ' + o.email : '')), ...kids), yes = o => el('button', { class: 'go', type: 'button', on: () => approve(o) }, 'Approve');
-  $('odW').replaceChildren(...O.wait.map(o => card(o, el('p', {}, 'Said they paid ' + when(o.said)), el('div', { class: 'row' }, yes(o), el('button', { class: 'no', type: 'button', on: () => reject(o) }, 'Can\'t find it')))));
-  $('odO').hidden = !O.open.length; $('odOS').textContent = 'Not paid yet (' + O.open.length + ')'; $('odOL').replaceChildren(...O.open.map(o => card(o, el('p', {}, 'Started ' + when(o.made)), el('div', { class: 'row' }, yes(o)))));
-  $('odD').hidden = !O.done.length; $('odDL').replaceChildren(...O.done.map(o => card(o, el('p', {}, (o.st === 'ok' ? 'Approved ' : 'Payment not found, ') + when(o.done)), ...(o.st === 'ok' && o.email ? [el('div', { class: 'row' }, el('a', { class: 'no', style: 'min-height:48px', href: receipt(o) }, 'Write the receipt email'))] : []))));
+  $('odW').replaceChildren(...O.wait.map(o => card(o, el('p', {}, 'Said they paid ' + full(o.said) + ' (' + when(o.said) + ')'), el('div', { class: 'row' }, yes(o), el('button', { class: 'no', type: 'button', on: () => reject(o) }, 'Can\'t find it')))));
+  $('odO').hidden = !O.open.length; $('odOS').textContent = 'Not paid yet (' + O.open.length + ')'; $('odOL').replaceChildren(...O.open.map(o => card(o, el('p', {}, 'Started ' + full(o.made) + ' (' + when(o.made) + ')'), el('div', { class: 'row' }, yes(o)))));
+  $('odD').hidden = !O.done.length; $('odDL').replaceChildren(...O.done.map(o => card(o, el('p', {}, (o.st === 'ok' ? 'Approved ' : 'Payment not found, ') + full(o.done)), ...(o.st === 'ok' && o.email ? [el('div', { class: 'row' }, el('a', { class: 'no', style: 'min-height:48px', href: receipt(o) }, 'Write the receipt email'))] : []))));
   const f = $('pf'); if (!pfNew && !f.contains(document.activeElement)) { $('pfN').value = O.pay.name; $('pfA').value = O.pay.acc; $('pfM').value = O.pay.mob; }
   const b = el('button', { class: 'sw', type: 'button', role: 'switch', 'aria-checked': String(O.pay.open), on: () => orders(!O.pay.open) }, el('span', {}, el('b', {}, 'Take orders'), el('i', {}, !O.ready ? 'First fill in where players pay' : O.show ? 'Players can buy their own house or car' : 'Only your own phone can order until players see it')), el('em', {}, O.pay.open ? 'On' : 'Off'), el('u')); b.disabled = !O.ready; $('odS').replaceChildren(b); }
 // opens the owner's own mail app with the receipt written: the server sends no email
@@ -254,13 +277,30 @@ $('pf').onsubmit = async e => { e.preventDefault(); const v = { op: 'pay', name:
 function drawMiri() { const sum = (n, k, i) => D.days.slice(-n).reduce((t, d) => t + ((d[k] || {})[i] || 0), 0), rows = [['Visits', 'visits', 'miri'], ['Downloads', 'loads', 'miri'], ['Trips to Miri', 'trips', 'kb-miri'], ['Trips home', 'trips', 'miri-kb']], n = (v, l) => el('div', {}, el('b', {}, v), l);
   $('miD').replaceChildren(n(D.online ? num(D.online.areas.miri) : '–', 'driving there now'), n(num(sum(1, 'visits', 'miri')), 'visits today'), n(num(sum(1, 'loads', 'miri')), 'downloads today'));
   $('miT').replaceChildren(el('thead', {}, el('tr', {}, el('th', {}, ''), ...['Today', '7 days', '30 days'].map(t => el('th', { scope: 'col' }, t)))), el('tbody', {}, ...rows.map(([t, k, i]) => el('tr', {}, el('th', { scope: 'row' }, t), ...[1, 7, 30].map(q => el('td', {}, num(sum(q, k, i))))))));
-  $('miN').textContent = 'Counted since ' + new Date(D.miriSince).toLocaleString('en-GB', { timeZone: 'Asia/Brunei', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true }) + '. A visit is one phone on one day, alone or online. Driving there now is online players only. Visits and downloads come in a few minutes late, from phones with the newest game.'; }
+  $('miN').textContent = 'Counted since ' + full(D.miriSince) + '. A visit is one phone on one day, alone or online. Driving there now is online players only. Visits and downloads come in a few minutes late, from phones with the newest game.'; }
+
+// the first tab: today's date, what needs a look, and each line opens the tab it belongs to
+function drawToday(u, p) { const t = D.days[29], O = D.orders, E = D.errors, line = (b, i, word, cls, to) => el('button', { class: 'go2', type: 'button', on: () => tab(to, true) }, el('span', {}, el('b', {}, b), el('i', {}, i)), el('em', { class: 'tag ' + cls }, word)), shut = [...D.closed.areas.map(a => D.areas[a]), ...D.closed.trips.map(k => D.trips[k][0])];
+  $('dt').textContent = whole(t.day) + ' · updated ' + hm(D.now); $('tdT').textContent = day(t.day, { weekday: 'long', day: 'numeric', month: 'long' });
+  const L = [...(O && O.wait.length ? [line(plural(O.wait.length, 'order needs', 'orders need') + ' you', 'Oldest: ' + full(Math.min(...O.wait.map(o => o.said))), 'Check', 'bad', 'shop')] : []), ...(E.length ? [line(plural(E.length, 'open error', 'open errors'), 'Newest: ' + full(E[0].last), 'Look', 'warn', 'health')] : []), ...(u >= .7 ? [line('Free limit about ' + p + '% used', 'Starts again at 8 am', u >= .9 ? 'Nearly full' : 'Filling up', u >= .9 ? 'bad' : 'warn', 'health')] : []), ...(shut.length ? [line(shut.length > 2 ? shut.length + ' areas and trips are closed' : shut.join(' and ') + (shut.length > 1 ? ' are' : ' is') + ' closed', 'Players can\'t pick ' + (shut.length > 1 ? 'them' : 'it'), 'Closed', 'warn', 'controls')] : []), ...(D.notice ? [line('Players see your notice', D.notice.text, 'Showing', '', 'controls')] : [])];
+  $('todo').replaceChildren(...(L.length ? L : [el('p', { class: 'note' }, 'Nothing right now. No open errors, no orders waiting, and every area is open.')]));
+  const chk = (b, i, ok) => el('div', { class: 'go2' }, el('span', {}, el('b', {}, b), el('i', {}, i)), el('em', { class: 'tag' + (ok ? '' : ' bad') }, ok ? 'Working' : 'Down'));
+  $('chk').replaceChildren(chk('Online play', 'The rooms where players meet', D.up.rooms), chk('Player accounts', 'Names, friends and Bejaurr money', D.up.accounts), el('p', { class: 'note', style: 'margin-top:10px' }, 'Checked ' + full(D.now) + ', answered in ' + (D.ms / 1000).toFixed(2) + ' seconds. This asks the online server only; it doesn\'t test the game on a phone.'));
+  for (const [k, n] of [['health', E.length], ['shop', O ? O.wait.length : 0]]) { const b = $('tabs').querySelector('[data-t=' + k + ']'), m = b.querySelector('em'); if (m) m.remove(); if (n) b.append(el('em', { 'aria-label': n + ' to look at' }, n > 99 ? '99+' : String(n))); } }
+// what was changed on this page, newest first
+function drawHistory() { const L = D.log || []; $('hiN').textContent = 'What was changed here, sign-ins and wrong passwords, newest first. Kept for 90 days, counted since ' + full(D.logSince) + '.';
+  $('his').replaceChildren(...(allH ? L : L.slice(0, 5)).map(h => el('div', { class: 'er' }, el('b', h.kind === 'wrong' ? { style: 'color:var(--stop)' } : {}, h.what + (h.n > 1 ? ', ' + num(h.n) + ' times' : '')), el('p', {}, full(h.t) + ' (' + when(h.t) + ')'), el('p', {}, h.phone))), ...(L.length ? [] : [el('p', { class: 'note', style: 'margin-top:10px' }, 'Nothing yet.')]));
+  $('hiM').hidden = L.length <= 5; $('hiM').textContent = allH ? 'Show the newest 5' : L.length >= 100 ? 'Show the newest 100' : 'Show all ' + L.length; }
+$('hiM').onclick = () => { allH = !allH; drawHistory(); };
+function drawTable() { const L = D.days.slice().reverse(); $('dayT').replaceChildren(el('thead', {}, el('tr', {}, ...['Date', 'Players', 'Drives', 'Errors'].map(t => el('th', { scope: 'col' }, t)))), el('tbody', {}, ...(allD ? L : L.slice(0, 7)).map(d => el('tr', {}, el('th', { scope: 'row' }, day(d.day, { weekday: 'short' }) + ' ' + day(d.day, { day: 'numeric', month: 'short', year: 'numeric' })), ...[d.players, d.drives, d.errors].map(n => el('td', {}, num(n)))))));
+  $('dayM').textContent = allD ? 'Show the last 7 days' : 'Show all 30 days'; }
+$('dayM').onclick = () => { allD = !allD; drawTable(); };
 
 function drawDays() { const L = D.days.slice(-14), t = L[13], y = L[12], top = Math.max(1, ...L.map(d => d.players));
   const n = (v, l) => el('div', {}, el('b', {}, num(v)), l); $('day').replaceChildren(n(t.players, 'players today'), n(y.players, 'yesterday'), n(t.drives, 'drives today'));
   $('chart').replaceChildren(...L.map((d, i) => { const b = el('button', { type: 'button', 'aria-pressed': String(i === sel), 'aria-label': day(d.day) + ': ' + plural(d.players, 'player', 'players'), on: () => { sel = i; drawDays(); } }, i === sel ? num(d.players) : '', el('i', { style: 'height:' + d.players / top * 84 + '%' })); b.onmouseenter = () => pick(d); b.onmouseleave = () => pick(L[sel]); return b; }));
-  $('axis').firstElementChild.textContent = day(L[0].day); pick(L[sel]); }
-const pick = d => { $('pick').textContent = day(d.day, { weekday: 'short', day: 'numeric', month: 'short' }) + ': ' + plural(d.players, 'player', 'players') + ', ' + plural(d.drives, 'drive', 'drives') + ', ' + plural(d.errors, 'error', 'errors'); };
+  $('axis').firstElementChild.textContent = day(L[0].day, { day: 'numeric', month: 'short', year: 'numeric' }); pick(L[sel]); }
+const pick = d => { $('pick').textContent = whole(d.day) + ': ' + plural(d.players, 'player', 'players') + ', ' + plural(d.drives, 'drive', 'drives') + ', ' + plural(d.errors, 'error', 'errors'); };
 
 function drawBars() { for (const b of $('seg').children) b.setAttribute('aria-pressed', String(+b.dataset.d === days));
   const sum = k => { const s = {}; for (const d of D.days.slice(-days)) for (const i in d[k]) s[i] = (s[i] || 0) + d[k][i]; return Object.entries(s).sort((a, b) => b[1] - a[1]); };
