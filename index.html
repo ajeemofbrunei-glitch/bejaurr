@@ -726,10 +726,10 @@ window.BEJ_FILES = /*files*/
 "data-links2-topology.js":"416f67b7355f",
 "data-mentiri-heights.js":"a74cb2becb2a",
 "data-mentiri-topology.js":"afe180e78b30",
-"data-miri-ground.js":"e3c215d4a70c",
+"data-miri-ground.js":"2a408bb5e4b3",
 "data-miri-heights.js":"7335439f8773",
-"data-miri-land.js":"2e8c329e01df",
-"data-miri-topology.js":"ad0faff8f1e7",
+"data-miri-land.js":"137378964639",
+"data-miri-topology.js":"4e23e0590ede",
 "data-muara-land.js":"90a59f0dc6ff",
 "data-nudge.js":"873bf37b4e73",
 "data-poi.js":"a05acd06c817",
@@ -760,7 +760,7 @@ window.BEJ_FILES = /*files*/
 "houses/kb-more.bin":"14a5b845de2b",
 "houses/kb.bin":"9c072dc000bd",
 "houses/miri-more.bin":"ef94e5e34dde",
-"houses/miri.bin":"a6ca73c52b54",
+"houses/miri.bin":"5e48355f5d6f",
 "houses/seria-more.bin":"18537a121b7a",
 "houses/seria.bin":"aa09bd7de17f",
 "houses/temburong-more.bin":"1d9272397caf",
@@ -768,6 +768,7 @@ window.BEJ_FILES = /*files*/
 "houses/tutong-more.bin":"5a8d263fb44d",
 "houses/tutong.bin":"fbafdfc064b1",
 "katok-game.js":"4d650e1ee26e",
+"limit-game.js":"1f3e39acb062",
 "mine-maker.js":"0263cae92d68",
 "mine-pay.js":"88b8f10e2bf8",
 "mine-reader.js":"7b7c16c9195c",
@@ -813,8 +814,8 @@ window.BEJ_FILES = /*files*/
 "posts-game.js":"4b7102b76931",
 "posts/airport_t.js":"e1e6a5af7ec7",
 "posts/anduki.js":"c1e4bfdddfaa",
-"posts/emartr.js":"ee87200aed34",
-"posts/emartt.js":"0b6b0cbe6483",
+"posts/emartr.js":"80e66a30c847",
+"posts/emartt.js":"8c443799ad1e",
 "posts/icqs.js":"2ad6a67f9d67",
 "posts/kl.js":"47112d667db3",
 "posts/labu.js":"600398e94446",
@@ -829,7 +830,7 @@ window.BEJ_FILES = /*files*/
 "quests-game.js":"41a79f9a5225",
 "rewards.js":"a55c418de8cd",
 "road-engine.js":"b82eda52d349",
-"roads3-game.js":"08161dabf1c6",
+"roads3-game.js":"e9496347695d",
 "stations-game.js":"12b2a9f4548e",
 "styles.js":"530ec97ce373",
 "terrain.bin":"6515d36523fd",
@@ -1032,6 +1033,7 @@ let R3 = null; // the new roads, or null: then every Stage 3 line below is passe
     const NUDGE_ON = true;
     try { const t = performance.now(); let here = 0; await Promise.all(['road-engine.js', 'roads3-game.js', ...(NUDGE_ON && new URLSearchParams(location.search).get('nudge') !== 'off' ? ['data-nudge.js'] : []), ...on.flatMap(k => ROADS3_FILE[k])].map((u, i, all) => js(u).then(() => bar(4 + 8 * ++here / all.length)))); askRest(); await step(12); R3 = window.BejRoads3.start(window.BejRoads.load(on.map(k => window.BEJ_TOPO[k]), on.map(k => window.BEJ_HEIGHTS[k])), on).swap(WAYS); window.__roads3 = R3; window.__roads3ms = Math.round(performance.now() - t); console.log('roads3', on.join(' '), window.__roads3ms + ' ms'); }
     catch (e) { R3 = null; window.__roads3 = null; ROADS3_LOST = true; console.warn('roads3 stays off:', e.message); } } }
+if (R3 && MIRI_SHOWN) try { await loadJs('limit-game.js'); } catch (e) { console.warn('the wall at the edge of the map stays off:', e.message); }
 if (!R3) CAMPS = null; // the fences and gates are made for the new roads
 // ---------- real buildings round the seven McDonald's (places-game.js, places/<store>.js): one switch for each store, turned on only after the owner's yes (Bandar's town centre and the seven towns and villages: 27 December 2026) ----------
 // ?places=gadong or ?places=all tries them on this phone only, ?places=off shows the plain map boxes. Needs the area's download, like the other buildings there.
@@ -1215,6 +1217,7 @@ for (const w of BANDAR_V2 ? roads : []) { if (!/Hajah Saleha Bridge/.test(w.name
 // opposite sides): on Brunei's highways these are bridges, so the road passes under and the highway runs on unbroken
 // traffic lights from the map (OpenStreetMap highway=traffic_signals)
 const SIGN0 = (window.BEJ_SIG || '').split(' ').filter(Boolean).map(t => t.split(',').map(Number));
+if (MIRI && R3 && ROADS3.miri) for (const n of R3.N.nodes.values()) if (n.x < -26900 && n.marks && n.marks.includes('s')) SIGN0.push([n.x, n.y]); // Miri's lights come with its roads: data-tags.js holds Brunei's only
 const nearSig = (x, y, r) => SIGN0.some(q => Math.abs(q[0] - x) < r && Math.abs(q[1] - y) < r);
 const XCUT = [];
 (() => { const tk = new Map(), key = (x, y) => Math.round(x / 3) + ',' + Math.round(y / 3);
@@ -3087,7 +3090,7 @@ function updateBoards(dt) { nbT -= dt; if (nbT > 0 || !NB.length) return; nbT = 
 // ---------- traffic lights: every junction the map marks with signals gets lights on poles at its corners,
 // a two-way cycle (one road green while the crossing road waits), and cars and auto drive stop at the line on red
 const JCT = [], jGrid = new Grid(120);
-(() => { for (const [x, y] of SIGN0) { let j = JCT.find(o => Math.hypot(o.x - x, o.y - y) < 45); if (!j) JCT.push(j = { x, y, n: 0 }); j.x = (j.x * j.n + x) / (j.n + 1); j.y = (j.y * j.n + y) / (j.n + 1); j.n++; }
+(() => { for (const [x, y] of SIGN0) { if (x < -26900) continue; let j = JCT.find(o => Math.hypot(o.x - x, o.y - y) < 45); if (!j) JCT.push(j = { x, y, n: 0 }); j.x = (j.x * j.n + x) / (j.n + 1); j.y = (j.y * j.n + y) / (j.n + 1); j.n++; }
   const lampG = new THREE.SphereGeometry(.16, 10, 8), headG = new THREE.BoxGeometry(.42, 1.25, .32), poleG = new THREE.CylinderGeometry(.09, .11, 5.4, 8), armG = new THREE.BoxGeometry(.08, .08, 1);
   const poleM = new THREE.MeshStandardMaterial({ color: L(0x3a3d40), roughness: .6, metalness: .5 }), headM = new THREE.MeshStandardMaterial({ color: L(0x151515), roughness: .5 });
   const COL = [0xff2a1a, 0xffb000, 0x22ff66];
@@ -3109,20 +3112,39 @@ const JCT = [], jGrid = new Grid(120);
       const head = new THREE.Group(); head.position.set(px - j.x, gy + 4.6, py - j.y); head.rotation.y = Math.atan2(-Math.cos(a), -Math.sin(a)); g.add(head);
       const hb = new THREE.Mesh(headG, headM); head.add(hb); [0, 1, 2].forEach(c => { const l = new THREE.Mesh(lampG, j.mats[grp][c]); l.position.set(0, .38 - c * .38, .17); head.add(l); }); });
     jGrid.add(j, j.x, j.y, j.x, j.y); });
+  // Miri's crossings are wide, with separate carriageways, so each lane that comes in has its own stop line and light there (ap: where, its way, its half width), taken from the road map itself
+  const MS = MIRI && R3 ? SIGN0.filter(q => q[0] < -26900) : [], left = new Set(MS); while (left.size) { const C = [left.values().next().value]; left.delete(C[0]); for (const q of C) for (const o of left) if (Math.hypot(o[0] - q[0], o[1] - q[1]) < 50) { left.delete(o); C.push(o); }
+    const N = R3.N, x = C.reduce((a, q) => a + q[0], 0) / C.length, y = C.reduce((a, q) => a + q[1], 0) / C.length, rad = Math.max(12, ...C.map(q => Math.hypot(q[0] - x, q[1] - y) + 7)), j = { x, y, n: C.length, ap: [], off: (JCT.length * 17.3) % 46 }, rank = w => w.cls === 'trunk' ? 4 : w.cls === 'primary' ? 3 : w.cls === 'secondary' ? 2 : 1;
+    const seen = new Set(); for (const c of N.near(x, y, rad + 25)) for (const l of N.links) { if (l.way !== c.way || seen.has(l.i)) continue; seen.add(l.i); const w = N.ways.get(l.way); if (w.priv || /_link|living/.test(w.cls)) continue; const P = N.points(l), D = P.map(p => Math.hypot(p.x - x, p.y - y)); let k = P.length - 1; if (D[k] > rad) continue; while (k > 0 && D[k] <= rad) k--; if (D[k] <= rad) continue; const a = P[k], b = P[k + 1]; let u = 0; while (u < 1 && Math.hypot(a.x + (b.x - a.x) * u - x, a.y + (b.y - a.y) * u - y) > rad) u += .02;
+      const px = a.x + (b.x - a.x) * u, py = a.y + (b.y - a.y) * u, m = N.near(px, py, 3).find(q => q.way === l.way); if (m && Math.abs(m.z) > 2) continue; if (j.ap.some(q => Math.hypot(q.x - px, q.y - py) < 1)) continue; j.ap.push({ x: px, y: py, h: Math.atan2(b.y - a.y, b.x - a.x), w: R3.half(l.way) + .5, k: rank(w), one: !!w.dir }); }
+    if (!j.ap.length) continue; const top = j.ap.reduce((a, b) => b.k > a.k ? b : a); j.axA = ((top.h % Math.PI) + Math.PI) % Math.PI; j.two = j.ap.some(p => sigGrp({ axA: j.axA, two: true }, p.h)); j.wid = rad; j.stop = rad;
+    j.mats = [0, 1].map(() => COL.map(c => new THREE.MeshStandardMaterial({ color: L(0x222222), emissive: L(c), emissiveIntensity: 0, roughness: .3 }))); const g = new THREE.Group(); g.position.set(x, 0, y); scene.add(g); j.g = g;
+    for (const p of j.ap) { const grp = sigGrp(j, p.h), rx = Math.sin(p.h), ry = -Math.cos(p.h); for (let t = 0, off = p.w + 1; t < 16; t++, off += .8) { const qx = p.x + Math.cos(p.h) * 2 + rx * off, qy = p.y + Math.sin(p.h) * 2 + ry * off; if ([...segs.near(qx, qy, 1)].some(sg => segDist(sg, qx, qy).d < sg.w / 2 + .5)) continue; const gy = H(qx, qy);
+        const pole = new THREE.Mesh(poleG, poleM); pole.position.set(qx - x, gy + 2.7, qy - y); g.add(pole); const head = new THREE.Group(); head.position.set(qx - x, gy + 4.6, qy - y); head.rotation.y = Math.atan2(-Math.cos(p.h), -Math.sin(p.h)); g.add(head); head.add(new THREE.Mesh(headG, headM)); [0, 1, 2].forEach(c => { const l = new THREE.Mesh(lampG, j.mats[grp][c]); l.position.set(0, .38 - c * .38, .17); head.add(l); }); break; } }
+    JCT.push(j); jGrid.add(j, x, y, x, y); }
   window.BEJ_JCT = JCT.filter(j => !j.dead).length; })();
 // light for a junction and a heading: 'g', 'y' or 'r'. Each road gets 18 s green, 3 s amber, then 2 s all red.
 const sigT0 = performance.now() / 1000;
-function sigLight(j, h, t) { const a = ((h % Math.PI) + Math.PI) % Math.PI, d = Math.abs(a - j.axA) % Math.PI, grp = j.two && Math.min(d, Math.PI - d) > Math.PI / 4 ? 1 : 0;
+function sigGrp(j, h) { const a = ((h % Math.PI) + Math.PI) % Math.PI, d = Math.abs(a - j.axA) % Math.PI; return j.two && Math.min(d, Math.PI - d) > Math.PI / 4 ? 1 : 0; }
+function sigLight(j, h, t) { const grp = sigGrp(j, h);
   const T = (t + j.off) % 46, ph = j.two ? (grp ? (T + 23) % 46 : T) : T; return ph < 18 ? 'g' : ph < 21 ? 'y' : j.two ? 'r' : ph < 34 ? 'r' : 'g'; }
 // how far ahead to stop for a red light, or Infinity
 // ---------- the border at Sungai Tujoh and the toll before the ASEAN Bridge (border-game.js), with the Miri area only ----------
 let BORDER = null; if (POSTS && POSTS.moves) { const lay = (x, y) => { let best = null; for (const sg of segs.near(x, y, 0)) { const w = sg.wid.r3; if (!w || !w.r) continue; const q = segDist(sg, x, y); if (q.d < 6 && (!best || q.d < best.d)) best = { d: q.d, r: w.r, px: q.px, py: q.py }; } if (!best) return null; const { pts, cum } = best.r; let s = 0, bd = 1e9; for (let i = 1; i < pts.length; i++) { const q = segDist({ ax: pts[i - 1][0], ay: pts[i - 1][1], bx: pts[i][0], by: pts[i][1] }, best.px, best.py); if (q.d < bd) { bd = q.d; s = cum[i - 1] + (cum[i] - cum[i - 1]) * q.t; } } return { r: best.r, s }; };
   BORDER = window.BejBorder.start({ S, H, L, THREE, scene, toast, traffic, auto: () => S.auto, half: () => CARS[S.car].L / 2, name: () => { try { return (window.BEJ_ACCOUNT && window.BEJ_ACCOUNT.name) || ''; } catch (_) { return ''; } }, money: () => window.BEJ_REWARDS || null, stop: () => setAuto(false, true), home: () => { route = null; NAV.pts = []; if (R3) { R3.me = null; R3.track(S); } camSnap = true; }, going: () => route && !route.done && /^emart/.test(route.to) ? route.to : '', laneOf: r => laneFor(r, false), where: lay, put: (c, r, s, lane) => { Object.assign(c, { r, s, dir: 1, v: 0, vt: r.speed * .85, lane, hs: null, wait: 0, stuck: 0 }); posOn(r, s, tp); c.x = tp.x; c.y = tp.y; c.h = tp.h; } });
   $('bPass').hidden = false; $('bPass').onclick = () => { closeSheet(); BORDER.book(); }; }
+// ---------- the see-through wall where the map ends (limit-game.js): round Miri, or across Brunei's last road at Sungai Tujoh on a phone without Miri ----------
+let LIMIT = null; if (R3 && window.BejLimit) { const A = R3.areas, tj = A.tujoh && A.tujoh.edge, inT = (x, y, m = 0) => { let c = false; for (let i = 0, j = tj.length - 1; i < tj.length; j = i++) { if ((tj[i][1] > y) !== (tj[j][1] > y) && x < (tj[j][0] - tj[i][0]) * (y - tj[i][1]) / (tj[j][1] - tj[i][1]) + tj[i][0]) c = !c; if (m && segDist({ ax: tj[j][0], ay: tj[j][1], bx: tj[i][0], by: tj[i][1] }, x, y).d < m) return true; } return c; };
+  if (tj) { const edge = MIRI ? A.miri.edge : tj, signs = [], D = { edge, open: MIRI ? (x, y) => inT(x, y, 12) : (x, y) => x > -26600 || y < 1500 || y > 2480, THREE, scene, H, half: () => CARS[S.car].L / 2, say: () => toast(MIRI ? 'The map ends here. Please turn back.' : 'Malaysia needs the Miri download.', 4), signs };
+    // a board where a main road meets the wall, facing the car that comes
+    for (let i = 0; i < edge.length; i++) { const a = edge[i], b = edge[(i + 1) % edge.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / l, uy = (b[1] - a[1]) / l; let last = -99;
+      for (let t = 3; t < l; t += 4) { const x = a[0] + ux * t, y = a[1] + uy * t; if (t - last < 40 || D.open(x, y)) continue; const c = R3.N.near(x, y, 4).find(q => /trunk|primary|secondary|tertiary|unclassified/.test(R3.N.ways.get(q.way).cls)); if (!c || signs.some(q => Math.hypot(q[0] - x, q[1] - y) < 40)) continue; last = t; let nx = -uy, ny = ux; const p = window.BejLimit.inside(edge, x + nx, y + ny); if (!p) { nx = -nx; ny = -ny; } signs.push([x + nx * .4, y + ny * .4, Math.atan2(nx, ny)]); } }
+    LIMIT = window.BejLimit.start(D); } }
 // at the end of Brunei's road without the Miri download: offer it, once a visit
 let miriTold = !(MIRI_SHOWN && !MIRI); const miriOffer = () => { if (miriTold || S.x > -26640 || S.y > 2400 || Math.cos(S.h) > 0) return; miriTold = true; S.v = 0; cruiseOff(); if (S.auto) setAuto(false, true); toast('Malaysia is ahead. Download Miri to drive on, or turn back.', 5); packSheet('miri', 'kb-miri'); };
 function sigStop(x, y, h, maxd) { if (!JCT.length) return Infinity; const t = performance.now() / 1000 - sigT0, fx = Math.cos(h), fy = Math.sin(h); let best = Infinity;
-  for (const j of jGrid.near(x, y, Math.max(1, Math.ceil(maxd / 120)))) { if (j.dead) continue; const dx = j.x - x, dy = j.y - y, ah = dx * fx + dy * fy, lat = Math.abs(-dx * fy + dy * fx); if (ah < 0 || ah > maxd || lat > j.wid + 6) continue;
+  for (const j of jGrid.near(x, y, Math.max(1, Math.ceil(maxd / 120)))) { if (j.dead) continue; const dx = j.x - x, dy = j.y - y, ah = dx * fx + dy * fy, lat = Math.abs(-dx * fy + dy * fx); if (j.ap) { for (const p of j.ap) { const cx = Math.cos(p.h), cy = Math.sin(p.h), d = (p.x - x) * cx + (p.y - y) * cy; if (cx * fx + cy * fy < .82 || d < -1 || d > maxd || Math.abs((p.x - x) * cy - (p.y - y) * cx) > p.w + d * .1 || sigLight(j, p.h, t) === 'g') continue; best = Math.min(best, Math.max(0, d)); } continue; }
+    if (ah < 0 || ah > maxd || lat > j.wid + 6) continue;
     const d = ah - j.stop; if (d < -1) continue; const Lc = sigLight(j, h, t); if (Lc === 'g') continue; best = Math.min(best, Math.max(0, d)); }
   return best; }
 let sigUp = 0;
@@ -3326,7 +3348,7 @@ const ROUTES = [
   { id: 'bangar-bsb', g: 'trip', pair: 'bsb-bangar', name: 'Bangar → Bandar', sub: 'Over the Temburong Bridge, 26 km across the bay', from: 'bangar', to: 'bandar', soon: !SEABR.length }];
 if (MIRI_SHOWN) { // a trip there and one back; without the download they ask for it
   PLACES.emartr = { name: 'Emart Riam, Miri', x: EMARTR[0], y: EMARTR[1], inMap: MIRI }; PLACES.emartt = { name: 'Emart Tudan, Miri', x: EMARTT[0], y: EMARTT[1], inMap: MIRI };
-  ROUTES.splice(ROUTES.findIndex(r => r.id === 'kb-seria'), 0, { id: 'kb-miri', g: 'trip', pair: 'miri-kb', name: 'Kuala Belait → Emart Riam, Miri', sub: 'Over the border at Sungai Tujoh, about 57 km', from: 'kb', to: 'emartr' }, { id: 'miri-kb', g: 'trip', pair: 'kb-miri', name: 'Emart Riam, Miri → Kuala Belait', sub: 'Home over the border at Sungai Tujoh', from: 'emartr', to: 'kb' }); }
+  ROUTES.splice(ROUTES.findIndex(r => r.id === 'kb-seria'), 0, { id: 'kb-miri', g: 'trip', pair: 'miri-kb', name: 'Kuala Belait → Emart Riam, Miri', sub: 'Over the border at Sungai Tujoh, about 56 km', from: 'kb', to: 'emartr' }, { id: 'miri-kb', g: 'trip', pair: 'kb-miri', name: 'Emart Riam, Miri → Kuala Belait', sub: 'Home over the border at Sungai Tujoh', from: 'emartr', to: 'kb' }); }
 PLACES.kbTown = { name: 'Kuala Belait', x: -13700, y: 2150 };
 PLACES.bandar = { name: 'Bandar Seri Begawan', x: 69350, y: -31350 };
 PLACES.muara = { name: 'Muara', x: 82850, y: -46340 };
@@ -3630,6 +3652,11 @@ const BOARD = {}; // where the red name board stands, for the stores that have a
 let route = null, routeDirty = true; document.body.classList.add('ingarage');
 // what's new: newest first; a dot shows on the front page until the latest one has been read
 const NEWS = [
+  { v: '2026-12-28n', date: '28 Dec 2026, afternoon', title: 'Miri: traffic lights and the edge of the map', items: [
+    'Miri has its traffic lights now, at 12 junctions, and the other cars stop for them.',
+    'A see-through wall stands where the map ends. The car stops there, with no damage.',
+    'The Miri By Pass runs all the way to the Riam lights, and shops near both Emarts have their names.'
+  ] },
   { v: '2026-12-28m', date: '28 Dec 2026', title: 'Faster auto drive for far trips', items: [
     'Cruise and AUTO now work together. Press AUTO on a far trip, set the speed and tap Cruise: the car goes up to that speed on main roads, and remembers it next time.',
     'It still slows down for bends, lights, other cars and the border. The cars in front of you pick up speed too.',
@@ -5207,6 +5234,7 @@ function physics(dt) {
   const cy = coastY(nx) + 4; if (ny < cy) { ny = cy; S.v *= .9; }
   nx = clamp(nx, WB.x0 + 50, WB.x1 - 50); ny = Math.min(WB.y1 - 50, ny);
   if (BORDER && BORDER.hold(S.x, S.y, nx, ny)) { nx = S.x; ny = S.y; if (S.v > 4) toast('Wait for the barrier.'); S.v = 0; cruiseOff(); }
+  if (LIMIT) { const q = LIMIT.hold(S.x, S.y, nx, ny, S.h, S.v); if (q) { nx = q.x; ny = q.y; if (q.f > .3) { if (Math.abs(S.v) > 4) bump(); S.v *= .2; if (S.auto) setAuto(false, true); cruiseOff(); } else S.v *= .97; } }
   S.trip += Math.hypot(nx - S.x, ny - S.y); S.x = nx; S.y = ny;
   if (Math.abs(S.v) > .5) S.tRun += dt; S.vmaxSeen = Math.max(S.vmaxSeen, Math.abs(S.v));
   return r;
@@ -5576,7 +5604,7 @@ function frameDraw(now) {
   if (R3) R3.track(S);
   bumpT = Math.max(0, bumpT - dt); hitT = Math.max(0, hitT - dt); updAccident(dt, t); if (CAMPS) CAMPS.tick(dt, S.x, S.y, S.v, traffic, window.__mp && window.__mp.R); windU.value = t; waterTick(t, S.x, S.y); if (hillsMesh) { hillsMesh.position.set(S.x, 0, S.y); const sl = (coastY(S.x + 1500) - coastY(S.x - 1500)) / 3000; hillsMesh.rotation.y = Math.atan2(-sl, 1); } groundFollow(S.x, S.y); bldT -= dt; if (bldT <= 0) { bldT = .5; chunkVis(); if (HOUSES) HOUSES.follow(S.x, S.y); if (STATIONS) STATIONS.follow(S.x, S.y); if (MINI) MINI.follow(S.x, S.y); if (CIVIC) CIVIC.follow(S.x, S.y); for (const ch of bldChunks) { const v = Math.hypot(ch.x - S.x, ch.y - S.y) < (ch.r || 3800); for (const im of ch.ims) inScene(im, v); } } { const tw = curWx > 1 ? 1 : 0; if (t < 2) roadU.uWet.value = tw; roadU.uWet.value += (tw - roadU.uWet.value) * Math.min(1, dt / (tw ? 25 : 150)); roadMat.envMapIntensity = .7 + roadU.uWet.value * 1.1; }
   MP.update(dt);
-  if (!S.paused) { updateTraffic(running ? dt : dt * .6); if (R3) R3.mind(traffic); updatePeds(running ? dt : dt * .6); updateSignals(dt); updateBoards(dt); if (BORDER && live) BORDER.tick(dt); if (!miriTold && live) miriOffer(); }
+  if (!S.paused) { updateTraffic(running ? dt : dt * .6); if (R3) R3.mind(traffic); updatePeds(running ? dt : dt * .6); updateSignals(dt); updateBoards(dt); if (BORDER && live) BORDER.tick(dt); if (LIMIT) LIMIT.tick(S.x, S.y, now / 1000); if (!miriTold && live) miriOffer(); }
   const c = CARS[S.car];
   const HL = (x, y) => H(x, y) + liftHere(x, y, S.h), hc = HL(S.x, S.y), fxp = Math.cos(S.h), fyp = Math.sin(S.h), hl = c.L / 2, hw2 = c.W / 2; player.grp.position.set(S.x, hc + .1, S.y); player.grp.quaternion.setFromEuler(eTmp.set(Math.atan2(HL(S.x - fyp * hw2, S.y + fxp * hw2) - HL(S.x + fyp * hw2, S.y - fxp * hw2), c.W) * -1, -S.h, Math.atan2(HL(S.x + fxp * hl, S.y + fyp * hl) - HL(S.x - fxp * hl, S.y - fyp * hl), c.L), 'YZX'));
   const IN = S.in || { gas: 0, brake: 0 };

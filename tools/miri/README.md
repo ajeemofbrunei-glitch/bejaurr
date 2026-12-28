@@ -1,6 +1,6 @@
 # Miri, from the border at Sungai Tujoh to Emart Riam
 
-Switch: `MIRI_ON` in `index.html` (off until the owner's yes). `?miri=on` shows it as if downloaded, `?miri=ask` shows it as a download still to be made, `?miri=off` leaves it out. It is a download of its own ('miri' in `packs/`): a phone without it loads none of it.
+Switch: `MIRI_ON` in `index.html` (on since 27 December 2026). `?miri=on` shows it as if downloaded, `?miri=ask` shows it as a download still to be made, `?miri=off` leaves it out. It is a download of its own ('miri' in `packs/`): a phone without it loads none of it.
 
 - Roads, ground, water: `data-miri-*.js`, built with the tools of branch `stage3-next` plus `roads/stage3-tools.patch` (steps in `roads/mi1.sh`; paths in there are scratch paths).
 - Buildings: `cand_miri.py`, `houses_miri.py heights|roofs|build`, `build_sites.py` (plans in `plans_miri.py`), then `pack.py` and `node tools/files.mjs`. If a Miri road moves, print the roads again and rebuild.
@@ -11,3 +11,10 @@ Typical, not copied from photos: colours, signs and wording, booths, barriers, t
 Money: the toll is $3 each way, so the Brunei exit post asks for $6 (`need()`); with less, the player is turned round. Home is never blocked: short at the toll in Miri means a free pass. Test: `online/test/toll-api.mjs`.
 Emart Tudan follows the owner's photo (roof, canopies, sign on poles). Emart Riam has the same sign, the rest is still a guess.
 Tested 27 December 2026: Kuala Belait to Emart Riam (58.8 km) and home (58.4 km) on auto drive with traffic, both arrive, no hits. Driven again in parts after the border changes: all arrive, one light touch with another car at -34018,26221, not seen again in three repeats. 905 of 1,000 journeys inside Miri find a way, 0 rules broken; the rest start or end on about 20 km of streets round Riam that the area's edge cuts off. JavaScript memory 354 MB with Miri, 336 MB without. Not tried: a real phone, two players online.
+
+## 28 December 2026: the owner's audit and the wall
+- Roads: `roads/area.py` and `mkmiri.py` now take in the end of the Miri By Pass (closed for new concrete from 14 November 2026 to 14 January 2027 only, dayakdaily.com; open in the game), Jalan Riam's culvert (open again since 11 December 2026) and the two junctions where cars turn round. Every road is cut at the edge line; what lies beyond, or can only be reached from beyond, is marked private: drawn, but no trip and no other car uses it. Run `roads/mi3.sh` (scratch paths; it needs a third fetch, `miri-raw3.json.gz`, of the way ids in ids3.json by planet_ways.py). 2,092 of 2,100 test journeys find a way (it was 905 of 1,000), 0 rules broken.
+- Traffic lights: the marks 's' in data-miri-topology.js (33 points of the map, plus the Riam lights, known from the news) become 12 junctions in index.html (MS, `ap`: one stop line and one light for each lane that comes in). Before, the game read Brunei's list only and Miri had none. Watched 135 s each: nobody on red, no jam.
+- The wall: `limit-game.js`, on the edge line of roads3-game.js, open towards Sungai Tujoh. Without the Miri download it stands at the end of Brunei's road instead. 368 tries at 91 roads, 29 and 90 km/h: never through. A car saved outside can drive in.
+- Shops: `shops_miri.py` puts 23 real names (Overture Maps places) on boards; the spot on the row is as good as the map's point.
+- Buildings: 9,742. Kuala Belait to Emart Riam 55.9 km, home 55.6 km on auto drive with traffic: both arrive, no hits. JavaScript memory 364 MB. Not tried: a real phone.

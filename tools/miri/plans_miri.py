@@ -43,3 +43,13 @@ dict(t='emart', v=[.75, 103.8, -.641, 24, 6.8, 0]), dict(t='emart', v=[25.3, 19.
   dict(t='can', of=(30, 98), h=4.2, th=.4, roof='#cf7434', fas='#e0a03a', step=6, inset=.5, col=.25), dict(t='can', of=(-53, 98), h=4.2, th=.4, roof='#cf7434', fas='#e0a03a', step=6, inset=.5, col=.25),
   dict(t='can', of=(30, -99), h=3., th=.35, roof='#cf7434', step=6, inset=.5, col=.25), dict(t='can', of=(-49, -99), h=3., th=.35, roof='#cf7434', step=6, inset=.5, col=.25),
   dict(t='emart', v=[106, 64, -.785, 24, 17, 1]), face(73, -2, -pi / 2, 12, ['EMART TUDAN'], 4.9, .9, bg=RED, fg='#fff'), *lamps((105, -60, 0), (105, 0, 0), (105, 50, 0), (146, -40, 3.1))])}
+# the real shops round the two Emarts, by name on plain boards (shops_miri.py finds the walls), and paving between their rows instead of grass
+SHOPS = {
+ 'emartr': [(-71.3, 61.6, -1.414, 'KFC'), (-72.8, 35.8, 0.158, 'BEER STATION'), (-184.0, -24.9, 2.51, 'MT HARDWARE'), (-191.4, -7.3, 1.721, '7-ELEVEN'), (-193.2, 4.6, 1.721, 'PMG DENTAL CLINIC'), (-175.1, 21.1, -1.422, 'BR FOOD COURT'), (-126.4, 20.4, -1.417, 'ASEANIKA'), (-123.7, 3.4, -1.417, 'RED BUNDLE'), (-109.4, 2.2, 1.729, 'POPULAR LENSCRAFTERS'), (-98.2, 31.8, 0.158, '96 CAFE'), (-94.1, 97.3, 0.152, 'HS WAREHOUSE'), (-70.7, 140.1, -1.442, 'THE HILLS BISTRO')],
+ 'emartt': [(-117.2, 4.4, -3.135, 'KLINIK STEVEN NGO'), (-126.2, 4.4, -3.135, 'BIG BABA EATERY'), (-130.4, -39.4, 0.0, 'UNION ALEX'), (-167.4, 4.1, -3.135, 'BEZHANG INK'), (-173.4, 62.3, 0.005, '7-ELEVEN'), (-156.9, 62.4, 0.005, 'KFC'), (-177.6, 50.1, 1.576, 'MYBEER'), (-141.8, -39.4, 0.0, 'CHIN BROTHERS MOTOR'), (-114.1, -137.4, 0.0, "LEE'S BUNDLE"), (-10.4, -134.2, 0.002, 'MR DIY'), (46.0, -141.5, -0.01, '360 FITNESS')],
+}
+LOOK = {'KFC': (RED, '#fff'), '7-ELEVEN': ('#1d6b3a', '#fff'), 'MR DIY': ('#f2c230', '#1b1b1b'), 'Q10 PHARMACY': ('#2f8f7c', '#fff')}
+for k, L in SHOPS.items():
+    for i, (x, y, a, n) in enumerate(L): bg, fg = LOOK.get(n, [(BLUE, '#fff'), (WHITE, '#1f2a44'), ('#2f8f7c', '#fff'), (CREAM, RED)][i % 4]); PLANS[k]['items'].append(face(x, y, a, min(6.6, 2.2 + .42 * len(n)), [n], 3.0, .95, bg=bg, fg=fg))
+PLANS['emartr']['yard'].append([(-212, -38), (-140, -42), (-58, -12), (-70, 60), (-55, 120), (-68, 163), (-140, 150), (-222, 108)])
+PLANS['emartt']['yard'].append([(-198, -130), (-88, -130), (-88, 72), (-198, 72)])

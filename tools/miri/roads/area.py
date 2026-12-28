@@ -37,6 +37,9 @@ tj=Polygon(json.load(open('/home/user/s3/stage3/areas.json'))['tujoh']['edge']).
 bel=Polygon(json.load(open('/home/user/s3/stage3/areas.json'))['belait']['edge']).buffer(0)
 A=unary_union([Point(-35400,25480).buffer(500),Point(-36880,26850).buffer(450),r.buffer(380),box(-31640,9500,-29480,17150),box(-31640,13300,-29480,20350)])
 A2=unary_union([A,Point(-35965,28847).buffer(900)]).buffer(150).buffer(-150).simplify(40)
+# 28 December 2026: the last part of the by-pass with the Riam lights (its repair closure ends on 14 January 2027), and the two junctions where cars turn round to reach Riam's side streets
+BY=unary_union([transform(g,wkb.loads(s['geometry'])) for s in S if s['subtype']=='road' and re.search(r'w(1075988776|1075988780|1583676838|1075988782)@',str(s['sources']))])
+A2=unary_union([A2,BY.buffer(380),Point(-35270,29560).buffer(330),LineString([(-36500,28000),(-36800,27700),(-37290,27180)]).buffer(230)]).buffer(60).buffer(-60).simplify(40)
 for n,q in(('corridor only',r.buffer(380)),('with housing',A2)):
     q=q.difference(tj)
     I=[(s,l.intersection(q)) for s,l in L];c=collections.Counter()
