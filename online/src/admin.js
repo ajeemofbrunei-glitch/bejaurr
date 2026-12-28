@@ -51,6 +51,8 @@ export class AdminStore {
     sql.exec('CREATE TABLE IF NOT EXISTS adm_try (who TEXT PRIMARY KEY, n INTEGER, t INTEGER)');
     sql.exec('CREATE TABLE IF NOT EXISTS adm_sit (k TEXT PRIMARY KEY, t INTEGER)');
     sql.exec('INSERT OR IGNORE INTO adm_kv VALUES (?, ?)', 'miriSince', String(Date.now())); // nothing about Miri was counted before this, and the page says so
+    // the owner's history: what was changed on the admin page and when, sign-ins, and wrong passwords. No password, bank number, email, player name or internet address goes in
+    sql.exec('CREATE TABLE IF NOT EXISTS adm_log (id INTEGER PRIMARY KEY, t INTEGER, first INTEGER, kind TEXT, what TEXT, phone TEXT, n INTEGER)'); sql.exec('INSERT OR IGNORE INTO adm_kv VALUES (?, ?)', 'logSince', String(Date.now()));
     addUse.table(sql); }
   // anyone can reach the counting addresses, so a flood is cut off each minute instead of filling the day's allowance
   busy(err) { const m = Math.floor(Date.now() / 60000); if (m !== this.min) { this.min = m; this.n = this.ne = 0; } return err ? ++this.ne > 30 : ++this.n > 240; }
@@ -81,6 +83,11 @@ export class AdminStore {
   tidy() { const now = Date.now(), d = bruneiDay(now); if (this.tidied === d) return; this.tidied = d;
     this.sql.exec('DELETE FROM adm_n WHERE day < ?', bruneiDay(now - KEEP_DAYS * DAY)); this.sql.exec('DELETE FROM adm_err WHERE last < ?', now - KEEP_ERR); this.sql.exec('DELETE FROM adm_try WHERE t < ?', now - TRY_MS); }
 
+  // kind: change, in, out, wrong. Wrong passwords from the same kind of phone within an hour are one line with a count, and have a share of their own, so a flood of them can't push the changes out
+  note(kind, what, phone) { addUse(this.sql, { req: 0, dob: 1 }); const now = Date.now(), l = kind === 'wrong' && rows(this.sql, "SELECT id, t, phone FROM adm_log WHERE kind = 'wrong' ORDER BY t DESC, id DESC LIMIT 1")[0];
+    if (l && l.phone === phone && now - l.t < 3600e3) this.sql.exec('UPDATE adm_log SET n = n + 1, t = ? WHERE id = ?', now, l.id); else this.sql.exec('INSERT INTO adm_log (t, first, kind, what, phone, n) VALUES (?, ?, ?, ?, ?, 1)', now, now, kind, line(what, 260), line(phone, 80));
+    this.sql.exec('DELETE FROM adm_log WHERE t < ?', now - KEEP_DAYS * DAY); for (const [w, n] of [["kind = 'wrong'", 60], ["kind <> 'wrong'", 400]]) this.sql.exec(`DELETE FROM adm_log WHERE ${w} AND id NOT IN (SELECT id FROM adm_log WHERE ${w} ORDER BY t DESC, id DESC LIMIT ${n})`); }
+
   // sign-in: 8 wrong passwords from one connection, then a wait of 15 minutes
   mayTry(who) { const now = Date.now(), r = rows(this.sql, 'SELECT n, t FROM adm_try WHERE who = ?', who)[0]; if (r && now - r.t < TRY_MS && r.n >= TRIES) return false;
     this.sql.exec('INSERT OR REPLACE INTO adm_try VALUES (?, ?, ?)', who, r && now - r.t < TRY_MS ? r.n + 1 : 1, now); return true; }
@@ -89,7 +96,7 @@ export class AdminStore {
   data() { addUse(this.sql, { req: 1, dob: 3 }); const now = Date.now(), list = rows(this.sql, 'SELECT day, k, n FROM adm_n WHERE day >= ? ORDER BY day', bruneiDay(now - 29 * DAY)), days = {};
     for (let i = 29; i >= 0; i--) days[bruneiDay(now - i * DAY)] = { players: 0, opens: 0, drives: 0, errors: 0, trips: {}, areas: {}, visits: {}, loads: {} };
     for (const r of list) { const d = days[r.day]; if (!d) continue; const [a, b] = r.k.split(':'); if (b) { if (d[a + 's']) d[a + 's'][b] = r.n; } else d[a] = r.n; }
-    return { miriSince: this.get('miriSince', now), errLink: this.errKey(), playing: this.playing(), days: Object.entries(days).map(([day, d]) => ({ day, ...d })), errors: rows(this.sql, 'SELECT * FROM adm_err ORDER BY last DESC LIMIT 50'), use: useOf(this.sql, now), closed: this.get('closed', { areas: [], trips: [] }), notice: this.config().notice }; }
+    return { log: rows(this.sql, 'SELECT t, first, kind, what, phone, n FROM adm_log ORDER BY t DESC, id DESC LIMIT 100'), logSince: this.get('logSince', now), miriSince: this.get('miriSince', now), errLink: this.errKey(), playing: this.playing(), days: Object.entries(days).map(([day, d]) => ({ day, ...d })), errors: rows(this.sql, 'SELECT * FROM adm_err ORDER BY last DESC LIMIT 50'), use: useOf(this.sql, now), closed: this.get('closed', { areas: [], trips: [] }), notice: this.config().notice }; }
   // a private link that shows the open errors and nothing else, so they can be read away from the admin page. Off until the owner makes one here; a new one, or turning it off, ends the old one
   errKey() { const k = this.get('errLink', ''); return typeof k === 'string' && /^[0-9a-f]{48}$/.test(k) ? k : ''; }
   errPage(key) { addUse(this.sql, { req: 1, dob: 1 }); const k = this.errKey(); if (!k || !same(k, String(key))) return null;
@@ -98,7 +105,7 @@ export class AdminStore {
       ...L.map((e, i) => ['', (i + 1) + '. Error: ' + hide(e.msg), '   Times: ' + e.n, '   First: ' + t(e.first), '   Last: ' + t(e.last), '   Area: ' + (own(AREAS, e.area) ? AREAS[e.area] : 'not known'), '   Phone: ' + hide(e.phone), '   Game version: ' + (hide(e.ver) || 'not known')].join('\n'))].join('\n') + '\n'; }
   set(b) { const now = Date.now();
     if (b.op === 'area' || b.op === 'trip') { const all = b.op === 'area' ? AREAS : TRIPS, key = b.op + 's'; if (!own(all, b.id)) return { error: 'bad' };
-      const c = this.get('closed', { areas: [], trips: [] }), s = new Set(c[key]); if (b.closed) s.add(b.id); else s.delete(b.id); c[key] = [...s]; this.put('closed', c); }
+      const c = this.get('closed', { areas: [], trips: [] }), s = new Set(c[key]); if (s.has(b.id) === !!b.closed) return { ok: true, same: true, ...this.config() }; if (b.closed) s.add(b.id); else s.delete(b.id); c[key] = [...s]; this.put('closed', c); }
     else if (b.op === 'notice') { const text = line(b.text, 200), h = Number(b.hours) || 0; if (!text) this.put('notice', null); else this.put('notice', { id: now, text, until: h > 0 ? now + Math.min(h, 24 * 30) * 3600e3 : 0 }); }
     else if (b.op === 'mine') this.put('mine', !!b.show); // tells the game to show players the photo upload; orders.js holds the lock itself
     else if (b.op === 'errLink') this.put('errLink', b.on ? hex(crypto.getRandomValues(new Uint8Array(24))) : '');
@@ -128,6 +135,13 @@ const orders = env => env.LOBBY.get(env.LOBBY.idFromName('orders')); // orders.j
 export const adminStub = env => env.LOBBY.get(env.LOBBY.idFromName('admin'));
 const signedIn = async (req, pass) => { const m = new RegExp('(?:^|; )' + COOKIE + '=(\\d+)\\.([0-9a-f]{64})(?:;|$)').exec(req.headers.get('Cookie') || ''); return !!m && Number(m[1]) > Date.now() && same(m[2], await hmac(pass, 'bejaurr-admin|' + m[1])); };
 
+// the line in the owner's history for a change that went through
+function told(b) { const n = Number(b.hours) || 0, name = (o, k) => own(o, k) ? Array.isArray(o[k]) ? o[k][0] : o[k] : '';
+  return { area: () => (b.closed ? 'Closed ' : 'Opened ') + name(AREAS, b.id), trip: () => (b.closed ? 'Closed the trip ' : 'Opened the trip ') + name(TRIPS, b.id), fixed: () => 'Cleared an error: ' + hide(String(b.id || '').split('|')[0]).slice(0, 120),
+    notice: () => line(b.text, 200) ? 'Showed a notice ' + (n > 0 ? 'for ' + (n >= 48 ? Math.round(n / 24) + ' days' : n === 24 ? '1 day' : n + (n === 1 ? ' hour' : ' hours')) : 'until removed') + ': ' + line(b.text, 200) : 'Removed the notice', errLink: () => b.on ? 'Made an errors link' : 'Turned off the errors link',
+    order: () => (b.to === 'ok' ? 'Approved order ' : 'Payment not found for order ') + line(b.code, 8).toUpperCase(), orders: () => b.open ? 'Started taking orders' : 'Stopped taking orders', pay: () => 'Changed where players pay', contact: () => b.mail ? 'Changed the contact email' : 'Removed the contact email',
+    mine: () => b.show ? 'Showed the photo upload to players' : 'Hid the photo upload from players', mineLink: () => 'Made a new test link', photos: () => b.open ? 'Turned photo reading on' : 'Turned photo reading off', photoCap: () => 'Set the most photos a day to ' + Math.round(Number(b.cap)) }[b.op](); }
+
 export async function adminWeb(req, env, u, page) {
   if (u.pathname === '/admin' && req.method === 'GET') return new Response(page, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex', 'X-Frame-Options': 'DENY', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer',
     'Content-Security-Policy': "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:; connect-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'" } });
@@ -136,18 +150,18 @@ export async function adminWeb(req, env, u, page) {
   const pass = env.ADMIN_PASSWORD; if (typeof pass !== 'string' || pass.length < 10) return out({ error: pass ? 'short' : 'nopass' }, 503); // no password set in Cloudflare: nobody gets in
   const text = await req.text(); if (text.length > 1000) return out({ error: 'too big' }, 413);
   let b; try { b = JSON.parse(text || '{}'); } catch (_) { return out({ error: 'bad' }, 400); } if (!b || typeof b !== 'object') return out({ error: 'bad' }, 400);
-  const adm = adminStub(env), op = u.pathname.slice(7);
+  const adm = adminStub(env), op = u.pathname.slice(7), jot = (kind, what) => adm.adminNote(kind, what, phoneOf(req.headers.get('User-Agent'))).catch(() => {}); // a line that can't be kept never stops the change itself
   if (op === 'login') { const ip = req.headers.get('CF-Connecting-IP') || '', who = (await hmac(pass, 'try|' + (ip.includes(':') ? ip.split(':').slice(0, 4).join(':') : ip))).slice(0, 24); // a keyed mark, not the address itself
     if (!(await adm.adminMayTry(who))) return out({ error: 'wait' }, 429);
-    if (!same(await hmac('bejaurr', String(b.password || '')), await hmac('bejaurr', pass))) return out({ error: 'wrong' }, 401);
-    await adm.adminPassed(who); const until = Date.now() + STAY; return out({ ok: true }, 200, cookie(until + '.' + await hmac(pass, 'bejaurr-admin|' + until), STAY / 1000)); }
-  if (op === 'logout') return out({ ok: true }, 200, cookie('', 0));
+    if (!same(await hmac('bejaurr', String(b.password || '')), await hmac('bejaurr', pass))) { await jot('wrong', 'Wrong password'); return out({ error: 'wrong' }, 401); }
+    await adm.adminPassed(who); await jot('in', 'Signed in'); const until = Date.now() + STAY; return out({ ok: true }, 200, cookie(until + '.' + await hmac(pass, 'bejaurr-admin|' + until), STAY / 1000)); }
+  if (op === 'logout') { if (await signedIn(req, pass)) await jot('out', 'Signed out'); return out({ ok: true }, 200, cookie('', 0)); }
   if (!(await signedIn(req, pass))) return out({ error: 'signin' }, 401);
   if (op === 'data') { const t0 = Date.now(), ok = p => p.then(v => v, () => null);
     const [d, live, acc, ord] = await Promise.all([adm.adminData(), ok(env.LOBBY.get(env.LOBBY.idFromName('lobby')).adminLive()), ok(env.ACCOUNTS.get(env.ACCOUNTS.idFromName('accounts')).who('').then(() => true)), ok(orders(env).orderData())]); // who('') looks nobody up: it only shows that the accounts answer
     const use = {}; for (const k in FREE) use[k] = Math.min(1, (d.use[k] + (live ? live.use[k] : 0) + (ord ? ord.use[k] : 0)) / FREE[k]); let pho = null; if (ord) { delete ord.use; pho = ord.photos; delete ord.photos; pho.key = typeof env.ANTHROPIC_API_KEY === 'string' && env.ANTHROPIC_API_KEY.length > 20; }
-    return out({ now: Date.now(), ms: Date.now() - t0, up: { rooms: !!live, accounts: !!acc }, online: live ? live.online : null, playing: Math.max(d.playing, live ? live.online.n : 0), use, days: d.days, miriSince: d.miriSince, errors: d.errors, errLink: d.errLink, closed: d.closed, notice: d.notice, orders: ord, photos: pho, areas: AREAS, trips: TRIPS, stores: STORES }); }
-  if (op === 'set') { const r = ['order', 'orders', 'pay', 'photos', 'photoCap', 'mine', 'mineLink', 'contact'].includes(b.op) ? await orders(env).orderSet(b) : await adm.adminSet(b); if (b.op === 'mine' && !r.error) await adm.adminSet(b); return out(r, r.error ? 400 : 200); }
-  if (op === 'money') { const r = await env.ACCOUNTS.get(env.ACCOUNTS.idFromName('accounts')).ownerMoney(b.name, b.fill === true); return out(r, r.error ? 400 : 200); } // the owner's own player: looked up by name first, filled when they say yes
+    return out({ now: Date.now(), ms: Date.now() - t0, up: { rooms: !!live, accounts: !!acc }, online: live ? live.online : null, playing: Math.max(d.playing, live ? live.online.n : 0), use, days: d.days, miriSince: d.miriSince, log: d.log, logSince: d.logSince, errors: d.errors, errLink: d.errLink, closed: d.closed, notice: d.notice, orders: ord, photos: pho, areas: AREAS, trips: TRIPS, stores: STORES }); }
+  if (op === 'set') { const r = ['order', 'orders', 'pay', 'photos', 'photoCap', 'mine', 'mineLink', 'contact'].includes(b.op) ? await orders(env).orderSet(b) : await adm.adminSet(b); if (b.op === 'mine' && !r.error) await adm.adminSet(b); if (!r.error && !r.same) await jot('change', told(b)); return out(r, r.error ? 400 : 200); }
+  if (op === 'money') { const r = await env.ACCOUNTS.get(env.ACCOUNTS.idFromName('accounts')).ownerMoney(b.name, b.fill === true); if (b.fill === true && !r.error) await jot('change', 'Filled your Bejaurr money'); return out(r, r.error ? 400 : 200); } // the owner's own player: looked up by name first, filled when they say yes
   return out({ error: 'not found' }, 404);
 }

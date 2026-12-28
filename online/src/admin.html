@@ -139,6 +139,7 @@ code{font-family:ui-monospace,monospace;font-size:.92em;background:var(--field);
     <div id="now" hidden><b id="nowT"></b><span class="note" id="nowU"></span></div>
     <form id="nf"><label for="nt" hidden>Notice text</label><textarea id="nt" maxlength="200" placeholder="e.g. Bandar is closed tonight for new roads. Back tomorrow morning."></textarea>
     <div class="row"><select id="nh" aria-label="How long it shows"><option value="3">Show for 3 hours</option><option value="24" selected>Show for 1 day</option><option value="72">Show for 3 days</option><option value="0">Until I remove it</option></select><button class="go" id="ng">Show it</button><button class="no" id="nx" type="button" hidden>Remove it</button></div></form></section>
+  <section data-tab="controls"><h2>History</h2><p class="note" id="hiN"></p><div id="his"></div><button class="no" id="hiM" type="button" style="margin-top:14px;width:100%" hidden></button></section>
   <section data-tab="health"><h2>Is it working?</h2><div id="chk"></div></section>
   <section data-tab="health"><h2>Free daily limit</h2><p id="pct"></p><div class="meter" id="meter"><i></i></div><p id="limT"></p><p class="note" style="margin-top:6px">An estimate from the server's own counts. Cloudflare's own page has the exact number.</p></section>
   <section data-tab="health"><h2>Errors</h2><p class="note" id="erN"></p><div id="ers"></div><button class="no" id="em" type="button" style="margin-top:14px;width:100%" hidden></button><div id="elS"></div></section>
@@ -158,7 +159,7 @@ code{font-family:ui-monospace,monospace;font-size:.92em;background:var(--field);
   <section data-tab="shop"><h2>Your Bejaurr money</h2><p class="note">Fills your own player with game money, so you can try every design and part. It isn't real money, and players don't see this.</p>
     <form id="gmF"><label for="gmN" style="display:block;font-weight:700;font-size:15px;margin:14px 0 5px">Your driver name in the game</label><input id="gmN" maxlength="16" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Your name on the road"><button class="go" id="gmB" style="width:100%;margin-top:10px">Fill my money</button></form><p id="gmT" role="status" style="font-weight:600;margin-top:10px" hidden></p></section>
 </div>
-<footer><p id="upd"></p><p>Counts drives, visits to Miri, downloads of it and errors only, and keeps an email for each order's receipt, wiped 90 days after. Players' photos are never kept here. Chat and voice are never recorded.</p><div class="row" style="max-width:340px"><button class="no" id="rf" type="button">Refresh</button><button class="no" id="lo" type="button">Sign out</button></div></footer>
+<footer><p id="upd"></p><p>Counts drives, visits to Miri, downloads of it and errors only, and keeps an email for each order's receipt, wiped 90 days after. The history of this page goes after 90 days too. Players' photos are never kept here. Chat and voice are never recorded.</p><div class="row" style="max-width:340px"><button class="no" id="rf" type="button">Refresh</button><button class="no" id="lo" type="button">Sign out</button></div></footer>
 </main>
 <dialog id="ask" aria-labelledby="askT"><h2 id="askT"></h2><p id="askP"></p><div class="row"><button class="no" id="askN" type="button">Cancel</button><button class="go red" id="askY" type="button"></button></div></dialog>
 <div id="msg" role="status" hidden></div>
@@ -168,7 +169,7 @@ const $ = id => document.getElementById(id), DEMO = window.BEJ_DEMO || null;
 // text only: error texts come from players' phones, so nothing from the server is ever put in as page code
 const el = (tag, o = {}, ...kids) => { const e = document.createElement(tag); for (const k in o) if (k === 'class') e.className = o[k]; else if (k === 'on') e.onclick = o[k]; else if (k === 'style') e.style.cssText = o[k]; else e.setAttribute(k, o[k]); e.append(...kids); return e; };
 const api = DEMO || (async (op, b) => { const r = await fetch('/admin/' + op, { method: 'POST', body: JSON.stringify(b || {}), credentials: 'same-origin' }); return r.json(); });
-let D = null, days = 7, sel = 13, all = false, allE = false, msgT = 0, busy = false, allD = false;
+let D = null, days = 7, sel = 13, all = false, allE = false, msgT = 0, busy = false, allD = false, allH = false;
 const num = n => Number(n || 0).toLocaleString('en-GB'), plural = (n, a, b) => num(n) + ' ' + (n === 1 ? a : b);
 const day = (s, o = { day: 'numeric', month: 'short' }) => new Date(s + 'T00:00:00Z').toLocaleDateString('en-GB', { timeZone: 'UTC', ...o });
 const when = t => { const m = Math.max(0, Math.round((D.now - t) / 60000)); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? plural(Math.round(m / 60), 'hour', 'hours') + ' ago' : plural(Math.round(m / 1440), 'day', 'days') + ' ago'; };
@@ -205,7 +206,7 @@ function draw() {
   // free limit: the fullest of the three things Cloudflare counts
   const u = Math.max(D.use.req, D.use.dob, D.use.sec), p = Math.round(u * 100); $('pct').textContent = (p < 1 ? 'Under 1' : 'About ' + p) + '% used today'; $('meter').firstElementChild.style.width = Math.max(1, p) + '%'; $('meter').className = 'meter' + (u >= .9 ? ' full' : u >= .7 ? ' warn' : '');
   $('limT').textContent = u >= .9 ? 'Nearly used up. When it runs out, online play and this page stop until 8 am. Driving alone still works.' : 'Starts again at 8 am. If it runs out, online play and this page stop until then. Driving alone still works.';
-  drawToday(u, p); drawTable(); drawMiri(); drawMine(); drawOrders(); drawPhotos(); drawDays(); drawBars();
+  drawToday(u, p); drawTable(); drawHistory(); drawMiri(); drawMine(); drawOrders(); drawPhotos(); drawDays(); drawBars();
   // errors
   drawErrLink();
   $('erN').textContent = D.errors.length ? 'Newest first. Tap Fixed to clear one; it comes back if it happens again.' : 'None. Errors from players\' phones show here.';
@@ -286,6 +287,11 @@ function drawToday(u, p) { const t = D.days[29], O = D.orders, E = D.errors, lin
   const chk = (b, i, ok) => el('div', { class: 'go2' }, el('span', {}, el('b', {}, b), el('i', {}, i)), el('em', { class: 'tag' + (ok ? '' : ' bad') }, ok ? 'Working' : 'Down'));
   $('chk').replaceChildren(chk('Online play', 'The rooms where players meet', D.up.rooms), chk('Player accounts', 'Names, friends and Bejaurr money', D.up.accounts), el('p', { class: 'note', style: 'margin-top:10px' }, 'Checked ' + full(D.now) + ', answered in ' + (D.ms / 1000).toFixed(2) + ' seconds. This asks the online server only; it doesn\'t test the game on a phone.'));
   for (const [k, n] of [['health', E.length], ['shop', O ? O.wait.length : 0]]) { const b = $('tabs').querySelector('[data-t=' + k + ']'), m = b.querySelector('em'); if (m) m.remove(); if (n) b.append(el('em', { 'aria-label': n + ' to look at' }, n > 99 ? '99+' : String(n))); } }
+// what was changed on this page, newest first
+function drawHistory() { const L = D.log || []; $('hiN').textContent = 'What was changed here, sign-ins and wrong passwords, newest first. Kept for 90 days, counted since ' + full(D.logSince) + '.';
+  $('his').replaceChildren(...(allH ? L : L.slice(0, 5)).map(h => el('div', { class: 'er' }, el('b', h.kind === 'wrong' ? { style: 'color:var(--stop)' } : {}, h.what + (h.n > 1 ? ', ' + num(h.n) + ' times' : '')), el('p', {}, full(h.t) + ' (' + when(h.t) + ')'), el('p', {}, h.phone))), ...(L.length ? [] : [el('p', { class: 'note', style: 'margin-top:10px' }, 'Nothing yet.')]));
+  $('hiM').hidden = L.length <= 5; $('hiM').textContent = allH ? 'Show the newest 5' : L.length >= 100 ? 'Show the newest 100' : 'Show all ' + L.length; }
+$('hiM').onclick = () => { allH = !allH; drawHistory(); };
 function drawTable() { const L = D.days.slice().reverse(); $('dayT').replaceChildren(el('thead', {}, el('tr', {}, ...['Date', 'Players', 'Drives', 'Errors'].map(t => el('th', { scope: 'col' }, t)))), el('tbody', {}, ...(allD ? L : L.slice(0, 7)).map(d => el('tr', {}, el('th', { scope: 'row' }, day(d.day, { weekday: 'short' }) + ' ' + day(d.day, { day: 'numeric', month: 'short', year: 'numeric' })), ...[d.players, d.drives, d.errors].map(n => el('td', {}, num(n)))))));
   $('dayM').textContent = allD ? 'Show the last 7 days' : 'Show all 30 days'; }
 $('dayM').onclick = () => { allD = !allD; drawTable(); };
