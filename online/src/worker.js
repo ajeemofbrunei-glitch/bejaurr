@@ -192,13 +192,16 @@ export class Room extends DurableObject {
   drop(ws) { const a = ws.deserializeAttachment(); if (this.env.DEV === '1') console.log('room', this.room, 'drop', JSON.stringify(a)); if (!a || !this.players.has(a.id)) return; this.players.delete(a.id); this.sendTo(null, null, { t: 'l', id: a.id }); this.tellLobby(); this.tellWhere(); }
 }
 
+const OWNER = 'ajeem', OWNER_SINCE = Date.UTC(2026, 11, 28, 6, 14);
 // accounts: a name and a car, opened anywhere with the private code; only a salted hash of the code's secret part is kept
 export class Accounts extends DurableObject {
   constructor(ctx, env) { super(ctx, env); this.sql = ctx.storage.sql; this.sql.exec('CREATE TABLE IF NOT EXISTS acc (id TEXT PRIMARY KEY, salt TEXT, hash TEXT, name TEXT UNIQUE COLLATE NOCASE, car INTEGER, col INTEGER, made INTEGER, seen INTEGER)');
     // friends: one row per pair, a asked b; ok = 1 once b accepted
     this.sql.exec('CREATE TABLE IF NOT EXISTS fr (a TEXT, b TEXT, ok INTEGER, made INTEGER, PRIMARY KEY (a, b))');
     // convoys: a group of up to 8 friends with one shared chat; in = 1 once a player accepted the invite
-    this.sql.exec('CREATE TABLE IF NOT EXISTS cv (id TEXT PRIMARY KEY, leader TEXT, made INTEGER)'); this.sql.exec('CREATE TABLE IF NOT EXISTS cvm (cv TEXT, acc TEXT, inv TEXT, joined INTEGER, PRIMARY KEY (cv, acc))'); this.made = []; this.rw = new RewardStore(this.sql); }
+    this.sql.exec('CREATE TABLE IF NOT EXISTS cv (id TEXT PRIMARY KEY, leader TEXT, made INTEGER)'); this.sql.exec('CREATE TABLE IF NOT EXISTS cvm (cv TEXT, acc TEXT, inv TEXT, joined INTEGER, PRIMARY KEY (cv, acc))'); this.made = []; this.rw = new RewardStore(this.sql, id => this.isOwner(id)); }
+  // the owner's own player, who may teleport in the game. The name alone isn't enough: an account made later under a freed name is somebody else's
+  isOwner(id) { const r = [...this.sql.exec('SELECT name, made FROM acc WHERE id = ?', id)][0]; return !!r && r.name.toLowerCase() === OWNER && (r.made < OWNER_SINCE || this.env.DEV === '1'); }
   convoyOf(id) { const r = [...this.sql.exec('SELECT cv FROM cvm WHERE acc = ? AND joined = 1', id)][0]; return r ? r.cv : null; }
   convoyInfo(id) { const cid = this.convoyOf(id);
     const invites = [...this.sql.exec('SELECT cvm.cv AS id, acc.name AS by FROM cvm JOIN acc ON acc.id = cvm.inv WHERE cvm.acc = ? AND cvm.joined = 0', id)];

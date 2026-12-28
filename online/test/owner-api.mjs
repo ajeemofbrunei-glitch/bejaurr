@@ -1,0 +1,7 @@
+// Checks that only the owner's own player is told it may teleport, against a local server, never the live one: the same set-up as rewards-api.mjs, then  node online/test/owner-api.mjs [http://127.0.0.1:8787]
+const B = process.argv[2] || 'http://127.0.0.1:8787'; let bad = 0; const ok = (n, c, x) => { console.log(c ? 'ok  ' : 'FAIL', n, c ? '' : JSON.stringify(x)); if (!c) bad++; };
+const post = async (op, b) => (await fetch(B + '/account/' + op, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) })).json();
+const a = await post('new', { name: 'Ajeem', car: 1, col: 1 }), z = await post('new', { name: 'ajeem2' }); ok('made', a.code && z.code, [a, z]);
+let r = await post('rewards', { code: a.code }); ok('the owner may', r.boss === true, r); r = await post('rewardToll', { code: a.code, id: 'x' }); ok('and still after another answer', r.state.boss === true, r); r = await post('rewards', { code: z.code, boss: true, name: 'ajeem' }); ok('another player may not, whatever it says', r.boss === undefined, r);
+ok('the name is taken', (await post('new', { name: 'AJEEM' })).error === 'taken'); await post('delete', { code: a.code }); await post('delete', { code: z.code });
+const src = (await import('node:fs')).readFileSync(new URL('../src/worker.js', import.meta.url), 'utf8'); ok('a later account under the same name may not, on the live server', /r\.made < OWNER_SINCE \|\| this\.env\.DEV === '1'/.test(src)); console.log(bad ? bad + ' FAILED' : 'all good'); process.exit(bad ? 1 : 0);

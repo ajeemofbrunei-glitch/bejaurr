@@ -36,7 +36,7 @@ export function cleanMods(v, have, all) { if (typeof v !== 'string' || v.length 
 const MODS = new Set(['rfive', 'rsteel', 'rmulti', 'rmesh', 'rmag', 'rsix', 'rturbo', 'rdish', 'rwire', 'rbead', 'rgold', 'rwireg', 'slip', 'sduck', 'sroof', 'sbar', 'swing', 'sgt', 'tblue', 'tpurple', 'hslight', 'hlow', 'hlift', ...Object.values(SETS).flat()]);
 
 export class RewardStore {
-  constructor(sql) { this.sql = sql;
+  constructor(sql, boss = () => false) { this.sql = sql; this.boss = boss;
     sql.exec('CREATE TABLE IF NOT EXISTS rw (acc TEXT PRIMARY KEY, money INTEGER)');
     sql.exec('CREATE TABLE IF NOT EXISTS rwjob (acc TEXT PRIMARY KEY, id TEXT, store TEXT, day INTEGER, t INTEGER)'); // the paid delivery under way: one for each player
     sql.exec('CREATE TABLE IF NOT EXISTS rwday (acc TEXT, store TEXT, day INTEGER, pay INTEGER, stars INTEGER, job TEXT, PRIMARY KEY (acc, store, day))');
@@ -70,7 +70,7 @@ export class RewardStore {
   open(acc, day) { const wd = weekday(day), week = this.rows('SELECT store, day FROM rwday WHERE acc = ? AND day >= ? AND day <= ?', acc, day - wd, day), today = week.filter(r => r.day === day).map(r => r.store);
     if (wd < 6) return PLAN[wd].filter(s => !today.includes(s)); return today.length ? [] : Object.keys(PAY).filter(s => !week.some(r => r.store === s)); }
   state(acc, now) { const day = dayOf(now), stores = this.rows('SELECT DISTINCT store FROM rwday WHERE acc = ?', acc).map(r => r.store);
-    return { money: this.money(acc), have: this.have(acc), stores, truck: stores.length >= Object.keys(PAY).length, day: weekday(day), open: this.open(acc, day), paid: this.rows('SELECT store FROM rwday WHERE acc = ? AND day = ?', acc, day).map(r => r.store), pay: PAY, price: PRICE, sets: SET, plan: PLAN, event: EVENT, toll: TOLL, ees: EES, katok: { pay: KATOK.pay, left: this.left(acc, day) } }; }
+    return { money: this.money(acc), have: this.have(acc), stores, truck: stores.length >= Object.keys(PAY).length, day: weekday(day), open: this.open(acc, day), paid: this.rows('SELECT store FROM rwday WHERE acc = ? AND day = ?', acc, day).map(r => r.store), pay: PAY, price: PRICE, sets: SET, plan: PLAN, event: EVENT, ...(this.boss(acc) ? { boss: true } : {}), toll: TOLL, ees: EES, katok: { pay: KATOK.pay, left: this.left(acc, day) } }; }
   // how many nasi katok deliveries still pay on this day
   left(acc, day) { return Math.max(0, KATOK.day - this.rows('SELECT COUNT(*) AS n FROM rwkday WHERE acc = ? AND day = ?', acc, day)[0].n); }
   have(acc) { return this.rows('SELECT item FROM rwhave WHERE acc = ?', acc).map(r => r.item); }

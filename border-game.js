@@ -90,7 +90,8 @@ window.BejBorder = (() => {
     // the barrier is solid while it is down
     hold: (x0, y0, x, y) => { if (G.visible && shut(x0, y0, x, y, D.S.h, D.S.v)) { if (performance.now() - toldT > 5000) { toldT = performance.now(); D.toast(at(x0, y0, D.S.h, 30, 3) ? 'Stop at the window first. Your passport needs the stamp.' : 'No way through here. Take the lanes with the green signs and get the stamp.', 4); } return true; }
       const s = at(x0, y0, D.S.h, 9, 3); if (!s || s.pass) return false; const f = along(s, x, y) + D.half(), f0 = along(s, x0, y0) + D.half(); return f > 1.15 && f > f0 && f0 < 3; },
-    get at() { return B.at; }, zone, near: (x, y) => ST.some(s => Math.abs(s.x - x) < 260 && Math.abs(s.y - y) < 260),
+    get at() { return B.at; }, zone, moved: () => { last = null; cur = null; go(''); ui.hidden = true; for (const s of ST) { s.pass = false; s.ees = false; } B.at = zone(D.S.x, D.S.y); keep(); if (D.land) D.land(B.at); }, // the owner's teleport: the stamp in force is where the car lands
+    near: (x, y) => ST.some(s => Math.abs(s.x - x) < 260 && Math.abs(s.y - y) < 260),
     start: o => { D = o; load(); const add = ([id, what, x, y, h, w, a], c) => ST.push({ id, what, x: c[0] + x, y: c[1] + y, h, ux: Math.cos(h), uy: Math.sin(h), w, arms: a.map(([p, q, g, len]) => ({ x: c[0] + p, y: c[1] + q, a: g, len, up: 0 })) });
       SGT.forEach(q => add(q, TC)); for (const k of ['icqs', 'mytoll']) { const X = (window.BEJ_POSTS || {})[k]; if (X && X.st) X.st.forEach(q => add(q, window.BEJ_PLACES['post_' + k].c)); }
       const st = document.createElement('style'); st.textContent = css; document.head.append(st); ui = document.createElement('div'); ui.id = 'bdP'; ui.hidden = true; ui.setAttribute('role', 'status'); document.body.append(ui); arms(); return P; },

@@ -24,3 +24,6 @@ Tested 27 December 2026: Kuala Belait to Emart Riam (58.8 km) and home (58.4 km)
 - Other cars look for the booth along their own road, round the bend (`R3.ahead`): before, 4 of 31 reached Brunei's post too fast to stop, now none (12 minutes watched).
 - Radio: RADIO_MY after Malaysia's stamp, RADIO_BN again after Brunei's (`radioLand`). The addresses come from radio-browser.info (checked there on 27 and 28 December) except Miri FM and Sarawak FM, whose address answers but was not listened to.
 - White lines, Miri only (x below -26600): `clash()` in roads3-game.js keeps a line off every other road, a taper has one edge line. Brunei's roads keep the older rule.
+
+## Teleport for the owner
+`teleport-game.js`, behind … on the driving screen, only for the owner's own player: the server says so (`isOwner` in online/src/worker.js, `boss` in the rewards answer; test: online/test/owner-api.mjs). A teleport over the border counts as stamped (`BORDER.moved`), so the posts can be looked at from both sides.

@@ -451,6 +451,7 @@ body.ingarage .hud,body.ingarage #lp,body.ingarage #lookB,body.ingarage #rtbCard
   <button id="bSens">Steering: <b>Normal</b></button>
   <button id="bGoKB">Drive to: <b>Kuala Belait</b></button>
   <button id="bPass" hidden>My passport</button>
+  <button id="bTele" hidden>Teleport</button>
   <button id="bLook">Look back</button>
   <button id="bInfo">About</button>
 </div>
@@ -697,7 +698,7 @@ window.BEJ_FILES = /*files*/
 "assets/trees/small/bamboo-clump.webp":"ec16fd0e0b8d",
 "assets/trees/tree_small_02.webp":"de9c3749e660",
 "beaches.js":"9317a98b77f5",
-"border-game.js":"5bcd9415717d",
+"border-game.js":"c44a28123adc",
 "camps-bld.js":"93312d7c77f1",
 "camps-data.js":"0b6edba10571",
 "camps.js":"872d304db90d",
@@ -828,11 +829,12 @@ window.BEJ_FILES = /*files*/
 "posts/ujong.js":"0d2a80994de4",
 "posts/wharf.js":"db56052d0a13",
 "quests-game.js":"41a79f9a5225",
-"rewards.js":"f6b38b642914",
+"rewards.js":"10cdf9d2d880",
 "road-engine.js":"75bad450153d",
 "roads3-game.js":"dddc118ae5f2",
 "stations-game.js":"12b2a9f4548e",
 "styles.js":"530ec97ce373",
+"teleport-game.js":"39ef2faa0df5",
 "terrain.bin":"6515d36523fd",
 "terrain.json":"94817fbbc9ef",
 "terrain2.bin":"f56ef2177d7c",
@@ -3154,6 +3156,16 @@ function sigLight(j, h, t) { const grp = sigGrp(j, h);
 let BORDER = null; if (POSTS && POSTS.moves) { const lay = (x, y) => { let best = null; for (const sg of segs.near(x, y, 0)) { const w = sg.wid.r3; if (!w || !w.r) continue; const q = segDist(sg, x, y); if (q.d < 6 && (!best || q.d < best.d)) best = { d: q.d, r: w.r, px: q.px, py: q.py }; } if (!best) return null; const { pts, cum } = best.r; let s = 0, bd = 1e9; for (let i = 1; i < pts.length; i++) { const q = segDist({ ax: pts[i - 1][0], ay: pts[i - 1][1], bx: pts[i][0], by: pts[i][1] }, best.px, best.py); if (q.d < bd) { bd = q.d; s = cum[i - 1] + (cum[i] - cum[i - 1]) * q.t; } } return { r: best.r, s }; };
   BORDER = window.BejBorder.start({ S, H, L, THREE, scene, toast, traffic, auto: () => S.auto, half: () => CARS[S.car].L / 2, name: () => { try { return (window.BEJ_ACCOUNT && window.BEJ_ACCOUNT.name) || ''; } catch (_) { return ''; } }, money: () => window.BEJ_REWARDS || null, stop: () => setAuto(false, true), home: () => { route = null; NAV.pts = []; if (R3) { R3.me = null; R3.track(S); } camSnap = true; }, going: () => route && !route.done && /^emart/.test(route.to) ? route.to : '', laneOf: r => laneFor(r, false), where: lay, free: (x, y) => { for (const sg of segs.near(x, y, 1)) if (segDist(sg, x, y).d < sg.w / 2 + 1.2) return false; for (const b of bgrid.near(x, y)) if (inBox(b, x, y, .6)) return false; return true; }, land: z => { if (z !== 'mid') radioLand(z === 'my'); }, put: (c, r, s, lane) => { Object.assign(c, { r, s, dir: 1, v: 0, vt: r.speed * .85, lane, hs: null, wait: 0, stuck: 0 }); posOn(r, s, tp); c.x = tp.x; c.y = tp.y; c.h = tp.h; } });
   $('bPass').hidden = false; $('bPass').onclick = () => { closeSheet(); BORDER.book(); }; }
+// ---------- teleport, for the owner's own player only: the server marks that account (boss in online/src/rewards.js) ----------
+{ let T = null, on = false; const look = () => { const W = window.BEJ_REWARDS, mine = !!(W && W.boss && R3); $('bTele').hidden = !mine; return mine; };
+  const wait = setInterval(() => { if (window.BEJ_REWARDS && window.BEJ_REWARDS.on) { clearInterval(wait); window.BEJ_REWARDS.on(look); look(); } }, 500);
+  $('bTele').onclick = async () => { if (!look() || on) return; on = true; closeSheet(); let was = false;
+    try { if (!window.BejTeleport) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'teleport-game.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+      T = T || window.BejTeleport.start({ toast, miri: () => MIRI, places: () => Object.entries(PLACES).filter(([k, P]) => k !== 'find' && P.name && !/^emart/.test(k)).map(([, P]) => ({ name: P.name, x: P.x, y: P.y })).filter((p, i, A) => A.findIndex(q => q.name === p.name) === i), end: () => { const P = route && !route.done && PLACES[route.to]; return P ? { name: P.name, x: P.x, y: P.y } : null; },
+        hold: h => { for (const k in K) K[k] = false; if (h) { was = S.paused; togglePause(true); $('pause').classList.remove('show'); } else togglePause(was); }, drive: () => togglePause(false),
+        to: (x, y, h) => { const face = q => { const w = R3.N.ways.get(q.way); return h === undefined || !w.dir || Math.cos(q.h + (w.dir < 0 ? Math.PI : 0) - h) > .4; }, n = R3.nearRoad(x, y, 600, q => Math.abs(q.z) < 1 && face(q)) || R3.nearRoad(x, y, 1500); if (!n) return false; R3.me = null; const q = R3.back({ x: n.c.px, y: n.c.py, h: h === undefined ? S.h : h }); if (!q) return false;
+          if (S.auto) setAuto(false, true); cruiseOff(); S.x = q.x; S.y = q.y; S.h = q.h; S.v = 0; S.steer = 0; S.safe = null; R3.me = null; R3.track(S); camSnap = true; bldT = 0; NAV.pts = []; NAV.t = 0; if (BORDER) BORDER.moved(); return true; } }); T.open(); }
+    catch (e) { console.warn('teleport:', e && e.message); toast('Teleport did not load. Check your signal and try again.', 3); } on = false; }; }
 // ---------- the see-through wall where the map ends (limit-game.js): round Miri, or across Brunei's last road at Sungai Tujoh on a phone without Miri ----------
 let LIMIT = null; if (R3 && window.BejLimit) { const A = R3.areas, tj = A.tujoh && A.tujoh.edge, inT = (x, y, m = 0) => { let c = false; for (let i = 0, j = tj.length - 1; i < tj.length; j = i++) { if ((tj[i][1] > y) !== (tj[j][1] > y) && x < (tj[j][0] - tj[i][0]) * (y - tj[i][1]) / (tj[j][1] - tj[i][1]) + tj[i][0]) c = !c; if (m && segDist({ ax: tj[j][0], ay: tj[j][1], bx: tj[i][0], by: tj[i][1] }, x, y).d < m) return true; } return c; };
   if (tj) { const edge = MIRI ? A.miri.edge : tj, signs = [], D = { edge, open: MIRI ? (x, y) => inT(x, y, 12) : (x, y) => x > -26600 || y < 1500 || y > 2480, THREE, scene, H, half: () => CARS[S.car].L / 2, say: () => toast(MIRI ? 'The map ends here. Please turn back.' : 'Malaysia needs the Miri download.', 4), signs };
