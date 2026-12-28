@@ -16,6 +16,8 @@ export const EVENT = { odds: 1 / 3, kinds: { box: 1, tyre: 1, hot: 1, engine: 2 
 export const KATOK = { pay: 5, day: 3 };
 // ---- the toll before the ASEAN Bridge, on the way to Miri: taken once for each time through
 export const TOLL = 3;
+// ---- Brunei's EES at Sungai Tujoh, taken on the way out for there and back (the real charge is $3 for a car each way)
+export const EES = 6;
 // what the owner's player is filled up to: more than all of PRICE together
 export const FULL = 10000;
 const TABLES = ['rwtoll', 'rwkjob', 'rwkday', 'rw', 'rwjob', 'rwday', 'rwhave', 'rwev', 'rwcall', 'rwhelp'];
@@ -68,7 +70,7 @@ export class RewardStore {
   open(acc, day) { const wd = weekday(day), week = this.rows('SELECT store, day FROM rwday WHERE acc = ? AND day >= ? AND day <= ?', acc, day - wd, day), today = week.filter(r => r.day === day).map(r => r.store);
     if (wd < 6) return PLAN[wd].filter(s => !today.includes(s)); return today.length ? [] : Object.keys(PAY).filter(s => !week.some(r => r.store === s)); }
   state(acc, now) { const day = dayOf(now), stores = this.rows('SELECT DISTINCT store FROM rwday WHERE acc = ?', acc).map(r => r.store);
-    return { money: this.money(acc), have: this.have(acc), stores, truck: stores.length >= Object.keys(PAY).length, day: weekday(day), open: this.open(acc, day), paid: this.rows('SELECT store FROM rwday WHERE acc = ? AND day = ?', acc, day).map(r => r.store), pay: PAY, price: PRICE, sets: SET, plan: PLAN, event: EVENT, toll: TOLL, katok: { pay: KATOK.pay, left: this.left(acc, day) } }; }
+    return { money: this.money(acc), have: this.have(acc), stores, truck: stores.length >= Object.keys(PAY).length, day: weekday(day), open: this.open(acc, day), paid: this.rows('SELECT store FROM rwday WHERE acc = ? AND day = ?', acc, day).map(r => r.store), pay: PAY, price: PRICE, sets: SET, plan: PLAN, event: EVENT, toll: TOLL, ees: EES, katok: { pay: KATOK.pay, left: this.left(acc, day) } }; }
   // how many nasi katok deliveries still pay on this day
   left(acc, day) { return Math.max(0, KATOK.day - this.rows('SELECT COUNT(*) AS n FROM rwkday WHERE acc = ? AND day = ?', acc, day)[0].n); }
   have(acc) { return this.rows('SELECT item FROM rwhave WHERE acc = ?', acc).map(r => r.item); }
@@ -89,8 +91,8 @@ export class RewardStore {
     if (op === 'rewardKatokDone') { const id = String(b.job || ''), old = this.rows('SELECT pay FROM rwkday WHERE acc = ? AND job = ?', acc, id)[0]; if (old) return { paid: old.pay, state: st() };
       const j = this.rows('SELECT * FROM rwkjob WHERE acc = ? AND id = ?', acc, id)[0]; if (!j) return { error: 'job', state: st() }; if (!Number.isInteger(b.stars) || b.stars < 1 || b.stars > 3) return { error: 'stars' }; if (now - j.t < 40000) return { error: 'fast' }; // the homes are 2 km away or more
       this.sql.exec('DELETE FROM rwkjob WHERE acc = ?', acc); if (now - j.t > 864e5 || !this.left(acc, j.day)) return { error: 'late', state: st() }; const pay = Math.round(KATOK.pay * SHARE[b.stars]); this.sql.exec('INSERT INTO rwkday VALUES (?, ?, ?, ?, ?)', acc, id, j.day, pay, b.stars); this.add(acc, pay); return { paid: pay, state: st() }; }
-    if (op === 'rewardToll') { const id = String(b.id || '').slice(0, 20); if (!id) return { error: 'id' }; if (this.rows('SELECT 1 FROM rwtoll WHERE acc = ? AND id = ?', acc, id).length) return { paid: TOLL, state: st() };
-      if (this.money(acc) < TOLL) return { paid: 0, state: st() }; this.sql.exec('INSERT OR REPLACE INTO rwtoll VALUES (?, ?)', acc, id); this.add(acc, -TOLL); return { paid: TOLL, state: st() }; } // Brunei's post asks for the toll both ways before anyone leaves; whoever has spent it since still gets home
+    if (op === 'rewardToll' || op === 'rewardEes') { const n = op === 'rewardEes' ? EES : TOLL, id = String(b.id || '').slice(0, 20); if (!id) return { error: 'id' }; if (this.rows('SELECT 1 FROM rwtoll WHERE acc = ? AND id = ?', acc, id).length) return { paid: n, state: st() };
+      if (this.money(acc) < n) return { paid: 0, state: st() }; this.sql.exec('INSERT OR REPLACE INTO rwtoll VALUES (?, ?)', acc, id); this.add(acc, -n); return { paid: n, state: st() }; } // Brunei's post asks for the EES and the toll both ways before anyone leaves; whoever has spent it since still gets home
     if (op === 'rewardBuy' && own(SETS, b.item)) { const have = this.have(acc), L = SETS[b.item].filter(x => !have.includes(x)); if (!L.length) return { ok: true, state: st() }; const sum = L.reduce((a, x) => a + PRICE[x], 0), p = Math.min(SET[b.item], sum); if (this.money(acc) < p) return { error: 'money', state: st() };
       this.add(acc, -p); for (const x of L) this.sql.exec('INSERT INTO rwhave VALUES (?, ?, ?, ?)', acc, x, Math.round(PRICE[x] * p / sum), now); return { ok: true, state: st() }; }
     if (op === 'rewardBuy') { if (!own(PRICE, b.item)) return { error: 'item' }; const p = PRICE[b.item]; if (this.rows('SELECT 1 FROM rwhave WHERE acc = ? AND item = ?', acc, b.item).length) return { ok: true, state: st() }; if (this.money(acc) < p) return { error: 'money', state: st() };

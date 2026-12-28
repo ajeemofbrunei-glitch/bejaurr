@@ -697,7 +697,7 @@ window.BEJ_FILES = /*files*/
 "assets/trees/small/bamboo-clump.webp":"ec16fd0e0b8d",
 "assets/trees/tree_small_02.webp":"de9c3749e660",
 "beaches.js":"9317a98b77f5",
-"border-game.js":"def07cabaaf7",
+"border-game.js":"eb2272d48281",
 "camps-bld.js":"93312d7c77f1",
 "camps-data.js":"0b6edba10571",
 "camps.js":"872d304db90d",
@@ -828,9 +828,9 @@ window.BEJ_FILES = /*files*/
 "posts/ujong.js":"0d2a80994de4",
 "posts/wharf.js":"db56052d0a13",
 "quests-game.js":"41a79f9a5225",
-"rewards.js":"a55c418de8cd",
+"rewards.js":"6e35c3a8bb26",
 "road-engine.js":"b82eda52d349",
-"roads3-game.js":"e9496347695d",
+"roads3-game.js":"36175fe2f82b",
 "stations-game.js":"12b2a9f4548e",
 "styles.js":"530ec97ce373",
 "terrain.bin":"6515d36523fd",
@@ -1752,9 +1752,9 @@ const wearTex = (() => { const t = noiseTex(16, 3); return t; })();
 const markMat = new THREE.MeshStandardMaterial({ color: L(0xe8e5da), roughness: .6, envMapIntensity: .5, alphaMap: wearTex, alphaTest: .36 });
 const yellowMat = new THREE.MeshStandardMaterial({ color: L(0xe3b81a), roughness: .6, envMapIntensity: .5, alphaMap: wearTex, alphaTest: .36 });
 await (async () => {
-  const W0 = { P: [], I: [] }, WC = { P: [], I: [] }, Y = { P: [], I: [] }; let curW = null; // WC: fresh, unworn paint on the new bridge
-  const dashes = (o, pts, off, wid, y, dash, gap) => { let carry = 0; for (let i = 1; i < pts.length; i++) { const [ax, ay] = pts[i - 1], [bx, by] = pts[i]; const len = Math.hypot(bx - ax, by - ay); if (len < .01) continue; const ux = (bx - ax) / len, uy = (by - ay) / len, nx = -uy, ny = ux; let s = carry; while (s < len) { const e = Math.min(len, s + dash); if (e > s && !(curW.r3 ? R3.over(ax + ux * (s + e) / 2 + nx * off, ay + uy * (s + e) / 2 + ny * off, curW, segs, segDist, curW.slip ? .6 : -.3) : curW.ramp ? onRoadAny(ax + ux * (s + e) / 2 + nx * off, ay + uy * (s + e) / 2 + ny * off, curW, .6) : onOtherRoad(ax + ux * (s + e) / 2 + nx * off, ay + uy * (s + e) / 2 + ny * off, curW, -.3))) { let e2 = e; if (gap === 0 && !curW.ramp && off !== 0) { const sd = Math.sign(off), mx = ax + ux * (s + e) / 2 + nx * (off + sd * 1.8), my = ay + uy * (s + e) / 2 + ny * (off + sd * 1.8); for (const sg of segs.near(mx, my, 0)) if (sg.wid.ramp && sg.wid !== curW && segDist(sg, mx, my).d < sg.w / 2 + .3) { e2 = s + Math.min(3, e - s); break; } } /* where a slip road joins alongside, its edge line is broken so cars can cross it */ ribbon([[ax + ux * s + nx * off, ay + uy * s + ny * off], [ax + ux * e2 + nx * off, ay + uy * e2 + ny * off]], wid, y, o.P, o.I); } s += dash + gap; } carry = gap === 0 ? 0 : s - len; } };
-  if (R3 && R3.tap) for (const q of R3.tap) { curW = q.w; dashes(W0, q.p, 0, .15, (x, z) => H(x, z) + RY[q.w.t] + .04, 6, 0); }
+  const W0 = { P: [], I: [] }, WC = { P: [], I: [] }, Y = { P: [], I: [] }; let curW = null, inTap = false; // WC: fresh, unworn paint on the new bridge
+  const dashes = (o, pts, off, wid, y, dash, gap) => { let carry = 0; for (let i = 1; i < pts.length; i++) { const [ax, ay] = pts[i - 1], [bx, by] = pts[i]; const len = Math.hypot(bx - ax, by - ay); if (len < .01) continue; const ux = (bx - ax) / len, uy = (by - ay) / len, nx = -uy, ny = ux; let s = carry; if (curW.r3 && ax < -26600 && bx < -26600) { const X = q => R3.clash(ax + ux * q + nx * off, ay + uy * q + ny * off, curW, inTap ? 99 : off, segs) || !inTap && Math.abs(off) > curW.rw / 2 - 1 && R3.wide(ax + ux * q + nx * (off + Math.sign(off) * 1.2), ay + uy * q + ny * (off + Math.sign(off) * 1.2)), rib = (a, b) => ribbon([[ax + ux * a + nx * off, ay + uy * a + ny * off], [ax + ux * b + nx * off, ay + uy * b + ny * off]], wid, y, o.P, o.I); while (s < len) { const e = Math.min(len, s + dash); if (e > s) { const c = [X(s + .01), X((s + e) / 2), X(e - .01)]; if (!c[0] && !c[1] && !c[2]) rib(s, e); else if (!(c[0] && c[1] && c[2])) { const n = Math.max(1, Math.round((e - s) / .75)), st = (e - s) / n; let from = -1; for (let k = 0; k <= n; k++) { const ok = k < n && !X(s + (k + .5) * st); if (ok && from < 0) from = s + k * st; if (!ok && from >= 0) { rib(from, s + k * st); from = -1; } } } } s += dash + gap; } carry = gap === 0 ? 0 : s - len; continue; } while (s < len) { const e = Math.min(len, s + dash); if (e > s && !(curW.r3 ? R3.over(ax + ux * (s + e) / 2 + nx * off, ay + uy * (s + e) / 2 + ny * off, curW, segs, segDist, curW.slip ? .6 : -.3) : curW.ramp ? onRoadAny(ax + ux * (s + e) / 2 + nx * off, ay + uy * (s + e) / 2 + ny * off, curW, .6) : onOtherRoad(ax + ux * (s + e) / 2 + nx * off, ay + uy * (s + e) / 2 + ny * off, curW, -.3))) { let e2 = e; if (gap === 0 && !curW.ramp && off !== 0) { const sd = Math.sign(off), mx = ax + ux * (s + e) / 2 + nx * (off + sd * 1.8), my = ay + uy * (s + e) / 2 + ny * (off + sd * 1.8); for (const sg of segs.near(mx, my, 0)) if (sg.wid.ramp && sg.wid !== curW && segDist(sg, mx, my).d < sg.w / 2 + .3) { e2 = s + Math.min(3, e - s); break; } } /* where a slip road joins alongside, its edge line is broken so cars can cross it */ ribbon([[ax + ux * s + nx * off, ay + uy * s + ny * off], [ax + ux * e2 + nx * off, ay + uy * e2 + ny * off]], wid, y, o.P, o.I); } s += dash + gap; } carry = gap === 0 ? 0 : s - len; } };
+  if (R3 && R3.tap) { inTap = true; for (const q of R3.tap) { curW = q.w; dashes(W0, q.p, 0, .15, (x, z) => H(x, z) + RY[q.w.t] + .04, 6, 0); } inTap = false; }
   const freshM = new THREE.MeshStandardMaterial({ color: L(0xeeece4), roughness: .55, envMapIntensity: .5 });
   await inParts([[W0.P, W0.I, markMat, 2.2], [WC.P, WC.I, freshM, 2.2], [Y.P, Y.I, yellowMat, 2.2]], w => {
     curW = w; const W = BRIDGE_V2 && (w.sea || w.navAp) ? WC : W0; const ry = RY[w.t] + .04, y = w.lift ? (x, z) => H(x, z) + ry + liftOf(w, x, z) : (x, z) => H(x, z) + ry, h = (w.rw || RW[w.t]) / 2 - .45;
@@ -2874,7 +2874,7 @@ function updateTraffic(dt) {
       if (!c.apart && rx * rx + ry * ry < 1800 && rv2 > .5) { const tc = -(rx * rvx + ry * rvy) / rv2; if (tc > 0 && tc < 2.5 && Math.hypot(rx + rvx * tc, ry + rvy * tc) < 3.2 && rx * fx + ry * fy > -1) target = Math.min(target, Math.max(0, c.v - 9 * (2.6 - tc))); } }
     { const see = Math.max(70, c.v * c.v / 6 + 40); let sd = c.r.r3 && Math.abs(c.z3 || 0) > 2 ? 999 : sigStop(c.x, c.y, c.h, see); // a fast car sees the light from further away, so that it can still stop
       if (c.r.r3 && sd > 90) for (const k of [10, 20, 30, 40, 50]) { const q = R3.ahead(c, k); if (q && Math.abs(q.z) < 2) sd = Math.min(sd, k + sigStop(q.x, q.y, q.h, see - k)); } // and round the bend, along its own road
-      if (BORDER) sd = Math.min(sd, BORDER.stopFor(c, c.x, c.y, c.h, see));
+      if (BORDER) { sd = Math.min(sd, BORDER.stopFor(c, c.x, c.y, c.h, see)); if (c.r.r3 && sd > see && BORDER.near(c.x, c.y)) for (let k = 15; k < see && sd > see; k += 15) { const q = R3.ahead(c, k); if (!q) break; sd = Math.min(sd, k + BORDER.stopFor(c, q.x, q.y, q.h, see - k)); } } // the booth round the bend too
       if (sd < see && (sd > c.v * c.v / (c.halt ? 18 : 12) - 1 || c.v < 4)) c.halt = true; else c.halt = false; // once braking for it, it stops
       if (c.halt) target = Math.min(target, Math.sqrt(7 * Math.max(0, sd - .5))); }
     if (c.r.r3) target = Math.min(target, R3.gap(c, traffic, S));
@@ -3131,7 +3131,7 @@ function sigLight(j, h, t) { const grp = sigGrp(j, h);
 // how far ahead to stop for a red light, or Infinity
 // ---------- the border at Sungai Tujoh and the toll before the ASEAN Bridge (border-game.js), with the Miri area only ----------
 let BORDER = null; if (POSTS && POSTS.moves) { const lay = (x, y) => { let best = null; for (const sg of segs.near(x, y, 0)) { const w = sg.wid.r3; if (!w || !w.r) continue; const q = segDist(sg, x, y); if (q.d < 6 && (!best || q.d < best.d)) best = { d: q.d, r: w.r, px: q.px, py: q.py }; } if (!best) return null; const { pts, cum } = best.r; let s = 0, bd = 1e9; for (let i = 1; i < pts.length; i++) { const q = segDist({ ax: pts[i - 1][0], ay: pts[i - 1][1], bx: pts[i][0], by: pts[i][1] }, best.px, best.py); if (q.d < bd) { bd = q.d; s = cum[i - 1] + (cum[i] - cum[i - 1]) * q.t; } } return { r: best.r, s }; };
-  BORDER = window.BejBorder.start({ S, H, L, THREE, scene, toast, traffic, auto: () => S.auto, half: () => CARS[S.car].L / 2, name: () => { try { return (window.BEJ_ACCOUNT && window.BEJ_ACCOUNT.name) || ''; } catch (_) { return ''; } }, money: () => window.BEJ_REWARDS || null, stop: () => setAuto(false, true), home: () => { route = null; NAV.pts = []; if (R3) { R3.me = null; R3.track(S); } camSnap = true; }, going: () => route && !route.done && /^emart/.test(route.to) ? route.to : '', laneOf: r => laneFor(r, false), where: lay, put: (c, r, s, lane) => { Object.assign(c, { r, s, dir: 1, v: 0, vt: r.speed * .85, lane, hs: null, wait: 0, stuck: 0 }); posOn(r, s, tp); c.x = tp.x; c.y = tp.y; c.h = tp.h; } });
+  BORDER = window.BejBorder.start({ S, H, L, THREE, scene, toast, traffic, auto: () => S.auto, half: () => CARS[S.car].L / 2, name: () => { try { return (window.BEJ_ACCOUNT && window.BEJ_ACCOUNT.name) || ''; } catch (_) { return ''; } }, money: () => window.BEJ_REWARDS || null, stop: () => setAuto(false, true), home: () => { route = null; NAV.pts = []; if (R3) { R3.me = null; R3.track(S); } camSnap = true; }, going: () => route && !route.done && /^emart/.test(route.to) ? route.to : '', laneOf: r => laneFor(r, false), where: lay, free: (x, y) => { for (const sg of segs.near(x, y, 1)) if (segDist(sg, x, y).d < sg.w / 2 + 1.2) return false; for (const b of bgrid.near(x, y)) if (inBox(b, x, y, .6)) return false; return true; }, land: z => { if (z !== 'mid') radioLand(z === 'my'); }, put: (c, r, s, lane) => { Object.assign(c, { r, s, dir: 1, v: 0, vt: r.speed * .85, lane, hs: null, wait: 0, stuck: 0 }); posOn(r, s, tp); c.x = tp.x; c.y = tp.y; c.h = tp.h; } });
   $('bPass').hidden = false; $('bPass').onclick = () => { closeSheet(); BORDER.book(); }; }
 // ---------- the see-through wall where the map ends (limit-game.js): round Miri, or across Brunei's last road at Sungai Tujoh on a phone without Miri ----------
 let LIMIT = null; if (R3 && window.BejLimit) { const A = R3.areas, tj = A.tujoh && A.tujoh.edge, inT = (x, y, m = 0) => { let c = false; for (let i = 0, j = tj.length - 1; i < tj.length; j = i++) { if ((tj[i][1] > y) !== (tj[j][1] > y) && x < (tj[j][0] - tj[i][0]) * (y - tj[i][1]) / (tj[j][1] - tj[i][1]) + tj[i][0]) c = !c; if (m && segDist({ ax: tj[j][0], ay: tj[j][1], bx: tj[i][0], by: tj[i][1] }, x, y).d < m) return true; } return c; };
@@ -3652,6 +3652,12 @@ const BOARD = {}; // where the red name board stands, for the stores that have a
 let route = null, routeDirty = true; document.body.classList.add('ingarage');
 // what's new: newest first; a dot shows on the front page until the latest one has been read
 const NEWS = [
+  { v: '2026-12-28o', date: '28 Dec 2026, evening', title: 'The way to Miri, closer to the real one', items: [
+    'Nobody gets past the immigration posts without a stamp, and each lane only works in its own direction.',
+    'Brunei\'s post takes the EES first: $6 of Bejaurr money, for there and back. With the toll you need $12 to go.',
+    'After Malaysia\'s immigration the radio changes to Malaysian stations, and back again when you come home.',
+    'The white lines on Miri\'s roads are tidy at junctions and slip roads.'
+  ] },
   { v: '2026-12-28n', date: '28 Dec 2026, afternoon', title: 'Miri: traffic lights and the edge of the map', items: [
     'Miri has its traffic lights now, at 12 junctions, and the other cars stop for them.',
     'A see-through wall stands where the map ends. The car stops there, with no damage.',
@@ -4752,14 +4758,26 @@ $('bTrial').onclick = startTrial;
 
 // ---------- live radio: RTB stations and Kristal FM ----------
 const RTB = 'https://d2kziuzkf9oizb.cloudfront.net/';
-const RADIO = [
+// Brunei's stations at home; Malaysia's after its immigration (owner, 28 December 2026: "change the radio station into malaysia radio once after the miri immigration")
+const RADIO_BN = [
   { name: 'Pelangi FM', by: 'RTB', url: RTB + 'rd001/playlist.m3u8?id=6', hls: true, rtb: 6 },
   { name: 'Pilihan FM', by: 'RTB', url: RTB + 'rd003/playlist.m3u8?id=7', hls: true, rtb: 7 },
   { name: 'Nasional FM', by: 'RTB', url: RTB + 'rd005/playlist.m3u8?id=4', hls: true, rtb: 4 },
   { name: 'Harmoni FM', by: 'RTB', url: RTB + 'rd002/playlist.m3u8?id=3', hls: true, rtb: 3 },
   { name: 'Nur Islam FM', by: 'RTB', url: RTB + 'rd004/playlist.m3u8?id=5', hls: true, rtb: 5 },
   { name: 'Kristal FM', by: 'Kristal', url: 'https://play.thestreamtech.com:7038/', hls: false },
+], TRI = 'https://playerservices.streamtheworld.com/api/livestream-redirect/', RADIO_MY = [
+  { name: 'Miri FM', by: 'RTM', url: TRI + 'MIRI_FMAAC_SC', hls: false },
+  { name: 'Sarawak FM', by: 'RTM', url: TRI + 'SARAWAK_FMAAC_SC', hls: false },
+  { name: 'Wai FM Iban', by: 'RTM', url: TRI + 'WAI_FM_IBANAAC_SC', hls: false },
+  { name: 'Cats FM', by: 'Sarawak', url: 'https://stream.rcs.revma.com/51qe53rv0y3vv.m4a', hls: false },
+  { name: 'TraXX FM', by: 'RTM', url: TRI + 'TRAXX_FMAAC_SC', hls: false },
+  { name: 'Hitz', by: 'Astro', url: 'https://stream.rcs.revma.com/488kt4sbv4uvv', hls: false },
+  { name: 'Era', by: 'Astro', url: 'https://stream.rcs.revma.com/gs7xxfmbv4uvv', hls: false },
 ];
+let RADIO = RADIO_BN;
+// over the border: the list changes, and a radio that is on changes to the other country's first station by itself. One that is off stays off
+function radioLand(my) { const L = my ? RADIO_MY : RADIO_BN; if (L === RADIO) return; const on = radioI >= 0; radioStop(); radioI = -1; RADIO = L; radioList(false); if (on) tune(0); else $('bRadio').innerHTML = 'Radio: <b>Off</b>'; }
 let radioI = -1, radioEl = null, hlsObj = null, hlsLoad = null;
 const loadHls = () => hlsLoad || (hlsLoad = new Promise((res, rej) => { if (window.Hls) return res(); const sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js'; sc.onload = res; sc.onerror = rej; document.head.appendChild(sc); }));
 function rtbCard(id, name) { const c = $('rtbCard'); if (!id) { c.classList.remove('show'); $('rtbFrame').removeAttribute('src'); return; } $('rtbCard').classList.remove('min'); $('rtbName').textContent = name || 'RTB radio'; $('rtbFrame').src = 'https://rtb-player.glueapi.io/latest/p/' + id + '?skin=title'; $('rtbOpen').href = 'https://rtb-player.glueapi.io/latest/p/' + id; c.classList.add('show'); }

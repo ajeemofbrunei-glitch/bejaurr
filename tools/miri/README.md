@@ -8,7 +8,7 @@ Switch: `MIRI_ON` in `index.html` (on since 27 December 2026). `?miri=on` shows 
 
 Real: roads, lanes, booth and toll positions, building outlines and floors (OpenStreetMap, Google, Microsoft; heights Google 2023), Malaysian and foreign cars in separate lanes (UKAS Sarawak, 2026), toll free for Malaysian cars. The game's toll is $3 of Bejaurr money, the owner's choice (`TOLL` in both rewards.js).
 Typical, not copied from photos: colours, signs and wording, booths, barriers, the Emarts' fronts, ASEAN Bridge height (11 m, estimate).
-Money: the toll is $3 each way, so the Brunei exit post asks for $6 (`need()`); with less, the player is turned round. Home is never blocked: short at the toll in Miri means a free pass. Test: `online/test/toll-api.mjs`.
+Money: the toll is $3 each way, and Brunei's EES $6 for there and back (`rewardEes`; the real charge is $3 a car each way, customs.gov.bn/faq_ees), so the Brunei exit post asks for $12 (`need()`); with less, the player is turned round. Home is never blocked: short at the toll in Miri means a free pass. Test: `online/test/toll-api.mjs`.
 Emart Tudan follows the owner's photo (roof, canopies, sign on poles). Emart Riam has the same sign, the rest is still a guess.
 Tested 27 December 2026: Kuala Belait to Emart Riam (58.8 km) and home (58.4 km) on auto drive with traffic, both arrive, no hits. Driven again in parts after the border changes: all arrive, one light touch with another car at -34018,26221, not seen again in three repeats. 905 of 1,000 journeys inside Miri find a way, 0 rules broken; the rest start or end on about 20 km of streets round Riam that the area's edge cuts off. JavaScript memory 354 MB with Miri, 336 MB without. Not tried: a real phone, two players online.
 
@@ -18,3 +18,9 @@ Tested 27 December 2026: Kuala Belait to Emart Riam (58.8 km) and home (58.4 km)
 - The wall: `limit-game.js`, on the edge line of roads3-game.js, open towards Sungai Tujoh. Without the Miri download it stands at the end of Brunei's road instead. 368 tries at 91 roads, 29 and 90 km/h: never through. A car saved outside can drive in.
 - Shops: `shops_miri.py` puts 23 real names (Overture Maps places) on boards; the spot on the row is as good as the map's point.
 - Buildings: 9,742. Kuala Belait to Emart Riam 55.9 km, home 55.6 km on auto drive with traffic: both arrive, no hits. JavaScript memory 364 MB. Not tried: a real phone.
+
+## 28 December 2026, later: passport, EES, radio, white lines
+- Nobody passes without a stamp: `zone()` in border-game.js cuts the ground into Brunei, the strip between the posts and Malaysia; `shut()` closes every way over a line that the last stamp does not allow (round the booths, the wrong lanes, backwards). A fence shows the lines. 378 tries: none through. "Quick crossing" is for the toll only now. If a booth, its barrier or a road there moves, move the lines too.
+- Other cars look for the booth along their own road, round the bend (`R3.ahead`): before, 4 of 31 reached Brunei's post too fast to stop, now none (12 minutes watched).
+- Radio: RADIO_MY after Malaysia's stamp, RADIO_BN again after Brunei's (`radioLand`). The addresses come from radio-browser.info (checked there on 27 and 28 December) except Miri FM and Sarawak FM, whose address answers but was not listened to.
+- White lines, Miri only (x below -26600): `clash()` in roads3-game.js keeps a line off every other road, a taper has one edge line. Brunei's roads keep the older rule.
