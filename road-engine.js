@@ -6,6 +6,7 @@
 // Works in the page (window.BejRoads) and in Node (require), so the tests run the same code as the game.
 (function (root, make) { if (typeof module === 'object' && module.exports) module.exports = make(); else root.BejRoads = make(); })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
+  const ease = () => { if (globalThis.BEJ_EASE) globalThis.BEJ_EASE(); }; // Safari's clean-up while the map is made, see index.html
   const n36 = s => parseInt(s, 36), intOr = s => /^-?\d+$/.test(s) ? +s : null; // blank or odd values stay null: never filled in
 
   // one area file (window.BEJ_TOPO.<area>) as plain objects
@@ -14,7 +15,7 @@
     const nodes = [], ways = [], rules = []; let id = 0, x = 0, y = 0;
     for (const l of T.nodes.split('\n')) { const [a, b, c, m] = l.split(','); id += n36(a); x += n36(b); y += n36(c); nodes.push({ id, x: x / 10, y: y / 10, marks: m || '' }); }
     id = 0;
-    for (const l of T.ways.split('\n')) {
+    for (const l of T.ways.split('\n')) { ease();
       const [a, c, nm, f, lanes, speed, layer, more, g] = l.split('|'); id += n36(a); let p = 0; const pts = g.split(' ').map(s => nodes[p += n36(s)].id), tags = {};
       if (more) for (const s of more.split(';;')) { const k = s.indexOf('='); tags[T.tags[+s.slice(0, k)]] = s.slice(k + 1); }
       ways.push({ id, area: T.area, cls: T.classes[+c], name: nm ? T.names[n36(nm)] : '', nodes: pts, dir: f.includes('1') ? 1 : f.includes('-') ? -1 : 0, ring: f.includes('r'), bridge: f.includes('b'), tunnel: f.includes('t'), priv: f.includes('p'),
@@ -52,7 +53,7 @@
     const joint = n => n.ways.length > 1 || n.ways.some(q => { const w = W.get(q.way); return q.at === 0 || q.at === w.nodes.length - 1; });
     for (const n of N.values()) n.joint = joint(n);
     const links = []; // one per direction a car may take between two joints
-    for (const w of W.values()) { let a = 0; const L = w.nodes.length;
+    for (const w of W.values()) { ease(); let a = 0; const L = w.nodes.length;
       for (let k = 1; k < L; k++) { if (!N.get(w.nodes[k]).joint) continue; let len = 0;
         for (let i = a + 1; i <= k; i++) { const p = N.get(w.nodes[i - 1]), q = N.get(w.nodes[i]); len += Math.hypot(q.x - p.x, q.y - p.y); }
         for (const d of [1, -1]) { if (w.dir && w.dir !== d) continue; const l = { i: links.length, way: w.id, dir: d, a: w.nodes[d > 0 ? a : k], b: w.nodes[d > 0 ? k : a], from: d > 0 ? a : k, to: d > 0 ? k : a, len }; links.push(l); N.get(l.a).out.push(l.i); N.get(l.b).in.push(l.i); }
@@ -170,10 +171,16 @@
     covers(way, s) { const w = this.ways.get(way); return !w.in || w.in.some(r => s >= r[0] - .01 && s <= r[1] + .01); }
 
     // ---- which road is the car on? (map matching) ----
-    segs() { if (this.grid) return this.grid; const G = this.grid = new Map(); for (const w of this.ways.values()) { const A = this.along(w.id); for (let k = 1; k < w.nodes.length; k++) for (const r of w.in || [[0, Infinity]]) { const s0 = Math.max(A[k - 1], r[0]), s1 = Math.min(A[k], r[1]); if (s1 - s0 < 1e-6) continue; const p = this.nodes.get(w.nodes[k - 1]), q = this.nodes.get(w.nodes[k]), d = A[k] - A[k - 1], at = v => ({ x: p.x + (q.x - p.x) * (v - A[k - 1]) / d, y: p.y + (q.y - p.y) * (v - A[k - 1]) / d }), a = at(s0), b = at(s1), s = { w, a, b, s: s0, len: s1 - s0 };
-        for (let x = Math.floor((Math.min(a.x, b.x) - 12) / 50); x <= Math.floor((Math.max(a.x, b.x) + 12) / 50); x++) for (let y = Math.floor((Math.min(a.y, b.y) - 12) / 50); y <= Math.floor((Math.max(a.y, b.y) + 12) / 50); y++) { const q = x * 100003 + y; G.has(q) ? G.get(q).push(s) : G.set(q, [s]); } } } return G; }
+    // every straight piece of road, sorted into 50 m squares. Kept as plain numbers in a few long lists: as half a million small things it took 40 MB in Safari, and iPhones closed the game
+    segs() { if (this.grid) return this.grid; const F = [], W = [], each = f => { for (let q = 0; q < W.length; q++) { const o = q * 6, ax = F[o], ay = F[o + 1], bx = F[o + 2], by = F[o + 3]; for (let x = Math.floor((Math.min(ax, bx) - 12) / 50); x <= Math.floor((Math.max(ax, bx) + 12) / 50); x++) for (let y = Math.floor((Math.min(ay, by) - 12) / 50); y <= Math.floor((Math.max(ay, by) + 12) / 50); y++) f(x * 100003 + y, q); } };
+      for (const w of this.ways.values()) { ease(); const A = this.along(w.id); for (let k = 1; k < w.nodes.length; k++) for (const r of w.in || [[0, Infinity]]) { const s0 = Math.max(A[k - 1], r[0]), s1 = Math.min(A[k], r[1]); if (s1 - s0 < 1e-6) continue; const p = this.nodes.get(w.nodes[k - 1]), q = this.nodes.get(w.nodes[k]), d = A[k] - A[k - 1];
+        F.push(p.x + (q.x - p.x) * (s0 - A[k - 1]) / d, p.y + (q.y - p.y) * (s0 - A[k - 1]) / d, p.x + (q.x - p.x) * (s1 - A[k - 1]) / d, p.y + (q.y - p.y) * (s1 - A[k - 1]) / d, s0, s1 - s0); W.push(w); } }
+      // where each square's list begins: a table that is looked up by the square's number. T: number, first place, how many
+      let n = 0, k0 = null, size = 1024; { const seen = new Set(); each(key => { n++; if (key !== k0) seen.add(k0 = key); }); while (size < seen.size * 1.4) size *= 2; } const T = new Int32Array(size * 3), mask = size - 1, slot = key => { let h = Math.imul(key, 0x9E3779B1) >>> 8 & mask; while (T[h * 3 + 2] && T[h * 3] !== key) h = h + 1 & mask; return h * 3; };
+      each(key => { const t = slot(key); T[t] = key; T[t + 2]++; }); let at = 0; for (let t = 0; t < T.length; t += 3) { T[t + 1] = at; at += T[t + 2]; } const L = new Int32Array(n), put = new Int32Array(size); each((key, q) => { const t = slot(key); L[T[t + 1] + put[t / 3]++] = q; });
+      return this.grid = { F: new Float64Array(F), W, L, T, slot }; }
     // the roads near a point, one answer for each: where on it, how far off, which way it runs, and its height there
-    near(x, y, max = 12) { const best = new Map(), G = this.segs(), R = Math.max(0, max - 12); for (let i = Math.floor((x - R) / 50); i <= Math.floor((x + R) / 50); i++) for (let j = Math.floor((y - R) / 50); j <= Math.floor((y + R) / 50); j++) for (const s of G.get(i * 100003 + j) || []) { const dx = s.b.x - s.a.x, dy = s.b.y - s.a.y, t = Math.max(0, Math.min(1, ((x - s.a.x) * dx + (y - s.a.y) * dy) / (dx * dx + dy * dy || 1))), px = s.a.x + dx * t, py = s.a.y + dy * t, d = Math.hypot(x - px, y - py); if (d > max) continue; const b = best.get(s.w.id); if (!b || d < b.d) best.set(s.w.id, { way: s.w.id, s: s.s + t * s.len, d, px, py, h: Math.atan2(dy, dx) }); }
+    near(x, y, max = 12) { ease(); const best = new Map(), { F, W, L, T, slot } = this.segs(), R = Math.max(0, max - 12); for (let i = Math.floor((x - R) / 50); i <= Math.floor((x + R) / 50); i++) for (let j = Math.floor((y - R) / 50); j <= Math.floor((y + R) / 50); j++) { const c = slot(i * 100003 + j); for (let z = T[c + 1], e = z + T[c + 2]; z < e; z++) { const q = L[z], o = q * 6, ax = F[o], ay = F[o + 1], dx = F[o + 2] - ax, dy = F[o + 3] - ay, t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1))), px = ax + dx * t, py = ay + dy * t, d = Math.hypot(x - px, y - py); if (d > max) continue; const id = W[q].id, b = best.get(id); if (!b || d < b.d) best.set(id, { way: id, s: F[o + 4] + t * F[o + 5], d, px, py, h: Math.atan2(dy, dx) }); } }
       for (const b of best.values()) { b.z = this.heightAt(b.way, b.s) || 0; if (this.flat) b.z = this.flat(b.way, b.s, x, y, b.z); } return [...best.values()]; }
     // follow a car: was = the last answer (or null). A road on another level, or one that the last road doesn't lead to, has to be much nearer to win
     match(was, x, y, h, max = 12) { let best = null; const ch = Math.cos(h), sh = Math.sin(h), last = was && this.ways.get(was.way), moved = was ? Math.hypot(x - was.x, y - was.y) : 1e9, near = moved < 60 ? was : null;

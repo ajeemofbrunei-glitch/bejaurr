@@ -45,7 +45,7 @@
 
   class Roads3 {
     // areas: { bsb: { edge, keep } }, net: the road engine's network
-    constructor(net, areas) { this.N = net; this.areas = areas; this.me = null; this.R = new Map(); this.cars3 = 0; this.log = {}; const S = Object.values(areas).map(shape); this.inside = (x, y) => S.some(s => s.inside(x, y)); this.long = w => w.bridge && net.along(w.id)[w.nodes.length - 1] > 3000;
+    constructor(net, areas) { this.N = net; this.areas = areas; this.me = null; this.R = new Map(); this.cars3 = 0; this.log = {}; const S = Object.values(areas).map(shape); this.inside = (x, y) => { if (window.BEJ_EASE) window.BEJ_EASE(); return S.some(s => s.inside(x, y)); }; this.long = w => w.bridge && net.along(w.id)[w.nodes.length - 1] > 3000;
       this.whole = w => w.area === 'mentiri'; net.flat = (...a) => this.flat(...a); net.clip(this.inside, this.long, (...b) => S.every(s => s.far(...b)), this.whole); }
 
     // ---------- the roads ----------

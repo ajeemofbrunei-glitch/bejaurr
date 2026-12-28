@@ -34,7 +34,7 @@ window.BEJ_FIT = (() => { const V = window.visualViewport, D = document, M = D.q
 // With ALL on, the old address no longer opens the game: it sends every player on with what the game keeps on their phone (progress, home, account code, own car).
 // That travels in the part of the address after #, which the browser never sends to any server, and is wiped from the address at once.
 // An icon saved on an iPhone keeps its progress where no browser can reach it, so that one alone still opens the game at the old address.
-window.BEJ_SITE = (() => { const OLD = 'ajeemofbrunei-glitch.github.io', HOME = 'https://' + OLD + '/bejaurr/', SITE = 'https://bejaurr.ajeemofbrunei-9eb.workers.dev/', ALL = true, here = location.hostname, KEY = /^bejaurr\.[A-Za-z]{2,20}$/, NOT = ['bejaurr.open', 'bejaurr.lite', 'bejaurr.closed', 'bejaurr.icon', 'bejaurr.day', 'bejaurr.moved', 'bejaurr.moveNote', 'bejaurr.tryMove'];
+window.BEJ_SITE = (() => { const OLD = 'ajeemofbrunei-glitch.github.io', HOME = 'https://' + OLD + '/bejaurr/', SITE = 'https://bejaurr.ajeemofbrunei-9eb.workers.dev/', ALL = true, here = location.hostname, KEY = /^bejaurr\.[A-Za-z]{2,20}$/, NOT = ['bejaurr.open', 'bejaurr.lite', 'bejaurr.full', 'bejaurr.closed', 'bejaurr.icon', 'bejaurr.day', 'bejaurr.moved', 'bejaurr.moveNote', 'bejaurr.tryMove'];
   const get = k => { try { return localStorage.getItem(k); } catch (_) { return null; } }, q = new URLSearchParams(location.search);
   let to = ''; try { to = SITE ? new URL(SITE).hostname : ''; } catch (_) {}
   if (to && here === OLD && !navigator.standalone) {
@@ -829,8 +829,8 @@ window.BEJ_FILES = /*files*/
 "posts/wharf.js":"db56052d0a13",
 "quests-game.js":"41a79f9a5225",
 "rewards.js":"f6b38b642914",
-"road-engine.js":"b82eda52d349",
-"roads3-game.js":"36175fe2f82b",
+"road-engine.js":"75bad450153d",
+"roads3-game.js":"dddc118ae5f2",
 "stations-game.js":"12b2a9f4548e",
 "styles.js":"530ec97ce373",
 "terrain.bin":"6515d36523fd",
@@ -889,8 +889,8 @@ window.BEJ_ADM = (() => {
   const last = DB.then(d => d && new Promise(ok => { try { const q = d.transaction('s').objectStore('s').get('last'); q.onsuccess = () => ok(q.result || null); q.onerror = () => ok(null); } catch (_) { ok(null); } }).then(r => { db = d; say(); return r; })).catch(() => null);
   const mark = () => { put('bejaurr.open', document.hidden ? null : { t: Date.now(), p: at(), id, s: T1, g: gone, v: ver }); say(); };
   // the lighter mode: when the phone closed the game or stopped its picture, this phone gets smaller pictures, fewer trees, people and cars and simpler shadows from then on, for two weeks or until the player picks High graphics. ?lite=on and ?lite=off for tests
-  const was = get('bejaurr.open'), ask = new URLSearchParams(location.search).get('lite'); let lite = get('bejaurr.lite'); if (lite && !(Date.now() - lite.t < 12096e5)) put('bejaurr.lite', lite = null); window.BEJ_LITE = ask ? ask === 'on' : !!lite;
-  const lighter = () => { put('bejaurr.lite', { t: Date.now() }); if (!ask) window.BEJ_LITE = true; }, soon = was && was !== 1 && Date.now() - was.t < 20000;
+  const was = get('bejaurr.open'), ask = new URLSearchParams(location.search).get('lite'); let lite = get('bejaurr.lite'); if (lite && !(Date.now() - lite.t < 12096e5)) put('bejaurr.lite', lite = null); const apple = /iP(hone|ad|od)/.test(navigator.userAgent) || /Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1; window.BEJ_CLOSED = !!lite; window.BEJ_LITE = ask ? ask === 'on' : !!lite || apple && !get('bejaurr.full'); // Apple's phones and tablets start that way: Safari takes about three times the memory for the same game and closes the page at its limit. bejaurr.full: the player chose High there
+  const lighter = () => { put('bejaurr.lite', { t: Date.now() }); put('bejaurr.full', null); if (!ask) window.BEJ_LITE = window.BEJ_CLOSED = true; }, soon = was && was !== 1 && Date.now() - was.t < 20000;
   const how = r => { if (was === 1) return A.err('The game closed by itself while open, maybe out of memory'); const known = !!(was.id && r && r.id === was.id); if (known && r.w === 'away') return; // the player put the game away, and left
     if (known) { was.p = r.p; was.g = r.g; } const w = { loading: 'loading', start: 'on the start page' }[was.p] || 'driving', m = (was.t - was.s) / 6e4, after = (m >= 0 ? ', after ' + (m < 5 ? 'less than 5' : m < 20 ? '5 to 20' : 'more than 20') + ' minutes' : '') + (was.g ? ', the 3D picture had stopped' : ''); if (soon || known && Date.now() - was.t < 864e5) lighter();
     A.err((soon ? 'The phone closed the game and opened it again, while ' : known ? 'The game was cut off in front of the player, most likely closed by the phone, while ' : 'The game ended without a goodbye (closed by the phone, or the player left), while ') + w + after, was.v); };
@@ -927,10 +927,17 @@ const MOBILE = matchMedia('(hover:none),(pointer:coarse)').matches;
 if (window.BEJ_LAST) await window.BEJ_LAST;
 const LITE = window.BEJ_LITE === true, IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || /Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1; // LITE: the phone closed the game before, see the note at BEJ_LITE. IOS: Safari closes a page that takes too much memory, so the glow, which needs a lot, stays off there unless the player picks High
 if (LITE) { const load = THREE.TextureLoader.prototype.load; THREE.TextureLoader.prototype.load = function (url, ok, prog, bad) { return load.call(this, url, t => { const im = t.image; if (im && im.width > 600) { const c = document.createElement('canvas'); c.width = im.width >> 1; c.height = im.height >> 1; c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); t.image = c; t.needsUpdate = true; } if (ok) ok(t); }, prog, bad); }; } // pictures at half their size take a quarter of the memory
+// Safari lets thrown-away things pile up until they take as much room as what is still in use, and closes the page at its limit. It counts every new block of memory towards its next clean-up, also one that is given back at once.
+// So while the map is being made it is shown a few empty blocks now and then (16 MB at most at a time are really held), and it cleans up early. Other browsers do this well by themselves. ?ease=off for comparing
+const EASE = { on: IOS && new URLSearchParams(location.search).get('ease') !== 'off' && typeof structuredClone === 'function', n: 0, t: 0, ms: 0, k: 0 };
+const ease = mb => { if (!EASE.on) return; const t0 = performance.now(); try { for (let i = 0; i < mb; i += 16) { const b = new ArrayBuffer(16777216); if (b.transfer) b.transfer(0); else structuredClone(b, { transfer: [b] }); } } catch (_) { EASE.on = false; } EASE.t = performance.now(); EASE.ms += EASE.t - t0; EASE.k++; };
+// called from the things that all map-making goes through; it looks at the clock only now and then
+const easeLook = () => { if (!window.BEJ_READY && performance.now() - EASE.t > 70) ease(384); }, easeNow = window.BEJ_EASE = () => { if (EASE.on && (++EASE.n & 1023) === 0) easeLook(); };
+{ const G = THREE.BufferGeometry.prototype, set = G.setAttribute; if (EASE.on) G.setAttribute = function (n, a) { easeLook(); return set.call(this, n, a); }; }
 // the loading bar. bar(): how far along, never back. step(): the same, and lets the phone draw it before the next piece of work. The phone's drawing side moves the bar on its own, so it glides on while the page is busy.
 // The numbers come from timing each piece of work; they need no change when something is added
 let barAt = 3; const bar = (pct, text) => { if (pct > barAt) { barAt = pct; $('lfill').style.transform = 'scaleX(' + pct / 100 + ')'; } if (text) $('load').textContent = text; };
-const step = (pct, text) => { bar(pct, text); return new Promise(r => { if (document.hidden) return setTimeout(r, 0); requestAnimationFrame(function draw() { setTimeout(r, 0); }); setTimeout(r, 200); /* a page put away just now draws nothing: go on all the same */ }); };
+const step = (pct, text) => { bar(pct, text); ease(384); return new Promise(r => { if (document.hidden) return setTimeout(r, 0); requestAnimationFrame(function draw() { setTimeout(r, 0); }); setTimeout(r, 200); /* a page put away just now draws nothing: go on all the same */ }); };
 
 // ---------- helpers ----------
 // the direction each corner faces, for smooth shading: the same sum as three.js's own, straight on the numbers, which is several times quicker on the big road and water shapes
@@ -1147,7 +1154,7 @@ class Grid {
   key(i, j) { return i * 100003 + j; }
   add(o, x0, y0, x1, y1) { const c = this.c; for (let i = Math.floor(x0 / c); i <= Math.floor(x1 / c); i++) for (let j = Math.floor(y0 / c); j <= Math.floor(y1 / c); j++) { const k = this.key(i, j); let a = this.m.get(k); if (!a) this.m.set(k, a = []); a.push(o); } }
   // everything in the squares round a place, each thing once, in the order it was put in. A thing already taken carries this search's number, which is quicker than a set
-  near(x, y, r = 1) { const c = this.c, m = this.m, i0 = Math.floor(x / c), j0 = Math.floor(y / c), out = [], k = ++Grid.no; for (let i = i0 - r; i <= i0 + r; i++) for (let j = j0 - r; j <= j0 + r; j++) { const a = m.get(i * 100003 + j); if (a) for (let n = 0; n < a.length; n++) { const o = a[n]; if (o._g !== k) { o._g = k; out.push(o); } } } return out; }
+  near(x, y, r = 1) { easeNow(); const c = this.c, m = this.m, i0 = Math.floor(x / c), j0 = Math.floor(y / c), out = [], k = ++Grid.no; for (let i = i0 - r; i <= i0 + r; i++) for (let j = j0 - r; j <= j0 + r; j++) { const a = m.get(i * 100003 + j); if (a) for (let n = 0; n < a.length; n++) { const o = a[n]; if (o._g !== k) { o._g = k; out.push(o); } } } return out; }
 }
 Grid.no = 0;
 const segs = new Grid(40), wsegs = new Grid(40), bgrid = new Grid(50);
@@ -1683,11 +1690,11 @@ const packGeo = g => { const at = {}; for (const nm in g.attributes) { const a =
   return () => { const o = new THREE.BufferGeometry(); for (const nm in at) { const k = at[nm]; o.setAttribute(nm, k.s ? new THREE.BufferAttribute(openSteps(k.s), k.s.it) : k.u ? new THREE.BufferAttribute(openUp(k.u), 3, true) : k.raw); } o.setIndex(ix); o.boundingSphere = sp; return o; }; };
 const usesUV = m => Array.isArray(m) ? m.some(usesUV) : !!(m.map || m.normalMap || m.roughnessMap || m.bumpMap || m.alphaMap || m.emissiveMap || m.metalnessMap || /uv/i.test(String(m.onBeforeCompile)));
 // cuts what spans the country into squares of 1 km. Done while loading as soon as the roads stand, again after the bridges, and at the end, so that their full size doesn't wait in memory for the rest
-const cutUp = (skip, early) => {
+const cutUp = (skip, early, only) => { // only: just these, whatever their size (roads made while driving)
   const CS = 1000;
   const cell = (x, z) => (Math.floor(x / CS) + 1000) * 10000 + Math.floor(z / CS) + 1000, cc = k => { const j = k % 10000; return [((k - j) / 10000 - 1000 + .5) * CS, (j - 1000 + .5) * CS]; };
   const keep = (src, m, x, y, make) => { m.castShadow = src.castShadow; m.receiveShadow = src.receiveShadow; m.renderOrder = src.renderOrder; if (src.customDepthMaterial) m.customDepthMaterial = src.customDepthMaterial; m.frustumCulled = src.isInstancedMesh ? false : true; m.matrixAutoUpdate = src.matrixAutoUpdate; m.position.copy(src.position); m.quaternion.copy(src.quaternion); m.scale.copy(src.scale); m.visible = false; worldChunks.push({ x, y, m, src, make }); }; // chunkVis puts it in the scene while the car is near
-  for (const o of scene.children.slice()) {
+  for (const o of only || scene.children.slice()) {
     if (skip.has(o) || !o.geometry || (early && o.isInstancedMesh)) continue;
     if (o.isInstancedMesh && o.count >= 24) {
       const groups = new Map(), arr = o.instanceMatrix.array; for (let i = 0; i < o.count; i++) { const k = cell(arr[i * 16 + 12], arr[i * 16 + 14]); let g = groups.get(k); if (!g) groups.set(k, g = []); g.push(i); }
@@ -1698,9 +1705,9 @@ const cutUp = (skip, early) => {
       scene.remove(o); o.instanceMatrix = new THREE.InstancedBufferAttribute(new Float32Array(0), 16); o.count = 0; if (inst.length) o.geometry = NOGEO; continue; // the pieces hold everything now: let the whole one go
     }
     const g = o.geometry, P = g.attributes.position;
-    if (!o.isMesh || o.isInstancedMesh || !g.index || P.count < 8000 || o.children.length || P.isInterleavedBufferAttribute) continue;
+    if (!o.isMesh || o.isInstancedMesh || !g.index || (!only && P.count < 8000) || o.children.length || P.isInterleavedBufferAttribute) continue;
     const idx = g.index.array, pa = P.array, groups = new Map(); let lk = -1, lq = null; for (let t = 0; t < idx.length; t += 3) { const a = idx[t], b = idx[t + 1], c = idx[t + 2], k = cell((pa[a * 3] + pa[b * 3] + pa[c * 3]) / 3 + o.position.x, (pa[a * 3 + 2] + pa[b * 3 + 2] + pa[c * 3 + 2]) / 3 + o.position.z); if (k !== lk) { lk = k; lq = groups.get(k); if (!lq) groups.set(k, lq = []); } lq.push(a, b, c); }
-    if (groups.size < 2) continue;
+    if (groups.size < 2 && !only) continue;
     const names = Object.keys(g.attributes).filter(nm => nm !== 'uv' || usesUV(o.material)), sm = Object.fromEntries(names.map(nm => [nm, small16(nm, g.attributes[nm].array)]));
     const newAt = new Int32Array(P.count).fill(-1), oldAt = new Int32Array(P.count); // where each corner went in the piece being made, and where each of its corners came from
     for (const [k, tri] of groups) { const ni = new Uint32Array(tri.length); let n = 0; for (let t = 0; t < tri.length; t++) { const v0 = tri[t]; let v = newAt[v0]; if (v < 0) { v = newAt[v0] = n; oldAt[n++] = v0; } ni[t] = v; } for (let v = 0; v < n; v++) newAt[oldAt[v]] = -1; const geo = new THREE.BufferGeometry();
@@ -1710,9 +1717,22 @@ const cutUp = (skip, early) => {
 };
 // what runs along every road of the country is made a part at a time, one stretch of land after the other, and each part is cut into squares at once. Made in one go it took over 600 MB for a moment, and phones closed the game there
 const LAND = new Set([ground, sea, surf]), PART = 300000, ROADSQ = roads.map(w => { const [x, y] = w.p[w.p.length >> 1], i = Math.floor(x / 5000), j = Math.floor(y / 5000); return [i * 1000 + (i & 1 ? -j : j), w]; }).sort((a, b) => a[0] - b[0]).map(q => q[1]);
-const inParts = async (stores, work, list = ROADSQ) => { // stores: [P, I, material, uvScale, how the mesh is finished]; work(road) fills them
+// In the lighter mode only the roads round the car are made while loading, and the others when the car comes near: all of them together took a few hundred MB in Safari. They are sorted into squares of 5 km; box: the land that a square's roads really cover, since some run far out of it
+const LATE = LITE ? (() => { const M = new Map(), jobs = []; for (const w of ROADSQ) { const [x, y] = w.p[w.p.length >> 1], k = Math.floor(x / 5000) * 1000 + Math.floor(y / 5000); let c = M.get(k); if (!c) M.set(k, c = { ws: [], x0: 1e9, y0: 1e9, x1: -1e9, y1: -1e9, done: false, j: 0, i: 0 }); c.ws.push(w); for (const q of w.p) { c.x0 = Math.min(c.x0, q[0]); c.x1 = Math.max(c.x1, q[0]); c.y0 = Math.min(c.y0, q[1]); c.y1 = Math.max(c.y1, q[1]); } }
+  let at = null; try { const d = JSON.parse(localStorage.getItem('bejaurr.save') || 'null'); if (d && Number.isFinite(d.x) && Number.isFinite(d.y)) at = [d.x, d.y]; } catch (_) {} if (!at) at = [0, 0]; // where the drive goes on; a new player starts in Seria
+  const far = (c, x, y) => Math.hypot(Math.max(c.x0 - x, 0, x - c.x1), Math.max(c.y0 - y, 0, y - c.y1)), cells = [...M.values()], first = []; for (const c of cells) if (far(c, at[0], at[1]) < 6000) { c.done = true; first.push(...c.ws); }
+  return { cells, jobs, first, far, now: null, hold: false, was: false, t: 0 }; })() : null;
+const inParts = async (stores, work, list = ROADSQ) => { if (LATE && list === ROADSQ) { LATE.jobs.push({ stores, work }); list = LATE.first; } // stores: [P, I, material, uvScale, how the mesh is finished]; work(road) fills them
   const flush = () => { for (const [P, I, mat, uv, end] of stores) if (P.length) { const m = meshFrom(P, I, mat, uv); if (end) end(m); P.length = 0; I.length = 0; } cutUp(LAND, true); };
   for (const w of list) { work(w); if (stores.reduce((n, q) => n + q[0].length, 0) > PART) { flush(); await new Promise(r => setTimeout(r, 0)); } } flush(); };
+// the roads that were left for later: a little in every picture, the nearest square first. ms: how long it may work now. True while the car stands where they are still missing
+const lateRoads = (x, y, ms) => { const t0 = performance.now(); let c = LATE.now; if (!c) { let d = 6500; for (const q of LATE.cells) if (!q.done) { const e = LATE.far(q, x, y); if (e < d) { d = e; c = q; } } if (!c) return false; LATE.now = c; c.j = c.i = 0; }
+  const flush = J => { for (const [P, I, mat, uv, end] of J.stores) if (P.length) { const n = worldChunks.length, m = meshFrom(P, I, mat, uv); if (end) end(m); P.length = 0; I.length = 0; cutUp(NOSKIP, false, [m]); for (let k = n; k < worldChunks.length; k++) worldChunks[k].late = c; } };
+  while (performance.now() - t0 < ms) { const J = LATE.jobs[c.j]; if (!J) { c.done = c.made = true; LATE.now = null; break; } if (c.i < c.ws.length) { J.work(c.ws[c.i++]); if (J.stores.reduce((n, q) => n + q[0].length, 0) > 30000) flush(J); } else { flush(J); c.j++; c.i = 0; } }
+  return LATE.cells.some(q => !q.done && LATE.far(q, x, y) < 2400); };
+const NOSKIP = new Set();
+// what was made while driving and now lies far behind is let go; it is made again if the car comes back
+const lateDrop = (x, y) => { const gone = LATE.cells.filter(c => c.done && c.made && LATE.far(c, x, y) > 16000); if (!gone.length) return; let k = 0; for (const q of worldChunks) if (q.late && gone.includes(q.late)) { if (q.m.parent) q.m.parent.remove(q.m); if (q.m.geometry !== NOGEO) q.m.geometry.dispose(); } else worldChunks[k++] = q; worldChunks.length = k; for (const c of gone) c.done = c.made = false; };
 const townAt = (x, y) => { let n = 0; for (const b of bgrid.near(x, y, 1)) if (b.nb !== 'house' && Math.abs(b.x - x) < 70 && Math.abs(b.y - y) < 70 && Math.hypot(b.x - x, b.y - y) < 70 && ++n >= 3) return true; return false; };
 await (async () => { const P = [], I = [], kerbMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .9 });
   kerbMat.onBeforeCompile = sh => { sh.vertexShader = 'varying vec3 vKW;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vKW = (modelMatrix * vec4(transformed, 1.)).xyz;'); sh.fragmentShader = 'varying vec3 vKW;\n' + sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n  float kc = mod(floor(vKW.x * .9) + floor(vKW.z * .9), 2.);\n  diffuseColor.rgb *= mix(vec3(.82, .82, .8), vec3(.05, .055, .06), kc);'); };
@@ -3115,7 +3135,8 @@ const JCT = [], jGrid = new Grid(120);
   // Miri's crossings are wide, with separate carriageways, so each lane that comes in has its own stop line and light there (ap: where, its way, its half width), taken from the road map itself
   const MS = MIRI && R3 ? SIGN0.filter(q => q[0] < -26900) : [], left = new Set(MS); while (left.size) { const C = [left.values().next().value]; left.delete(C[0]); for (const q of C) for (const o of left) if (Math.hypot(o[0] - q[0], o[1] - q[1]) < 50) { left.delete(o); C.push(o); }
     const N = R3.N, x = C.reduce((a, q) => a + q[0], 0) / C.length, y = C.reduce((a, q) => a + q[1], 0) / C.length, rad = Math.max(12, ...C.map(q => Math.hypot(q[0] - x, q[1] - y) + 7)), j = { x, y, n: C.length, ap: [], off: (JCT.length * 17.3) % 46 }, rank = w => w.cls === 'trunk' ? 4 : w.cls === 'primary' ? 3 : w.cls === 'secondary' ? 2 : 1;
-    const seen = new Set(); for (const c of N.near(x, y, rad + 25)) for (const l of N.links) { if (l.way !== c.way || seen.has(l.i)) continue; seen.add(l.i); const w = N.ways.get(l.way); if (w.priv || /_link|living/.test(w.cls)) continue; const P = N.points(l), D = P.map(p => Math.hypot(p.x - x, p.y - y)); let k = P.length - 1; if (D[k] > rad) continue; while (k > 0 && D[k] <= rad) k--; if (D[k] <= rad) continue; const a = P[k], b = P[k + 1]; let u = 0; while (u < 1 && Math.hypot(a.x + (b.x - a.x) * u - x, a.y + (b.y - a.y) * u - y) > rad) u += .02;
+    const round = N.near(x, y, rad + 25), by = new Map(round.map(c => [c.way, []])); for (const l of N.links) if (by.has(l.way)) by.get(l.way).push(l); // once through the links: once for every road near took Safari 700 MB
+    const seen = new Set(); for (const c of round) for (const l of by.get(c.way)) { if (seen.has(l.i)) continue; seen.add(l.i); const w = N.ways.get(l.way); if (w.priv || /_link|living/.test(w.cls)) continue; const P = N.points(l), D = P.map(p => Math.hypot(p.x - x, p.y - y)); let k = P.length - 1; if (D[k] > rad) continue; while (k > 0 && D[k] <= rad) k--; if (D[k] <= rad) continue; const a = P[k], b = P[k + 1]; let u = 0; while (u < 1 && Math.hypot(a.x + (b.x - a.x) * u - x, a.y + (b.y - a.y) * u - y) > rad) u += .02;
       const px = a.x + (b.x - a.x) * u, py = a.y + (b.y - a.y) * u, m = N.near(px, py, 3).find(q => q.way === l.way); if (m && Math.abs(m.z) > 2) continue; if (j.ap.some(q => Math.hypot(q.x - px, q.y - py) < 1)) continue; j.ap.push({ x: px, y: py, h: Math.atan2(b.y - a.y, b.x - a.x), w: R3.half(l.way) + .5, k: rank(w), one: !!w.dir }); }
     if (!j.ap.length) continue; const top = j.ap.reduce((a, b) => b.k > a.k ? b : a); j.axA = ((top.h % Math.PI) + Math.PI) % Math.PI; j.two = j.ap.some(p => sigGrp({ axA: j.axA, two: true }, p.h)); j.wid = rad; j.stop = rad;
     j.mats = [0, 1].map(() => COL.map(c => new THREE.MeshStandardMaterial({ color: L(0x222222), emissive: L(c), emissiveIntensity: 0, roughness: .3 }))); const g = new THREE.Group(); g.position.set(x, 0, y); scene.add(g); j.g = g;
@@ -4831,7 +4852,7 @@ async function setGfx(level, manual) {
     fragmentShader: 'uniform sampler2D tDiffuse; varying vec2 vUv; void main() { vec4 c = texture2D(tDiffuse, vUv); vec3 col = c.rgb; float l = dot(col, vec3(.2126, .7152, .0722)); col = mix(vec3(l), col, 1.12); col = (col - .5) * 1.07 + .5; vec2 d = vUv - .5; col *= 1. - dot(d, d) * .5; gl_FragColor = vec4(clamp(col, 0., 1.), c.a); }' }));
   composer = cmp; resize();
 }
-$('bGfx').onclick = () => { setGfx(S.gfx ? 0 : 1, true); if (LITE && !S.gfx) try { localStorage.removeItem('bejaurr.lite'); } catch (_) {} toast(S.gfx ? 'Fast graphics' : LITE ? 'High graphics. The full pictures are back the next time you open the game' : 'High graphics, with glow', LITE ? 4 : undefined); };
+$('bGfx').onclick = () => { setGfx(S.gfx ? 0 : 1, true); if (LITE) try { if (S.gfx) localStorage.removeItem('bejaurr.full'); else { localStorage.removeItem('bejaurr.lite'); if (IOS) localStorage.setItem('bejaurr.full', '1'); } } catch (_) {} toast(S.gfx ? 'Fast graphics' : LITE ? 'High graphics. The full pictures are back the next time you open the game' : 'High graphics, with glow', LITE ? 4 : undefined); };
 
 // ---------- when the phone takes the graphics away ----------
 // a phone short of memory can stop the 3D picture: the page goes white while the rest carries on. The drive waits, the picture comes back lighter,
@@ -5618,6 +5639,10 @@ function frameDraw(now) {
   const dt = clamp((now - last) / 1000, 0, .05); last = now; const t = (now - t0) / 1000;
   let road = null;
   const live = running && !inGarage && !S.paused;
+  if (LATE && !GLOST.on) { const H1 = LATE.hold, none = lateRoads(S.x, S.y, H1 ? 120 : live ? 5 : 20); if (now - LATE.t > 5000) { LATE.t = now; lateDrop(S.x, S.y); if (now - EASE.t > (live ? 15000 : 4500)) ease(384); }
+    // after a jump to a far place its roads are made first: the drive waits behind a small card for a moment
+    if (none && !H1 && running && !inGarage) { LATE.hold = true; LATE.was = S.paused; S.paused = true; $('glostH').textContent = 'Drawing the roads here…'; $('glostT').textContent = 'Your drive goes on in a moment.'; $('glostGo').hidden = true; $('glost').classList.add('show'); }
+    else if (H1 && (!none || inGarage)) { LATE.hold = false; S.paused = LATE.was; $('glost').classList.remove('show'); bldT = 0; } }
   if (live) { road = physics(dt); updateTrial(dt); if (QUEST) QUEST.tick(dt); else if (questKept) { questKept = false; questLoad(); } }
   if (R3) R3.track(S);
   bumpT = Math.max(0, bumpT - dt); hitT = Math.max(0, hitT - dt); updAccident(dt, t); if (CAMPS) CAMPS.tick(dt, S.x, S.y, S.v, traffic, window.__mp && window.__mp.R); windU.value = t; waterTick(t, S.x, S.y); if (hillsMesh) { hillsMesh.position.set(S.x, 0, S.y); const sl = (coastY(S.x + 1500) - coastY(S.x - 1500)) / 3000; hillsMesh.rotation.y = Math.atan2(-sl, 1); } groundFollow(S.x, S.y); bldT -= dt; if (bldT <= 0) { bldT = .5; chunkVis(); if (HOUSES) HOUSES.follow(S.x, S.y); if (STATIONS) STATIONS.follow(S.x, S.y); if (MINI) MINI.follow(S.x, S.y); if (CIVIC) CIVIC.follow(S.x, S.y); for (const ch of bldChunks) { const v = Math.hypot(ch.x - S.x, ch.y - S.y) < (ch.r || 3800); for (const im of ch.ims) inScene(im, v); } } { const tw = curWx > 1 ? 1 : 0; if (t < 2) roadU.uWet.value = tw; roadU.uWet.value += (tw - roadU.uWet.value) * Math.min(1, dt / (tw ? 25 : 150)); roadMat.envMapIntensity = .7 + roadU.uWet.value * 1.1; }
@@ -5694,7 +5719,7 @@ const boot = async d => {
   if (d && d.route && !ROUTES.some(r => r.id === d.route && (r.soon || r.lock))) { S.route = d.route; pickRoute(S.route); } // a route that's closed or not downloaded goes back to Carry on
   if (d && d.lights) { S.lights = d.lights % 3; $('bLights').innerHTML = 'Headlights: <b>' + LIGHTS[S.lights] + '</b>'; }
   if (d && d.manual) setManual(true); if (d && d.quick) setQuick(true); if (d && d.far >= 20 && d.far <= 200) { CRU.auto = d.far; S.autoV = d.far / 3.6; } if (d && d.sens) setSens(d.sens | 0); if (d && d.cool >= 0) setCool(d.cool, true); if (d && d.wipe) { S.wipe = d.wipe % 3; $('bWipe').innerHTML = 'Wipers: <b>' + WIPE[S.wipe] + '</b>'; } if (d && d.gfx >= 0 && d.gfx !== undefined) { S.gfx = d.gfx; S.gfxSet = true; }
-  if (LITE && !S.gfxSet) lightenGfx(); else setGfx(S.gfx); if (LITE) { const t = setInterval(() => { if (!running) return; clearInterval(t); setTimeout(() => toast('This phone stopped the game or its picture before, so it now runs in a lighter way. Settings, Graphics: High brings the full look back.', 7), 3500); }, 1000); } GAR.boot(); setPlayerCar(); applyAtmos(); fetchWeather(); loadPhotoTextures().then(() => LITE || loadStrada()); loadFacades(); camSnap = true; t0 = last = performance.now(); requestAnimationFrame(frame); $('go').disabled = false; bar(100, 'Ready'); $('next1').disabled = false; modesReady(); window.BEJ_READYAT = performance.now(); window.BEJ_READY = true; if (window.BEJ_TIDY) setTimeout(window.BEJ_TIDY, 15000); setTimeout(() => { if (!backAfterReload()) applyQuery(); }, 0);
+  if (LITE && (!S.gfxSet || IOS)) lightenGfx(); else setGfx(S.gfx); if (window.BEJ_CLOSED) { const t = setInterval(() => { if (!running) return; clearInterval(t); setTimeout(() => toast('This phone stopped the game or its picture before, so it now runs in a lighter way. Settings, Graphics: High brings the full look back.', 7), 3500); }, 1000); } GAR.boot(); setPlayerCar(); applyAtmos(); fetchWeather(); loadPhotoTextures().then(() => LITE || loadStrada()); loadFacades(); camSnap = true; t0 = last = performance.now(); requestAnimationFrame(frame); $('go').disabled = false; bar(100, 'Ready'); $('next1').disabled = false; modesReady(); ease(384); window.BEJ_READYAT = performance.now(); window.BEJ_READY = true; if (window.BEJ_TIDY) setTimeout(window.BEJ_TIDY, 15000); setTimeout(() => { if (!backAfterReload()) applyQuery(); }, 0);
 };
 if (hot && hot.ready) hot.ready(boot); else boot(hot && hot.data || {});
 
