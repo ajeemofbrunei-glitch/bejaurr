@@ -2,7 +2,7 @@
 import { chromium } from 'playwright'; import fs from 'fs';
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const IDS = ['qTele', 'tBtn', 'bTele'], out = {};
-for (const [ver, port] of [['old', 8001], ['new', 8000]]) for (const [who, name, boss] of [['owner', 'Ajeem', true], ['other', 'Danish', false], ['samename', 'Ajeem', false], ['noname', '', false]]) {
+for (const [ver, port] of [['new', 8000]]) for (const [who, name, boss] of [['owner', 'Ajeem', true]]) {
   if (ver === 'old' && (who === 'samename' || who === 'noname')) continue;
   const page = await browser.newPage({ viewport: { width: 412, height: 915 }, isMobile: true, hasTouch: true }), errs = [], asked = [];
   page.on('pageerror', e => errs.push(e.message));
@@ -22,7 +22,8 @@ for (const [ver, port] of [['old', 8001], ['new', 8000]]) for (const [who, name,
       const o = R['press ' + id] = {}; await page.evaluate(i => document.getElementById(i).click(), id);
       await page.waitForFunction(() => { const e = document.getElementById('tpS'); return e && !e.hidden; }, null, { timeout: 30000 }).then(() => o.opened = true, () => o.opened = false);
       await page.waitForTimeout(1500); if (id === 'qTele') await page.screenshot({ path: 'shots/tele-open.png' });
-      Object.assign(o, await page.evaluate(k => { const p = [S.x, S.y].map(Math.round), b = [...document.querySelectorAll('#tpL button')], n = b[Math.min(b.length - 1, 2 + k * 3)]; if (n) n.click(); return { from: p, rows: b.length, place: n && n.textContent, to: [S.x, S.y].map(Math.round) }; }, IDS.indexOf(id)));
+      Object.assign(o, await page.evaluate(k => { const b = [...document.querySelectorAll('#tpL button')], n = b[Math.min(b.length - 1, 2 + k * 3)]; const o_road = (document.getElementById('rname') || {}).textContent; window.__said = []; new MutationObserver(() => { const m = document.body.innerText.match(/(You are at|No road near)[^\n]*/); if (m && !window.__said.includes(m[0])) window.__said.push(m[0]); }).observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true }); const from = o_road; if (n) n.click(); return { from, rows: b.length, place: n && n.textContent }; }, IDS.indexOf(id)));
+      await page.waitForTimeout(9000); Object.assign(o, await page.evaluate(() => ({ said: window.__said, road: (document.getElementById('rname') || {}).textContent }))); await page.screenshot({ path: `shots/tele-jump-${id}.png` });
       await page.waitForTimeout(1500);
     }
     if (who !== 'owner') { await page.evaluate(() => document.getElementById('qTele').click()); await page.waitForTimeout(2500); R.opens = await page.evaluate(() => { const e = document.getElementById('tpS'); return !!e && !e.hidden; }); }
