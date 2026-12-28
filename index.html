@@ -864,6 +864,9 @@ window.BEJ_ADM = (() => {
   const take = c => { if (!c || !Array.isArray(c.areas) || !Array.isArray(c.trips)) return; A.cfg = c; put('bejaurr.closed', { t: Date.now(), c }); if (A.on) A.on(c); if (c.mine === true) { window.BEJ_MINESHOW = true; if (window.BEJ_MINELOAD) window.BEJ_MINELOAD(); } }; // mine: the photo upload is shown to players
   { const k = get('bejaurr.closed'); if (BASE && k && k.c && Array.isArray(k.c.areas) && Array.isArray(k.c.trips) && Date.now() - k.t < 864e5) A.cfg = k.c; } // what was closed last time, until the server answers
   A.count = trip => { if (BASE) post('/count', { trip, area: area() }).catch(() => {}); };
+  // a visit to Miri (once a day on each phone) or a finished download of it. It waits on the phone and goes along with the next thing asked anyway, so it costs no request of its own
+  const kept = () => { const m = get('bejaurr.tells'); return m && Array.isArray(m.t) ? m : { v: '', t: [] }; }, heard = n => { if (n) { const m = kept(); m.t = m.t.slice(n); put('bejaurr.tells', m); } };
+  A.tell = (k, a) => { if (!BASE) return; const m = kept(), d = bn(Date.now()).slice(0, 10); if (k === 'visit') { if (m.v === d) return; m.v = d; } if (m.t.length < 10) m.t.push(k + '.' + a + '.' + d); put('bejaurr.tells', m); };
   A.err = t => { t = String(t || '').replace(/https?:\/\/[^\s)]*\/([^\s)\/?#]*)[^\s)]*/g, '$1').replace(/\s+/g, ' ').trim().slice(0, 240); // file names only, never a full web address
     if (!BASE || !t || told.has(t) || told.size >= 5 || /ResizeObserver loop|^Script error/.test(t)) return; told.add(t); post('/count', { err: t, ver, area: area() }).catch(() => {}); };
   addEventListener('error', e => { if (e.message) A.err(e.message + (e.filename ? ' (' + e.filename.split(/[?#]/)[0].split('/').pop() + ':' + (e.lineno || 0) + ')' : '')); else if (e.target && e.target.tagName === 'SCRIPT') A.err('A file did not load: ' + e.target.src); }, true);
@@ -879,8 +882,8 @@ window.BEJ_ADM = (() => {
     const today = bn(Date.now()).slice(0, 10), first = get('bejaurr.day') !== today;
     // a random mark for this visit, so the admin page can say how many are playing now. It says nothing about the phone or the player, and goes when the tab closes
     let sit = ''; try { sit = sessionStorage.getItem('bejaurr.sit') || ''; } catch (_) {} if (!/^[a-z0-9]{8}$/.test(sit)) { sit = [...crypto.getRandomValues(new Uint8Array(8))].map(x => (x % 36).toString(36)).join(''); try { sessionStorage.setItem('bejaurr.sit', sit); } catch (_) {} }
-    askT = Date.now(); post('/hello', { first: first ? 1 : 0, sit }).then(c => { if (c && first) put('bejaurr.day', today); take(c); }).catch(() => {});
-    const again = () => { if (document.hidden || Date.now() - askT < 290000) return; askT = Date.now(); fetch(BASE + '/config?sit=' + sit).then(r => r.ok ? r.json() : null).then(take).catch(() => {}); };
+    const T0 = kept().t; askT = Date.now(); post('/hello', { first: first ? 1 : 0, sit, ...(T0.length ? { tell: T0 } : {}) }).then(c => { if (c) heard(T0.length); if (c && first) put('bejaurr.day', today); take(c); }).catch(() => {});
+    const again = () => { if (document.hidden || Date.now() - askT < 290000) return; askT = Date.now(); const T = kept().t; fetch(BASE + '/config?sit=' + sit + (T.length ? '&t=' + T.join(',') : '')).then(r => { if (r.ok) heard(T.length); return r.ok ? r.json() : null; }).then(take).catch(() => {}); };
     setInterval(again, 60000); document.addEventListener('visibilitychange', again); }
   return A; })();
 </script>
@@ -3251,7 +3254,7 @@ $('rtbCard').addEventListener('click', e => { if ($('rtbCard').classList.contain
 // RTB's own page opens in a new tab: shrink the card here, and say how to come back while the radio plays on
 $('rtbOpen').addEventListener('click', () => { rtbMin(true); setTimeout(() => toast('Press ▶ in the RTB tab, then come back to Bejaurr. The radio keeps playing.', 5), 400); });
 // areas and trips the owner has closed for now, from the server (see BEJ_ADM at the top); areas by the name shown to players
-const ADM = window.BEJ_ADM || { cfg: { areas: [], trips: [] }, count() {} }, AREA_LABEL = { ...PACK_NAMES, seria: 'Seria' };
+const ADM = window.BEJ_ADM || { cfg: { areas: [], trips: [] }, count() {}, tell() {} }, AREA_LABEL = { ...PACK_NAMES, seria: 'Seria' };
 const closedArea = a => ADM.cfg.areas.includes(a) ? AREA_LABEL[a] || 'This area' : '';
 // jump to a town: the nearest bigger road to its centre
 const PLACES = { kb: { name: 'Kuala Belait', x: -13900, y: 2250 }, seria: { name: 'Seria', x: 144, y: -771 }, lumut: { name: 'Lumut', x: 14700, y: -6745 }, tutong: { name: 'Tutong', x: 37000, y: -22200 }, jer: { name: 'Jerudong', x: 58000, y: -34500 } };
@@ -3941,7 +3944,7 @@ pickRoute(S.route || 'free');
     const n = c.notice && (!c.notice.until || c.notice.until > Date.now()) ? c.notice : null; $('noteB').hidden = !n; if (n) $('noteT').textContent = n.text; };
   ADM.where = () => areaOf(S.x, S.y); ADM.on = apply; if (ADM.cfg.areas.length || ADM.cfg.trips.length || ADM.cfg.notice) apply(ADM.cfg);
   // while driving: the notice once, and a word when the car enters a closed area
-  setInterval(() => { if (inGarage || S.paused) { inA = ''; return; } const n = ADM.cfg.notice, a = areaOf(S.x, S.y), c = closedArea(a);
+  setInterval(() => { if (inGarage || S.paused) { inA = ''; return; } const n = ADM.cfg.notice, a = areaOf(S.x, S.y), c = closedArea(a); if (a === 'miri' && !(window.BEJ_HIDE && window.BEJ_HIDE(S.x, S.y))) ADM.tell('visit', a);
     if (c && inA !== a) toast(c + ' is being updated, so things here may look unfinished.', 5); else if (n && told !== n.id && (!n.until || n.until > Date.now())) { told = n.id; toast(n.text, 8); }
     inA = c ? a : ''; }, 6000); }
 // the download sheet: what a pack holds, its size, progress, and Remove for packs already downloaded
@@ -3974,7 +3977,7 @@ async function packGet(list, routeId) {
   try { c = await caches.open(PK.cache); for (const area of list) await c.put('packs/' + area + '.js', new Response(got[area], { headers: { 'content-type': 'text/javascript' } })); }
   catch (e) { if (c) for (const area of list) if (!PK.have.has(area)) try { await c.delete('packs/' + area + '.js'); } catch (_) {}
     return fail(e && e.name === 'QuotaExceededError' ? 'Your phone is short of space, so ' + packNames(list.join(',')) + ' could not be saved. Free up about ' + kbSize(total * 1.2) + ' and try again.' : 'This browser would not save the download. Try again, or use Chrome.'); }
-  fill.style.width = '100%'; for (const area of list) { PK.have.add(area); PK.ver[area] = (PK.info[area] || {}).v || 1; } PK.keep();
+  fill.style.width = '100%'; for (const area of list) { PK.have.add(area); PK.ver[area] = (PK.info[area] || {}).v || 1; } PK.keep(); if (list.includes('miri')) ADM.tell('load', 'miri');
   if (routeId) { S.route = routeId; try { const d = JSON.parse(localStorage.getItem('bejaurr.save') || '{}'); d.route = routeId; localStorage.setItem('bejaurr.save', JSON.stringify(d)); } catch (_) {} }
   msg.textContent = packNames(list.join(',')) + (list.length > 1 ? ' are' : ' is') + ' ready. Restarting the game to add ' + (list.length > 1 ? 'them' : 'it') + '…'; go.textContent = 'Ready'; setTimeout(() => { keepDrive(); location.reload(); }, 1200); }
 async function packRemove(area) {

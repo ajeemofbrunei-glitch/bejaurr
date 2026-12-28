@@ -1,13 +1,14 @@
 // Bejaurr's private admin page: the counts behind it, the switches, and the sign-in.
 // Everything here is kept in a lobby object of its own (named 'admin'), away from the live lobby and from players' accounts.
 // It counts drives and errors only: no names, no codes, no chat, no voice, no exact places, no internet addresses.
-export const AREAS = { kb: 'Kuala Belait', seria: 'Seria', tutong: 'Lumut and Tutong', jerudong: 'Jerudong', bandar: 'Bandar', temburong: 'Temburong' };
+export const AREAS = { kb: 'Kuala Belait', seria: 'Seria', tutong: 'Lumut and Tutong', jerudong: 'Jerudong', bandar: 'Bandar', temburong: 'Temburong', miri: 'Miri, Malaysia' };
 // which area a place is in: the same lines as areaOf in index.html
-export const areaOf = (x, y) => x >= 75800 && y > -35700 ? 'temburong' : x < -4200 ? 'kb' : x < 11000 ? 'seria' : x < 50000 ? 'tutong' : x < 63000 ? 'jerudong' : 'bandar';
+export const areaOf = (x, y) => x < -26790 ? 'miri' : x >= 75800 && y > -35700 ? 'temburong' : x < -4200 ? 'kb' : x < 11000 ? 'seria' : x < 50000 ? 'tutong' : x < 63000 ? 'jerudong' : 'bandar';
 // the game's trips (ROUTES in index.html) and the areas each one drives through; the last one is where it ends. Add new trips here too, or they aren't counted
 export const TRIPS = {
   kbtown: ['Kuala Belait town', ['kb']], tengah: ['Seria town', ['seria']], tutong: ['Tutong town', ['tutong']], bsbtown: ['Bandar town', ['bandar']], bangartown: ['Bangar town', ['temburong']], muaratown: ['Muara and Serasa', ['bandar']],
   'bsb-serasa': ['Bandar → Serasa', ['bandar']], 'serasa-bsb': ['Serasa → Bandar', ['bandar']],
+  'kb-miri': ['Kuala Belait → Emart Riam, Miri', ['kb', 'miri']], 'miri-kb': ['Emart Riam, Miri → Kuala Belait', ['miri', 'kb']],
   'kb-seria': ['Kuala Belait → Seria', ['kb', 'seria']], 'seria-kb': ['Seria → Kuala Belait', ['seria', 'kb']],
   'seria-jer': ['Seria → Jerudong Park', ['seria', 'tutong', 'jerudong']], 'jer-seria': ['Jerudong Park → Seria', ['jerudong', 'tutong', 'seria']],
   'kb-jer': ['Kuala Belait → Jerudong Park', ['kb', 'seria', 'tutong', 'jerudong']], 'jer-kb': ['Jerudong Park → Kuala Belait', ['jerudong', 'tutong', 'seria', 'kb']],
@@ -19,6 +20,9 @@ export const STORES = { mcdKB: ["McDonald's Kuala Belait", 'kb'], mcdSeria: ["Mc
 export const FREE = { req: 100000, dob: 100000, sec: 13000 / .128 };
 // Time counts only while an object works, not while it waits (Cloudflare's page on Durable Objects pricing). Its own example takes a hundredth of a second for one message, far more than ours need, so the estimate errs on the full side
 export const BUSY = .01;
+
+// what a phone passes on with something it asks anyway, so it costs no request: a visit to Miri (each phone once a day) and a finished download of it, with the day it happened. Nothing about who or where
+export const TELL = /^(visit|load)\.(miri)\.(20\d\d-\d\d-\d\d)$/;
 
 const DAY = 864e5, KEEP_DAYS = 90, KEEP_ERR = 30 * DAY, MAX_ERR = 200, TRIES = 8, TRY_MS = 15 * 60000;
 export const bruneiDay = t => new Date(t + 8 * 3600e3).toISOString().slice(0, 10);
@@ -46,10 +50,13 @@ export class AdminStore {
     sql.exec('CREATE TABLE IF NOT EXISTS adm_kv (k TEXT PRIMARY KEY, v TEXT)');
     sql.exec('CREATE TABLE IF NOT EXISTS adm_try (who TEXT PRIMARY KEY, n INTEGER, t INTEGER)');
     sql.exec('CREATE TABLE IF NOT EXISTS adm_sit (k TEXT PRIMARY KEY, t INTEGER)');
+    sql.exec('INSERT OR IGNORE INTO adm_kv VALUES (?, ?)', 'miriSince', String(Date.now())); // nothing about Miri was counted before this, and the page says so
     addUse.table(sql); }
   // anyone can reach the counting addresses, so a flood is cut off each minute instead of filling the day's allowance
   busy(err) { const m = Math.floor(Date.now() / 60000); if (m !== this.min) { this.min = m; this.n = this.ne = 0; } return err ? ++this.ne > 30 : ++this.n > 240; }
-  add(k, n = 1) { this.sql.exec('INSERT INTO adm_n VALUES (?, ?, ?) ON CONFLICT (day, k) DO UPDATE SET n = n + excluded.n', bruneiDay(Date.now()), k, n); }
+  add(k, n = 1, day = bruneiDay(Date.now())) { this.sql.exec('INSERT INTO adm_n VALUES (?, ?, ?) ON CONFLICT (day, k) DO UPDATE SET n = n + excluded.n', day, k, n); }
+  // one told late counts on the day it happened, up to a week back; a phone whose clock is wrong counts today
+  tell(L) { if (!Array.isArray(L) || !L.length) return; const now = Date.now(), today = bruneiDay(now), week = bruneiDay(now - 7 * DAY); for (const t of L.slice(0, 500)) { const m = TELL.exec(t); if (!m) continue; if (this.busy()) break; this.add(m[1] + ':' + m[2], 1, m[3] >= week && m[3] <= today ? m[3] : today); } }
   get(k, d) { const r = rows(this.sql, 'SELECT v FROM adm_kv WHERE k = ?', k)[0]; try { return r ? JSON.parse(r.v) : d; } catch (_) { return d; } }
   put(k, v) { this.sql.exec('INSERT OR REPLACE INTO adm_kv VALUES (?, ?)', k, JSON.stringify(v)); }
   // what every game asks for: closed areas, closed trips and the notice
@@ -59,10 +66,10 @@ export class AdminStore {
   sit(L) { const now = Date.now(), m = Math.floor(now / 60000); if (m !== this.sitM) { this.sitM = m; this.sitN = 0; } if (!Array.isArray(L)) return;
     for (const k of L) { if (++this.sitN > 1000) break; this.sql.exec('INSERT OR REPLACE INTO adm_sit VALUES (?, ?)', String(k).slice(0, 8), now); } this.sql.exec('DELETE FROM adm_sit WHERE t < ?', now - 600e3); }
   playing() { return rows(this.sql, 'SELECT COUNT(*) AS n FROM adm_sit WHERE t > ?', Date.now() - 370e3)[0].n; }
-  hello(b, asks, sits, lone = 0) { addUse(this.sql, { req: 1 + asks + lone, dob: 1 + lone, sec: (1 + lone) * BUSY }); this.sit(sits);
+  hello(b, asks, sits, lone = 0, tells) { addUse(this.sql, { req: 1 + asks + lone, dob: 1 + lone, sec: (1 + lone) * BUSY }); this.sit(sits); this.tell(tells);
     if (!this.busy()) { this.add('opens'); if (b && b.first === 1) { this.add('players'); this.tidy(); } }
     return this.config(); }
-  poll(asks, sits, lone = 0) { addUse(this.sql, { req: 1 + asks + lone, dob: 1 + lone, sec: (1 + lone) * BUSY }); this.sit(sits); return this.config(); }
+  poll(asks, sits, lone = 0, tells) { addUse(this.sql, { req: 1 + asks + lone, dob: 1 + lone, sec: (1 + lone) * BUSY }); this.sit(sits); this.tell(tells); return this.config(); }
   count(b, phone) { addUse(this.sql, { req: 1, dob: 1 });
     if (b && own(b, 'trip')) { if (this.busy()) return; const t = b.trip;
       const area = own(TRIPS, t) ? TRIPS[t][1][TRIPS[t][1].length - 1] : own(STORES, t) ? STORES[t][1] : t === 'free' && own(AREAS, b.area) ? b.area : null; if (!area) return;
@@ -80,9 +87,9 @@ export class AdminStore {
   passed(who) { this.sql.exec('DELETE FROM adm_try WHERE who = ?', who); }
 
   data() { addUse(this.sql, { req: 1, dob: 3 }); const now = Date.now(), list = rows(this.sql, 'SELECT day, k, n FROM adm_n WHERE day >= ? ORDER BY day', bruneiDay(now - 29 * DAY)), days = {};
-    for (let i = 29; i >= 0; i--) days[bruneiDay(now - i * DAY)] = { players: 0, opens: 0, drives: 0, errors: 0, trips: {}, areas: {} };
+    for (let i = 29; i >= 0; i--) days[bruneiDay(now - i * DAY)] = { players: 0, opens: 0, drives: 0, errors: 0, trips: {}, areas: {}, visits: {}, loads: {} };
     for (const r of list) { const d = days[r.day]; if (!d) continue; const [a, b] = r.k.split(':'); if (b) { if (d[a + 's']) d[a + 's'][b] = r.n; } else d[a] = r.n; }
-    return { errLink: this.errKey(), playing: this.playing(), days: Object.entries(days).map(([day, d]) => ({ day, ...d })), errors: rows(this.sql, 'SELECT * FROM adm_err ORDER BY last DESC LIMIT 50'), use: useOf(this.sql, now), closed: this.get('closed', { areas: [], trips: [] }), notice: this.config().notice }; }
+    return { miriSince: this.get('miriSince', now), errLink: this.errKey(), playing: this.playing(), days: Object.entries(days).map(([day, d]) => ({ day, ...d })), errors: rows(this.sql, 'SELECT * FROM adm_err ORDER BY last DESC LIMIT 50'), use: useOf(this.sql, now), closed: this.get('closed', { areas: [], trips: [] }), notice: this.config().notice }; }
   // a private link that shows the open errors and nothing else, so they can be read away from the admin page. Off until the owner makes one here; a new one, or turning it off, ends the old one
   errKey() { const k = this.get('errLink', ''); return typeof k === 'string' && /^[0-9a-f]{48}$/.test(k) ? k : ''; }
   errPage(key) { addUse(this.sql, { req: 1, dob: 1 }); const k = this.errKey(); if (!k || !same(k, String(key))) return null;
@@ -139,7 +146,7 @@ export async function adminWeb(req, env, u, page) {
   if (op === 'data') { const t0 = Date.now(), ok = p => p.then(v => v, () => null);
     const [d, live, acc, ord] = await Promise.all([adm.adminData(), ok(env.LOBBY.get(env.LOBBY.idFromName('lobby')).adminLive()), ok(env.ACCOUNTS.get(env.ACCOUNTS.idFromName('accounts')).who('').then(() => true)), ok(orders(env).orderData())]); // who('') looks nobody up: it only shows that the accounts answer
     const use = {}; for (const k in FREE) use[k] = Math.min(1, (d.use[k] + (live ? live.use[k] : 0) + (ord ? ord.use[k] : 0)) / FREE[k]); let pho = null; if (ord) { delete ord.use; pho = ord.photos; delete ord.photos; pho.key = typeof env.ANTHROPIC_API_KEY === 'string' && env.ANTHROPIC_API_KEY.length > 20; }
-    return out({ now: Date.now(), ms: Date.now() - t0, up: { rooms: !!live, accounts: !!acc }, online: live ? live.online : null, playing: Math.max(d.playing, live ? live.online.n : 0), use, days: d.days, errors: d.errors, errLink: d.errLink, closed: d.closed, notice: d.notice, orders: ord, photos: pho, areas: AREAS, trips: TRIPS, stores: STORES }); }
+    return out({ now: Date.now(), ms: Date.now() - t0, up: { rooms: !!live, accounts: !!acc }, online: live ? live.online : null, playing: Math.max(d.playing, live ? live.online.n : 0), use, days: d.days, miriSince: d.miriSince, errors: d.errors, errLink: d.errLink, closed: d.closed, notice: d.notice, orders: ord, photos: pho, areas: AREAS, trips: TRIPS, stores: STORES }); }
   if (op === 'set') { const r = ['order', 'orders', 'pay', 'photos', 'photoCap', 'mine', 'mineLink', 'contact'].includes(b.op) ? await orders(env).orderSet(b) : await adm.adminSet(b); if (b.op === 'mine' && !r.error) await adm.adminSet(b); return out(r, r.error ? 400 : 200); }
   if (op === 'money') { const r = await env.ACCOUNTS.get(env.ACCOUNTS.idFromName('accounts')).ownerMoney(b.name, b.fill === true); return out(r, r.error ? 400 : 200); } // the owner's own player: looked up by name first, filled when they say yes
   return out({ error: 'not found' }, 404);

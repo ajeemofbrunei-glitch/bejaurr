@@ -67,6 +67,8 @@ textarea{min-height:84px;resize:vertical;display:block;margin-top:12px}
 #pick{font-size:15px;margin-top:6px;font-weight:600}
 .bars{display:grid;gap:11px}
 .bars div{font-size:16px;line-height:1.3}.bars span{display:flex;justify-content:space-between;gap:12px;font-weight:600}.bars s{display:block;height:8px;border-radius:0 4px 4px 0;background:var(--bar);margin-top:4px;min-width:3px;text-decoration:none}
+/* Miri */
+#miD{flex-wrap:wrap;gap:10px 26px}#miT{width:100%;border-collapse:collapse;margin:14px 0 10px;font-variant-numeric:tabular-nums}#miT th,#miT td{padding:9px 0;border-bottom:1px solid var(--line);text-align:right;font-weight:700}#miT th:first-child{text-align:left;font-weight:600;padding-right:10px}#miT thead th{color:var(--soft);font-size:14px;font-weight:600;padding:4px 0 4px 10px;white-space:nowrap}
 /* the day's free limit */
 .meter{height:16px;border-radius:8px;background:var(--field);overflow:hidden;margin:12px 0 8px}.meter i{display:block;height:100%;background:var(--bar);border-radius:0 4px 4px 0}
 .meter.warn i{background:var(--acc)}.meter.full i{background:#d0342c}
@@ -107,6 +109,7 @@ code{font-family:ui-monospace,monospace;font-size:.92em;background:var(--field);
 
 <main class="w" id="room" hidden><div class="cols">
 <div>
+  <section><h2>Miri</h2><div class="day" id="miD"></div><table id="miT"></table><p class="note" id="miN"></p></section>
   <section><h2>Your Bejaurr money</h2><p class="note">Fills your own player with game money, so you can try every design and part. It isn't real money, and players don't see this.</p>
     <form id="gmF"><label for="gmN" style="display:block;font-weight:700;font-size:15px;margin:14px 0 5px">Your driver name in the game</label><input id="gmN" maxlength="16" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Your name on the road"><button class="go" id="gmB" style="width:100%;margin-top:10px">Fill my money</button></form><p id="gmT" role="status" style="font-weight:600;margin-top:10px" hidden></p></section>
   <section id="mnBox"><h2>Photo upload</h2><p class="note" id="mnN"></p><div class="row" style="margin-top:12px"><a class="go" id="mnL" target="_blank" rel="noreferrer">Open the game with it</a></div><div id="mnS"></div>
@@ -137,7 +140,7 @@ code{font-family:ui-monospace,monospace;font-size:.92em;background:var(--field);
   <section><h2>What they drive</h2><div class="seg" id="seg"><button data-d="1" type="button">Today</button><button data-d="7" type="button">7 days</button><button data-d="30" type="button">30 days</button></div>
     <h3>Trips picked</h3><div class="bars" id="tb"></div><button class="no" id="more" type="button" style="margin-top:14px;width:100%" hidden></button><h3 style="margin-top:24px">Areas picked</h3><div class="bars" id="ab"></div></section>
 </div></div>
-<footer><p id="upd"></p><p>Counts drives and errors only, and keeps an email for each order's receipt, wiped 90 days after. Players' photos are never kept here. Chat and voice are never recorded.</p><div class="row" style="max-width:340px"><button class="no" id="rf" type="button">Refresh</button><button class="no" id="lo" type="button">Sign out</button></div></footer>
+<footer><p id="upd"></p><p>Counts drives, visits to Miri, downloads of it and errors only, and keeps an email for each order's receipt, wiped 90 days after. Players' photos are never kept here. Chat and voice are never recorded.</p><div class="row" style="max-width:340px"><button class="no" id="rf" type="button">Refresh</button><button class="no" id="lo" type="button">Sign out</button></div></footer>
 </main>
 <dialog id="ask" aria-labelledby="askT"><h2 id="askT"></h2><p id="askP"></p><div class="row"><button class="no" id="askN" type="button">Cancel</button><button class="go red" id="askY" type="button"></button></div></dialog>
 <div id="msg" role="status" hidden></div>
@@ -180,7 +183,7 @@ function draw() {
   // free limit: the fullest of the three things Cloudflare counts
   const u = Math.max(D.use.req, D.use.dob, D.use.sec), p = Math.round(u * 100); $('pct').textContent = (p < 1 ? 'Under 1' : 'About ' + p) + '% used today'; $('meter').firstElementChild.style.width = Math.max(1, p) + '%'; $('meter').className = 'meter' + (u >= .9 ? ' full' : u >= .7 ? ' warn' : '');
   $('limT').textContent = u >= .9 ? 'Nearly used up. When it runs out, online play and this page stop until 8 am. Driving alone still works.' : 'Starts again at 8 am. If it runs out, online play and this page stop until then. Driving alone still works.';
-  drawMine(); drawOrders(); drawPhotos(); drawDays(); drawBars();
+  drawMiri(); drawMine(); drawOrders(); drawPhotos(); drawDays(); drawBars();
   // errors
   drawErrLink();
   $('erN').textContent = D.errors.length ? 'Newest first. Tap Fixed to clear one; it comes back if it happens again.' : 'None. Errors from players\' phones show here.';
@@ -246,6 +249,12 @@ async function reject(o) { if (!(await ask('Can\'t find ' + o.code + '?', 'The p
 async function orders(open) { if (open && !(await ask('Take orders?', D.orders.show ? 'Players will see your payment details and can start paying you.' : 'For now only your own phone can order. Players can once you show them the photo upload.', 'Turn on'))) return; set({ op: 'orders', open }, open ? 'Orders are on' : 'Orders are off'); }
 let pfNew = false; $('pf').oninput = () => { pfNew = true; }; // typed but not saved yet: a refresh leaves it alone
 $('pf').onsubmit = async e => { e.preventDefault(); const v = { op: 'pay', name: $('pfN').value, acc: $('pfA').value, mob: $('pfM').value }; if (!(v.name.trim() && v.acc.trim() || v.mob.trim())) { if (!D.orders.ready || !(await ask('Remove your payment details?', 'Orders turn off until you add them again.', 'Remove'))) return say('Add the account name and number, or a vCard number.'); } document.activeElement.blur(); pfNew = false; if (!(await set(v, 'Saved'))) pfNew = true; };
+
+// Miri's own numbers. Nothing about it was counted before miriSince, and earlier days aren't shown as if they were
+function drawMiri() { const sum = (n, k, i) => D.days.slice(-n).reduce((t, d) => t + ((d[k] || {})[i] || 0), 0), rows = [['Visits', 'visits', 'miri'], ['Downloads', 'loads', 'miri'], ['Trips to Miri', 'trips', 'kb-miri'], ['Trips home', 'trips', 'miri-kb']], n = (v, l) => el('div', {}, el('b', {}, v), l);
+  $('miD').replaceChildren(n(D.online ? num(D.online.areas.miri) : '–', 'driving there now'), n(num(sum(1, 'visits', 'miri')), 'visits today'), n(num(sum(1, 'loads', 'miri')), 'downloads today'));
+  $('miT').replaceChildren(el('thead', {}, el('tr', {}, el('th', {}, ''), ...['Today', '7 days', '30 days'].map(t => el('th', { scope: 'col' }, t)))), el('tbody', {}, ...rows.map(([t, k, i]) => el('tr', {}, el('th', { scope: 'row' }, t), ...[1, 7, 30].map(q => el('td', {}, num(sum(q, k, i))))))));
+  $('miN').textContent = 'Counted since ' + new Date(D.miriSince).toLocaleString('en-GB', { timeZone: 'Asia/Brunei', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true }) + '. A visit is one phone on one day, alone or online. Driving there now is online players only. Visits and downloads come in a few minutes late, from phones with the newest game.'; }
 
 function drawDays() { const L = D.days.slice(-14), t = L[13], y = L[12], top = Math.max(1, ...L.map(d => d.players));
   const n = (v, l) => el('div', {}, el('b', {}, num(v)), l); $('day').replaceChildren(n(t.players, 'players today'), n(y.players, 'yesterday'), n(t.drives, 'drives today'));

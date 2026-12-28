@@ -1,7 +1,7 @@
 // Bejaurr online server for Cloudflare Workers: a lobby that hands out rooms by map zone, rooms that pass car positions on, and player accounts.
 import { DurableObject } from 'cloudflare:workers';
 import { zoneOf, ROOM_MAX, cleanName, cleanCar, cleanOwn, cleanChat, makeLimiter, allow, believable, nearest, paceFor, both, REST, OLD, newCode, splitCode, hashSecret } from './core.js';
-import { areaOf, AdminStore, adminWeb, errorsWeb, adminStub, addUse, useOf, utcDay, BUSY, phoneOf } from './admin.js';
+import { areaOf, AdminStore, adminWeb, errorsWeb, adminStub, addUse, useOf, utcDay, BUSY, phoneOf, TELL } from './admin.js';
 import { OrderStore, orderStub } from './orders.js';
 import { PhotoStore, photoWeb } from './photos.js';
 import { RewardStore, FULL, cleanLook, cleanMods } from './rewards.js';
@@ -18,17 +18,19 @@ let cfg = null, cfgT = 0, asks = 0, lone = 0; // lone: friend lists read without
 // who is playing now: a random mark for each visit, passed on with the next call to the store, or within 20 seconds
 let sits = new Set(), sitWait = false; const sitOf = v => typeof v === 'string' && /^[a-z0-9]{8}$/.test(v) ? v : 'x' + Math.random().toString(36).slice(2, 9).padEnd(7, '0'); // a game from before this sends none
 const sitTake = () => { const L = [...sits]; sits = new Set(); return L; };
+// visits to Miri and downloads of it, which phones pass on with what they ask anyway: they go to the store together with the marks above
+let tells = []; const tellIn = v => { for (const t of (Array.isArray(v) ? v : String(v || '').split(',')).slice(0, 10)) if (typeof t === 'string' && tells.length < 500 && TELL.test(t)) tells.push(t); }, tellTake = () => { const L = tells; tells = []; return L; };
 // the game's own counts come as plain text, so the phone needn't ask permission first (that would count as a second request)
 async function gameCounts(req, env, path, u, ctx) {
   const o = req.headers.get('Origin') || ''; if (env.DEV !== '1' && !ORIGINS.includes(o)) return json(req, env, { error: 'not allowed' }, 403);
   const n = asks; asks = 0; const adm = adminStub(env), al = () => { const v = lone; lone = 0; return v; };
-  if (path === '/config') { if (sits.size < 2000) sits.add(sitOf(u.searchParams.get('sit')));
-    if (!cfg || Date.now() - cfgT > 30000) { cfg = await adm.adminPoll(n, sitTake(), al()); cfgT = Date.now(); }
-    else { asks = n + 1; if (!sitWait && ctx && ctx.waitUntil) { sitWait = true; ctx.waitUntil(new Promise(r => setTimeout(r, 20000)).then(() => { sitWait = false; const L = sitTake(); return L.length ? adm.adminSits(L) : null; }).catch(() => { sitWait = false; })); } }
+  if (path === '/config') { if (sits.size < 2000) sits.add(sitOf(u.searchParams.get('sit'))); tellIn(u.searchParams.get('t'));
+    if (!cfg || Date.now() - cfgT > 30000) { cfg = await adm.adminPoll(n, sitTake(), al(), tellTake()); cfgT = Date.now(); }
+    else { asks = n + 1; if (!sitWait && ctx && ctx.waitUntil) { sitWait = true; ctx.waitUntil(new Promise(r => setTimeout(r, 20000)).then(() => { sitWait = false; const L = sitTake(), T = tellTake(); return L.length || T.length ? adm.adminSits(L, T) : null; }).catch(() => { sitWait = false; })); } }
     return json(req, env, cfg); }
   const text = await req.text(); if (text.length > 700) return json(req, env, { error: 'too big' }, 413);
   let b; try { b = JSON.parse(text); } catch (_) { return json(req, env, { error: 'bad request' }, 400); } if (!b || typeof b !== 'object') return json(req, env, { error: 'bad request' }, 400);
-  if (path === '/hello') { sits.add(sitOf(b.sit)); cfg = await adm.adminHello(b, n, sitTake(), al()); cfgT = Date.now(); return json(req, env, cfg); }
+  if (path === '/hello') { sits.add(sitOf(b.sit)); tellIn(b.tell); cfg = await adm.adminHello(b, n, sitTake(), al(), tellTake()); cfgT = Date.now(); return json(req, env, cfg); }
   asks = n; await adm.adminCount(b, phoneOf(req.headers.get('User-Agent'))); return json(req, env, { ok: true });
 }
 
@@ -88,9 +90,9 @@ export class Lobby extends DurableObject {
     for (const r of this.sql.exec('SELECT req, dob, sec FROM spots WHERE day = ?', utcDay(now))) for (const k in this.use) use[k] += r[k]; return { online: { n: M.size, areas }, use }; }
   // the admin page's own counts and switches: only ever called on the lobby object named 'admin', which holds no players
   get adm() { return this.admS || (this.admS = new AdminStore(this.sql)); }
-  async adminHello(b, asks, sits, lone) { return this.adm.hello(b, asks, sits, lone); }
-  async adminPoll(asks, sits, lone) { return this.adm.poll(asks, sits, lone); }
-  async adminSits(sits) { this.adm.sit(sits); }
+  async adminHello(b, asks, sits, lone, tells) { return this.adm.hello(b, asks, sits, lone, tells); }
+  async adminPoll(asks, sits, lone, tells) { return this.adm.poll(asks, sits, lone, tells); }
+  async adminSits(sits, tells) { this.adm.sit(sits); this.adm.tell(tells); }
   async adminCount(b, phone) { this.adm.count(b, phone); }
   async adminMayTry(who) { return this.adm.mayTry(who); }
   async adminPassed(who) { this.adm.passed(who); }
