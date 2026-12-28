@@ -259,7 +259,7 @@ body.nohud #map{display:none}
 .ib b{font-size:12px;font-weight:800;letter-spacing:.04em}
 .ib[aria-pressed=true]{background:#2fd17a;color:#04210f}
 .ib[aria-expanded=true]{background:var(--acc);color:#1d1400}
-#camLbl{position:absolute;bottom:2px;left:0;right:0;font-style:normal;font-size:9px;font-weight:700;opacity:.8;text-align:center}
+#camLbl,#autoLbl{position:absolute;bottom:2px;left:0;right:0;font-style:normal;font-size:9px;font-weight:700;opacity:.8;text-align:center}
 #gauge{position:fixed;right:max(8px,env(safe-area-inset-right));bottom:calc(max(14px,env(safe-area-inset-bottom)) + 192px);width:150px;height:150px;pointer-events:none}
 @media(orientation:landscape){#gauge{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 150px);width:140px;height:140px}}
 #spdBox,#spd{display:none!important}
@@ -296,6 +296,8 @@ body.nohud #map{display:none}
 #qs button[aria-pressed=true]{background:rgba(255,184,28,.22);color:var(--acc)}
 #cruiseBox{display:none;border-radius:16px;padding:10px 14px;gap:10px;align-items:center;flex-wrap:wrap;border:1px solid rgba(255,255,255,.14)}
 #cruiseBox.show{display:flex}
+#cruiseBox div[hidden]{display:none}@media(orientation:landscape){#cruiseBox{margin-right:136px}} /* sideways: beside the speed dial, not under it */
+@media(orientation:landscape) and (max-width:799px){#btnRow{order:-2}#cruiseBox{order:-1;padding:4px 14px;row-gap:4px}} /* small phones held sideways: right under the buttons, clear of the pedals */
 #cruiseBox div{display:flex;justify-content:space-between;width:100%;font-size:13px;font-weight:700;text-transform:uppercase}
 #cruiseBox div b{color:var(--acc)}
 #cruR{flex:1;accent-color:#ffb81c;height:28px}
@@ -398,7 +400,7 @@ body.ingarage .hud,body.ingarage #lp,body.ingarage #lookB,body.ingarage #rtbCard
     <button id="bHome" class="ib glass" aria-label="Front page"><svg viewBox="0 0 24 24"><path d="M12 3.2 2.8 11h2.7v9h5v-5.6h3V20h5v-9h2.7z"/></svg></button>
     <button id="bPause" class="ib glass" aria-label="Pause"><svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
     <button id="bCam" class="ib glass" aria-label="Change camera"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-2h6l2 2h3v11H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/></svg><i id="camLbl">Chase</i></button>
-    <button id="bAuto" class="ib glass" aria-pressed="false" aria-label="Auto drive"><b>AUTO</b></button>
+    <button id="bAuto" class="ib glass" aria-pressed="false" aria-label="Auto drive"><b>AUTO</b><i id="autoLbl"></i></button>
     <button id="bQs" class="ib glass" aria-expanded="false" aria-controls="qs" aria-label="Quick settings"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
     <div id="spdBox" class="glass"><b id="kmh">0</b><span><i id="gear">N</i>km/h</span><div id="rpmBar"><i id="rpmFill"></i></div></div>
   </div>
@@ -425,7 +427,7 @@ body.ingarage .hud,body.ingarage #lp,body.ingarage #lookB,body.ingarage #rtbCard
     <button id="qFull" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><i>Full</i></button>
     <button id="qHud" aria-label="Hide panel"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 20 20 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><i>Hide</i></button>
   </div>
-  <div id="cruiseBox" class="glass"><div><span>Cruise speed</span><b id="cruV">80 km/h</b></div><input id="cruR" type="range" min="20" max="200" step="5" value="80" aria-label="Cruise speed"><button id="bCru" aria-pressed="false">Cruise</button><div id="cru" hidden></div></div>
+  <div id="cruiseBox" class="glass"><div><span id="cruT">Cruise speed</span><b id="cruV">80 km/h</b></div><input id="cruR" type="range" min="20" max="200" step="5" value="80" aria-label="Cruise speed"><button id="bCru" aria-pressed="false">Cruise</button><div id="cru" hidden></div></div>
 </div>
 <div id="sheet" class="glass" role="menu">
   <button id="bCar">My garage</button>
@@ -827,7 +829,7 @@ window.BEJ_FILES = /*files*/
 "quests-game.js":"41a79f9a5225",
 "rewards.js":"a55c418de8cd",
 "road-engine.js":"b82eda52d349",
-"roads3-game.js":"da7be510db34",
+"roads3-game.js":"08161dabf1c6",
 "stations-game.js":"12b2a9f4548e",
 "styles.js":"530ec97ce373",
 "terrain.bin":"6515d36523fd",
@@ -2640,7 +2642,7 @@ function buildModelCar(k, col, hero) {
 }
 
 // ---------- the player's car ----------
-const S = { lights: 0, tilt: false, x: 0, y: 0, h: 0, v: 0, steer: 0, cam: 0, car: 0, col: 0, time: 0, wx: 0, cruise: 0, trip: 0, tRun: 0, vmaxSeen: 0, snd: true, auto: false, hits: 0, dmg: 0, manual: false, gm: 1, wipe: 0, gfx: 0, gfxSet: false, paused: false };
+const S = { lights: 0, tilt: false, x: 0, y: 0, h: 0, v: 0, steer: 0, cam: 0, car: 0, col: 0, time: 0, wx: 0, cruise: 0, autoV: 0, trip: 0, tRun: 0, vmaxSeen: 0, snd: true, auto: false, hits: 0, dmg: 0, manual: false, gm: 1, wipe: 0, gfx: 0, gfxSet: false, paused: false };
 let player = null;
 const carNo = () => GAR.own ? GAR.own[0] : CARS[S.car].base !== undefined ? CARS[S.car].base : S.car; // GAR.own: the car being driven, while another one is only being looked at. base: a car made from a photo, or the delivery truck: saves and older versions of the game get the ordinary car it is built on
 const colNo = () => GAR.own ? GAR.own[1] : S.col;
@@ -2844,8 +2846,8 @@ function updateTraffic(dt) {
     if (Math.hypot(c.x - S.x, c.y - S.y) > 1500 && !respawnCar(c)) continue;
     const r = c.r;
     // keep a gap to cars ahead (other traffic and the player)
-    let target = c.vt; const fx = Math.cos(c.h), fy = Math.sin(c.h);
-    for (const o of traffic) { if (o === c || o.r !== r || o.dir !== c.dir || Math.abs(o.lane - c.lane) > 1) continue; const ds = (o.s - c.s) * c.dir; if (ds > 0 && ds < 60) target = Math.min(target, Math.max(0, o.v + (ds - 10 - c.v * .9) * .5)); }
+    let target = c.vt; const fx = Math.cos(c.h), fy = Math.sin(c.h); if (c.hurry > 0) { c.hurry -= dt; const o = c.r.vopen || c.r.speed; if (o >= 13) target = Math.max(target, Math.min(S.autoV, o < 19 ? o * 1.35 : !c.r.oneway ? 40 : c.fast3 || c.lane < 0 ? 46 : 33)); } // auto drive comes up behind at a higher speed: it picks up speed too, most in the overtaking lane, a little on country roads, not in small streets
+    for (const o of traffic) { if (o === c || o.r !== r || o.dir !== c.dir || Math.abs(o.lane - c.lane) > 1) continue; const ds = (o.s - c.s) * c.dir; if (ds > 0 && ds < 60) { target = Math.min(target, Math.max(0, o.v + (ds - 10 - c.v * .9) * .5)); if (c.hurry > 0) o.hurry = Math.max(o.hurry || 0, c.hurry); } }
     const px = S.x - c.x, py = S.y - c.y, ahead = px * fx + py * fy, side = Math.abs(-px * fy + py * fx);
     if (!c.apart && ahead > 0 && ahead < 30 && side < 2.6) target = Math.min(target, Math.max(0, (ahead - 7) * .8));
     // give way to the player's car when our paths would cross in the next 2.5 s
@@ -3212,6 +3214,17 @@ for (const b of document.querySelectorAll('[data-k]')) {
   b.addEventListener('pointerdown', on); for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(ev, off);
   b.addEventListener('contextmenu', e => e.preventDefault());
 }
+// Two fingers at once: a phone makes a "click" only for a finger that is alone on the glass, so with the gas held down the signals and every other button did nothing.
+// With a second finger down, the button under the finger that lifts is pressed here. Should the phone send its own click as well, that one is left out, so no press counts twice. A mouse, keys, a gamepad and screen readers go the old way.
+const TAPS = { on: new Map(), did: null, sel: 'button,a,label,summary,select,input,[role="button"],#map' };
+addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') return; TAPS.did = null; const b = e.target.closest ? e.target.closest(TAPS.sel) : null, q = { b, x: e.clientX, y: e.clientY, t: performance.now(), two: false, same: false };
+  for (const o of TAPS.on.values()) { o.two = q.two = true; if (b && o.b === b) o.same = q.same = true; } TAPS.on.set(e.pointerId, q); }, true); // same: two fingers on one thing, such as a pinch on the map, are no press
+addEventListener('pointercancel', e => { TAPS.on.delete(e.pointerId); }, true); addEventListener('blur', () => TAPS.on.clear());
+addEventListener('pointerup', e => { const q = TAPS.on.get(e.pointerId); TAPS.on.delete(e.pointerId); if (!q || !q.two || q.same || !q.b || !q.b.isConnected || q.b.disabled || q.b.dataset.k) return; // the pedals, the steering and the handbrake are held, not tapped
+  if (q.b.tagName === 'INPUT' && !/^(checkbox|radio|button|submit)$/.test(q.b.type) || q.b.tagName === 'SELECT') return; if (Math.hypot(e.clientX - q.x, e.clientY - q.y) > 16 || performance.now() - q.t > 1200) return;
+  const at = document.elementFromPoint(e.clientX, e.clientY); if (!at || !q.b.contains(at)) return;
+  TAPS.did = { b: q.b, t: performance.now() }; at.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, composed: true, view: window, detail: 1, clientX: e.clientX, clientY: e.clientY })); }, true);
+addEventListener('click', e => { const d = TAPS.did; if (!e.isTrusted || !d || performance.now() - d.t > 700 || !d.b.contains(e.target)) return; TAPS.did = null; e.stopImmediatePropagation(); e.preventDefault(); }, true);
 // drag on the scene to look around; the view swings back behind the car
 let look = 0, lookP = 0, dragId = null, dragX = 0, dragY = 0, lastDrag = -9;
 // two fingers pinch to bring the camera closer to the car or further away; the mouse wheel does the same
@@ -3231,16 +3244,20 @@ const CAMS = ['Chase', 'Bonnet', 'High', 'Orbit', 'Driver'];
 function camLabel() { $('camLbl').textContent = CAMS[S.cam]; }
 function cycleCam() { S.cam = (S.cam + 1) % 5; camLabel(); camSnap = true; warmCabin(); }
 function cruiseOff() { if (S.cruise) { S.cruise = 0; showCruise(); } }
-function toggleCruise() { if (S.cruise) S.cruise = 0; else { const v = Math.round(Math.max(S.v * 3.6, +$('cruR').value) / 5) * 5; $('cruR').value = clamp(v, 20, 200); S.cruise = +$('cruR').value / 3.6; } showCruise(); }
-function showCruise() { $('bCru').setAttribute('aria-pressed', !!S.cruise); $('qCruise').setAttribute('aria-pressed', !!S.cruise); $('iCru').classList.toggle('on', !!S.cruise); $('cruV').textContent = $('cruR').value + ' km/h'; }
+// Cruise and auto together: while auto drives, the cruise speed is how fast it may go on main roads (S.autoV, 0 = its own pace). It is remembered, each with its own place on the slider: CRU.man by hand, CRU.auto on auto
+const CRU = { man: 80, auto: 150, shut: 0 }, cruNow = () => S.auto ? S.autoV : S.cruise;
+function toggleCruise() { if (S.auto) { S.autoV = S.autoV ? 0 : CRU.auto / 3.6; toast(S.autoV ? 'Auto goes up to ' + CRU.auto + ' km/h on main roads. It still slows down for bends, lights and other cars' : 'Auto drives at its own pace again', 3.5); if (S.autoV) cruBox(false); }
+  else if (S.cruise) S.cruise = 0; else { const v = Math.round(Math.max(S.v * 3.6, CRU.man) / 5) * 5; CRU.man = clamp(v, 20, 200); S.cruise = CRU.man / 3.6; } showCruise(); }
+function showCruise() { const v = cruNow(), k = S.auto ? CRU.auto : CRU.man; $('cruR').value = k; $('bCru').setAttribute('aria-pressed', !!v); $('qCruise').setAttribute('aria-pressed', !!v); $('iCru').classList.toggle('on', !!v); $('cruV').textContent = k + ' km/h'; $('cruT').textContent = S.auto ? 'Auto drive, up to' : 'Cruise speed'; $('autoLbl').textContent = S.auto && S.autoV ? 'to ' + k : ''; }
+function cruBox(on, secs) { clearTimeout(CRU.shut); $('cruiseBox').classList.toggle('show', on); $('qs').classList.remove('show'); /* takes the row's place: under it, on a sideways phone, its button lay below the gas pedal. The three dots close it */ $('bQs').setAttribute('aria-expanded', on); if (on && secs) CRU.shut = setTimeout(() => cruBox(false), secs * 1000); }
 function backToRoad() { if (S.dmg > 0 || S.hits) toast('Repaired and back on the road'); S.dmg = 0; $('iDmg').classList.remove('on'); setAuto(false); if (R3) { const q = R3.back(S); if (q) { S.x = q.x; S.y = q.y; S.h = q.h; S.v = 0; S.steer = 0; cruiseOff(); camSnap = true; closeSheet(); return; } } let r = null; for (let rad = 1; rad < 40 && !r; rad += 3) r = nearest(segs, S.x, S.y, rad); if (!r) return startAt(); const s = r.s; let h = Math.atan2(s.by - s.ay, s.bx - s.ax); if (Math.cos(h - S.h) < 0) h += Math.PI; S.x = r.px + Math.sin(h) * s.w / 4; S.y = r.py - Math.cos(h) * s.w / 4; S.h = h; S.v = 0; S.steer = 0; cruiseOff(); camSnap = true; closeSheet(); }
 $('bCam').onclick = cycleCam; $('bCru').onclick = toggleCruise; $('bRst').onclick = backToRoad;
 const closeSheet = () => { $('sheet').classList.remove('show'); $('bMenu').setAttribute('aria-expanded', 'false'); };
 const togglePanel = (id, btn) => { const on = $(id).classList.toggle('show'); if (btn) $(btn).setAttribute('aria-expanded', on); return on; };
-$('bQs').onclick = () => { if (!togglePanel('qs', 'bQs')) { $('cruiseBox').classList.remove('show'); closeSheet(); } };
+$('bQs').onclick = () => { if ($('cruiseBox').classList.contains('show') && !$('qs').classList.contains('show')) return cruBox(false); if (!togglePanel('qs', 'bQs')) { $('cruiseBox').classList.remove('show'); closeSheet(); } };
 $('roadBar').onclick = () => { const on = togglePanel('card', 'roadBar'); $('rcaret').innerHTML = on ? '&#9652;' : '&#9662;'; };
-$('qCruise').onclick = () => togglePanel('cruiseBox');
-$('cruR').addEventListener('input', () => { $('cruV').textContent = $('cruR').value + ' km/h'; if (S.cruise) S.cruise = +$('cruR').value / 3.6; });
+$('qCruise').onclick = () => cruBox(!$('cruiseBox').classList.contains('show')); $('cruiseBox').addEventListener('pointerdown', () => clearTimeout(CRU.shut)); // touched: it stays open
+$('cruR').addEventListener('input', () => { const v = +$('cruR').value; if (S.auto) { CRU.auto = v; if (S.autoV) S.autoV = v / 3.6; } else { CRU.man = v; if (S.cruise) S.cruise = v / 3.6; } showCruise(); });
 // name bubbles over the cars can be hidden on your own screen (others still see your name)
 const NAMES = { on: (() => { try { return localStorage.getItem('bejaurr.names') !== '0'; } catch (_) { return true; } })() };
 const setNames = v => { NAMES.on = v; try { localStorage.setItem('bejaurr.names', v ? '1' : '0'); } catch (_) {} $('qNames').setAttribute('aria-pressed', String(v)); $('qNamesT').textContent = v ? 'My name' : 'Name off'; }; // hides only your own name bubble; other players' names always show
@@ -3597,6 +3614,11 @@ const BOARD = {}; // where the red name board stands, for the stores that have a
 let route = null, routeDirty = true; document.body.classList.add('ingarage');
 // what's new: newest first; a dot shows on the front page until the latest one has been read
 const NEWS = [
+  { v: '2026-12-28m', date: '28 Dec 2026', title: 'Faster auto drive for far trips', items: [
+    'Cruise and AUTO now work together. Press AUTO on a far trip, set the speed and tap Cruise: the car goes up to that speed on main roads, and remembers it next time.',
+    'It still slows down for bends, lights, other cars and the border. The cars in front of you pick up speed too.',
+    'Two fingers work at once: signals, camera, lights and the other buttons now answer while you hold the gas.'
+  ] },
   { v: '2026-12-28l', date: '28 Dec 2026', title: 'Folding phones', items: [
     'On a folding phone the game could still come out too big, with the right side cut off. It now notices and makes itself fit.',
     'If any side is still cut off, tap "Screen cut off?" on the front page or in the settings, and make the game smaller until you see all four corners.'
@@ -4120,7 +4142,7 @@ const siteGoal = () => route && !route.done ? siteGet(route.to) : null;
 function siteTrim(p) { const w = siteGoal(), L = w && p && p[p.length - 1]; if (!L || L.r !== w.r) return p; if (!L.r.oneway) L.dir = w.s >= L.s0 ? 1 : -1; else if (w.s < L.s0) return p; L.s1 = clamp(w.s + L.dir * 25, 0, L.r.len); return p; }
 const siteTurn = (x, y) => { const a = Math.atan2(y - S.y, x - S.x) - S.h; return Math.atan2(Math.sin(a), Math.cos(a)); };
 // slow down in time for the driveway
-function siteCap() { const w = siteGoal(); if (!w || AP.lane || (AP.plan && AP.r !== w.r && !(R3 && AP.leg > AP.plan.length - 5))) return Infinity; const [x, y] = w.W[w.e], d = Math.hypot(x - S.x, y - S.y); return d > 260 || Math.abs(siteTurn(x, y)) > 1.9 ? Infinity : Math.sqrt(20 + 4.4 * Math.max(0, d - 18)); }
+function siteCap() { const w = siteGoal(); if (!w || AP.lane || (AP.plan && AP.r !== w.r && !(R3 && AP.leg > AP.plan.length - 5))) return Infinity; const [x, y] = w.W[w.e], d = Math.hypot(x - S.x, y - S.y); return d > 700 || Math.abs(siteTurn(x, y)) > 1.9 ? Infinity : Math.sqrt(20 + 4.4 * Math.max(0, d - 18)); }
 // is another car about to use the road where the path meets it?
 const siteBusy = (x, y, far) => traffic.some(t => { if (t.under) return false; const dx = x - t.x, dy = y - t.y, d = Math.hypot(dx, dy); return d < 7 || (d < far && dx * Math.cos(t.h) + dy * Math.sin(t.h) > d * .8); });
 // true when the car stands on a store's ground: auto drive then takes it out along the path
@@ -4202,12 +4224,13 @@ function tripCheck() { if (!route || route.done) return; const P = PLACES[route.
   if (near) tripDone(P); }
 function tripDone(P) { route.done = true; AP.arrive = false; const secs = (performance.now() - route.t0) / 1000; toast('You reached ' + P.name + ' in ' + Math.floor(secs / 60) + ' min ' + Math.round(secs % 60) + ' s', 5); }
 function apNext() { const r0 = AP.r; if (R3) { const q = R3.enter(r0, AP.dir); if (q) return q; } posOn(r0, AP.dir > 0 ? r0.len : 0, apP); const hEnd = AP.dir > 0 ? apP.h : apP.h + Math.PI; let best = null; for (const r of aroutes) { if (r === r0) continue; for (const [s, dir] of [[0, 1], [r.len, -1]]) { if (r.oneway && dir < 0) continue; posOn(r, s, apQ); const d = Math.hypot(apQ.x - apP.x, apQ.y - apP.y); if (d > 30) continue; const hq = dir > 0 ? apQ.h : apQ.h + Math.PI, dh = Math.abs(Math.atan2(Math.sin(hq - hEnd), Math.cos(hq - hEnd))), sc = d + dh * 25; if (dh < 1.7 && (!best || sc < best.sc)) best = { r, s, dir, sc }; } } return best; }
-function setAuto(on, quiet) {
+const onSay = () => toast('Auto drive on' + (S.autoV ? ', up to ' + CRU.auto + ' km/h' : '') + '. Brake or steer to take over.');
+function setAuto(on, quiet) { const cru = S.cruise; if (on && cru && !S.auto) { CRU.auto = Math.max(CRU.auto, CRU.man); S.autoV = CRU.auto / 3.6; } // cruise was on: it stays on with auto, at auto's own place on the slider
   AP.arrive = false; AP.lane = null; AP.lostT = 0; AP.noPlanT = 0; AP.backT = 0; AP.stuckT = 0; AP.farD = 0;
-  if (on && siteLeave()) { cruiseOff(); toast('Auto drive on. Brake or steer to take over.'); }
-  else if (on) { const f = apFind(); if (!f) { toast('Auto drive works on the main roads. Drive onto one first.'); on = false; } else { AP.r = f.r; AP.s = f.s; AP.dir = f.dir; apPlanStart(); cruiseOff(); toast('Auto drive on. Brake or steer to take over.'); } }
+  if (on && siteLeave()) { cruiseOff(); onSay(); }
+  else if (on) { const f = apFind(); if (!f) { toast('Auto drive works on the main roads. Drive onto one first.'); on = false; } else { AP.r = f.r; AP.s = f.s; AP.dir = f.dir; apPlanStart(); cruiseOff(); onSay(); } }
   else if (S.auto && !quiet) toast('Auto drive off');
-  S.auto = on; $('bAuto').setAttribute('aria-pressed', on); $('iAuto').classList.toggle('on', on);
+  S.auto = on; $('bAuto').setAttribute('aria-pressed', on); $('iAuto').classList.toggle('on', on); showCruise();
 }
 function apDrive(c, r, v, la) { planAt(la, apP); const h = apP.h; return apSteer(c, r, h, (k, out) => planAt(k, out), 10); }
 // the last bit of a trip to a McDonald's: leave the road and pull up in front of the restaurant
@@ -4265,7 +4288,7 @@ function autoPilotCore(c, depth = 0) {
   if (R3 && r.r3 && depth < 3) { const p = R3.wander(r, AP.s, AP.dir); if (p) { p.free = true; AP.plan = p; AP.leg = 0; AP.r = p[0].r; AP.s = p[0].s0; AP.dir = p[0].dir; return autoPilotCore(c, depth + 1); } }
   if (st > r.len || st < 0) { const nx = apNext(); if (nx && depth < 2 && Math.abs((AP.dir > 0 ? r.len : 0) - AP.s) < 25) { AP.r = nx.r; AP.s = nx.s; AP.dir = nx.dir; return autoPilotCore(c, depth + 1); } if (Math.abs((AP.dir > 0 ? r.len : 0) - AP.s) < 6) { if (r.oneway) { const f = apFindFrom(r); if (f && depth < 2) { AP.r = f.r; AP.s = f.s; AP.dir = f.dir; return autoPilotCore(c, depth + 1); } if (Math.abs(S.v) < .4) { toast('Auto drive stopped at the end of this road'); setAuto(false, true); } return { gas: 0, brake: .6, steer: 0 }; } AP.dir = -AP.dir; uturn = true; } st = clamp(st, 0, r.len); }
   // driving free (no planned way): slow down before the end of the street for the turn onto the next one, which the bend check cannot see
-  AP.capV = Infinity; { const toEnd = AP.dir > 0 ? r.len - AP.s : AP.s; if (toEnd < (S.quick ? 200 : 90)) { if (AP.nxFor !== r || AP.nxDir !== AP.dir) { AP.nxFor = r; AP.nxDir = AP.dir; AP.nxC = apNext(); } const nq = AP.nxC; if (!nq && !r.oneway) { const vc = 3; AP.capV = Math.sqrt(vc * vc + 2 * 3.5 * Math.max(0, toEnd - 4)); } // a dead end: slow right down to turn round
+  AP.capV = Infinity; { const toEnd = AP.dir > 0 ? r.len - AP.s : AP.s; if (toEnd < (S.autoV ? 450 : S.quick ? 200 : 90)) { if (AP.nxFor !== r || AP.nxDir !== AP.dir) { AP.nxFor = r; AP.nxDir = AP.dir; AP.nxC = apNext(); } const nq = AP.nxC; if (!nq && !r.oneway) { const vc = 3; AP.capV = Math.sqrt(vc * vc + 2 * 3.5 * Math.max(0, toEnd - 4)); } // a dead end: slow right down to turn round
       if (nq) { posOn(r, AP.dir > 0 ? r.len : 0, apQ); const h1 = AP.dir > 0 ? apQ.h : apQ.h + Math.PI; posOn(nq.r, clamp(nq.s + nq.dir * 8, 0, nq.r.len), apQ); const h2 = nq.dir > 0 ? apQ.h : apQ.h + Math.PI, dh = Math.abs(Math.atan2(Math.sin(h2 - h1), Math.cos(h2 - h1))); if (dh > .25) { const vc = Math.sqrt((r.w <= 8 ? 2.3 : 3.3) * 12 / dh); AP.capV = Math.sqrt(vc * vc + 2 * 3.5 * Math.max(0, toEnd - 4)); } } } }
   posOn(r, st, apP); const h = AP.dir > 0 ? apP.h : apP.h + Math.PI;
   return apSteer(c, r, h, (d, out) => { posOn(r, clamp(AP.s + AP.dir * d, 0, r.len), out); if (AP.dir < 0) out.h += Math.PI; return out; }, 5, uturn);
@@ -4277,20 +4300,23 @@ function apSteer(c, r, h, sample, kmax, uturn) { const v = Math.max(0, S.v); if 
   // a target behind the car (sin near 0) would give no steer at all: turn fully toward it instead
   const want = Math.abs(a) > 1.3 ? Math.sign(a) * 9 : Math.atan(2 * (c.ax - c.rx) * Math.sin(a) / dist), maxS = c.steer / (1 + Math.abs(S.v) / (curWx > 1 ? 9 : 12));
   const open = r.r3 ? r.vopen : r.oneway ? 36.1 : r.speed >= 19 ? 22.2 : r.speed >= 16 ? 19.4 : r.speed >= 13 ? 16.7 : 12.5;
-  let vt = Math.min(S.quick ? Math.min(50, open * (open < 13 ? 1.2 : 1.55)) : open, c.vmax * .92), turn = 0;
+  // the speed chosen with Cruise: in full on highways and main roads, elsewhere no more than the fast pace. quick: goes faster than its own pace, so it looks further ahead
+  const far0 = S.autoV, quick = S.quick || far0 > open, fastV = Math.min(50, open * (open < 13 ? 1.2 : 1.55)), main = r.r3 ? r.vopen >= 19 && !/_link$/.test(r.r3.w.cls) : r.oneway || r.speed >= 19;
+  let vt = Math.min(far0 ? Math.min(far0, main ? far0 : fastV) : S.quick ? fastV : open, c.vmax * .92), turn = 0;
   for (let k = 1; k <= kmax * 2; k++) { sample(k * 6, apQ); const hk = apQ.h; turn = Math.max(turn, Math.abs(Math.atan2(Math.sin(hk - h), Math.cos(hk - h))) / Math.max(12, k * 6)); }
-  if (turn > 1e-3) vt = Math.min(vt, Math.sqrt((r.w <= 8 ? 2.3 : S.quick && turn < .02 ? 5.5 : 3.3) / turn)); // narrow streets: slower into tight corners so the car stays on its side
-  if (S.quick) { const D = Math.min(420, v * v / 6 + 60), q = quickP, hs = []; for (let d = 12; d <= D; d += 12) { sample(d, q); hs.push(q.h); const n = hs.length, w = n > 2 ? 2 : 1; if (n < 2) continue; const dh = Math.abs(Math.atan2(Math.sin(q.h - hs[n - 1 - w]), Math.cos(q.h - hs[n - 1 - w]))), k = dh / (dh > .35 ? 12 : 12 * w); if (k > 1e-3) vt = Math.min(vt, Math.sqrt((r.w <= 8 ? 2.3 : k < .02 ? 5.5 : 3.3) / k + 6.5 * Math.max(0, d - 12 - 12 * w))); } } // fast: looks further ahead and brakes in time for the bend
-  if (AP.capV < vt) vt = AP.capV; vt = Math.min(vt, siteCap()); if (BORDER) vt = Math.min(vt, BORDER.cap());
+  const own = Math.min(open, far0 || 99, c.vmax * .92, turn > 1e-3 ? Math.sqrt((r.w <= 8 ? 2.3 : 3.3) / turn) : 99); // what it would do at its own pace
+  if (turn > 1e-3) vt = Math.min(vt, Math.sqrt((r.w <= 8 ? 2.3 : quick && turn < .02 ? 5.5 : 3.3) / turn)); // narrow streets: slower into tight corners so the car stays on its side
+  if (quick) { const D = Math.min(420, v * v / 6 + 60), q = quickP, hs = []; for (let d = 12; d <= D; d += 12) { sample(d, q); hs.push(q.h); const n = hs.length, w = n > 2 ? 2 : 1; if (n < 2) continue; const dh = Math.abs(Math.atan2(Math.sin(q.h - hs[n - 1 - w]), Math.cos(q.h - hs[n - 1 - w]))), k = dh / (dh > .35 ? 12 : 12 * w); if (k > 1e-3) vt = Math.min(vt, Math.sqrt((r.w <= 8 ? 2.3 : k < .02 ? 5.5 : 3.3) / k + 6.5 * Math.max(0, d - 12 - 12 * w))); } vt = Math.max(vt, own); } // fast: looks further ahead and brakes in time for the bend
+  if (AP.capV < vt) vt = AP.capV; vt = Math.min(vt, siteCap()); if (BORDER) vt = Math.min(vt, BORDER.cap()); if (quick && route && !route.done) { const l = navLeft(), v0 = PLACES[route.to] && PLACES[route.to].park ? 9 : 22; if (l !== null) vt = Math.min(vt, Math.sqrt(v0 * v0 + 9 * Math.max(0, l - 60))); } // slower in time for the end of the trip
   if (curWx > 1) vt *= .85;
   const fx = Math.cos(S.h), fy = Math.sin(S.h);
   // driver assist, the way real ADAS does it: every car is placed in a lane by where it sits across the road ahead (not by our nose),
   // adaptive cruise follows only the car in our own lane at a 1.8 s gap, cars in other lanes are ignored unless they cut in,
   // emergency braking steps in below 1.6 s to impact, and a lane change on a dual carriageway is committed and finished, never left halfway
   const LL = r.r3 ? r.ll : 1.375, LR = r.r3 ? r.lr : -2.275, lanesTwo = r.oneway && LL !== LR, isL = () => r.r3 ? AP.lt === LL : AP.lt > 0, laneNow = AP.lo, changing = Math.abs(AP.lo - AP.lt) > .25;
-  let lead = null, block = null, tgtBusy = false, leftClear = true, rightClear = true;
+  const see = Math.max(170, 60 + v * 3.6); let lead = null, block = null, tgtBusy = false, leftClear = true, rightClear = true;
   for (const t of traffic) { if (t.under || (!t.car.grp.visible && Math.hypot(t.x - S.x, t.y - S.y) > 400)) continue; const dx = t.x - S.x, dy = t.y - S.y, ah = dx * fx + dy * fy;
-    if (ah < -45 || ah > 170) continue;
+    if (ah < -45 || ah > see) continue;
     // emergency braking looks along the car's own path, whatever lane the other car is in (a car crossing or entering a roundabout)
     { const sl = dx * fy - dy * fx; if (ah > 0 && ah < 22 && Math.abs(sl) < 2.3) { const lim = Math.max(0, (ah - 8.5) * .6); if (lim < vt) { vt = lim; block = t; } } }
     // and where a car coming the other way, or across, will be in the next two seconds: brake before its path meets ours
@@ -4301,15 +4327,16 @@ function apSteer(c, r, h, sample, kmax, uturn) { const v = Math.max(0, S.v); if 
     const slip = r.r3 && t.r && t.r !== r && t.r.w && t.r.w.slip; // a car coming off a slip road sweeps across both lanes: leave it room
     const inMine = !far && (Math.abs(lat - laneNow) < (slip && same && ah < 90 ? 3 : ah < 30 ? 1.9 : 1.6) || (changing && Math.abs(lat - AP.lt) < 1.6));
     if (ah > 0 && inMine && (!lead || ah < lead.ah)) lead = { ah, v: same ? t.v : -t.v, t };
+    if (far0 > 30 && same && ah > 0 && !far && Math.abs(lat) < r.w) t.hurry = 1.5; // the cars ahead pick up speed as well, or a far trip would be spent behind them
     if (lanesTwo && same) { const closing = Math.max(0, (t.v || 0) - S.v);
       const busy = ah > -12 - closing * 3 && ah < 40 + Math.max(0, S.v - (t.v || 0)) * 2;
       if (Math.abs(lat - LR) < 1.7 && busy) rightClear = false;
-      if (Math.abs(lat - LL) < 1.7 && ah > -12 - closing * 3 && ah < (S.quick ? 130 : 55)) leftClear = false; } }
+      if (Math.abs(lat - LL) < 1.7 && ah > -12 - closing * 3 && ah < (quick ? 130 : 55)) leftClear = false; } }
   AP.ped = false; for (const p of PEDS) { if (!p.on || (R3 && Math.abs(R3.z) > 1.5)) continue; const dx = p.x - S.x, dy = p.y - S.y, ah = dx * fx + dy * fy, sl = dx * fy - dy * fx; if (ah > 0 && ah < 30 && Math.abs(sl) < 2.1) { vt = Math.min(vt, Math.max(0, (ah - 6) * .55)); if (ah < 7) AP.ped = true; } }
   // crossing paths: brake for any car (whatever road it's on) that will come within 3 m of us in the next 2.5 s
-  { const mvx = Math.cos(S.h) * S.v, mvy = Math.sin(S.h) * S.v;
-    for (const o of traffic) { if (o.under) continue; const px = o.x - S.x, py = o.y - S.y; if (px * px + py * py > 1800) continue; const ovx = Math.cos(o.h) * o.v, ovy = Math.sin(o.h) * o.v, rvx = ovx - mvx, rvy = ovy - mvy, rv2 = rvx * rvx + rvy * rvy; if (rv2 < .5) continue;
-      const tc = -(px * rvx + py * rvy) / rv2; if (tc < 0 || tc > 2.5) continue; const mx = px + rvx * tc, my = py + rvy * tc; if (Math.hypot(mx, my) < 3.2 && px * Math.cos(S.h) + py * Math.sin(S.h) > -1) vt = Math.min(vt, Math.max(0, S.v - 9 * (2.6 - tc))); } }
+  { const mvx = Math.cos(S.h) * S.v, mvy = Math.sin(S.h) * S.v, tq = clamp(v / 9, 2.5, 4), rq = Math.max(1800, (v * 2.4) ** 2); // at speed, a car joining from the side is seen from further away
+    for (const o of traffic) { if (o.under) continue; const px = o.x - S.x, py = o.y - S.y, wide = quick && o.r !== r && Math.cos(o.h - S.h) > .3, tm = wide ? tq : 2.5; if (px * px + py * py > (wide ? rq : 1800)) continue; const ovx = Math.cos(o.h) * o.v, ovy = Math.sin(o.h) * o.v, rvx = ovx - mvx, rvy = ovy - mvy, rv2 = rvx * rvx + rvy * rvy; if (rv2 < .5) continue;
+      const tc = -(px * rvx + py * rvy) / rv2; if (tc < 0 || tc > tm) continue; const mx = px + rvx * tc, my = py + rvy * tc; if (Math.hypot(mx, my) < 3.2 && px * Math.cos(S.h) + py * Math.sin(S.h) > -1) vt = Math.min(vt, Math.max(0, S.v - 9 * (tm + .1 - tc))); } }
   // red light ahead: stop at the line (on amber, only if there's room to stop)
   { const sigD = Math.max(90, v * v / 6 + 20), sd = R3 && Math.abs(R3.z) > 2 ? 999 : sigStop(S.x, S.y, S.h, sigD); if (sd < sigD && (sd > S.v * S.v / 13 - 1 || S.v < 4)) vt = Math.min(vt, Math.max(0, sd * .45), Math.sqrt(10 * Math.max(0, sd - 2))); }
   const want0 = vt;
@@ -4321,8 +4348,8 @@ function apSteer(c, r, h, sample, kmax, uturn) { const v = Math.max(0, S.v); if 
     if (lead.ah < 24) block = lead.t; }
   if (lanesTwo) { const inLeft = isL(), now = performance.now() / 1000;
     if (changing) { if ((isL() ? !leftClear : !rightClear) && Math.abs(AP.lo - AP.lt) > 1.2) AP.lt = isL() ? LR : LL; }
-    else if (now - (AP.lcAt || 0) > (S.quick ? 1.5 : 3)) {
-      if (inLeft && lead && lead.ah < 110 && lead.v < want0 - 1.2 && rightClear) { AP.lt = LR; AP.lcAt = now; }
+    else if (now - (AP.lcAt || 0) > (quick ? 1.5 : 3)) {
+      if (inLeft && lead && lead.ah < Math.max(110, v * 3.4) && lead.v < want0 - 1.2 && rightClear) { AP.lt = LR; AP.lcAt = now; }
       else if (!inLeft && leftClear && (!lead || lead.ah > 60 || lead.v > want0 - 1)) { AP.lt = LL; AP.lcAt = now; } } }
   AP.sig = changing ? (AP.lt > AP.lo ? 'L' : 'R') : '';
   AP.lead = lead ? lead.ah : 0;
@@ -4333,7 +4360,8 @@ function apSteer(c, r, h, sample, kmax, uturn) { const v = Math.max(0, S.v); if 
   const dv = vt - S.v;
   return { gas: dv > 0 ? clamp(dv / 2, 0, 1) : 0, brake: dv < -1 ? clamp(-dv / 6, 0, 1) : 0, steer: clamp(want / maxS, -1, 1) };
 }
-$('bAuto').onclick = () => setAuto(!S.auto);
+$('bAuto').onclick = () => { setAuto(!S.auto); // a far trip: the speed is offered for a moment, one tap on Cruise and it goes faster
+  const P = route && !route.done && PLACES[route.to]; if (S.auto && !S.autoV && P && Math.hypot(P.x - S.x, P.y - S.y) > 4000) cruBox(true, 9); else if (!S.auto && $('cruiseBox').classList.contains('show')) cruBox(false); };
 window.__apDbg = () => { const r = AP.r; let lat = null; if (r) { posOn(r, AP.s, apP); const h = AP.dir > 0 ? apP.h : apP.h + Math.PI; lat = (S.x - apP.x) * Math.sin(h) - (S.y - apP.y) * Math.cos(h); } return { v: Math.round(S.v * 3.6), lo: +AP.lo.toFixed(2), lt: AP.lt, lat: lat === null ? null : +lat.toFixed(2), lead: Math.round(AP.lead), ow: r && r.oneway, pos: [Math.round(S.x), Math.round(S.y)] }; };
 
 // ---------- wheel or gamepad ----------
@@ -4623,7 +4651,7 @@ function drawGauge(rpm, redline, kmh, gear) {
   g.fillStyle = 'rgba(255,255,255,.7)'; g.font = '600 20px "Barlow Semi Condensed",sans-serif'; g.fillText('km/h', c, c + 40);
   g.fillStyle = '#ffb81c'; g.font = '800 38px "Barlow Semi Condensed",sans-serif'; g.fillText(gear, c, c + 84);
   // warning lights along the bottom
-  const L = [['P', K.hand, '#ff5a4a'], ['A', S.auto, '#7fe08a'], ['C', S.cruise > 0, '#ffb81c'], ['☼', $('iLight').classList.contains('on'), '#8fc7ff'], ['!', S.dmg > .3, '#ff9c8a']];
+  const L = [['P', K.hand, '#ff5a4a'], ['A', S.auto, '#7fe08a'], ['C', cruNow() > 0, '#ffb81c'], ['☼', $('iLight').classList.contains('on'), '#8fc7ff'], ['!', S.dmg > .3, '#ff9c8a']];
   g.font = '800 17px "Barlow Semi Condensed",sans-serif'; L.forEach(([t, on, col], i) => { const x = c + (i - 2) * 30, y = c + 122; g.fillStyle = on ? col : 'rgba(255,255,255,.16)'; g.beginPath(); g.arc(x, y - 6, 11, 0, 7); g.fill(); g.fillStyle = on ? '#0a141b' : 'rgba(255,255,255,.35)'; g.fillText(t, x, y); });
   if (S.auto && AP.lead) { g.fillStyle = 'rgba(127,224,138,.9)'; g.font = '700 16px "Barlow Semi Condensed",sans-serif'; g.fillText('car ahead ' + Math.round(AP.lead) + ' m', c, c - 58); }
 }
@@ -4761,7 +4789,7 @@ const backAfterReload = () => { let b = null; try { b = JSON.parse(sessionStorag
   if (b.lost) lightenGfx(); routeDirty = false; $('go').onclick(); if (b.find && b.find.name) PLACES.find = b.find; if (b.to && PLACES[b.to]) driveTo(b.to); if (b.auto) setAuto(true); togglePause(true); return true; }; // the pause card is up, so the first tap also starts the sound
 
 // ---------- keep the drive between visits ----------
-const saveNow = () => { try { localStorage.setItem('bejaurr.save', JSON.stringify({ x: S.x, y: S.y, h: S.h, cam: S.cam, car: carNo(), col: colNo(), time: S.time, wx: S.wx, trip: S.trip, manual: S.manual, quick: S.quick, gfx: S.gfxSet ? S.gfx : -1, wipe: S.wipe, lights: S.lights | 0, sens: S.sens | 0, cool: S.coolSet ? +S.cool : -1, route: S.route })); } catch (_) {} };
+const saveNow = () => { try { localStorage.setItem('bejaurr.save', JSON.stringify({ x: S.x, y: S.y, h: S.h, cam: S.cam, car: carNo(), col: colNo(), time: S.time, wx: S.wx, trip: S.trip, manual: S.manual, quick: S.quick, far: S.autoV ? CRU.auto : 0, gfx: S.gfxSet ? S.gfx : -1, wipe: S.wipe, lights: S.lights | 0, sens: S.sens | 0, cool: S.coolSet ? +S.cool : -1, route: S.route })); } catch (_) {} };
 setInterval(() => { if (running && !inGarage) saveNow(); }, 5000);
 addEventListener('pagehide', saveNow);
 
@@ -5599,7 +5627,7 @@ const boot = async d => {
   else goPlace('seria'); // first visit: start on a road, not on the grass at the map's origin
   if (d && d.route && !ROUTES.some(r => r.id === d.route && (r.soon || r.lock))) { S.route = d.route; pickRoute(S.route); } // a route that's closed or not downloaded goes back to Carry on
   if (d && d.lights) { S.lights = d.lights % 3; $('bLights').innerHTML = 'Headlights: <b>' + LIGHTS[S.lights] + '</b>'; }
-  if (d && d.manual) setManual(true); if (d && d.quick) setQuick(true); if (d && d.sens) setSens(d.sens | 0); if (d && d.cool >= 0) setCool(d.cool, true); if (d && d.wipe) { S.wipe = d.wipe % 3; $('bWipe').innerHTML = 'Wipers: <b>' + WIPE[S.wipe] + '</b>'; } if (d && d.gfx >= 0 && d.gfx !== undefined) { S.gfx = d.gfx; S.gfxSet = true; }
+  if (d && d.manual) setManual(true); if (d && d.quick) setQuick(true); if (d && d.far >= 20 && d.far <= 200) { CRU.auto = d.far; S.autoV = d.far / 3.6; } if (d && d.sens) setSens(d.sens | 0); if (d && d.cool >= 0) setCool(d.cool, true); if (d && d.wipe) { S.wipe = d.wipe % 3; $('bWipe').innerHTML = 'Wipers: <b>' + WIPE[S.wipe] + '</b>'; } if (d && d.gfx >= 0 && d.gfx !== undefined) { S.gfx = d.gfx; S.gfxSet = true; }
   if (LITE && !S.gfxSet) lightenGfx(); else setGfx(S.gfx); if (LITE) { const t = setInterval(() => { if (!running) return; clearInterval(t); setTimeout(() => toast('This phone closed the game before, so it now runs in a lighter way. Settings, Graphics: High brings the full look back.', 7), 3500); }, 1000); } GAR.boot(); setPlayerCar(); applyAtmos(); fetchWeather(); loadPhotoTextures().then(() => LITE || loadStrada()); loadFacades(); camSnap = true; t0 = last = performance.now(); requestAnimationFrame(frame); $('go').disabled = false; bar(100, 'Ready'); $('next1').disabled = false; modesReady(); window.BEJ_READY = true; if (window.BEJ_TIDY) setTimeout(window.BEJ_TIDY, 15000); setTimeout(() => { if (!backAfterReload()) applyQuery(); }, 0);
 };
 if (hot && hot.ready) hot.ready(boot); else boot(hot && hot.data || {});
