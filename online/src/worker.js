@@ -1,7 +1,7 @@
 // Bejaurr online server for Cloudflare Workers: a lobby that hands out rooms by map zone, rooms that pass car positions on, and player accounts.
 import { DurableObject } from 'cloudflare:workers';
-import { zoneOf, ROOM_MAX, cleanName, cleanCar, cleanOwn, cleanChat, makeLimiter, allow, believable, nearest, newCode, splitCode, hashSecret } from './core.js';
-import { areaOf, AdminStore, adminWeb, errorsWeb, adminStub, addUse, useOf, phoneOf } from './admin.js';
+import { zoneOf, ROOM_MAX, cleanName, cleanCar, cleanOwn, cleanChat, makeLimiter, allow, believable, nearest, paceFor, both, REST, OLD, newCode, splitCode, hashSecret } from './core.js';
+import { areaOf, AdminStore, adminWeb, errorsWeb, adminStub, addUse, useOf, utcDay, BUSY, phoneOf } from './admin.js';
 import { OrderStore, orderStub } from './orders.js';
 import { PhotoStore, photoWeb } from './photos.js';
 import { RewardStore, FULL, cleanLook, cleanMods } from './rewards.js';
@@ -10,25 +10,25 @@ import adminPage from './admin.html';
 const cleanPlate = v => { const t = String(v || '').toUpperCase().replace(/[^A-Z0-9 ]/g, '').replace(/\s+/g, ' ').trim().slice(0, 8); return t && !cleanChat(t.toLowerCase()).includes('*') ? t : ''; };
 const SITE = 'https://bejaurr.ajeemofbrunei-9eb.workers.dev/'; // the game's new address, set by tools/move.mjs
 const ORIGINS = ['https://ajeemofbrunei-glitch.github.io', ...(SITE ? [new URL(SITE).origin] : [])];
-const cors = (req, env) => { const o = req.headers.get('Origin') || ''; const ok = ORIGINS.includes(o) || (env.DEV === '1'); return { 'Access-Control-Allow-Origin': ok ? o || '*' : ORIGINS[0], 'Access-Control-Allow-Methods': 'POST, GET, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Vary': 'Origin' }; };
+const cors = (req, env) => { const o = req.headers.get('Origin') || ''; const ok = ORIGINS.includes(o) || (env.DEV === '1'); return { 'Access-Control-Allow-Origin': ok ? o || '*' : ORIGINS[0], 'Access-Control-Allow-Methods': 'POST, GET, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Max-Age': '86400', 'Vary': 'Origin' }; };
 const json = (req, env, o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { 'Content-Type': 'application/json', ...cors(req, env) } });
 
 // closed areas, closed trips and the notice, kept for half a minute so that games asking don't each wake the store
-let cfg = null, cfgT = 0, asks = 0;
+let cfg = null, cfgT = 0, asks = 0, lone = 0; // lone: friend lists read without asking the lobby, counted with the next call to the store
 // who is playing now: a random mark for each visit, passed on with the next call to the store, or within 20 seconds
 let sits = new Set(), sitWait = false; const sitOf = v => typeof v === 'string' && /^[a-z0-9]{8}$/.test(v) ? v : 'x' + Math.random().toString(36).slice(2, 9).padEnd(7, '0'); // a game from before this sends none
 const sitTake = () => { const L = [...sits]; sits = new Set(); return L; };
 // the game's own counts come as plain text, so the phone needn't ask permission first (that would count as a second request)
 async function gameCounts(req, env, path, u, ctx) {
   const o = req.headers.get('Origin') || ''; if (env.DEV !== '1' && !ORIGINS.includes(o)) return json(req, env, { error: 'not allowed' }, 403);
-  const n = asks; asks = 0; const adm = adminStub(env);
+  const n = asks; asks = 0; const adm = adminStub(env), al = () => { const v = lone; lone = 0; return v; };
   if (path === '/config') { if (sits.size < 2000) sits.add(sitOf(u.searchParams.get('sit')));
-    if (!cfg || Date.now() - cfgT > 30000) { cfg = await adm.adminPoll(n, sitTake()); cfgT = Date.now(); }
+    if (!cfg || Date.now() - cfgT > 30000) { cfg = await adm.adminPoll(n, sitTake(), al()); cfgT = Date.now(); }
     else { asks = n + 1; if (!sitWait && ctx && ctx.waitUntil) { sitWait = true; ctx.waitUntil(new Promise(r => setTimeout(r, 20000)).then(() => { sitWait = false; const L = sitTake(); return L.length ? adm.adminSits(L) : null; }).catch(() => { sitWait = false; })); } }
     return json(req, env, cfg); }
   const text = await req.text(); if (text.length > 700) return json(req, env, { error: 'too big' }, 413);
   let b; try { b = JSON.parse(text); } catch (_) { return json(req, env, { error: 'bad request' }, 400); } if (!b || typeof b !== 'object') return json(req, env, { error: 'bad request' }, 400);
-  if (path === '/hello') { sits.add(sitOf(b.sit)); cfg = await adm.adminHello(b, n, sitTake()); cfgT = Date.now(); return json(req, env, cfg); }
+  if (path === '/hello') { sits.add(sitOf(b.sit)); cfg = await adm.adminHello(b, n, sitTake(), al()); cfgT = Date.now(); return json(req, env, cfg); }
   asks = n; await adm.adminCount(b, phoneOf(req.headers.get('User-Agent'))); return json(req, env, { ok: true });
 }
 
@@ -47,7 +47,8 @@ export default {
       if (Number(req.headers.get('Content-Length') || 0) > 400) return json(req, env, { error: 'too big' }, 413);
       let body; try { body = await req.json(); } catch (_) { return json(req, env, { error: 'bad request' }, 400); }
       const r = await env.ACCOUNTS.get(env.ACCOUNTS.idFromName('accounts')).handle(u.pathname.slice(9), body);
-      if (r.friends) { const on = await env.LOBBY.get(env.LOBBY.idFromName('lobby')).presence(r.friends.map(f => f.name)); r.friends = r.friends.map((f, i) => ({ ...f, ...(on[i] || {}) })); }
+      if (r.friends && !r.friends.length) lone++; // nobody to look up
+      else if (r.friends) { const on = await env.LOBBY.get(env.LOBBY.idFromName('lobby')).presence(r.friends.map(f => f.name)); r.friends = r.friends.map((f, i) => ({ ...f, ...(on[i] || {}) })); }
       return json(req, env, r, r.error ? 400 : 200);
     }
     if (u.pathname === '/admin' || u.pathname.startsWith('/admin/')) { if (u.pathname === '/admin/set') cfg = null; return adminWeb(req, env, u, adminPage); }
@@ -66,26 +67,29 @@ export default {
 
 // the lobby keeps how many players each room has, and fills the emptiest room of the player's zone first
 export class Lobby extends DurableObject {
-  constructor(ctx, env) { super(ctx, env); this.counts = new Map(); this.sql = ctx.storage.sql; this.sql.exec('CREATE TABLE IF NOT EXISTS pres (k TEXT PRIMARY KEY, x REAL, y REAL, h REAL, t INTEGER, room TEXT)'); addUse.table(this.sql); this.use = { req: 0, dob: 0, sec: 0 }; this.touched = 0; } // kept on disk: the lobby can be unloaded between reports
-  // the day's use of the free allowance: gathered here, and written with the rooms' 20-second reports. A lobby stays awake about 10 s after a call
-  note(req, dob, sec = 0) { const now = Date.now(), U = this.use; U.req += req; U.dob += dob; U.sec += sec + Math.min(10, (now - this.touched) / 1000); this.touched = now; }
+  constructor(ctx, env) { super(ctx, env); this.counts = new Map(); this.sql = ctx.storage.sql; this.sql.exec('CREATE TABLE IF NOT EXISTS spots (id INTEGER PRIMARY KEY, room TEXT, t INTEGER, list TEXT, day TEXT, req REAL, dob REAL, sec REAL)'); addUse.table(this.sql); this.use = { req: 0, dob: 0, sec: 0 }; } // kept on disk: the lobby can be unloaded between reports
+  // the day's use of the free allowance: gathered here, and written with the rooms' 20-second reports. An object that only waits isn't charged for, so each call counts as BUSY
+  note(req, dob, sec = 0) { const U = this.use; U.req += req; U.dob += dob; U.sec += sec + dob * BUSY; }
   async pick(zone) { this.note(1, 2);
     let best = null; for (let k = 0; k < 50; k++) { const name = 'z' + zone + '-' + k, n = this.counts.get(name) || 0; if (n < ROOM_MAX) { best = name; break; } }
     this.counts.set(best, (this.counts.get(best) || 0) + 1); return best; // counted now so a burst of joins spreads out; the room corrects it
   }
   async report(room, n) { if (n > 0) this.counts.set(room, n); else this.counts.delete(room); }
   // who is driving where, reported by each room every 20 s, so friends can see each other online
-  async seen(room, list, use) { const now = Date.now(); this.note(0, 1 + (use ? use.dob : 0), use ? use.sec : 0); addUse(this.sql, this.use); this.use = { req: 0, dob: 0, sec: 0 };
-    for (const p of list) this.sql.exec('INSERT OR REPLACE INTO pres VALUES (?, ?, ?, ?, ?, ?)', p.name.toLowerCase(), Math.round(p.x), Math.round(p.y), Math.round(p.h * 100) / 100, now, room);
-    this.sql.exec('DELETE FROM pres WHERE (room = ? AND t < ?) OR t < ?', room, now, now - 60000); } // drivers who left this room, or went quiet
-  async roomsOf(names) { const out = {}, now = Date.now(); for (const n of names) { const v = [...this.sql.exec('SELECT room, t FROM pres WHERE k = ?', String(n).toLowerCase())][0]; if (v && now - v.t < 60000) (out[v.room] = out[v.room] || []).push(n); } return out; }
-  async presence(names) { const now = Date.now(); this.note(2, 2); return names.map(n => { const v = [...this.sql.exec('SELECT * FROM pres WHERE k = ?', String(n).toLowerCase())][0]; return v && now - v.t < 45000 ? { online: true, x: v.x, y: v.y, h: v.h } : { online: false }; }); }
+  // One line for each room (a number as its key, so no second line is written for an index), whoever is in it, with the day's use beside it: the free plan also counts the lines written
+  async seen(room, list, use) { const [, z, k] = /^z(\d)-(\d+)$/.exec(room) || []; if (!z) return; const id = z * 1000 + +k, now = Date.now(), day = utcDay(now), old = [...this.sql.exec('SELECT day, req, dob, sec FROM spots WHERE id = ?', id)][0], was = old && old.day === day ? old : { req: 0, dob: 0, sec: 0 }; this.note(0, 1); const U = this.use; this.use = { req: 0, dob: 0, sec: 0 };
+    this.sql.exec('INSERT OR REPLACE INTO spots VALUES (?, ?, ?, ?, ?, ?, ?, ?)', id, room, now, JSON.stringify(list.map(p => [p.name, Math.round(p.x), Math.round(p.y), Math.round(p.h * 100) / 100])), day, was.req + U.req, was.dob + U.dob + (use ? use.dob : 0), was.sec + U.sec + (use ? use.sec : 0)); }
+  // everybody online, by name in small letters. Someone who changed rooms counts where they were seen last
+  where(ms) { const M = new Map(), now = Date.now(); for (const r of this.sql.exec('SELECT room, t, list FROM spots WHERE t > ? ORDER BY t', now - ms)) for (const [name, x, y, h] of JSON.parse(r.list)) M.set(name.toLowerCase(), { room: r.room, x, y, h }); return M; }
+  async roomsOf(names) { const out = {}, M = this.where(60000); for (const n of names) { const v = M.get(String(n).toLowerCase()); if (v) (out[v.room] = out[v.room] || []).push(n); } return out; }
+  async presence(names) { this.note(2, 2); const M = this.where(45000); return names.map(n => { const v = M.get(String(n).toLowerCase()); return v ? { online: true, x: v.x, y: v.y, h: v.h } : { online: false }; }); }
   // for the admin page: how many are driving online now and in which area (no names), and today's use
-  async adminLive() { const now = Date.now(), areas = {}; let n = 0; for (const p of this.sql.exec('SELECT x, y FROM pres WHERE t > ?', now - 60000)) { const a = areaOf(p.x, p.y); areas[a] = (areas[a] || 0) + 1; n++; } return { online: { n, areas }, use: useOf(this.sql, now) }; }
+  async adminLive() { const now = Date.now(), areas = {}, M = this.where(60000), use = useOf(this.sql, now); for (const p of M.values()) { const a = areaOf(p.x, p.y); areas[a] = (areas[a] || 0) + 1; }
+    for (const r of this.sql.exec('SELECT req, dob, sec FROM spots WHERE day = ?', utcDay(now))) for (const k in this.use) use[k] += r[k]; return { online: { n: M.size, areas }, use }; }
   // the admin page's own counts and switches: only ever called on the lobby object named 'admin', which holds no players
   get adm() { return this.admS || (this.admS = new AdminStore(this.sql)); }
-  async adminHello(b, asks, sits) { return this.adm.hello(b, asks, sits); }
-  async adminPoll(asks, sits) { return this.adm.poll(asks, sits); }
+  async adminHello(b, asks, sits, lone) { return this.adm.hello(b, asks, sits, lone); }
+  async adminPoll(asks, sits, lone) { return this.adm.poll(asks, sits, lone); }
   async adminSits(sits) { this.adm.sit(sits); }
   async adminCount(b, phone) { this.adm.count(b, phone); }
   async adminMayTry(who) { return this.adm.mayTry(who); }
@@ -110,8 +114,12 @@ const isFriend = (A, B) => !!((A.fr && B.name && A.fr.includes(B.name.toLowerCas
 // a room's voice clips may use about this many of the 100,000 free requests a day (two rooms: under a third in all)
 const VOICE_BUDGET = 15000;
 export class Room extends DurableObject {
-  constructor(ctx, env) { super(ctx, env); this.players = new Map(); this.room = null; this.nextId = 1; this.useN = 0; this.useT = Date.now(); // useN: this room's own share of the free allowance since its last report
-    for (const ws of ctx.getWebSockets()) { const a = ws.deserializeAttachment(); if (a) { this.players.set(a.id, { ...a, ws, lim: makeLimiter(), hear: [], hearT: 0 }); this.nextId = Math.max(this.nextId, a.id + 1); this.room = a.room; } } }
+  constructor(ctx, env) { super(ctx, env); this.players = new Map(); this.room = null; this.nextId = 1; this.useN = 0; let at = 0; // useN: this room's own share of the free allowance since its last report
+    for (const ws of ctx.getWebSockets()) { const a = ws.deserializeAttachment(); if (!a) continue; const { rm, ...P } = a; this.players.set(a.id, { ...P, ws, lim: makeLimiter(), hear: [], hearT: 0 }); this.nextId = Math.max(this.nextId, a.id + 1); this.room = a.room;
+      if (rm && rm.at > at) { at = rm.at; [this.useN, this.repT, this.vDay, this.vCost] = rm.v; } } }
+  // when nobody says anything for 10 seconds, Cloudflare puts the room to sleep and only what is kept with each line is there when it wakes: who it is, where their car was, and the room's own counts
+  keep(P) { const now = P.kept = Date.now(), { id, name, car, col, fr, aid, plate, own, look, mods, nw, p, pc } = P, a = { id, room: this.room, name, car, col, fr, aid, plate, own, look, mods, nw, p, pc, rm: { at: now, v: [this.useN, this.repT || 0, this.vDay, this.vCost || 0] } };
+    try { P.ws.serializeAttachment(a); } catch (_) { delete a.p; delete a.pc; delete a.rm; P.ws.serializeAttachment(a); } } // there is little room beside a line
   async fetch(req) {
     const u = new URL(req.url); this.room = u.searchParams.get('room');
     if (this.players.size >= 28) return new Response('room full', { status: 503 });
@@ -123,7 +131,7 @@ export class Room extends DurableObject {
     this.tellLobby();
     return new Response(null, { status: 101, webSocket: client });
   }
-  tellWhere() { const list = [...this.players.values()].filter(o => o.name && o.p).map(o => ({ name: o.name, x: o.p.x, y: o.p.y, h: o.p.h })), now = Date.now(), use = { dob: Math.round(this.useN * 100) / 100, sec: Math.min(30, (now - this.useT) / 1000) }; this.useN = 0; this.useT = now; this.env.LOBBY.get(this.env.LOBBY.idFromName('lobby')).seen(this.room, list, use).catch(() => {}); }
+  tellWhere() { const list = [...this.players.values()].filter(o => o.name && o.p).map(o => ({ name: o.name, x: o.p.x, y: o.p.y, h: o.p.h })), use = { dob: Math.round(this.useN * 100) / 100, sec: this.useN * 20 * BUSY }; this.useN = 0; this.env.LOBBY.get(this.env.LOBBY.idFromName('lobby')).seen(this.room, list, use).catch(() => {}); }
   tellLobby() { this.useN++; this.env.LOBBY.get(this.env.LOBBY.idFromName('lobby')).report(this.room, this.players.size).catch(() => {}); }
   async webSocketMessage(ws, msg) {
     const a = ws.deserializeAttachment(), P = this.players.get(a && a.id); if (!P) { ws.close(1008, 'unknown'); return; } this.useN += .05; // Cloudflare counts 20 messages as one request
@@ -136,7 +144,7 @@ export class Room extends DurableObject {
       const acc = await this.env.ACCOUNTS.get(this.env.ACCOUNTS.idFromName('accounts')).who(m.code); if (!acc) { ws.send(JSON.stringify({ t: 'e', why: 'code' })); return; }
       if ((m.look || m.mods) && m.key && !P.boss) { this.useN++; P.boss = await orderStub(this.env).ownerKey(m.key).catch(() => false); }
       if (!this.players.has(P.id)) return;
-      Object.assign(P, { name: acc.name, fr: acc.friends, aid: acc.id, ...cleanCar(m.car, m.col), plate: cleanPlate(m.plate), own: cleanOwn(m.own), look: cleanLook(m.look, acc.have, P.boss), mods: cleanMods(m.mods, acc.have, P.boss) }); ws.serializeAttachment({ id: P.id, room: this.room, name: P.name, car: P.car, col: P.col, fr: P.fr, aid: P.aid, plate: P.plate, own: P.own, look: P.look, mods: P.mods });
+      Object.assign(P, { name: acc.name, fr: acc.friends, aid: acc.id, ...cleanCar(m.car, m.col), plate: cleanPlate(m.plate), own: cleanOwn(m.own), look: cleanLook(m.look, acc.have, P.boss), mods: cleanMods(m.mods, acc.have, P.boss) }); P.nw = m.r === 1; this.keep(P);
       for (const o of this.players.values()) { if (o === P || !o.name) continue; const friend = isFriend(P, o);
         try { o.ws.send(JSON.stringify({ t: 'j', id: P.id, name: P.name, car: P.car, col: P.col, plate: P.plate || '', ...(P.own ? { own: P.own } : {}), ...(P.look ? { look: P.look } : {}), ...(P.mods ? { mods: P.mods } : {}), friend })); } catch (_) {}
         ws.send(JSON.stringify({ t: 'j', id: o.id, name: o.name, car: o.car, col: o.col, plate: o.plate || '', ...(o.own ? { own: o.own } : {}), ...(o.look ? { look: o.look } : {}), ...(o.mods ? { mods: o.mods } : {}), friend })); }
@@ -156,19 +164,24 @@ export class Room extends DurableObject {
       const want = String(m.to || '').toLowerCase(), to = (P.cv.to || []).filter(n => m.to === '*' || n.toLowerCase() === want); if (!to.length) return;
       // voice clips (the backup path when phones can't link directly) keep to a daily share of the free allowance, so driving and chat never run out
       const clip = typeof d.a === 'string', day = new Date(now).toISOString().slice(0, 10);
-      if (clip) { if (this.vDay !== day) { this.vDay = day; this.vCost = 0; } if (this.vCost > VOICE_BUDGET) { if (!P.vCapT || now - P.vCapT > 60000) { P.vCapT = now; ws.send(JSON.stringify({ t: 'e', why: 'voicecap' })); } return; } this.vCost += .05; }
+      if (clip) { if (this.vDay !== day) { this.vDay = day; this.vCost = 0; } if (this.vCost > VOICE_BUDGET) { if (!P.vCapT || now - P.vCapT > 60000) { P.vCapT = now; ws.send(JSON.stringify({ t: 'e', why: 'voicecap' })); } return; } this.vCost += .05; if (now - (P.kept || 0) > 2000) this.keep(P); }
       let rooms; if (clip && m.to === '*' && P.vr && now - P.vr.t < 15000) rooms = P.vr.rooms;
       else { rooms = await this.env.LOBBY.get(this.env.LOBBY.idFromName('lobby')).roomsOf(to); this.useN++; if (clip) { this.vCost += 1; if (m.to === '*') P.vr = { t: now, rooms }; } }
       const msg = { t: 'vm', from: P.cv.name, d };
       for (const [room, names] of Object.entries(rooms)) { if (room === this.room) this.deliver(names, msg); else { this.useN++; if (clip) this.vCost += 1; this.env.ROOM.get(this.env.ROOM.idFromName(room)).deliver(names, msg).catch(() => {}); } }
       return; }
-    if (m.t === 'p' && P.name) { const p = { x: +m.x, y: +m.y, h: +m.h, v: +m.v }, b = believable(P.p, p, now); if (!b) return;
+    if (m.t === 'p' && P.name) { const p = { x: +m.x, y: +m.y, h: +m.h, v: +m.v }, b = believable(P.p, p, now); if (!b) { this.pace(P, { i: 500, e: 0 }); return; } // a jump too soon after the last one: the game tries again
       const firstP = !P.p; P.p = { ...p, t: now, jump: b === 'jump' ? now : (P.p && P.p.jump) || 0 };
       if (firstP || now - (this.repT || 0) > 20000) { this.repT = now; this.tellWhere(); } // a new driver shows as online at once
-      const out = JSON.stringify({ t: 'p', id: P.id, x: Math.round(p.x * 10) / 10, y: Math.round(p.y * 10) / 10, h: Math.round(p.h * 1000) / 1000, v: Math.round(p.v * 10) / 10, ...(m.s === 1 || m.s === -1 || m.s === 2 ? { s: m.s } : {}) }); // s: turn signal, -1 left, 1 right, 2 hazard
-      for (const o of this.players.values()) { if (o === P || !o.p) continue; if (now - o.hearT > 2000) { o.hear = nearest(o, [...this.players.values()]); o.hearT = now; } if (o.hear.includes(P.id)) try { o.ws.send(out); } catch (_) {} }
+      // how often this car needs to be heard from now on, and whether somebody near it should speak up
+      let pc = { i: REST, e: 0 }; for (const o of this.players.values()) if (o !== P && o.p) { pc = both(pc, paceFor(P, o, now)); if (o.nw) this.pace(o, both(o.pc || OLD, paceFor(o, P, now))); } if (P.nw) this.pace(P, pc);
+      if (now - (P.kept || 0) > 2000) this.keep(P);
+      const out = JSON.stringify({ t: 'p', id: P.id, x: Math.round(p.x * 10) / 10, y: Math.round(p.y * 10) / 10, h: Math.round(p.h * 1000) / 1000, v: Math.round(p.v * 10) / 10, ...(m.s === 1 || m.s === -1 || m.s === 2 ? { s: m.s } : {}),
+        ...(Number.isFinite(m.k) && Math.abs(m.k) < 1e10 && Math.abs(m.w) < 9 && Math.abs(m.a) < 99 ? { k: Math.round(m.k), w: Math.round(m.w * 1000) / 1000, a: Math.round(m.a * 10) / 10 } : {}) }); // s: turn signal, -1 left, 1 right, 2 hazard. k: the sender's clock, w: how fast it turns, a: how fast it speeds up
+      for (const o of this.players.values()) { if (o === P || !o.p) continue; if (now - o.hearT > (o.hear.includes(P.id) ? 2000 : 250) || b === 'jump') { o.hear = nearest(o, [...this.players.values()]); o.hearT = now; } if (o.hear.includes(P.id)) try { o.ws.send(out); } catch (_) {} }
     }
   }
+  pace(o, pc) { if (!o.nw || (o.pc && o.pc.i === pc.i && o.pc.e === pc.e)) return; o.pc = pc; try { o.ws.send(JSON.stringify({ t: 'r', ...pc })); } catch (_) {} }
   async deliver(names, msg) { const want = names.map(n => n.toLowerCase()), s = JSON.stringify(msg); for (const o of this.players.values()) if (o.name && want.includes(o.name.toLowerCase())) try { o.ws.send(s); } catch (_) {} }
   sendTo(P, pick, obj) { const s = JSON.stringify(obj); for (const o of this.players.values()) if (o !== P) try { o.ws.send(s); } catch (_) {} }
   async webSocketClose(ws) { this.drop(ws); }

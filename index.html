@@ -5203,7 +5203,27 @@ const MP = (() => {
   const ZB = [12000, 34000, 56000], zoneOf = x => ZB.filter(b => x >= b).length;
   let st = (() => { try { return JSON.parse(localStorage.getItem('bejaurr.online') || 'null') || {}; } catch (_) { return {}; } })();
   const keep = () => { try { localStorage.setItem('bejaurr.online', JSON.stringify(st)); } catch (_) {} };
-  const R = new Map(), LOG = []; const log = t => { LOG.push(Math.round(performance.now() / 100) / 10 + ' ' + t); if (LOG.length > 40) LOG.shift(); }; let badgeT = 0, ws = null, zone = -1, sendT = 0, told = false, retry = 2, retryAt = 0, wanted = false, saveT = 0;
+  const R = new Map(), LOG = []; const log = t => { LOG.push(Math.round(performance.now() / 100) / 10 + ' ' + t); if (LOG.length > 40) LOG.shift(); }; let badgeT = 0, ws = null, zone = -1, told = false, retry = 2, retryAt = 0, wanted = false, saveT = 0;
+  // telling the others where this car is, and drawing theirs, in few messages: each message also says how fast the car turns and speeds up, and the others carry it on from there. The next one goes when the car is
+  // no longer where they draw it, or when the server's time is up. The server says how close somebody is (message 'r', paceFor in online/src/core.js); one from before this never does, and gets 10 a second as always
+  const MOVE = (() => { /*move*/
+    const turn = a => Math.atan2(Math.sin(a), Math.cos(a)), LAG = 100; // drawn this many ms after the quickest message would come, so an ordinary late one makes no difference
+    // where a car is s seconds after (or a little before) what it said. A car that brakes stops, it doesn't go backwards
+    const ahead = (p, s) => { if (p.a * p.v < 0) s = Math.min(s, -p.v / p.a); const h = p.h + p.w * s, d = p.v * s + p.a * s * s / 2, m = p.h + p.w * s / 2; return { x: p.x + Math.cos(m) * d, y: p.y + Math.sin(m) * d, h }; };
+    let pc, sent, w, a, was; const reset = () => { pc = { i: 100, e: 0 }; sent = was = null; w = a = 0; }; reset();
+    // called for every picture: the message to send now, or null
+    function tell(now, c, s) { const dt = was ? (now - was.t) / 1000 : 0; if (dt > 0) { const k = Math.min(1, dt / .1), f = dt < .3 && Math.hypot(c.x - was.x, c.y - was.y) < 90 * dt + 2; w += ((f ? turn(c.h - was.h) / dt : 0) - w) * k; a += ((f ? (c.v - was.v) / dt : 0) - a) * k; } if (!was || dt > 0) was = { t: now, x: c.x, y: c.y, h: c.h, v: c.v };
+      if (sent) { const ago = now - sent.t; if (ago <= 100) return null;
+        const still = !c.v && !sent.v && Math.hypot(c.x - sent.x, c.y - sent.y) < .1 && Math.abs(turn(c.h - sent.h)) < .01; // standing: once in 4 seconds is enough for the others to keep it in sight
+        if (ago < (still ? Math.max(4000, pc.i) : pc.i) && (s === sent.s || pc.i > 1000)) { if (still) return null; const q = ahead(sent, ago / 1000), off = Math.hypot(c.x - q.x, c.y - q.y);
+          if (pc.e ? off <= pc.e && Math.abs(turn(c.h - q.h)) <= (pc.e < .3 ? .035 : .1) : off < 85 * ago / 1000 + 100) return null; } } // with nobody near, only a jump to another place is told at once
+      const stop = Math.abs(c.v) < .05, r = (v, n) => Math.round(v * n) / n; sent = { t: now, x: r(c.x, 10), y: r(c.y, 10), h: r(c.h, 1000), v: r(c.v, 10), w: stop ? 0 : r(Math.max(-3, Math.min(3, w)), 1000), a: stop && a < 0 ? 0 : r(Math.max(-20, Math.min(20, a)), 10), s };
+      return { t: 'p', x: sent.x, y: sent.y, h: sent.h, v: sent.v, s, k: Math.round(now), w: sent.w, a: sent.a }; }
+    // another player's car. at: when the message came
+    const place = (r, now) => { const s = Math.max(-.5, Math.min(1.7, (now - r.off - LAG - r.q.t) / 1000)), q = ahead(r.q, s), k = Math.exp((r.jt - now) / 150); return { x: q.x + r.jx * k, y: q.y + r.jy * k, h: q.h + r.jh * k }; };
+    function got(r, m, at) { const q = { t: m.k, x: m.x, y: m.y, h: m.h, v: m.v, w: m.w, a: m.a }, L = at - m.k, on = r.q && at - r.seen < 5000, o = on ? place(r, at) : null; r.off = on ? L < r.off ? L : r.off + (L - r.off) * .05 : L; r.q = q; r.jx = r.jy = r.jh = 0; r.jt = at;
+      if (o) { const n = place(r, at), x = o.x - n.x, y = o.y - n.y; if (Math.hypot(x, y) < 12) { r.jx = x; r.jy = y; r.jh = turn(o.h - n.h); } } } // what was drawn slides over to the new line, so nothing jumps
+    return { tell, place, got, reset, pace: m => { if (m.i >= 100 && m.i <= 60000 && m.e >= 0) pc = { i: m.i, e: m.e }; }, get pc() { return pc; } }; /*end move*/ })();
   const badge = document.createElement('div'); badge.id = 'onlBadge'; document.body.appendChild(badge);
   // a saved home: inside a zone round it no position leaves this phone. The zone's middle lies a random way from the home (up to MOVE) and stays put, so the places where the car goes out of sight don't point at the house.
   // It reads the saved home itself, so it also works when home-search.js didn't load
@@ -5240,10 +5260,10 @@ const MP = (() => {
     if (L.truck && !r.truck) { const T = CARS.findIndex(c => c.build); if (T >= 0) { r.k = T; r.truck = again = true; } else if (questOK && truckN < 4 && now - truckT > 20000) { truckT = now; truckN++; questLoad(); } } if (again) remake(r); r.lookOk = (!r.look || r.styled) && (!r.mods || r.modded || r.truck) && (!L.truck || r.truck); }
   const removeOne = id => { const r = R.get(id); if (r) { scene.remove(r.car.grp); if (r.ownOn) window.BEJ_MINE.drop(r.car.grp); R.delete(id); } };
   const clearAll = () => { for (const id of [...R.keys()]) removeOne(id); };
-  function connect() { if (!BASE || !st.name || ws) return; zone = zoneOf(S.x); let w; try { w = new WebSocket(BASE.replace(/^http/, 'ws') + '/ws?x=' + [0, 23000, 45000, 68000][zone]); /* only the room's area, never the car's own place */ } catch (_) { retryAt = performance.now() + retry * 1000; return; } ws = w; told = false; log('connect zone ' + zone);
+  function connect() { if (!BASE || !st.name || ws) return; zone = zoneOf(S.x); let w; try { w = new WebSocket(BASE.replace(/^http/, 'ws') + '/ws?x=' + [0, 23000, 45000, 68000][zone]); /* only the room's area, never the car's own place */ } catch (_) { retryAt = performance.now() + retry * 1000; return; } ws = w; told = false; MOVE.reset(); log('connect zone ' + zone);
     w.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch (_) { return; } if (m.t !== 'p') log('got ' + m.t + (m.room ? ' ' + m.room : '') + (m.name ? ' ' + m.name : '')); on(m); };
     w.onclose = e => { log('closed ' + e.code + ' ' + (e.reason || '')); if (ws !== w) return; ws = null; clearAll(); if (wanted) { retryAt = performance.now() + retry * 1000; retry = Math.min(60, retry * 2); } setBadge(); }; w.onerror = () => {}; }
-  function hi() { if (ws && ws.readyState === 1) ws.send(JSON.stringify({ t: 'hi', code: st.code, car: carNo(), col: colNo(), plate: PLATE.t.trim(), own: window.BEJ_MINE && window.BEJ_MINE.wire() || undefined, look: (lookSent = lookNow()) || undefined, mods: (modsSent = modsNow()) || undefined, key: (lookSent || modsSent) && window.BEJ_MINEKEY ? window.BEJ_MINEKEY.slice(3) : undefined })); }
+  function hi() { if (ws && ws.readyState === 1) ws.send(JSON.stringify({ t: 'hi', r: 1, code: st.code, car: carNo(), col: colNo(), plate: PLATE.t.trim(), own: window.BEJ_MINE && window.BEJ_MINE.wire() || undefined, look: (lookSent = lookNow()) || undefined, mods: (modsSent = modsNow()) || undefined, key: (lookSent || modsSent) && window.BEJ_MINEKEY ? window.BEJ_MINEKEY.slice(3) : undefined })); }
   function on(m) {
     if (m.t === 'w') { retry = 2; hi(); setBadge(); }
     else if (m.t === 'j') { removeOne(m.id); const k = m.car % CARS.length; ensureExtra(k); R.set(m.id, { name: m.name, k, col: m.col % PAINT.length, car: makeRemote(k, m.col % PAINT.length, m.name, m.friend, m.plate), plate: m.plate || '', buf: [], seen: performance.now(), friend: !!m.friend, model: !!MODELS[k], look: readLook(m.look), mods: String(m.mods || '') });
@@ -5254,7 +5274,8 @@ const MP = (() => {
     else if (questOK && (m.t === 'hp' || QUEST && /^h[akx]$/.test(m.t))) questLoad().then(ok => { if (ok) QUEST.heard(m); }); // a friend's truck broke down, or somebody answers ours
     else if (m.t === 'e' && m.why === 'noconvoy') toast('You\'re not in a convoy now.', 2.5);
     else if (m.t === 'e' && m.why === 'voicecap') toast('Voice through the game server is used up for today. Direct voice still works where the network allows.', 4);
-    else if (m.t === 'p') { const r = R.get(m.id); if (!r) return; if (performance.now() - r.seen > 2000) r.buf.length = 0; r.buf.push({ t: performance.now(), x: m.x, y: m.y, h: m.h, v: m.v }); if (r.buf.length > 20) r.buf.shift(); r.seen = performance.now(); r.sig = m.s || 0; }
+    else if (m.t === 'r') MOVE.pace(m);
+    else if (m.t === 'p') { const r = R.get(m.id); if (!r) return; if (m.k !== undefined) { const at = performance.now(); MOVE.got(r, m, at); r.seen = at; r.sig = m.s || 0; return; } r.q = null; if (performance.now() - r.seen > 2000) r.buf.length = 0; r.buf.push({ t: performance.now(), x: m.x, y: m.y, h: m.h, v: m.v }); if (r.buf.length > 20) r.buf.shift(); r.seen = performance.now(); r.sig = m.s || 0; }
     else if (m.t === 'l') { removeOne(m.id); CHAT.left(m.id); }
     else if (m.t === 'e' && m.why === 'name') { msg('That name can\'t be used online. Try another one.'); stop(); }
     else if (m.t === 'e' && m.why === 'code') { msg('Your online car wasn\'t found. Open it again with your private code.'); stop(); } }
@@ -5465,13 +5486,14 @@ const MP = (() => {
   function update(dt) { ownBubble(); FR.tick(); VOICE.tick(); if (!wanted) return; const now = performance.now(), seen = !HOMEZONE.on, hid = HOMEZONE.check();
     if (hid && seen && told && ws) { const w = ws; ws = null; clearAll(); try { w.close(); } catch (_) {} retryAt = 0; } // coming near home: leave and join again, so the server and the others forget the last place
     if (!ws && now > retryAt) connect();
-    if (ws && ws.readyState === 1) { if (running && now - sendT > 100 && !hid) { sendT = now; told = true; ws.send(JSON.stringify({ t: 'p', x: Math.round(S.x * 10) / 10, y: Math.round(S.y * 10) / 10, h: Math.round(S.h * 1000) / 1000, v: Math.round(S.v * 10) / 10, s: ACC.hazard ? 2 : SIG.s })); }
+    if (ws && ws.readyState === 1) { if (running && !hid) { const m = MOVE.tell(now, S, ACC.hazard ? 2 : SIG.s); if (m) { told = true; ws.send(JSON.stringify(m)); } }
       const z = zoneOf(S.x); if (z !== zone && Math.abs(S.x - ZB[Math.min(z, zone)]) > 800) { const w = ws; ws = null; clearAll(); try { w.close(); } catch (_) {} retryAt = 0; } }
     const tr = now - 150;
-    for (const [id, r] of R) { if (!r.model && MODELS[r.k]) { r.model = true; remake(r); } let g = r.car.grp; if (now - r.seen > 10000) { g.visible = false; r.near = false; continue; } const b = r.buf; if (!b.length) { g.visible = false; r.near = false; continue; }
-      let a = b[0], c = b[b.length - 1]; for (let i = 1; i < b.length; i++) if (b[i].t >= tr) { a = b[i - 1]; c = b[i]; break; }
-      let x, y, h; if (tr >= c.t) { const e = Math.min(.5, (tr - c.t) / 1000); x = c.x + Math.cos(c.h) * c.v * e; y = c.y + Math.sin(c.h) * c.v * e; h = c.h; }
-      else { const k = clamp((tr - a.t) / ((c.t - a.t) || 1), 0, 1); x = a.x + (c.x - a.x) * k; y = a.y + (c.y - a.y) * k; let dh = c.h - a.h; dh = Math.atan2(Math.sin(dh), Math.cos(dh)); h = a.h + dh * k; }
+    for (const [id, r] of R) { if (!r.model && MODELS[r.k]) { r.model = true; remake(r); } let g = r.car.grp; if (now - r.seen > 10000) { g.visible = false; r.near = false; continue; } const b = r.buf; if (!r.q && !b.length) { g.visible = false; r.near = false; continue; }
+      let x, y, h, c; if (r.q) { c = r.q; ({ x, y, h } = MOVE.place(r, now)); }
+      else { let a = b[0]; c = b[b.length - 1]; for (let i = 1; i < b.length; i++) if (b[i].t >= tr) { a = b[i - 1]; c = b[i]; break; } // a game from before this
+        if (tr >= c.t) { const e = Math.min(.5, (tr - c.t) / 1000); x = c.x + Math.cos(c.h) * c.v * e; y = c.y + Math.sin(c.h) * c.v * e; h = c.h; }
+        else { const k = clamp((tr - a.t) / ((c.t - a.t) || 1), 0, 1); x = a.x + (c.x - a.x) * k; y = a.y + (c.y - a.y) * k; let dh = c.h - a.h; dh = Math.atan2(Math.sin(dh), Math.cos(dh)); h = a.h + dh * k; } }
       g.visible = r.near = Math.hypot(x - S.x, y - S.y) < 1500; if (!g.visible) continue; if ((r.look || r.mods) && !r.lookOk) { dressUp(r, now); g = r.car.grp; g.visible = true; }
       if (r.car.blink) { const on = (now / 1000 % .8) < .42; r.car.blink.forEach((b, i) => { b.visible = on && (r.sig === 2 || r.sig === (i % 2 ? 1 : -1)); }); }
       const z3 = R3 ? R3.follow(r, x, y, h) : null; g.position.set(x, H(x, y) + (z3 === null ? liftHere(x, y, h) : z3) + .1, y); g.quaternion.setFromEuler(eTmp.set(0, -h, 0, 'YZX')); rollWheels(r.car, c.v, dt, r.car.spec.r); }

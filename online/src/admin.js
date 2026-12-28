@@ -17,6 +17,8 @@ export const TRIPS = {
 export const STORES = { mcdKB: ["McDonald's Kuala Belait", 'kb'], mcdSeria: ["McDonald's Seria", 'seria'], mcdJer: ["McDonald's Jerudong Park", 'jerudong'], mcdGadong: ["McDonald's Gadong", 'bandar'], mcdAirport: ["McDonald's Airport Mall", 'bandar'], mcdLambak: ["McDonald's Lambak", 'bandar'], mcdTilong: ["McDonald's Sg. Tilong", 'bandar'] };
 // Cloudflare's free plan, each day from 8am Brunei time (00:00 UTC): requests to the server, requests to its rooms and lobby, and the time those are awake (GB-seconds at 128 MB)
 export const FREE = { req: 100000, dob: 100000, sec: 13000 / .128 };
+// Time counts only while an object works, not while it waits (Cloudflare's page on Durable Objects pricing). Its own example takes a hundredth of a second for one message, far more than ours need, so the estimate errs on the full side
+export const BUSY = .01;
 
 const DAY = 864e5, KEEP_DAYS = 90, KEEP_ERR = 30 * DAY, MAX_ERR = 200, TRIES = 8, TRY_MS = 15 * 60000;
 export const bruneiDay = t => new Date(t + 8 * 3600e3).toISOString().slice(0, 10);
@@ -57,10 +59,10 @@ export class AdminStore {
   sit(L) { const now = Date.now(), m = Math.floor(now / 60000); if (m !== this.sitM) { this.sitM = m; this.sitN = 0; } if (!Array.isArray(L)) return;
     for (const k of L) { if (++this.sitN > 1000) break; this.sql.exec('INSERT OR REPLACE INTO adm_sit VALUES (?, ?)', String(k).slice(0, 8), now); } this.sql.exec('DELETE FROM adm_sit WHERE t < ?', now - 600e3); }
   playing() { return rows(this.sql, 'SELECT COUNT(*) AS n FROM adm_sit WHERE t > ?', Date.now() - 370e3)[0].n; }
-  hello(b, asks, sits) { addUse(this.sql, { req: 1 + asks, dob: 1 }); this.sit(sits);
+  hello(b, asks, sits, lone = 0) { addUse(this.sql, { req: 1 + asks + lone, dob: 1 + lone, sec: (1 + lone) * BUSY }); this.sit(sits);
     if (!this.busy()) { this.add('opens'); if (b && b.first === 1) { this.add('players'); this.tidy(); } }
     return this.config(); }
-  poll(asks, sits) { addUse(this.sql, { req: 1 + asks, dob: 1 }); this.sit(sits); return this.config(); }
+  poll(asks, sits, lone = 0) { addUse(this.sql, { req: 1 + asks + lone, dob: 1 + lone, sec: (1 + lone) * BUSY }); this.sit(sits); return this.config(); }
   count(b, phone) { addUse(this.sql, { req: 1, dob: 1 });
     if (b && own(b, 'trip')) { if (this.busy()) return; const t = b.trip;
       const area = own(TRIPS, t) ? TRIPS[t][1][TRIPS[t][1].length - 1] : own(STORES, t) ? STORES[t][1] : t === 'free' && own(AREAS, b.area) ? b.area : null; if (!area) return;

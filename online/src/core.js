@@ -28,11 +28,25 @@ export function believable(prev, p, now) {
   if (d <= 85 * dt + 5) return true;
   return now - (prev.jump || 0) > 3000 ? 'jump' : false;
 }
-// the cars each player hears about: the 12 nearest within 2.5 km, worked out again every 2 s
+// the cars each player hears about: the 12 nearest within 2.5 km, worked out again every 2 s, and sooner for somebody new
 export function nearest(me, others) {
   return others.filter(o => o.id !== me.id && o.p && Math.hypot(o.p.x - me.p.x, o.p.y - me.p.y) < NEAR_M)
     .sort((a, b) => Math.hypot(a.p.x - me.p.x, a.p.y - me.p.y) - Math.hypot(b.p.x - me.p.x, b.p.y - me.p.y)).slice(0, SEND_MAX).map(o => o.id);
 }
+// how often a player's game needs to tell its place. i: at least every so many milliseconds. e: sooner when the car is more than so many metres from where the others work it out to be (0: no need).
+// A car is drawn within 1,500 m, so a car further off only has to be heard again before the two could meet, both at FAST, the most that believable() lets through.
+export const REST = 20500, SEEN_M = 1600, FAST = 85, OLD = { i: 100, e: 0 };
+const EVERY = [500, 1000, 2000, 4000, 7000, 10000, 14000, REST], CLOSE = [.15, .3, .6, 1.2, 2.4];
+const under = (L, v) => { let r = L[0]; for (const x of L) if (x <= v) r = x; return r; };
+// silent: a paused game, or a phone without a signal. Nobody sees its car, and it asks again with its next message
+const silent = (o, now) => now - o.p.t > Math.max(4000, (o.pc || OLD).i) + 3000;
+export function paceFor(me, o, now) { // what one other player, o, asks of me
+  if (!o.p || !me.p || silent(o, now)) return { i: REST, e: 0 };
+  const gap = Math.hypot(o.p.x - me.p.x, o.p.y - me.p.y) - FAST * (now - o.p.t + now - me.p.t) / 1000; // the nearest the two can be by now
+  if (gap > SEEN_M) return { i: under(EVERY, (gap - SEEN_M) / (2 * FAST) * 1000), e: 0 };
+  return !o.nw && gap < 400 ? OLD : { i: 1000, e: under(CLOSE, gap / 400) }; // a game from before this draws cars from many messages a second, so it still gets them
+}
+export const both = (a, b) => { const i = Math.min(a.i, b.i); return { i, e: i <= OLD.i ? 0 : a.e && b.e ? Math.min(a.e, b.e) : a.e || b.e }; };
 // private codes: AAAA-BBBBBBBBBBBB. The first part finds the account, the second is checked against a salted hash
 const ABC = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
 export function newCode(rand) { const b = rand(16); let s = ''; for (let i = 0; i < 16; i++) s += ABC[b[i] % 32]; return s.slice(0, 4) + '-' + s.slice(4); }
