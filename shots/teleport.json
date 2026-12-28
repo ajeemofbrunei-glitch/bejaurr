@@ -1,0 +1,461 @@
+{
+ "old owner": {
+  "seen": {
+   "qTele": {
+    "hidden": false,
+    "shown": true
+   },
+   "tBtn": {
+    "hidden": false,
+    "shown": true
+   },
+   "bTele": {
+    "hidden": false,
+    "shown": true
+   }
+  },
+  "row": [
+   [
+    "qTele",
+    22.6,
+    56
+   ],
+   [
+    "qFind",
+    22.6,
+    56
+   ],
+   [
+    "qWipe",
+    22.6,
+    56
+   ],
+   [
+    "qLights",
+    22.6,
+    56
+   ],
+   [
+    "qRadio",
+    22.6,
+    56
+   ],
+   [
+    "qNames",
+    22.6,
+    56
+   ],
+   [
+    "qCruise",
+    22.6,
+    56
+   ],
+   [
+    "bMenu",
+    22.6,
+    56
+   ],
+   [
+    "qFull",
+    22.6,
+    56
+   ],
+   [
+    "qHud",
+    22.6,
+    56
+   ]
+  ],
+  "asked": [
+   "hello",
+   "friends",
+   "count",
+   "rewards",
+   "save"
+  ],
+  "errors": []
+ },
+ "old other": {
+  "seen": {
+   "qTele": {
+    "hidden": true,
+    "shown": true
+   },
+   "tBtn": {
+    "hidden": true,
+    "shown": false
+   },
+   "bTele": {
+    "hidden": true,
+    "shown": false
+   }
+  },
+  "row": [
+   [
+    "qTele",
+    22.6,
+    56
+   ],
+   [
+    "qFind",
+    22.6,
+    56
+   ],
+   [
+    "qWipe",
+    22.6,
+    56
+   ],
+   [
+    "qLights",
+    22.6,
+    56
+   ],
+   [
+    "qRadio",
+    22.6,
+    56
+   ],
+   [
+    "qNames",
+    22.6,
+    56
+   ],
+   [
+    "qCruise",
+    22.6,
+    56
+   ],
+   [
+    "bMenu",
+    22.6,
+    56
+   ],
+   [
+    "qFull",
+    22.6,
+    56
+   ],
+   [
+    "qHud",
+    22.6,
+    56
+   ]
+  ],
+  "opens": false,
+  "asked": [
+   "hello",
+   "friends",
+   "count",
+   "save"
+  ],
+  "errors": []
+ },
+ "new owner": {
+  "seen": {
+   "qTele": {
+    "hidden": false,
+    "shown": true
+   },
+   "tBtn": {
+    "hidden": false,
+    "shown": true
+   },
+   "bTele": {
+    "hidden": false,
+    "shown": true
+   }
+  },
+  "row": [
+   [
+    "qTele",
+    22.6,
+    56
+   ],
+   [
+    "qFind",
+    22.6,
+    56
+   ],
+   [
+    "qWipe",
+    22.6,
+    56
+   ],
+   [
+    "qLights",
+    22.6,
+    56
+   ],
+   [
+    "qRadio",
+    22.6,
+    56
+   ],
+   [
+    "qNames",
+    22.6,
+    56
+   ],
+   [
+    "qCruise",
+    22.6,
+    56
+   ],
+   [
+    "bMenu",
+    22.6,
+    56
+   ],
+   [
+    "qFull",
+    22.6,
+    56
+   ],
+   [
+    "qHud",
+    22.6,
+    56
+   ]
+  ],
+  "press qTele": {
+   "opened": true
+  },
+  "failed": "page.evaluate: ReferenceError: S is not defined\n    at eval (eval at evaluate (:234:30), <anonymous>:1:19)\n    at UtilityScript.evaluate (<anonymous>:236:17)\n    at UtilityScript.<anonymous> (<anonymous>:1:44)",
+  "asked": [
+   "hello",
+   "friends",
+   "count",
+   "rewards",
+   "save"
+  ],
+  "errors": []
+ },
+ "new other": {
+  "seen": {
+   "qTele": {
+    "hidden": true,
+    "shown": false
+   },
+   "tBtn": {
+    "hidden": true,
+    "shown": false
+   },
+   "bTele": {
+    "hidden": true,
+    "shown": false
+   }
+  },
+  "row": [
+   [
+    "qTele",
+    0,
+    0
+   ],
+   [
+    "qFind",
+    25.6,
+    56
+   ],
+   [
+    "qWipe",
+    25.6,
+    56
+   ],
+   [
+    "qLights",
+    25.6,
+    56
+   ],
+   [
+    "qRadio",
+    25.6,
+    56
+   ],
+   [
+    "qNames",
+    25.6,
+    56
+   ],
+   [
+    "qCruise",
+    25.6,
+    56
+   ],
+   [
+    "bMenu",
+    25.6,
+    56
+   ],
+   [
+    "qFull",
+    25.6,
+    56
+   ],
+   [
+    "qHud",
+    25.6,
+    56
+   ]
+  ],
+  "opens": false,
+  "asked": [
+   "hello",
+   "friends",
+   "count",
+   "save"
+  ],
+  "errors": []
+ },
+ "new samename": {
+  "seen": {
+   "qTele": {
+    "hidden": true,
+    "shown": false
+   },
+   "tBtn": {
+    "hidden": true,
+    "shown": false
+   },
+   "bTele": {
+    "hidden": true,
+    "shown": false
+   }
+  },
+  "row": [
+   [
+    "qTele",
+    0,
+    0
+   ],
+   [
+    "qFind",
+    25.6,
+    56
+   ],
+   [
+    "qWipe",
+    25.6,
+    56
+   ],
+   [
+    "qLights",
+    25.6,
+    56
+   ],
+   [
+    "qRadio",
+    25.6,
+    56
+   ],
+   [
+    "qNames",
+    25.6,
+    56
+   ],
+   [
+    "qCruise",
+    25.6,
+    56
+   ],
+   [
+    "bMenu",
+    25.6,
+    56
+   ],
+   [
+    "qFull",
+    25.6,
+    56
+   ],
+   [
+    "qHud",
+    25.6,
+    56
+   ]
+  ],
+  "opens": false,
+  "asked": [
+   "hello",
+   "friends",
+   "count",
+   "rewards",
+   "save"
+  ],
+  "errors": []
+ },
+ "new noname": {
+  "seen": {
+   "qTele": {
+    "hidden": true,
+    "shown": false
+   },
+   "tBtn": {
+    "hidden": true,
+    "shown": false
+   },
+   "bTele": {
+    "hidden": true,
+    "shown": false
+   }
+  },
+  "row": [
+   [
+    "qTele",
+    0,
+    0
+   ],
+   [
+    "qFind",
+    25.6,
+    56
+   ],
+   [
+    "qWipe",
+    25.6,
+    56
+   ],
+   [
+    "qLights",
+    25.6,
+    56
+   ],
+   [
+    "qRadio",
+    25.6,
+    56
+   ],
+   [
+    "qNames",
+    25.6,
+    56
+   ],
+   [
+    "qCruise",
+    25.6,
+    56
+   ],
+   [
+    "bMenu",
+    25.6,
+    56
+   ],
+   [
+    "qFull",
+    25.6,
+    56
+   ],
+   [
+    "qHud",
+    25.6,
+    56
+   ]
+  ],
+  "opens": false,
+  "asked": [
+   "hello",
+   "count"
+  ],
+  "errors": []
+ }
+}
