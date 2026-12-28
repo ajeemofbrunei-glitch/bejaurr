@@ -16,8 +16,8 @@ export const EVENT = { odds: 1 / 3, kinds: { box: 1, tyre: 1, hot: 1, engine: 2 
 export const KATOK = { pay: 5, day: 3 };
 // ---- the toll before the ASEAN Bridge, on the way to Miri: taken once for each time through
 export const TOLL = 3;
-// ---- Brunei's EES at Sungai Tujoh, taken on the way out for there and back (the real charge is $3 for a car each way)
-export const EES = 6;
+// ---- Brunei's EES at Sungai Tujoh, taken once, on the way out ($3, as for a real car one way; owner, 28 December 2026: "make it cheap")
+export const EES = 3;
 // what the owner's player is filled up to: more than all of PRICE together
 export const FULL = 10000;
 const TABLES = ['rwtoll', 'rwkjob', 'rwkday', 'rw', 'rwjob', 'rwday', 'rwhave', 'rwev', 'rwcall', 'rwhelp'];

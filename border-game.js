@@ -1,7 +1,7 @@
-// The way over the border at Sungai Tujoh, to Miri and home again: stop at the booth, hand over the travel book, get the stamp, wait for the barrier; and the toll before the ASEAN Bridge, which cars from outside pay: $3 of Bejaurr money (the server takes it, online/src/rewards.js). Brunei's post asks for the EES ($6) and the toll both ways ($6) before a player leaves, and turns back whoever has less, so that nobody is stuck in Miri. Whoever runs short over there still gets home.
+// The way over the border at Sungai Tujoh, to Miri and home again: stop at the booth, hand over the travel book, get the stamp, wait for the barrier; and the toll before the ASEAN Bridge, which cars from outside pay: $3 of Bejaurr money (the server takes it, online/src/rewards.js). Brunei's post asks for the EES ($3) and the toll both ways ($6) before a player leaves, and turns back whoever has less, so that nobody is stuck in Miri. Whoever runs short over there still gets home.
 // Two posts, each with its own stamp: Brunei's and Malaysia's. The car stops right beside the booth, on the driver's side, not in the middle of the road.
 // Nobody gets past without the stamp (owner, 28 December 2026): ZONE below is Brunei, the ground between the two posts, or Malaysia, and the car only goes over a line into the country (or out of it) its last stamp allows, wherever it tries: round the booths, over the grass, or the wrong way through the other direction's lanes. A fence shows the line.
-// Brunei's post also takes the EES charge before the passport: $6 of Bejaurr money, for there and back (the real one is $3 for a car each way, paid online, customs.gov.bn/faq_ees).
+// Brunei's post also takes the EES charge before the passport: $3 of Bejaurr money, once a trip (the real one is $3 for a car each way, paid online, customs.gov.bn/faq_ees).
 // Stops ('st') come from posts/icqs.js and posts/mytoll.js (tools/miri); Brunei's own post is in SGT below, on the booths of posts/tujoh.js. Only loaded with the Miri area. Nothing here is a real document.
 window.BejBorder = (() => {
   const KEY = 'bejaurr.border', TC = [-26286.6, 2233.6];
@@ -40,12 +40,12 @@ window.BejBorder = (() => {
 
   function ask(s) {
     if (!close(s)) { go('far'); show(s, title(s), 'You are too far from the window. Stop right beside the booth.', [['Move to the window', () => { if (D.traffic.some(c => { const a = along(s, c.x, c.y); return Math.abs(a - along(s, D.S.x, D.S.y)) < 6.5 && Math.abs(side(s, c.x, c.y) - beside(s)) < 2; })) { D.toast('Wait for the car at the window.'); return; } go('move'); ui.hidden = true; }]]); return; }
-    if (poor(s)) { go('poor'); show(s, title(s), `You need $${need()} Bejaurr money: $${ees()} for the EES and $${need() - ees()} for the toll, there and back. You have $${have()}. Tap Quests to earn some, then come again.`, [['Turn back', back]]); if (D.auto()) D.stop(); return; }
-    if (s.id === 'bo' && !s.ees) { go('ees'); show(s, 'EES · Exit and Entry System', `$${ees()} for your car, there and back. You have $${have()} Bejaurr money.`, [[`Pay $${ees()}`, () => payEes(s)], ['Turn back', back, 1]]); if (D.auto()) stepT = 2; return; }
+    if (poor(s)) { go('poor'); show(s, title(s), `You need $${need()} Bejaurr money: $${ees()} for the EES and $${need() - ees()} for the toll there and back. You have $${have()}. Tap Quests to earn some, then come again.`, [['Turn back', back]]); if (D.auto()) D.stop(); return; }
+    if (s.id === 'bo' && !s.ees) { go('ees'); show(s, 'EES · Exit and Entry System', `$${ees()} for your car. You have $${have()} Bejaurr money.`, [[`Pay $${ees()}`, () => payEes(s)], ['Turn back', back, 1]]); if (D.auto()) stepT = 2; return; }
     if (s.what === 'toll') { go('ask'); const m = purse(); show(s, title(s), m ? `Cars from outside pay $${m.toll}. You have $${m.money} Bejaurr money.` : 'You don\'t have enough Bejaurr money left for the toll. Drive through, so that you get home.', [[m ? `Pay $${m.toll}` : 'Drive through', () => pay(s)], ['Always pay without stopping', quickOn, 1]]); }
     else { go('ask'); show(s, title(s), `${hi()}. ${WRONG[s.id] ? 'This lane is for Malaysian cars. We will take you this time; follow the green signs next time. ' : ''}Your passport, please.`, [['Hand over passport', () => hand(s)]]); }
     if (D.auto()) stepT = 2; }
-  const ees = () => (D.money() || {}).ees || 6, need = () => ees() + ((D.money() || {}).toll || 3) * 2, have = () => { const m = D.money(); return m && m.named ? m.money : 0; }, poor = s => s.id === 'bo' && !s.ees && have() < need(), quick = s => B.quick && s.what === 'toll';
+  const ees = () => (D.money() || {}).ees || 3, need = () => ees() + ((D.money() || {}).toll || 3) * 2, have = () => { const m = D.money(); return m && m.named ? m.money : 0; }, poor = s => s.id === 'bo' && !s.ees && have() < need(), quick = s => B.quick && s.what === 'toll';
   const purse = () => { const m = D.money(); return m && m.named && m.money >= m.toll ? m : null; };
   // the toll: the barrier never waits for the network, and a trip through it is asked for once
   const charge = () => { const m = purse(); if (!m) return 0; m.payToll(); return m.toll; };
