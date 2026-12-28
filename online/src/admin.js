@@ -31,10 +31,10 @@ const own = (o, k) => typeof k === 'string' && Object.prototype.hasOwnProperty.c
 const line = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
 const rows = (sql, q, ...a) => [...sql.exec(q, ...a)];
 
-// "Galaxy phone, Android 15, Chrome 131": enough to find a fault, not enough to find a person
+// "Galaxy phone, Android 15, Chrome 131": enough to find a fault, not enough to find a person. Today's browsers on Android all say "Android 10; K", whatever the phone is, so then no number is shown
 export function phoneOf(ua) {
   ua = String(ua || ''); const v = re => (re.exec(ua) || [])[1] || '';
-  const os = /iPad/.test(ua) ? 'iPad, iOS ' + v(/OS (\d+)/) : /iPhone/.test(ua) ? 'iPhone, iOS ' + v(/OS (\d+)/) : /Android/.test(ua) ? (v(/Android [\d.]+; ([^;)]+?)(?: Build[^)]*)?\)/).replace(/^K$/, '') || 'Android') + ', Android ' + v(/Android (\d+)/) : /Windows/.test(ua) ? 'Windows computer' : /Macintosh/.test(ua) ? 'Mac or iPad' : /Linux|CrOS/.test(ua) ? 'Computer' : 'Unknown phone';
+  const os = /iPad/.test(ua) ? 'iPad, iOS ' + v(/OS (\d+)/) : /iPhone/.test(ua) ? 'iPhone, iOS ' + v(/OS (\d+)/) : /Android 10; K\)/.test(ua) ? 'Android phone' : /Android/.test(ua) ? (v(/Android [\d.]+; ([^;)]+?)(?: Build[^)]*)?\)/).replace(/^K$/, '') || 'Android') + ', Android ' + v(/Android (\d+)/) : /Windows/.test(ua) ? 'Windows computer' : /Macintosh/.test(ua) ? 'Mac or iPad' : /Linux|CrOS/.test(ua) ? 'Computer' : 'Unknown phone';
   const br = [[/SamsungBrowser\/(\d+)/, 'Samsung Internet'], [/EdgA?\/(\d+)/, 'Edge'], [/(?:OPR|OPX)\/(\d+)/, 'Opera'], [/(?:FxiOS|Firefox)\/(\d+)/, 'Firefox'], [/(?:CriOS|Chrome)\/(\d+)/, 'Chrome'], [/Version\/(\d+).*Safari/, 'Safari']].find(([re]) => re.test(ua));
   return line(os.trim() + (br ? ', ' + br[1] + ' ' + v(br[0]) : ''), 80);
 }
