@@ -66,7 +66,7 @@ def rects(g): # one box for a plain house; an L, T or U shape becomes up to five
     ca, sa = math.cos(a), math.sin(a); o = []
     for q in L: u, v = (q[0] + q[2]) / 2 - c.x, (q[1] + q[3]) / 2 - c.y; o.append([c.x + u * ca - v * sa, c.y + u * sa + v * ca, q[2] - q[0], q[3] - q[1], a])
     return o
-why = collections.Counter(); cells = collections.defaultdict(list); done = []; C = 512; far = 0
+why = collections.Counter(); cells = collections.defaultdict(list); done = []; put = []; C = 512; far = 0
 for i in sorted(range(len(G)), key=lambda i: ({'O': 0, 'G': 1, 'M': 2}[src(R[i])[0]], -G[i].area)): # a map drawn by hand first, then Google (its outlines sit closer to the roads' map here), then Microsoft
     r, g, h = R[i], G[i], H[i]; osm = src(r) == 'OpenStreetMap'; A0 = g.area; n = None
     if not osm and not h >= 2.5: n = 'nothing standing there in 2023'
@@ -74,6 +74,8 @@ for i in sorted(range(len(G)), key=lambda i: ({'O': 0, 'G': 1, 'M': 2}[src(R[i])
     elif r['class'] in ('carport', 'roof', 'shed') and A0 < 40: n = 'small shelter'
     elif any(q.intersects(g) and q.intersection(g).area > .15 * min(A0, q.area) for q in done): n = 'mapped twice'
     if not n:
+        o = [q for q in done if q.intersects(g)]
+        if o: g = g.difference(shapely.union_all(o).buffer(.5)); g = max(getattr(g, 'geoms', [g]), key=lambda q: q.area)
         o = [old[j] for j in OT.query(g, predicate='intersects')]
         if o and shapely.union_all(o).intersection(g).area > .12 * A0: n = 'already in the game'
         elif o: g = g.difference(shapely.union_all(o).buffer(.3))
@@ -87,12 +89,12 @@ for i in sorted(range(len(G)), key=lambda i: ({'O': 0, 'G': 1, 'M': 2}[src(R[i])
     for b in rects(g):
         p = box(*b)
         for _ in range(12):
-            if not any(roads[j].distance(p) < RW[j] - .2 for j in RT.query(p.buffer(16))): break
+            if not any(roads[j].distance(p) < RW[j] - .2 for j in RT.query(p.buffer(16))) and not any(q.intersection(p).area > 3 for q in put): break
             b = b[:2] + [b[2] * .93, b[3] * .93, b[4]]; p = box(*b)
         else: continue
         if min(b[2], b[3]) >= 2: L.append(b)
     if not L: why['on a road in the game'] += 1; continue
-    done.append(G[i]); why['kept, ' + src(r)] += 1; kind = 1 if A0 > 900 else 0; fl = int(r['num_floors'] or (1 if not h >= 5.6 else 2)); why[f'storeys {fl}'] += 1; r4, g4, b4 = (int(v) for v in np.clip(np.round(roof(utm[i]) / 17), 0, 15)); far += min(roads[j].distance(g) for j in RT.query(g.buffer(4000))) > 60
+    done.append(G[i]); put += [box(*b) for b in L]; why['kept, ' + src(r)] += 1; kind = 1 if A0 > 900 else 0; fl = int(r['num_floors'] or (1 if not h >= 5.6 else 2)); why[f'storeys {fl}'] += 1; r4, g4, b4 = (int(v) for v in np.clip(np.round(roof(utm[i]) / 17), 0, 15)); far += min(roads[j].distance(g) for j in RT.query(g.buffer(4000))) > 60
     for x, y, w, d, a in L:
         k = (math.floor(x / C), math.floor(y / C)); cells[k].append(struct.pack('<HHBBBBBB', int((x - k[0] * C) * 128) & 65535, int((y - k[1] * C) * 128) & 65535, max(8, min(255, round(w * 4))), max(8, min(255, round(d * 4))), round(a / math.pi * 256) & 255, fl | kind << 4, r4 << 4 | g4, b4 << 4 | i * 37 % 16))
 head = struct.pack('<4sHH', b'BJH1', len(cells), C); body = b''
