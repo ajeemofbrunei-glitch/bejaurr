@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [xbox, others, unknown, before, fold]
+        part: [xbox, drive, pause, quick, lost, others, unknown, before, fold, tilt]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
