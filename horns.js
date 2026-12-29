@@ -1,13 +1,13 @@
-// Horns (owner, 29 December 2026): "we need to add horn actually, find a clasic horn, a melody horn etc", and "If the melody horn that will be charge with bejaurr money".
+// Horns (owner, 29 December 2026): "we need to add horn actually, find a clasic horn, a melody horn etc", and "If the melody horn that will be charge with bejaurr money", then "Just make it cheap $5 -$40, open only for standard".
 // Every horn is made here from plain tones while it sounds: no recordings, nothing to download. The tunes are our own, except La Cucaracha, a traditional Mexican song (public domain).
 // index.html gives it the car and the sound (start(D)), sends the key, the button on the screen and the controller to press(), and passes on other players' horns to far().
-// A new horn: add it to LIST and to MAKE. One for game money also needs its price in PRICE, in rewards.js and online/src/rewards.js; the server only passes on horns it knows (HORNS in online/src/core.js).
+// A new horn: add it to LIST and to MAKE. Only the standard one is free, so it also needs its price in PRICE, in rewards.js and online/src/rewards.js; the server only passes on horns it knows (HORNS in online/src/core.js).
 // The names (id) go to other players, so they never change. online/test/horns.mjs checks that the lists agree.
 window.BejHorns = (() => {
-  // [id, name, what it is]. The ones for game money start with g and play a tune
+  // [id, name, what it is]. All but the first are for game money; those that start with g play a tune
   const LIST = [['std', 'Standard', 'The everyday two-tone horn'], ['classic', 'Classic', 'The old ah-oo-gah, from the 1920s'], ['cruiser', 'Cruiser', 'Deep and wide, like a big old American car'], ['bulb', 'Pon pon', 'A rubber bulb, squeezed twice'], ['kapcai', 'Kapcai', 'A small motorbike beep'], ['lorry', 'Lorry', 'Big air horns, low and loud'],
     ['gmelody', 'Melody', 'Five air trumpets, one short tune'], ['gtelolet', 'Telolet', 'A bus horn that runs up and down'], ['gcuca', 'La Cucaracha', 'The old Mexican song']];
-  const IDS = LIST.map(h => h[0]), paid = id => id[0] === 'g', nameOf = id => (LIST.find(h => h[0] === id) || LIST[0])[1];
+  const IDS = LIST.map(h => h[0]), paid = id => id !== 'std', tune = id => id[0] === 'g', nameOf = id => (LIST.find(h => h[0] === id) || LIST[0])[1];
 
   // ---------- the sounds ----------
   // a tone with its overtones shaped once for its pitch, f. peaks: [Hz, how wide (octaves), how strong]; fall: how fast the overtones fade
@@ -89,7 +89,7 @@ window.BejHorns = (() => {
     function bar(id) { const p = price(id), m = RW() ? RW().money : 0, more = p - m; const b = el('div', { className: 'hoBar' }, el('div', { className: 'r' }, el('span', {}, el('b', { textContent: nameOf(id) + ' · $' + p }), el('br'), RW() ? 'You have $' + m + (more > 0 ? ', you need $' + more + ' more' : '') : 'For Bejaurr money'), el('button', { type: 'button', textContent: 'Not now', onclick: () => { ask = ''; draw(); } }), more <= 0 && el('button', { type: 'button', className: 'gold', disabled: busy, textContent: busy ? 'One moment' : 'Buy', onclick: () => buy(id) })),
         el('small', { textContent: (more > 0 ? 'You earn Bejaurr money with truck deliveries: the truck button on the driving screen. ' : 'It works in every car. ') + 'Bejaurr money is earned by driving. It is not real money.' })); b.setAttribute('role', 'status'); return b; }
     function draw() { const on = now(), t = $('bHorn'); if (t) t.innerHTML = 'Horn: <b>' + nameOf(on) + '</b>'; for (const box of boxes) { let buyBar = null; const a = box.contains(document.activeElement) && document.activeElement.dataset.h, g = el('div', { className: 'hoG' }); box.textContent = '';
-        for (const [id, name, what] of LIST) { const b = el('button', { type: 'button', title: what, className: paid(id) ? '' : 'free', onclick: () => pick(id) }); b.innerHTML = paid(id) ? NOTE : ICON; b.append(name, el('span', { textContent: paid(id) ? has(id) ? 'Yours' : '$' + price(id) : 'Free' })); b.dataset.h = id; b.setAttribute('aria-pressed', String(id === (ask || on))); g.append(b); }
+        for (const [id, name, what] of LIST.slice().sort((a, b) => (paid(a[0]) ? PRICE[a[0]] : 0) - (paid(b[0]) ? PRICE[b[0]] : 0))) { const b = el('button', { type: 'button', title: what, className: paid(id) ? '' : 'free', onclick: () => pick(id) }); b.innerHTML = tune(id) ? NOTE : ICON; b.append(name, el('span', { textContent: paid(id) ? has(id) ? 'Yours' : '$' + price(id) : 'Free' })); b.dataset.h = id; b.setAttribute('aria-pressed', String(id === (ask || on))); g.append(b); }
         const sw = el('input', { type: 'checkbox', checked: O.far !== false }); sw.onchange = () => { O.far = sw.checked; keep(); if (!sw.checked) for (const k of [...F.keys()]) farOff(k, true); draw(); }; box.append(g, ask ? buyBar = bar(ask) : el('p', { textContent: (LIST.find(h => h[0] === on) || LIST[0])[2] + '. Tap a horn to hear it, free. Other players near you hear the one you pick.' }), el('label', { className: 'hoF' }, sw, 'Hear other players\' horns')); if (a) { const b = box.querySelector('[data-h="' + a + '"]'); if (b) b.focus({ preventScroll: true }); }
         // the price and Buy come into view inside their own list
         if (buyBar && buyBar.offsetHeight) for (let n = box.parentElement; n && n !== document.body; n = n.parentElement) if (n.scrollHeight > n.clientHeight + 2 && /auto|scroll/.test(getComputedStyle(n).overflowY)) { const d = buyBar.getBoundingClientRect().bottom + 10 - n.getBoundingClientRect().bottom; if (d > 0) n.scrollTop += d; break; } } }
@@ -101,8 +101,8 @@ window.BejHorns = (() => {
     // ---- the button on the screen and the key
     const hb = $('hornB'); if (hb) { hb.hidden = false; const up = e => { e.preventDefault(); press('touch', false); }; hb.addEventListener('pointerdown', e => { e.preventDefault(); try { hb.setPointerCapture(e.pointerId); } catch (_) {} press('touch', true); }); for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) hb.addEventListener(n, up); hb.addEventListener('contextmenu', e => e.preventDefault()); }
     addEventListener('keydown', e => { if (e.code === 'KeyJ' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && !(e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName))) press('key', true); }); addEventListener('keyup', e => { if (e.code === 'KeyJ') press('key', false); }); addEventListener('blur', () => { press('key', false); press('touch', false); });
-    return { press, quiet, far, farOff, tick, open, get id() { return now(); }, get wire() { const id = now(); return paid(id) ? id : ''; }, dbg: () => ({ id: now(), held: [...held], my: my && my.id, far: [...F].map(([k, f]) => [k, f.id, +f.g.gain.value.toFixed(3), f.pan ? +f.pan.pan.value.toFixed(2) : 0]) }) };
+    return { press, quiet, far, farOff, tick, open, get id() { return now(); }, get owned() { return IDS.filter(id => paid(id) && has(id)).join('.'); }, dbg: () => ({ id: now(), held: [...held], my: my && my.id, far: [...F].map(([k, f]) => [k, f.id, +f.g.gain.value.toFixed(3), f.pan ? +f.pan.pan.value.toFixed(2) : 0]) }) };
   }
-  const PRICE = { gmelody: 150, gtelolet: 200, gcuca: 200 }; // to show before rewards.js has loaded
+  const PRICE = { kapcai: 5, bulb: 10, classic: 15, cruiser: 20, lorry: 25, gmelody: 30, gtelolet: 35, gcuca: 40 }; // to show before rewards.js has loaded
   return { LIST, IDS, PRICE, paid, sound, start };
 })();
