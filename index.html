@@ -705,7 +705,7 @@ window.BEJ_FILES = /*files*/
 "camps-bld.js":"93312d7c77f1",
 "camps-data.js":"0b6edba10571",
 "camps.js":"872d304db90d",
-"civic-game.js":"ddb2291eecb8",
+"civic-game.js":"d4bfc2238c9e",
 "cockpit.js":"e1c58188c4f6",
 "data-beach-topology.js":"53384e803ba7",
 "data-beaches.js":"09a332a3d0ed",
@@ -721,7 +721,7 @@ window.BEJ_FILES = /*files*/
 "data-bsb-ground.js":"1cd523f9784c",
 "data-bsb-heights.js":"54d397a7f351",
 "data-bsb-topology.js":"a1cbc1ddc599",
-"data-civic.js":"bc5b87960128",
+"data-civic.js":"37e05f03a760",
 "data-depot-topology.js":"68f105beaff5",
 "data-forest.js":"8080b77c527d",
 "data-grades.js":"06b7e96b62db",
@@ -1273,7 +1273,7 @@ const cutNear = (w, x, y) => { if (w.r3) return R3.raised(w, x, y); if (!w.cut) 
 // a lifted or cut part of a road doesn't count as 'on the road' for the rails, barrier and paint of the road it crosses
 const ghost = (sg, x, y) => (sg.wid.lift && Math.abs(liftOf(sg.wid, x, y)) > 1.5) || (sg.wid.cut && cutNear(sg.wid, x, y));
 // how high is the deck under a car at (x, y) heading h? (0 off any deck)
-const liftHere = (x, y, h) => { if (R3) { const z = R3.level(x, y, S); if (z !== null) return z; } return oldLift(x, y, h) || 0; };
+const liftHere = (x, y, h) => { const cl = CIVIC && CIVIC.lift(x, y); if (cl) return cl; if (R3) { const z = R3.level(x, y, S); if (z !== null) return z; } return oldLift(x, y, h) || 0; };
 const oldLift = (x, y, h) => { if (!OVER.length) return 0; const ch = Math.cos(h), sh = Math.sin(h); for (const sg of segs.near(x, y, 0)) { if (!sg.wid.lift) continue; const q = segDist(sg, x, y); if (q.d > sg.w / 2 + 1.5) continue; const sl = Math.hypot(sg.bx - sg.ax, sg.by - sg.ay) || 1; if (Math.abs(((sg.bx - sg.ax) * ch + (sg.by - sg.ay) * sh) / sl) < .7) continue; return liftOf(sg.wid, x, y); } return 0; };
 if (R3) R3.lift0 = (x, y, h) => [...segs.near(x, y, 0)].some(sg => !sg.wid.r3 && segDist(sg, x, y).d < sg.w / 2 + 1.5) ? oldLift(x, y, h) : null; // on one of the game's own roads: how high it is there
 // the deck under a point, whichever way the car faces: its height above the ground, and its centre line
@@ -3273,10 +3273,10 @@ function updatePeds(dt) { const M = PEDS.mesh; if (!M) return; pedT += dt; const
       const nx2 = s2.ax + u2x * L2 * p.t - u2y * off * p.side, ny2 = s2.ay + u2y * L2 * p.t + u2x * off * p.side;
       if (nearBuilding(nx2, ny2, .5)) p.dir = -p.dir; else { p.x = nx2; p.y = ny2; }
       p.h = Math.atan2(u2y * p.dir, u2x * p.dir); }
-    if (PEDS.imp) { const st = p.set; if (!vis || p.down > 0) pm4.makeScale(0, 0, 0); else { const sc = p.hgt * st.sc; pq.identity(); pv3.set(p.x, H(p.x, p.y), p.y); pm4.compose(pv3, pq, ps3.set(sc, sc, sc)); ps3.set(1, 1, 1); }
+    if (PEDS.imp) { const st = p.set; if (!vis || p.down > 0) pm4.makeScale(0, 0, 0); else { const sc = p.hgt * st.sc; pq.identity(); pv3.set(p.x, H(p.x, p.y) + (CIVIC ? CIVIC.lift(p.x, p.y) : 0), p.y); pm4.compose(pv3, pq, ps3.set(sc, sc, sc)); ps3.set(1, 1, 1); }
       st.im.setMatrixAt(p.slot, pm4); st.yaw.array[p.slot] = Math.PI / 2 - p.h; st.step.array[p.slot] = p.wd / 1.35 * 8; continue; }
     if (!vis) { pm4.makeScale(0, 0, 0); for (const m of [M.torso, M.head]) m.setMatrixAt(p.i, pm4); for (const m of [M.arms, M.legs]) { m.setMatrixAt(2 * p.i, pm4); m.setMatrixAt(2 * p.i + 1, pm4); } continue; }
-    const gy = H(p.x, p.y) + .02, sw = Math.sin(p.ph), bob = Math.abs(Math.cos(p.ph)) * .03, lie = p.down > 0 ? Math.PI / 2 * Math.min(1, (3 - p.down) * 3) : 0;
+    const gy = H(p.x, p.y) + (CIVIC ? CIVIC.lift(p.x, p.y) : 0) + .02, sw = Math.sin(p.ph), bob = Math.abs(Math.cos(p.ph)) * .03, lie = p.down > 0 ? Math.PI / 2 * Math.min(1, (3 - p.down) * 3) : 0;
     pe.set(lie, -p.h + Math.PI / 2, 0, 'YXZ'); pq.setFromEuler(pe); pv3.set(p.x, gy + bob, p.y); pm4.compose(pv3, pq, ps3); M.torso.setMatrixAt(p.i, pm4); M.head.setMatrixAt(p.i, pm4);
     const base = pm4.clone();
     for (const [k, sx, sy, amp, m] of [[0, -.09, .84, .5, M.legs], [1, .09, .84, -.5, M.legs], [0, -.28, 1.44, -.45, M.arms], [1, .28, 1.44, .45, M.arms]]) {
@@ -3701,6 +3701,7 @@ const NEWS = [
   { v: '2026-12-29a', date: '29 Dec 2026', title: 'Kampong Bebuloh comes to life', items: [
     'About 170 more real houses, the primary school in its own shape and the timber Rumah Kegiatan with its porch and gate.',
     'Padi fields along Jalan Bebuloh Kiri, green, golden and ploughed brown, with the farm tracks between them.',
+    'Drive up to the Rumah Kegiatan from its parking lot: the gate opens by itself and you can stop under the porch.',
     'The village homestay with its lookout tower. Its place is from the map; colours and details of the buildings are our best guess.'] },
   { v: '2026-12-28p', date: '28 Dec 2026, evening', title: 'Road signs that tell the right way', items: [
     'Every signboard names the places its road really goes to, with the true distance. Miri has its own blue boards.',
@@ -5680,7 +5681,7 @@ function frameDraw(now) {
     else if (H1 && (!none || inGarage)) { LATE.hold = false; S.paused = LATE.was; $('glost').classList.remove('show'); bldT = 0; } }
   if (live) { road = physics(dt); updateTrial(dt); if (QUEST) QUEST.tick(dt); else if (questKept) { questKept = false; questLoad(); } }
   if (R3) R3.track(S);
-  bumpT = Math.max(0, bumpT - dt); hitT = Math.max(0, hitT - dt); updAccident(dt, t); if (CAMPS) CAMPS.tick(dt, S.x, S.y, S.v, traffic, window.__mp && window.__mp.R); windU.value = t; waterTick(t, S.x, S.y); if (hillsMesh) { hillsMesh.position.set(S.x, 0, S.y); const sl = (coastY(S.x + 1500) - coastY(S.x - 1500)) / 3000; hillsMesh.rotation.y = Math.atan2(-sl, 1); } groundFollow(S.x, S.y); bldT -= dt; if (bldT <= 0) { bldT = .5; chunkVis(); if (HOUSES) HOUSES.follow(S.x, S.y); if (STATIONS) STATIONS.follow(S.x, S.y); if (MINI) MINI.follow(S.x, S.y); if (CIVIC) CIVIC.follow(S.x, S.y); for (const ch of bldChunks) { const v = Math.hypot(ch.x - S.x, ch.y - S.y) < (ch.r || 3800); for (const im of ch.ims) inScene(im, v); } } { const tw = curWx > 1 ? 1 : 0; if (t < 2) roadU.uWet.value = tw; roadU.uWet.value += (tw - roadU.uWet.value) * Math.min(1, dt / (tw ? 25 : 150)); roadMat.envMapIntensity = .7 + roadU.uWet.value * 1.1; }
+  bumpT = Math.max(0, bumpT - dt); hitT = Math.max(0, hitT - dt); updAccident(dt, t); if (CAMPS) CAMPS.tick(dt, S.x, S.y, S.v, traffic, window.__mp && window.__mp.R); if (CIVIC) CIVIC.tick(dt, S.x, S.y, window.__mp && window.__mp.R); windU.value = t; waterTick(t, S.x, S.y); if (hillsMesh) { hillsMesh.position.set(S.x, 0, S.y); const sl = (coastY(S.x + 1500) - coastY(S.x - 1500)) / 3000; hillsMesh.rotation.y = Math.atan2(-sl, 1); } groundFollow(S.x, S.y); bldT -= dt; if (bldT <= 0) { bldT = .5; chunkVis(); if (HOUSES) HOUSES.follow(S.x, S.y); if (STATIONS) STATIONS.follow(S.x, S.y); if (MINI) MINI.follow(S.x, S.y); if (CIVIC) CIVIC.follow(S.x, S.y); for (const ch of bldChunks) { const v = Math.hypot(ch.x - S.x, ch.y - S.y) < (ch.r || 3800); for (const im of ch.ims) inScene(im, v); } } { const tw = curWx > 1 ? 1 : 0; if (t < 2) roadU.uWet.value = tw; roadU.uWet.value += (tw - roadU.uWet.value) * Math.min(1, dt / (tw ? 25 : 150)); roadMat.envMapIntensity = .7 + roadU.uWet.value * 1.1; }
   MP.update(dt);
   if (!S.paused) { updateTraffic(running ? dt : dt * .6); if (R3) R3.mind(traffic); updatePeds(running ? dt : dt * .6); updateSignals(dt); updateBoards(dt); if (SGN) SGN.tick(dt, camera.position.x, camera.position.z); if (BORDER && live) BORDER.tick(dt); if (LIMIT) LIMIT.tick(S.x, S.y, now / 1000); if (!miriTold && live) miriOffer(); }
   const c = CARS[S.car];
