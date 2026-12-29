@@ -1,0 +1,29 @@
+name: Friends list in headless Chrome
+on:
+  push:
+    branches: [friends-online-test]
+    paths-ignore: ['shots/**']
+permissions:
+  contents: write
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [new, old, oldgame, oldserver]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { ref: main, path: old }
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm i --no-save playwright@1.49.1 && npx playwright install --with-deps chromium
+      - run: (python3 -m http.server 8000 >/dev/null 2>&1 &) && (cd old && python3 -m http.server 8001 >/dev/null 2>&1 &) && sleep 2 && PART=${{ matrix.part }} node online/test/friends-browser.mjs
+      - name: Keep the results on the test branch
+        if: always()
+        run: |
+          rm -rf old; git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add shots && git commit -m "Friends list test results" && for i in 1 2 3 4 5 6; do git pull -q --rebase -X theirs && git push && break; sleep $((RANDOM % 6 + 2)); done || true
