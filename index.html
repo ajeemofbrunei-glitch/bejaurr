@@ -713,8 +713,8 @@ window.BEJ_FILES = /*files*/
 "bebuloh.js":"a6c60630e221",
 "border-game.js":"c44a28123adc",
 "camps-bld.js":"93312d7c77f1",
-"camps-data.js":"0b6edba10571",
-"camps.js":"872d304db90d",
+"camps-data.js":"be6e81af611b",
+"camps.js":"9df8368b0157",
 "civic-game.js":"958e653c9711",
 "cockpit.js":"e1c58188c4f6",
 "data-beach-topology.js":"53384e803ba7",
@@ -1356,7 +1356,7 @@ const nearBuilding = (x, y, pad) => { for (const b of bgrid.near(x, y)) if (inBo
 // the lakes and rivers' shapes sorted into 1 km squares, so that a test looks only at those near by
 const waterAt = new Map(); for (const P of waterPolys) for (let i = Math.floor(P.bb[0] / 1000); i <= Math.floor(P.bb[2] / 1000); i++) for (let j = Math.floor(P.bb[1] / 1000); j <= Math.floor(P.bb[3] / 1000); j++) { const k = i * 100003 + j, a = waterAt.get(k); a ? a.push(P) : waterAt.set(k, [P]); }
 const onWater = (x, y) => { if (y < coastY(x) + 8) return true; const near = waterAt.get(Math.floor(x / 1000) * 100003 + Math.floor(y / 1000)); if (near) for (const P of near) if (x >= P.bb[0] && x <= P.bb[2] && y >= P.bb[1] && y <= P.bb[3] && inPoly(x, y, P)) return true; const r = nearest(wsegs, x, y); return !!(r && r.d < 12); };
-const clearSpot = (x, y, road, bpad) => { if (onWater(x, y) || (VILL && VILL.keep(x, y, road)) || (LABU && LABU.keep(x, y)) || (NEARB && NEARB.centre && NEARB.centre.keep(x, y)) || (STAD && STAD.keep(x, y)) || (ISTA && ISTA.keep(x, y)) || (ICON && ICON.keep(x, y)) || (MINI && MINI.keep(x, y)) || (NEARB && (NEARB.paved(x, y) || NEARB.park && NEARB.park.keep(x, y)))) return false; const r = nearest(segs, x, y); if (r && r.d < r.s.w / 2 + road && !(r.s.wid.r3 && r.s.wid.r3.mined && ![...segs.near(x, y, 1)].some(s => !(s.wid.r3 && s.wid.r3.mined) && segDist(s, x, y).d < s.w / 2 + road))) /* over a tunnel through a hill the trees and the grass go on */ return false; return !nearBuilding(x, y, bpad); };
+const clearSpot = (x, y, road, bpad) => { if (onWater(x, y) || (CAMPS && CAMPS.keep(x, y)) || (VILL && VILL.keep(x, y, road)) || (LABU && LABU.keep(x, y)) || (NEARB && NEARB.centre && NEARB.centre.keep(x, y)) || (STAD && STAD.keep(x, y)) || (ISTA && ISTA.keep(x, y)) || (ICON && ICON.keep(x, y)) || (MINI && MINI.keep(x, y)) || (NEARB && (NEARB.paved(x, y) || NEARB.park && NEARB.park.keep(x, y)))) return false; const r = nearest(segs, x, y); if (r && r.d < r.s.w / 2 + road && !(r.s.wid.r3 && r.s.wid.r3.mined && ![...segs.near(x, y, 1)].some(s => !(s.wid.r3 && s.wid.r3.mined) && segDist(s, x, y).d < s.w / 2 + road))) /* over a tunnel through a hill the trees and the grass go on */ return false; return !nearBuilding(x, y, bpad); };
 if (DEPOT) for (const b of DEPOT.boxes()) { const r = Math.hypot(b.hw, b.hd); boxes.push(b); bgrid.add(b, b.x - r, b.y - r, b.x + r, b.y + r); } // the things in Bandtree's yard stop the car
 if (LABU) for (const b of LABU.boxes()) { const r = Math.hypot(b.hw, b.hd); boxes.push(b); bgrid.add(b, b.x - r, b.y - r, b.x + r, b.y + r); } // its wall stops the car
 if (STAD) for (const b of STAD.boxes()) { const r = Math.hypot(b.hw, b.hd); boxes.push(b); bgrid.add(b, b.x - r, b.y - r, b.x + r, b.y + r); } // the stands, the stairs and the light towers stop the car
