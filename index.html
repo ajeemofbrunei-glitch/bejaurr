@@ -855,6 +855,7 @@ window.BEJ_FILES = /*files*/
 "road-engine.js":"75bad450153d",
 "roads3-game.js":"96a0f3275f33",
 "signs-game.js":"6ed17f50317a",
+"smooth.js":"27c0c96451c9",
 "stations-game.js":"12b2a9f4548e",
 "styles.js":"530ec97ce373",
 "tamu.js":"47e10fb01a79",
@@ -941,11 +942,12 @@ window.BEJ_ADM = (() => {
 <script src="data-roofs.js?h=d1001838d727"></script>
 <script src="data-poi.js?h=a05acd06c817"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="smooth.js?h=27c0c96451c9"></script>
 <script>
 addEventListener('error', e => { document.documentElement.dataset.err = (e.message || 'error') + ' @' + (e.lineno || 0); });
 addEventListener('unhandledrejection', e => { document.documentElement.dataset.err = 'promise: ' + ((e.reason && (e.reason.stack || e.reason.message)) || e.reason); });
 (async () => {
-const $ = id => document.getElementById(id);
+const $ = id => document.getElementById(id), SMOOTH = window.BEJ_SMOOTH && window.BEJ_SMOOTH.on ? window.BEJ_SMOOTH : null; // smooth.js: less work in every picture. ?smooth=off plays without all of it
 // a file of the game's own. One lost file used to take a whole layer away (all the real buildings, or the truck deliveries): on a weak signal it is asked for again, twice
 const loadJs = async u => { for (let n = 0; ; n++) try { return await new Promise((ok, no) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = () => { s.remove(); no(new Error(u + ' did not load')); }; document.head.appendChild(s); }); } catch (e) { if (n >= 2) throw e; await new Promise(r => setTimeout(r, 400 * 3 ** n)); } };
 if (!window.THREE || !window.SERIA_WAYS) { $('load').textContent = 'Could not load the 3D engine. Check your connection and reload.'; throw new Error('missing'); }
@@ -1749,12 +1751,12 @@ const usesUV = m => Array.isArray(m) ? m.some(usesUV) : !!(m.map || m.normalMap 
 const cutUp = (skip, early, only) => { // only: just these, whatever their size (roads made while driving)
   const CS = 1000;
   const cell = (x, z) => (Math.floor(x / CS) + 1000) * 10000 + Math.floor(z / CS) + 1000, cc = k => { const j = k % 10000; return [((k - j) / 10000 - 1000 + .5) * CS, (j - 1000 + .5) * CS]; };
-  const keep = (src, m, x, y, make) => { m.castShadow = src.castShadow; m.receiveShadow = src.receiveShadow; m.renderOrder = src.renderOrder; if (src.customDepthMaterial) m.customDepthMaterial = src.customDepthMaterial; m.frustumCulled = src.isInstancedMesh ? false : true; m.matrixAutoUpdate = src.matrixAutoUpdate; m.position.copy(src.position); m.quaternion.copy(src.quaternion); m.scale.copy(src.scale); m.visible = false; worldChunks.push({ x, y, m, src, make }); }; // chunkVis puts it in the scene while the car is near
+  const keep = (src, m, x, y, make) => { m.castShadow = src.castShadow; m.receiveShadow = src.receiveShadow; m.renderOrder = src.renderOrder; if (src.customDepthMaterial) m.customDepthMaterial = src.customDepthMaterial; m.frustumCulled = src.isInstancedMesh ? false : true; m.matrixAutoUpdate = src.matrixAutoUpdate; m.position.copy(src.position); m.quaternion.copy(src.quaternion); m.scale.copy(src.scale); m.visible = false; worldChunks.push({ x, y, m, src, make, reach: src.reach || src.material.userData && src.material.userData.reach }); }; // chunkVis puts it in the scene while the car is near
   for (const o of only || scene.children.slice()) {
     if (skip.has(o) || !o.geometry || (early && o.isInstancedMesh)) continue;
     if (o.isInstancedMesh && o.count >= 24) {
       const groups = new Map(), arr = o.instanceMatrix.array; for (let i = 0; i < o.count; i++) { const k = cell(arr[i * 16 + 12], arr[i * 16 + 14]); let g = groups.get(k); if (!g) groups.set(k, g = []); g.push(i); }
-      if (groups.size < 2) continue;
+      if (groups.size < 2) continue; if (SMOOTH && MOBILE && o.reach === undefined) o.reach = SMOOTH.reach(o);
       const inst = Object.entries(o.geometry.attributes).filter(([, a]) => a.isInstancedBufferAttribute);
       for (const [k, ids] of groups) { let geo = o.geometry; if (inst.length) { geo = new THREE.BufferGeometry(); for (const [n, a] of Object.entries(o.geometry.attributes)) if (!a.isInstancedBufferAttribute) geo.setAttribute(n, a); geo.setIndex(o.geometry.index); for (const [n, a] of inst) { const it = a.itemSize, d = new Float32Array(ids.length * it); ids.forEach((id, j) => { for (let c = 0; c < it; c++) d[j * it + c] = a.array[id * it + c]; }); geo.setAttribute(n, new THREE.InstancedBufferAttribute(d, it)); } }
         const m = new THREE.InstancedMesh(geo, o.material, ids.length); const A = m.instanceMatrix.array; for (let j = 0; j < ids.length; j++) { const o = ids[j] * 16, p = j * 16; for (let c = 0; c < 16; c++) A[p + c] = arr[o + c]; } const [x, y] = cc(k); keep(o, m, x, y); }
@@ -1790,7 +1792,7 @@ const NOSKIP = new Set();
 // what was made while driving and now lies far behind is let go; it is made again if the car comes back
 const lateDrop = (x, y) => { const gone = LATE.cells.filter(c => c.done && c.made && LATE.far(c, x, y) > 16000); if (!gone.length) return; let k = 0; for (const q of worldChunks) if (q.late && gone.includes(q.late)) { if (q.m.parent) q.m.parent.remove(q.m); if (q.m.geometry !== NOGEO) q.m.geometry.dispose(); } else worldChunks[k++] = q; worldChunks.length = k; for (const c of gone) c.done = c.made = false; };
 const townAt = (x, y) => { let n = 0; for (const b of bgrid.near(x, y, 1)) if (b.nb !== 'house' && Math.abs(b.x - x) < 70 && Math.abs(b.y - y) < 70 && Math.hypot(b.x - x, b.y - y) < 70 && ++n >= 3) return true; return false; };
-await (async () => { const P = [], I = [], kerbMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .9 });
+await (async () => { const P = [], I = [], kerbMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .9 }); if (SMOOTH && MOBILE) kerbMat.userData.reach = 1700;
   kerbMat.onBeforeCompile = sh => { sh.vertexShader = 'varying vec3 vKW;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vKW = (modelMatrix * vec4(transformed, 1.)).xyz;'); sh.fragmentShader = 'varying vec3 vKW;\n' + sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n  float kc = mod(floor(vKW.x * .9) + floor(vKW.z * .9), 2.);\n  diffuseColor.rgb *= mix(vec3(.82, .82, .8), vec3(.05, .055, .06), kc);'); };
   await inParts([[P, I, kerbMat]], w => { if (!isTrunk(w) && w.t !== 'R') { const pts = densify(w.p, 6); let run = []; const flush = () => { if (run.length > 1) edges(run, w.rw || RW[w.t], -.3, .45, (x, z) => H(x, z) + RY[w.t] - .02 + (w.lift ? liftOf(w, x, z) : 0), P, I); run = []; }; for (let i = 0; i < pts.length; i++) { if (townAt(pts[i][0], pts[i][1]) && !(w.r3 && R3.raised(w, pts[i][0], pts[i][1]))) run.push(pts[i]); else { if (run.length) run.push(pts[i]); flush(); } } flush(); } }); })();
 // concrete power poles with overhead wires along town streets in Kuala Belait and Tutong (street photos show them there, not in Seria)
@@ -1827,11 +1829,12 @@ await step(41);
 const wearTex = (() => { const t = noiseTex(16, 3); return t; })();
 const markMat = new THREE.MeshStandardMaterial({ color: L(0xe8e5da), roughness: .6, envMapIntensity: .5, alphaMap: wearTex, alphaTest: .36 });
 const yellowMat = new THREE.MeshStandardMaterial({ color: L(0xe3b81a), roughness: .6, envMapIntensity: .5, alphaMap: wearTex, alphaTest: .36 });
+if (SMOOTH && MOBILE) for (const m of [markMat, yellowMat]) m.userData.reach = 1700; // a painted line is an eighth of a dot wide on a phone at that distance
 await (async () => {
   const W0 = { P: [], I: [] }, WC = { P: [], I: [] }, Y = { P: [], I: [] }; let curW = null, inTap = false; // WC: fresh, unworn paint on the new bridge
   const dashes = (o, pts, off, wid, y, dash, gap) => { let carry = 0; for (let i = 1; i < pts.length; i++) { const [ax, ay] = pts[i - 1], [bx, by] = pts[i]; const len = Math.hypot(bx - ax, by - ay); if (len < .01) continue; const ux = (bx - ax) / len, uy = (by - ay) / len, nx = -uy, ny = ux; let s = carry; if (curW.r3 && ax < -26600 && bx < -26600) { const X = q => R3.clash(ax + ux * q + nx * off, ay + uy * q + ny * off, curW, inTap ? 99 : off, segs) || !inTap && Math.abs(off) > curW.rw / 2 - 1 && R3.wide(ax + ux * q + nx * (off + Math.sign(off) * 1.2), ay + uy * q + ny * (off + Math.sign(off) * 1.2)), rib = (a, b) => ribbon([[ax + ux * a + nx * off, ay + uy * a + ny * off], [ax + ux * b + nx * off, ay + uy * b + ny * off]], wid, y, o.P, o.I); while (s < len) { const e = Math.min(len, s + dash); if (e > s) { const c = [X(s + .01), X((s + e) / 2), X(e - .01)]; if (!c[0] && !c[1] && !c[2]) rib(s, e); else if (!(c[0] && c[1] && c[2])) { const n = Math.max(1, Math.round((e - s) / .75)), st = (e - s) / n; let from = -1; for (let k = 0; k <= n; k++) { const ok = k < n && !X(s + (k + .5) * st); if (ok && from < 0) from = s + k * st; if (!ok && from >= 0) { rib(from, s + k * st); from = -1; } } } } s += dash + gap; } carry = gap === 0 ? 0 : s - len; continue; } while (s < len) { const e = Math.min(len, s + dash); if (e > s && !(curW.r3 ? R3.over(ax + ux * (s + e) / 2 + nx * off, ay + uy * (s + e) / 2 + ny * off, curW, segs, segDist, curW.slip ? .6 : -.3) : curW.ramp ? onRoadAny(ax + ux * (s + e) / 2 + nx * off, ay + uy * (s + e) / 2 + ny * off, curW, .6) : onOtherRoad(ax + ux * (s + e) / 2 + nx * off, ay + uy * (s + e) / 2 + ny * off, curW, -.3))) { let e2 = e; if (gap === 0 && !curW.ramp && off !== 0) { const sd = Math.sign(off), mx = ax + ux * (s + e) / 2 + nx * (off + sd * 1.8), my = ay + uy * (s + e) / 2 + ny * (off + sd * 1.8); for (const sg of segs.near(mx, my, 0)) if (sg.wid.ramp && sg.wid !== curW && segDist(sg, mx, my).d < sg.w / 2 + .3) { e2 = s + Math.min(3, e - s); break; } } /* where a slip road joins alongside, its edge line is broken so cars can cross it */ ribbon([[ax + ux * s + nx * off, ay + uy * s + ny * off], [ax + ux * e2 + nx * off, ay + uy * e2 + ny * off]], wid, y, o.P, o.I); } s += dash + gap; } carry = gap === 0 ? 0 : s - len; } };
   if (R3 && R3.tap) { inTap = true; for (const q of R3.tap) { curW = q.w; dashes(W0, q.p, 0, .15, (x, z) => H(x, z) + RY[q.w.t] + .04, 6, 0); } inTap = false; }
-  const freshM = new THREE.MeshStandardMaterial({ color: L(0xeeece4), roughness: .55, envMapIntensity: .5 });
+  const freshM = new THREE.MeshStandardMaterial({ color: L(0xeeece4), roughness: .55, envMapIntensity: .5 }); freshM.userData.reach = markMat.userData.reach;
   await inParts([[W0.P, W0.I, markMat, 2.2], [WC.P, WC.I, freshM, 2.2], [Y.P, Y.I, yellowMat, 2.2]], w => {
     curW = w; const W = BRIDGE_V2 && (w.sea || w.navAp) ? WC : W0; const ry = RY[w.t] + .04, y = w.lift ? (x, z) => H(x, z) + ry + liftOf(w, x, z) : (x, z) => H(x, z) + ry, h = (w.rw || RW[w.t]) / 2 - .45;
     // a highway carriageway: hard shoulder on the left, two lanes, a thin strip by the median (left is -n here)
@@ -2193,16 +2196,16 @@ function impostor(id, list, own) {
   // split into 700 m squares. Each square keeps only five numbers a plant (place, height of the ground, size, turn); updatePlants makes the thing that is drawn when the car comes near, and lets it go again:
   // some 40,000 of them made at once for the whole country filled a phone's memory
   const tiles = new Map(); for (const t of list) { const k = Math.floor(t[0] / 700) * 100003 + Math.floor(t[1] / 700), a = tiles.get(k); a ? a.push(t) : tiles.set(k, [t]); }
-  for (const part of tiles.values()) { const d = new Float32Array(part.length * 5); let cy = 0; part.forEach(([x, y, hgt], i) => { const z = H(x, y) - .15, o = i * 5; d[o] = x; d[o + 1] = z; d[o + 2] = y; d[o + 3] = hgt / info.h; d[o + 4] = rnd() * 6.283; cy += z; });
-    plantTiles.push({ x: (Math.floor(part[0][0] / 700) + .5) * 700, y: (Math.floor(part[0][1] / 700) + .5) * 700, z: cy / part.length, n: part.length, d, mat, dmat, im: null }); }
+  for (const part of tiles.values()) { const d = new Float32Array(part.length * 5); let cy = 0, top = 0; part.forEach(([x, y, hgt], i) => { top = Math.max(top, hgt); const z = H(x, y) - .15, o = i * 5; d[o] = x; d[o + 1] = z; d[o + 2] = y; d[o + 3] = hgt / info.h; d[o + 4] = rnd() * 6.283; cy += z; });
+    plantTiles.push({ x: (Math.floor(part[0][0] / 700) + .5) * 700, y: (Math.floor(part[0][1] / 700) + .5) * 700, z: cy / part.length, n: part.length, d, mat, dmat, im: null, reach: SMOOTH && MOBILE ? top < 1.5 ? 900 : top < 4.5 ? 1500 : 0 : 0 }); } // ferns and shrubs are smaller than a dot on a phone long before the trees are
 }
 const plantTiles = [], plantKind = {};
 const plantMesh = q => { const g = new THREE.PlaneGeometry(1, 1), yaw = new Float32Array(q.n), d = q.d; g.translate(0, .5, 0); g.setAttribute('iYaw', new THREE.InstancedBufferAttribute(yaw, 1)); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(q.x, q.z, q.y), 560);
   const im = new THREE.InstancedMesh(g, q.mat, q.n), A = im.instanceMatrix.array; for (let i = 0; i < q.n; i++) { const o = i * 16, p = i * 5; A[o] = A[o + 5] = A[o + 10] = d[p + 3]; A[o + 12] = d[p]; A[o + 13] = d[p + 1]; A[o + 14] = d[p + 2]; A[o + 15] = 1; yaw[i] = d[p + 4]; }
-  im.customDepthMaterial = q.dmat; im.castShadow = true; im.matrixAutoUpdate = false; return im; };
+  im.customDepthMaterial = q.dmat; im.castShadow = true; im.matrixAutoUpdate = false; im.pad = 40; /* the shader makes the cards wider and higher than their shape */ return im; };
 let plantAt = [1e9, 1e9];
 function updatePlants(px, py) { if (Math.hypot(px - plantAt[0], py - plantAt[1]) < 80) return; plantAt = [px, py]; const thin = LITE ? 1300 : MOBILE ? 2100 : 2700, thick = Math.max(thin, 1500, fog.far) + 760; // squares with many plants are seen from further off
-  for (const q of plantTiles) { const D = Math.hypot(q.x - px, q.y - py), far = q.n < 24 ? thin : thick; if (D < far) { if (!q.im) scene.add(q.im = plantMesh(q)); } else if (q.im && D > far + 300) { scene.remove(q.im); q.im.geometry.dispose(); q.im.dispose(); q.im = null; } } }
+  for (const q of plantTiles) { const D = Math.hypot(q.x - px, q.y - py), far = Math.min(q.n < 24 ? thin : thick, q.reach || 1e9); if (D < far) { if (!q.im) scene.add(q.im = plantMesh(q)); } else if (q.im && D > far + 300) { scene.remove(q.im); q.im.geometry.dispose(); q.im.dispose(); q.im = null; } } }
 // ---------- forest: where the land cover map shows trees, away from the roads ----------
 // data-forest.js says for every 60 m whether forest stands there (ESA WorldCover 2021, CC BY 4.0). The trees of a 700 m square are made only while the car is within about 2 km, so the hills are green without filling the memory.
 // The map gives the place of the forest; each single tree, its kind and its size are drawn by lot. To take it out: FOREST_ON = false. ?forest=off shows the hills bare
@@ -2336,9 +2339,9 @@ if (!FLAT_WALL) seed = -1943705797; else {
 
 // grass clumps near the car, generated tile by tile and cached
 const GT = 24, GR = MOBILE ? 2 : 3, GPER = LITE ? 170 : MOBILE ? 320 : 520;
-const grassTiles = new Map();
+const grassTiles = new Map(); let grassNow = null; // the tile that is being made, a part at a time
 const clumpG = (() => { const P = [], C = [], base = L(0x2c4f18), tip = L(0x86b552); for (let k = 0; k < 14; k++) { const a = k / 14 * 6.283 + rnd() * .8, rr = .05 + rnd() * .18, h = .14 + rnd() * .22, lx = Math.cos(a) * rr, lz = Math.sin(a) * rr, px = -Math.sin(a) * .018, pz = Math.cos(a) * .018, tx = Math.cos(a) * .07, tz = Math.sin(a) * .07; P.push(lx - px, 0, lz - pz, lx + px, 0, lz + pz, lx + tx, h, lz + tz); C.push(base.r, base.g, base.b, base.r, base.g, base.b, tip.r, tip.g, tip.b); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.computeVertexNormals(); return g; })();
-const grassMax = (2 * GR + 1) ** 2 * GPER;
+const grassMax = SMOOTH ? 1 : (2 * GR + 1) ** 2 * GPER; // smooth.js on: the grass is drawn by grassSets below
 const grassMat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
 const windU = { value: 0 };
 grassMat.onBeforeCompile = sh => { sh.uniforms.uTime = windU; sh.vertexShader = 'uniform float uTime;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  float gw = sin(uTime * 1.9 + instanceMatrix[3].x * .23 + instanceMatrix[3].z * .17) + .5 * sin(uTime * 3.1 + instanceMatrix[3].z * .41);\n  transformed.x += gw * .07 * position.y; transformed.z += gw * .04 * position.y;'); };
@@ -2347,13 +2350,23 @@ grass.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(grassM
 // mown grass near the road; further out, patches of tall wild grass and patches gone dry and yellow
 const SANDG = new Grid(200); for (const a of GAREA) if (a.k === 's') SANDG.add(a, a.bb[0], a.bb[1], a.bb[2], a.bb[3]);
 const onSand = (x, y) => { for (const a of SANDG.near(x, y, 0)) if (x > a.bb[0] && x < a.bb[2] && y > a.bb[1] && y < a.bb[3] && inPoly(x, y, a.p)) return true; return false; };
-const grassTile = (i, j) => { const k = i * 100003 + j; let t = grassTiles.get(k); if (t) return t; const out = [], col = [], m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(); let s0 = seed; seed = k;
-  for (let n = 0; n < GPER; n++) { const x = (i + rnd()) * GT, y = (j + rnd()) * GT; if (!clearSpot(x, y, .6, .6) || (ISTA && ISTA.lawn(x, y)) || (ICON && ICON.lawn(x, y)) || (MINI && MINI.lawn(x, y)) || onSand(x, y) || (R3 && R3.pv && R3.paved(x, y)) || inMcdLot(x, y)) continue; const rd = nearest(segs, x, y), off = rd ? rd.d - rd.s.w / 2 : 99, wild = off > 2.5 && vnoise(x / 16 + 3, y / 16) > .5 && !(SGNL && SGNL.seen(x, y, 'g')), mown = !!BEACH && BEACH.mown(x, y), dry = vnoise(x / 34, y / 34 + 7);
+const grassTile = (i, j, some = GPER) => { const k = i * 100003 + j; let t = grassTiles.get(k); if (t) return t; const G = grassNow && grassNow.k === k ? grassNow : { k, n: 0, seed: k, out: [], col: [] }, { out, col } = G, m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(); let s0 = seed; seed = G.seed; const end = Math.min(GPER, G.n + some);
+  for (let n = G.n; n < end; n++) { const x = (i + rnd()) * GT, y = (j + rnd()) * GT; if (!clearSpot(x, y, .6, .6) || (ISTA && ISTA.lawn(x, y)) || (ICON && ICON.lawn(x, y)) || (MINI && MINI.lawn(x, y)) || onSand(x, y) || (R3 && R3.pv && R3.paved(x, y)) || inMcdLot(x, y)) continue; const rd = nearest(segs, x, y), off = rd ? rd.d - rd.s.w / 2 : 99, wild = off > 2.5 && vnoise(x / 16 + 3, y / 16) > .5 && !(SGNL && SGNL.seen(x, y, 'g')), mown = !!BEACH && BEACH.mown(x, y), dry = vnoise(x / 34, y / 34 + 7);
     const sc = (.7 + rnd() * .9) * (mown ? .8 : 1), tall = (wild ? 2.6 + rnd() * 2.6 : .8 + rnd() * .6) * (mown ? wild ? .12 : .4 : 1); q.setFromEuler(e.set((rnd() - .5) * (wild ? .3 : .1), rnd() * 6.28, (rnd() - .5) * (wild ? .3 : .1))); m.compose(new THREE.Vector3(x, H(x, y), y), q, new THREE.Vector3(sc * (wild ? 1.4 : 1), sc * tall, sc * (wild ? 1.4 : 1))); out.push(...m.elements);
     const d = clamp((dry - .5) * 3, 0, 1) * (wild ? 1 : .7), g = .9 + rnd() * .2; col.push(g * (1 + .45 * d), g * (1 + .12 * d), g * (1 - .45 * d)); }
-  seed = s0; t = { m: new Float32Array(out), c: new Float32Array(col) }; grassTiles.set(k, t); if (grassTiles.size > 600) grassTiles.delete(grassTiles.keys().next().value); return t; };
+  G.seed = seed; seed = s0; if ((G.n = end) < GPER) { grassNow = G; return null; } grassNow = null; t = { m: new Float32Array(out), c: new Float32Array(col) }; grassTiles.set(k, t); if (grassTiles.size > 600) grassTiles.delete(grassTiles.keys().next().value); return t; };
 let gti = 1e9, gtj = 1e9;
-const updateGrass = (x, y) => { const i0 = Math.floor(x / GT), j0 = Math.floor(y / GT); if (i0 === gti && j0 === gtj) return; gti = i0; gtj = j0; const arr = grass.instanceMatrix.array, ca = grass.instanceColor.array; let o = 0; for (let i = i0 - GR; i <= i0 + GR; i++) for (let j = j0 - GR; j <= j0 + GR; j++) { const t = grassTile(i, j); if (o + t.m.length > arr.length) break; arr.set(t.m, o); ca.set(t.c, o / 16 * 3); o += t.m.length; } grass.count = o / 16; grass.instanceMatrix.needsUpdate = true; grass.instanceColor.needsUpdate = true; };
+// smooth.js on: every tile of grass is a set of its own. Then the tiles behind the car aren't drawn, and coming to the next tile (every 24 m) no longer means making five tiles and sending all the grass to the graphics chip in one picture, which was a jerk each time.
+// The new tiles stand at the far edge: they are made a bit in every picture, the nearest first
+const grassSets = SMOOTH ? Array.from({ length: (2 * GR + 1) ** 2 }, () => { const im = new THREE.InstancedMesh(clumpG, grassMat, GPER); im.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(GPER * 3).fill(1), 3); im.count = 0; im.visible = false; im.matrixAutoUpdate = false; scene.add(im); return { im, k: null }; }) : null, grassTodo = [];
+const updateGrass = (x, y) => { if (grassSets) return growGrass(x, y);  const i0 = Math.floor(x / GT), j0 = Math.floor(y / GT); if (i0 === gti && j0 === gtj) return; gti = i0; gtj = j0; const arr = grass.instanceMatrix.array, ca = grass.instanceColor.array; let o = 0; for (let i = i0 - GR; i <= i0 + GR; i++) for (let j = j0 - GR; j <= j0 + GR; j++) { const t = grassTile(i, j); if (o + t.m.length > arr.length) break; arr.set(t.m, o); ca.set(t.c, o / 16 * 3); o += t.m.length; } grass.count = o / 16; grass.instanceMatrix.needsUpdate = true; grass.instanceColor.needsUpdate = true; };
+function growGrass(x, y) { const i0 = Math.floor(x / GT), j0 = Math.floor(y / GT);
+  const plant = (i, j) => { const k = i * 100003 + j, t = grassTiles.get(k), s = grassSets.find(q => q.k === null); if (!t || !s) return; const im = s.im; s.k = k; s.i = i; s.j = j; im.instanceMatrix.array.set(t.m); im.instanceColor.array.set(t.c); im.count = t.m.length / 16; im.visible = im.count > 0; im.instanceMatrix.needsUpdate = im.instanceColor.needsUpdate = true;
+    if (im.count) { let lo = 1e9, hi = -1e9; for (let o = 13; o < t.m.length; o += 16) { lo = Math.min(lo, t.m[o]); hi = Math.max(hi, t.m[o]); } im.ball = new THREE.Sphere(new THREE.Vector3((i + .5) * GT, (lo + hi) / 2, (j + .5) * GT), Math.hypot(GT * .72, (hi - lo) / 2) + 2); } };
+  if (i0 !== gti || j0 !== gtj) { const far = Math.max(Math.abs(i0 - gti), Math.abs(j0 - gtj)) > 2; gti = i0; gtj = j0; const have = new Set(); for (const s of grassSets) if (s.k !== null) { if (Math.abs(s.i - i0) > GR || Math.abs(s.j - j0) > GR) { s.k = null; s.im.visible = false; } else have.add(s.k); }
+    grassTodo.length = 0; for (let i = i0 - GR; i <= i0 + GR; i++) for (let j = j0 - GR; j <= j0 + GR; j++) if (!have.has(i * 100003 + j)) grassTodo.push([Math.hypot((i + .5) * GT - x, (j + .5) * GT - y), i, j]); grassTodo.sort((a, b) => a[0] - b[0]);
+    if (far) { for (const [, i, j] of grassTodo) { grassTile(i, j); plant(i, j); } grassTodo.length = 0; return; } } // at the start, or after a jump: all at once
+  if (!grassTodo.length) return; const [, i, j] = grassTodo[0]; if (grassTile(i, j, Math.ceil(GPER / (grassTodo.length > 6 ? 2 : 5)))) { plant(i, j); grassTodo.shift(); } }
 
 // is (x, y) clear of every road surface, by margin m? (no exceptions at corners or road ends)
 const ISLANDS = roads.filter(w => w.ring && w.p.length > 3 && Math.hypot(w.p[0][0] - w.p[w.p.length - 1][0], w.p[0][1] - w.p[w.p.length - 1][1]) < 2).map(w => { const cx = w.p.reduce((a, q) => a + q[0], 0) / w.p.length, cy = w.p.reduce((a, q) => a + q[1], 0) / w.p.length; return { cx, cy, r: Math.max(...w.p.map(q => Math.hypot(q[0] - cx, q[1] - cy))) + (w.rw || RW[w.t]) / 2 + 2 }; });
@@ -2589,7 +2602,7 @@ await step(79);
 await step(89);
 // what is far away is taken out of the scene altogether: three.js goes through everything in it for every picture, seen or not
 const inScene = (m, v) => { if (m.visible !== v) m.visible = v; if (v) { if (!m.parent) scene.add(m); } else if (m.parent === scene) scene.remove(m); };
-const chunkVis = (force) => { const far = Math.max(1500, fog.far) + 760; let early = 5; /* ground tiles and pieces of road just out of sight are drawn up a few at a time, so there is no hiccup when they come into view */ for (const c of worldChunks) { const v = c.src.visible && Math.abs(c.x - S.x) < far && Math.abs(c.y - S.y) < far; if (c.make) { const none = c.m.geometry === NOGEO; if (none && (v || (early > 0 && Math.abs(c.x - S.x) < far + 1200 && Math.abs(c.y - S.y) < far + 1200))) { if (!v) early--; c.m.geometry = c.make(); } else if (!v && !none && (Math.abs(c.x - S.x) > far + 3000 || Math.abs(c.y - S.y) > far + 3000)) { c.m.geometry.dispose(); c.m.geometry = NOGEO; } } inScene(c.m, v); } };
+const chunkVis = (force) => { const far = Math.max(1500, fog.far) + 760; let early = 5; /* ground tiles and pieces of road just out of sight are drawn up a few at a time, so there is no hiccup when they come into view */ for (const c of worldChunks) { const near = c.reach < far ? c.reach : far, v = c.src.visible && Math.abs(c.x - S.x) < near && Math.abs(c.y - S.y) < near; if (c.make) { const none = c.m.geometry === NOGEO; if (none && (v || (early > 0 && Math.abs(c.x - S.x) < far + 1200 && Math.abs(c.y - S.y) < far + 1200))) { if (!v) early--; c.m.geometry = c.make(); } else if (!v && !none && (Math.abs(c.x - S.x) > far + 3000 || Math.abs(c.y - S.y) > far + 3000)) { c.m.geometry.dispose(); c.m.geometry = NOGEO; } } inScene(c.m, v); } };
 
 await step(89, 'Preparing the cars…');
 // ---------- cars: original low-poly designs in common body styles (nose along +x) ----------
@@ -5428,7 +5441,7 @@ addEventListener('resize', resize); resize();
 
 let frameN = 0;
 // adaptive resolution (idea from Strada): draw fewer pixels when the phone can't keep up, and more again when it can
-const ADR = { acc: 0, n: 0, scale: 1 };
+const ADR = { acc: 0, n: 0, scale: 1, high: 0, top: 1, topT: 0, up: 0 };
 const basePR = () => Math.min(window.devicePixelRatio || 1, S.gfx ? 1 : (MOBILE ? 1.5 : 1.75));
 // how often the game draws. A phone gets hot when it draws as often as its screen allows, so: at most about 60 pictures a second while driving, 30 with Cool phone, 30 on the front page and 7 while paused
 const paceGap = () => S.cool || inGarage || S.paused || !running ? 1000 / 30 : 1000 / 60;
@@ -5440,10 +5453,14 @@ function pace(now) { // false: too early for the next picture
 }
 const setCool = (on, own) => { S.cool = !!on; if (own) S.coolSet = true; $('bCool').innerHTML = 'Cool phone: <b>' + (S.cool ? 'On' : 'Off') + '</b>'; ADR.acc = ADR.n = ADR.slow = 0; };
 $('bCool').onclick = () => { setCool(!S.cool, true); toast(S.cool ? 'Cool phone: on. Less heat and battery, and the picture moves a little less smoothly' : 'Cool phone: off. The smoothest picture'); };
-function adaptRes(dt) { if (inGarage || S.paused || !running) { ADR.acc = ADR.n = 0; return; } ADR.acc += dt; ADR.n++; if (ADR.acc < 2) return; const fps = ADR.n / ADR.acc, best = paceNow(); ADR.acc = ADR.n = 0; let sc = ADR.scale;
+function adaptRes(dt) { if (inGarage || S.paused || !running) { ADR.acc = ADR.n = 0; return; } ADR.acc += dt; ADR.n++; if (ADR.acc < 2) return; const fps = ADR.n / ADR.acc, best = paceNow(), now = performance.now(); ADR.acc = ADR.n = 0; let sc = ADR.scale;
   // a phone that can't keep up runs flat out and gets hot: after ten such seconds it goes to a steady, cooler pace
   if (MOBILE && !S.cool && !S.coolSet && sc <= .75 && fps < best * .75) { if ((ADR.slow = (ADR.slow || 0) + 1) >= 5) { setCool(true); toast('Your phone was working very hard, so Cool phone is on now. Settings, Cool phone turns it off', 6); return; } } else ADR.slow = 0;
-  if (fps < best * .67) sc = Math.max(.55, sc - .1); else if (fps > best * .92) sc = Math.min(1, sc + .05); if (Math.abs(sc - ADR.scale) > .01) { ADR.scale = sc; renderer.setPixelRatio(Math.max(.6, basePR() * sc)); resize(); } }
+  // a phone that stays slow in High graphics, with a smaller picture already, goes to Fast by itself, and starts there next time, for two weeks or until the player picks for themselves
+  if (SMOOTH && !S.gfx && !S.gfxSet && sc <= .85 && fps < best * .75) { if (++ADR.high >= 3) { ADR.high = 0; ADR.scale = 1; ADR.top = 1; try { localStorage.setItem('bejaurr.fast', JSON.stringify({ t: Date.now() })); } catch (_) {} setGfx(1); toast('Switched to Fast graphics for smoother driving. Settings, Graphics changes it back', 5); return; } } else ADR.high = 0;
+  // each change of size makes the phone set up its picture again, a small jerk: a size that turned out too much is not tried again for a minute
+  if (SMOOTH) { if (fps < best * .67) { if (ADR.up && now - ADR.up < 12000) { ADR.top = Math.max(.55, sc - .05); ADR.topT = now; } sc = Math.max(.55, sc - .1); ADR.up = 0; } else if (fps > best * .92) { if (now - ADR.topT > 60000) ADR.top = 1; if (sc + .05 <= ADR.top + .001) { sc = Math.min(1, sc + .05); ADR.up = now; } } }
+  else if (fps < best * .67) sc = Math.max(.55, sc - .1); else if (fps > best * .92) sc = Math.min(1, sc + .05); if (Math.abs(sc - ADR.scale) > .01) { ADR.scale = sc; renderer.setPixelRatio(Math.max(.6, basePR() * sc)); resize(); } }
 // ---------- online: your car on any phone, and anyone online on the road ----------
 // cars pass through each other; if the server can't be reached the game carries on alone and tries again later
 const ONLINE_URL = 'https://bejaurr-online.ajeemofbrunei-9eb.workers.dev'; // Bejaurr's online server on Cloudflare
@@ -5868,7 +5885,7 @@ function frameDraw(now) {
   if (!S.paused || PACE.draw || dragId !== null || frameN % 4 === 0) { renderMirrors(); if (composer) composer.render(); else renderer.render(scene, camera); } // nothing moves while paused
   PACE.draw = !S.paused;
   // drop to fast graphics once if the phone is struggling
-  if (live && !S.gfxSet && !S.gfx && composer) { perfN++; perfS += dt; if (perfN === 240) { if (perfS / perfN > .04) { setGfx(1); toast('Switched to fast graphics for smoother driving', 3); } } }
+  if (live && !S.gfxSet && !S.gfx && composer) { perfN++; perfS += dt; if (perfN === 240) { if (perfS / perfN > .04) { if (SMOOTH) try { localStorage.setItem('bejaurr.fast', JSON.stringify({ t: Date.now() })); } catch (_) {} setGfx(1); toast('Switched to fast graphics for smoother driving', 3); } } }
   requestAnimationFrame(frame);
 }
 
@@ -5882,7 +5899,7 @@ const boot = async d => {
   else goPlace('seria'); // first visit: start on a road, not on the grass at the map's origin
   if (d && d.route && !ROUTES.some(r => r.id === d.route && (r.soon || r.lock))) { S.route = d.route; pickRoute(S.route); } // a route that's closed or not downloaded goes back to Carry on
   if (d && d.lights) { S.lights = d.lights % 3; $('bLights').innerHTML = 'Headlights: <b>' + LIGHTS[S.lights] + '</b>'; }
-  if (d && d.manual) setManual(true); if (d && d.quick) setQuick(true); if (d && d.far >= 20 && d.far <= 200) { CRU.auto = d.far; S.autoV = d.far / 3.6; } if (d && d.sens) setSens(d.sens | 0); if (d && d.cool >= 0) setCool(d.cool, true); if (d && d.wipe) { S.wipe = d.wipe % 3; $('bWipe').innerHTML = 'Wipers: <b>' + WIPE[S.wipe] + '</b>'; } if (d && d.gfx >= 0 && d.gfx !== undefined) { S.gfx = d.gfx; S.gfxSet = true; }
+  if (d && d.manual) setManual(true); if (d && d.quick) setQuick(true); if (d && d.far >= 20 && d.far <= 200) { CRU.auto = d.far; S.autoV = d.far / 3.6; } if (d && d.sens) setSens(d.sens | 0); if (d && d.cool >= 0) setCool(d.cool, true); if (d && d.wipe) { S.wipe = d.wipe % 3; $('bWipe').innerHTML = 'Wipers: <b>' + WIPE[S.wipe] + '</b>'; } if (d && d.gfx >= 0 && d.gfx !== undefined) { S.gfx = d.gfx; S.gfxSet = true; } else if (SMOOTH) try { const f = JSON.parse(localStorage.getItem('bejaurr.fast') || 'null'); if (f && Date.now() - f.t < 12096e5) S.gfx = 1; } catch (_) {} // it was too slow in High last time
   if (LITE && (!S.gfxSet || IOS)) lightenGfx(); else setGfx(S.gfx); if (window.BEJ_CLOSED) { const t = setInterval(() => { if (!running) return; clearInterval(t); setTimeout(() => toast('This phone stopped the game or its picture before, so it now runs in a lighter way. Settings, Graphics: High brings the full look back.', 7), 3500); }, 1000); } GAR.boot(); setPlayerCar(); applyAtmos(); fetchWeather(); loadPhotoTextures().then(() => LITE || loadStrada()); loadFacades(); camSnap = true; t0 = last = performance.now(); requestAnimationFrame(frame); $('go').disabled = false; bar(100, 'Ready'); $('next1').disabled = false; modesReady(); ease(384); window.BEJ_READYAT = performance.now(); window.BEJ_READY = true; if (window.BEJ_TIDY) setTimeout(window.BEJ_TIDY, 15000); setTimeout(() => { if (!backAfterReload()) applyQuery(); }, 0);
 };
 if (hot && hot.ready) hot.ready(boot); else boot(hot && hot.data || {});
