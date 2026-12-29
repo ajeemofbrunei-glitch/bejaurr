@@ -1,0 +1,9 @@
+off []
+on []
+bandar {"dots":848514,"over8":"0.00%","over32":"0.00%","mean":0}
+river {"dots":848514,"over8":"0.75%","over32":"0.24%","mean":0.24}
+jambu {"dots":848514,"over8":"0.44%","over32":"0.07%","mean":0.11}
+seria {"dots":848514,"over8":"2.15%","over32":"0.74%","mean":0.78}
+highway {"dots":848514,"over8":"2.10%","over32":"0.52%","mean":0.6}
+gadong {"dots":848514,"over8":"1.42%","over32":"0.10%","mean":0.31}
+meragang {"dots":848514,"over8":"1.09%","over32":"0.23%","mean":0.29}
