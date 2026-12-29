@@ -1,0 +1,13 @@
+      885x412, frames a second in this test: 12
+ok    Menu pauses
+ok    Keep driving has the ring  [pResume]
+ok    the pause card offers the button list
+ok    A carries on, without the handbrake  [{"idx":0,"id":"Xbox Wireless Controller (STANDARD GAMEPAD Vendor: 045e Product: 0b13)","kind":"xbox","menu":false,"hud":false,"over":null,"at":null,"gas":0,"brake":0,"steer":0,"hand":false,"look":0,"away":false}]
+ok    Menu pauses again
+ok    Menu carries on
+ok    the list of buttons opens  [Xbox controller]
+ok    a pressed button lights up in the list
+ok    B closes it, the pause card is back
+ok    B on the pause card carries on
+ok    no page errors  [[]]
+ALL PASSED
