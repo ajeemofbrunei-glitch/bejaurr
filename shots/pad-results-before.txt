@@ -1,0 +1,16 @@
+      885x412, frames a second in this test: 6.5
+      885x412, frames a second in this test: 16.5
+ok    same as live: keys  [[0,0]]
+ok    same as live: gas  [[true,true]]
+ok    same as live: handbrake  [[0,0]]
+ok    same as live: reverse  [[true,true]]
+ok    same as live: camera  [[true,true]]
+ok    same as live: autoOn  [["true","true"]]
+ok    same as live: autoOffBySteer  [["false","false"]]
+ok    same as live: pause  [[true,true]]
+ok    same as live: pauseButtons  [[["Keep driving","My garage","Time trial"],["Keep driving","My garage","Time trial"]]]
+ok    same as live: touchGas  [[true,true]]
+ok    same as live: touchBrake  [[true,true]]
+ok    same as live: tiltOn  [["true","true"]]
+ok    same as live: errors  [[[],[]]]
+ALL PASSED
