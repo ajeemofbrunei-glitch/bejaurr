@@ -4,8 +4,8 @@
 // The days are Brunei's (UTC+8), by the server's clock, so the date on a phone doesn't matter.
 export const PLAN = [['mcdKB'], ['mcdSeria'], ['mcdGadong'], ['mcdJer'], ['mcdTilong'], ['mcdAirport', 'mcdLambak'], []]; // Monday to Sunday; Sunday is for one store missed that week
 export const PAY = { mcdKB: 150, mcdSeria: 100, mcdGadong: 30, mcdJer: 15, mcdTilong: 35, mcdAirport: 30, mcdLambak: 30 }, SHARE = [0, .5, .75, 1]; // for one, two and three stars
-// what can be bought: the plate, each paint design of styles.js by its name there, and from rfive on the car parts of mods.js. A design that is not in this list can't be bought
-export const PRICE = { plate: 900, stripes: 100, ombak: 100, kotak: 100, kilat: 100, api: 100, race: 200, carbon: 200, belukar: 200, rimba: 200, harimau: 200, songket: 300, senja: 300, batik: 300, simpur: 300, galaksi: 300, rfive: 100, rsteel: 100, rmulti: 150, rmesh: 150, rmag: 150, rsix: 150, rturbo: 200, rdish: 200, rwire: 200, rbead: 200, rgold: 300, rwireg: 300, slip: 100, sduck: 150, sroof: 150, sbar: 200, swing: 250, sgt: 400, tblue: 200, tpurple: 200, hslight: 100, hlow: 200, hlift: 300, fkit: 150, kkit: 100, bkit: 150, fbar: 150, kstep: 100, brear: 150 };
+// what can be bought: the plate, each paint design of styles.js by its name there, from rfive on the car parts of mods.js, and from gmelody on the horns that play a tune (horns.js; owner, 29 December 2026: "the melody horn that will be charge with bejaurr money"). A design that is not in this list can't be bought
+export const PRICE = { plate: 900, stripes: 100, ombak: 100, kotak: 100, kilat: 100, api: 100, race: 200, carbon: 200, belukar: 200, rimba: 200, harimau: 200, songket: 300, senja: 300, batik: 300, simpur: 300, galaksi: 300, rfive: 100, rsteel: 100, rmulti: 150, rmesh: 150, rmag: 150, rsix: 150, rturbo: 200, rdish: 200, rwire: 200, rbead: 200, rgold: 300, rwireg: 300, slip: 100, sduck: 150, sroof: 150, sbar: 200, swing: 250, sgt: 400, tblue: 200, tpurple: 200, hslight: 100, hlow: 200, hlift: 300, fkit: 150, kkit: 100, bkit: 150, fbar: 150, kstep: 100, brear: 150, gmelody: 150, gtelolet: 200, gcuca: 200 };
 // a whole body kit, for less than its three parts: what it gives, and the most it costs. Someone who has some of it already pays only for the rest
 export const SETS = { kit: ['fkit', 'kkit', 'bkit'], steel: ['fbar', 'kstep', 'brear'] }, SET = { kit: 350, steel: 350 };
 // ---- surprises on the way, easy to change: about one paid delivery in three has one, and never more than one. The numbers say how often each kind comes, against the others
@@ -20,6 +20,7 @@ export const TOLL = 3;
 export const EES = 3;
 // what the owner's player is filled up to: more than all of PRICE together
 export const FULL = 10000;
+import { HORNS } from './core.js';
 const TABLES = ['rwtoll', 'rwkjob', 'rwkday', 'rw', 'rwjob', 'rwday', 'rwhave', 'rwev', 'rwcall', 'rwhelp'];
 const KM = { mcdKB: 96, mcdSeria: 82, mcdGadong: 16, mcdJer: 3.1, mcdTilong: 23, mcdAirport: 19, mcdLambak: 18 }; // the way by road from Bandtree
 const least = store => KM[store] * 1000 / 28 * .8 * 1000; // ms: the truck does 28 m/s at most, so a delivery much quicker than that was not driven
@@ -33,6 +34,8 @@ export function cleanLook(v, have, all) { const m = /^([a-z]{0,12})\.([01])\.(\d
 
 // the parts on their car, such as "rmesh.sduck.tblue.hlow": at most one of each kind (the first letter), and only what the player has bought
 export function cleanMods(v, have, all) { if (typeof v !== 'string' || v.length > 64) return ''; const seen = new Set(); return v.split('.').filter(x => /^[rsthfkb][a-z]{2,11}$/.test(x) && MODS.has(x) && (all || (have || []).includes(x)) && !seen.has(x[0]) && seen.add(x[0])).join('.'); }
+// the horn for game money that a player has chosen: only one they have bought is passed on
+export const cleanHorn = (v, have, all) => typeof v === 'string' && HORNS.paid.includes(v) && (all || (have || []).includes(v)) ? v : '';
 const MODS = new Set(['rfive', 'rsteel', 'rmulti', 'rmesh', 'rmag', 'rsix', 'rturbo', 'rdish', 'rwire', 'rbead', 'rgold', 'rwireg', 'slip', 'sduck', 'sroof', 'sbar', 'swing', 'sgt', 'tblue', 'tpurple', 'hslight', 'hlow', 'hlift', ...Object.values(SETS).flat()]);
 
 export class RewardStore {

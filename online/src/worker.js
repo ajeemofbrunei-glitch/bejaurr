@@ -1,10 +1,10 @@
 // Bejaurr online server for Cloudflare Workers: a lobby that hands out rooms by map zone, rooms that pass car positions on, and player accounts.
 import { DurableObject } from 'cloudflare:workers';
-import { zoneOf, ROOM_MAX, cleanName, cleanCar, cleanOwn, cleanChat, makeLimiter, allow, believable, nearest, paceFor, both, REST, OLD, newCode, splitCode, hashSecret } from './core.js';
+import { zoneOf, ROOM_MAX, cleanName, cleanCar, cleanOwn, cleanChat, makeLimiter, allow, believable, nearest, paceFor, both, REST, OLD, newCode, splitCode, hashSecret, hornOf, HORN_M } from './core.js';
 import { areaOf, AdminStore, adminWeb, errorsWeb, adminStub, addUse, useOf, utcDay, BUSY, phoneOf, TELL } from './admin.js';
 import { OrderStore, orderStub } from './orders.js';
 import { PhotoStore, photoWeb } from './photos.js';
-import { RewardStore, FULL, cleanLook, cleanMods } from './rewards.js';
+import { RewardStore, FULL, cleanLook, cleanMods, cleanHorn } from './rewards.js';
 import adminPage from './admin.html';
 // number plates: up to 8 capital letters, numbers and spaces; one with a rude word is left off
 const cleanPlate = v => { const t = String(v || '').toUpperCase().replace(/[^A-Z0-9 ]/g, '').replace(/\s+/g, ' ').trim().slice(0, 8); return t && !cleanChat(t.toLowerCase()).includes('*') ? t : ''; };
@@ -121,7 +121,7 @@ export class Room extends DurableObject {
     for (const ws of ctx.getWebSockets()) { const a = ws.deserializeAttachment(); if (!a) continue; const { rm, ...P } = a; this.players.set(a.id, { ...P, ws, lim: makeLimiter(), hear: [], hearT: 0 }); this.nextId = Math.max(this.nextId, a.id + 1); this.room = a.room;
       if (rm && rm.at > at) { at = rm.at; [this.useN, this.repT, this.vDay, this.vCost] = rm.v; } } }
   // when nobody says anything for 10 seconds, Cloudflare puts the room to sleep and only what is kept with each line is there when it wakes: who it is, where their car was, and the room's own counts
-  keep(P) { const now = P.kept = Date.now(), { id, name, car, col, fr, aid, plate, own, look, mods, nw, p, pc } = P, a = { id, room: this.room, name, car, col, fr, aid, plate, own, look, mods, nw, p, pc, rm: { at: now, v: [this.useN, this.repT || 0, this.vDay, this.vCost || 0] } };
+  keep(P) { const now = P.kept = Date.now(), { id, name, car, col, fr, aid, plate, own, look, mods, horn, nw, p, pc } = P, a = { id, room: this.room, name, car, col, fr, aid, plate, own, look, mods, horn, nw, p, pc, rm: { at: now, v: [this.useN, this.repT || 0, this.vDay, this.vCost || 0] } };
     try { P.ws.serializeAttachment(a); } catch (_) { delete a.p; delete a.pc; delete a.rm; P.ws.serializeAttachment(a); } } // there is little room beside a line
   async fetch(req) {
     const u = new URL(req.url); this.room = u.searchParams.get('room');
@@ -145,9 +145,9 @@ export class Room extends DurableObject {
     if (m.t === 'hi') { // the private code proves who is driving; the name shown is the account's own
       this.useN++;
       const acc = await this.env.ACCOUNTS.get(this.env.ACCOUNTS.idFromName('accounts')).who(m.code); if (!acc) { ws.send(JSON.stringify({ t: 'e', why: 'code' })); return; }
-      if ((m.look || m.mods) && m.key && !P.boss) { this.useN++; P.boss = await orderStub(this.env).ownerKey(m.key).catch(() => false); }
+      if ((m.look || m.mods || m.horn) && m.key && !P.boss) { this.useN++; P.boss = await orderStub(this.env).ownerKey(m.key).catch(() => false); }
       if (!this.players.has(P.id)) return;
-      Object.assign(P, { name: acc.name, fr: acc.friends, aid: acc.id, ...cleanCar(m.car, m.col), plate: cleanPlate(m.plate), own: cleanOwn(m.own), look: cleanLook(m.look, acc.have, P.boss), mods: cleanMods(m.mods, acc.have, P.boss) }); P.nw = m.r === 1; this.keep(P);
+      Object.assign(P, { name: acc.name, fr: acc.friends, aid: acc.id, ...cleanCar(m.car, m.col), plate: cleanPlate(m.plate), own: cleanOwn(m.own), look: cleanLook(m.look, acc.have, P.boss), mods: cleanMods(m.mods, acc.have, P.boss), horn: cleanHorn(m.horn, acc.have, P.boss) }); P.nw = m.r === 1; this.keep(P);
       for (const o of this.players.values()) { if (o === P || !o.name) continue; const friend = isFriend(P, o);
         try { o.ws.send(JSON.stringify({ t: 'j', id: P.id, name: P.name, car: P.car, col: P.col, plate: P.plate || '', ...(P.own ? { own: P.own } : {}), ...(P.look ? { look: P.look } : {}), ...(P.mods ? { mods: P.mods } : {}), friend })); } catch (_) {}
         ws.send(JSON.stringify({ t: 'j', id: o.id, name: o.name, car: o.car, col: o.col, plate: o.plate || '', ...(o.own ? { own: o.own } : {}), ...(o.look ? { look: o.look } : {}), ...(o.mods ? { mods: o.mods } : {}), friend })); }
@@ -173,6 +173,8 @@ export class Room extends DurableObject {
       const msg = { t: 'vm', from: P.cv.name, d };
       for (const [room, names] of Object.entries(rooms)) { if (room === this.room) this.deliver(names, msg); else { this.useN++; if (clip) this.vCost += 1; this.env.ROOM.get(this.env.ROOM.idFromName(room)).deliver(names, msg).catch(() => {}); } }
       return; }
+    // the horn, for whoever is near enough to hear it: at most about six blasts a second, and letting go always gets through
+    if (m.t === 'b' && P.name && P.p) { const h = hornOf(m.h, P.horn); if (h === null || h && now - (P.hornT || 0) < 150) return; if (h) P.hornT = now; const out = JSON.stringify({ t: 'b', id: P.id, h }); for (const o of this.players.values()) if (o !== P && o.p && Math.hypot(o.p.x - P.p.x, o.p.y - P.p.y) < HORN_M) try { o.ws.send(out); } catch (_) {} return; }
     if (m.t === 'p' && P.name) { const p = { x: +m.x, y: +m.y, h: +m.h, v: +m.v }, b = believable(P.p, p, now); if (!b) { this.pace(P, { i: 500, e: 0 }); return; } // a jump too soon after the last one: the game tries again
       const firstP = !P.p; P.p = { ...p, t: now, jump: b === 'jump' ? now : (P.p && P.p.jump) || 0 };
       if (firstP || now - (this.repT || 0) > 20000) { this.repT = now; this.tellWhere(); } // a new driver shows as online at once
