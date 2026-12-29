@@ -51,7 +51,7 @@ window.BejPad = (() => {
     addEventListener('pointerdown', () => { P.used = false; ring(null); hud = false; }, true); // a finger on the glass: the ring goes until the controller is used again
 
     // ---------- menus: a yellow ring goes from button to button ----------
-    const CAN = 'button,input,select,summary,[role="button"],#map', PANELS = ['sheet', 'cruiseBox', 'qs', 'card'], NOT = '.pad,#sig,#lookB,#talk,#rtbCard iframe,#hudBtn'; // the pedals and signals have their own buttons on the controller. No links: one press would leave the game
+    const CAN = 'button,input,select,summary,[role="button"],#map', PANELS = ['sheet', 'cruiseBox', 'qs', 'card'], NOT = '.pad,#sig,#lookB,#hornB,#talk,#rtbCard iframe,#hudBtn'; // the pedals and signals have their own buttons on the controller. No links: one press would leave the game
     const OPEN = '[role="dialog"],[role="alertdialog"],.pkS,#newsSheet,#frSheet,#chat', CLOSE = { pause: 'pResume', acc: 'accGo', wheel: 'wheelX', fitS: 'fitD', gAsk: 'gAskN', moveSheet: 'mvOk', icSheet: 'icNo', about: 'aboutX', padSheet: 'padX' };
     const seen = e => { if (!e || e.hidden || !e.isConnected) return false; const r = e.getBoundingClientRect(); return r.width > 1 && r.height > 1 && getComputedStyle(e).visibility !== 'hidden'; };
     const zOf = e => { let z = 0; for (let n = e; n && n !== document.body; n = n.parentElement) { const c = getComputedStyle(n); if (c.position !== 'static' && c.zIndex !== 'auto') z = +c.zIndex || 0; } return z; };

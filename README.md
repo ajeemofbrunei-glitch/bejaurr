@@ -23,6 +23,7 @@ The branch `main` is the live game. Checked on 27 December 2026, at commit 53600
 | Find a place and drive there | `find-game.js`, `data-search.js` | |
 | Home search and a saved home | `home-search.js`, `data-homes.js` | |
 | Game controllers: Xbox, PlayStation and others, for driving and the menus | `PADS_ON`, `pad-game.js` | `?pad=off` |
+| Horns to choose from; all but the standard one are for game money | `HORNS_ON`, `horns.js` | `?horns=off` |
 | Online play: friends, convoys, chat and walkie-talkie | `online/`, a Cloudflare worker | |
 
 Only for trying out: `?bandar2=1` shows an older new look for Bandar.
@@ -67,6 +68,7 @@ What is estimated: most building heights, roofs, windows and colours, flyover he
 - Coconut palm, banana plant, bamboo clump and monstera: "Jungle" models by vinish.dev (https://vinish.dev/free-3d-models/jungle), CC BY 4.0. Changed: rendered into flat plant pictures from 8 angles.
 - Wall plaster, clay roof tiles and concrete: Poly Haven, CC0. Lawn: Grass004 from ambientCG (https://ambientcg.com/), CC0.
 - Engine sound: "racing car engine sound loops" by domasx2 on OpenGameArt (https://opengameart.org/content/racing-car-engine-sound-loops), CC0.
+- Horns (horns.js): made in code from plain tones, no recordings. Melody and Telolet are our own tunes; La Cucaracha is a traditional Mexican song in the public domain.
 - Live radio: played from the public streams of RTB (Nasional, Pelangi, Pilihan, Harmoni, Nur Islam FM) and Kristal FM, using hls.js (Apache 2.0) from jsDelivr. The streams belong to the stations.
 - 3D rendering by three.js (MIT), loaded from cdnjs. GLTFLoader from jsDelivr.
 - Cars, building heights, trees, grass and pumpjacks are original and invented; textures are drawn by the page.

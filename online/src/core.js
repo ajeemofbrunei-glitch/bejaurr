@@ -57,3 +57,6 @@ const BADG = new RegExp(BADW, 'gi');
 export function cleanChat(t) { t = String(t || '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120); return t ? t.replace(BADG, m => '*'.repeat(m.length)) : null; }
 // friends code: players who typed the same code can chat; others only see each other's cars and names
 export const cleanGroup = g => { g = String(g || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12); return g.length >= 4 ? g : ''; };
+// horns: h is one of these, or '' when it is let go. Anything else is dropped. One for game money that isn't among the player's own (mine, from hornsOf) goes on as the plain one
+export const HORN_M = 600, HORNS = { free: ['std'], paid: ['classic', 'cruiser', 'bulb', 'kapcai', 'lorry', 'gmelody', 'gtelolet', 'gcuca'] };
+export const hornOf = (h, mine) => h === '' || HORNS.free.includes(h) ? h : HORNS.paid.includes(h) ? String(mine || '').split('.').includes(h) ? h : 'std' : null;
