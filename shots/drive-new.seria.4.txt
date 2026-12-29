@@ -1,0 +1,122 @@
+at [-1793,2236,-0.31]
+{"slow":"4","pictures":456,"perSec":7.6,"metres":722,"auto":true,"work":{"half":58.4,"p95":85.8,"p99":118.9,"worst":158.4},"jerks":19,"over50":385,"over100":13,"over200":0,"longTasks":427,"longest":162,"shaderBuilds":1,"upMB":5.1,"heapMB":[744,749]}
+  stop ms 158 at -1770 2229 sec 2.7 shaders 0 uploadKB 4 textures 0 calls 319
+  stop ms 138 at -1098 2013 sec 59.7 shaders 1 uploadKB 32 textures 1 calls 307
+  stop ms 135 at -1417 2115 sec 37.1 shaders 0 uploadKB 4 textures 0 calls 324
+  stop ms 133 at -1763 2227 sec 4.2 shaders 0 uploadKB 4 textures 0 calls 318
+  stop ms 119 at -1760 2226 sec 4.7 shaders 0 uploadKB 4 textures 0 calls 319
+  stop ms 117 at -1704 2207 sec 12.5 shaders 0 uploadKB 212 textures 2 calls 328
+  stop ms 110 at -1776 2231 sec 1.5 shaders 0 uploadKB 279 textures 2 calls 317
+  stop ms 107 at -1444 2124 sec 35.2 shaders 0 uploadKB 4 textures 0 calls 324
+  stop ms 106 at -1580 2168 sec 24.6 shaders 0 uploadKB 4 textures 0 calls 310
+  stop ms 106 at -1713 2210 sec 11.5 shaders 0 uploadKB 5 textures 0 calls 320
+  stop ms 105 at -1344 2091 sec 42.3 shaders 0 uploadKB 206 textures 2 calls 317
+  stop ms 101 at -1777 2231 sec 1.2 shaders 0 uploadKB 4 textures 0 calls 309
+  stop ms 101 at -1755 2224 sec 5.6 shaders 0 uploadKB 4 textures 0 calls 326
+  stop ms 93 at -1316 2083 sec 44.3 shaders 0 uploadKB 4 textures 0 calls 317
+  stop ms 92 at -1651 2191 sec 18.1 shaders 0 uploadKB 28 textures 0 calls 321
+  stop ms 91 at -1775 2230 sec 1.8 shaders 0 uploadKB 4 textures 0 calls 317
+  stop ms 90 at -1399 2109 sec 38.5 shaders 0 uploadKB 28 textures 0 calls 318
+  stop ms 88 at -1745 2221 sec 7.1 shaders 0 uploadKB 4 textures 0 calls 328
+  stop ms 88 at -1735 2218 sec 8.5 shaders 0 uploadKB 4 textures 0 calls 330
+  stop ms 86 at -1773 2230 sec 2.2 shaders 0 uploadKB 4 textures 0 calls 318
+  stop ms 86 at -1606 2176 sec 22.3 shaders 0 uploadKB 28 textures 0 calls 317
+  stop ms 86 at -1451 2126 sec 34.6 shaders 0 uploadKB 28 textures 0 calls 324
+  stop ms 86 at -1310 2081 sec 44.7 shaders 0 uploadKB 4 textures 0 calls 313
+  stop ms 86 at -1522 2149 sec 29.3 shaders 0 uploadKB 4 textures 0 calls 325
+  stop ms 86 at -1690 2203 sec 14.1 shaders 0 uploadKB 4 textures 0 calls 330
+own time, ms a picture
+   64.41 (idle) :0
+   10.43 (program) :0
+   5.25 window.BEJ_SMOOTH.T.Object3D.updateMatrixWorld smooth.js:17
+   4.85 At three.min.js:6
+   3.34 M three.min.js:6
+   3.33 pedSpot index.html:3303
+   2.61 intersectsObject three.min.js:6
+   1.89 frameDraw index.html:5815
+   1.52 (anon) three.min.js:6
+   1.49 renderBufferDirect three.min.js:6
+   1.48 Ct three.min.js:6
+   1.47 update three.min.js:6
+   1.33 It three.min.js:6
+   1.24 bindBuffer :0
+   1.18 vertexAttribPointer :0
+   1 bindVertexArray :0
+   0.98 updateTraffic index.html:2944
+   0.98 nearest index.html:1222
+   0.96 fillText :0
+   0.86 Yi three.min.js:6
+   0.81 paved roads3-game.js:272
+   0.7 chunkVis index.html:2605
+   0.69 grassTile index.html:2353
+   0.68 setup three.min.js:6
+   0.66 uniformMatrix4fv :0
+   0.61 inMcdLot index.html:1355
+   0.59 get three.min.js:6
+   0.57 (garbage collector) :0
+   0.54 sigStop index.html:3243
+   0.53 garageFrame index.html:5433
+   0.53 drawGauge index.html:4853
+   0.5 multiplyMatrices three.min.js:6
+with all inside, ms a picture
+   137.5 (root) :0
+   64.41 (idle) :0
+   61.81 frame index.html:5814
+   61.21 frameDraw index.html:5815
+   40.32 render three.min.js:6
+   16.77 renderBufferDirect three.min.js:6
+   16.62 Rt three.min.js:6
+   16.24 Ct three.min.js:6
+   10.43 (program) :0
+   9.46 At three.min.js:6
+   8.58 It three.min.js:6
+   7.3 M three.min.js:6
+   5.78 setup three.min.js:6
+   5.45 window.BEJ_SMOOTH.T.Object3D.updateMatrixWorld smooth.js:17
+   5.38 updateGrass index.html:2362
+   5.36 growGrass index.html:2363
+   5 grassTile index.html:2353
+   4.41 (anon) three.min.js:6
+   3.47 updatePeds index.html:3315
+   3.33 pedSpot index.html:3303
+   3.29 Cr.upload three.min.js:6
+   3.03 updateTraffic index.html:2944
+   2.67 W.me.renderBufferDirect three.min.js:10
+   2.61 intersectsObject three.min.js:6
+   2.14 clearSpot index.html:1383
+   2.13 update three.min.js:6
+   2.11 Cr.setValue three.min.js:6
+   1.89 drawGauge index.html:4853
+   1.59 Yi three.min.js:6
+   1.3 physics index.html:5355
+   1.24 bindBuffer :0
+   1.18 vertexAttribPointer :0
+   1.09 chunkVis index.html:2605
+   1.05 h three.min.js:6
+   1 bindVertexArray :0
+   0.98 nearest index.html:1222
+   0.97 Er.setValue three.min.js:6
+   0.96 fillText :0
+   0.88 ir three.min.js:6
+   0.88 V three.min.js:6
+   0.87 refreshMaterialUniforms three.min.js:6
+   0.81 paved roads3-game.js:272
+   0.73 places.paved civic-game.js:36
+   0.66 uniformMatrix4fv :0
+   0.64 safeSetTexture2D three.min.js:6
+   0.64 sigStop index.html:3243
+   0.63 Wi three.min.js:6
+   0.61 inMcdLot index.html:1355
+   0.59 get three.min.js:6
+   0.57 (garbage collector) :0
+   0.57 Pt three.min.js:6
+   0.57 ahead roads3-game.js:230
+   0.57 controls index.html:4616
+   0.56 autoPilot index.html:4457
+   0.55 sort three.min.js:6
+   0.53 e three.min.js:6
+   0.53 autoPilotCore index.html:4475
+   0.53 garageFrame index.html:5433
+   0.52 drawMap index.html:5271
+   0.5 multiplyMatrices three.min.js:6
+[]
