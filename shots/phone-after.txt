@@ -1,6 +1,6 @@
-ready after ms 27770 houses 68913 memory MB 747
-white {"calls":1108,"tris":732136,"ms":2594,"squares":24}
-green {"calls":1317,"tris":792969,"ms":2354,"squares":29}
-ring {"calls":1269,"tris":795924,"ms":2273,"squares":32}
-north {"calls":1184,"tris":744043,"ms":2399,"squares":28}
+ready after ms 17324 houses 68913 memory MB 747
+white {"calls":1106,"tris":731703,"ms":1083,"squares":24}
+green {"calls":1331,"tris":805678,"ms":977,"squares":29}
+ring {"calls":1270,"tris":791508,"ms":800,"squares":32}
+north {"calls":1184,"tris":743731,"ms":1059,"squares":28}
 []
