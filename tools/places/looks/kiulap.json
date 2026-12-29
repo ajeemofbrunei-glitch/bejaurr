@@ -1,0 +1,11 @@
+{
+ "buildings": {
+  "w308693747": {"wall": "#ece6d6", "roof": "#8e3040", "roofType": "hip", "signText": "BANGUNAN BEGAWAN PEHIN DATO HAJI MD. YUSOF", "source": "Wikimedia Commons, Begawan Pehin Dato Haji Md Yusof building.jpg, looked at only"},
+  "w308693762": {"style": "hotel", "wall": "#eee3cc", "band": "#d6a878", "signText": "KIULAP PLAZA HOTEL", "source": "Wikimedia Commons, Kiulap Plaza Hotel.jpg, looked at only"},
+  "w508313373": {"wall": "#ead9a6", "roof": "#6b4436", "source": "Wikimedia Commons, Kampong Kiulap 29 December 2024 07.jpg (its twin, Mawar 1), looked at only"},
+  "w308693764": {"wall": "#ece4d2", "roof": "#b2543f", "roofType": "hip", "source": "Wikimedia Commons, Kampong Kiulap 29 December 2024 05.jpg, looked at only; which row it is was worked out from the hotel beside it"},
+  "w308519988": {"style": "office", "wall": "#f0efe9"},
+  "w308519987": {"style": "office", "wall": "#f0efe9"},
+  "w308519989": {"style": "office"}
+ }
+}

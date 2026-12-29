@@ -15,6 +15,7 @@ The branch `main` is the live game. Checked on 27 December 2026, at commit 53600
 | Roof colours and house designs in the housing schemes | `data-roofs.js` | |
 | Real buildings round the seven McDonald's, in the town centres, and in Jerudong Park | `PLACES_ON`, `places/` | `?places=off` |
 | Kampong Ayer's walkways, jetties and boats | `AYER_ON`, `ayer.js`, `data-ayer.js` | `?ayer=off` |
+| Streets of Gadong, Kiulap and Menglait: kerbs, cut grass, parked cars and the real shops | `STREETS_ON`, `streets.js`, `places/kiulap.js` and five more | `?streets=off` |
 | Fire, police and petrol stations | `STATIONS_ON`, `data-stations.js` | `?stations=off` |
 | Schools, mosques, clinics and offices that the map lacked | `PUBLIC_ON`, `data-public.js` | `?public=off` |
 | 14 beaches with their access roads, car parks, shelters and food stalls | `BEACHES_ON`, `data-beaches.js` | `?beach=off` |
