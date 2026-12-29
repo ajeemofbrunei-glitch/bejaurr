@@ -1,8 +1,8 @@
-      885x412, frames a second in this test: 3
+      885x412, frames a second in this test: 7.5
 ok    View opens the quick menu  [{"idx":0,"id":"Xbox Wireless Controller (STANDARD GAMEPAD Vendor: 045e Product: 0b13)","kind":"xbox","menu":true,"hud":true,"over":null,"at":"qFind","gas":0,"brake":0,"steer":0,"hand":false,"look":0,"away":false}]
 ok    Settings can be reached  [bMenu]
 ok    and opened, with the ring inside  [bCar]
-ok    the ring moves in Settings  [["bRadio","bWipe","bGfx","bFull","qNames","bRst","bGear"]]
+ok    the ring moves in Settings  [["bHorn","bTrial","qNames","bRst","qCruise","bAutoV"]]
 ok    B closes Settings
 ok    B again: back to driving  [{"idx":0,"id":"Xbox Wireless Controller (STANDARD GAMEPAD Vendor: 045e Product: 0b13)","kind":"xbox","menu":false,"hud":false,"over":null,"at":null,"gas":0,"brake":0,"steer":0,"hand":false,"look":0,"away":false}]
 ok    handbrake works again after the menus
