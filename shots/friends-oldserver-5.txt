@@ -1,0 +1,5 @@
+ok    a friend on the road shows as online with a place  [["0.3 s",{"how":"Online, near Seria","join":true}]]
+ok    the new game stays online on the older server  [["Online · 0 nearby",["32.2 connect zone 0","34.6 got w z0-0","34.6 got j Ajeem1","42.6 got r"]]]
+ok    and shows on the list  [{"how":"Online, near Seria","join":true}]
+ok    no errors  [[[],[]]]
+all good
