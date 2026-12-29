@@ -12,7 +12,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [oldgame]
+        part: [new, oldgame]
+        run: [1, 2, 3]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
@@ -21,7 +22,7 @@ jobs:
         with:
           node-version: 22
       - run: npm i --no-save playwright@1.49.1 && npx playwright install --with-deps chromium
-      - run: (python3 -m http.server 8000 >/dev/null 2>&1 &) && (cd old && python3 -m http.server 8001 >/dev/null 2>&1 &) && sleep 2 && PART=${{ matrix.part }} node online/test/friends-browser.mjs
+      - run: (python3 -m http.server 8000 >/dev/null 2>&1 &) && (cd old && python3 -m http.server 8001 >/dev/null 2>&1 &) && sleep 2 && RUN=-${{ matrix.run }} PART=${{ matrix.part }} node online/test/friends-browser.mjs
       - name: Keep the results on the test branch
         if: always()
         run: |
