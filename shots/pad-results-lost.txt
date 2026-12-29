@@ -1,0 +1,10 @@
+      885x412, frames a second in this test: 5
+ok    controller lost with the gas held: paused, no gas  [{"idx":-1,"id":"","kind":"xbox","menu":false,"hud":false,"over":null,"at":null,"gas":0,"brake":0,"steer":0,"hand":false,"look":0,"away":false}]
+ok    says why  [Xbox controller disconnected, so the game is paused.]
+ok    PlayStation 5 is known by itself  [{"idx":1,"id":"DualSense Wireless Controller (STANDARD GAMEPAD Vendor: 054c Product: 0ce6)","kind":"ps5","menu":true,"hud":false,"over":"pause","at":"pResume","gas":0,"brake":0,"steer":0,"hand":false,"look":0,"away":false}]
+ok    its own button names  [PlayStation 5 controller connected. Options pauses, Create opens the menus.]
+ok    a trigger that rests at half gives no gas  [{"idx":1,"id":"DualSense Wireless Controller (STANDARD GAMEPAD Vendor: 054c Product: 0ce6)","kind":"ps5","menu":false,"hud":false,"over":null,"at":null,"gas":0,"brake":0,"steer":0,"hand":false,"look":0,"away":false}]
+ok    after it was let go it does
+ok    the GAS pedal on the screen still works beside it  [[14,32]]
+ok    no page errors  [[]]
+ALL PASSED
