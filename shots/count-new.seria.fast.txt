@@ -1,6 +1,6 @@
-ready ms 25194 heap MB 746
+ready ms 24019 heap MB 730
 at [129,-768,5.96]
-{"frames":1,"glcalls":339,"sum":{"shadow":[63,62739],"main":[276,320451],"other":[0,0]},"objs":5775,"sceneKids":990,"programs":53,"geoms":413,"texs":83,"geoMB":27,"texMB":365,"pr":1,"buf":[412,915],"logd":true,"fog":2600,"kidL":[["index.html:3738",1011],["index.html:2591",220],["index.html:2208",182],["index.html:3121",133],["index.html:3054",122],["cut<index.html:1635",120],["index.html:1611",97],["index.html:3080",80],["index.html:2916",72],["index.html:3098",71],["index.html:2129",50],["index.html:2604",37],["signs-game.js:49",34],["index.html:3126",33]]}
+{"frames":1,"glcalls":339,"sum":{"shadow":[63,62739],"main":[276,320965],"other":[0,0]},"objs":2174,"sceneKids":765,"programs":51,"geoms":416,"texs":83,"geoMB":24,"texMB":337,"pr":1,"buf":[412,915],"logd":true,"fog":2600,"kidL":[["index.html:2591",220],["index.html:2208",182],["index.html:2916",180],["index.html:3054",122],["cut<index.html:1635",120],["index.html:2129",50],["index.html:2604",37],["signs-game.js:49",34],["index.html:1611",33],["index.html:3126",33],["camps.js:169",30],["index.html:3738",28],["houses.js:45",28],["index.html:2798",27]]}
   calls 56 tris 5218 main index.html:2208 inst
   calls 40 tris 36661 main cut<index.html:1635
   calls 26 tris 232 main index.html:3738
@@ -16,7 +16,7 @@ at [129,-768,5.96]
   calls 9 tris 2358 main stations-game.js:143
   calls 8 tris 96 main index.html:3582
   calls 7 tris 186 shadow signs-game.js:49
-  calls 7 tris 7117 main index.html:2916
+  calls 7 tris 7631 main index.html:2916
   calls 6 tris 588 main houses.js:45 inst
   calls 6 tris 12 main index.html:3752
   calls 5 tris 14199 shadow index.html:2798
@@ -54,9 +54,9 @@ at [129,-768,5.96]
   tris 14199 calls 5 shadow index.html:2798
   tris 13242 calls 5 main index.html:1635
   tris 10386 calls 1 main index.html:1723 transp
+  tris 7631 calls 7 main index.html:2916
   tris 7350 calls 2 shadow index.html:3148 inst
   tris 7350 calls 2 main index.html:3148 inst
-  tris 7117 calls 7 main index.html:2916
   tris 5218 calls 56 main index.html:2208 inst
   tris 4476 calls 2 shadow cut<index.html:2136 inst
   tris 4140 calls 3 main cut<index.html:2136 inst
@@ -68,8 +68,8 @@ at [129,-768,5.96]
   tris 588 calls 6 main houses.js:45 inst
   tris 574 calls 1 main index.html:1611
   tris 544 calls 2 main index.html:3576
-time as it is {"ms":783,"js":8.8,"calls":339,"ktris":383}
-time no shadow pass {"ms":748,"js":6.9,"calls":276,"ktris":320}
-time half the dots {"ms":536,"js":7.1,"calls":276,"ktris":320}
-time tiny picture {"ms":325,"js":6.8,"calls":276,"ktris":320}
+time as it is {"ms":736,"js":5.2,"calls":339,"ktris":384}
+time no shadow pass {"ms":682,"js":10.7,"calls":276,"ktris":321}
+time half the dots {"ms":525,"js":4.3,"calls":276,"ktris":321}
+time tiny picture {"ms":383,"js":5.8,"calls":276,"ktris":321}
 []
