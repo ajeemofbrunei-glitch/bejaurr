@@ -24,7 +24,7 @@ The branch `main` is the live game. Checked on 27 December 2026, at commit 53600
 | Home search and a saved home | `home-search.js`, `data-homes.js` | |
 | Game controllers: Xbox, PlayStation and others, for driving and the menus | `PADS_ON`, `pad-game.js` | `?pad=off` |
 | Horns to choose from; all but the standard one are for game money | `HORNS_ON`, `horns.js` | `?horns=off` |
-| Online play: friends, convoys, chat and walkie-talkie | `online/`, a Cloudflare worker | |
+| Online play: friends, convoys, chat and walkie-talkie | `online/`, a Cloudflare worker. `node online/test/presence.mjs` checks who shows as online; `node online/test/local.mjs` runs the server on this computer | |
 
 Only for trying out: `?bandar2=1` shows an older new look for Bandar.
 

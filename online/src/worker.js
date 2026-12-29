@@ -81,13 +81,13 @@ export class Lobby extends DurableObject {
   }
   async report(room, n) { if (n > 0) this.counts.set(room, n); else this.counts.delete(room); }
   // who is driving where, reported by each room every 20 s, so friends can see each other online
-  // Each player's own entry says how long ago the room heard them (ago) and how they are (s): 0 on the road, 1 online with no place given, 2 away (phone locked, or another app in front). left: they have just gone
+  // Each player's own entry says how long ago the room heard them (ago) and how they are (s): 0 on the road, 1 online with no place given, 2 away (phone locked, or another app in front). left: 1 and how many seconds ago their line closed. An old line that closes late thus never hides the new one, which was heard since
   // One line for each room (a number as its key, so no second line is written for an index), whoever is in it, with the day's use beside it: the free plan also counts the lines written
   async seen(room, list, use) { const [, z, k] = /^z(\d)-(\d+)$/.exec(room) || []; if (!z) return; const id = z * 1000 + +k, now = Date.now(), day = utcDay(now), old = [...this.sql.exec('SELECT day, req, dob, sec FROM spots WHERE id = ?', id)][0], was = old && old.day === day ? old : { req: 0, dob: 0, sec: 0 }; this.note(0, 1); const U = this.use; this.use = { req: 0, dob: 0, sec: 0 };
-    this.sql.exec('INSERT OR REPLACE INTO spots VALUES (?, ?, ?, ?, ?, ?, ?, ?)', id, room, now, JSON.stringify(list.map(p => [p.name, ...(p.s ? [null, null, null] : [Math.round(p.x), Math.round(p.y), Math.round(p.h * 100) / 100]), p.s || 0, p.ago || 0, p.left ? 1 : 0])), day, was.req + U.req, was.dob + U.dob + (use ? use.dob : 0), was.sec + U.sec + (use ? use.sec : 0)); }
+    this.sql.exec('INSERT OR REPLACE INTO spots VALUES (?, ?, ?, ?, ?, ?, ?, ?)', id, room, now, JSON.stringify(list.map(p => [p.name, ...(p.s ? [null, null, null] : [Math.round(p.x), Math.round(p.y), Math.round(p.h * 100) / 100]), p.s || 0, p.ago || 0, p.left || 0])), day, was.req + U.req, was.dob + U.dob + (use ? use.dob : 0), was.sec + U.sec + (use ? use.sec : 0)); }
   // everybody the rooms know about, by name in small letters: the room that heard them last counts, so a line that died without a word doesn't hide the new one
   people(now = Date.now()) { const M = new Map(); for (const r of this.sql.exec('SELECT room, t, list FROM spots WHERE t > ? ORDER BY t', now - AWAY_MS)) for (const [name, x, y, h, s = 0, ago = 0, left = 0] of JSON.parse(r.list)) {
-      const k = name.toLowerCase(), t = r.t - ago * 1000, o = M.get(k); if (!o || t > o.t || t === o.t && !left) M.set(k, { room: r.room, x, y, h, s, t, left }); } return M; }
+      const k = name.toLowerCase(), t = r.t - ago * 1000, o = M.get(k); if (!o || t > o.t || t === o.t && !left) M.set(k, { room: r.room, x, y, h, s, t, left: left && r.t - left * 1000 + 1000 }); } return M; }
   // on the road (with a place) in the last so many milliseconds
   where(ms) { const now = Date.now(), M = this.people(now); for (const [k, v] of M) if (v.left || v.s || v.x === null || now - v.t > ms) M.delete(k); return M; }
   // the rooms where these players can be spoken to, also those whose place isn't given
@@ -95,7 +95,7 @@ export class Lobby extends DurableObject {
   // How each of these players is, for their friends. online with a place, or st: 'on' (online, but not on the map) or 'away'. online stays false for those two, because a game from before this would look for their place.
   // 'on' says the same for the front page, for a game whose line is down and for the zone round a saved home, and a home's zone sends no place here at all, so nobody can learn from it who is at home
   async presence(names, here = '') { this.note(2, 2); const now = Date.now(), M = this.people(now); if (here) this.sql.exec('INSERT OR REPLACE INTO fronts VALUES (?, ?)', String(here).toLowerCase(), now);
-    return names.map(n => { const k = String(n).toLowerCase(), v = M.get(k), ago = v ? now - v.t : 1e9, on = v && (v.left ? ago < LEFT_MS && v.s < 2 : ago < HEARD_MS && v.s < 2); // someone who left a moment ago is often only changing rooms
+    return names.map(n => { const k = String(n).toLowerCase(), v = M.get(k), ago = v ? now - v.t : 1e9, on = v && v.s < 2 && (v.left ? now - v.left < LEFT_MS : ago < HEARD_MS); // someone who left a moment ago is often only changing rooms
       if (on && !v.s && v.x !== null) return { online: true, x: v.x, y: v.y, h: v.h };
       if (on || [...this.sql.exec('SELECT 1 FROM fronts WHERE name = ? AND t > ?', k, now - FRONT_MS)].length) return { online: false, st: 'on' };
       return v && !v.left && ago < AWAY_MS ? { online: false, st: 'away' } : { online: false }; }); }
@@ -151,10 +151,10 @@ export class Room extends DurableObject {
     return new Response(null, { status: 101, webSocket: client });
   }
   // tells the lobby who is here and how they are. If that doesn't get through, the next message after 5 seconds tries again
-  tellWhere() { const now = Date.now(), B = new Map(); this.gone = this.gone.filter(g => now - g.t < LEFT_MS);
+  tellWhere() { const now = Date.now(), B = new Map(); this.gone = this.gone.filter(g => now - g.at < LEFT_MS);
     for (const o of this.players.values()) if (o.name) { const t = o.hb || now, k = o.name.toLowerCase(), e = B.get(k); if (now - t < AWAY_MS && (!e || t > e.t)) B.set(k, { name: o.name, ...(o.p ? { x: o.p.x, y: o.p.y, h: o.p.h } : {}), s: o.st || (o.p ? 0 : 1), t }); }
     for (const g of this.gone) { const k = g.name.toLowerCase(), e = B.get(k); if (!e || g.t > e.t) B.set(k, g); }
-    const list = [...B.values()].map(({ t, ...e }) => ({ ...e, ago: Math.round((now - t) / 1000) })), use = { dob: Math.round(this.useN * 100) / 100, sec: this.useN * 20 * BUSY }; this.useN = 0;
+    const list = [...B.values()].map(({ t, at, ...e }) => ({ ...e, ago: Math.round((now - t) / 1000), left: at ? 1 + Math.round((now - at) / 1000) : 0 })), use = { dob: Math.round(this.useN * 100) / 100, sec: this.useN * 20 * BUSY }; this.useN = 0;
     this.env.LOBBY.get(this.env.LOBBY.idFromName('lobby')).seen(this.room, list, use).catch(() => { this.repT = Math.min(this.repT || 0, Date.now() - REPORT_MS + 5000); }); }
   // P has just been heard. Told to the lobby at most every REPORT_MS, but at once when how P is has changed (no more than once in 1.5 seconds for each player; the next message makes up for it)
   heardFrom(P, st, now) { P.hb = now; P.st = st; const how = st || (P.p ? 0 : 1), news = P.told !== how; if (news && now - (P.newsT || 0) > 1500) P.newsT = now; else if (now - (this.repT || 0) < REPORT_MS) return; P.told = how; this.repT = now; this.tellWhere(); }
@@ -218,7 +218,7 @@ export class Room extends DurableObject {
   sendTo(P, pick, obj) { const s = JSON.stringify(obj); for (const o of this.players.values()) if (o !== P) try { o.ws.send(s); } catch (_) {} }
   async webSocketClose(ws) { this.drop(ws); }
   async webSocketError(ws) { this.drop(ws); }
-  drop(ws) { const a = ws.deserializeAttachment(); if (this.env.DEV === '1') console.log('room', this.room, 'drop', JSON.stringify(a)); const P = a && this.players.get(a.id); if (!P) return; this.players.delete(a.id); if (P.told !== undefined) this.gone.push({ name: P.name, ...(P.p ? { x: P.p.x, y: P.p.y, h: P.p.h } : {}), s: P.st || (P.p ? 0 : 1), left: 1, t: Date.now() }); this.sendTo(null, null, { t: 'l', id: a.id }); this.tellLobby(); this.tellWhere(); }
+  drop(ws) { const a = ws.deserializeAttachment(); if (this.env.DEV === '1') console.log('room', this.room, 'drop', JSON.stringify(a)); const P = a && this.players.get(a.id); if (!P) return; this.players.delete(a.id); if (P.told !== undefined) this.gone.push({ name: P.name, ...(P.p ? { x: P.p.x, y: P.p.y, h: P.p.h } : {}), s: P.st || (P.p ? 0 : 1), at: Date.now(), t: P.hb || 0 }); this.sendTo(null, null, { t: 'l', id: a.id }); this.tellLobby(); this.tellWhere(); }
 }
 
 const OWNER = 'ajeem', OWNER_SINCE = Date.UTC(2026, 11, 28, 7, 40);
