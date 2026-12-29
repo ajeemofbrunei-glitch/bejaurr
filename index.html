@@ -5635,14 +5635,14 @@ const MP = (() => {
     const near = (x, y) => TOWNS.reduce((b, t) => { const d = Math.hypot(t[1] - x, t[2] - y); return d < b.d ? { d, n: t[0] } : b; }, { d: 1e9, n: '' }).n;
     const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
     const av = (n, on) => `<span class="av${on ? ' on' : ''}" aria-hidden="true">${esc(n[0].toUpperCase())}</span>`;
-    // a friend is on the map (online), online but not on the map (st 'on': the game's front page, a weak line or a place that isn't given; nobody is told which), away (st 'away'), or offline
+    // a friend is on the map (online), online but not on the map (st 'on': the game's front page, a weak line or a place that isn't given; nobody is told which, so there is no Chat button either, which only a joined game has), away (st 'away'), or offline
     const isOn = f => !!f && (f.online || f.st === 'on'), rank = f => f.online ? 3 : f.st === 'on' ? 2 : f.st === 'away' ? 1 : 0, cold = () => missed > 1 && performance.now() - okT > 60000;
     const how = f => cold() ? 'Can\'t check now, no signal' : f.online ? 'Online, near ' + near(f.x, f.y) : f.st === 'on' ? 'Online, not on the map' : f.st === 'away' ? 'Away' : 'Offline';
     const draw = () => { const can = !!st.code && !!BASE, nOn = data.friends.filter(isOn).length, nReq = data.incoming.length;
       $('frBtn').hidden = !can; $('frOpen').hidden = !can; $('frOpenN').textContent = nReq ? nReq + ' new' : nOn ? nOn + ' online' : ''; $('frBtnN').textContent = (nReq + (data.invites || []).length) || ''; $('frReqN').textContent = nReq || '';
       $('frCount').textContent = data.friends.length + ' / 60'; $('frMyName').textContent = st.name || '';
       let h = ''; for (const f of [...data.friends].sort((a, b) => rank(b) - rank(a) || a.name.localeCompare(b.name))) { const r = [...R.entries()].find(([, q]) => q.name === f.name && q.friend);
-        h += `<div class="fr">${av(f.name, isOn(f))}<span><b>${esc(f.name)}</b><i class="${isOn(f) ? 'on' : f.st === 'away' ? 'aw' : ''}">${how(f)}</i></span>${r ? `<button data-chat="${r[0]}">Chat</button>` : ''}${f.online ? `<button class="go" data-join="${esc(f.name)}">Join</button>` : ''}<button class="x" data-rem="${esc(f.name)}" data-ask="1" aria-label="Remove ${esc(f.name)}">&#10005;</button></div>`; }
+        h += `<div class="fr">${av(f.name, isOn(f))}<span><b>${esc(f.name)}</b><i class="${isOn(f) ? 'on' : f.st === 'away' ? 'aw' : ''}">${how(f)}</i></span>${r && f.st !== 'on' ? `<button data-chat="${r[0]}">Chat</button>` : ''}${f.online ? `<button class="go" data-join="${esc(f.name)}">Join</button>` : ''}<button class="x" data-rem="${esc(f.name)}" data-ask="1" aria-label="Remove ${esc(f.name)}">&#10005;</button></div>`; }
       $('frList').innerHTML = h || '<div class="frEmpty">No friends yet. Tap Add and type a friend\'s Bejaurr name.</div>';
       h = ''; for (const n of data.incoming) h += `<div class="fr">${av(n)}<span><b>${esc(n)}</b><i>wants to be your friend</i></span><button class="go" data-acc="${esc(n)}">Accept</button><button data-rem="${esc(n)}">No</button></div>`;
       for (const n of data.outgoing) h += `<div class="fr">${av(n)}<span><b>${esc(n)}</b><i>waiting for them to accept</i></span><button data-rem="${esc(n)}">Cancel</button></div>`;
@@ -5709,7 +5709,7 @@ const MP = (() => {
   function update(dt) { ownBubble(); FR.tick(); VOICE.tick(); if (again && performance.now() > again && !inGarage) { again = 0; start(true); } if (!wanted) return; const now = performance.now(), seen = !HOMEZONE.on, hid = HOMEZONE.check();
     if (hid && seen && told && ws) { const w = ws; ws = null; clearAll(); try { w.close(); } catch (_) {} retryAt = 0; } // coming near home: leave and join again, so the server and the others forget the last place
     if (!ws && now > retryAt) { connect(); lineT = now; } line(now); tellHow();
-    if (ws && ws.readyState === 1) { if (running && !hid && (acked || !ka)) { const m = MOVE.tell(now, S, ACC.hazard ? 2 : SIG.s); if (m) { told = true; ws.send(JSON.stringify(m)); } }
+    if (ws && ws.readyState === 1) { if (running && !hid && !document.hidden && (acked || !ka)) { /* a last picture can still come after the phone is locked: a place sent then would undo 'away' */ const m = MOVE.tell(now, S, ACC.hazard ? 2 : SIG.s); if (m) { told = true; ws.send(JSON.stringify(m)); } }
       const z = zoneOf(S.x); if (z !== zone && Math.abs(S.x - ZB[Math.min(z, zone)]) > 800) { const w = ws; ws = null; clearAll(); try { w.close(); } catch (_) {} retryAt = 0; } }
     const tr = now - 150;
     for (const [id, r] of R) { if (!r.model && MODELS[r.k]) { r.model = true; remake(r); } let g = r.car.grp; if (now - r.seen > 10000) { g.visible = false; r.near = false; continue; } const b = r.buf; if (!r.q && !b.length) { g.visible = false; r.near = false; continue; }
