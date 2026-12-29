@@ -1,0 +1,3 @@
+at https://bejaurr.ajeemofbrunei-9eb.workers.dev/?time=day&weather=clear&muted=1&graphics=fast {"smooth":true,"marks":245,"files":309}
+{"kmh":"64","road":"Jalan Tengah","trip":"Trip 0.2 km · avg 53 · max 64 km/h · hits 0","err":""}
+page errors []
