@@ -51,7 +51,7 @@ window.BejPad = (() => {
     addEventListener('pointerdown', () => { P.used = false; ring(null); hud = false; }, true); // a finger on the glass: the ring goes until the controller is used again
 
     // ---------- menus: a yellow ring goes from button to button ----------
-    const CAN = 'button,a[href],input,select,summary,[role="button"],#map', NOT = '.pad,#sig,#lookB,#talk,#rtbCard iframe,#hudBtn'; // the pedals and signals have their own buttons on the controller
+    const CAN = 'button,input,select,summary,[role="button"],#map', PANELS = ['sheet', 'cruiseBox', 'qs', 'card'], NOT = '.pad,#sig,#lookB,#talk,#rtbCard iframe,#hudBtn'; // the pedals and signals have their own buttons on the controller. No links: one press would leave the game
     const OPEN = '[role="dialog"],[role="alertdialog"],.pkS,#newsSheet,#frSheet,#chat', CLOSE = { pause: 'pResume', acc: 'accGo', wheel: 'wheelX', fitS: 'fitD', gAsk: 'gAskN', moveSheet: 'mvOk', icSheet: 'icNo', about: 'aboutX', padSheet: 'padX' };
     const seen = e => { if (!e || e.hidden || !e.isConnected) return false; const r = e.getBoundingClientRect(); return r.width > 1 && r.height > 1 && getComputedStyle(e).visibility !== 'hidden'; };
     const zOf = e => { let z = 0; for (let n = e; n && n !== document.body; n = n.parentElement) { const c = getComputedStyle(n); if (c.position !== 'static' && c.zIndex !== 'auto') z = +c.zIndex || 0; } return z; };
@@ -64,7 +64,7 @@ window.BejPad = (() => {
     const list = root => [...(root || document).querySelectorAll(CAN)].filter(e => !e.disabled && !e.closest(NOT) && seen(e) && reach(e));
     function ring(e) { if (at === e) return; if (at) at.classList.remove('padF'); at = e || null; if (at) { at.classList.add('padF'); const s = scroller(at); if (s) { const r = at.getBoundingClientRect(), q = s.getBoundingClientRect(), m = 14; // brought into view inside its own list only, never by moving the page
         if (r.top < q.top + m) s.scrollTop -= q.top + m - r.top; else if (r.bottom > q.bottom - m) s.scrollTop += r.bottom - q.bottom + m; if (r.left < q.left + m) s.scrollLeft -= q.left + m - r.left; else if (r.right > q.right - m) s.scrollLeft += r.right - q.right + m; } } hint(); }
-    function first() { const t = over && over.id !== 'chat' ? over : null; let L = t ? list(t) : []; if (!L.length) L = list(hud && $('qs').classList.contains('show') ? $('qs') : null); if (!L.length) L = list();
+    function first() { const t = over && over.id !== 'chat' ? over : null; let L = t ? list(t) : []; if (!L.length && hud) { const q = panel || PANELS.find(q => $(q).classList.contains('show')); if (q) L = list($(q)); } if (!L.length) L = list();
       const go = L.find(e => e.id === 'mFree') || L.find(e => e.classList.contains('big') && !/^(gTake)$/.test(e.id)) || L.find(e => !/close|later/i.test(e.getAttribute('aria-label') || '')) || L[0]; ring(go); }
     function move(d) { if (!at || !seen(at) || !reach(at)) return first(); if (at.tagName === 'INPUT' && at.type === 'range' && (d === 'l' || d === 'r')) { const s = (+at.step || 1) * (d === 'r' ? 1 : -1); at.value = clamp(+at.value + s, +at.min, +at.max); at.dispatchEvent(new Event('input', { bubbles: true })); at.dispatchEvent(new Event('change', { bubbles: true })); return; }
       const a = at.getBoundingClientRect(), v = d === 'u' || d === 'd', s = d === 'd' || d === 'r' ? 1 : -1; let best = null, bs = 1e9;
@@ -79,7 +79,8 @@ window.BejPad = (() => {
       else if ($('sheet').classList.contains('show')) D.closeSheet(); else { for (const [b, q] of [['bQs', 'qs'], ['bQs', 'cruiseBox'], ['roadBar', 'card']]) if ($(q).classList.contains('show')) { $(b).click(); break; } hud = false; }
       setTimeout(look, 60); }
     // is there anything open that needs the buttons? Looked at a few times a second, and after each press
-    function look() { checkT = 0; const s = D.state(), t = top(), nu = t !== over; over = t; menu = s.garage || s.paused || hud || !!t && t.id !== 'chat'; if (!menu) ring(null); else if (P.used && (nu || !at || !seen(at) || !reach(at))) { at && at.classList.remove('padF'); at = null; first(); } hint(); }
+    let panel = '', shown = ''; function look() { checkT = 0; const s = D.state(), t = top(), now = PANELS.filter(q => $(q).classList.contains('show')); panel = now.find(q => !shown.includes(q)) || ''; shown = now.join(); // a panel that has just opened gets the ring
+      const nu = t !== over || !!(hud && panel); over = t; menu = s.garage || s.paused || hud || !!t && t.id !== 'chat'; if (!menu) ring(null); else if (P.used && (nu || !at || !seen(at) || !reach(at))) { at && at.classList.remove('padF'); at = null; first(); } hint(); }
     let bar = null, barT = ''; function hint() { const show = menu && P.used && at && !wiz; if (!bar) { if (!show) return; bar = document.createElement('div'); bar.id = 'padBar'; bar.setAttribute('aria-hidden', 'true'); document.body.append(bar); }
       bar.hidden = !show; const t = show ? `<b>✥</b> Move <b>${label(A)}</b> Select <b>${label(B)}</b> Back` : barT; if (t !== barT) bar.innerHTML = barT = t; }
     const dirNow = (g, stickToo) => { const u = keys[g.id] ? 0 : g.axes[1] || 0, x = raw(g, SX); return on(raw(g, UP)) ? 'u' : on(raw(g, DOWN)) ? 'd' : on(raw(g, LEFT)) ? 'l' : on(raw(g, RIGHT)) ? 'r' : !stickToo ? '' : Math.abs(u) > .6 && Math.abs(u) > Math.abs(x) ? (u < 0 ? 'u' : 'd') : Math.abs(x) > .6 ? (x < 0 ? 'l' : 'r') : ''; };
