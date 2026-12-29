@@ -1,0 +1,2 @@
+FAIL  before stopped: page.evaluate: TypeError: Cannot read properties of null (reading 'toFixed')
+1 FAILED
