@@ -51,7 +51,7 @@ window.BejPad = (() => {
     addEventListener('pointerdown', () => { P.used = false; ring(null); hud = false; }, true); // a finger on the glass: the ring goes until the controller is used again
 
     // ---------- menus: a yellow ring goes from button to button ----------
-    const CAN = 'button,a[href],input,select,summary,[role="button"],#map', NOT = '.pad,#sig,#lookB,#talk,#rtbCard iframe,#hudBtn'; // the pedals and signals have their own buttons on the controller
+    const CAN = 'button,input,select,summary,[role="button"],#map', PANELS = ['sheet', 'cruiseBox', 'qs', 'card'], NOT = '.pad,#sig,#lookB,#talk,#rtbCard iframe,#hudBtn'; // the pedals and signals have their own buttons on the controller. No links: one press would leave the game
     const OPEN = '[role="dialog"],[role="alertdialog"],.pkS,#newsSheet,#frSheet,#chat', CLOSE = { pause: 'pResume', acc: 'accGo', wheel: 'wheelX', fitS: 'fitD', gAsk: 'gAskN', moveSheet: 'mvOk', icSheet: 'icNo', about: 'aboutX', padSheet: 'padX' };
     const seen = e => { if (!e || e.hidden || !e.isConnected) return false; const r = e.getBoundingClientRect(); return r.width > 1 && r.height > 1 && getComputedStyle(e).visibility !== 'hidden'; };
     const zOf = e => { let z = 0; for (let n = e; n && n !== document.body; n = n.parentElement) { const c = getComputedStyle(n); if (c.position !== 'static' && c.zIndex !== 'auto') z = +c.zIndex || 0; } return z; };
@@ -64,8 +64,8 @@ window.BejPad = (() => {
     const list = root => [...(root || document).querySelectorAll(CAN)].filter(e => !e.disabled && !e.closest(NOT) && seen(e) && reach(e));
     function ring(e) { if (at === e) return; if (at) at.classList.remove('padF'); at = e || null; if (at) { at.classList.add('padF'); const s = scroller(at); if (s) { const r = at.getBoundingClientRect(), q = s.getBoundingClientRect(), m = 14; // brought into view inside its own list only, never by moving the page
         if (r.top < q.top + m) s.scrollTop -= q.top + m - r.top; else if (r.bottom > q.bottom - m) s.scrollTop += r.bottom - q.bottom + m; if (r.left < q.left + m) s.scrollLeft -= q.left + m - r.left; else if (r.right > q.right - m) s.scrollLeft += r.right - q.right + m; } } hint(); }
-    function first() { const t = over && over.id !== 'chat' ? over : null; let L = t ? list(t) : []; if (!L.length) L = list(hud && $('qs').classList.contains('show') ? $('qs') : null); if (!L.length) L = list();
-      const go = L.find(e => e.id === 'mFree') || L.find(e => e.classList.contains('big') && !/^(gTake)$/.test(e.id)) || L.find(e => !/close|later/i.test(e.getAttribute('aria-label') || '')) || L[0]; ring(go); }
+    function first() { const t = over && over.id !== 'chat' ? over : null; let L = t ? list(t) : []; if (!L.length && hud) { const q = panel || PANELS.find(q => $(q).classList.contains('show')); if (q) L = list($(q)); } if (!L.length) L = list();
+      const go = L.find(e => e.id === 'mFree' || e.id === 'padX') || L.find(e => e.classList.contains('big') && !/^(gTake)$/.test(e.id)) || L.find(e => !/close|later/i.test(e.getAttribute('aria-label') || '')) || L[0]; ring(go); }
     function move(d) { if (!at || !seen(at) || !reach(at)) return first(); if (at.tagName === 'INPUT' && at.type === 'range' && (d === 'l' || d === 'r')) { const s = (+at.step || 1) * (d === 'r' ? 1 : -1); at.value = clamp(+at.value + s, +at.min, +at.max); at.dispatchEvent(new Event('input', { bubbles: true })); at.dispatchEvent(new Event('change', { bubbles: true })); return; }
       const a = at.getBoundingClientRect(), v = d === 'u' || d === 'd', s = d === 'd' || d === 'r' ? 1 : -1; let best = null, bs = 1e9;
       for (const e of list()) { if (e === at || at.contains(e)) continue; const r = e.getBoundingClientRect(); // the nearest one that lies that way: its near edge past the middle, sideways distance counted more
@@ -79,14 +79,15 @@ window.BejPad = (() => {
       else if ($('sheet').classList.contains('show')) D.closeSheet(); else { for (const [b, q] of [['bQs', 'qs'], ['bQs', 'cruiseBox'], ['roadBar', 'card']]) if ($(q).classList.contains('show')) { $(b).click(); break; } hud = false; }
       setTimeout(look, 60); }
     // is there anything open that needs the buttons? Looked at a few times a second, and after each press
-    function look() { checkT = 0; const s = D.state(), t = top(), nu = t !== over; over = t; menu = s.garage || s.paused || hud || !!t && t.id !== 'chat'; if (!menu) ring(null); else if (P.used && (nu || !at || !seen(at) || !reach(at))) { at && at.classList.remove('padF'); at = null; first(); } hint(); }
+    let panel = '', shown = ''; function look() { checkT = 0; const s = D.state(), t = top(), now = PANELS.filter(q => $(q).classList.contains('show')); panel = now.find(q => !shown.includes(q)) || ''; shown = now.join(); // a panel that has just opened gets the ring
+      const nu = t !== over || !!(hud && panel); over = t; menu = s.garage || s.paused || hud || !!t && t.id !== 'chat'; if (!menu) ring(null); else if (P.used && (nu || !at || !seen(at) || !reach(at))) { at && at.classList.remove('padF'); at = null; first(); } hint(); }
     let bar = null, barT = ''; function hint() { const show = menu && P.used && at && !wiz; if (!bar) { if (!show) return; bar = document.createElement('div'); bar.id = 'padBar'; bar.setAttribute('aria-hidden', 'true'); document.body.append(bar); }
       bar.hidden = !show; const t = show ? `<b>✥</b> Move <b>${label(A)}</b> Select <b>${label(B)}</b> Back` : barT; if (t !== barT) bar.innerHTML = barT = t; }
     const dirNow = (g, stickToo) => { const u = keys[g.id] ? 0 : g.axes[1] || 0, x = raw(g, SX); return on(raw(g, UP)) ? 'u' : on(raw(g, DOWN)) ? 'd' : on(raw(g, LEFT)) ? 'l' : on(raw(g, RIGHT)) ? 'r' : !stickToo ? '' : Math.abs(u) > .6 && Math.abs(u) > Math.abs(x) ? (u < 0 ? 'u' : 'd') : Math.abs(x) > .6 ? (x < 0 ? 'l' : 'r') : ''; };
 
     // ---------- once a frame ----------
-    function poll(dt) {
-      const g = P.g = pick(); if (!g) return; if (away) return stop(); if (wiz) { stop(); wizTick(g); return; }
+    let lastT = 0; function poll() { const nw = performance.now(), dt = Math.min(.5, (nw - lastT) / 1000); lastT = nw; // real time: a slow phone waits no longer for its menus
+      const g = P.g = pick(); if (!g) return; if (away) return stop(); if (wiz) { stop(); wizTick(g, dt); return; }
       const s = D.state(), wheel = D.wheel(g.id) || isWheel(id); if (busy(g)) { seenT = performance.now(); if (!P.used) { P.used = true; look(); } }
       if ((checkT += dt) > .25) look(); lights(g);
       const now = [], down = i => now[i] && !was[i]; for (let i = 0; i < 16; i++) { now[i] = on(raw(g, i)); if (down(i)) mine[i] = !menu && s.live; if (!now[i]) mine[i] = false; }
@@ -117,7 +118,8 @@ window.BejPad = (() => {
       const o = sh.hidden; sh.hidden = false; labels(); if (o) D.hold(true); look(); }
     function labels() { const p = $('pPad'); if (p) p.hidden = idx < 0; if (!sh) return; const g = P.g || pads()[0]; $('padT').textContent = g ? KINDS[P.kind].name : 'Controller';
       $('padS').textContent = !g ? 'Pair an Xbox or PlayStation controller by Bluetooth in your phone\'s settings, or plug it in. Then press any button on it. The game finds it by itself.' : sure(g) ? 'Connected. Press a button to see it light up here.' : 'Connected, but its buttons are not known yet. Press Set them, then each button once.';
-      $('padSet').hidden = !g; $('padSet').textContent = g && !sure(g) ? 'Set the buttons' : 'Buttons wrong? Set them';
+      $('padSet').hidden = !g; $('padSet').className = g && !sure(g) ? 'big' : 'pkMgr'; // only one with an unknown order asks for it loudly
+       $('padSet').textContent = g && !sure(g) ? 'Set the buttons' : 'Buttons wrong? Set them';
       $('padL').innerHTML = ROWS.map(r => r.length === 1 ? `<h3>${r[0]}</h3>` : `<div data-p="${r[2] ? '' : r[0]}"><i>${chip(r[0])}</i><span>${r[1]}</span></div>`).join(''); }
     function lights(g) { if (!sh || sh.hidden) return; for (const e of $('padL').children) { const p = e.dataset.p; if (!p) continue; const v = p === 'rs' ? !keys[g.id] && Math.max(Math.abs(g.axes[2] || 0), Math.abs(g.axes[3] || 0)) > .3 : p === 'dp' ? [UP, DOWN, LEFT, RIGHT].some(i => on(raw(g, i))) : +p === SX ? Math.abs(raw(g, SX)) > .3 : raw(g, +p) > .3; e.classList.toggle('on', !!v); } }
 
@@ -130,7 +132,7 @@ window.BejPad = (() => {
     function wizStop() { wiz = null; if ($('padAsk')) $('padAsk').hidden = true; for (let i = 0; i < 16; i++) was[i] = true; labels(); look(); }
     function next(m) { if (m) { wiz.map[ASK[wiz.n][0]] = m; wiz.used.push(m); } wiz.n++; wiz.hit = null; wiz.calm = 0; if (wiz.n < ASK.length) return say('Let go');
       if (wiz.map[SX] && Object.keys(wiz.map).length > 3) { keys[wiz.id] = wiz.map; try { localStorage.setItem(KEY, JSON.stringify(keys)); } catch (_) {} D.toast('The buttons are set. This controller is remembered here.', 4); } else D.toast('Nothing was changed: too few buttons were pressed.', 4); armed[0] = armed[1] = false; wizStop(); }
-    function wizTick(g) { if (g.id !== wiz.id) return wizStop(); const dt = 1 / 60, W = wiz, B0 = g.buttons.map(b => b.value || (b.pressed ? 1 : 0)), a = g.axes;
+    function wizTick(g, dt) { if (g.id !== wiz.id) return wizStop(); const W = wiz, B0 = g.buttons.map(b => b.value || (b.pressed ? 1 : 0)), a = g.axes;
       if (!W.rest || W.calm < .25) { const quiet = B0.every((v, i) => v < .3 || W.rest && W.rest.b[i] >= .3) && (!W.rest || a.every((v, i) => Math.abs(v - W.rest.a[i]) < .2)); const same = W.last && a.every((v, i) => Math.abs(v - W.last[i]) < .05); W.last = a.slice(); W.still = same && B0.every((v, i) => v < .3 || W.rest && W.rest.b[i] >= .3) ? (W.still || 0) + dt : 0; if (W.rest && W.still > .9) W.rest.a = a.slice(); /* some triggers rest elsewhere once they have been touched */ W.calm = quiet && same ? W.calm + dt : 0; if (W.calm >= .25) { if (!W.rest) W.rest = { a: a.slice(), b: B0 }; say(ASK[W.n][1]); } return; }
       const i = ASK[W.n][0], soft = i === SX || i === LT || i === RT, taken = m => W.used.some(u => m.b !== undefined ? u.b === m.b : u.a === m.a && Math.abs(u.v - m.v) < .25); let bi = -1, ai = -1, av = .45; B0.forEach((v, k) => { if (v > .5 && !(W.rest.b[k] >= .3) && !taken({ b: k })) bi = k; }); a.forEach((v, k) => { const d = Math.abs(v - W.rest.a[k]); if (d > av && !taken({ a: k, v })) { av = d; ai = k; } });
       if (bi < 0 && ai < 0) return; W.hit = W.hit || { t: 0, d: 0 }; const H = W.hit; H.t += dt; if (bi >= 0) H.b = bi; if (ai >= 0 && av > H.d) { H.d = av; H.a = ai; H.v = a[ai]; } if (H.t < .3) return; // a moment, so the whole way of a trigger is seen
