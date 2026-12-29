@@ -1,11 +1,11 @@
 """Make data-civic.js: schools, health centres, mosques and prayer halls that were missing from Bejaurr, with models of their own (drawn by civic-game.js).
-usage: python3 build_civic.py <ov folder> <game.json made by dump_game.mjs with ?civic=off> <repo>
+usage: python3 build_civic.py <ov folder> <game.json made by dump_game.mjs with ?civic=off> <repo> [only these keys, with commas: the others stay as they are in data-civic.js]
 Place, size and turn: the mapped outlines (OpenStreetMap, Google Open Buildings, Microsoft, by way of Overture Maps), cut into rectangles where an outline is an L or a comb.
 That each place exists and is still in use: see README.md. Storeys, roofs and colours are the usual look of such buildings in Brunei, not measured, unless the README says otherwise."""
 import sys, json, math, numpy as np, shapely, shapely.ops, pyarrow.parquet as pq
 from shapely import STRtree
 from shapely.geometry import Point, LineString, Polygon, box as sbox
-OV, GAME, REPO = sys.argv[1:4]; KX = 111320 * math.cos(math.radians(4.605)); KY = 110574; T = lambda g: shapely.transform(g, lambda c: np.stack([(c[:, 0] - 114.3175) * KX, -(c[:, 1] - 4.605) * KY], 1))
+OV, GAME, REPO = sys.argv[1:4]; ONLY = sys.argv[4].split(',') if len(sys.argv) > 4 else None; KX = 111320 * math.cos(math.radians(4.605)); KY = 110574; T = lambda g: shapely.transform(g, lambda c: np.stack([(c[:, 0] - 114.3175) * KX, -(c[:, 1] - 4.605) * KY], 1))
 WHITE, CREAM, PALEB, PEACH = '#f3f1ea', '#efe6cc', '#dfe9ee', '#f0d9c2'; GREY, BRN, RED, OLIVE, GRN, BLUE = '#666d73', '#5e3527', '#7d2c21', '#6c6943', '#1f6242', '#2f5d8c'
 # key, sign (one or two lines), pins inside each mapped building, look. fl: storeys for each pin; hall: pins that are halls; area: every building inside the mapped site
 S = lambda key, sign, pins, **o: dict(k='s', key=key, t=sign, pins=pins, o=o)
@@ -32,6 +32,8 @@ L = [
  S('siamas', 'SEKOLAH RENDAH SUNGAI SIAMAS', [(69920, -29951)], wall=PALEB, trim=BLUE, rc=GREY, wet=1, fl=2),
  S('seca', 'SEKOLAH CEMERLANG ABEJESS', [(80972, -46685), (80977, -46675)], wall=WHITE, trim=BLUE, rc=BLUE, fls=[2, 1]),
  S('tg', 'SEKOLAH TANGGA GEMILANG', [(79529, -45092), (79541, -45114)], wall=WHITE, trim=RED, rc=RED, fls=[2, 1]),
+ # Bebuloh: the long classroom block, the hall and a small block, as drawn on OpenStreetMap; pale roofs and the paved forecourt as on the satellite picture (Sentinel-2)
+ S('bebuloh', 'SEKOLAH RENDAH BEBULOH', [(52311, -15266), (52297, -15219), (52352, -15287)], main=0, to=(52330, -15225), wall=WHITE, trim=BLUE, rc='#aeb4b6', fls=[2, 1, 1], hall=[1], field=1, pv=[[(52250, -15262), (52266, -15270), (52283, -15250), (52302, -15240), (52281, -15229), (52284, -15222), (52262, -15233)]], sg=(52252, -15236)),
  C('berakas', 'PUSAT KESIHATAN BERAKAS', [(71955, -40172)], front=1, wall=WHITE, rc=GREY),
  C('lamunin', 'PUSAT KESIHATAN LAMUNIN', [(44064, -8275)], wall=WHITE, rc='#456677'),
  M('m_bukit', 'MASJID KAMPONG BUKIT', [(34209, 311)], wall=WHITE, rc=GRN, dome='gold'),
@@ -43,7 +45,10 @@ L = [
  B('b_semabat', 'BALAI IBADAT KAMPONG SEMABAT', [(84058, 4322)], wall=CREAM, rc=GRN), B('b_sukang', 'BALAI IBADAT KAMPONG SUKANG', [(34070, 32464)], wall=WHITE, rc=BRN),
  B('b_aminah', 'BALAI IBADAT HAJAH AMINAH', [(35266, 4912)], wall=WHITE, rc=GRN), B('b_melilas', 'BALAI IBADAT KAMPONG MELILAS', [(38065, 38397)], wall=CREAM, rc=RED),
  B('b_saba', 'BALAI IBADAT MUKIM SABA', [(69836, -30598)], wall=WHITE, rc=GRN, wet=1), B('b_taqwa', 'BALAI IBADAT NUR TAQWA', [(69861, -30209)], wall=CREAM, rc=BLUE, wet=1),
+ # its long side points to Mecca, a car park lies between it and the road, and it is mapped as a public building: that is why it is taken for the Rumah Kegiatan. side: the small wing on its north side
+ B('b_bebuloh', 'RUMAH KEGIATAN UGAMA|KAMPONG BEBULOH', [(52249, -15122)], wall=CREAM, rc='#8b9296', side=1, pv=[[(52294, -15135), (52273.8, -15167.6), (52261.1, -15159.8), (52281.3, -15127.2)], [(52281.3, -15127.2), (52268, -15128), (52262, -15133), (52264, -15155)]], sg=(52292, -15128)),
 ]
+if ONLY: L = [s for s in L if s['key'] in ONLY]
 t = pq.read_table(f'{OV}/building.parquet', columns=['geometry', 'num_floors', 'names']).to_pylist(); G = [T(shapely.from_wkb(b['geometry'])) for b in t]; tr = STRtree(G)
 lu = [(b['class'], T(shapely.from_wkb(b['geometry']))) for b in pq.read_table(f'{OV}/land_use.parquet', columns=['class', 'geometry']).to_pylist() if b['class'] in ('school', 'college')]
 J = json.load(open(GAME)); rd = [r for r in J['roads'] if len(r['p']) > 1]; RL = [LineString(r['p']) for r in rd]; RW = [(r.get('rw') or 6) / 2 for r in rd]; RT = STRtree(RL)
@@ -98,10 +103,10 @@ for s in L:
     for p in s['pins']:
         c = Point(p); j = min(tr.query(c.buffer(12), predicate='intersects'), key=lambda j: (round(G[j].distance(c), 1), G[j].area))
         if j not in ids: ids.append(j)
-    o.pop('min', 0); fls, halls = o.pop('fls', None), o.pop('hall', []); fl0 = o.pop('fl', 1); Q = []; used = []
+    PVX, SG, TO = [Polygon(p) for p in o.pop('pv', [])], o.pop('sg', None), o.pop('to', None); o.pop('min', 0); fls, halls = o.pop('fls', None), o.pop('hall', []); fl0 = o.pop('fl', 1); Q = []; used = []
     for i, j in enumerate(ids):
         g = G[j] if G[j].geom_type == 'Polygon' else max(G[j].geoms, key=lambda z: z.area)
-        parts = [mrr(g)] if k in 'mb' or wet else cut(g)
+        parts = [mrr(g)] if k in 'mb' and not o.get('side') or wet else cut(g)
         for z in parts:
             z = fit(z, 1.2 if wet else 2.6)
             if not z: log.append((s['key'], 'block too close to a road')); continue
@@ -125,12 +130,14 @@ for s in L:
             q = b['q']; back = (2 * q[0] - rp.x, 2 * q[1] - rp.y)
             for to, x in (((rp.x, rp.y), 0), (back, 14)): f, _ = yard(b, to); opt.append((rect(*q).distance(RL[near[1]]) - q[2] * .25 + f * 45 - q[2] * .15 + x, id(b), b, to))
         _, _, main, to0 = min(opt, key=lambda z: z[:2]); Q.remove(main); Q.insert(0, main)
+        if TO: to0 = TO
         for b in Q: b['q'] = face(b['q'], to0 if b is main else (rp.x, rp.y) if len(Q) < 3 and rect(*b['q']).distance(RL[near[1]]) < 30 else (cen.x, cen.y) if len(Q) > 2 else (main['q'][0], main['q'][1]), 1.2)
     elif k == 'c': Q.sort(key=lambda b: rect(*b['q']).distance(RL[near[1]]) - b['q'][2] * .2); [b.__setitem__('q', face(b['q'], (rp.x, rp.y), 1.2)) for b in Q]; Q.insert(0, Q.pop(o.get('front', 0)))
     elif wet and k == 's': Q[0]['q'] = face(Q[0]['q'], (rp.x, rp.y), 1.2)
     elif k in 'mb': # people face Mecca, west-north-west from Brunei, so the front is to the east-south-east, on whichever side of the outline is nearest to that
         q = Q[0]['q']; Q[0]['q'] = face(q, (q[0] + 93, q[1] + 37), 0)
-    e = dict(k=k, key=s['key'], t=s['t'], **{z: v for z, v in o.items() if v is not None and z != 'front'}); e['bl'] = [rq(b['q']) + [b['fl'], b['h']] for b in Q]; q = Q[0]['q']; e['x'], e['y'] = round(cen.x), round(cen.y)
+    if k in 'mb': [b.update(h=int(i > 0)) for i, b in enumerate(Q)] # a side wing is drawn low and plain
+    e = dict(k=k, key=s['key'], t=s['t'], **{z: v for z, v in o.items() if v is not None and z not in ('front', 'side', 'field')}); e['bl'] = [rq(b['q']) + [b['fl'], b['h']] for b in Q]; q = Q[0]['q']; e['x'], e['y'] = round(cen.x), round(cen.y)
     mine = [rect(*b['q']) for b in Q]
     if not wet:
         env = own.buffer(130); RD = shapely.union_all([RL[j].buffer(RW[j], cap_style='flat') for j in RT.query(env, predicate='intersects')] or [Point(1e7, 0)])
@@ -148,10 +155,10 @@ for s in L:
                     if g.buffer(3.2).intersection(OT).area < 1 and g.buffer(2.6).intersection(own.buffer(.3)).area < 1 and (way is None or g.length < way[0]): way = g.length, p.x, p.y, j, st
         fr = Polygon([W2(q, u, v) for u, v in ((-q[2] / 2 - 1, q[3] / 2 - 1), (q[2] / 2 + 1, q[3] / 2 - 1), (q[2] / 2 + 1, q[3] / 2 + 13), (-q[2] / 2 - 1, q[3] / 2 + 13))]); Y = fr.union(own.buffer(2.2, join_style='mitre'))
         hull = own.convex_hull
-        if k == 's' and hull.area < 3.4 * own.area: Y = Y.union(hull)
+        if k == 's' and hull.area < 3.4 * own.area and not o.get('field'): Y = Y.union(hull)
         lane = Point(1e7, 0)
         if way: lane = LineString([way[4], (way[1], way[2])]).buffer(3.1, cap_style='square'); Y = Y.union(lane)
-        Y = Y.difference(RD).difference(OT).buffer(-.6).buffer(.6).simplify(.5); Y = [p for p in polys(Y) if p.distance(own) < 3]
+        Y = shapely.union_all([Y] + PVX); Y = Y.difference(RD).difference(OT).buffer(-.6).buffer(.6).simplify(.5); Y = [p for p in polys(Y) if p.distance(own) < 3]
         e['pave'] = [[ring(p)] + [[r1(v) for c in h.coords[:-1] for v in c] for h in p.interiors if Polygon(h).area > 6] for p in Y]; PV = shapely.union_all(Y) if Y else Point(1e7, 0)
         put = []; free = lambda g, m=2.2: g.distance(RD) >= m and g.distance(OT) > .8 and g.distance(own) > .8 and not g.intersects(lane) and not any(g.distance(z) < 1 for z in put)
         if way: # the name board beside the way in
@@ -161,7 +168,7 @@ for s in L:
                 p, p1, p2 = (Lr.interpolate(min(max(0, m0 + off + z), Lr.length)) for z in (0, -.5, .5)); ta = math.atan2(p2.y - p1.y, p2.x - p1.x); sg = 1 if -math.sin(ta) * (cen.x - p.x) + math.cos(ta) * (cen.y - p.y) > 0 else -1
                 for back in (3.4, 5, 7):
                     x, y = p.x - math.sin(ta) * sg * (RW[j] + back), p.y + math.cos(ta) * sg * (RW[j] + back); g = rect(x, y, 5, 1, ta)
-                    if free(g): sc = abs(off) + back; best = min(best or (1e9,), (sc, x, y, ta + (math.pi if sg > 0 else 0))); break
+                    if free(g): sc = abs(off) + back if not SG else math.dist((x, y), SG); best = min(best or (1e9,), (sc, x, y, ta + (math.pi if sg > 0 else 0))); break
             if best and best[0] < 60 and way[0] < 110: e['sign'] = [r1(best[1]), r1(best[2]), round(best[3], 3)]; put.append(rect(best[1], best[2], 5, 1.4, best[3]))
         for u in (.3, -.3, .42, -.42, .15, -.15):
             p = W2(q, u * q[2], q[3] / 2 + (9 if k in 'sc' else 7)); g = rect(*p, 5, 1, q[4])
@@ -175,7 +182,7 @@ for s in L:
         for i in range(n):
             u = (i - (n - 1) / 2) * 2.6; g = rect(*W2(q, u, q[3] / 2 + 13.2), 2.5, 4.8, q[4])
             if g.distance(RD) > 1.2 and g.distance(OT) > .8 and not g.intersects(lane.buffer(.3)) and not any(g.distance(z) < .5 for z in put): bays.append(r1(u))
-        if len(bays) >= 4 and k != 'b':
+        if len(bays) >= 4 and k != 'b' and not o.get('field'):
             P2 = shapely.union_all([rect(*W2(q, u, q[3] / 2 + 13.2), 2.8, 5.4, q[4]) for u in bays] + [PV]).difference(RD).difference(OT).buffer(.3).buffer(-.3).simplify(.4); e['pave'] = [[ring(p)] + [[r1(v) for c in h.coords[:-1] for v in c] for h in p.interiors if Polygon(h).area > 6] for p in polys(P2) if p.distance(own) < 4]; P3 = shapely.union_all([p for p in polys(P2) if p.distance(own) < 4]); bays = [u for u in bays if P3.contains(Point(W2(q, u, q[3] / 2 + 14)))]
             if len(bays) >= 3: e['bay'] = [r1(q[3] / 2 + 13.2), bays]
         # covered walks from the front block to the others
@@ -195,6 +202,8 @@ for s in L:
         log.append((k, s['key'], len(Q), 'blocks', [(round(b['q'][2]), round(b['q'][3]), b['fl'], b['h']) for b in Q], 'road %.0f' % way[0] if way else 'NO WAY IN', 'sign' in e, 'minaret' if 'mi' in e else '', 'bays %d' % len(e.get('bay', [0, []])[1]), 'gap %.1f' % gap(own), 'pts', sum(len(z) for p in e['pave'] for z in p) // 2))
     else: log.append((k, s['key'], 'on the river', rq(q)))
     out.append(e)
+if ONLY: # the places that are not made again stay as they are
+    t = open(f'{REPO}/data-civic.js', encoding='utf-8').read(); was = json.loads(t[t.index('= [') + 2:t.rindex(']') + 1]); new = {e['key']: e for e in out}; out = [new.pop(e['key'], e) for e in was] + list(new.values())
 hd = f"// {len(out)} places that were missing: {sum(e['k'] == 's' for e in out)} schools, {sum(e['k'] == 'c' for e in out)} health centres, {sum(e['k'] == 'm' for e in out)} mosques, {sum(e['k'] == 'b' for e in out)} balai ibadat. Made by tools/civic/build_civic.py: do not edit by hand.\n// Outlines: OpenStreetMap, Google Open Buildings and Microsoft, by way of Overture Maps 2026-12-16.0. (c) OpenStreetMap contributors, ODbL 1.0, https://www.openstreetmap.org/copyright. Looks are the usual ones for such buildings, see tools/civic/README.md.\n"
 open(f'{REPO}/data-civic.js', 'w', encoding='utf-8', newline='\n').write(hd + 'window.BEJ_CIVIC = [\n' + ',\n'.join(json.dumps(e, separators=(',', ':'), ensure_ascii=False) for e in out) + '\n];\n')
 for l in log: print(*l)
