@@ -11,7 +11,7 @@ The village stood almost empty: it isn't on the list of housing areas (`tools/ho
 |---|---|---|
 | Houses (`houses/bebuloh.bin`, 173 houses) | place, outline, storeys from Google's 2023 heights | roof colour (10 m satellite pixels), walls, windows |
 | Sekolah Rendah Bebuloh (`data-civic.js`) | the long classroom block, the hall, the small block, the paved forecourt, the field side | storeys, colours, corridors, name board |
-| Rumah Kegiatan Ugama (`data-civic.js`, drawn by `timber` in `civic-game.js`) | outline of the public building and its car park; from photos: the dark timber hall on posts, the two-tier roof with red edges, the red band with star vents, the high porch over wide steps, the white fence, the car gate with gold rings, the steps down the grass bank | heights, the back, where exactly the gate and the steps stand, its sign board |
+| Rumah Kegiatan Ugama (`data-civic.js`, drawn by `timber` in `civic-game.js`) | outline of the public building and its car park; from photos: the dark timber hall on posts, the two-tier roof with red edges, the red band with star vents, the high porch over wide steps, the white fence, the car gate with gold rings, the steps down the grass bank | heights, the back, where exactly the gate and the steps stand, its sign board; the bays, the parked cars and the way in of the parking lot |
 | Padi (`data-bebuloh.js`, 102 hectares) | where the padi lies | how the fields are cut into plots, which plots are green and which are brown (ripe, cut or ploughed) |
 | Farm tracks | where they run | width |
 | Homestay (`bebuloh.js`) | the three roofs, the lane to it | which roof is which, where the tower and the sign stand |

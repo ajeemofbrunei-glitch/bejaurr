@@ -47,7 +47,7 @@ L = [
  B('b_saba', 'BALAI IBADAT MUKIM SABA', [(69836, -30598)], wall=WHITE, rc=GRN, wet=1), B('b_taqwa', 'BALAI IBADAT NUR TAQWA', [(69861, -30209)], wall=CREAM, rc=BLUE, wet=1),
  # the timber hall on posts, from photos of the real one (looked at only): the public building beside the car park on OpenStreetMap, its long side to the car park and the porch on the small wing. yard: in metres along (west) and out from the front.
  # fall: how much lower the yard is at the gate end; gate, ramp: the gate for cars and where its way meets the car park; uc: middle of the porch; pad, bank: the levelled yard and the foot of its grass bank; toe, walkTo: the end of the steps and of the walk; edge: the white fence; hit: what a car can't drive up
- B('b_bebuloh', 'RUMAH KEGIATAN UGAMA|KAMPONG BEBULOH', [(52249, -15122)], wall='#523429', trim='#5b3026', rc='#aeb5b2', side=1, pv=[[(52294, -15135), (52273.8, -15167.6), (52261.1, -15159.8), (52281.3, -15127.2)], [(52291.9, -15138.4), (52287.2, -15146), (52297, -15151), (52301.7, -15143.4)]], sg=(52292, -15128),
+ B('b_bebuloh', 'RUMAH KEGIATAN UGAMA|KAMPONG BEBULOH', [(52249, -15122)], wall='#523429', trim='#5b3026', rc='#aeb5b2', side=1, pv=[[(52294, -15135), (52273.8, -15167.6), (52261.1, -15159.8), (52281.3, -15127.2)], [(52290.9, -15137.8), (52286.2, -15145.4), (52297, -15151), (52301.7, -15143.4)]], sg=(52292, -15128),
    yard=dict(uc=-.8, pad=[[15, 27], [-5, 27], [-22, 9], [-22, -11.5], [-5, -11.5], [15, -11.5]], bank=[[15, 32], [-6, 32], [-26.5, 11], [-27, -15], [-5, -15], [15, -15]], top=27, toe=32, walkTo=37.3, fall=1.2,
              edge=[[[14, 26.75], [.6, 26.75]], [[-2.2, 26.75], [-4.9, 26.75]], [[-4.9, 26.75], [-14.7, 16.4]], [[-19.4, 11.4], [-21.8, 8.9]], [[-21.8, 8.9], [-21.8, -11.3]]], gate=[[-15, 16.1], [-19.1, 11.7]], ramp=[[-20.7, 21.4], [-25.4, 17.7]],
              hit=[[-22, 14, -10, 9], [-14, 14, 9, 17], [-6, 14, 17, 32], [-26.5, -22, -14, 9], [-15.2, 19.5, 25, 5.4, 46.6]])),
@@ -166,6 +166,13 @@ for s in L:
         if YARD: # a timber hall on a levelled yard: only the mapped car park is asphalt
             yq = (*q[:2], 0, 0, q[4] + 1.5 * math.pi); yw = lambda u, v: W2(yq, u, v); hit = YARD.pop('hit'); e.update(look='timber', **YARD, yard=[r1(z) for p in YARD['bank'][:1] + [[.7, YARD['toe']], [.7, YARD['walkTo']], [-2.3, YARD['walkTo'] - 2.4], [-2.3, YARD['toe']]] + YARD['bank'][1:] for z in yw(*p)], hit=[rq((*yw(z[0], z[1]), z[2], z[3], yq[4] + math.radians(z[4])) if len(z) > 4 else (*yw((z[0] + z[1]) / 2, (z[2] + z[3]) / 2), z[1] - z[0], z[3] - z[2], yq[4])) for z in hit])
             Y = polys(shapely.union_all(PVX).difference(RD).buffer(0))
+            # the parking lot is the first paved polygon: its road side A to B, its other side D to C. Bays 2.7 m wide and 4.8 m deep on both sides, clear of the way in, the gate and the steps
+            A, Bq, Cq, Dq = [np.array(p) for p in PVX[0].exterior.coords[:4]]; ln = np.linalg.norm(Bq - A); al = (Bq - A) / ln; ac = (Dq - A) / np.linalg.norm(Dq - A); W = np.linalg.norm(Dq - A); P = lambda a, c: A + al * a + ac * c
+            white, cars = [], []; seg = lambda p, r: [r1(v) for v in (*p, *r)]
+            for a0, n, c0, c1, full in ((14.5, 8, .4, 5.2, {0: '#d9dadb', 1: '#22262b', 3: '#8e949a', 6: '#7d1f22', 7: '#e8e8e4'}), (12.8, 8, W - .4, W - 5.2, {0: '#e8e8e4', 1: '#33507a', 2: '#aab0b4', 5: '#1d2023'})):
+                white += [seg(P(a0 + 2.7 * i, c0), P(a0 + 2.7 * i, c1)) for i in range(n + 1)]
+                for i, c in full.items(): p = P(a0 + 2.7 * i + 1.35, c0 + (c1 - c0) * .5); d = ac * (1 if (i + n) % 3 else -1); cars.append([r1(p[0]), r1(p[1]), round(math.atan2(d[1], d[0]), 3), c, int(i in (1, 6))]); e['hit'].append([r1(p[0]), r1(p[1]), 4.2, 1.8, round(math.atan2(d[1], d[0]), 3)])
+            l = P(ln - .5, -.6); e['hit'].append([r1(l[0]), r1(l[1]), .3, .3, 0]); e['lot'] = dict(white=white, yellow=[seg(P(a, W / 2), P(a + 3, W / 2)) for a in range(3, 36, 5)], cars=cars, lamp=[r1(l[0]), r1(l[1]), round(math.atan2(ac[1], ac[0]), 3)])
         e['pave'] = [[ring(p)] + [[r1(v) for c in h.coords[:-1] for v in c] for h in p.interiors if Polygon(h).area > 6] for p in Y]; PV = shapely.union_all(Y) if Y else Point(1e7, 0)
         put = []; free = lambda g, m=2.2: g.distance(RD) >= m and g.distance(OT) > .8 and g.distance(own) > .8 and not g.intersects(lane) and not any(g.distance(z) < 1 for z in put)
         if way: # the name board beside the way in
