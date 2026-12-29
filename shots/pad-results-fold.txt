@@ -1,0 +1,4 @@
+      885x980, frames a second in this test: 11
+ok    foldable: the list opens and fits
+ok    no page errors  [[]]
+ALL PASSED
