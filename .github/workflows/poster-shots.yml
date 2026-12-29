@@ -1,0 +1,26 @@
+name: Pictures for a poster
+on:
+  push:
+    branches: [poster-shots]
+    paths-ignore: ['shots/**']
+permissions:
+  contents: write
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        car: [muscleclassic, stinger]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm i --no-save playwright@1.49.1 && npx playwright install --with-deps chromium
+      - run: (python3 -m http.server 8000 >/dev/null 2>&1 &) && sleep 2 && CAR=${{ matrix.car }} node tools/poster/shots.mjs
+      - if: always()
+        run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add shots && git commit -m "Poster pictures" && for i in 1 2 3 4; do git pull -q --rebase -X theirs && git push && break; sleep 4; done || true
