@@ -1,321 +1,321 @@
 ----- main
 at [24643,-12278,-0.73]
-{"ver":"main","name":"highway","pictures":368,"perSec":9.2,"metres":487,"auto":true,"work":{"half":67.1,"p95":128.4,"p99":153.3,"worst":185.9},"jerksPer100m":7.8,"jerkMs":507,"over50":356,"over100":44,"over200":0,"longTasks":362,"longest":188,"shaderBuilds":2,"upMB":20,"heapMB":[748,756]}
-  stop ms 186 at 24925 -12528 sec 30.6 shaders 0 uploadKB 612 textures 0 calls 659
-  stop ms 169 at 24817 -12433 sec 20.0 shaders 0 uploadKB 612 textures 0 calls 668
-  stop ms 162 at 24889 -12496 sec 27.1 shaders 0 uploadKB 635 textures 0 calls 657
-  stop ms 153 at 25009 -12602 sec 38.9 shaders 0 uploadKB 612 textures 0 calls 664
-  stop ms 153 at 24859 -12470 sec 24.1 shaders 1 uploadKB 93 textures 1 calls 667
-  stop ms 152 at 24936 -12538 sec 31.7 shaders 0 uploadKB 612 textures 0 calls 659
-  stop ms 150 at 24843 -12456 sec 22.6 shaders 0 uploadKB 612 textures 0 calls 663
-  stop ms 149 at 24913 -12518 sec 29.4 shaders 0 uploadKB 612 textures 0 calls 661
-pictures 487 half take 57.7 long ones 47
-   more in a long picture, ms 61.5 usual 35.8 render three.min.js:6
-   more in a long picture, ms 31.1 usual 0.4 updateGrass index.html:2356
-   more in a long picture, ms 8.0 usual 6.2 in render: updateMatrixWorld three.min.js:6
-   more in a long picture, ms 5.1 usual 3.0 in render: At three.min.js:6
-   more in a long picture, ms 4.2 usual 2.1 in render: vertexAttribPointer :0
-   more in a long picture, ms 3.9 usual 1.7 in render: bindBuffer :0
-   more in a long picture, ms 3.6 usual 2.3 in render: (anon) three.min.js:6
-   more in a long picture, ms 3.2 usual 1.9 in render: M three.min.js:6
-   more in a long picture, ms 3.1 usual 1.9 updateTraffic index.html:2931
-   more in a long picture, ms 2.6 usual 2.1 updatePeds index.html:3302
-   more in a long picture, ms 2.5 usual 1.5 in render: update three.min.js:6
-   more in a long picture, ms 2.2 usual 1.3 in render: renderBufferDirect three.min.js:6
-   more in a long picture, ms 1.9 usual 0.8 in render: bindVertexArray :0
-   more in a long picture, ms 1.9 usual 1.1 in render: It three.min.js:6
+{"ver":"main","name":"highway","pictures":615,"perSec":15.4,"metres":874,"auto":true,"work":{"half":54.8,"p95":89.9,"p99":105.3,"worst":154},"jerksPer100m":3.8,"jerkMs":174,"over50":409,"over100":15,"over200":0,"longTasks":471,"longest":155,"warmLeft":[null,null],"shaderBuilds":3,"upMB":36.9,"heapMB":[750,713]}
+  stop ms 154 at 25325 -12883 sec 39.3 shaders 0 uploadKB 4 textures 0 calls 726
+  stop ms 124 at 25326 -12884 sec 39.5 shaders 0 uploadKB 4 textures 0 calls 726
+  stop ms 120 at 24721 -12348 sec 3.3 shaders 0 uploadKB 612 textures 0 calls 623
+  stop ms 116 at 25089 -12673 sec 25.4 shaders 0 uploadKB 887 textures 2 calls 663
+  stop ms 107 at 24817 -12432 sec 9.2 shaders 0 uploadKB 612 textures 0 calls 637
+  stop ms 106 at 25278 -12840 sec 36.4 shaders 0 uploadKB 612 textures 0 calls 742
+  stop ms 105 at 24863 -12473 sec 11.9 shaders 1 uploadKB 93 textures 1 calls 636
+  stop ms 103 at 24695 -12325 sec 1.4 shaders 1 uploadKB 7 textures 2 calls 620
+pictures 595 half take 48.4 long ones 148
+   more in a long picture, ms 75.2 usual 27.6 render three.min.js:6
+   more in a long picture, ms 14.7 usual 5.8 in render: updateMatrixWorld three.min.js:6
+   more in a long picture, ms 10.3 usual 0.6 updateGrass index.html:2356
+   more in a long picture, ms 6.1 usual 2.3 in render: At three.min.js:6
+   more in a long picture, ms 5.3 usual 1.9 in render: renderBufferDirect three.min.js:6
+   more in a long picture, ms 5.3 usual 1.8 in render: bindBuffer :0
+   more in a long picture, ms 4.0 usual 1.4 in render: M three.min.js:6
+   more in a long picture, ms 3.8 usual 1.6 in render: vertexAttribPointer :0
+   more in a long picture, ms 3.5 usual 1.4 in render: multiplyMatrices three.min.js:6
+   more in a long picture, ms 2.7 usual 0.9 in render: update three.min.js:6
+   more in a long picture, ms 2.5 usual 1.0 in render: intersectsObject three.min.js:6
+   more in a long picture, ms 2.4 usual 0.8 in render: bindVertexArray :0
+   more in a long picture, ms 2.4 usual 0.9 in render: (anon) three.min.js:6
+   more in a long picture, ms 2.4 usual 1.4 updateTraffic index.html:2931
 own time, ms a picture
-   28.66 (idle) :0
-   11.52 (program) :0
-   9.23 updateMatrixWorld three.min.js:6
-   4.68 At three.min.js:6
-   3.5 (anon) three.min.js:6
-   3.33 vertexAttribPointer :0
-   2.96 pedSpot index.html:3290
-   2.91 M three.min.js:6
-   2.81 bindBuffer :0
-   2.3 update three.min.js:6
-   2.2 multiplyMatrices three.min.js:6
-   2.06 renderBufferDirect three.min.js:6
-   1.95 Ct three.min.js:6
-   1.91 frameDraw index.html:5798
-   1.75 intersectsObject three.min.js:6
-   1.66 It three.min.js:6
+   9.18 updateMatrixWorld three.min.js:6
+   6.84 (program) :0
+   3.71 At three.min.js:6
+   3.08 renderBufferDirect three.min.js:6
+   3.05 bindBuffer :0
+   3.03 (idle) :0
+   2.46 vertexAttribPointer :0
+   2.34 M three.min.js:6
+   2.21 multiplyMatrices three.min.js:6
+   1.57 intersectsObject three.min.js:6
+   1.52 update three.min.js:6
+   1.42 (anon) three.min.js:6
+   1.38 bindVertexArray :0
+   1.38 Ct three.min.js:6
+   1.29 pedSpot index.html:3290
+   1.27 It three.min.js:6
 with all inside, ms a picture
-   115.45 (root) :0
-   74.44 frame index.html:5797
-   73.91 frameDraw index.html:5798
-   55.26 render three.min.js:6
-   28.66 (idle) :0
-   25.51 renderBufferDirect three.min.js:6
-   21.15 Rt three.min.js:6
-   20.65 Ct three.min.js:6
-   12.66 M three.min.js:6
-   12.64 setup three.min.js:6
-   11.52 (program) :0
-   10.95 updateMatrixWorld three.min.js:6
-   10.22 (anon) three.min.js:6
-   9.77 It three.min.js:6
-   8.92 At three.min.js:6
-   8.56 W.me.renderBufferDirect three.min.js:10
-   4.46 updateGrass index.html:2356
-   4.2 grassTile index.html:2350
-   3.79 Cr.upload three.min.js:6
-   3.33 vertexAttribPointer :0
-   3.08 updatePeds index.html:3302
-   3.06 update three.min.js:6
-   2.96 pedSpot index.html:3290
-   2.94 updateTraffic index.html:2931
-   2.81 bindBuffer :0
-   2.26 Cr.setValue three.min.js:6
-   2.2 multiplyMatrices three.min.js:6
-   1.83 drawGauge index.html:4840
-   1.75 intersectsObject three.min.js:6
-   1.6 Yi three.min.js:6
-   1.54 clearSpot index.html:1381
-   1.34 h three.min.js:6
-   1.34 bindVertexArray :0
-   1.26 Er.setValue three.min.js:6
+   68.15 (root) :0
+   57.45 frame index.html:5797
+   56.95 frameDraw index.html:5798
+   44.83 render three.min.js:6
+   19.74 renderBufferDirect three.min.js:6
+   15.57 Rt three.min.js:6
+   15.19 Ct three.min.js:6
+   10.78 updateMatrixWorld three.min.js:6
+   10.45 M three.min.js:6
+   8.97 setup three.min.js:6
+   7.22 (anon) three.min.js:6
+   7.1 W.me.renderBufferDirect three.min.js:10
+   6.92 At three.min.js:6
+   6.86 It three.min.js:6
+   6.84 (program) :0
+   3.05 bindBuffer :0
+   3.05 updateGrass index.html:2356
+   3.03 (idle) :0
+   2.88 grassTile index.html:2350
+   2.69 Cr.upload three.min.js:6
+   2.46 vertexAttribPointer :0
+   2.21 multiplyMatrices three.min.js:6
+   2 update three.min.js:6
+   1.93 updateTraffic index.html:2931
+   1.57 intersectsObject three.min.js:6
+   1.48 updatePeds index.html:3302
+   1.4 h three.min.js:6
+   1.38 bindVertexArray :0
+   1.34 pedSpot index.html:3290
+   1.3 Cr.setValue three.min.js:6
+   1.18 drawGauge index.html:4840
+   1.14 clearSpot index.html:1381
+   1.02 Er.setValue three.min.js:6
+   0.87 refreshMaterialUniforms three.min.js:6
 []
 ----- new
 at [24643,-12278,-0.73]
-{"ver":"new","name":"highway","pictures":373,"perSec":9.3,"metres":497,"auto":true,"work":{"half":51.6,"p95":87.1,"p99":121.7,"worst":184.4},"jerksPer100m":5.2,"jerkMs":255,"over50":211,"over100":7,"over200":0,"longTasks":263,"longest":191,"shaderBuilds":3,"upMB":5.8,"heapMB":[708,718]}
-  stop ms 184 at 24742 -12367 sec 12.0 shaders 1 uploadKB 237 textures 2 calls 238
-  stop ms 163 at 24993 -12589 sec 36.5 shaders 0 uploadKB 4 textures 0 calls 297
-  stop ms 122 at 24695 -12325 sec 6.5 shaders 1 uploadKB 7 textures 2 calls 218
-  stop ms 122 at 24864 -12475 sec 23.9 shaders 1 uploadKB 93 textures 1 calls 263
-  stop ms 115 at 24901 -12507 sec 27.4 shaders 0 uploadKB 4 textures 0 calls 271
-  stop ms 108 at 24929 -12532 sec 30.2 shaders 0 uploadKB 212 textures 2 calls 281
-  stop ms 105 at 24716 -12345 sec 9.2 shaders 0 uploadKB 244 textures 2 calls 232
-  stop ms 96 at 24750 -12374 sec 12.9 shaders 0 uploadKB 998 textures 0 calls 232
-pictures 516 half take 43.6 long ones 30
-   more in a long picture, ms 43.1 usual 23.1 render three.min.js:6
-   more in a long picture, ms 5.0 usual 3.6 in render: At three.min.js:6
-   more in a long picture, ms 5.0 usual 3.4 in render: window.BEJ_SMOOTH.T.Object3D.updateMatrixWorld smooth.js:17
-   more in a long picture, ms 4.9 usual 0.0 in render: getProgramInfoLog :0
-   more in a long picture, ms 4.5 usual 3.3 updateGrass index.html:2362
-   more in a long picture, ms 4.3 usual 0.1 in render: texImage2D :0
-   more in a long picture, ms 2.5 usual 1.8 in render: M three.min.js:6
-   more in a long picture, ms 2.4 usual 2.0 updateTraffic index.html:2944
-   more in a long picture, ms 2.0 usual 1.3 frameDraw itself
-   more in a long picture, ms 1.9 usual 1.4 in render: intersectsObject three.min.js:6
-   more in a long picture, ms 1.9 usual 0.9 in render: update three.min.js:6
-   more in a long picture, ms 1.8 usual 0.8 in render: renderBufferDirect three.min.js:6
-   more in a long picture, ms 1.8 usual 2.1 updatePeds index.html:3315
-   more in a long picture, ms 1.5 usual 0.8 in render: (anon) three.min.js:6
+{"ver":"new","name":"highway","pictures":645,"perSec":16.1,"metres":926,"auto":true,"work":{"half":32.4,"p95":54.1,"p99":76.8,"worst":173.1},"jerksPer100m":4.5,"jerkMs":154,"over50":49,"over100":2,"over200":0,"longTasks":91,"longest":180,"warmLeft":[61,265],"shaderBuilds":4,"upMB":9.3,"heapMB":[753,715]}
+  stop ms 173 at 24864 -12474 sec 10.5 shaders 2 uploadKB 93 textures 1 calls 247
+  stop ms 150 at 25296 -12857 sec 34.7 shaders 1 uploadKB 7 textures 1 calls 262
+  stop ms 93 at 24715 -12343 sec 1.8 shaders 0 uploadKB 4 textures 0 calls 225
+  stop ms 92 at 24722 -12349 sec 2.3 shaders 0 uploadKB 28 textures 0 calls 226
+  stop ms 78 at 24996 -12591 sec 18.0 shaders 0 uploadKB 9 textures 0 calls 265
+  stop ms 77 at 25178 -12750 sec 28.0 shaders 0 uploadKB 998 textures 0 calls 262
+  stop ms 77 at 24732 -12358 sec 3.0 shaders 0 uploadKB 206 textures 2 calls 233
+  stop ms 74 at 25250 -12815 sec 32.1 shaders 0 uploadKB 28 textures 0 calls 254
+pictures 991 half take 23.4 long ones 146
+   more in a long picture, ms 19.7 usual 10.8 render three.min.js:6
+   more in a long picture, ms 3.6 usual 1.8 updateGrass index.html:2362
+   more in a long picture, ms 1.4 usual 1.2 updateTraffic index.html:2944
+   more in a long picture, ms 1.4 usual 0.8 in render: At three.min.js:6
+   more in a long picture, ms 1.3 usual 0.9 in render: renderBufferDirect three.min.js:6
+   more in a long picture, ms 1.3 usual 0.9 in render: window.BEJ_SMOOTH.T.Object3D.updateMatrixWorld smooth.js:17
+   more in a long picture, ms 1.2 usual 0.9 updatePeds index.html:3315
+   more in a long picture, ms 1.1 usual 0.7 drawGauge index.html:4853
+   more in a long picture, ms 0.9 usual 0.6 in render: bindBuffer :0
+   more in a long picture, ms 0.8 usual 0.0 in render: getShaderInfoLog :0
+   more in a long picture, ms 0.8 usual 0.4 in render: vertexAttribPointer :0
+   more in a long picture, ms 0.8 usual 0.6 in render: It three.min.js:6
+   more in a long picture, ms 0.7 usual 0.5 in render: update three.min.js:6
+   more in a long picture, ms 0.7 usual 0.0 in render: getProgramInfoLog :0
 own time, ms a picture
-   46.24 (idle) :0
-   10.7 (program) :0
-   5.41 At three.min.js:6
-   5.09 window.BEJ_SMOOTH.T.Object3D.updateMatrixWorld smooth.js:17
-   2.94 pedSpot index.html:3303
-   2.7 M three.min.js:6
-   2.11 intersectsObject three.min.js:6
-   2 frameDraw index.html:5815
-   1.34 update three.min.js:6
-   1.28 renderBufferDirect three.min.js:6
-   1.26 It three.min.js:6
-   1.23 (anon) three.min.js:6
-   1.05 fillText :0
-   1.03 bindBuffer :0
-   0.99 Ct three.min.js:6
-   0.95 paved roads3-game.js:272
+   22.05 (idle) :0
+   6.37 (program) :0
+   1.7 renderBufferDirect three.min.js:6
+   1.61 window.BEJ_SMOOTH.T.Object3D.updateMatrixWorld smooth.js:17
+   1.52 At three.min.js:6
+   1.39 pedSpot index.html:3303
+   1.19 frameDraw index.html:5816
+   1.15 It three.min.js:6
+   1.08 bindBuffer :0
+   0.95 Ct three.min.js:6
+   0.87 update three.min.js:6
+   0.78 bindVertexArray :0
+   0.75 paved roads3-game.js:272
+   0.75 vertexAttribPointer :0
+   0.72 window.BEJ_SMOOTH.T.Frustum.intersectsObject smooth.js:15
+   0.71 fillText :0
 with all inside, ms a picture
-   113.56 (root) :0
-   55.83 frame index.html:5814
-   55.37 frameDraw index.html:5815
-   46.24 (idle) :0
-   35.39 render three.min.js:6
-   13.79 renderBufferDirect three.min.js:6
-   13.47 Rt three.min.js:6
-   13.27 Ct three.min.js:6
-   10.7 (program) :0
-   9.4 At three.min.js:6
-   7.49 It three.min.js:6
-   5.71 M three.min.js:6
-   5.32 window.BEJ_SMOOTH.T.Object3D.updateMatrixWorld smooth.js:17
-   4.93 updateGrass index.html:2362
-   4.92 growGrass index.html:2363
-   4.6 grassTile index.html:2353
-   4.36 setup three.min.js:6
-   3.68 (anon) three.min.js:6
-   3.16 Cr.upload three.min.js:6
-   3.03 updatePeds index.html:3315
-   3 updateTraffic index.html:2944
-   2.94 pedSpot index.html:3303
-   2.11 intersectsObject three.min.js:6
-   2.1 W.me.renderBufferDirect three.min.js:10
-   1.97 update three.min.js:6
-   1.83 drawGauge index.html:4853
-   1.67 clearSpot index.html:1383
-   1.56 Cr.setValue three.min.js:6
-   1.14 physics index.html:5355
-   1.05 fillText :0
-   1.04 Yi three.min.js:6
-   1.03 bindBuffer :0
-   1.02 chunkVis index.html:2605
-   0.95 paved roads3-game.js:272
+   64.67 (root) :0
+   35.45 frame index.html:5815
+   34.81 frameDraw index.html:5816
+   22.05 (idle) :0
+   21.11 render three.min.js:6
+   12.01 renderBufferDirect three.min.js:6
+   11.75 Rt three.min.js:6
+   11.55 Ct three.min.js:6
+   6.64 It three.min.js:6
+   6.37 (program) :0
+   3.86 At three.min.js:6
+   3.56 updateGrass index.html:2362
+   3.55 growGrass index.html:2363
+   3.32 grassTile index.html:2353
+   3.25 setup three.min.js:6
+   2.8 Cr.upload three.min.js:6
+   2.73 M three.min.js:6
+   2.73 (anon) three.min.js:6
+   2.11 updateTraffic index.html:2944
+   1.82 W.me.renderBufferDirect three.min.js:10
+   1.72 window.BEJ_SMOOTH.T.Object3D.updateMatrixWorld smooth.js:17
+   1.62 updatePeds index.html:3315
+   1.46 pedSpot index.html:3303
+   1.38 update three.min.js:6
+   1.32 drawGauge index.html:4853
+   1.25 window.BEJ_SMOOTH.T.Frustum.intersectsObject smooth.js:15
+   1.18 clearSpot index.html:1383
+   1.14 Er.setValue three.min.js:6
+   1.13 Cr.setValue three.min.js:6
+   1.08 bindBuffer :0
+   0.93 refreshMaterialUniforms three.min.js:6
+   0.78 h three.min.js:6
+   0.78 bindVertexArray :0
+   0.77 physics index.html:5356
 []
 ----- main
 at [24643,-12278,-0.73]
-{"ver":"main","name":"highway","pictures":369,"perSec":9.2,"metres":491,"auto":true,"work":{"half":67.2,"p95":129.7,"p99":155.4,"worst":209.1},"jerksPer100m":7.1,"jerkMs":487,"over50":363,"over100":41,"over200":1,"longTasks":366,"longest":211,"shaderBuilds":3,"upMB":20.1,"heapMB":[707,714]}
-  stop ms 209 at 24817 -12433 sec 19.6 shaders 0 uploadKB 612 textures 0 calls 677
-  stop ms 177 at 24769 -12390 sec 14.7 shaders 0 uploadKB 612 textures 0 calls 664
-  stop ms 161 at 24665 -12299 sec 1.7 shaders 0 uploadKB 4 textures 0 calls 628
-  stop ms 155 at 24889 -12496 sec 26.8 shaders 0 uploadKB 635 textures 0 calls 677
-  stop ms 155 at 25007 -12601 sec 38.3 shaders 0 uploadKB 612 textures 0 calls 680
-  stop ms 155 at 24745 -12370 sec 12.4 shaders 0 uploadKB 612 textures 0 calls 648
-  stop ms 144 at 24696 -12327 sec 6.8 shaders 0 uploadKB 612 textures 0 calls 636
-  stop ms 143 at 24692 -12323 sec 6.1 shaders 1 uploadKB 7 textures 2 calls 636
-pictures 472 half take 59.0 long ones 49
-   more in a long picture, ms 57.4 usual 37.6 render three.min.js:6
-   more in a long picture, ms 33.2 usual 0.1 updateGrass index.html:2356
-   more in a long picture, ms 8.0 usual 7.0 in render: updateMatrixWorld three.min.js:6
-   more in a long picture, ms 6.8 usual 4.6 in render: At three.min.js:6
-   more in a long picture, ms 3.5 usual 2.0 updateTraffic index.html:2931
-   more in a long picture, ms 3.5 usual 1.8 in render: bindBuffer :0
-   more in a long picture, ms 3.4 usual 2.3 in render: vertexAttribPointer :0
-   more in a long picture, ms 3.3 usual 2.1 in render: M three.min.js:6
-   more in a long picture, ms 3.0 usual 2.1 in render: (anon) three.min.js:6
-   more in a long picture, ms 2.6 usual 0.0 in render: getProgramInfoLog :0
-   more in a long picture, ms 2.2 usual 1.3 in render: intersectsObject three.min.js:6
-   more in a long picture, ms 2.2 usual 2.1 updatePeds index.html:3302
-   more in a long picture, ms 2.2 usual 1.0 in render: bindVertexArray :0
-   more in a long picture, ms 1.9 usual 1.3 in render: Ct three.min.js:6
+{"ver":"main","name":"highway","pictures":593,"perSec":14.8,"metres":853,"auto":true,"work":{"half":59.3,"p95":91.9,"p99":106.7,"worst":120.4},"jerksPer100m":2.8,"jerkMs":122,"over50":530,"over100":12,"over200":0,"longTasks":559,"longest":122,"warmLeft":[null,null],"shaderBuilds":3,"upMB":35.8,"heapMB":[746,716]}
+  stop ms 120 at 24816 -12432 sec 8.5 shaders 0 uploadKB 612 textures 0 calls 666
+  stop ms 115 at 25105 -12687 sec 26.1 shaders 0 uploadKB 612 textures 0 calls 640
+  stop ms 114 at 24762 -12385 sec 5.2 shaders 0 uploadKB 612 textures 0 calls 648
+  stop ms 113 at 24745 -12370 sec 4.1 shaders 0 uploadKB 612 textures 0 calls 650
+  stop ms 108 at 24925 -12529 sec 15.2 shaders 0 uploadKB 612 textures 0 calls 643
+  stop ms 107 at 25327 -12885 sec 39.9 shaders 0 uploadKB 4 textures 0 calls 694
+  stop ms 106 at 25152 -12728 sec 29.2 shaders 0 uploadKB 612 textures 0 calls 707
+  stop ms 106 at 25143 -12720 sec 28.4 shaders 0 uploadKB 1034 textures 0 calls 707
+pictures 562 half take 55.5 long ones 137
+   more in a long picture, ms 87.5 usual 30.5 render three.min.js:6
+   more in a long picture, ms 18.0 usual 6.2 in render: updateMatrixWorld three.min.js:6
+   more in a long picture, ms 8.6 usual 1.3 updateGrass index.html:2356
+   more in a long picture, ms 8.6 usual 2.9 in render: At three.min.js:6
+   more in a long picture, ms 5.8 usual 2.1 in render: renderBufferDirect three.min.js:6
+   more in a long picture, ms 5.7 usual 1.9 in render: bindBuffer :0
+   more in a long picture, ms 5.5 usual 1.8 in render: M three.min.js:6
+   more in a long picture, ms 4.2 usual 1.4 in render: multiplyMatrices three.min.js:6
+   more in a long picture, ms 4.1 usual 1.6 in render: vertexAttribPointer :0
+   more in a long picture, ms 3.7 usual 1.4 in render: intersectsObject three.min.js:6
+   more in a long picture, ms 3.1 usual 1.1 in render: update three.min.js:6
+   more in a long picture, ms 3.0 usual 0.9 in render: Ct three.min.js:6
+   more in a long picture, ms 2.8 usual 1.5 updateTraffic index.html:2931
+   more in a long picture, ms 2.6 usual 1.0 in render: bindVertexArray :0
 own time, ms a picture
-   28.2 (idle) :0
-   11.1 (program) :0
-   10.08 updateMatrixWorld three.min.js:6
-   6.82 At three.min.js:6
-   3.42 vertexAttribPointer :0
-   3.11 (anon) three.min.js:6
-   3.1 M three.min.js:6
-   2.86 pedSpot index.html:3290
-   2.78 bindBuffer :0
-   2.09 renderBufferDirect three.min.js:6
-   2.09 multiplyMatrices three.min.js:6
-   1.96 intersectsObject three.min.js:6
-   1.87 Ct three.min.js:6
-   1.68 frameDraw index.html:5798
-   1.51 bindVertexArray :0
-   1.5 It three.min.js:6
+   10.04 updateMatrixWorld three.min.js:6
+   6.72 (program) :0
+   4.7 At three.min.js:6
+   3.31 renderBufferDirect three.min.js:6
+   3.12 bindBuffer :0
+   2.99 M three.min.js:6
+   2.46 vertexAttribPointer :0
+   2.3 multiplyMatrices three.min.js:6
+   2.16 intersectsObject three.min.js:6
+   1.78 update three.min.js:6
+   1.56 Ct three.min.js:6
+   1.53 bindVertexArray :0
+   1.51 (anon) three.min.js:6
+   1.35 pedSpot index.html:3290
+   1.18 It three.min.js:6
+   1.15 frameDraw index.html:5798
 with all inside, ms a picture
-   115.06 (root) :0
-   74.98 frame index.html:5797
-   74.46 frameDraw index.html:5798
-   55.75 render three.min.js:6
-   28.2 (idle) :0
-   24.38 renderBufferDirect three.min.js:6
-   19.84 Rt three.min.js:6
-   19.44 Ct three.min.js:6
-   12.9 M three.min.js:6
-   12.23 setup three.min.js:6
-   11.64 updateMatrixWorld three.min.js:6
-   11.1 (program) :0
-   9.97 (anon) three.min.js:6
-   9.68 At three.min.js:6
-   8.86 It three.min.js:6
-   8.5 W.me.renderBufferDirect three.min.js:10
-   4.59 updateGrass index.html:2356
-   4.31 grassTile index.html:2350
-   3.42 vertexAttribPointer :0
-   3.32 Cr.upload three.min.js:6
-   3.03 updatePeds index.html:3302
-   3.01 updateTraffic index.html:2931
-   2.86 pedSpot index.html:3290
-   2.78 bindBuffer :0
-   2.09 multiplyMatrices three.min.js:6
-   1.96 intersectsObject three.min.js:6
-   1.91 update three.min.js:6
-   1.91 Cr.setValue three.min.js:6
-   1.77 clearSpot index.html:1381
-   1.75 drawGauge index.html:4840
+   70.44 (root) :0
+   62.41 frame index.html:5797
+   61.85 frameDraw index.html:5798
+   49.17 render three.min.js:6
+   20.48 renderBufferDirect three.min.js:6
+   16.46 Rt three.min.js:6
+   16.01 Ct three.min.js:6
+   11.69 updateMatrixWorld three.min.js:6
+   11.57 M three.min.js:6
+   9.24 setup three.min.js:6
+   8.24 At three.min.js:6
+   7.43 (anon) three.min.js:6
+   7.27 W.me.renderBufferDirect three.min.js:10
+   7.15 It three.min.js:6
+   6.72 (program) :0
+   3.18 updateGrass index.html:2356
+   3.12 bindBuffer :0
+   3.01 grassTile index.html:2350
+   2.95 Cr.upload three.min.js:6
+   2.46 update three.min.js:6
+   2.46 vertexAttribPointer :0
+   2.3 multiplyMatrices three.min.js:6
+   2.16 intersectsObject three.min.js:6
+   2.08 updateTraffic index.html:2931
+   1.57 updatePeds index.html:3302
    1.55 h three.min.js:6
-   1.51 bindVertexArray :0
-   1.34 Yi three.min.js:6
-   1.1 physics index.html:5342
+   1.53 bindVertexArray :0
+   1.41 pedSpot index.html:3290
+   1.34 Cr.setValue three.min.js:6
+   1.24 drawGauge index.html:4840
+   1.13 clearSpot index.html:1381
+   1.02 Er.setValue three.min.js:6
+   0.98 physics index.html:5342
+   0.97 refreshMaterialUniforms three.min.js:6
 []
 ----- new
 at [24643,-12278,-0.73]
-{"ver":"new","name":"highway","pictures":371,"perSec":9.3,"metres":494,"auto":true,"work":{"half":50.9,"p95":82.9,"p99":133.3,"worst":240.4},"jerksPer100m":4,"jerkMs":234,"over50":199,"over100":8,"over200":1,"longTasks":256,"longest":250,"shaderBuilds":2,"upMB":5.6,"heapMB":[742,714]}
-  stop ms 240 at 24686 -12317 sec 5.0 shaders 0 uploadKB 4 textures 0 calls 225
-  stop ms 145 at 24912 -12517 sec 28.7 shaders 0 uploadKB 4 textures 0 calls 269
-  stop ms 141 at 24693 -12324 sec 6.2 shaders 1 uploadKB 7 textures 2 calls 226
-  stop ms 133 at 24865 -12476 sec 24.2 shaders 1 uploadKB 117 textures 1 calls 263
-  stop ms 122 at 24659 -12293 sec 0.3 shaders 0 uploadKB 4 textures 0 calls 226
-  stop ms 115 at 24914 -12519 sec 28.9 shaders 0 uploadKB 28 textures 0 calls 266
-  stop ms 103 at 24915 -12520 sec 29.1 shaders 0 uploadKB 4 textures 0 calls 268
-  stop ms 101 at 24664 -12298 sec 1.5 shaders 0 uploadKB 4 textures 0 calls 227
-pictures 495 half take 43.4 long ones 36
-   more in a long picture, ms 36.5 usual 23.4 render three.min.js:6
-   more in a long picture, ms 3.8 usual 3.5 in render: window.BEJ_SMOOTH.T.Object3D.updateMatrixWorld smooth.js:17
-   more in a long picture, ms 3.3 usual 3.5 updateGrass index.html:2362
-   more in a long picture, ms 3.1 usual 3.2 in render: At three.min.js:6
-   more in a long picture, ms 3.0 usual 1.4 frameDraw itself
-   more in a long picture, ms 2.6 usual 0.0 in render: texImage2D :0
-   more in a long picture, ms 2.2 usual 1.7 in render: M three.min.js:6
-   more in a long picture, ms 2.1 usual 0.9 in render: update three.min.js:6
-   more in a long picture, ms 1.8 usual 0.5 chunkVis index.html:2605
-   more in a long picture, ms 1.7 usual 0.0 in render: getProgramInfoLog :0
-   more in a long picture, ms 1.7 usual 2.1 updatePeds index.html:3315
-   more in a long picture, ms 1.6 usual 0.9 in render: (anon) three.min.js:6
-   more in a long picture, ms 1.6 usual 2.0 updateTraffic index.html:2944
-   more in a long picture, ms 1.4 usual 0.7 in render: vertexAttribPointer :0
+{"ver":"new","name":"highway","pictures":660,"perSec":16.5,"metres":940,"auto":true,"work":{"half":33.7,"p95":56.3,"p99":80.3,"worst":146.3},"jerksPer100m":4.6,"jerkMs":159,"over50":65,"over100":2,"over200":0,"longTasks":112,"longest":153,"warmLeft":[61,265],"shaderBuilds":3,"upMB":8.8,"heapMB":[713,729]}
+  stop ms 146 at 24866 -12476 sec 10.3 shaders 1 uploadKB 117 textures 1 calls 239
+  stop ms 123 at 25295 -12856 sec 34.2 shaders 1 uploadKB 7 textures 1 calls 286
+  stop ms 99 at 25259 -12823 sec 32.1 shaders 0 uploadKB 4 textures 0 calls 282
+  stop ms 95 at 24697 -12328 sec 0.4 shaders 0 uploadKB 4 textures 0 calls 218
+  stop ms 94 at 25278 -12840 sec 33.2 shaders 0 uploadKB 4 textures 0 calls 284
+  stop ms 88 at 25178 -12751 sec 27.5 shaders 0 uploadKB 973 textures 0 calls 278
+  stop ms 80 at 25186 -12757 sec 28.0 shaders 0 uploadKB 212 textures 2 calls 287
+  stop ms 78 at 25093 -12676 sec 22.9 shaders 0 uploadKB 4 textures 0 calls 254
+pictures 949 half take 24.8 long ones 144
+   more in a long picture, ms 21.9 usual 11.9 render three.min.js:6
+   more in a long picture, ms 3.6 usual 2.0 updateGrass index.html:2362
+   more in a long picture, ms 1.9 usual 1.3 updateTraffic index.html:2944
+   more in a long picture, ms 1.6 usual 0.9 in render: renderBufferDirect three.min.js:6
+   more in a long picture, ms 1.5 usual 0.9 in render: At three.min.js:6
+   more in a long picture, ms 1.4 usual 0.8 in render: window.BEJ_SMOOTH.T.Object3D.updateMatrixWorld smooth.js:17
+   more in a long picture, ms 1.2 usual 1.0 updatePeds index.html:3315
+   more in a long picture, ms 1.1 usual 0.8 drawGauge index.html:4853
+   more in a long picture, ms 1.1 usual 0.6 in render: bindBuffer :0
+   more in a long picture, ms 1.0 usual 0.7 in render: It three.min.js:6
+   more in a long picture, ms 1.0 usual 0.5 in render: update three.min.js:6
+   more in a long picture, ms 1.0 usual 0.4 in render: vertexAttribPointer :0
+   more in a long picture, ms 0.9 usual 0.7 frameDraw itself
+   more in a long picture, ms 0.8 usual 0.4 in render: window.BEJ_SMOOTH.T.Frustum.intersectsObject smooth.js:15
 own time, ms a picture
-   46.91 (idle) :0
-   10.9 (program) :0
-   5 window.BEJ_SMOOTH.T.Object3D.updateMatrixWorld smooth.js:17
-   4.6 At three.min.js:6
-   2.93 pedSpot index.html:3303
-   2.46 M three.min.js:6
-   2.12 frameDraw index.html:5815
-   1.83 intersectsObject three.min.js:6
-   1.4 (anon) three.min.js:6
-   1.36 update three.min.js:6
-   1.28 renderBufferDirect three.min.js:6
-   1.16 It three.min.js:6
-   1.14 (garbage collector) :0
-   1.1 vertexAttribPointer :0
-   1.1 bindBuffer :0
-   1.07 Ct three.min.js:6
+   19.93 (idle) :0
+   6.23 (program) :0
+   1.7 renderBufferDirect three.min.js:6
+   1.56 At three.min.js:6
+   1.53 window.BEJ_SMOOTH.T.Object3D.updateMatrixWorld smooth.js:17
+   1.38 pedSpot index.html:3303
+   1.19 It three.min.js:6
+   1.15 frameDraw index.html:5816
+   1.08 bindBuffer :0
+   0.94 update three.min.js:6
+   0.87 Ct three.min.js:6
+   0.8 bindVertexArray :0
+   0.78 vertexAttribPointer :0
+   0.78 fillText :0
+   0.74 paved roads3-game.js:272
+   0.73 window.BEJ_SMOOTH.T.Frustum.intersectsObject smooth.js:15
 with all inside, ms a picture
-   114.54 (root) :0
-   55.33 frame index.html:5814
-   54.78 frameDraw index.html:5815
-   46.91 (idle) :0
-   34.7 render three.min.js:6
-   14.29 renderBufferDirect three.min.js:6
-   14.04 Rt three.min.js:6
-   13.8 Ct three.min.js:6
-   10.9 (program) :0
-   8.41 At three.min.js:6
-   7.4 It three.min.js:6
-   5.49 M three.min.js:6
-   5.23 window.BEJ_SMOOTH.T.Object3D.updateMatrixWorld smooth.js:17
-   5.05 updateGrass index.html:2362
-   5.04 growGrass index.html:2363
-   4.96 setup three.min.js:6
-   4.63 grassTile index.html:2353
-   4.1 (anon) three.min.js:6
-   3.17 Cr.upload three.min.js:6
-   3.02 updatePeds index.html:3315
-   2.93 pedSpot index.html:3303
-   2.76 updateTraffic index.html:2944
-   2.15 W.me.renderBufferDirect three.min.js:10
-   2.04 update three.min.js:6
-   1.83 intersectsObject three.min.js:6
-   1.79 drawGauge index.html:4853
-   1.75 clearSpot index.html:1383
-   1.58 Cr.setValue three.min.js:6
-   1.18 physics index.html:5355
-   1.16 Yi three.min.js:6
-   1.14 (garbage collector) :0
-   1.1 vertexAttribPointer :0
-   1.1 bindBuffer :0
-   1.06 Er.setValue three.min.js:6
+   63.1 (root) :0
+   36.35 frame index.html:5815
+   35.77 frameDraw index.html:5816
+   21.86 render three.min.js:6
+   19.93 (idle) :0
+   12.48 renderBufferDirect three.min.js:6
+   12.17 Rt three.min.js:6
+   12 Ct three.min.js:6
+   6.83 It three.min.js:6
+   6.23 (program) :0
+   3.98 At three.min.js:6
+   3.62 updateGrass index.html:2362
+   3.61 growGrass index.html:2363
+   3.54 setup three.min.js:6
+   3.41 grassTile index.html:2353
+   2.98 Cr.upload three.min.js:6
+   2.9 M three.min.js:6
+   2.75 (anon) three.min.js:6
+   2.34 updateTraffic index.html:2944
+   1.79 W.me.renderBufferDirect three.min.js:10
+   1.69 window.BEJ_SMOOTH.T.Object3D.updateMatrixWorld smooth.js:17
+   1.65 updatePeds index.html:3315
+   1.43 pedSpot index.html:3303
+   1.42 update three.min.js:6
+   1.39 drawGauge index.html:4853
+   1.36 window.BEJ_SMOOTH.T.Frustum.intersectsObject smooth.js:15
+   1.24 Cr.setValue three.min.js:6
+   1.24 Er.setValue three.min.js:6
+   1.2 clearSpot index.html:1383
+   1.08 bindBuffer :0
+   0.9 refreshMaterialUniforms three.min.js:6
+   0.86 Yi three.min.js:6
+   0.83 physics index.html:5356
+   0.82 h three.min.js:6
 []
 ===== all on one computer
-{"ver":"main","name":"highway","pictures":368,"perSec":9.2,"metres":487,"auto":true,"work":{"half":67.1,"p95":128.4,"p99":153.3,"worst":185.9},"jerksPer100m":7.8,"jerkMs":507,"over50":356,"over100":44,"over200":0,"longTasks":362,"longest":188,"shaderBuilds":2,"upMB":20,"heapMB":[748,756]}
-{"ver":"new","name":"highway","pictures":373,"perSec":9.3,"metres":497,"auto":true,"work":{"half":51.6,"p95":87.1,"p99":121.7,"worst":184.4},"jerksPer100m":5.2,"jerkMs":255,"over50":211,"over100":7,"over200":0,"longTasks":263,"longest":191,"shaderBuilds":3,"upMB":5.8,"heapMB":[708,718]}
-{"ver":"main","name":"highway","pictures":369,"perSec":9.2,"metres":491,"auto":true,"work":{"half":67.2,"p95":129.7,"p99":155.4,"worst":209.1},"jerksPer100m":7.1,"jerkMs":487,"over50":363,"over100":41,"over200":1,"longTasks":366,"longest":211,"shaderBuilds":3,"upMB":20.1,"heapMB":[707,714]}
-{"ver":"new","name":"highway","pictures":371,"perSec":9.3,"metres":494,"auto":true,"work":{"half":50.9,"p95":82.9,"p99":133.3,"worst":240.4},"jerksPer100m":4,"jerkMs":234,"over50":199,"over100":8,"over200":1,"longTasks":256,"longest":250,"shaderBuilds":2,"upMB":5.6,"heapMB":[742,714]}
+{"ver":"main","name":"highway","pictures":615,"perSec":15.4,"metres":874,"auto":true,"work":{"half":54.8,"p95":89.9,"p99":105.3,"worst":154},"jerksPer100m":3.8,"jerkMs":174,"over50":409,"over100":15,"over200":0,"longTasks":471,"longest":155,"warmLeft":[null,null],"shaderBuilds":3,"upMB":36.9,"heapMB":[750,713]}
+{"ver":"new","name":"highway","pictures":645,"perSec":16.1,"metres":926,"auto":true,"work":{"half":32.4,"p95":54.1,"p99":76.8,"worst":173.1},"jerksPer100m":4.5,"jerkMs":154,"over50":49,"over100":2,"over200":0,"longTasks":91,"longest":180,"warmLeft":[61,265],"shaderBuilds":4,"upMB":9.3,"heapMB":[753,715]}
+{"ver":"main","name":"highway","pictures":593,"perSec":14.8,"metres":853,"auto":true,"work":{"half":59.3,"p95":91.9,"p99":106.7,"worst":120.4},"jerksPer100m":2.8,"jerkMs":122,"over50":530,"over100":12,"over200":0,"longTasks":559,"longest":122,"warmLeft":[null,null],"shaderBuilds":3,"upMB":35.8,"heapMB":[746,716]}
+{"ver":"new","name":"highway","pictures":660,"perSec":16.5,"metres":940,"auto":true,"work":{"half":33.7,"p95":56.3,"p99":80.3,"worst":146.3},"jerksPer100m":4.6,"jerkMs":159,"over50":65,"over100":2,"over200":0,"longTasks":112,"longest":153,"warmLeft":[61,265],"shaderBuilds":3,"upMB":8.8,"heapMB":[713,729]}
