@@ -768,7 +768,7 @@ window.BEJ_FILES = /*files*/
 "data-tutong-topology.js":"3e04ca71a24f",
 "find-game.js":"b1381f09ab19",
 "home-search.js":"f36fca6e90fd",
-"horns.js":"0505a2f69366",
+"horns.js":"a971d4c8ec7e",
 "houses.js":"493289ebee6c",
 "houses/bandar-more.bin":"5212facfef4c",
 "houses/bandar.bin":"6985c013d84e",
@@ -847,7 +847,7 @@ window.BEJ_FILES = /*files*/
 "posts/ujong.js":"0d2a80994de4",
 "posts/wharf.js":"db56052d0a13",
 "quests-game.js":"41a79f9a5225",
-"rewards.js":"f3c329a47ef8",
+"rewards.js":"a6668b920123",
 "road-engine.js":"75bad450153d",
 "roads3-game.js":"dddc118ae5f2",
 "signs-game.js":"6ed17f50317a",
@@ -3717,7 +3717,7 @@ const NEWS = [
   { v: '2026-12-29c', date: '29 Dec 2026', title: 'Pick your horn', items: [
     'Nine horns: the old ah-oo-gah, a deep cruiser, pon pon, kapcai, lorry and more. Hear them in Settings, Horn, or in My garage.',
     'Hold the horn button over Look back, the J key, or B on a controller (○ on PlayStation).',
-    'Three play a tune: Melody, Telolet and La Cucaracha. They cost Bejaurr money, which you earn with deliveries.',
+    'Standard is free. The others cost $5 to $40 in Bejaurr money, which you earn with deliveries, and three of them play a tune.',
     'Players near you hear the horn you picked.'] },
   { v: '2026-12-29b', date: '29 Dec 2026', title: 'Xbox and PlayStation controllers', items: [
     'Pair a controller with your phone or computer and press any button: the game knows which one it is.',
@@ -5441,7 +5441,7 @@ const MP = (() => {
   // what others see of a player's car, as the server passes it on: paint design, Jubli Emas plate and its number, delivery truck ("senja.1.88.0", see online/src/rewards.js)
   const lookNow = () => { const Y = window.BEJ_STYLE, v = (Y && Y.wire ? Y.wire() : '.0.') + '.' + (CARS[S.car].build ? 1 : 0); return v === '.0..0' ? '' : v; }, readLook = v => { const m = /^([a-z]{0,12})\.([01])\.(\d{0,4})\.([01])$/.exec(v || ''); return m && { skin: m[1], plate: m[2] === '1', no: m[3], truck: m[4] === '1' }; };
   // the shop parts of the car being driven, such as "rmesh.sduck.tblue.hlow" (mods.js). Sent on its own, so that older games still read the rest
-  const modsNow = () => window.BEJ_MODS ? window.BEJ_MODS.wire() : ''; let hornSent = ''; const hornNow = () => HORN ? HORN.wire : ''; // a horn for game money is told when joining, so that the server can see whether it is theirs; the free ones needn't be
+  const modsNow = () => window.BEJ_MODS ? window.BEJ_MODS.wire() : ''; let hornSent = ''; const hornNow = () => HORN ? HORN.owned : ''; // the horns that are theirs: a new one means joining again, because the server looks up what is theirs then
   let modsSent = '', lookSent = '', lookWas = '', lookT = 0, truckT = -1e9, truckN = 0;
   const makeRemote = (k, col, name, friend, plate, own, look, mods) => { const car = addCarLamps(own ? own() : buildCar(k, col, false), k); if (mods && !own && window.BEJ_MODS) window.BEJ_MODS.dress(car, mods); const Y = look && window.BEJ_STYLE && window.BEJ_STYLE.far; if (Y && look.skin && !CARS[k].build) Y.dress(car, look.skin, look.no); addPlates(car, plate, Y && look.plate ? Y.plate(look.no) : null); const lb = label(name, friend); lb.position.set(0, CARS[k].build ? 3.7 : 2.3, 0); car.grp.add(lb); car.nameLb = lb; const sp0 = car.spec || CARS[k];
     car.blink = [0, 1, 2, 3].map(i => { const b = new THREE.Sprite(hazMat); b.scale.set(.9, .9, .9); b.position.set((i < 2 ? 1 : -1) * (sp0.L / 2 - .05), sp0.ly || .8, (i % 2 ? 1 : -1) * (sp0.W / 2 - .1)); b.visible = false; car.grp.add(b); return b; }); car.grp.visible = false; scene.add(car.grp); return car; };
@@ -5455,7 +5455,7 @@ const MP = (() => {
   function connect() { if (!BASE || !st.name || ws) return; zone = zoneOf(S.x); let w; try { w = new WebSocket(BASE.replace(/^http/, 'ws') + '/ws?x=' + [0, 23000, 45000, 68000][zone]); /* only the room's area, never the car's own place */ } catch (_) { retryAt = performance.now() + retry * 1000; return; } ws = w; told = false; MOVE.reset(); log('connect zone ' + zone);
     w.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch (_) { return; } if (m.t !== 'p') log('got ' + m.t + (m.room ? ' ' + m.room : '') + (m.name ? ' ' + m.name : '')); on(m); };
     w.onclose = e => { log('closed ' + e.code + ' ' + (e.reason || '')); if (ws !== w) return; ws = null; clearAll(); if (wanted) { retryAt = performance.now() + retry * 1000; retry = Math.min(60, retry * 2); } setBadge(); }; w.onerror = () => {}; }
-  function hi() { if (ws && ws.readyState === 1) ws.send(JSON.stringify({ t: 'hi', r: 1, code: st.code, car: carNo(), col: colNo(), plate: PLATE.t.trim(), own: window.BEJ_MINE && window.BEJ_MINE.wire() || undefined, look: (lookSent = lookNow()) || undefined, mods: (modsSent = modsNow()) || undefined, horn: (hornSent = hornNow()) || undefined, key: (lookSent || modsSent || hornSent) && window.BEJ_MINEKEY ? window.BEJ_MINEKEY.slice(3) : undefined })); }
+  function hi() { hornSent = hornNow(); if (ws && ws.readyState === 1) ws.send(JSON.stringify({ t: 'hi', r: 1, code: st.code, car: carNo(), col: colNo(), plate: PLATE.t.trim(), own: window.BEJ_MINE && window.BEJ_MINE.wire() || undefined, look: (lookSent = lookNow()) || undefined, mods: (modsSent = modsNow()) || undefined, key: (lookSent || modsSent || hornSent) && window.BEJ_MINEKEY ? window.BEJ_MINEKEY.slice(3) : undefined })); }
   function on(m) {
     if (m.t === 'w') { retry = 2; hi(); setBadge(); }
     else if (m.t === 'j') { removeOne(m.id); const k = m.car % CARS.length; ensureExtra(k); R.set(m.id, { name: m.name, k, col: m.col % PAINT.length, car: makeRemote(k, m.col % PAINT.length, m.name, m.friend, m.plate), plate: m.plate || '', buf: [], seen: performance.now(), friend: !!m.friend, model: !!MODELS[k], look: readLook(m.look), mods: String(m.mods || '') });
