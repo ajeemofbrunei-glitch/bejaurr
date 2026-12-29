@@ -1,0 +1,2 @@
+start [79337,-47090,2.67]
+{"arrived":true,"secs":232,"wall":88,"metres":2501,"left":43,"hits":0,"crashes":0,"ev":[],"auto":false,"still":2,"end":[79805,-46253]} page faults []
