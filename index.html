@@ -1311,6 +1311,8 @@ if (R3) R3.lift0 = (x, y, h) => [...segs.near(x, y, 0)].some(sg => !sg.wid.r3 &&
 const deckSeg = (x, y) => { let best = null, bl = 0; for (const sg of segs.near(x, y, 0)) { if (!sg.wid.lift || !(sg.wid.sea || sg.wid.navAp)) continue; /* the Temburong Bridge decks */ const q = segDist(sg, x, y); if (q.d > sg.w / 2 + .3) continue; const l = liftOf(sg.wid, x, y); if (l > bl) { bl = l; best = sg; } } return best; };
 const deckLift = (x, y) => { let bl = 0; for (const sg of segs.near(x, y, 0)) { if (!sg.wid.lift || !(sg.wid.sea || sg.wid.navAp)) continue; if (segDist(sg, x, y).d > sg.w / 2 + .3) continue; bl = Math.max(bl, liftOf(sg.wid, x, y)); } return bl; };
 const inWater = (x, y) => { for (const P of waterPolys) if (x >= P.bb[0] && x <= P.bb[2] && y >= P.bb[1] && y <= P.bb[3] && inPoly(x, y, P)) return true; const r = nearest(wsegs, x, y); return !!(r && r.d < 6); }; // not the beach: the shore stops a car before the open sea
+// the inside of a corner where two roads meet is paved, also where the corner lies over a river: a car that turns there is on the road, not in the water (Jalan Kampong Kianggeh into Jalan Sungai Kianggeh)
+const atCorner = (x, y) => { const L = []; for (const sg of segs.near(x, y, 1)) { if (segDist(sg, x, y).d > sg.w / 2 + 3.5) continue; const a = Math.atan2(sg.by - sg.ay, sg.bx - sg.ax); if (L.some(b => Math.abs(Math.sin(a - b)) > .5)) return true; L.push(a); } return false; };
 if (CAMPS) for (const q of window.BEJ_CAMPB.split(' ')) { const b = q.split(',').map(Number); if (PK.ok(areaOf(b[0], b[1]))) BLD.push(b); } // the open map's plain building outlines inside the camp fences
 const boxes = BLD.map(([x, y, w, d, a100]) => { const a = a100 / 100, c = Math.cos(a), s = Math.sin(a); const b = { x, y, hw: w / 2, hd: d / 2, a, c, s, w, d }; const r = Math.hypot(w, d) / 2; bgrid.add(b, x - r, y - r, x + r, y + r); return b; });
 const inBox = (b, x, y, pad) => { const dx = x - b.x, dy = y - b.y, u = dx * b.c + dy * b.s, v = -dx * b.s + dy * b.c; return Math.abs(u) < b.hw + pad && Math.abs(v) < b.hd + pad; };
@@ -3739,6 +3741,9 @@ const BOARD = {}; // where the red name board stands, for the stores that have a
 let route = null, routeDirty = true; document.body.classList.add('ingarage');
 // what's new: newest first; a dot shows on the front page until the latest one has been read
 const NEWS = [
+  { v: '2026-12-30n', date: '30 Dec 2026', title: 'Auto drive takes corners wider', items: [
+    'In town, auto drive stays on the road in tight corners.',
+    'The left turn by Pavo Point no longer ends in the water.'] },
   { v: '2026-12-30m', date: '30 Dec 2026', title: 'Meragang fills up', items: [
     'Perumahan Negara Meragang has the houses that were missing: about 1,300 buildings along its streets, nearly all of them homes.',
     'They stand where the free maps show them. Their colours and look are estimates.'] },
@@ -4416,7 +4421,9 @@ function setAuto(on, quiet) { const cru = S.cruise; if (on && cru && !S.auto) { 
   else if (S.auto && !quiet) toast('Auto drive off');
   S.auto = on; $('bAuto').setAttribute('aria-pressed', on); $('iAuto').classList.toggle('on', on); showCruise();
 }
-function apDrive(c, r, v, la) { planAt(la, apP); const h = apP.h; return apSteer(c, r, h, (k, out) => planAt(k, out), 10); }
+// steering at a point round the corner makes the car cut it. In town it aims at a nearer point while the straight way to that one leaves the paved road, so that it stays off the kerb (and off the river's rail by Pavo Point)
+function apCut() { const l = AP.lo === null ? AP.lt : AP.lo, x = apP.x + Math.sin(apP.h) * l, y = apP.y - Math.cos(apP.h) * l; for (const t of [.35, .55, .75]) { const px = S.x + (x - S.x) * t, py = S.y + (y - S.y) * t; let on = false; for (const sg of segs.near(px, py, 1)) if (segDist(sg, px, py).d < sg.w / 2 - 1.1) { on = true; break; } if (!on) return true; } return false; }
+function apDrive(c, r, v, la) { planAt(la, apP); if (r.r3 && v < 13 && la > 5 && AP.lt !== null && apCut()) for (const q of [.8, .65, .5, .4]) { planAt(Math.max(4.5, la * q), apP); if (!apCut()) break; } const h = apP.h; return apSteer(c, r, h, (k, out) => planAt(k, out), 10); }
 // the last bit of a trip to a McDonald's: leave the road and pull up in front of the restaurant
 function apPark(c, P, d) { AP.parking = true; AP.pstuck = Math.abs(S.v) < .3 && d > 2.4 ? (AP.pstuck || 0) + 1 / 60 : 0;
   const a0 = Math.atan2(P.y - S.y, P.x - S.x) - S.h, a = Math.atan2(Math.sin(a0), Math.cos(a0));
@@ -4478,7 +4485,7 @@ function autoPilotCore(c, depth = 0) {
   return apSteer(c, r, h, (d, out) => { posOn(r, clamp(AP.s + AP.dir * d, 0, r.len), out); if (AP.dir < 0) out.h += Math.PI; return out; }, 5, uturn);
 }
 const quickP = { x: 0, y: 0, h: 0 };
-function apSteer(c, r, h, sample, kmax, uturn) { const v = Math.max(0, S.v); if (r.r3) { R3.lane(AP, r); const q = BORDER && BORDER.window(); if (typeof q === 'number') AP.lt = q; } else if (!r.oneway) AP.lt = AP.arrive ? Math.max(r.w / 4, r.w / 2 - 2.1) : r.w / 4; else if (AP.lt > 2 || AP.lt < -3) AP.lt = 1.375; if (AP.lo === null) AP.lo = AP.lt; if (r.r3 && r.oneway) { posOn(r, AP.s, quickP); const at = (S.x - quickP.x) * Math.sin(quickP.h) - (S.y - quickP.y) * Math.cos(quickP.h), k = Math.sign(AP.lo - AP.lt); if (Math.abs(at) < 14 && (at - AP.lt) * k < (AP.lo - AP.lt) * k && Math.abs(AP.lo) > r.w / 2 - .9) AP.lo = (at - AP.lt) * k > 0 ? at : AP.lt; } /* onto a narrower road from an outer lane: the new road comes to the car, so don't hold the old lane's distance from its middle */ AP.lo += clamp(AP.lt - AP.lo, -1.15 / 60, 1.15 / 60) * (r.oneway ? 1 : 30); const lane = AP.lo;
+function apSteer(c, r, h, sample, kmax, uturn) { const v = Math.max(0, S.v); if (r.r3) { R3.lane(AP, r); const q = BORDER && BORDER.window(); if (typeof q === 'number') AP.lt = q; } else if (!r.oneway) AP.lt = AP.arrive ? Math.max(r.w / 4, r.w / 2 - 2.1) : r.w / 4; else if (AP.lt > 2 || AP.lt < -3) AP.lt = 1.375; if (AP.lo === null) AP.lo = AP.lt; if (r.r3 && r.oneway) { posOn(r, AP.s, quickP); const at = (S.x - quickP.x) * Math.sin(quickP.h) - (S.y - quickP.y) * Math.cos(quickP.h), k = Math.sign(AP.lo - AP.lt); if (Math.abs(at) < 14 && (at - AP.lt) * k < (AP.lo - AP.lt) * k && Math.abs(AP.lo) > r.w / 2 - .9) AP.lo = (at - AP.lt) * k > 0 ? at : AP.lt; } /* onto a narrower road from an outer lane: the new road comes to the car, so don't hold the old lane's distance from its middle */ AP.lo += clamp(AP.lt - AP.lo, -1.15 / 60, 1.15 / 60) * (!r.oneway ? 30 : r.r3 && r.w < 6.6 && v < 13 ? 5 : 1); /* a narrow turning lane in town: to its middle at once, or the car takes the inside kerb with it */ const lane = AP.lo;
   const tx = apP.x + Math.sin(h) * lane, ty = apP.y - Math.cos(h) * lane;
   const a0 = Math.atan2(ty - S.y, tx - S.x) - S.h, a = Math.atan2(Math.sin(a0), Math.cos(a0)), dist = Math.max(4, Math.hypot(tx - S.x, ty - S.y));
   // a target behind the car (sin near 0) would give no steer at all: turn fully toward it instead
@@ -5393,7 +5400,7 @@ function physics(dt) {
         S.v *= f > .25 ? .25 : .7; const rh = Math.cos(Math.atan2(uy, ux) - S.h) >= 0 ? Math.atan2(uy, ux) : Math.atan2(uy, ux) + Math.PI; S.h += Math.atan2(Math.sin(rh - S.h), Math.cos(rh - S.h)) * .5; cruiseOff(); } } }
   // a car that still ends up in the water (a river, or the sea beside the bridge) is wrecked and put back where it last was on the road
   { const rr = nearest(segs, nx, ny), onRd = rr && rr.d < rr.s.w / 2 + 1; if (onRd && Math.abs(S.v) > 1) { if ((S.safeT = (S.safeT || 0) + dt) > .8) { S.safeT = 0; S.safe = { x: S.x, y: S.y, h: S.h }; } }
-    else if (!onRd && inWater(nx, ny)) { const v = Math.abs(S.v); S.v = 0; S.dmg = 1; if (S.safe && Math.hypot(S.safe.x - nx, S.safe.y - ny) < 400) { nx = S.safe.x; ny = S.safe.y; S.h = S.safe.h; } else { S.x = nx; S.y = ny; backToRoad(); nx = S.x; ny = S.y; S.dmg = 1; } if (S.auto) setAuto(false, true); cruiseOff(); toast('The car went into the water and is wrecked. It has been put back on the road.', 5); if (ACC.t <= 0) accident(Math.max(v, 8), 'the water'); } }
+    else if (!onRd && inWater(nx, ny) && !atCorner(nx, ny)) { const v = Math.abs(S.v); S.v = 0; S.dmg = 1; if (S.safe && Math.hypot(S.safe.x - nx, S.safe.y - ny) < 400) { nx = S.safe.x; ny = S.safe.y; S.h = S.safe.h; } else { S.x = nx; S.y = ny; backToRoad(); nx = S.x; ny = S.y; S.dmg = 1; } if (S.auto) setAuto(false, true); cruiseOff(); toast('The car went into the water and is wrecked. It has been put back on the road.', 5); if (ACC.t <= 0) accident(Math.max(v, 8), 'the water'); } }
   if (R3) { const q = R3.wall(S, nx, ny); if (q) { nx = q.x; ny = q.y; if (q.f > .25 && Math.abs(S.v) > 5) accident(Math.abs(S.v) * Math.max(q.f, .5), q.what); else if (Math.abs(S.v) > 2) bump(); S.v *= q.f > .25 ? .25 : .7; S.h += Math.atan2(Math.sin(q.a - S.h), Math.cos(q.a - S.h)) * .5; cruiseOff(); } }
   if (CAMPS) { const q = CAMPS.wall(S.x, S.y, nx, ny, S.h, c.W / 2 + .3, (c.L - c.W) / 2); if (q) { nx = q.x; ny = q.y; if (q.f > .3 && Math.abs(S.v) > 4) hit(Math.abs(S.v) * q.f, q.what); else if (Math.abs(S.v) > 2) bump(); S.v *= q.f > .3 ? .15 : .92; const rh = Math.cos(q.a - S.h) >= 0 ? q.a : q.a + Math.PI; S.h += Math.atan2(Math.sin(rh - S.h), Math.cos(rh - S.h)) * Math.min(.5, q.f); cruiseOff(); } }
   const cy = coastY(nx) + 4; if (ny < cy) { ny = cy; S.v *= .9; }
