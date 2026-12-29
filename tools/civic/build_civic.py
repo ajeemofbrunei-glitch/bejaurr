@@ -45,8 +45,12 @@ L = [
  B('b_semabat', 'BALAI IBADAT KAMPONG SEMABAT', [(84058, 4322)], wall=CREAM, rc=GRN), B('b_sukang', 'BALAI IBADAT KAMPONG SUKANG', [(34070, 32464)], wall=WHITE, rc=BRN),
  B('b_aminah', 'BALAI IBADAT HAJAH AMINAH', [(35266, 4912)], wall=WHITE, rc=GRN), B('b_melilas', 'BALAI IBADAT KAMPONG MELILAS', [(38065, 38397)], wall=CREAM, rc=RED),
  B('b_saba', 'BALAI IBADAT MUKIM SABA', [(69836, -30598)], wall=WHITE, rc=GRN, wet=1), B('b_taqwa', 'BALAI IBADAT NUR TAQWA', [(69861, -30209)], wall=CREAM, rc=BLUE, wet=1),
- # its long side points to Mecca, a car park lies between it and the road, and it is mapped as a public building: that is why it is taken for the Rumah Kegiatan. side: the small wing on its north side
- B('b_bebuloh', 'RUMAH KEGIATAN UGAMA|KAMPONG BEBULOH', [(52249, -15122)], wall=CREAM, rc='#8b9296', side=1, pv=[[(52294, -15135), (52273.8, -15167.6), (52261.1, -15159.8), (52281.3, -15127.2)], [(52281.3, -15127.2), (52268, -15128), (52262, -15133), (52264, -15155)]], sg=(52292, -15128)),
+ # the timber hall on posts, from photos of the real one (looked at only): the public building beside the car park on OpenStreetMap, its long side to the car park and the porch on the small wing. yard: in metres along (west) and out from the front.
+ # fall: how much lower the yard is at the gate end; gate, ramp: the gate for cars and where its way meets the car park; uc: middle of the porch; pad, bank: the levelled yard and the foot of its grass bank; toe, walkTo: the end of the steps and of the walk; edge: the white fence; hit: what a car can't drive up
+ B('b_bebuloh', 'RUMAH KEGIATAN UGAMA|KAMPONG BEBULOH', [(52249, -15122)], wall='#523429', trim='#5b3026', rc='#aeb5b2', side=1, pv=[[(52294, -15135), (52273.8, -15167.6), (52261.1, -15159.8), (52281.3, -15127.2)], [(52291.9, -15138.4), (52287.2, -15146), (52297, -15151), (52301.7, -15143.4)]], sg=(52292, -15128),
+   yard=dict(uc=-.8, pad=[[15, 27], [-5, 27], [-22, 9], [-22, -11.5], [-5, -11.5], [15, -11.5]], bank=[[15, 32], [-6, 32], [-26.5, 11], [-27, -15], [-5, -15], [15, -15]], top=27, toe=32, walkTo=37.3, fall=1.2,
+             edge=[[[14, 26.75], [.6, 26.75]], [[-2.2, 26.75], [-4.9, 26.75]], [[-4.9, 26.75], [-14.7, 16.4]], [[-19.4, 11.4], [-21.8, 8.9]], [[-21.8, 8.9], [-21.8, -11.3]]], gate=[[-15, 16.1], [-19.1, 11.7]], ramp=[[-20.7, 21.4], [-25.4, 17.7]],
+             hit=[[-22, 14, -10, 9], [-14, 14, 9, 17], [-6, 14, 17, 32], [-26.5, -22, -14, 9], [-15.2, 19.5, 25, 5.4, 46.6]])),
 ]
 if ONLY: L = [s for s in L if s['key'] in ONLY]
 t = pq.read_table(f'{OV}/building.parquet', columns=['geometry', 'num_floors', 'names']).to_pylist(); G = [T(shapely.from_wkb(b['geometry'])) for b in t]; tr = STRtree(G)
@@ -103,7 +107,7 @@ for s in L:
     for p in s['pins']:
         c = Point(p); j = min(tr.query(c.buffer(12), predicate='intersects'), key=lambda j: (round(G[j].distance(c), 1), G[j].area))
         if j not in ids: ids.append(j)
-    PVX, SG, TO = [Polygon(p) for p in o.pop('pv', [])], o.pop('sg', None), o.pop('to', None); o.pop('min', 0); fls, halls = o.pop('fls', None), o.pop('hall', []); fl0 = o.pop('fl', 1); Q = []; used = []
+    PVX, SG, TO, YARD = [Polygon(p) for p in o.pop('pv', [])], o.pop('sg', None), o.pop('to', None), o.pop('yard', None); o.pop('min', 0); fls, halls = o.pop('fls', None), o.pop('hall', []); fl0 = o.pop('fl', 1); Q = []; used = []
     for i, j in enumerate(ids):
         g = G[j] if G[j].geom_type == 'Polygon' else max(G[j].geoms, key=lambda z: z.area)
         parts = [mrr(g)] if k in 'mb' and not o.get('side') or wet else cut(g)
@@ -159,6 +163,9 @@ for s in L:
         lane = Point(1e7, 0)
         if way: lane = LineString([way[4], (way[1], way[2])]).buffer(3.1, cap_style='square'); Y = Y.union(lane)
         Y = shapely.union_all([Y] + PVX); Y = Y.difference(RD).difference(OT).buffer(-.6).buffer(.6).simplify(.5); Y = [p for p in polys(Y) if p.distance(own) < 3]
+        if YARD: # a timber hall on a levelled yard: only the mapped car park is asphalt
+            yq = (*q[:2], 0, 0, q[4] + 1.5 * math.pi); yw = lambda u, v: W2(yq, u, v); hit = YARD.pop('hit'); e.update(look='timber', **YARD, yard=[r1(z) for p in YARD['bank'][:1] + [[.7, YARD['toe']], [.7, YARD['walkTo']], [-2.3, YARD['walkTo'] - 2.4], [-2.3, YARD['toe']]] + YARD['bank'][1:] for z in yw(*p)], hit=[rq((*yw(z[0], z[1]), z[2], z[3], yq[4] + math.radians(z[4])) if len(z) > 4 else (*yw((z[0] + z[1]) / 2, (z[2] + z[3]) / 2), z[1] - z[0], z[3] - z[2], yq[4])) for z in hit])
+            Y = polys(shapely.union_all(PVX).difference(RD).buffer(0))
         e['pave'] = [[ring(p)] + [[r1(v) for c in h.coords[:-1] for v in c] for h in p.interiors if Polygon(h).area > 6] for p in Y]; PV = shapely.union_all(Y) if Y else Point(1e7, 0)
         put = []; free = lambda g, m=2.2: g.distance(RD) >= m and g.distance(OT) > .8 and g.distance(own) > .8 and not g.intersects(lane) and not any(g.distance(z) < 1 for z in put)
         if way: # the name board beside the way in

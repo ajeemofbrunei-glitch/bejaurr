@@ -11,15 +11,15 @@ The village stood almost empty: it isn't on the list of housing areas (`tools/ho
 |---|---|---|
 | Houses (`houses/bebuloh.bin`, 173 houses) | place, outline, storeys from Google's 2023 heights | roof colour (10 m satellite pixels), walls, windows |
 | Sekolah Rendah Bebuloh (`data-civic.js`) | the long classroom block, the hall, the small block, the paved forecourt, the field side | storeys, colours, corridors, name board |
-| Rumah Kegiatan Ugama (`data-civic.js`) | outline of the public building and its car park | that this building is the Rumah Kegiatan, its look, its sign board |
-| Padi (`data-bebuloh.js`, 102 hectares) | where the padi lies | how the fields are cut into plots, the stage of the crop |
+| Rumah Kegiatan Ugama (`data-civic.js`, drawn by `timber` in `civic-game.js`) | outline of the public building and its car park; from photos: the dark timber hall on posts, the two-tier roof with red edges, the red band with star vents, the high porch over wide steps, the white fence, the car gate with gold rings, the steps down the grass bank | heights, the back, where exactly the gate and the steps stand, its sign board |
+| Padi (`data-bebuloh.js`, 102 hectares) | where the padi lies | how the fields are cut into plots, which plots are green and which are brown (ripe, cut or ploughed) |
 | Farm tracks | where they run | width |
 | Homestay (`bebuloh.js`) | the three roofs, the lane to it | which roof is which, where the tower and the sign stand |
 
-- Rumah Kegiatan: news reports name it (25 years in October 2024), no source gives its exact place. The mapped building beside the car park at 52249, -15124 is a public building on OpenStreetMap, and its long side points to Mecca (290 degrees), so it is taken for it.
+- Rumah Kegiatan: news reports name it (25 years in October 2024), no source gives its exact place. The mapped building beside the car park at 52249, -15124 is a public building on OpenStreetMap, and its long side points to Mecca (290 degrees), so it is taken for it. A public post of the Mukim (July 2026) and two photos from the game's owner show the same building above its car park. They were looked at only, nothing is copied from them. Its yard is a levelled bank drawn on top of the ground, so a car stops at its foot and the gate stays shut.
 - The homestay's look (timber houses, open metal roof, lookout tower) and the words on its green sign are after the photos on its own page, looked at only. The crest on the real sign is left out.
 - Padi: ground whose green comes and goes with the crop on Sentinel-2 pictures of 2024 to 2026, inside or beside the two farmlands drawn on OpenStreetMap (a place listing there reads Ladang Padi Kg Bebuloh), round the homestay, and beside the big field to the east.
-- No photo of the outside of the school or the Rumah Kegiatan was found.
+- No photo of the outside of the school was found.
 
 ## To build again
 

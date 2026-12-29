@@ -39,15 +39,22 @@ for f in F:
             b = shapely.box(X0 + (X1 - X0) * i / n + .45, Y0 + (Y1 - Y0) * j / k + .45, X0 + (X1 - X0) * (i + 1) / n - .45, Y0 + (Y1 - Y0) * (j + 1) / k - .45).intersection(l)
             for q in getattr(b, 'geoms', [b]):
                 if q.geom_type != 'Polygon' or q.area < 160: continue
-                q = shapely.Polygon(rotate(q, a, origin=c, use_radians=True).exterior).simplify(.7); q = shapely.geometry.polygon.orient(q); g = q.centroid; v = math.sin(g.x / 170 + 1) + math.sin(g.y / 210 + g.x / 400) + rnd.uniform(-1.1, 1.1); st = 2 if v > 1.75 else 0 if v > .35 else 3 if v < -1.9 else 1 # 0 young, 1 full green, 2 turning gold, 3 just planted, in water: neighbours are mostly at the same stage
+                q = shapely.Polygon(rotate(q, a, origin=c, use_radians=True).exterior).simplify(.7); q = shapely.geometry.polygon.orient(q); g = q.centroid; v = math.sin(g.x / 170 + 1) + math.sin(g.y / 210 + g.x / 400) + rnd.uniform(-1.1, 1.1); st = v
                 plots.append([st, round(math.degrees(a)) % 180, [r1(v) for p in list(q.exterior.coords)[:-1] for v in (p[0] - 53000, p[1] + 16000)]])
+# the stage of each lot is an estimate, as a mix of green and brown lots side by side: 0 young, 1 full green, 2 ripe and golden brown, 3 just planted, in water, 4 cut, with stubble, 5 ploughed earth
+mix = random.Random(5); V = [p[0] * .7 + mix.uniform(-1, 1) for p in plots]; o = sorted(range(len(V)), key=V.__getitem__); shares = [(3, .06), (5, .12), (4, .16), (2, .22), (1, .22), (0, .22)]
+for n, k in enumerate(o):
+    c = 0
+    for st, w in shares:
+        c += w
+        if n < c * len(o) + 1e-6 or st == 0: plots[k][0] = st; break
 print('plots', len(plots), round(sum(shapely.Polygon(np.array(p[2]).reshape(-1, 2) / 10).area for p in plots) / 1e4, 1), 'ha', 'points', sum(len(p[2]) // 2 for p in plots))
 D = dict(c=[53000, -16000], plots=plots, tracks=[[r1(v) for p in t.coords for v in (p[0] - 53000, p[1] + 16000)] for t in TR])
 open(f'{REPO}/data-bebuloh.js', 'w', newline='\n').write('// Padi fields and farm tracks of Kampong Bebuloh. Made by tools/bebuloh/fields.py: do not edit by hand.\n// Tracks and farmland (c) OpenStreetMap contributors, ODbL 1.0, by way of Overture Maps 2026-12-16.0. Which ground is padi: contains modified Copernicus Sentinel data 2024-2026. How it is divided into plots and the stage of each crop are estimates.\nwindow.BEJ_BEBULOH = ' + json.dumps(D, separators=(',', ':')) + ';\n')
 if len(sys.argv) > 4:
     from PIL import Image, ImageDraw
     I = Image.new('RGB', (900, 1500), (40, 80, 40)); d = ImageDraw.Draw(I); Q = lambda x, y: ((x - 52400) * .47, (y + 17500) * .47)
-    for st, _, p in plots: d.polygon([Q(p[i] / 10 + 53000, p[i + 1] / 10 - 16000) for i in range(0, len(p), 2)], fill=[(130, 200, 60), (70, 160, 40), (215, 190, 70), (120, 150, 140)][st])
+    for st, _, p in plots: d.polygon([Q(p[i] / 10 + 53000, p[i + 1] / 10 - 16000) for i in range(0, len(p), 2)], fill=[(130, 200, 60), (70, 160, 40), (215, 190, 70), (120, 150, 140), (170, 140, 90), (100, 75, 50)][st])
     for t in TR: d.line([Q(*p) for p in t.coords], fill=(230, 210, 170), width=2)
     for q in S: d.line([Q(*q[:2]), Q(*q[2:4])], fill=(255, 255, 255), width=3)
     for b in gm['b']: d.polygon([Q(*p) for p in box(*b[:5]).exterior.coords], fill=(200, 60, 60))
