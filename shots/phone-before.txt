@@ -1,0 +1,6 @@
+ready after ms 17623 houses 67543 memory MB 747
+white {"calls":1058,"tris":717211,"ms":1452,"squares":11}
+green {"calls":1271,"tris":780817,"ms":1337,"squares":16}
+ring {"calls":1250,"tris":783319,"ms":1502,"squares":19}
+north {"calls":1124,"tris":712248,"ms":1317,"squares":15}
+[]
