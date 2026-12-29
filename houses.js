@@ -8,8 +8,9 @@ window.BejHouses = (() => {
       for (let q = 0; q < m; q++, o += 10) { const x = i + v.getUint16(o, true) / 128, y = j + v.getUint16(o + 2, true) / 128; if (!v.getUint8(o + 4)) { cell.out.push([x, y]); continue; }
         const w = v.getUint8(o + 4) / 4, d = v.getUint8(o + 5) / 4, a = v.getUint8(o + 6) / 256 * Math.PI, f = v.getUint8(o + 7); cell.list.push({ x, y, hw: w / 2, hd: d / 2, a, c: Math.cos(a), s: Math.sin(a), w, d, nb: 'house', fl: f & 15, kd: f >> 4, rc: [v.getUint8(o + 8) >> 4, v.getUint8(o + 8) & 15, v.getUint8(o + 9) >> 4], sd: v.getUint8(o + 9) & 15 }); }
       P.cells.push(cell); } };
-  P.load = async (areas, more) => { const one = f => fetch('houses/' + f + '.bin').then(r => { if (!r.ok) throw new Error(f + ' did not load'); return r.arrayBuffer(); }), rest = more ? Promise.all(areas.map(a => one(a + '-more').catch(() => null))) : []; // the other mapped buildings (tools/houses/build_more_houses.py): a file that does not come is left out, and the rest stays
-    const got = await Promise.all(areas.map(one)); got.forEach(read); for (const b of await rest) if (b) read(b); return P; };
+  P.load = async (areas, more) => { const one = async f => { for (let n = 0; ; n++) try { const r = await fetch('houses/' + f + '.bin'); if (!r.ok) throw new Error(f + ' did not load'); return await r.arrayBuffer(); } catch (e) { if (n >= 2) throw e; await new Promise(r => setTimeout(r, 500 * 3 ** n)); } }, rest = more ? Promise.all(areas.map(a => one(a + '-more').catch(() => null))) : []; // the other mapped buildings (tools/houses/build_more_houses.py): a file that does not come is left out, and the rest stays
+    // on a weak signal each file is asked for again, twice; one that still does not come leaves only its own area without houses, not the whole country
+    let bad = null; const got = await Promise.all(areas.map(a => one(a).catch(e => { bad = e; console.warn('left out:', e.message); return null; }))); if (got.every(b => !b)) throw bad; for (const b of got) if (b) read(b); for (const b of await rest) if (b) read(b); return P; };
   // put them among the game's buildings, so that they stop the car and no tree or lamp grows inside one.
   // places: the areas with their own full models (places/, posts/); there the houses stay out, so that no building stands twice
   P.join = ({ boxes, bgrid, places, blocked }) => {
