@@ -1,0 +1,18 @@
+ok    a friend on the road shows as online with a place  [["0.3 s",{"how":"Online, near Seria","join":true}]]
+ok    near their home their own screen says so  [Online · hidden near home]
+ok    near their home: online, no place and no Join  [["0 s",{"how":"Online, not on the map","join":false}]]
+ok    on the front page with Online ticked: the same words  [["0 s",{"how":"Online, not on the map","join":false}]]
+ok    a locked phone shows as away  [["8.9 s",{"how":"Away","join":false}]]
+ok    someone who isn't playing is offline
+      the list: ["Aiman: Online, near Seria","Siti: Online, not on the map","Zul: Online, not on the map","Hafiz: Away","Nadia: Offline"]
+ok    unlocked: back online  [["6.6 s",{"how":"Online, near Seria","join":true}]]
+ok    closing the game shows as offline  [20.3 s]
+ok    a line that died is noticed and made again by itself  [["14.4 s","Weak signal",["431.9 the line is dead","432.2 connect zone 0","432.2 got w z0-0","432.2 got j Ajeem1","432.2 got j Hafiz","432.2 got y"]]]
+ok    and they are on my list again  [["0 s",{"how":"Online, near Seria","join":true}]]
+ok    a line that died while the phone was locked is made again  [["5.6 s after unlocking",["442.9 the line is dead","443.1 connect zone 0","443.2 got w z0-0","443.2 got j Ajeem1","443.2 got j Hafiz","443.2 got y"]]]
+ok    no signal at all: their screen says offline  [18.2 s]
+ok    and online again soon after the signal is back  [0.3 s]
+ok    no errors on the page of me  [[]]
+ok    no errors on the page of Aiman  [[]]
+ok    no errors on the page of Hafiz  [[]]
+all good
