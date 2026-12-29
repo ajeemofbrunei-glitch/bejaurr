@@ -31,7 +31,7 @@ jobs:
         with:
           node-version: 22
       - run: npm i --no-save playwright@1.49.1 && npx playwright install --with-deps chromium
-      - run: mkdir -p shots && (python3 -m http.server 8000 >/dev/null 2>&1 &) && sleep 2 && JOB="${{ matrix.job }}" node tools/lag/run.mjs
+      - run: mkdir -p shots && (python3 -m http.server 8000 >/dev/null 2>&1 &) && (cd v/main && python3 -m http.server 8001 >/dev/null 2>&1 &) && sleep 2 && JOB="${{ matrix.job }}" node tools/lag/run.mjs
       - if: always()
         run: |
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
