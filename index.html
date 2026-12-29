@@ -709,6 +709,7 @@ window.BEJ_FILES = /*files*/
 "assets/trees/shrub_02.webp":"49a6c36f1dc2",
 "assets/trees/small/bamboo-clump.webp":"ec16fd0e0b8d",
 "assets/trees/tree_small_02.webp":"de9c3749e660",
+"ayer.js":"32e5534f77c9",
 "beaches.js":"9317a98b77f5",
 "bebuloh.js":"a6c60630e221",
 "border-game.js":"c44a28123adc",
@@ -717,6 +718,7 @@ window.BEJ_FILES = /*files*/
 "camps.js":"3c01eedee42c",
 "civic-game.js":"958e653c9711",
 "cockpit.js":"e1c58188c4f6",
+"data-ayer.js":"8032619e93eb",
 "data-beach-topology.js":"53384e803ba7",
 "data-beaches.js":"09a332a3d0ed",
 "data-bebuloh.js":"30e9c86961cf",
@@ -1116,6 +1118,11 @@ let VILL = null; // the village, or null: then every line about it is passed ove
 const RIVER_ON = true;
 let RIVER = null; // the riverside, or null: then every line about it is passed over
 if (RIVER_ON && R3 && NEARB && NEARB.town && PK.ok('bandar') && new URLSearchParams(location.search).get('river') !== 'off') try { await loadJs('places-river.js'); RIVER = window.BejRiver; RIVER.own((window.BEJ_PLACES || {}).bandar); } catch (e) { RIVER = null; console.warn('the riverside stays as it was:', e.message); }
+// ---------- Kampong Ayer, the water village: walkways, jetties, planks to the houses and boats (ayer.js) ----------
+// ?ayer=off shows the village as it was, for comparing; to take it out for everyone: AYER_ON = false. No road is changed. tools/ayer/README.md says what is known and what is a guess
+const AYER_ON = true;
+let AYER = null; // the water village's walkways, or null: then every line about it is passed over
+if (AYER_ON && R3 && NEARB && PK.ok('bandar') && new URLSearchParams(location.search).get('ayer') !== 'off') try { await loadJs('data-ayer.js'); await loadJs('ayer.js'); AYER = window.BejAyer; AYER.own((window.BEJ_PLACES || {}).bandar); } catch (e) { AYER = null; console.warn('Kampong Ayer stays as it was:', e.message); }
 // ---------- Bandtree's warehouse (places-depot.js), with the truck deliveries only ----------
 let DEPOT = null; if (questOK && NEARB && NEARB.names.includes('bandtree')) try { await loadJs('places-depot.js'); DEPOT = window.BejDepot; } catch (e) { DEPOT = null; console.warn('places: Bandtree stays plain:', e.message); }
 // ---------- Istana Nurul Iman from outside, and Taman Persiaran Damuan beside it (places-istana.js) ----------
@@ -2065,7 +2072,7 @@ const domes = [], pillars = [], fences = [], stilts = [], arcades = [], stPorch 
   const porchMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .7 });
   const flatG = new THREE.BoxGeometry(1, 1, 1); flatG.translate(0, .5, 0);
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), zero = new THREE.Matrix4().makeScale(0, 0, 0), V = (x, y, z) => new THREE.Vector3(x, y, z);
-  const groups = new Map(); for (const b of boxes) { if (b.mcd || b.lm || b.nb) continue; const key = Math.floor(b.x / 1500) + ',' + Math.floor(b.y / 1500); if (!groups.has(key)) groups.set(key, []); groups.get(key).push(b); }
+  const groups = new Map(); for (const b of boxes) { if (b.mcd || b.lm || b.nb || AYER && AYER.isJetty(b)) continue; const key = Math.floor(b.x / 1500) + ',' + Math.floor(b.y / 1500); if (!groups.has(key)) groups.set(key, []); groups.get(key).push(b); }
   seed = 31;
   for (const [key, list] of groups) {
     const n = list.length, face = new Float32Array(n * 4), wg = new THREE.BufferGeometry(); for (const k in wallG.attributes) wg.setAttribute(k, wallG.attributes[k]); wg.setIndex(wallG.index); wg.setAttribute('iFace', new THREE.InstancedBufferAttribute(face, 4));
@@ -2118,7 +2125,7 @@ const domes = [], pillars = [], fences = [], stilts = [], arcades = [], stPorch 
         if (kd === 'm') domes.push([b.x, b.y, top + .45, Math.min(b.w, b.d) * .34]); }
       else { // the hipped roof runs along the longer side, with eaves; houses get a steeper roof
         const lw = b.w >= b.d, rq = lw ? q : new THREE.Quaternion().setFromEuler(new THREE.Euler(0, -b.a - Math.PI / 2, 0)), L1 = (lw ? b.w : b.d) + (house ? 1.8 : .9), L2 = (lw ? b.d : b.w) + (house ? 1.8 : .9);
-        m.compose(V(b.x, top - .05, b.y), rq, V(L1, Math.min(b.w, b.d) * (house ? .42 : .24), L2)); if (ST && ST < 4) { gables.setMatrixAt(i, m); roofs.setMatrixAt(i, zero); } else { roofs.setMatrixAt(i, m); gables.setMatrixAt(i, zero); } flats.setMatrixAt(i, zero); const rc = RS && RS.c != null ? L(RS.c) : L(stilt ? [0x8d9297, 0xa5382e, 0x707f8e, 0x9a9fa3][Math.floor(rnd() * 4)] : kbHouse ? [0xa02a22, 0x8c1f1f, 0xb3362a, 0x7a2426][Math.floor(rnd() * 4)] : seriaHouse ? [0x3b2e28, 0x2e2f33, 0x4a3a30, 0x3a3f45][Math.floor(rnd() * 4)] : house ? HOUSE_ROOF[Math.floor(rnd() * HOUSE_ROOF.length)] : ROOF[Math.floor(rnd() * ROOF.length)]); roofs.setColorAt(i, rc); flats.setColorAt(i, rc); gables.setColorAt(i, rc); }
+        m.compose(V(b.x, top - .05, b.y), rq, V(L1, stilt && AYER ? Math.min(3.4, Math.min(b.w, b.d) * .22) : Math.min(b.w, b.d) * (house ? .42 : .24), L2)); if (ST && ST < 4) { gables.setMatrixAt(i, m); roofs.setMatrixAt(i, zero); } else { roofs.setMatrixAt(i, m); gables.setMatrixAt(i, zero); } flats.setMatrixAt(i, zero); const rc = RS && RS.c != null ? L(RS.c) : L(stilt ? [0x8d9297, 0xa5382e, 0x707f8e, 0x9a9fa3][Math.floor(rnd() * 4)] : kbHouse ? [0xa02a22, 0x8c1f1f, 0xb3362a, 0x7a2426][Math.floor(rnd() * 4)] : seriaHouse ? [0x3b2e28, 0x2e2f33, 0x4a3a30, 0x3a3f45][Math.floor(rnd() * 4)] : house ? HOUSE_ROOF[Math.floor(rnd() * HOUSE_ROOF.length)] : ROOF[Math.floor(rnd() * ROOF.length)]); roofs.setColorAt(i, rc); flats.setColorAt(i, rc); gables.setColorAt(i, rc); }
       if (porch) { const pq = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, -porch.a, 0)); m.compose(V(porch.x, H(porch.x, porch.y), porch.y), pq, V(3.2, 1, porch.w)); porches.setMatrixAt(i, m); porches.setColorAt(i, L(0xe9e6df)); }
       else { porches.setMatrixAt(i, zero); porches.setColorAt(i, L(0xffffff)); }
     });
@@ -2141,8 +2148,8 @@ const domes = [], pillars = [], fences = [], stilts = [], arcades = [], stPorch 
     const cg = new THREE.BoxGeometry(.45, 3.4, .45); cg.translate(0, 1.7, 0); const ci = new THREE.InstancedMesh(cg, new THREE.MeshStandardMaterial({ color: L(0xf1ede2), roughness: .7 }), cols.length);
     cols.forEach(([x, y], i) => { m.makeTranslation(x, H(x, y) - .05, y); ci.setMatrixAt(i, m); }); for (const o of [si, ci]) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; scene.add(o); } window.BEJ_ARC = [arcades.length, cols.length, arcades.map(a => [Math.round(a[0]), Math.round(a[1]), +a[2].toFixed(2), +a[3].toFixed(2)])]; }
   // Kampong Ayer's plank walkways: each stilt house joined to its nearest neighbours
-  if (stilts.length) { const sg3 = new Grid(40), walks = [], done = new Set(); stilts.forEach((st, i) => { st.i = i; sg3.add(st, st[0], st[1], st[0], st[1]); });
-    for (const st of stilts) { const nb = [...sg3.near(st[0], st[1], 1)].filter(o => o !== st).map(o => [Math.hypot(o[0] - st[0], o[1] - st[1]), o]).filter(([d]) => d < 32).sort((a, b) => a[0] - b[0]).slice(0, 2);
+  if (stilts.length) { const sg3 = new Grid(40), walks = [], done = new Set(); stilts.forEach((st, i) => { st.i = i; if (AYER && AYER.has(st[0], st[1])) return; /* these get the real ones (ayer.js) */ sg3.add(st, st[0], st[1], st[0], st[1]); });
+    for (const st of stilts) { if (AYER && AYER.has(st[0], st[1])) continue; const nb = [...sg3.near(st[0], st[1], 1)].filter(o => o !== st).map(o => [Math.hypot(o[0] - st[0], o[1] - st[1]), o]).filter(([d]) => d < 32).sort((a, b) => a[0] - b[0]).slice(0, 2);
       for (const [d, o] of nb) { const key = Math.min(st.i, o.i) + ',' + Math.max(st.i, o.i); if (done.has(key)) continue; done.add(key); walks.push([(st[0] + o[0]) / 2, (st[1] + o[1]) / 2, Math.min(st[2], o[2]) - .15, Math.atan2(o[1] - st[1], o[0] - st[0]), d]); } }
     if (walks.length) { const g = new THREE.BoxGeometry(1, .14, 1.5), im = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ color: L(0x8a6a48), roughness: .9 }), walks.length), wq = new THREE.Quaternion();
       walks.forEach(([x, y, h, a, d], i) => { wq.setFromEuler(new THREE.Euler(0, -a, 0)); m.compose(V(x, h, y), wq, V(d, 1, 1)); im.setMatrixAt(i, m); }); im.frustumCulled = false; im.receiveShadow = true; scene.add(im); }
@@ -2161,6 +2168,7 @@ await step(56);
 (() => { if (TAMU && TERR) try { TAMU.draw({ THREE, scene, H, L, texOf, cnv, chunks: bldChunks, segs, segDist, terrTiles, R3, small: MOBILE || LITE }); } catch (e) { console.warn('places: Tamu Kianggeh not drawn:', e.message); } })();
 (() => { if (NEARB && NEARB.towns) try { NEARB.towns.draw({ THREE, scene, H, L, texOf, cnv, chunks: bldChunks, onWater, segs, segDist }); } catch (e) { console.warn('places: town mosques not drawn:', e.message); } })(); // the mosques and running tracks of the other towns
 if (RIVER) try { RIVER.draw({ THREE, scene, H, L, texOf, cnv, chunks: bldChunks, onWater, segs, segDist, roads, liftOf, small: MOBILE || LITE }); } catch (e) { console.warn('the riverside is not drawn:', e.message); }
+if (AYER) try { AYER.draw({ THREE, scene, H, L, chunks: bldChunks, onWater, houses: boxes.filter(b => AYER.has(b.x, b.y) && onWater(b.x, b.y)), near: (x, y) => [...bgrid.near(x, y)], onRoad: (x, y) => { const r = nearest(segs, x, y, 1); return !!(r && r.d < r.s.w / 2 + 2.5); }, small: MOBILE || LITE }); } catch (e) { console.warn('Kampong Ayer\'s walkways are not drawn:', e.message); }
 await step(58, 'Planting the trees…');
 // ---------- trees ----------
 const plantMats = [];
@@ -5149,7 +5157,7 @@ function applyAtmos() {
   fog.near = w > 1 ? 60 : w ? 200 : 380; fog.far = w > 1 ? 900 : w ? 1800 : 2600;
   const night = t === 2;
   stars.visible = night && !grey; sunSprite.visible = !night && w === 0; clouds.visible = w < 2; cloudMat.emissive.copy(L(night ? 0x0a0e16 : t === 1 ? 0x9a6a5a : grey ? 0x6a7480 : 0x7f8a94));
-  scene.userData.lampGlow.visible = night || (t === 1 && w > 0); lampHeadMat.color.copy(L(night ? 0xffd9a0 : 0x9a9a92)); SIGNS.mats.forEach(m => { m.emissiveIntensity = night ? .1 : .06; }); if (SGN) SGN.night(night); if (TAMU) TAMU.night(night); if (window.BEJ_DOMEM) window.BEJ_DOMEM.emissive.setHex(night ? 0x5a4512 : 0x000000); if (NEARB && NEARB.towns) window.BejTown.night(night); if (CENTRE) CENTRE.night(night); if (RIVER) RIVER.night(night); if (NEARB && NEARB.park) NEARB.park.night(night); if (LABU) LABU.night(night); if (STAD) STAD.night(night); if (ISTA) ISTA.night(night); if (ICON) ICON.night(night); if (MINI) MINI.night(night); if (LANDMARK.arch) LANDMARK.arch.emissiveIntensity = night ? .55 : t === 1 ? .15 : 0; if (LANDMARK.base) LANDMARK.base.emissiveIntensity = night ? 2.2 : 0;
+  scene.userData.lampGlow.visible = night || (t === 1 && w > 0); lampHeadMat.color.copy(L(night ? 0xffd9a0 : 0x9a9a92)); SIGNS.mats.forEach(m => { m.emissiveIntensity = night ? .1 : .06; }); if (SGN) SGN.night(night); if (TAMU) TAMU.night(night); if (window.BEJ_DOMEM) window.BEJ_DOMEM.emissive.setHex(night ? 0x5a4512 : 0x000000); if (NEARB && NEARB.towns) window.BejTown.night(night); if (CENTRE) CENTRE.night(night); if (RIVER) RIVER.night(night); if (AYER) AYER.night(night); if (NEARB && NEARB.park) NEARB.park.night(night); if (LABU) LABU.night(night); if (STAD) STAD.night(night); if (ISTA) ISTA.night(night); if (ICON) ICON.night(night); if (MINI) MINI.night(night); if (LANDMARK.arch) LANDMARK.arch.emissiveIntensity = night ? .55 : t === 1 ? .15 : 0; if (LANDMARK.base) LANDMARK.base.emissiveIntensity = night ? 2.2 : 0;
   wallMat.emissive.copy(night ? L(0xffd49a) : new THREE.Color(0, 0, 0));
   applyLights();
   setCarLights(night || w > 1);
@@ -5809,7 +5817,7 @@ function frameDraw(now) {
     else if (H1 && (!none || inGarage)) { LATE.hold = false; S.paused = LATE.was; $('glost').classList.remove('show'); bldT = 0; } }
   if (live) { road = physics(dt); updateTrial(dt); if (QUEST) QUEST.tick(dt); else if (questKept) { questKept = false; questLoad(); } }
   if (R3) R3.track(S);
-  bumpT = Math.max(0, bumpT - dt); hitT = Math.max(0, hitT - dt); updAccident(dt, t); if (CAMPS) CAMPS.tick(dt, S.x, S.y, S.v, traffic, window.__mp && window.__mp.R); if (CIVIC) CIVIC.tick(dt, S.x, S.y, window.__mp && window.__mp.R); windU.value = t; waterTick(t, S.x, S.y); if (hillsMesh) { hillsMesh.position.set(S.x, 0, S.y); const sl = (coastY(S.x + 1500) - coastY(S.x - 1500)) / 3000; hillsMesh.rotation.y = Math.atan2(-sl, 1); } groundFollow(S.x, S.y); bldT -= dt; if (bldT <= 0) { bldT = .5; chunkVis(); if (HOUSES) HOUSES.follow(S.x, S.y); if (STATIONS) STATIONS.follow(S.x, S.y); if (MINI) MINI.follow(S.x, S.y); if (CIVIC) CIVIC.follow(S.x, S.y); for (const ch of bldChunks) { const v = Math.hypot(ch.x - S.x, ch.y - S.y) < (ch.r || 3800); for (const im of ch.ims) inScene(im, v); } } { const tw = curWx > 1 ? 1 : 0; if (t < 2) roadU.uWet.value = tw; roadU.uWet.value += (tw - roadU.uWet.value) * Math.min(1, dt / (tw ? 25 : 150)); roadMat.envMapIntensity = .7 + roadU.uWet.value * 1.1; }
+  bumpT = Math.max(0, bumpT - dt); hitT = Math.max(0, hitT - dt); updAccident(dt, t); if (CAMPS) CAMPS.tick(dt, S.x, S.y, S.v, traffic, window.__mp && window.__mp.R); if (CIVIC) CIVIC.tick(dt, S.x, S.y, window.__mp && window.__mp.R); if (AYER) AYER.tick(dt, t, S.x, S.y); windU.value = t; waterTick(t, S.x, S.y); if (hillsMesh) { hillsMesh.position.set(S.x, 0, S.y); const sl = (coastY(S.x + 1500) - coastY(S.x - 1500)) / 3000; hillsMesh.rotation.y = Math.atan2(-sl, 1); } groundFollow(S.x, S.y); bldT -= dt; if (bldT <= 0) { bldT = .5; chunkVis(); if (HOUSES) HOUSES.follow(S.x, S.y); if (STATIONS) STATIONS.follow(S.x, S.y); if (MINI) MINI.follow(S.x, S.y); if (CIVIC) CIVIC.follow(S.x, S.y); for (const ch of bldChunks) { const v = Math.hypot(ch.x - S.x, ch.y - S.y) < (ch.r || 3800); for (const im of ch.ims) inScene(im, v); } } { const tw = curWx > 1 ? 1 : 0; if (t < 2) roadU.uWet.value = tw; roadU.uWet.value += (tw - roadU.uWet.value) * Math.min(1, dt / (tw ? 25 : 150)); roadMat.envMapIntensity = .7 + roadU.uWet.value * 1.1; }
   MP.update(dt);
   if (!S.paused) { updateTraffic(running ? dt : dt * .6); if (R3) R3.mind(traffic); updatePeds(running ? dt : dt * .6); updateSignals(dt); updateBoards(dt); if (SGN) SGN.tick(dt, camera.position.x, camera.position.z); if (BORDER && live) BORDER.tick(dt); if (LIMIT) LIMIT.tick(S.x, S.y, now / 1000); if (!miriTold && live) miriOffer(); }
   const c = CARS[S.car];
