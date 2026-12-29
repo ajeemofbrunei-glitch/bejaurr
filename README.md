@@ -14,6 +14,7 @@ The branch `main` is the live game. Checked on 27 December 2026, at commit 53600
 | Real houses in the housing areas | `HOUSES_ON`, `houses/` | `?houses=off` |
 | Roof colours and house designs in the housing schemes | `data-roofs.js` | |
 | Real buildings round the seven McDonald's, in the town centres, and in Jerudong Park | `PLACES_ON`, `places/` | `?places=off` |
+| Kampong Ayer's walkways, jetties and boats | `AYER_ON`, `ayer.js`, `data-ayer.js` | `?ayer=off` |
 | Fire, police and petrol stations | `STATIONS_ON`, `data-stations.js` | `?stations=off` |
 | Schools, mosques, clinics and offices that the map lacked | `PUBLIC_ON`, `data-public.js` | `?public=off` |
 | 14 beaches with their access roads, car parks, shelters and food stalls | `BEACHES_ON`, `data-beaches.js` | `?beach=off` |
@@ -49,6 +50,7 @@ What is estimated: most building heights, roofs, windows and colours, flyover he
 - Kampong Bebuloh (bebuloh.js, data-bebuloh.js, houses/bebuloh.bin): outlines, farmland and farm tracks © OpenStreetMap contributors, Google Open Buildings and Microsoft ML Buildings, by way of Overture Maps, ODbL 1.0; heights from Google Open Buildings 2.5D Temporal; padi and roof colours: contains modified Copernicus Sentinel data 2024-2026. Details in tools/bebuloh/README.md.
 - Immigration posts (posts/): outlines and heights from OpenStreetMap, Google Open Buildings and Microsoft ML Buildings, by way of Overture Maps, ODbL 1.0. Details in tools/posts/README.md.
 - Forest (data-forest.js): ESA WorldCover 2021, © ESA WorldCover project, CC BY 4.0, contains modified Copernicus Sentinel data, by way of Overture Maps. Details in tools/forest/FOREST.md.
+- Kampong Ayer (ayer.js, data-ayer.js): walkways and jetties © OpenStreetMap contributors, by way of Overture Maps, ODbL 1.0; looks after public photos on Wikimedia Commons, which are not copied into the game. Details in tools/ayer/README.md.
 - National Stadium, Istana Nurul Iman, Taman Persiaran Damuan, the convention centre and the teapot (places-stadium.js, places-istana.js, places-icons.js): outlines © OpenStreetMap contributors, ODbL 1.0; shapes after the owner's own photos and public photos, which are not copied into the game. Details in tools/places/.
 - Army camps (camps.js, camps-data.js, camps-bld.js): outer outlines © OpenStreetMap contributors, ODbL 1.0; points and building outlines (camps-bld.js: OpenStreetMap, Microsoft ML Buildings, Google Open Buildings) from Overture Maps Foundation. Details in tools/camps/README.md.
 - Beaches (beaches.js, data-beaches.js, data-beach-topology.js): car parks, roads and outlines © OpenStreetMap contributors, ODbL 1.0, Google Open Buildings and Microsoft ML Buildings, by way of Overture Maps; ground and trees: contains modified Copernicus Sentinel data 2025-2026. Details in tools/beaches/BEACHES.md.

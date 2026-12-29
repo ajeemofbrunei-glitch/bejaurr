@@ -2072,7 +2072,7 @@ const domes = [], pillars = [], fences = [], stilts = [], arcades = [], stPorch 
   const porchMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .7 });
   const flatG = new THREE.BoxGeometry(1, 1, 1); flatG.translate(0, .5, 0);
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), zero = new THREE.Matrix4().makeScale(0, 0, 0), V = (x, y, z) => new THREE.Vector3(x, y, z);
-  const groups = new Map(); for (const b of boxes) { if (b.mcd || b.lm || b.nb || AYER && AYER.isJetty(b)) continue; const key = Math.floor(b.x / 1500) + ',' + Math.floor(b.y / 1500); if (!groups.has(key)) groups.set(key, []); groups.get(key).push(b); }
+  const groups = new Map(); for (const b of boxes) { if (b.mcd || b.lm || b.nb) continue; const key = Math.floor(b.x / 1500) + ',' + Math.floor(b.y / 1500); if (!groups.has(key)) groups.set(key, []); groups.get(key).push(b); }
   seed = 31;
   for (const [key, list] of groups) {
     const n = list.length, face = new Float32Array(n * 4), wg = new THREE.BufferGeometry(); for (const k in wallG.attributes) wg.setAttribute(k, wallG.attributes[k]); wg.setIndex(wallG.index); wg.setAttribute('iFace', new THREE.InstancedBufferAttribute(face, 4));
@@ -2115,7 +2115,7 @@ const domes = [], pillars = [], fences = [], stilts = [], arcades = [], stPorch 
       b.h = h; kinds[i] = kd === 'm' && !house ? 3 : house ? 1 : kd === 'i' ? 2 : 0;
       q.setFromEuler(e.set(0, -b.a, 0));
       const WL = TERR ? .5 : .08, hb = stilt ? WL + 2.3 : Math.min(H(b.x - b.hw, b.y - b.hd), H(b.x + b.hw, b.y + b.hd), H(b.x, b.y)), top = stilt ? hb + h : H(b.x, b.y) + h;
-      if (stilt) { for (const [sx, sz] of [[-.42, -.42], [.42, -.42], [.42, .42], [-.42, .42], [0, -.42], [0, .42]]) { const lx = sx * b.w, lz = sz * b.d; pillars.push([b.x + lx * b.c - lz * b.s, b.y + lx * b.s + lz * b.c, WL - 1.5, hb]); } stilts.push([b.x, b.y, hb, b]); }
+      if (stilt && !(AYER && AYER.isJetty(b))) { for (const [sx, sz] of [[-.42, -.42], [.42, -.42], [.42, .42], [-.42, .42], [0, -.42], [0, .42]]) { const lx = sx * b.w, lz = sz * b.d; pillars.push([b.x + lx * b.c - lz * b.s, b.y + lx * b.s + lz * b.c, WL - 1.5, hb]); } stilts.push([b.x, b.y, hb, b]); }
       const seriaHouse = house && b.x > -7500 && b.x < 9500 && b.y > -3500 && b.y < 3500; // the oil company houses of Seria and Panaga: white walls, dark brown or charcoal roofs (street photos)
       const kbHouse = house && b.x < -6000; // Kuala Belait: cream or white walls, red and maroon roofs (street photos)
       const wc = ST ? STYLE_WALL[ST][Math.floor(rnd() * STYLE_WALL[ST].length)] : kd === 'm' && !house ? [0xf2ead2, 0xf4efe2, 0xeee4c8][Math.floor(rnd() * 3)] : stilt ? [0x8cc3dc, 0xa6d4ab, 0xf1c9d2, 0xf3efe4, 0xead9a2, 0x6fa7c9][Math.floor(rnd() * 6)] : kbHouse ? [0xf3e9cf, 0xf6f0dc, 0xefe2c0, 0xf8f5ec][Math.floor(rnd() * 4)] : seriaHouse ? [0xf4f2ec, 0xf0ede4, 0xf7f6f2, 0xece7da][Math.floor(rnd() * 4)] : house ? HOUSE_WALL[Math.floor(rnd() * HOUSE_WALL.length)] : kd === 'i' ? [0xc9ced3, 0xb9c4cc, 0xd8d4c8][Math.floor(rnd() * 3)] : kd === 'm' ? 0xf7f5ef : WALL[Math.floor(rnd() * WALL.length)];
@@ -2128,6 +2128,7 @@ const domes = [], pillars = [], fences = [], stilts = [], arcades = [], stPorch 
         m.compose(V(b.x, top - .05, b.y), rq, V(L1, stilt && AYER ? Math.min(3.4, Math.min(b.w, b.d) * .22) : Math.min(b.w, b.d) * (house ? .42 : .24), L2)); if (ST && ST < 4) { gables.setMatrixAt(i, m); roofs.setMatrixAt(i, zero); } else { roofs.setMatrixAt(i, m); gables.setMatrixAt(i, zero); } flats.setMatrixAt(i, zero); const rc = RS && RS.c != null ? L(RS.c) : L(stilt ? [0x8d9297, 0xa5382e, 0x707f8e, 0x9a9fa3][Math.floor(rnd() * 4)] : kbHouse ? [0xa02a22, 0x8c1f1f, 0xb3362a, 0x7a2426][Math.floor(rnd() * 4)] : seriaHouse ? [0x3b2e28, 0x2e2f33, 0x4a3a30, 0x3a3f45][Math.floor(rnd() * 4)] : house ? HOUSE_ROOF[Math.floor(rnd() * HOUSE_ROOF.length)] : ROOF[Math.floor(rnd() * ROOF.length)]); roofs.setColorAt(i, rc); flats.setColorAt(i, rc); gables.setColorAt(i, rc); }
       if (porch) { const pq = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, -porch.a, 0)); m.compose(V(porch.x, H(porch.x, porch.y), porch.y), pq, V(3.2, 1, porch.w)); porches.setMatrixAt(i, m); porches.setColorAt(i, L(0xe9e6df)); }
       else { porches.setMatrixAt(i, zero); porches.setColorAt(i, L(0xffffff)); }
+      if (AYER && AYER.isJetty(b)) for (const im of [walls, roofs, gables, flats, porches]) im.setMatrixAt(i, zero); // a jetty of Kampong Ayer is drawn by ayer.js
     });
     const ims = [walls, roofs, gables, flats, porches];
     for (const im of ims) { im.frustumCulled = false; im.castShadow = true; im.receiveShadow = true; im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; scene.add(im); }
