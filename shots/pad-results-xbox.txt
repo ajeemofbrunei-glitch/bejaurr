@@ -1,6 +1,6 @@
-      885x412, frames a second in this test: 9.5
+      885x412, frames a second in this test: 8.5
 ok    no controller: nothing shown
-ok    Xbox is known by itself  [{"idx":0,"id":"Xbox Wireless Controller (STANDARD GAMEPAD Vendor: 045e Product: 0b13)","kind":"xbox","menu":false,"hud":false,"over":null,"at":null,"gas":0,"brake":0,"steer":0,"hand":false,"look":0,"away":false}]
+ok    Xbox is known by itself  [{"idx":0,"id":"Xbox Wireless Controller (STANDARD GAMEPAD Vendor: 045e Product: 0b13)","kind":"xbox","menu":true,"hud":false,"over":null,"at":null,"gas":0,"brake":0,"steer":0,"hand":false,"look":0,"away":false}]
 ok    says so  [Xbox controller connected. Menu pauses, View opens the menus.]
 ok    front page: a button has the ring  [newsB]
 ok    Free roam can be chosen  [mFree]
