@@ -229,6 +229,10 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 #glost button[hidden]{display:none}#pause button:first-of-type,#glost button{background:var(--acc);color:#1d1400}
 #wheel{position:fixed;inset:0;z-index:6;display:none;place-items:center;background:rgba(4,16,24,.6)}
 #wheel.show{display:grid}
+/* game controllers (pad-game.js): the ring on the chosen button, the line of help under a menu, and the list of buttons */
+.padF{outline:4px solid #ffb81c!important;outline-offset:2px;box-shadow:0 0 0 8px rgba(0,0,0,.45),0 0 22px rgba(255,184,28,.75)!important}
+#padBar{position:fixed;left:50%;transform:translateX(-50%);bottom:max(6px,env(safe-area-inset-bottom));z-index:90;padding:5px 14px;border-radius:14px;background:rgba(8,18,28,.88);color:#fff;font-size:14px;white-space:nowrap;pointer-events:none}#padBar[hidden]{display:none}@media(orientation:portrait){body.ingarage #padBar{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 84px)}}@media(orientation:landscape){#padBar{left:auto;right:max(10px,env(safe-area-inset-right));transform:none}}#padBar b,#padL i{display:inline-block;min-width:24px;padding:1px 7px;border-radius:12px;background:#ffb81c;color:#1d1400;font-style:normal;font-weight:800;text-align:center;margin-inline:8px 2px}#padBar b:first-child{margin-inline-start:0}
+#pause #pPad[hidden]{display:none}#padT{font-size:20px}#padX{margin-left:auto;width:40px;height:40px;border-radius:50%;border:0;background:rgba(0,0,0,.3);color:#fff;font-size:18px}#padSheet .pkC{max-width:640px}#padL{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:2px 14px}#padL h3{grid-column:1/-1;margin:10px 0 2px;font-size:16px;color:#ffd166}#padL div{display:flex;align-items:center;gap:10px;padding:4px 6px;border-radius:10px;min-height:32px}#padL div.on{background:rgba(255,184,28,.35)}#padL i{margin:0;min-width:64px;flex:none;box-sizing:border-box}#padAsk{z-index:64}#padQ{font-size:20px;font-weight:700}
 #wheel .card{border-radius:18px;padding:18px 22px;max-width:400px;text-align:center}
 #wheel p{margin:0 0 14px;font-size:17px}
 #wheel button{height:46px;padding:0 20px;border-radius:12px;font-weight:700;background:var(--acc);color:#1d1400;margin:0 4px}
@@ -447,7 +451,7 @@ body.ingarage .hud,body.ingarage #lp,body.ingarage #lookB,body.ingarage #rtbCard
   <button id="bFull">Full screen</button>
   <button id="bFit">Screen cut off?</button>
   <button id="bHud">Hide panel</button>
-  <button id="bWheel">Wheel or gamepad</button>
+  <button id="bWheel">Controller</button>
   <button id="bLights">Headlights: <b>Auto</b></button>
   <button id="bTilt2">Tilt to steer: <b>Off</b></button>
   <button id="bSens">Steering: <b>Normal</b></button>
@@ -480,7 +484,7 @@ body.ingarage .hud,body.ingarage #lp,body.ingarage #lookB,body.ingarage #rtbCard
 <div id="flash"></div>
 <div id="acc" class="glass" role="alertdialog" aria-labelledby="accH"><h2 id="accH">Accident</h2><p id="accT"></p><button id="accFix">Recover</button><button id="accGo">Keep driving</button></div>
 <div id="glost" role="alertdialog" aria-modal="true" aria-labelledby="glostH"><div class="card glass"><h2 id="glostH">Bringing the picture back…</h2><p id="glostT"></p><button id="glostGo" hidden>Reload and carry on</button></div></div>
-<div id="pause" role="dialog" aria-modal="true" aria-labelledby="pauseH"><div class="card glass"><h2 id="pauseH">Paused</h2><button id="pResume">Keep driving</button><button id="pCar">My garage</button><button id="pTrial">Time trial</button></div></div>
+<div id="pause" role="dialog" aria-modal="true" aria-labelledby="pauseH"><div class="card glass"><h2 id="pauseH">Paused</h2><button id="pResume">Keep driving</button><button id="pCar">My garage</button><button id="pTrial">Time trial</button><button id="pPad" hidden>Controller buttons</button></div></div>
 <div id="wheel" role="dialog" aria-modal="true"><div class="card glass"><p id="wheelT">Connect your wheel or gamepad and press any button on it.</p><button id="wheelN">Next</button><button id="wheelX">Cancel</button></div></div>
 <div class="hud pad" id="rp">
   <div class="pcol"><button id="hb" data-k="hand" class="ped hbk" aria-label="Handbrake"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M9.5 17V7h3.2a3 3 0 0 1 0 6H9.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg></button><button id="brk" data-k="brake" class="ped brk" aria-label="Brake and reverse"><i>BRAKE</i></button></div>
@@ -782,6 +786,7 @@ window.BEJ_FILES = /*files*/
 "mine-words.js":"53c2cf3c5f74",
 "mine.js":"55a3376d0581",
 "mods.js":"44727bb48bfe",
+"pad-game.js":"f13e13cfe803",
 "places-bandar.js":"8d3c80b128af",
 "places-coast.js":"206a6c284170",
 "places-depot.js":"19b639c1ad96",
@@ -3215,7 +3220,9 @@ const PEDS = [];
   PEDS.mesh = { torso, head, arms, legs }; }
 // real people: men and women from Microsoft's Rocketbox library (MIT), drawn as pictures from 8 sides by 8 steps of the walk.
 // Each person is one flat card that turns to the camera; the shader picks the side and the step.
-const PEOPLE = await fetch('assets/people/manifest.json').then(r => r.ok ? r.json() : null).catch(() => null);
+// controllers (pad-game.js), started further down. To take them out for everyone: PADS_ON = false; ?pad=off on this phone
+const PADS_ON = true, padJs = PADS_ON && new URLSearchParams(location.search).get('pad') !== 'off' ? loadJs('pad-game.js').catch(e => console.warn('controllers keep the few buttons they had:', e.message)) : null;
+const PEOPLE = await fetch('assets/people/manifest.json').then(r => r.ok ? r.json() : null).catch(() => null); await padJs;
 if (PEOPLE && Object.keys(PEOPLE).length) { const keys = Object.keys(PEOPLE).sort().filter((_, i) => !LITE || i % 3 === 0), M = keys.length, K = Math.ceil(PEDS.length / M), sets = [];
   for (const k of keys) { const info = PEOPLE[k], tex = new THREE.TextureLoader().load('assets/people/' + (MOBILE && info.small || info.file)); tex.encoding = THREE.sRGBEncoding; tex.anisotropy = ANISO;
     const hook = sh => {
@@ -3698,6 +3705,11 @@ const BOARD = {}; // where the red name board stands, for the stores that have a
 let route = null, routeDirty = true; document.body.classList.add('ingarage');
 // what's new: newest first; a dot shows on the front page until the latest one has been read
 const NEWS = [
+  { v: '2026-12-29b', date: '29 Dec 2026', title: 'Xbox and PlayStation controllers', items: [
+    'Pair a controller with your phone or computer and press any button: the game knows which one it is.',
+    'Left stick to steer, right trigger for gas and left trigger for brake, by how hard you press.',
+    'Buttons for the handbrake, horn, camera, auto drive, cruise and signals. The menus work from the controller too.',
+    'See every button in Settings, Controller, or on the pause card.'] },
   { v: '2026-12-29a', date: '29 Dec 2026', title: 'Kampong Bebuloh comes to life', items: [
     'About 170 more real houses, the primary school in its own shape and the timber Rumah Kegiatan with its porch and gate.',
     'Padi fields along Jalan Bebuloh Kiri, green, golden and ploughed brown, with the farm tracks between them.',
@@ -4475,13 +4487,23 @@ window.__apDbg = () => { const r = AP.r; let lat = null; if (r) { posOn(r, AP.s,
 // ---------- wheel or gamepad ----------
 let padMap = null; try { padMap = JSON.parse(localStorage.getItem('bejaurr.pad') || 'null'); } catch (_) {}
 const padPrev = [];
+// Controllers (pad-game.js): Xbox, PlayStation and others, found by themselves, with buttons for driving and for the menus. Without it the few buttons in readPad below are left, as before
+let PAD = null; // PADS_ON and the loading stand further up
+if (window.BejPad) try { let was = false;
+  // the horn: two notes together, for as long as the button is held
+  let hn = null; const horn = v => { v = v && !!actx && S.snd; if (!v === !hn) return; try { if (v) { const g = actx.createGain(), f = actx.createBiquadFilter(), t = actx.currentTime; f.type = 'lowpass'; f.frequency.value = 2400; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.16, t + .02); f.connect(g); g.connect(actx.destination); const o = [415, 523].map(h => { const q = actx.createOscillator(); q.type = 'sawtooth'; q.frequency.value = h; q.connect(f); q.start(); return q; }); hn = { g, o }; }
+    else { const { g, o } = hn, t = actx.currentTime; hn = null; g.gain.setTargetAtTime(0, t, .025); for (const q of o) q.stop(t + .2); } } catch (_) { hn = null; } };
+  PAD = window.BejPad.start({ state: () => ({ live: running && !inGarage && !S.paused, garage: inGarage, paused: S.paused, auto: S.auto, manual: S.manual }), toast, pause: v => togglePause(v), shift, auto: () => setAuto(!S.auto), camera: () => cycleCam(), cruise: () => toggleCruise(), signal: v => setSig(v), horn, closeSheet: () => closeSheet(), wheelSetup: () => wheelSetup(),
+    wheel: id => !!(padMap && padMap.id === id), hold: v => { for (const k in K) K[k] = false; if (inGarage) return; if (v) { was = S.paused; togglePause(true); $('pause').classList.remove('show'); } else togglePause(was); } }); window.__pad = PAD.dbg;
+} catch (e) { PAD = null; console.warn('controllers keep the few buttons they had:', e.message); }
 const dz = x => Math.abs(x) < .06 ? 0 : x;
 function firstPad() { const gps = navigator.getGamepads ? navigator.getGamepads() : []; for (const g of gps) if (g && g.connected) return g; return null; }
 function readPad() {
-  const g = firstPad(); if (!g) return null;
+  const g = PAD ? PAD.g : firstPad(); if (!g) return null;
   const btn = i => g.buttons[i] ? g.buttons[i].value : 0, ax = i => g.axes[i] || 0;
-  for (const [i, f] of [[5, () => shift(1)], [4, () => shift(-1)], [3, () => setAuto(!S.auto)], [9, togglePause]]) { const p = btn(i) > .5; if (p && !padPrev[i]) f(); padPrev[i] = p; }
-  if (padMap && padMap.id === g.id) { const nm = m => m ? clamp((ax(m.a) - m.lo) / ((m.hi - m.lo) || 1), 0, 1) : 0; return { steer: dz(ax(padMap.steer.a) * padMap.steer.k), gas: nm(padMap.gas), brake: nm(padMap.brake) }; }
+  if (PAD && !(padMap && padMap.id === g.id)) return PAD; // gas, brake, steer and hand, read once a picture by PAD.poll
+  if (!PAD) for (const [i, f] of [[5, () => shift(1)], [4, () => shift(-1)], [3, () => setAuto(!S.auto)], [9, togglePause]]) { const p = btn(i) > .5; if (p && !padPrev[i]) f(); padPrev[i] = p; }
+  if (padMap && padMap.id === g.id) { const nm = m => m ? clamp((ax(m.a) - m.lo) / ((m.hi - m.lo) || 1), 0, 1) : 0; return { steer: dz(ax(padMap.steer.a) * padMap.steer.k), gas: padMap.gas ? nm(padMap.gas) : btn(7), brake: padMap.brake ? nm(padMap.brake) : btn(6) }; }
   return { steer: dz(ax(0)), gas: btn(7), brake: btn(6) };
 }
 // setup: rest, full right, gas, brake
@@ -4501,16 +4523,16 @@ $('wheelN').onclick = () => {
   toast(gA < 0 ? 'Steering is set. The gas and brake use the triggers.' : 'Wheel is set up.', 3);
 };
 $('wheelX').onclick = () => $('wheel').classList.remove('show');
-$('bWheel').onclick = wheelSetup;
+$('bWheel').onclick = () => PAD ? PAD.sheet() : wheelSetup(); $('pPad').onclick = () => { if (PAD) PAD.sheet(); };
 
 // ---------- controls: keys, touch, wheel or auto drive ----------
 function controls(c) {
   let gas = K.gas ? 1 : 0, brake = K.brake ? 1 : 0, steer = (K.right ? 1 : 0) - (K.left ? 1 : 0);
-  if (S.tilt && !steer) steer = Math.abs(tiltSteer) < .04 ? 0 : tiltSteer;
+  if (S.tilt && !steer && !(PAD && PAD.g && PAD.used)) steer = Math.abs(tiltSteer) < .04 ? 0 : tiltSteer;
   const gp = readPad(); if (gp) { gas = Math.max(gas, gp.gas); brake = Math.max(brake, gp.brake); if (Math.abs(gp.steer) > Math.abs(steer)) steer = gp.steer; }
   if (brake > .2) cruiseOff();
   if (S.auto) { if (brake > .2 || Math.abs(steer) > .35) setAuto(false); else { const a = autoPilot(c); return { gas: a.gas, brake: a.brake, steer: a.steer, hand: false, autoBox: true }; } }
-  return { gas, brake, steer, hand: K.hand, autoBox: !S.manual, byHand: !(gp && Math.abs(gp.steer) >= Math.abs(steer) && gp.steer) };
+  return { gas, brake, steer, hand: K.hand || !!(gp && gp.hand), autoBox: !S.manual, byHand: !(gp && Math.abs(gp.steer) >= Math.abs(steer) && gp.steer) };
 }
 
 // ---------- manual gearbox ----------
@@ -5672,7 +5694,7 @@ function frameDraw(now) {
   if (!pace(now)) { requestAnimationFrame(frame); return; }
   if (++frameN % 30 === 1) document.documentElement.dataset.f = frameN;
   adaptRes(Math.min(.5, Math.max(0, (now - last) / 1000)));
-  const dt = clamp((now - last) / 1000, 0, .05); last = now; const t = (now - t0) / 1000;
+  const dt = clamp((now - last) / 1000, 0, .05); last = now; const t = (now - t0) / 1000; if (PAD) PAD.poll();
   let road = null;
   const live = running && !inGarage && !S.paused;
   if (LATE && !GLOST.on) { const H1 = LATE.hold, none = lateRoads(S.x, S.y, H1 ? 120 : live ? 5 : 20); if (now - LATE.t > 5000) { LATE.t = now; lateDrop(S.x, S.y); if (now - EASE.t > (live ? 15000 : 4500)) ease(384); }
@@ -5689,14 +5711,14 @@ function frameDraw(now) {
   const IN = S.in || { gas: 0, brake: 0 };
   player.body.rotation.x = -S.steer * clamp(Math.abs(S.v) / 15, 0, 1) * .08; player.body.rotation.z = (IN.gas > .1 ? -.012 : 0) + (IN.brake > .1 && S.v > 1 ? .02 : 0);
   rollWheels(player, S.v, dt, c.r); player.wheels.forEach((w, i) => { w.rotation.y = i < 2 ? -S.steer : 0; });
-  if (player.tail) player.tail.material.emissiveIntensity = IN.brake > .1 || K.hand ? 2.5 : (curTime === 2 || curWx > 1 ? .9 : .25);
+  if (player.tail) player.tail.material.emissiveIntensity = IN.brake > .1 || IN.hand || K.hand ? 2.5 : (curTime === 2 || curWx > 1 ? .9 : .25);
   // camera
   const fx = Math.cos(S.h), fy = Math.sin(S.h);
   const gk = garageFrame();
   if (inGarage) { orbitA += dt * .25; const d = (c.L * 1.55 + 3) * gk * ZOOM.k; tmp.set(S.x + Math.cos(orbitA) * d, hc + 2.1, S.y + Math.sin(orbitA) * d); tmp2.set(S.x, hc + .8, S.y); }
   else {
     if (dragId === null && now / 1000 - lastDrag > (S.cam === 3 ? 3 : 2.5) && (S.cam !== 3 || Math.abs(S.v) > .5)) { look *= Math.pow(.02, dt); lookP *= Math.pow(.05, dt); }
-    lookK += (lookKey - lookK) * Math.min(1, dt * 9);
+    lookK += ((lookKey || (PAD && PAD.look) || 0) - lookK) * Math.min(1, dt * 9);
     if (S.cam === 3 && dragId === null && now / 1000 - lastDrag > 3 && Math.abs(S.v) < .5) look += dt * .12;
     const ca = S.h + look + lookK, cx = Math.cos(ca), cz = Math.sin(ca);
     if (S.cam === 0) { const d = (7 + c.L) * ZOOM.k, ht = (2.4 + c.W * .9) * (.35 + .65 * ZOOM.k) + lookP * 8; tmp.set(S.x - cx * d, hc + ht, S.y - cz * d); tmp.y = Math.max(tmp.y, H(tmp.x, tmp.z) + 1.5); if (R3) R3.view(tmp, hc, ht, 1.5, H); tmp2.set(S.x + fx * 5, hc + 1.3, S.y + fy * 5); }
@@ -5724,7 +5746,7 @@ function frameDraw(now) {
   dialT -= dt; if (dialT <= 0 && !document.body.classList.contains('nohud')) { dialT = 1 / 30; drawGauge(rpm, 6500, Math.round(v * 3.6), manualNow ? (S.gm < 0 ? 'R' : S.gm === 0 ? 'N' : String(S.gm)) : S.v < -.3 ? 'R' : v < .3 ? 'N' : 'D' + gear); $('rpmFill').style.width = clamp(rpm / 7500 * 100, 0, 100) + '%'; }
   updateCockpit(dt, Math.round(v * 3.6), rpm, manualNow ? (S.gm < 0 ? 'R' : S.gm === 0 ? 'N' : String(S.gm)) : S.v < -.3 ? 'R' : v < .3 ? 'N' : 'D' + gear);
   if (eng && eng.smp) { const on = S.snd && running && !inGarage && !S.paused, now2 = actx.currentTime, th = IN.gas || 0; eng.smp.playbackRate.setTargetAtTime(clamp(rpm / 2300, .38, 3.2), now2, .05); eng.sg.gain.setTargetAtTime(on ? .3 + th * .28 : 0, now2, .08); eng.sf.frequency.setTargetAtTime(1500 + rpm * .6 + th * 1500, now2, .06); eng.o2.frequency.setTargetAtTime(rpm / 60, now2, .04); eng.g.gain.setTargetAtTime(on ? .012 + th * .01 : 0, now2, .08); eng.f.frequency.setTargetAtTime(220 + rpm * .03, now2, .05); }
-  else if (eng) { const on = S.snd && running && !inGarage && !S.paused, now2 = actx.currentTime; if (c.ev) { eng.o3.frequency.setTargetAtTime(120 + v * 22, now2, .05); eng.g3.gain.setTargetAtTime(on ? .02 + (K.gas ? .02 : 0) : 0, now2, .1); eng.g.gain.setTargetAtTime(0, now2, .1); } else { const f = rpm / 60 * 2; eng.o1.frequency.setTargetAtTime(f, now2, .04); eng.o2.frequency.setTargetAtTime(f * .5, now2, .04); eng.f.frequency.setTargetAtTime(400 + rpm * .12 + (IN.gas > .1 ? 300 : 0), now2, .05); eng.g.gain.setTargetAtTime(on ? .028 + (IN.gas > .1 ? .03 : 0) : 0, now2, .08); eng.g3.gain.setTargetAtTime(0, now2, .1); } }
+  else if (eng) { const on = S.snd && running && !inGarage && !S.paused, now2 = actx.currentTime; if (c.ev) { eng.o3.frequency.setTargetAtTime(120 + v * 22, now2, .05); eng.g3.gain.setTargetAtTime(on ? .02 + (K.gas || PAD && PAD.gas > .1 ? .02 : 0) : 0, now2, .1); eng.g.gain.setTargetAtTime(0, now2, .1); } else { const f = rpm / 60 * 2; eng.o1.frequency.setTargetAtTime(f, now2, .04); eng.o2.frequency.setTargetAtTime(f * .5, now2, .04); eng.f.frequency.setTargetAtTime(400 + rpm * .12 + (IN.gas > .1 ? 300 : 0), now2, .05); eng.g.gain.setTargetAtTime(on ? .028 + (IN.gas > .1 ? .03 : 0) : 0, now2, .08); eng.g3.gain.setTargetAtTime(0, now2, .1); } }
   hudT -= dt;
   if (hudT <= 0) {
     hudT = .2; navUpdate(.2); $('kmh').textContent = Math.round(v * 3.6); $('gear').textContent = manualNow ? (S.gm < 0 ? 'R' : S.gm === 0 ? 'N' : String(S.gm)) : S.v < -.3 ? 'R' : v < .3 ? 'N' : 'D' + gear;
