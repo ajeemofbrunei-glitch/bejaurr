@@ -6,7 +6,7 @@ Most streets of Perumahan Negara Meragang were empty, because the run of `tools/
 
 | Real | Estimate |
 |---|---|
-| Place and outline (Microsoft 909, Google 412, OpenStreetMap 2), one or two storeys worked out from Google's 2023 heights (5.6 m or more is two; can be a floor wrong) | Roof colour (10 m satellite pixels, so white and green roofs mix with the yards), roof shape, walls, windows |
+| Place and outline (Microsoft 909, Google 412, OpenStreetMap 2), one or two storeys worked out from Google's 2023 heights (5.6 m or more is two; can be a floor wrong) | Roof colour (10 m satellite pixels, so white and green roofs mix with the yards; `houses.js` draws this file with `light`, which keeps the tile pattern and leaves out the orange of the roof photo, and lifts the colour by a third), roof shape, walls, windows |
 
 Left out on purpose:
 

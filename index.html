@@ -769,7 +769,7 @@ window.BEJ_FILES = /*files*/
 "find-game.js":"b1381f09ab19",
 "home-search.js":"6fe30e2fed72",
 "horns.js":"a971d4c8ec7e",
-"houses.js":"aa1f8ea8a0d2",
+"houses.js":"ed5161efd15d",
 "houses/bandar-more.bin":"5212facfef4c",
 "houses/bandar.bin":"6985c013d84e",
 "houses/bebuloh.bin":"7971c8f4b170",
@@ -1142,7 +1142,7 @@ let HOUSES = null; // the houses, or null: then every line about them is passed 
   // houses/tanah-jambu.bin (tools/tanah-jambu): the houses of Perumahan Negara Tanah Jambu that were missing: the terrace blocks built after 2023, and its northern streets. ?tjambu=off shows it as it was; TJAMBU_ON = false takes them out for everyone
   const TJAMBU_ON = true, tj = new URLSearchParams(location.search).get('tjambu'); if (HOUSES && tj !== 'off' && (TJAMBU_ON || tj === 'on') && PK.ok('bandar')) try { await HOUSES.load(['tanah-jambu'], false); } catch (e) { console.warn('left out:', e.message); }
   // houses/meragang.bin (tools/meragang): the houses of Perumahan Negara Meragang that were missing north of latitude 5.02. ?meragang=off shows it as it was; MERAGANG_ON = false takes them out for everyone
-  const MERAGANG_ON = true, mg = new URLSearchParams(location.search).get('meragang'); if (HOUSES && mg !== 'off' && (MERAGANG_ON || mg === 'on') && PK.ok('bandar')) try { await HOUSES.load(['meragang'], false); } catch (e) { console.warn('left out:', e.message); } }
+  const MERAGANG_ON = true, mg = new URLSearchParams(location.search).get('meragang'); if (HOUSES && mg !== 'off' && (MERAGANG_ON || mg === 'on') && PK.ok('bandar')) try { await HOUSES.load(['meragang'], false, true); } catch (e) { console.warn('left out:', e.message); } }
 const roads = WAYS.filter(w => (w.rw || RW[w.t]));
 const meanY = p => p.reduce((a, q) => a + q[1], 0) / p.length;
 const isTrunk = w => NAMED ? w.trunk : w.t === 'P' && Math.min(...w.p.map(q => q[1])) > -50 && Math.min(...w.p.map(q => q[0])) > 800;
