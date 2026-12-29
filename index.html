@@ -754,6 +754,7 @@ window.BEJ_FILES = /*files*/
 "data-signs.js":"323e0959e73b",
 "data-stations.js":"432d5abe27bc",
 "data-tags.js":"1a8f274b1415",
+"data-tamu-topology.js":"a865f2411188",
 "data-temburong-ground.js":"4d011ab7ef51",
 "data-temburong-heights.js":"e22cb2c66116",
 "data-temburong-land.js":"ad988e8db0f6",
@@ -795,7 +796,7 @@ window.BEJ_FILES = /*files*/
 "mine.js":"55a3376d0581",
 "mods.js":"44727bb48bfe",
 "pad-game.js":"513d8c5f9462",
-"places-bandar.js":"8d3c80b128af",
+"places-bandar.js":"14c32e13a7c9",
 "places-coast.js":"206a6c284170",
 "places-depot.js":"19b639c1ad96",
 "places-game.js":"e53568d01fa7",
@@ -805,7 +806,7 @@ window.BEJ_FILES = /*files*/
 "places-ministries.js":"d9938bc7faeb",
 "places-park.js":"0edc35e7d2f4",
 "places-stadium.js":"e1b4cd313aa6",
-"places-town.js":"6bd39500e802",
+"places-town.js":"b58013d83d99",
 "places-towns.js":"429294702050",
 "places/airport.js":"43ab5fb71a71",
 "places/bandar.js":"c09f90dcc815",
@@ -850,10 +851,11 @@ window.BEJ_FILES = /*files*/
 "quests-game.js":"41a79f9a5225",
 "rewards.js":"a6668b920123",
 "road-engine.js":"75bad450153d",
-"roads3-game.js":"dddc118ae5f2",
+"roads3-game.js":"96a0f3275f33",
 "signs-game.js":"6ed17f50317a",
 "stations-game.js":"12b2a9f4548e",
 "styles.js":"530ec97ce373",
+"tamu.js":"47e10fb01a79",
 "teleport-game.js":"b99e96e3e767",
 "terrain.bin":"6515d36523fd",
 "terrain.json":"94817fbbc9ef",
@@ -1049,6 +1051,11 @@ const BEACHES_ON = true;
 let BEACH = null; // the beaches, or null: then every line about them is passed over
 { const q = new URLSearchParams(location.search), ask = q.get('beach'); if (ask !== 'off' && (BEACHES_ON || ask === 'on') && !(q.get('roads3') || '').split(',').includes('off') && Object.values(ROADS3).every(Boolean)) { const js = loadJs;
     try { await js('data-beaches.js'); await js('beaches.js'); BEACH = window.BejBeaches; ROADS3.beach = true; ROADS3_FILE.beach = ['data-beach-topology.js']; } catch (e) { BEACH = null; console.warn('beaches stay off:', e.message); } } }
+// ---------- Tamu Kianggeh in Bandar Seri Begawan: the open market halls, their car park and lanes, Sungai Kianggeh between its walls, the promenade, the bridges and the boats (tamu.js) ----------
+// To take it out for everyone: TAMU_ON = false. ?tamu=off shows the place as it was, for comparing. It needs Bandar's download, its real buildings and the Stage 3 roads. tools/tamu/README.md says what is known and what is a guess
+const TAMU_ON = true;
+let TAMU = null; // the market, or null: then every line about it is passed over
+{ const q = new URLSearchParams(location.search), ask = q.get('tamu'); if (ask !== 'off' && (TAMU_ON || ask === 'on') && PK.ok('bandar') && !(q.get('roads3') || '').split(',').includes('off') && ROADS3.bsb) try { await loadJs('tamu.js'); TAMU = window.BejTamu; ROADS3.tamu = true; ROADS3_FILE.tamu = ['data-tamu-topology.js']; } catch (e) { TAMU = null; console.warn('Tamu Kianggeh stays as it was:', e.message); } }
 // next in line, once the roads are here: the hills, the ground's colours, the plants and the cars. They come in while the map is being put together
 const askRest = () => { if (!EARLY) return; const z = EARLY.zip; EARLY.ask('fetch', ['terrain2.json', z ? 'terrain2.z.bin' : 'terrain2.bin', 'assets/sat/ground.json', 'assets/trees/manifest.json', 'assets/sky/manifest.json', 'assets/people/manifest.json', 'assets/cars/cars.json']); EARLY.ask('image', ['assets/sat/ground.jpg']);
   EARLY.ask('script', ['https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js']); if (z) EARLY.ask('fetch', ['assets/cars/scene.gltf', 'assets/cars/scene.z.bin']); if (typeof createImageBitmap === 'function' && !/Firefox/.test(navigator.userAgent)) EARLY.ask('fetch', EARLY.files(/^assets\/cars\/textures\//)); };
@@ -1353,13 +1360,14 @@ const BIGM = [['omar', 68984, -31450, 60], ['jame', 67066, -32396, 70], ['supa',
 if (STATIONS) STATIONS.start(window.BEJ_STATIONS, (x, y) => PK.ok(areaOf(x, y)), segs).before(NEARB.names); // the fire, police and petrol stations
 if (MINI && NEARB) MINI.before(NEARB.names); // the town's own building file draws some of these as plain buildings: those are passed over
 if (CIVIC) CIVIC.start(window.BEJ_CIVIC.filter(s => VILL || !s.key.endsWith('bebuloh')), (x, y) => PK.ok(areaOf(x, y)), segs).before(NEARB.names); // the schools, health centres, mosques and balai ibadat
+if (TAMU) { if (R3 && NEARB && NEARB.town && (window.BEJ_PLACES || {}).bandar) TAMU.prep(window.BEJ_PLACES.bandar); else TAMU = null; } // the market's plain block makes room, before the buildings are placed
 (() => { if (NEARB) NEARB.swap({ boxes, bgrid, segs, segDist, names: NEARB.names }); })(); // the real outlines take the place of the plain boxes round each store; the stores and the landmarks above keep theirs
-(() => { if (STATIONS) STATIONS.swap({ boxes, bgrid, places: NEARB }); if (CIVIC) CIVIC.swap({ boxes, bgrid, places: NEARB }); if (VILL) VILL.start().join({ boxes, bgrid }); })();
+(() => { if (STATIONS) STATIONS.swap({ boxes, bgrid, places: NEARB }); if (CIVIC) CIVIC.swap({ boxes, bgrid, places: NEARB }); if (VILL) VILL.start().join({ boxes, bgrid }); if (TAMU) TAMU.join({ boxes, bgrid, segs, segDist }); })();
 const nearBuilding = (x, y, pad) => { for (const b of bgrid.near(x, y)) if (inBox(b, x, y, pad)) return true; return false; };
 // the lakes and rivers' shapes sorted into 1 km squares, so that a test looks only at those near by
 const waterAt = new Map(); for (const P of waterPolys) for (let i = Math.floor(P.bb[0] / 1000); i <= Math.floor(P.bb[2] / 1000); i++) for (let j = Math.floor(P.bb[1] / 1000); j <= Math.floor(P.bb[3] / 1000); j++) { const k = i * 100003 + j, a = waterAt.get(k); a ? a.push(P) : waterAt.set(k, [P]); }
 const onWater = (x, y) => { if (y < coastY(x) + 8) return true; const near = waterAt.get(Math.floor(x / 1000) * 100003 + Math.floor(y / 1000)); if (near) for (const P of near) if (x >= P.bb[0] && x <= P.bb[2] && y >= P.bb[1] && y <= P.bb[3] && inPoly(x, y, P)) return true; const r = nearest(wsegs, x, y); return !!(r && r.d < 12); };
-const clearSpot = (x, y, road, bpad) => { if (onWater(x, y) || (VILL && VILL.keep(x, y, road)) || (LABU && LABU.keep(x, y)) || (NEARB && NEARB.centre && NEARB.centre.keep(x, y)) || (STAD && STAD.keep(x, y)) || (ISTA && ISTA.keep(x, y)) || (ICON && ICON.keep(x, y)) || (MINI && MINI.keep(x, y)) || (NEARB && (NEARB.paved(x, y) || NEARB.park && NEARB.park.keep(x, y)))) return false; const r = nearest(segs, x, y); if (r && r.d < r.s.w / 2 + road && !(r.s.wid.r3 && r.s.wid.r3.mined && ![...segs.near(x, y, 1)].some(s => !(s.wid.r3 && s.wid.r3.mined) && segDist(s, x, y).d < s.w / 2 + road))) /* over a tunnel through a hill the trees and the grass go on */ return false; return !nearBuilding(x, y, bpad); };
+const clearSpot = (x, y, road, bpad) => { if (onWater(x, y) || (TAMU && TAMU.keep(x, y)) || (VILL && VILL.keep(x, y, road)) || (LABU && LABU.keep(x, y)) || (NEARB && NEARB.centre && NEARB.centre.keep(x, y)) || (STAD && STAD.keep(x, y)) || (ISTA && ISTA.keep(x, y)) || (ICON && ICON.keep(x, y)) || (MINI && MINI.keep(x, y)) || (NEARB && (NEARB.paved(x, y) || NEARB.park && NEARB.park.keep(x, y)))) return false; const r = nearest(segs, x, y); if (r && r.d < r.s.w / 2 + road && !(r.s.wid.r3 && r.s.wid.r3.mined && ![...segs.near(x, y, 1)].some(s => !(s.wid.r3 && s.wid.r3.mined) && segDist(s, x, y).d < s.w / 2 + road))) /* over a tunnel through a hill the trees and the grass go on */ return false; return !nearBuilding(x, y, bpad); };
 if (DEPOT) for (const b of DEPOT.boxes()) { const r = Math.hypot(b.hw, b.hd); boxes.push(b); bgrid.add(b, b.x - r, b.y - r, b.x + r, b.y + r); } // the things in Bandtree's yard stop the car
 if (LABU) for (const b of LABU.boxes()) { const r = Math.hypot(b.hw, b.hd); boxes.push(b); bgrid.add(b, b.x - r, b.y - r, b.x + r, b.y + r); } // its wall stops the car
 if (STAD) for (const b of STAD.boxes()) { const r = Math.hypot(b.hw, b.hd); boxes.push(b); bgrid.add(b, b.x - r, b.y - r, b.x + r, b.y + r); } // the stands, the stairs and the light towers stop the car
@@ -1413,6 +1421,7 @@ if (TERR) for (const k in SITE) { // level ground for these store sites, sloping
 if (TERR && ICON && ICON.dig && PK.ok('bandar')) ICON.dig(TERR, segs, segDist); // level ground under the convention centre
 if (TERR && MINI) MINI.dig(TERR, segs, segDist); // level ground under the ministries
 if (TERR && NEARB && NEARB.town) NEARB.town.dig(TERR, segs, segDist); // the lagoon round Omar 'Ali Saifuddien Mosque
+if (TERR && TAMU) TAMU.dig(TERR); // level ground under the market
 (() => { if (TERR && SEABR.length) { // under the Temburong Bridge the ground lies low: the data's treetops and stray bumps would come up through the deck
   const st = TERR.step, n = TERR.N;
   for (const w of SEABR) { const full = (w.rw || RW[w.t]) / 2 + st + 3, out = full + 40; for (let k = 1; k < w.p.length; k++) { const sg = { ax: w.p[k - 1][0], ay: w.p[k - 1][1], bx: w.p[k][0], by: w.p[k][1] }, x0 = Math.min(sg.ax, sg.bx) - out, x1 = Math.max(sg.ax, sg.bx) + out, y0 = Math.min(sg.ay, sg.by) - out, y1 = Math.max(sg.ay, sg.by) + out;
@@ -1671,7 +1680,7 @@ else { // Streams, lakes and ponds lie on the ground wherever that is. All of th
   const overRoad = (q, h, cx, cy) => { const near = [...segs.near(cx, cy, 0)]; if (!near.length) return false; const t = [[cx, cy]]; q.forEach((p, i) => { const r = q[(i + 1) % q.length]; t.push(p, [(p[0] + r[0]) / 2, (p[1] + r[1]) / 2], [(p[0] + cx) / 2, (p[1] + cy) / 2]); }); // a road in a dip, or on a bridge at the water's own height: no water there
     return t.some(p => h(p[0], p[1]) > H(p[0], p[1]) + .07 && near.some(sg => segDist(sg, p[0], p[1]).d < sg.w / 2 + .5)); };
   const thin = p => { const o = [p[0]]; for (let i = 1; i < p.length - 1; i++) if (Math.hypot(p[i][0] - o[o.length - 1][0], p[i][1] - o[o.length - 1][1]) > 14) o.push(p[i]); o.push(p[p.length - 1]); return o; }; // streams are mapped far finer than a 12 m wide strip needs
-  const lay = tri => { for (const q of split(split(split([tri], gx), gy), p => gx(p) + gy(p))) { let cx = 0, cy = 0; for (const p of q) { cx += p[0] / q.length; cy += p[1] / q.length; } if (onSite(cx, cy, 2) || (NEARB && NEARB.paved(cx, cy))) continue; // not over a store's ground or a car park
+  const lay = tri => { for (const q of split(split(split([tri], gx), gy), p => gx(p) + gy(p))) { let cx = 0, cy = 0; for (const p of q) { cx += p[0] / q.length; cy += p[1] / q.length; } if (onSite(cx, cy, 2) || (NEARB && NEARB.paved(cx, cy)) || (TAMU && TAMU.owns(cx, cy))) continue; // not over a store's ground or a car park
       const u = gx([cx, cy]), v = gy([cx, cy]), h = top(cx, cy, u - Math.floor(u) + v - Math.floor(v) > 1), ids = []; if (overRoad(q, h, cx, cy)) continue;
       for (const p of q) { const y = h(p[0], p[1]), key = Math.round(p[0] * 50) + ',' + Math.round(p[1] * 50) + ',' + Math.round(y * 50); let id = seen.get(key); if (id === undefined) { id = P.length / 3; seen.set(key, id); P.push(p[0], y, p[1]); } ids.push(id); } // neighbours share their corners: a third of the memory
       for (let k = 2; k < q.length; k++) if (ids[0] !== ids[k - 1] && ids[k - 1] !== ids[k] && ids[0] !== ids[k]) I.push(ids[0], ids[k - 1], ids[k]); } };
@@ -2136,6 +2145,7 @@ if (CENTRE) try { CENTRE.draw({ THREE, scene, H, L, texOf, cnv, chunks: bldChunk
 (() => { if (NEARB) NEARB.draw({ THREE, scene, H, L, texOf, cnv, wallMat, chunks: bldChunks }); })();
 await step(56);
 (() => { if (NEARB && NEARB.town) try { NEARB.town.draw({ THREE, scene, H, L, texOf, cnv, chunks: bldChunks, onWater, segs, segDist }); } catch (e) { console.warn('places: town landmarks not drawn:', e.message); } })(); // Bandar's town centre landmarks
+(() => { if (TAMU && TERR) try { TAMU.draw({ THREE, scene, H, L, texOf, cnv, chunks: bldChunks, segs, segDist, terrTiles, R3, small: MOBILE || LITE }); } catch (e) { console.warn('places: Tamu Kianggeh not drawn:', e.message); } })();
 (() => { if (NEARB && NEARB.towns) try { NEARB.towns.draw({ THREE, scene, H, L, texOf, cnv, chunks: bldChunks, onWater, segs, segDist }); } catch (e) { console.warn('places: town mosques not drawn:', e.message); } })(); // the mosques and running tracks of the other towns
 await step(58, 'Planting the trees…');
 // ---------- trees ----------
@@ -3717,6 +3727,10 @@ const BOARD = {}; // where the red name board stands, for the stores that have a
 let route = null, routeDirty = true; document.body.classList.add('ingarage');
 // what's new: newest first; a dot shows on the front page until the latest one has been read
 const NEWS = [
+  { v: '2026-12-29h', date: '29 Dec 2026', title: 'A new Tamu Kianggeh', items: [
+    'The market in Bandar now has four open halls with stalls, umbrellas and a car park, and auto drive takes you in.',
+    'Sungai Kianggeh runs between walls, with a brick walkway, a footbridge and boats.',
+    'PGGMB, its car park, Wisma Awang Ali Akbar and Teng Yun Temple with its gate are rebuilt. Some sides and signs are guesses.'] },
   { v: '2026-12-29g', date: '29 Dec 2026', title: 'Tanah Jambu fills up', items: [
     'Perumahan Negara Tanah Jambu has the houses that were missing: 188 new terrace blocks and the streets at its northern end.',
     'The new blocks stand where 2026 satellite pictures show them. Their height and look are estimates.',
@@ -5104,7 +5118,7 @@ function applyAtmos() {
   fog.near = w > 1 ? 60 : w ? 200 : 380; fog.far = w > 1 ? 900 : w ? 1800 : 2600;
   const night = t === 2;
   stars.visible = night && !grey; sunSprite.visible = !night && w === 0; clouds.visible = w < 2; cloudMat.emissive.copy(L(night ? 0x0a0e16 : t === 1 ? 0x9a6a5a : grey ? 0x6a7480 : 0x7f8a94));
-  scene.userData.lampGlow.visible = night || (t === 1 && w > 0); lampHeadMat.color.copy(L(night ? 0xffd9a0 : 0x9a9a92)); SIGNS.mats.forEach(m => { m.emissiveIntensity = night ? .1 : .06; }); if (SGN) SGN.night(night); if (window.BEJ_DOMEM) window.BEJ_DOMEM.emissive.setHex(night ? 0x5a4512 : 0x000000); if (NEARB && NEARB.towns) window.BejTown.night(night); if (CENTRE) CENTRE.night(night); if (NEARB && NEARB.park) NEARB.park.night(night); if (LABU) LABU.night(night); if (STAD) STAD.night(night); if (ISTA) ISTA.night(night); if (ICON) ICON.night(night); if (MINI) MINI.night(night); if (LANDMARK.arch) LANDMARK.arch.emissiveIntensity = night ? .55 : t === 1 ? .15 : 0; if (LANDMARK.base) LANDMARK.base.emissiveIntensity = night ? 2.2 : 0;
+  scene.userData.lampGlow.visible = night || (t === 1 && w > 0); lampHeadMat.color.copy(L(night ? 0xffd9a0 : 0x9a9a92)); SIGNS.mats.forEach(m => { m.emissiveIntensity = night ? .1 : .06; }); if (SGN) SGN.night(night); if (TAMU) TAMU.night(night); if (window.BEJ_DOMEM) window.BEJ_DOMEM.emissive.setHex(night ? 0x5a4512 : 0x000000); if (NEARB && NEARB.towns) window.BejTown.night(night); if (CENTRE) CENTRE.night(night); if (NEARB && NEARB.park) NEARB.park.night(night); if (LABU) LABU.night(night); if (STAD) STAD.night(night); if (ISTA) ISTA.night(night); if (ICON) ICON.night(night); if (MINI) MINI.night(night); if (LANDMARK.arch) LANDMARK.arch.emissiveIntensity = night ? .55 : t === 1 ? .15 : 0; if (LANDMARK.base) LANDMARK.base.emissiveIntensity = night ? 2.2 : 0;
   wallMat.emissive.copy(night ? L(0xffd49a) : new THREE.Color(0, 0, 0));
   applyLights();
   setCarLights(night || w > 1);
