@@ -9,6 +9,10 @@ jobs:
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [xbox, others, unknown, before, fold]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
@@ -17,9 +21,9 @@ jobs:
         with:
           node-version: 22
       - run: npm i --no-save playwright@1.49.1 && npx playwright install --with-deps chromium
-      - run: (python3 -m http.server 8000 >/dev/null 2>&1 &) && (cd old && python3 -m http.server 8001 >/dev/null 2>&1 &) && sleep 2 && node tools/pad/pad-test.mjs
+      - run: (python3 -m http.server 8000 >/dev/null 2>&1 &) && (cd old && python3 -m http.server 8001 >/dev/null 2>&1 &) && sleep 2 && PART=${{ matrix.part }} node tools/pad/pad-test.mjs
       - name: Keep the results on the test branch
         if: always()
         run: |
           rm -rf old; git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add shots && git commit -m "Controller test results" && git push || true
+          git add shots && git commit -m "Controller test results" && for i in 1 2 3 4 5 6; do git pull -q --rebase && git push && break; sleep $((RANDOM % 6 + 2)); done || true
