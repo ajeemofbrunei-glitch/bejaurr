@@ -1,80 +1,79 @@
-ready ms 30691 heap MB 740
+ready ms 18743 heap MB 734
 at [129,-768,5.96]
-{"frames":1,"glcalls":1015,"sum":{"shadow":[393,270701],"main":[622,595277],"other":[0,0]},"objs":5891,"sceneKids":1106,"programs":56,"geoms":625,"texs":86,"geoMB":29,"texMB":365,"pr":1,"buf":[412,915],"logd":true,"fog":2600}
-  calls 248 tris 25436 shadow index.html:2200 inst NOCULL
-  calls 248 tris 25436 main index.html:2200 inst NOCULL
-  calls 50 tris 118152 shadow index.html:2121 inst NOCULL
-  calls 50 tris 118152 main index.html:2121 inst NOCULL
-  calls 43 tris 38258 main cut<index.html:1628
-  calls 28 tris 1750 shadow houses.js:42 inst NOCULL
-  calls 28 tris 1750 main houses.js:42 inst NOCULL
-  calls 26 tris 232 main index.html:3720
-  calls 24 tris 9504 main cut<index.html:2418 inst NOCULL
-  calls 24 tris 288 main index.html:2573
-  calls 21 tris 3300 main index.html:2227 inst NOCULL
-  calls 17 tris 17952 main cut<index.html:2512 inst NOCULL
-  calls 16 tris 13068 shadow cut<index.html:2128 inst NOCULL
-  calls 16 tris 13068 main cut<index.html:2128 inst NOCULL
-  calls 13 tris 16041 main index.html:2780
-  calls 12 tris 24576 main index.html:2586
-  calls 10 tris 100 shadow index.html:3276 inst NOCULL
-  calls 10 tris 100 main index.html:3276 inst NOCULL
-  calls 9 tris 74196 shadow cut<index.html:2530 inst NOCULL
+{"frames":1,"glcalls":1029,"sum":{"shadow":[396,270881],"main":[633,602404],"other":[0,0]},"objs":5894,"sceneKids":1109,"programs":53,"geoms":618,"texs":83,"geoMB":29,"texMB":365,"pr":1,"buf":[412,915],"logd":true,"fog":2600,"kidL":[["index.html:3725",1011],["index.html:2205",251],["index.html:2578",220],["index.html:2903",144],["cut<index.html:1633",143],["index.html:3108",133],["index.html:3041",122],["index.html:1609",97],["index.html:3067",80],["index.html:3085",71],["index.html:2126",50],["index.html:2591",37],["signs-game.js:49",34],["index.html:3113",33]]}
+  calls 251 tris 25616 shadow index.html:2205 inst NOCULL
+  calls 251 tris 25616 main index.html:2205 inst NOCULL
+  calls 50 tris 118152 shadow index.html:2126 inst NOCULL
+  calls 50 tris 118152 main index.html:2126 inst NOCULL
+  calls 43 tris 38258 main cut<index.html:1633
+  calls 28 tris 1750 shadow houses.js:45 inst NOCULL
+  calls 28 tris 1750 main houses.js:45 inst NOCULL
+  calls 26 tris 232 main index.html:3725
+  calls 24 tris 9504 main cut<index.html:2423 inst NOCULL
+  calls 24 tris 288 main index.html:2578
+  calls 21 tris 3300 main index.html:2232 inst NOCULL
+  calls 17 tris 17952 main cut<index.html:2517 inst NOCULL
+  calls 16 tris 13068 shadow cut<index.html:2133 inst NOCULL
+  calls 16 tris 13068 main cut<index.html:2133 inst NOCULL
+  calls 14 tris 13715 main index.html:2903
+  calls 13 tris 16041 main index.html:2785
+  calls 12 tris 24576 main index.html:2591
+  calls 10 tris 100 shadow index.html:3281 inst NOCULL
+  calls 10 tris 100 main index.html:3281 inst NOCULL
+  calls 9 tris 74196 shadow cut<index.html:2535 inst NOCULL
   calls 9 tris 2358 main stations-game.js:143
-  calls 9 tris 74196 main cut<index.html:2530 inst NOCULL
-  calls 8 tris 4752 shadow cut<index.html:2418 inst NOCULL
-  calls 8 tris 10752 shadow cut<index.html:2442 inst NOCULL
-  calls 8 tris 19044 main cut<index.html:2380 inst NOCULL
-  calls 8 tris 10752 main cut<index.html:2442 inst NOCULL
-  calls 8 tris 96 main index.html:3564
+  calls 9 tris 74196 main cut<index.html:2535 inst NOCULL
+  calls 8 tris 4752 shadow cut<index.html:2423 inst NOCULL
+  calls 8 tris 10752 shadow cut<index.html:2447 inst NOCULL
+  calls 8 tris 19044 main cut<index.html:2385 inst NOCULL
+  calls 8 tris 10752 main cut<index.html:2447 inst NOCULL
+  calls 8 tris 96 main index.html:3569
   calls 7 tris 186 shadow signs-game.js:49
   calls 7 tris 6192 main camps.js:169 inst NOCULL
-  calls 7 tris 6770 main index.html:2898
-  calls 6 tris 12 main index.html:3734
-  calls 5 tris 14199 shadow index.html:2780
-  calls 5 tris 13242 main index.html:1628
+  calls 6 tris 12 main index.html:3739
+  calls 5 tris 14199 shadow index.html:2785
+  calls 5 tris 13242 main index.html:1633
   calls 5 tris 14876 main places-game.js:102
-  calls 2 tris 7350 shadow index.html:3130 inst NOCULL
-  calls 2 tris 760 shadow cut<index.html:2131 inst NOCULL
-  calls 2 tris 760 main cut<index.html:2131 inst NOCULL
-  calls 2 tris 7350 main index.html:3130 inst NOCULL
-  calls 2 tris 544 main index.html:3558
-  calls 1 tris 1520 main index.html:1492
-  calls 1 tris 80000 main index.html:1599 NOCULL
-  calls 1 tris 574 main index.html:1604
-  calls 1 tris 0 main index.html:1802
-  calls 1 tris 0 main index.html:1931 NOCULL
-  calls 1 tris 75992 main index.html:2341 inst NOCULL
-  calls 1 tris 0 main index.html:2446 NOCULL
+  calls 2 tris 7350 shadow index.html:3135 inst NOCULL
+  calls 2 tris 760 shadow cut<index.html:2136 inst NOCULL
+  calls 2 tris 760 main cut<index.html:2136 inst NOCULL
+  calls 2 tris 7350 main index.html:3135 inst NOCULL
+  calls 2 tris 544 main index.html:3563
+  calls 2 tris 4 main index.html:2903 transp
+  calls 1 tris 1520 main index.html:1497
+  calls 1 tris 80000 main index.html:1604 NOCULL
+  calls 1 tris 574 main index.html:1609
+  calls 1 tris 0 main index.html:1807
+  calls 1 tris 0 main index.html:1936 NOCULL
+  calls 1 tris 75992 main index.html:2346 inst NOCULL
  -- by triangles
-  tris 118152 calls 50 shadow index.html:2121 inst NOCULL
-  tris 118152 calls 50 main index.html:2121 inst NOCULL
-  tris 80000 calls 1 main index.html:1599 NOCULL
-  tris 75992 calls 1 main index.html:2341 inst NOCULL
-  tris 74196 calls 9 shadow cut<index.html:2530 inst NOCULL
-  tris 74196 calls 9 main cut<index.html:2530 inst NOCULL
-  tris 38258 calls 43 main cut<index.html:1628
-  tris 25436 calls 248 shadow index.html:2200 inst NOCULL
-  tris 25436 calls 248 main index.html:2200 inst NOCULL
-  tris 24576 calls 12 main index.html:2586
-  tris 19044 calls 8 main cut<index.html:2380 inst NOCULL
-  tris 17952 calls 17 main cut<index.html:2512 inst NOCULL
-  tris 16041 calls 13 main index.html:2780
+  tris 118152 calls 50 shadow index.html:2126 inst NOCULL
+  tris 118152 calls 50 main index.html:2126 inst NOCULL
+  tris 80000 calls 1 main index.html:1604 NOCULL
+  tris 75992 calls 1 main index.html:2346 inst NOCULL
+  tris 74196 calls 9 shadow cut<index.html:2535 inst NOCULL
+  tris 74196 calls 9 main cut<index.html:2535 inst NOCULL
+  tris 38258 calls 43 main cut<index.html:1633
+  tris 25616 calls 251 shadow index.html:2205 inst NOCULL
+  tris 25616 calls 251 main index.html:2205 inst NOCULL
+  tris 24576 calls 12 main index.html:2591
+  tris 19044 calls 8 main cut<index.html:2385 inst NOCULL
+  tris 17952 calls 17 main cut<index.html:2517 inst NOCULL
+  tris 16041 calls 13 main index.html:2785
   tris 14876 calls 5 main places-game.js:102
-  tris 14199 calls 5 shadow index.html:2780
-  tris 13242 calls 5 main index.html:1628
-  tris 13068 calls 16 shadow cut<index.html:2128 inst NOCULL
-  tris 13068 calls 16 main cut<index.html:2128 inst NOCULL
-  tris 10752 calls 8 shadow cut<index.html:2442 inst NOCULL
-  tris 10752 calls 8 main cut<index.html:2442 inst NOCULL
-  tris 10386 calls 1 main index.html:1716 transp
-  tris 9504 calls 24 main cut<index.html:2418 inst NOCULL
-  tris 7350 calls 2 shadow index.html:3130 inst NOCULL
-  tris 7350 calls 2 main index.html:3130 inst NOCULL
-  tris 6770 calls 7 main index.html:2898
-time as it is {"ms":1388,"js":23.4,"calls":1015,"ktris":866}
-time no shadow pass {"ms":1159,"js":15.7,"calls":622,"ktris":595}
-time no far depth trick {"ms":1154,"js":13.4,"calls":622,"ktris":595}
-time half the dots {"ms":904,"js":20.4,"calls":622,"ktris":595}
-time tiny picture {"ms":649,"js":15.4,"calls":622,"ktris":595}
+  tris 14199 calls 5 shadow index.html:2785
+  tris 13715 calls 14 main index.html:2903
+  tris 13242 calls 5 main index.html:1633
+  tris 13068 calls 16 shadow cut<index.html:2133 inst NOCULL
+  tris 13068 calls 16 main cut<index.html:2133 inst NOCULL
+  tris 10752 calls 8 shadow cut<index.html:2447 inst NOCULL
+  tris 10752 calls 8 main cut<index.html:2447 inst NOCULL
+  tris 10386 calls 1 main index.html:1721 transp
+  tris 9504 calls 24 main cut<index.html:2423 inst NOCULL
+  tris 7350 calls 2 shadow index.html:3135 inst NOCULL
+  tris 7350 calls 2 main index.html:3135 inst NOCULL
+time as it is {"ms":841,"js":16.7,"calls":1029,"ktris":873}
+time no shadow pass {"ms":660,"js":13.5,"calls":633,"ktris":602}
+time half the dots {"ms":557,"js":9.8,"calls":633,"ktris":602}
+time tiny picture {"ms":434,"js":32,"calls":633,"ktris":602}
 []
