@@ -2,7 +2,7 @@
 
 Players said the houses were missing. STKRJ Tanah Jambu itself had its houses (about 170). The estate beside it, Perumahan Negara Tanah Jambu, had empty streets, for two reasons:
 
-1. Its northern streets: the run of `tools/houses` read the free map only up to latitude 5.02, so nothing north of that line came in (RPN Meragang and everything else up there has the same gap).
+1. Its northern streets: the run of `tools/houses` read the free map only up to latitude 5.02, so nothing north of that line came in (RPN Meragang had the same gap: see `tools/meragang`).
 2. The terrace houses of Phase 7 (950 homes by the government's count) were built after 2023. They are on no free map yet, and the height data used to check machine-made outlines ends in 2023.
 
 `houses/tanah-jambu.bin` adds 451 boxes: 188 terrace blocks and 242 other houses. It needs Bandar's download. Switch: `TJAMBU_ON` in `index.html`; `?tjambu=off` shows it as it was. After any change run `node tools/files.mjs`. No road is changed.
