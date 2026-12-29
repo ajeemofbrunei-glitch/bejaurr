@@ -1,8 +1,3 @@
-ok    says that its buttons are not known  [Controller found, but its buttons are not known. Open Settings, Controller and press each button once.]
-FAIL  step 1 taken  [Button 1 of 15]
-FAIL  all set  [null]
-FAIL  it drives now  [{"idx":0,"id":"USB Joystick (Vendor: 0079 Product: 0006)","kind":"other","menu":true,"hud":false,"over":"frCard pkC","at":null,"gas":0,"brake":0,"steer":0,"hand":false,"look":0,"away":false}]
-FAIL  its cross gives the left signal
-FAIL  its bottom button is the handbrake
-ok    no page errors  [[]]
-5 FAILED
+FAIL  says that its buttons are not known  [You are in Seria]
+FAIL  unknown stopped: page.evaluate: TypeError: Cannot read properties of null (reading 'textContent')
+2 FAILED
