@@ -1,4 +1,4 @@
-      1280x720, frames a second in this test: 13.5
+      1280x720, frames a second in this test: 4.5
 ok    says that its buttons are not known  [Controller found, but its buttons are not known. Open Settings, Controller and press each button once.]
 ok    all set  [{"USB Joystick (Vendor: 0079 Product: 0006)":{"0":{"b":2},"1":{"b":1},"2":{"b":3},"3":{"b":0},"4":{"b":4},"5":{"b":5},"6":{"a":3,"r":-1,"v":1},"7":{"a":4,"r":-1,"v":1},"8":{"b":8},"9":{"b":9},"12":{"a":9,"r":3.28,"v":-1},"13":{"a":9,"r":3.28,"v":0.14},"14":{"a":9,"r":3.28,"v":0.71},"15":{"a":9,"r":3.28,"v":-0.43},"100":{"a":0,"r":0,"v":1}}}]
 ok    it drives now  [{"idx":0,"id":"USB Joystick (Vendor: 0079 Product: 0006)","kind":"other","menu":false,"hud":false,"over":null,"at":null,"gas":1,"brake":0,"steer":-1,"hand":false,"look":0,"away":false}]
