@@ -1,6 +1,6 @@
 # Schools, health centres, mosques and balai ibadat that were missing
 
-33 places with models of their own: 19 schools, 2 health centres, 6 mosques, 6 balai ibadat (prayer halls).
+35 places with models of their own: 20 schools, 2 health centres, 6 mosques, 6 balai ibadat (prayer halls) and the Rumah Kegiatan Ugama of Kampong Bebuloh. The two in Bebuloh came later: tools/bebuloh/README.md.
 
 - Switch: `CIVIC_ON` in `index.html`. `?civic=off` shows the game without them. After changing it run `node tools/files.mjs`.
 - Drawing: `civic-game.js`. A place is made when the car first comes within 1.5 km and put away beyond 3.5 km, its name board too. A place that a road runs into is left out by the game itself.

@@ -1239,6 +1239,7 @@ public|Pusat Kemasyarakatan Kampong Luagan Dudok||Kampong Luagan Dudok, Tutong|4
 public|Rimba Fire Station||Lambak, Brunei-Muara|65609,-38538|51
 public|Rimba Post Office||Rimba, Brunei-Muara|65512,-38515|64
 public|Royal Brunei Police Force Headquarters||Katok, Brunei-Muara|65182,-33965|91
+public|Rumah Kegiatan Ugama Kampong Bebuloh|surau balai ibadat kg hall dewan|Bebuloh, Brunei-Muara|52249,-15124|50
 public|Salambigar Post Office||Salambigar, Brunei-Muara|74486,-41610|21
 public|Sengkurong Police Station||Sengkurong, Brunei-Muara|58079,-31093|57
 public|Sengkurong Post Office||Sengkurong, Brunei-Muara|57892,-30993|30

@@ -700,14 +700,16 @@ window.BEJ_FILES = /*files*/
 "assets/trees/small/bamboo-clump.webp":"ec16fd0e0b8d",
 "assets/trees/tree_small_02.webp":"de9c3749e660",
 "beaches.js":"9317a98b77f5",
+"bebuloh.js":"a6c60630e221",
 "border-game.js":"c44a28123adc",
 "camps-bld.js":"93312d7c77f1",
 "camps-data.js":"0b6edba10571",
 "camps.js":"872d304db90d",
-"civic-game.js":"ab8eee342d98",
+"civic-game.js":"ddb2291eecb8",
 "cockpit.js":"e1c58188c4f6",
 "data-beach-topology.js":"53384e803ba7",
 "data-beaches.js":"09a332a3d0ed",
+"data-bebuloh.js":"30e9c86961cf",
 "data-belait-ground.js":"c3a73ee16acd",
 "data-belait-heights.js":"faa42c8c3a97",
 "data-belait-topology.js":"3cb28ac29684",
@@ -719,7 +721,7 @@ window.BEJ_FILES = /*files*/
 "data-bsb-ground.js":"1cd523f9784c",
 "data-bsb-heights.js":"54d397a7f351",
 "data-bsb-topology.js":"a1cbc1ddc599",
-"data-civic.js":"71dbb7111e2b",
+"data-civic.js":"bc5b87960128",
 "data-depot-topology.js":"68f105beaff5",
 "data-forest.js":"8080b77c527d",
 "data-grades.js":"06b7e96b62db",
@@ -738,7 +740,7 @@ window.BEJ_FILES = /*files*/
 "data-poi.js":"a05acd06c817",
 "data-public.js":"ede6aff45f15",
 "data-roofs.js":"d1001838d727",
-"data-search.js":"aa1d38adef9b",
+"data-search.js":"02253be5722a",
 "data-signs.js":"323e0959e73b",
 "data-stations.js":"432d5abe27bc",
 "data-tags.js":"1a8f274b1415",
@@ -759,6 +761,7 @@ window.BEJ_FILES = /*files*/
 "houses.js":"493289ebee6c",
 "houses/bandar-more.bin":"5212facfef4c",
 "houses/bandar.bin":"6985c013d84e",
+"houses/bebuloh.bin":"7971c8f4b170",
 "houses/jerudong-more.bin":"7b9c909344ed",
 "houses/jerudong.bin":"05b1e1aef7f6",
 "houses/kb-more.bin":"14a5b845de2b",
@@ -1081,6 +1084,11 @@ const CIVIC_ON = true;
 let CIVIC = null; // those places, or null: then every line about them is passed over
 { const ask = new URLSearchParams(location.search).get('civic'); if (NEARB && ask !== 'off' && (CIVIC_ON || ask === 'on')) { const js = loadJs;
     try { await Promise.all(['data-civic.js', 'civic-game.js'].map(js)); CIVIC = window.BejCivic; } catch (e) { CIVIC = null; console.warn('civic places stay off:', e.message); } } }
+// ---------- Kampong Bebuloh: its houses (houses/bebuloh.bin), padi fields, farm tracks and homestay (bebuloh.js), its school and Rumah Kegiatan (data-civic.js) ----------
+// ?bebuloh=off shows the village as it was, for comparing; to take it all out for everyone: BEBULOH_ON = false. It needs the Jerudong area's download and the Stage 3 roads. No road, route or traffic is changed.
+const BEBULOH_ON = true;
+let VILL = null; // the village, or null: then every line about it is passed over
+{ const ask = new URLSearchParams(location.search).get('bebuloh'); if (ask !== 'off' && (BEBULOH_ON || ask === 'on') && NEARB && R3 && Object.values(ROADS3).every(Boolean) && PK.ok('jerudong')) try { await Promise.all(['data-bebuloh.js', 'bebuloh.js'].map(loadJs)); VILL = window.BejBebuloh; } catch (e) { VILL = null; console.warn('Bebuloh stays as it was:', e.message); } }
 // ---------- Bandtree's warehouse (places-depot.js), with the truck deliveries only ----------
 let DEPOT = null; if (questOK && NEARB && NEARB.names.includes('bandtree')) try { await loadJs('places-depot.js'); DEPOT = window.BejDepot; } catch (e) { DEPOT = null; console.warn('places: Bandtree stays plain:', e.message); }
 // ---------- Istana Nurul Iman from outside, and Taman Persiaran Damuan beside it (places-istana.js) ----------
@@ -1115,7 +1123,8 @@ const HOUSES_ON = true, HOUSES_AREAS = ['seria', 'kb', 'tutong', 'jerudong', 'ba
 const MORE_ON = true;
 let HOUSES = null; // the houses, or null: then every line about them is passed over
 { const ask = new URLSearchParams(location.search).get('houses'), on = HOUSES_AREAS.filter(k => PK.ok(k));
-  if (ask !== 'off' && (HOUSES_ON || ask === '1') && R3 && Object.values(ROADS3).every(Boolean) && on.length) try { await loadJs('houses.js'); HOUSES = await window.BejHouses.load(on, MORE_ON && new URLSearchParams(location.search).get('more') !== 'off'); } catch (e) { HOUSES = null; console.warn('houses stay off:', e.message); } }
+  if (ask !== 'off' && (HOUSES_ON || ask === '1') && R3 && Object.values(ROADS3).every(Boolean) && on.length) try { await loadJs('houses.js'); HOUSES = await window.BejHouses.load(on, MORE_ON && new URLSearchParams(location.search).get('more') !== 'off'); } catch (e) { HOUSES = null; console.warn('houses stay off:', e.message); }
+  if (HOUSES && VILL) try { await HOUSES.load(['bebuloh'], false); } catch (e) { console.warn('left out:', e.message); } }
 const roads = WAYS.filter(w => (w.rw || RW[w.t]));
 const meanY = p => p.reduce((a, q) => a + q[1], 0) / p.length;
 const isTrunk = w => NAMED ? w.trunk : w.t === 'P' && Math.min(...w.p.map(q => q[1])) > -50 && Math.min(...w.p.map(q => q[0])) > 800;
@@ -1328,14 +1337,14 @@ const BIGM = [['omar', 68984, -31450, 60], ['jame', 67066, -32396, 70], ['supa',
   return { k, x: main ? main.x : x, y: main ? main.y : y, a: main ? main.a : 0, w: main ? main.w : 40, d: main ? main.d : 30 }; });
 if (STATIONS) STATIONS.start(window.BEJ_STATIONS, (x, y) => PK.ok(areaOf(x, y)), segs).before(NEARB.names); // the fire, police and petrol stations
 if (MINI && NEARB) MINI.before(NEARB.names); // the town's own building file draws some of these as plain buildings: those are passed over
-if (CIVIC) CIVIC.start(window.BEJ_CIVIC, (x, y) => PK.ok(areaOf(x, y)), segs).before(NEARB.names); // the schools, health centres, mosques and balai ibadat
+if (CIVIC) CIVIC.start(window.BEJ_CIVIC.filter(s => VILL || !s.key.endsWith('bebuloh')), (x, y) => PK.ok(areaOf(x, y)), segs).before(NEARB.names); // the schools, health centres, mosques and balai ibadat
 (() => { if (NEARB) NEARB.swap({ boxes, bgrid, segs, segDist, names: NEARB.names }); })(); // the real outlines take the place of the plain boxes round each store; the stores and the landmarks above keep theirs
-(() => { if (STATIONS) STATIONS.swap({ boxes, bgrid, places: NEARB }); if (CIVIC) CIVIC.swap({ boxes, bgrid, places: NEARB }); })();
+(() => { if (STATIONS) STATIONS.swap({ boxes, bgrid, places: NEARB }); if (CIVIC) CIVIC.swap({ boxes, bgrid, places: NEARB }); if (VILL) VILL.start().join({ boxes, bgrid }); })();
 const nearBuilding = (x, y, pad) => { for (const b of bgrid.near(x, y)) if (inBox(b, x, y, pad)) return true; return false; };
 // the lakes and rivers' shapes sorted into 1 km squares, so that a test looks only at those near by
 const waterAt = new Map(); for (const P of waterPolys) for (let i = Math.floor(P.bb[0] / 1000); i <= Math.floor(P.bb[2] / 1000); i++) for (let j = Math.floor(P.bb[1] / 1000); j <= Math.floor(P.bb[3] / 1000); j++) { const k = i * 100003 + j, a = waterAt.get(k); a ? a.push(P) : waterAt.set(k, [P]); }
 const onWater = (x, y) => { if (y < coastY(x) + 8) return true; const near = waterAt.get(Math.floor(x / 1000) * 100003 + Math.floor(y / 1000)); if (near) for (const P of near) if (x >= P.bb[0] && x <= P.bb[2] && y >= P.bb[1] && y <= P.bb[3] && inPoly(x, y, P)) return true; const r = nearest(wsegs, x, y); return !!(r && r.d < 12); };
-const clearSpot = (x, y, road, bpad) => { if (onWater(x, y) || (LABU && LABU.keep(x, y)) || (NEARB && NEARB.centre && NEARB.centre.keep(x, y)) || (STAD && STAD.keep(x, y)) || (ISTA && ISTA.keep(x, y)) || (ICON && ICON.keep(x, y)) || (MINI && MINI.keep(x, y)) || (NEARB && (NEARB.paved(x, y) || NEARB.park && NEARB.park.keep(x, y)))) return false; const r = nearest(segs, x, y); if (r && r.d < r.s.w / 2 + road && !(r.s.wid.r3 && r.s.wid.r3.mined && ![...segs.near(x, y, 1)].some(s => !(s.wid.r3 && s.wid.r3.mined) && segDist(s, x, y).d < s.w / 2 + road))) /* over a tunnel through a hill the trees and the grass go on */ return false; return !nearBuilding(x, y, bpad); };
+const clearSpot = (x, y, road, bpad) => { if (onWater(x, y) || (VILL && VILL.keep(x, y, road)) || (LABU && LABU.keep(x, y)) || (NEARB && NEARB.centre && NEARB.centre.keep(x, y)) || (STAD && STAD.keep(x, y)) || (ISTA && ISTA.keep(x, y)) || (ICON && ICON.keep(x, y)) || (MINI && MINI.keep(x, y)) || (NEARB && (NEARB.paved(x, y) || NEARB.park && NEARB.park.keep(x, y)))) return false; const r = nearest(segs, x, y); if (r && r.d < r.s.w / 2 + road && !(r.s.wid.r3 && r.s.wid.r3.mined && ![...segs.near(x, y, 1)].some(s => !(s.wid.r3 && s.wid.r3.mined) && segDist(s, x, y).d < s.w / 2 + road))) /* over a tunnel through a hill the trees and the grass go on */ return false; return !nearBuilding(x, y, bpad); };
 if (DEPOT) for (const b of DEPOT.boxes()) { const r = Math.hypot(b.hw, b.hd); boxes.push(b); bgrid.add(b, b.x - r, b.y - r, b.x + r, b.y + r); } // the things in Bandtree's yard stop the car
 if (LABU) for (const b of LABU.boxes()) { const r = Math.hypot(b.hw, b.hd); boxes.push(b); bgrid.add(b, b.x - r, b.y - r, b.x + r, b.y + r); } // its wall stops the car
 if (STAD) for (const b of STAD.boxes()) { const r = Math.hypot(b.hw, b.hd); boxes.push(b); bgrid.add(b, b.x - r, b.y - r, b.x + r, b.y + r); } // the stands, the stairs and the light towers stop the car
@@ -1656,8 +1665,8 @@ else { // Streams, lakes and ponds lie on the ground wherever that is. All of th
   for (const p of waterPolys) if (!wideWater(p)) { const c = p.slice(0, -1).map(q => new THREE.Vector2(q[0], q[1])); each(c.map(q => [q.x, q.y]), THREE.ShapeUtils.triangulateShape(c, []).flat()); }
   for (const p of rivers) { const Q = [], J = []; ribbon(thin(p), 12, 0, Q, J, false); const pts = []; for (let k = 0; k < Q.length; k += 3) pts.push([Q[k], Q[k + 2]]); each(pts, J); }
   meshFrom(P, I, waterMat);
-  if (BEACH) { BEACH.lay = (tri, raw) => split(split(split([tri], gx), gy), p => gx(p) + gy(p)).map(q => { let cx = 0, cy = 0; for (const p of q) { cx += p[0] / q.length; cy += p[1] / q.length; } const u = gx([cx, cy]), v = gy([cx, cy]), h = top(cx, cy, u - Math.floor(u) + v - Math.floor(v) > 1, raw); return q.map(p => [p[0], h(p[0], p[1]), p[1]]); }); // a flat triangle in pieces that lie exactly on the drawn ground
-    const P2 = [], I2 = []; for (const tri of BEACH.wet(THREE)) for (const q of BEACH.lay(tri)) { const o = P2.length / 3; for (const p of q) P2.push(p[0], Math.max(.5, p[1]) + .03, p[2]); for (let k = 2; k < q.length; k++) I2.push(o, o + k - 1, o + k); } if (I2.length) meshFrom(P2, I2, riverMat); }
+  if (BEACH || VILL) { const onLand = (tri, raw) => split(split(split([tri], gx), gy), p => gx(p) + gy(p)).map(q => { let cx = 0, cy = 0; for (const p of q) { cx += p[0] / q.length; cy += p[1] / q.length; } const u = gx([cx, cy]), v = gy([cx, cy]), h = top(cx, cy, u - Math.floor(u) + v - Math.floor(v) > 1, raw); return q.map(p => [p[0], h(p[0], p[1]), p[1]]); }); if (BEACH) BEACH.lay = onLand; if (VILL) VILL.lay = onLand; /// a flat triangle in pieces that lie exactly on the drawn ground
+    const P2 = [], I2 = []; if (BEACH) for (const tri of BEACH.wet(THREE)) for (const q of BEACH.lay(tri)) { const o = P2.length / 3; for (const p of q) P2.push(p[0], Math.max(.5, p[1]) + .03, p[2]); for (let k = 2; k < q.length; k++) I2.push(o, o + k - 1, o + k); } if (I2.length) meshFrom(P2, I2, riverMat); }
 } })();
 // the shallows and the surf: one thin strip along the beach, paler towards the sand, with foam lines that roll in
 await step(27);
@@ -2345,6 +2354,7 @@ if (STATIONS) STATIONS.draw({ THREE, scene, H, L, texOf, cnv, lampHeadMat });
 if (CIVIC) CIVIC.draw({ THREE, scene, H, L, texOf, cnv });
 (() => { if (POSTS) POSTS.draw({ THREE, scene, H, L, texOf, cnv, lampHeadMat, chunks: bldChunks }); })();
 (() => { if (BEACH) try { BEACH.draw({ THREE, scene, H, L, chunks: bldChunks, lamp: lampHeadMat, sandTex }); } catch (e) { console.warn('beaches not drawn:', e.message); } })();
+(() => { if (VILL) try { VILL.draw({ THREE, scene, H, L, texOf, cnv, chunks: bldChunks, sandTex, wind: windU, small: MOBILE || LITE }); } catch (e) { VILL.rice = null; console.warn('Bebuloh not drawn:', e.message); } })();
 if (DEPOT) try { DEPOT.draw({ THREE, scene, H, L, texOf, cnv, chunks: bldChunks }); } catch (e) { console.warn('places: Bandtree is not drawn:', e.message); }
 if (LABU) try { LABU.draw({ THREE, scene, H, L, texOf, cnv, chunks: bldChunks }); } catch (e) { console.warn('the Labu monument is not drawn:', e.message); }
 if (STAD) try { STAD.draw({ THREE, scene, H, L, texOf, cnv, chunks: bldChunks, small: MOBILE }); } catch (e) { console.warn('the stadium is not drawn:', e.message); }
@@ -3688,6 +3698,10 @@ const BOARD = {}; // where the red name board stands, for the stores that have a
 let route = null, routeDirty = true; document.body.classList.add('ingarage');
 // what's new: newest first; a dot shows on the front page until the latest one has been read
 const NEWS = [
+  { v: '2026-12-29a', date: '29 Dec 2026', title: 'Kampong Bebuloh comes to life', items: [
+    'About 170 more real houses, the primary school in its own shape and the timber Rumah Kegiatan with its porch and gate.',
+    'Padi fields along Jalan Bebuloh Kiri, green, golden and ploughed brown, with the farm tracks between them.',
+    'The village homestay with its lookout tower. Its place is from the map; colours and details of the buildings are our best guess.'] },
   { v: '2026-12-28p', date: '28 Dec 2026, evening', title: 'Road signs that tell the right way', items: [
     'Every signboard names the places its road really goes to, with the true distance. Miri has its own blue boards.',
     'Speed limit signs show the limit of the road they stand on, and face you.',
@@ -5702,7 +5716,7 @@ function frameDraw(now) {
   sunSprite.position.set(camPos.x + sd[0] * 4000, sd[1] * 4000, camPos.z + sd[2] * 4000);
   for (const j of jacks) j.beam.rotation.z = Math.sin(t * j.sp + j.ph) * .26;
   for (const c of clouds.children) { const u = c.userData; if (u.bx === undefined) { u.bx = c.position.x; u.bz = c.position.z; } c.position.x = S.x + ((u.bx + t * 3 - S.x) % 10000 + 15000) % 10000 - 5000; c.position.z = S.y + ((u.bz - S.y) % 9000 + 13500) % 9000 - 4500; }
-  EYE.value.copy(camera.position); updateGrass(S.x, S.y); updatePlants(camPos.x, camPos.z); updateForest(camPos.x, camPos.z);
+  EYE.value.copy(camera.position); updateGrass(S.x, S.y); if (VILL) VILL.follow(S.x, S.y); updatePlants(camPos.x, camPos.z); updateForest(camPos.x, camPos.z);
   if (rain.visible) updateRain(dt, camPos.x, camPos.z, fx * S.v, fy * S.v);
   // engine sound: a simple automatic gearbox drives the pitch
   const v = Math.abs(S.v), gs = c.vmax / 5.5, gear = S.v < -.3 ? 0 : Math.min(6, 1 + Math.floor(v / gs)), manualNow = S.manual && !S.auto, rpm = manualNow ? manualRpm(c, IN.gas || 0) : gear ? 900 + ((v - (gear - 1) * gs) / gs) * 4800 + (gear > 1 ? 1200 : 0) : 900 + v * 300;
