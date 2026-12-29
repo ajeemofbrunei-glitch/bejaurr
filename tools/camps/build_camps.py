@@ -7,9 +7,15 @@ import numpy as np, shapely
 from shapely.geometry import shape,LineString,Point,Polygon
 from shapely.ops import nearest_points
 WAYS,REPO=sys.argv[1:3]; LON0,LAT0,KX,KY=114.3175,4.605,110960.645,110574
-NOFENCE={'rimba-air':'its outline takes in the airport runway','medicina':'the outline is only its airfield'}
+NOFENCE={'medicina':'the outline is only its airfield'}
+# the air base: its outline on the open map stops 155 m short of the runway and shares this line with the civil airport. The line stays open, with no fence between the base and the airfield
+AIRSIDE={'rimba-air':[(114.917663,4.929158),(114.918512,4.930547),(114.929461,4.948896),(114.932981,4.95478),(114.932673,4.954965),(114.932625,4.954895),(114.932557,4.954845),(114.932476,4.954818),(114.932391,4.95482),(114.93231,4.954848),(114.93225,4.954895),(114.932206,4.954956),(114.932181,4.955029),(114.932179,4.955104),(114.932198,4.955178),(114.932964,4.956426),(114.934066,4.958096)]}
+# the naval base has no outline on the open map, only a gate across Jalan Pelumpong. This short fence at that gate is an estimate, in game metres: FRONT is what is drawn, BACK only closes the shape (no fence there, no colour on the map)
+FRONT={'muara-navy':[(84561.6,-47510.4),(84565,-47487),(84569.9,-47453),(84593.5,-47456.4)]}; BACK={'muara-navy':[(84602,-47516)]}
+MAIN={'rimba-air':{46623947,297430615},'muara-navy':{518497785}} # the roads with the guard post and the name wall
 SKIP={'rimba-reserve':'one source only'}
 OPEN={'tutong':['Jalan Padang']} # roads the owner keeps open through a camp: a fence runs along both sides and the camp becomes two parts with one name
+OFF=2 # metres from the shared line that still count as on it
 SIDE=3.5 # metres of verge between such a road and its fence
 xy=lambda g:shapely.transform(g,lambda a:np.column_stack([(a[:,0]-LON0)*KX,-(a[:,1]-LAT0)*KY]))
 W=json.load(open(WAYS)); 
@@ -32,10 +38,13 @@ for ft in json.load(open(REPO+'/tools/camps/camps.geojson'))['features']:
     P=ft['properties']; k=P['id']; g=xy(shape(ft['geometry']))
     if k in SKIP: continue
     c=g.representative_point() if g.geom_type!='Point' else g
-    r=dict(id=k,name='RBAF Base, Rimba' if k=='rimba-air' else P['name'],at=[round(c.x),round(c.y)])
-    if g.geom_type=='Point' or k in NOFENCE: out.append(r); continue
+    r=dict(id=k,name='Rimba Air Force Base' if k=='rimba-air' else P['name'],at=[round(c.x),round(c.y)])
+    if k in FRONT: g=Polygon(FRONT[k]+BACK[k])
+    elif g.geom_type=='Point' or k in NOFENCE: out.append(r); continue
     g0=g
     if k in OPEN: g=g.difference(shapely.union_all([w['l'].buffer(w['rw']/2+SIDE) for w in W if w['name'] in OPEN[k] and w['l'].intersects(g)]))
+    line=LineString(FRONT[k]) if k in FRONT else None; air=xy(LineString(AIRSIDE[k])) if k in AIRSIDE else None
+    isopen=lambda q,line=line,air=air:(line is not None and line.distance(q)>1) or (air is not None and air.distance(q)<OFF)
     # roads into the camp
     gates=[]
     for i in tree.query(g):
@@ -67,10 +76,11 @@ for ft in json.load(open(REPO+'/tools/camps/camps.geojson'))['features']:
             nn.append(w['n'][q+1]); pp.append(w['p'][q+1])
         pcs.append((nn,pp,isin[t] or bool(w['priv']))); allp[w['id']]=pcs
         if c0: cuts[w['id']]=c0
+    gates=[q for q in gates if not isopen(Point(q['x'],q['y']))]
     for j,part in enumerate(sorted(getattr(g,'geoms',[g]),key=lambda q:-q.area)):
-        if part.area<2000: continue
+        if part.area<2000 and k not in FRONT: continue
         c=part.representative_point(); s=r if k not in OPEN else dict(r,at=[round(c.x),round(c.y)],o=g0 if j==0 else None)
-        fences.append((k,part,[q for q in gates if part.distance(Point(q['x'],q['y']))<1],s)); out.append(s)
+        fences.append((k,part,[q for q in gates if part.distance(Point(q['x'],q['y']))<1],s,isopen)); out.append(s)
 # roads outside a fence that can only be reached through the camp: listed, they stay open
 openp=[n for ps in allp.values() for n,p,c in ps if not c]; main=comp(openp); lost=[]
 name={w['id']:w for w in W}
@@ -80,7 +90,7 @@ for i,ps in allp.items():
         lost.append((i,name[i]['name'],name[i]['cls'],round(LineString(p).length),i in cuts)) # stays open: the gates let cars through
 print('reached only through a camp:'); [print('  ',q) for q in lost]
 opens=[(LineString(p),name[i]['rw'],n) for i,ps in allp.items() for n,p,c in ps if not c]; ot=shapely.STRtree([o[0] for o in opens])
-for k,g,gates,r in fences:
+for k,g,gates,r,isopen in fences:
     keep=[]
     gn={q['node'] for q in gates}
     for i in ot.query(g.buffer(15)):
@@ -92,7 +102,10 @@ for k,g,gates,r in fences:
         keep.append(l.buffer(rw/2+2.2,cap_style='flat'))
     f=g.difference(shapely.union_all(keep)) if keep else g; f=max(getattr(f,'geoms',[f]),key=lambda q:q.area).simplify(.4); ring=[[round(a,1),round(b,1)] for a,b in f.exterior.coords][:-1]
     r['f']=ring; F=Polygon(ring)
-    r['g']=[]; back={q[0] for q in lost}|{i for i in name if name[i]['priv']} # crossings no public road leads to get a plain gate, without a guard post
+    o=[i for i,(a,b) in enumerate(zip(ring,ring[1:]+ring[:1])) if isopen(Point((a[0]+b[0])/2,(a[1]+b[1])/2))]
+    if o: r['o']=o # sides without a fence
+    if k in FRONT: r['n']=1 # no outline known: nothing is coloured on the map
+    r['g']=[]; back=({q[0] for q in lost}|{i for i in name if name[i]['priv']})-MAIN.get(k,set()) # crossings no public road leads to get a plain gate, without a guard post
     gates.sort(key=lambda q:q['i'] in back)
     for q in gates:
         if any(math.hypot(q['x']-t[0],q['y']-t[1])<3 for t in r['g']): continue
@@ -117,7 +130,7 @@ for k,g,gates,r in fences:
             d,l,rw,a,b=best; s=l.project(a); a0=l.interpolate(max(0,s-2)); a1=l.interpolate(min(l.length,s+2)); h=math.atan2(a1.y-a0.y,a1.x-a0.x); t=(rw/2+1.6)/max(d,.1); x=a.x+(b.x-a.x)*t; y=a.y+(b.y-a.y)*t
             if free(x,y): r['b'].append([round(x,1),round(y,1),round(h,3)])
     if k in OPEN: # side gates along the open road: 2 = first and last, with a guard house and a name board; 1 = a plain gate
-        road,road_w=next((w['l'],w['rw']) for w in W if w['name'] in OPEN[k] and w['l'].distance(F)<30); s=lambda q:road.project(Point(q[0],q[1])); allg=[q for a,_,b,_ in fences if a==k for q in b]; sp=sorted(s((q['x'],q['y'])) for q in allg); lo,hi=sp[0],sp[-1]
+        road,road_w=next((w['l'],w['rw']) for w in W if w['name'] in OPEN[k] and w['l'].distance(F)<30); s=lambda q:road.project(Point(q[0],q[1])); allg=[q for a,_,b,_,_ in fences if a==k for q in b]; sp=sorted(s((q['x'],q['y'])) for q in allg); lo,hi=sp[0],sp[-1]
         for q in r['g']: q.append(2 if min(abs(s(q)-lo),abs(s(q)-hi))<1 else 1)
         r['b']=[]; o=r.pop('o') # the name stands beside the open road at each end of the camp
         if o is not None:
