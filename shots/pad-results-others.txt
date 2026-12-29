@@ -1,0 +1,6 @@
+ok    ps4 is known by itself  [PlayStation 4 controller connected. Options pauses, Share opens the menus.]
+FAIL  xboxOld is known by itself  [PlayStation 4 controller connected. Options pauses, Share opens the menus.]
+FAIL  the one being pressed is used, not a phone part in the first place  [{"idx":-1,"id":"","kind":"ps4","menu":false,"hud":false,"over":null,"at":null,"gas":0,"brake":0,"steer":0,"hand":false,"look":0,"away":false}]
+ok    upright: the list fits the width
+ok    no page errors  [[]]
+2 FAILED
