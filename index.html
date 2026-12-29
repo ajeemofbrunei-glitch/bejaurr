@@ -767,9 +767,9 @@ window.BEJ_FILES = /*files*/
 "data-tutong-land.js":"a8921f763758",
 "data-tutong-topology.js":"3e04ca71a24f",
 "find-game.js":"b1381f09ab19",
-"home-search.js":"f36fca6e90fd",
+"home-search.js":"6fe30e2fed72",
 "horns.js":"a971d4c8ec7e",
-"houses.js":"493289ebee6c",
+"houses.js":"aa1f8ea8a0d2",
 "houses/bandar-more.bin":"5212facfef4c",
 "houses/bandar.bin":"6985c013d84e",
 "houses/bebuloh.bin":"7971c8f4b170",
@@ -781,6 +781,7 @@ window.BEJ_FILES = /*files*/
 "houses/miri.bin":"5e48355f5d6f",
 "houses/seria-more.bin":"18537a121b7a",
 "houses/seria.bin":"aa09bd7de17f",
+"houses/tanah-jambu.bin":"3b2fe2ff1e3c",
 "houses/temburong-more.bin":"1d9272397caf",
 "houses/temburong.bin":"91122bef051a",
 "houses/tutong-more.bin":"5a8d263fb44d",
@@ -1001,7 +1002,7 @@ let MIRI = MIRI_SHOWN && PK.have.has('miri');
 if (MIRI) try { await new Promise((ok, no) => { const e = document.createElement('script'); e.src = 'data-miri-land.js'; e.onload = ok; e.onerror = () => no(new Error('data-miri-land.js did not load')); document.head.appendChild(e); }); } catch (e) { MIRI = false; console.warn('Miri stays off:', e.message); }
 window.BEJ_PK = PK;
 // the files of the areas on this phone, asked for while the roads are still coming in (see BEJ_EARLY)
-const EARLY = window.BEJ_EARLY; if (EARLY) { const my = k => PK.ok(k); EARLY.ask('script', ['wheels.js', 'places-game.js', 'posts-game.js', 'data-stations.js', 'stations-game.js', 'houses.js', ...(my('temburong') ? ['places-labu.js'] : []), ...(my('bandar') ? ['places-stadium.js', 'places-istana.js'] : []), ...(my('bandar') || my('kb') ? ['places-icons.js'] : [])]); EARLY.ask('fetch', ['seria', 'kb', 'tutong', 'jerudong', 'bandar', 'temburong'].filter(my).flatMap(k => ['houses/' + k + '.bin', 'houses/' + k + '-more.bin'])); }
+const EARLY = window.BEJ_EARLY; if (EARLY) { const my = k => PK.ok(k); EARLY.ask('script', ['wheels.js', 'places-game.js', 'posts-game.js', 'data-stations.js', 'stations-game.js', 'houses.js', ...(my('temburong') ? ['places-labu.js'] : []), ...(my('bandar') ? ['places-stadium.js', 'places-istana.js'] : []), ...(my('bandar') || my('kb') ? ['places-icons.js'] : [])]); EARLY.ask('fetch', ['seria', 'kb', 'tutong', 'jerudong', 'bandar', 'temburong'].filter(my).flatMap(k => ['houses/' + k + '.bin', 'houses/' + k + '-more.bin', ...(k === 'bandar' ? ['houses/tanah-jambu.bin'] : [])])); }
 // named public buildings that the map lacked (data-public.js: schools, mosques, clinics, government and community buildings), as plain blocks like the rest. To take them out: PUBLIC_ON = false. ?public=off shows the game without them
 const PUBLIC_ON = true;
 if (PUBLIC_ON && new URLSearchParams(location.search).get('public') !== 'off') try { await loadJs('data-public.js');
@@ -1136,7 +1137,9 @@ const MORE_ON = true;
 let HOUSES = null; // the houses, or null: then every line about them is passed over
 { const ask = new URLSearchParams(location.search).get('houses'), on = HOUSES_AREAS.filter(k => PK.ok(k));
   if (ask !== 'off' && (HOUSES_ON || ask === '1') && R3 && Object.values(ROADS3).every(Boolean) && on.length) try { await loadJs('houses.js'); HOUSES = await window.BejHouses.load(on, MORE_ON && new URLSearchParams(location.search).get('more') !== 'off'); } catch (e) { HOUSES = null; console.warn('houses stay off:', e.message); }
-  if (HOUSES && VILL) try { await HOUSES.load(['bebuloh'], false); } catch (e) { console.warn('left out:', e.message); } }
+  if (HOUSES && VILL) try { await HOUSES.load(['bebuloh'], false); } catch (e) { console.warn('left out:', e.message); }
+  // houses/tanah-jambu.bin (tools/tanah-jambu): the houses of Perumahan Negara Tanah Jambu that were missing: the terrace blocks built after 2023, and its northern streets. ?tjambu=off shows it as it was; TJAMBU_ON = false takes them out for everyone
+  const TJAMBU_ON = true, tj = new URLSearchParams(location.search).get('tjambu'); if (HOUSES && tj !== 'off' && (TJAMBU_ON || tj === 'on') && PK.ok('bandar')) try { await HOUSES.load(['tanah-jambu'], false); } catch (e) { console.warn('left out:', e.message); } }
 const roads = WAYS.filter(w => (w.rw || RW[w.t]));
 const meanY = p => p.reduce((a, q) => a + q[1], 0) / p.length;
 const isTrunk = w => NAMED ? w.trunk : w.t === 'P' && Math.min(...w.p.map(q => q[1])) > -50 && Math.min(...w.p.map(q => q[0])) > 800;
@@ -3714,6 +3717,10 @@ const BOARD = {}; // where the red name board stands, for the stores that have a
 let route = null, routeDirty = true; document.body.classList.add('ingarage');
 // what's new: newest first; a dot shows on the front page until the latest one has been read
 const NEWS = [
+  { v: '2026-12-29g', date: '29 Dec 2026', title: 'Tanah Jambu fills up', items: [
+    'Perumahan Negara Tanah Jambu has the houses that were missing: 188 new terrace blocks and the streets at its northern end.',
+    'The new blocks stand where 2026 satellite pictures show them. Their height and look are estimates.',
+    'On a weak signal, houses that fail to load are asked for again.'] },
   { v: '2026-12-29d', date: '29 Dec 2026', title: 'See who is really online', items: [
     'Your friends list now also says when a friend is away (phone locked or another app open), or online but not on the map.',
     'After a weak signal or a locked phone, the game comes back online by itself, sooner than before.',
@@ -5874,5 +5881,5 @@ $('go').onclick = () => { GAR.step(0); setTimeout(placeGauge, 30); setTimeout(li
   const add = f => new Promise(ok => { const s = document.createElement('script'); s.src = f; s.onload = s.onerror = ok; document.head.appendChild(s); });
   (function when() { if (!window.BEJ_GAME) return setTimeout(when, 250); /* the game is still being put together */ if (window.BEJ_TRUCK && window.BEJ_ACCOUNT) add('rewards.js').then(() => add('styles.js')).then(() => add('mods.js')); else if (window.BEJ_MINEKEY || window.BEJ_TRIAL) add('styles.js'); })(); })();
 </script>
-<script src="home-search.js?h=f36fca6e90fd"></script>
+<script src="home-search.js?h=6fe30e2fed72"></script>
 </body>
