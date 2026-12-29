@@ -1,0 +1,9 @@
+ok    a friend on the road shows as online with a place  [["0 s",{"how":"Online, near Seria","join":true}]]
+ok    a line that died is noticed and made again by itself  [["31.1 s","Weak signal",["77.9 the line is dead","78.1 connect zone 0","78.1 got w z0-0","78.1 got j Ajeem1","78.1 got y","78.1 got r"]]]
+ok    and they are on my list again  [["0 s",{"how":"Online, near Seria","join":true}]]
+ok    a line that died while the phone was locked is made again  [["5.6 s after unlocking",["88.9 the line is dead","89.2 connect zone 0","89.2 got w z0-0","89.2 got j Ajeem1","89.2 got y","89.2 got r"]]]
+ok    no signal at all: their screen says offline  [18 s]
+ok    and online again soon after the signal is back  [0.3 s]
+ok    no errors on the page of me  [[]]
+ok    no errors on the page of Aiman  [[]]
+all good
