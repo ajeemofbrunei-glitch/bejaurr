@@ -10,7 +10,7 @@ Players said the houses were missing. STKRJ Tanah Jambu itself had its houses (a
 | | Real | Estimate |
 |---|---|---|
 | Northern streets | place and outline (Google, Microsoft), storeys from Google's 2023 heights | roof colour (10 m satellite pixels), walls, windows |
-| New terrace blocks (`blocks.csv`) | that a block stands there, its middle and its length, within about 5 m, read off 12 clear Sentinel-2 pictures of April to December 2026 laid over each other | depth (12 m) and two storeys, both after the older terraces there; roof colour; walls, windows. Blocks closer to a road of the game than 2.5 m were moved back, by 8 m at most |
+| New terrace blocks (`blocks.csv`) | that a block stands there, its middle and its length, within about 5 m, read off 12 clear Sentinel-2 pictures of April to December 2026 laid over each other | depth (12 m) and two storeys, both after the older terraces there; roof colour; walls, windows. Blocks closer to a road of the game than 6.5 m were moved back where there is room, by 8 m at most, and never stand closer than 2.5 m |
 
 Rows marked `eye` in `blocks.csv` were read off the same picture by eye: blocks that touch each other or stand at a corner. Two rows beside the short street at 76700, -44460 were left out, because the older houses there and the picture don't agree.
 

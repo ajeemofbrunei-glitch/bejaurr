@@ -17,7 +17,7 @@ def roof(g): a, b, c, d = g.bounds; inn = g.buffer(-1.5); return colour([(x, y) 
 gm = json.load(open(GAME)); S = np.array(gm['s']); roads = shapely.linestrings(S[:, :4].reshape(-1, 2, 2)); RT = shapely.STRtree(roads); RW = S[:, 4] / 2 + SET
 def box(x, y, w, d, a): c, s = math.cos(a), math.sin(a); return shapely.Polygon([(x + u * w / 2 * c - v * d / 2 * s, y + u * w / 2 * s + v * d / 2 * c) for u, v in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
 old = [box(*b[:5]) for b in gm['b']]; OT = shapely.STRtree(old)
-onroad = lambda p, m=.2: any(roads[j].distance(p) < RW[j] - m for j in RT.query(p.buffer(16)))
+onroad = lambda p, m=.2: any(roads[j].distance(p) < RW[j] - m for j in RT.query(p.buffer(20)))
 def rects(g): # one box for a plain house; an L, T or U shape becomes up to five boxes that fill it (as in tools/houses/build_houses.py)
     q = np.array(shapely.minimum_rotated_rectangle(g).exterior.coords); e = q[1] - q[0]; f = q[2] - q[1]; e = f if np.hypot(*e) < np.hypot(*f) else e; a = math.atan2(e[1], e[0]) % math.pi
     c = g.centroid; l = rotate(g, -a, origin=c, use_radians=True); x0, y0, x1, y1 = l.bounds; w, d = x1 - x0, y1 - y0
@@ -46,16 +46,16 @@ why = collections.Counter(); cells = collections.defaultdict(list); done = []; p
 def add(L, fl, kind, rgb, i):
     r4, g4, b4 = rgb
     for x, y, w, d, a in L: k = (math.floor(x / C), math.floor(y / C)); cells[k].append(struct.pack('<HHBBBBBB', int((x - k[0] * C) * 128) & 65535, int((y - k[1] * C) * 128) & 65535, max(8, min(255, round(w * 4))), max(8, min(255, round(d * 4))), round(a / math.pi * 256) & 255, fl | kind << 4, r4 << 4 | g4, b4 << 4 | i * 37 % 16)); put.append(box(x, y, w, d, a))
-# 2 first: the new terrace blocks. A block that comes too close to a road of the game is moved straight back from it, by 8 m at most
+# 2 first: the new terrace blocks. A block that comes too close to a road of the game (its line and the picture differ by a few metres) is moved straight back from it, by 8 m at most
 moved = []
 for i, r in enumerate(csv.DictReader(open(f'{HERE}/blocks.csv'))):
     x, y, L, d, a = (float(r[k]) for k in ('x', 'y', 'length', 'depth', 'angle')); best = None
-    for l in (L, L * .92, L * .84, L * .75):
+    for l, yard in ((L, 4), (L, 2), (L * .92, 2), (L, 0), (L * .92, 0), (L * .84, 0), (L * .75, 0)): # room for a front yard first: 6.5 m from the road, else 4.5, else 2.5
         for m in np.arange(0, 8.1, .5):
             for q in (0, 1, -1, 2, -2, 4, -4):
                 for s in (1, -1):
                     X, Y = x - s * m * math.sin(a) + q * math.cos(a), y + s * m * math.cos(a) + q * math.sin(a); p = box(X, Y, l, d, a)
-                    if not onroad(p, 0) and not any(o.intersection(p).area > 2 for o in put) and not any(old[j].intersection(p).area > 6 for j in OT.query(p)): best = (X, Y, l, m); m > 3 and print('moved', round(x), round(y), m, 'length', L, '->', round(l, 1)); break
+                    if not onroad(p, -yard) and not any(o.intersection(p).area > 2 for o in put) and not any(old[j].intersection(p).area > 6 for j in OT.query(p)): best = (X, Y, l, m); why[f'front yard {yard + 2.5} m'] += 1; break
                 if best: break
             if best: break
         if best: break
