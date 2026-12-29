@@ -1,26 +1,26 @@
-      885x412, frames a second in this test: 6
+      885x412, frames a second in this test: 12.5
 ok    half trigger is part gas  [0.3888888888888889]
 ok    full trigger is full gas
-ok    the car goes, faster with more trigger  [[12,41]]
+ok    the car goes, faster with more trigger  [[12,42]]
 ok    a worn stick (0.08) does not steer
 ok    the stick steers by degrees  [[0.2904701166180758,1]]
-ok    left trigger brakes  [[41,-17]]
+ok    left trigger brakes  [[42,-11]]
 ok    held on, it reverses  [-29]
-ok    X changes the camera  [["Chase","Bonnet"]]
+FAIL  X changes the camera  [["Chase","Chase"]]
 ok    and round again
-ok    left signal
-ok    right signal
-ok    hazard
+FAIL  left signal
+FAIL  right signal
+FAIL  hazard
 ok    hazard off
-ok    cruise on
+FAIL  cruise on
 ok    the brake trigger ends cruise
-ok    A holds the handbrake
+FAIL  A holds the handbrake
 ok    and lets go
-ok    right stick press looks back
-ok    right stick looks aside
-ok    Y turns auto drive on
-ok    a light touch of the stick leaves auto on
+FAIL  right stick press looks back
+FAIL  right stick looks aside
+FAIL  Y turns auto drive on
+FAIL  a light touch of the stick leaves auto on
 ok    steering takes over from auto
-ok    braking takes over from auto
+FAIL  braking takes over from auto
 ok    no page errors  [[]]
-ALL PASSED
+11 FAILED
