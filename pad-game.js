@@ -85,8 +85,8 @@ window.BejPad = (() => {
     const dirNow = (g, stickToo) => { const u = keys[g.id] ? 0 : g.axes[1] || 0, x = raw(g, SX); return on(raw(g, UP)) ? 'u' : on(raw(g, DOWN)) ? 'd' : on(raw(g, LEFT)) ? 'l' : on(raw(g, RIGHT)) ? 'r' : !stickToo ? '' : Math.abs(u) > .6 && Math.abs(u) > Math.abs(x) ? (u < 0 ? 'u' : 'd') : Math.abs(x) > .6 ? (x < 0 ? 'l' : 'r') : ''; };
 
     // ---------- once a frame ----------
-    function poll(dt) {
-      const g = P.g = pick(); if (!g) return; if (away) return stop(); if (wiz) { stop(); wizTick(g); return; }
+    let lastT = 0; function poll() { const nw = performance.now(), dt = Math.min(.5, (nw - lastT) / 1000); lastT = nw; // real time: a slow phone waits no longer for its menus
+      const g = P.g = pick(); if (!g) return; if (away) return stop(); if (wiz) { stop(); wizTick(g, dt); return; }
       const s = D.state(), wheel = D.wheel(g.id) || isWheel(id); if (busy(g)) { seenT = performance.now(); if (!P.used) { P.used = true; look(); } }
       if ((checkT += dt) > .25) look(); lights(g);
       const now = [], down = i => now[i] && !was[i]; for (let i = 0; i < 16; i++) { now[i] = on(raw(g, i)); if (down(i)) mine[i] = !menu && s.live; if (!now[i]) mine[i] = false; }
@@ -130,7 +130,7 @@ window.BejPad = (() => {
     function wizStop() { wiz = null; if ($('padAsk')) $('padAsk').hidden = true; for (let i = 0; i < 16; i++) was[i] = true; labels(); look(); }
     function next(m) { if (m) { wiz.map[ASK[wiz.n][0]] = m; wiz.used.push(m); } wiz.n++; wiz.hit = null; wiz.calm = 0; if (wiz.n < ASK.length) return say('Let go');
       if (wiz.map[SX] && Object.keys(wiz.map).length > 3) { keys[wiz.id] = wiz.map; try { localStorage.setItem(KEY, JSON.stringify(keys)); } catch (_) {} D.toast('The buttons are set. This controller is remembered here.', 4); } else D.toast('Nothing was changed: too few buttons were pressed.', 4); armed[0] = armed[1] = false; wizStop(); }
-    function wizTick(g) { if (g.id !== wiz.id) return wizStop(); const dt = 1 / 60, W = wiz, B0 = g.buttons.map(b => b.value || (b.pressed ? 1 : 0)), a = g.axes;
+    function wizTick(g, dt) { if (g.id !== wiz.id) return wizStop(); const W = wiz, B0 = g.buttons.map(b => b.value || (b.pressed ? 1 : 0)), a = g.axes;
       if (!W.rest || W.calm < .25) { const quiet = B0.every((v, i) => v < .3 || W.rest && W.rest.b[i] >= .3) && (!W.rest || a.every((v, i) => Math.abs(v - W.rest.a[i]) < .2)); const same = W.last && a.every((v, i) => Math.abs(v - W.last[i]) < .05); W.last = a.slice(); W.still = same && B0.every((v, i) => v < .3 || W.rest && W.rest.b[i] >= .3) ? (W.still || 0) + dt : 0; if (W.rest && W.still > .9) W.rest.a = a.slice(); /* some triggers rest elsewhere once they have been touched */ W.calm = quiet && same ? W.calm + dt : 0; if (W.calm >= .25) { if (!W.rest) W.rest = { a: a.slice(), b: B0 }; say(ASK[W.n][1]); } return; }
       const i = ASK[W.n][0], soft = i === SX || i === LT || i === RT, taken = m => W.used.some(u => m.b !== undefined ? u.b === m.b : u.a === m.a && Math.abs(u.v - m.v) < .25); let bi = -1, ai = -1, av = .45; B0.forEach((v, k) => { if (v > .5 && !(W.rest.b[k] >= .3) && !taken({ b: k })) bi = k; }); a.forEach((v, k) => { const d = Math.abs(v - W.rest.a[k]); if (d > av && !taken({ a: k, v })) { av = d; ai = k; } });
       if (bi < 0 && ai < 0) return; W.hit = W.hit || { t: 0, d: 0 }; const H = W.hit; H.t += dt; if (bi >= 0) H.b = bi; if (ai >= 0 && av > H.d) { H.d = av; H.a = ai; H.v = a[ai]; } if (H.t < .3) return; // a moment, so the whole way of a trigger is seen

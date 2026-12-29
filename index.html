@@ -786,7 +786,7 @@ window.BEJ_FILES = /*files*/
 "mine-words.js":"53c2cf3c5f74",
 "mine.js":"55a3376d0581",
 "mods.js":"44727bb48bfe",
-"pad-game.js":"07f84623a387",
+"pad-game.js":"f36ba01a4956",
 "places-bandar.js":"8d3c80b128af",
 "places-coast.js":"206a6c284170",
 "places-depot.js":"19b639c1ad96",
@@ -5694,7 +5694,7 @@ function frameDraw(now) {
   if (!pace(now)) { requestAnimationFrame(frame); return; }
   if (++frameN % 30 === 1) document.documentElement.dataset.f = frameN;
   adaptRes(Math.min(.5, Math.max(0, (now - last) / 1000)));
-  const dt = clamp((now - last) / 1000, 0, .05); last = now; const t = (now - t0) / 1000; if (PAD) PAD.poll(dt);
+  const dt = clamp((now - last) / 1000, 0, .05); last = now; const t = (now - t0) / 1000; if (PAD) PAD.poll();
   let road = null;
   const live = running && !inGarage && !S.paused;
   if (LATE && !GLOST.on) { const H1 = LATE.hold, none = lateRoads(S.x, S.y, H1 ? 120 : live ? 5 : 20); if (now - LATE.t > 5000) { LATE.t = now; lateDrop(S.x, S.y); if (now - EASE.t > (live ? 15000 : 4500)) ease(384); }
