@@ -5481,7 +5481,7 @@ const MP = (() => {
   function hi() { hornSent = hornNow(); if (ws && ws.readyState === 1) hiN++, ws.send(JSON.stringify({ t: 'hi', r: 1, code: st.code, car: carNo(), col: colNo(), plate: PLATE.t.trim(), own: window.BEJ_MINE && window.BEJ_MINE.wire() || undefined, look: (lookSent = lookNow()) || undefined, mods: (modsSent = modsNow()) || undefined, key: (lookSent || modsSent || hornSent) && window.BEJ_MINEKEY ? window.BEJ_MINEKEY.slice(3) : undefined })); }
   function on(m) {
     if (m.t === 'w') { ka = m.ka === 1; if (!ka) retry = 2; wait = 0; hi(); setBadge(); }
-    else if (m.t === 'y') { retry = 2; if (!acked) { acked = true; tellHow(); setBadge(); } }
+    else if (m.t === 'y') { retry = 2; if (!acked) { acked = true; const hid = HOMEZONE.check(); tellHow(); if (!hid) place(performance.now()); setBadge(); } } // the first place goes at once: the first picture of a drive can take a slow phone many seconds
     else if (m.t === 'j') { removeOne(m.id); const k = m.car % CARS.length; ensureExtra(k); R.set(m.id, { name: m.name, k, col: m.col % PAINT.length, car: makeRemote(k, m.col % PAINT.length, m.name, m.friend, m.plate), plate: m.plate || '', buf: [], seen: performance.now(), friend: !!m.friend, model: !!MODELS[k], look: readLook(m.look), mods: String(m.mods || '') });
       // their own car, made from a photo: the ordinary one drives until its body has loaded
       if (m.own && window.BEJ_MINE) { const r = R.get(m.id); window.BEJ_MINE.remote(m.own).then(own => { if (!own || R.get(m.id) !== r) return; r.model = true; r.own = own; remake(r); }).catch(() => {}); } }
@@ -5706,10 +5706,12 @@ const MP = (() => {
     if (own && (own.name !== st.name || own.parent !== (player && player.grp))) { if (own.parent) own.parent.remove(own); own.material.map.dispose(); own.material.dispose(); own = null; }
     if (show && !own) { own = label(st.name); own.name = st.name; own.position.set(0, 2.3, 0); player.grp.add(own); }
     if (own) own.visible = show; };
+  // this car's place, when it is time to tell it. Not after the phone is locked: a last picture can still come then, and a place sent with it would undo 'away'. Whoever calls this has checked the zone round the saved home
+  const place = now => { if (!running || document.hidden || HOMEZONE.on || !(acked || !ka)) return; const m = MOVE.tell(now, S, ACC.hazard ? 2 : SIG.s); if (m) { told = true; ws.send(JSON.stringify(m)); } };
   function update(dt) { ownBubble(); FR.tick(); VOICE.tick(); if (again && performance.now() > again && !inGarage) { again = 0; start(true); } if (!wanted) return; const now = performance.now(), seen = !HOMEZONE.on, hid = HOMEZONE.check();
     if (hid && seen && told && ws) { const w = ws; ws = null; clearAll(); try { w.close(); } catch (_) {} retryAt = 0; } // coming near home: leave and join again, so the server and the others forget the last place
     if (!ws && now > retryAt) { connect(); lineT = now; } line(now); tellHow();
-    if (ws && ws.readyState === 1) { if (running && !hid && !document.hidden && (acked || !ka)) { /* a last picture can still come after the phone is locked: a place sent then would undo 'away' */ const m = MOVE.tell(now, S, ACC.hazard ? 2 : SIG.s); if (m) { told = true; ws.send(JSON.stringify(m)); } }
+    if (ws && ws.readyState === 1) { if (!hid) place(now);
       const z = zoneOf(S.x); if (z !== zone && Math.abs(S.x - ZB[Math.min(z, zone)]) > 800) { const w = ws; ws = null; clearAll(); try { w.close(); } catch (_) {} retryAt = 0; } }
     const tr = now - 150;
     for (const [id, r] of R) { if (!r.model && MODELS[r.k]) { r.model = true; remake(r); } let g = r.car.grp; if (now - r.seen > 10000) { g.visible = false; r.near = false; continue; } const b = r.buf; if (!r.q && !b.length) { g.visible = false; r.near = false; continue; }
