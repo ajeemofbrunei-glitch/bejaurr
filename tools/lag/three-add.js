@@ -1,0 +1,4 @@
+;(() => { // added to three.js for the measurements only: which line of the game made a thing, and who draws what
+  const A = THREE.Object3D.prototype.add, at = () => { const l = (new Error().stack || '').split('\n').slice(3, 9).map(s => (s.match(/([\w.-]+\.(?:js|html))[^:]*:(\d+):\d+/) || []).slice(1).join(':')).filter(s => s && !/^three/.test(s)); return l[0] || '?'; };
+  THREE.Object3D.prototype.add = function (o) { if (this.isScene && o && !o.__src) { Error.stackTraceLimit = 9; o.__src = at(); } return A.apply(this, arguments); };
+  const R = THREE.WebGLRenderer; const W = function (p) { R.call(this, p); const me = this; window.__R = me; const D = me.renderBufferDirect; me.renderBufferDirect = function (cam, sc, g, m, o, gr) { const k = window.__rec; if (k) k(cam, sc, g, m, o, gr); return D.call(me, cam, sc, g, m, o, gr); }; }; W.prototype = R.prototype; THREE.WebGLRenderer = W; })();

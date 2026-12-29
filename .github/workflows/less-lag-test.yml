@@ -1,0 +1,38 @@
+name: Less lag, measured in headless Chrome
+on:
+  push:
+    branches: [less-lag-test]
+    paths-ignore: ['shots/**']
+permissions:
+  contents: write
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    outputs: { jobs: '${{ steps.a.outputs.jobs }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - id: a
+        run: echo "jobs=$(cat tools/lag/jobs.json | tr -d '\n')" >> $GITHUB_OUTPUT
+  run:
+    needs: list
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        job: ${{ fromJson(needs.list.outputs.jobs) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { ref: 375073a79811a2aea3bb26a6f318498ec59bbca8, path: v/main }
+      - uses: actions/checkout@v4
+        with: { ref: 792c3d5be7cd6807c9675f44b46f155eb66f6abd, path: v/old }
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm i --no-save playwright@1.49.1 && npx playwright install --with-deps chromium
+      - run: mkdir -p shots && (python3 -m http.server 8000 >/dev/null 2>&1 &) && sleep 2 && JOB="${{ matrix.job }}" node tools/lag/run.mjs
+      - if: always()
+        run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add shots && git commit -m "Lag test results" && for i in 1 2 3 4 5 6 7 8 9 10; do git pull -q --rebase -X theirs && git push && break; sleep $((RANDOM % 8 + 2)); done || true

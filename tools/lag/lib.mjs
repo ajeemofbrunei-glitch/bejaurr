@@ -1,0 +1,11 @@
+// runs before the page's own scripts: counts GL calls, can leave them out (so that only the phone's processor work is left), notes shader builds and uploads
+export const init = () => { const D = window.__draws = { calls: 0, tris: 0, up: 0, upN: 0, link: 0, tex: 0 }; window.__stub = false;
+  for (const C of [window.WebGL2RenderingContext, window.WebGLRenderingContext]) if (C) { const P = C.prototype;
+    for (const k of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced']) { const f = P[k]; if (f) P[k] = function (...a) { D.calls++; const inst = /Inst/.test(k), n = /Elem/.test(k) ? a[1] : a[2]; D.tris += (a[0] === 4 ? n / 3 : 0) * (inst ? a[a.length - 1] : 1); if (window.__stub) return; return f.apply(this, a); }; }
+    for (const k of ['bufferData', 'bufferSubData']) { const f = P[k]; P[k] = function (...a) { const v = a[k === 'bufferData' ? 1 : 2]; D.up += v && v.byteLength || 0; D.upN++; return f.apply(this, a); }; }
+    for (const k of ['texImage2D', 'texSubImage2D']) { const f = P[k]; P[k] = function (...a) { D.tex++; return f.apply(this, a); }; }
+    const f = P.linkProgram; P.linkProgram = function (...a) { D.link++; return f.apply(this, a); }; } };
+export const place = (p, from, to) => p.evaluate(([from, to]) => { const H = window.__H; H.PLACES.t1 = { name: 't1', x: from[0], y: from[1], inMap: true }; H.PLACES.t2 = { name: 'Test end', x: to[0], y: to[1], inMap: true }; H.placeOn('t1', 't2'); if (H.R3) H.R3.me = null; H.S.v = 0; H.S.steer = 0; H.camSnap = true; H.bldT = 0; return [Math.round(H.S.x), Math.round(H.S.y), +H.S.h.toFixed(2)]; }, [from, to]);
+export const settle = (p, ms) => p.evaluate(async ms => { window.__nodraw = true; window.__H.S.paused = false; await new Promise(r => setTimeout(r, ms)); window.__nodraw = false; }, ms);
+export const SPOTS = { bandar: [[69181, -31292], [69214, -31790]], river: [[68200, -31150], [68900, -31250]], jambu: [[77000, -46300], [77100, -46000]], meragang: [[79240, -46880], [79177, -47006]], seria: [[144, -771], [700, -900]], highway: [[25000, -14000], [30000, -18000]], gadong: [[67300, -33700], [67600, -34200]] };
+export const DRIVES = { bandar: [[68400, -32300], [70200, -31500]], jambu: [[76000, -44700], [77600, -46900]], highway: [[24000, -13000], [33000, -20500]], seria: [[-1793, 2237], [2500, 800]] };
