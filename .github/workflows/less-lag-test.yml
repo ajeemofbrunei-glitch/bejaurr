@@ -24,7 +24,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
-        with: { ref: 375073a79811a2aea3bb26a6f318498ec59bbca8, path: v/main }
+        with: { ref: 698197e0c39819ad79e55a93f23b44bf06b07746, path: v/main }
       - uses: actions/checkout@v4
         with: { ref: 792c3d5be7cd6807c9675f44b46f155eb66f6abd, path: v/old }
       - uses: actions/setup-node@v4
