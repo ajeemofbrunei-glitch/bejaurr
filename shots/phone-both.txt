@@ -1,0 +1,28 @@
+-- before
+ready after ms 22556 houses 67543 memory MB 747
+white {"calls":1034,"tris":706787,"ms":1094,"squares":6}
+green {"calls":1246,"tris":768402,"ms":1317,"squares":10}
+ring {"calls":1243,"tris":780085,"ms":1405,"squares":17}
+north {"calls":1148,"tris":734884,"ms":1469,"squares":13}
+[]
+-- after
+ready after ms 20984 houses 68913 memory MB 747
+white {"calls":1106,"tris":731703,"ms":1665,"squares":24}
+green {"calls":1309,"tris":788336,"ms":1372,"squares":26}
+ring {"calls":1258,"tris":780273,"ms":1109,"squares":31}
+north {"calls":1172,"tris":731922,"ms":1310,"squares":27}
+[]
+-- before
+ready after ms 20637 houses 67543 memory MB 747
+white {"calls":1054,"tris":716251,"ms":1641,"squares":11}
+green {"calls":1257,"tris":771841,"ms":1361,"squares":13}
+ring {"calls":1214,"tris":753402,"ms":1370,"squares":18}
+north {"calls":1144,"tris":727070,"ms":1123,"squares":14}
+[]
+-- after
+ready after ms 20954 houses 68913 memory MB 747
+white {"calls":1106,"tris":731703,"ms":1675,"squares":24}
+green {"calls":1309,"tris":788790,"ms":1362,"squares":26}
+ring {"calls":1282,"tris":800344,"ms":1133,"squares":31}
+north {"calls":1188,"tris":744915,"ms":1100,"squares":27}
+[]
