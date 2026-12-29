@@ -1,0 +1,6 @@
+ok    no controller: nothing shown
+FAIL  Xbox is known by itself  [{"idx":-1,"id":"","kind":"other","menu":false,"hud":false,"over":null,"at":null,"gas":0,"brake":0,"steer":0,"hand":false,"look":0,"away":false}]
+FAIL  says so  [You are in Seria]
+ok    front page: a button has the ring  [newsB]
+ok    Free roam can be chosen  [mFree]
+ok    A opens the car page
