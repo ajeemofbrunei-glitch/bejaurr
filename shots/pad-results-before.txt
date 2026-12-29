@@ -1,2 +1,14 @@
-FAIL  before stopped: page.evaluate: TypeError: Cannot read properties of null (reading 'toFixed')
+ok    same as live: keys  [[0,0]]
+ok    same as live: gas  [[false,false]]
+ok    same as live: handbrake  [[1,1]]
+FAIL  same as live: reverse  [[false,true]]
+ok    same as live: camera  [[true,true]]
+ok    same as live: autoOn  [["true","true"]]
+ok    same as live: autoOffBySteer  [["true","true"]]
+ok    same as live: pause  [[true,true]]
+ok    same as live: pauseButtons  [[["Keep driving","My garage","Time trial"],["Keep driving","My garage","Time trial"]]]
+ok    same as live: touchGas  [[false,false]]
+ok    same as live: touchBrake  [[true,true]]
+ok    same as live: tiltOn  [["true","true"]]
+ok    same as live: errors  [[[],[]]]
 1 FAILED
