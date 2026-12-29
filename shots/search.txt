@@ -1,7 +1,0 @@
-RPN Meragang ["Perumahan Negara Meragang | Government housing · BT2928 · Brunei-Muara","Lebuhraya Muara–Tutong | Perumahan Negara Meragang, Brunei-Muara","Jalan Wasai Limuru | Perumahan Negara Meragang, Brunei-Muara","Jalan Bukit Kabun | Perumahan Negara Meragang, Brunei-Muara"]
-Perumahan Negara Meragang ["Perumahan Negara Meragang | Government housing · BT2928 · Brunei-Muara","Lebuhraya Muara–Tutong | Perumahan Negara Meragang, Brunei-Muara","Jalan Wasai Limuru | Perumahan Negara Meragang, Brunei-Muara","Jalan Bukit Kabun | Perumahan Negara Meragang, Brunei-Muara"]
-Meragang ["Meragang | Kampong · BT2728 · Brunei-Muara","Perumahan Negara Meragang | Government housing · BT2928 · Brunei-Muara","Kampong Meragang | Housing estate · BT2728 · Brunei-Muara","Lebuhraya Muara–Tutong | Meragang, Brunei-Muara"]
-Simpang 119-48 ["Simpang 119-48 | Perumahan Negara Meragang, Brunei-Muara","Simpang 119-48 | Kampong Meragang, Brunei-Muara"]
-Jalan Kamangsi Barat ["Jalan Kamangsi Barat | Perumahan Negara Meragang, Brunei-Muara","Jalan Kamangsi Barat | Kampong Meragang, Brunei-Muara"]
-Perumahan Kampung Meragang ["Perumahan Negara Meragang | Government housing · BT2928 · Brunei-Muara"]
-{"names":["Drive here","Pick my house on the map"],"route":"hmGo","goal":[79385,-46767],"points":9300} []
