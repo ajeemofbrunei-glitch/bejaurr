@@ -1,28 +1,28 @@
 -- before
-ready after ms 22556 houses 67543 memory MB 747
-white {"calls":1034,"tris":706787,"ms":1094,"squares":6}
-green {"calls":1246,"tris":768402,"ms":1317,"squares":10}
-ring {"calls":1243,"tris":780085,"ms":1405,"squares":17}
-north {"calls":1148,"tris":734884,"ms":1469,"squares":13}
+ready after ms 21357 houses 67543 memory MB 747
+white {"calls":1053,"tris":716125,"ms":1437,"squares":11}
+green {"calls":1277,"tris":785586,"ms":1232,"squares":15}
+ring {"calls":1246,"tris":784756,"ms":1133,"squares":19}
+north {"calls":1118,"tris":712184,"ms":963,"squares":15}
 []
 -- after
-ready after ms 20984 houses 68913 memory MB 747
-white {"calls":1106,"tris":731703,"ms":1665,"squares":24}
-green {"calls":1309,"tris":788336,"ms":1372,"squares":26}
-ring {"calls":1258,"tris":780273,"ms":1109,"squares":31}
-north {"calls":1172,"tris":731922,"ms":1310,"squares":27}
+ready after ms 19874 houses 68913 memory MB 747
+white {"calls":1102,"tris":731551,"ms":1614,"squares":24}
+green {"calls":1314,"tris":798011,"ms":1355,"squares":28}
+ring {"calls":1268,"tris":790570,"ms":1063,"squares":32}
+north {"calls":1187,"tris":749478,"ms":1441,"squares":28}
 []
 -- before
-ready after ms 20637 houses 67543 memory MB 747
-white {"calls":1054,"tris":716251,"ms":1641,"squares":11}
-green {"calls":1257,"tris":771841,"ms":1361,"squares":13}
-ring {"calls":1214,"tris":753402,"ms":1370,"squares":18}
-north {"calls":1144,"tris":727070,"ms":1123,"squares":14}
+ready after ms 19761 houses 67543 memory MB 747
+white {"calls":1054,"tris":716383,"ms":1571,"squares":11}
+green {"calls":1270,"tris":780118,"ms":1328,"squares":15}
+ring {"calls":1238,"tris":779105,"ms":1355,"squares":19}
+north {"calls":1126,"tris":718784,"ms":1270,"squares":15}
 []
 -- after
-ready after ms 20954 houses 68913 memory MB 747
-white {"calls":1106,"tris":731703,"ms":1675,"squares":24}
-green {"calls":1309,"tris":788790,"ms":1362,"squares":26}
-ring {"calls":1282,"tris":800344,"ms":1133,"squares":31}
-north {"calls":1188,"tris":744915,"ms":1100,"squares":27}
+ready after ms 19711 houses 68913 memory MB 747
+white {"calls":1102,"tris":731551,"ms":1116,"squares":24}
+green {"calls":1294,"tris":781700,"ms":1297,"squares":26}
+ring {"calls":1248,"tris":772396,"ms":1359,"squares":31}
+north {"calls":1176,"tris":738815,"ms":1271,"squares":27}
 []
