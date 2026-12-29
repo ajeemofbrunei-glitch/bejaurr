@@ -12,8 +12,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [oldgame]
-        run: [1, 2, 3]
+        part: [new, oldgame, oldserver]
+        run: [4, 5]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
