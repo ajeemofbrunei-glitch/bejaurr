@@ -855,7 +855,7 @@ window.BEJ_FILES = /*files*/
 "road-engine.js":"75bad450153d",
 "roads3-game.js":"96a0f3275f33",
 "signs-game.js":"6ed17f50317a",
-"smooth.js":"27c0c96451c9",
+"smooth.js":"d28be3760010",
 "stations-game.js":"12b2a9f4548e",
 "styles.js":"530ec97ce373",
 "tamu.js":"47e10fb01a79",
@@ -942,7 +942,7 @@ window.BEJ_ADM = (() => {
 <script src="data-roofs.js?h=d1001838d727"></script>
 <script src="data-poi.js?h=a05acd06c817"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="smooth.js?h=27c0c96451c9"></script>
+<script src="smooth.js?h=d28be3760010"></script>
 <script>
 addEventListener('error', e => { document.documentElement.dataset.err = (e.message || 'error') + ' @' + (e.lineno || 0); });
 addEventListener('unhandledrejection', e => { document.documentElement.dataset.err = 'promise: ' + ((e.reason && (e.reason.stack || e.reason.message)) || e.reason); });
@@ -4981,6 +4981,7 @@ $('bRadio').onclick = () => { closeSheet(); radioList(true); };
 let composer = null, fxLoad = null;
 const fxScripts = ['shaders/CopyShader.js', 'shaders/LuminosityHighPassShader.js', 'shaders/GammaCorrectionShader.js', 'postprocessing/EffectComposer.js', 'postprocessing/RenderPass.js', 'postprocessing/ShaderPass.js', 'postprocessing/UnrealBloomPass.js'];
 function loadFx() { return fxLoad || (fxLoad = fxScripts.reduce((p, f) => p.then(() => new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/' + f; sc.onload = res; sc.onerror = rej; document.head.appendChild(sc); })), Promise.resolve())); }
+const warmUp = () => { if (SMOOTH && window.BEJ_READY && inGarage) SMOOTH.kinds([scene.children, worldChunks.map(c => c.m), ...bldChunks.map(c => c.ims)]); }; // smooth.js, 5
 async function setGfx(level, manual) {
   S.gfx = level; if (manual) S.gfxSet = true; $('bGfx').innerHTML = 'Graphics: <b>' + (level ? 'Fast' : 'High') + '</b>';
   renderer.setPixelRatio(Math.max(.6, Math.min(window.devicePixelRatio || 1, level ? 1 : (MOBILE ? 1.5 : 1.75)) * ADR.scale));
@@ -4996,7 +4997,7 @@ async function setGfx(level, manual) {
   cmp.addPass(new THREE.ShaderPass(THREE.GammaCorrectionShader));
   cmp.addPass(new THREE.ShaderPass({ uniforms: { tDiffuse: { value: null } }, vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
     fragmentShader: 'uniform sampler2D tDiffuse; varying vec2 vUv; void main() { vec4 c = texture2D(tDiffuse, vUv); vec3 col = c.rgb; float l = dot(col, vec3(.2126, .7152, .0722)); col = mix(vec3(l), col, 1.12); col = (col - .5) * 1.07 + .5; vec2 d = vUv - .5; col *= 1. - dot(d, d) * .5; gl_FragColor = vec4(clamp(col, 0., 1.), c.a); }' }));
-  composer = cmp; resize();
+  composer = cmp; resize(); warmUp(); // High draws into a picture of its own, for which every surface is prepared once more
 }
 $('bGfx').onclick = () => { setGfx(S.gfx ? 0 : 1, true); if (LITE) try { if (S.gfx) localStorage.removeItem('bejaurr.full'); else { localStorage.removeItem('bejaurr.lite'); if (IOS) localStorage.setItem('bejaurr.full', '1'); } } catch (_) {} toast(S.gfx ? 'Fast graphics' : LITE ? 'High graphics. The full pictures are back the next time you open the game' : 'High graphics, with glow', LITE ? 4 : undefined); };
 
@@ -5826,7 +5827,7 @@ function frameDraw(now) {
     else if (H1 && (!none || inGarage)) { LATE.hold = false; S.paused = LATE.was; $('glost').classList.remove('show'); bldT = 0; } }
   if (live) { road = physics(dt); updateTrial(dt); if (QUEST) QUEST.tick(dt); else if (questKept) { questKept = false; questLoad(); } }
   if (R3) R3.track(S);
-  bumpT = Math.max(0, bumpT - dt); hitT = Math.max(0, hitT - dt); updAccident(dt, t); if (CAMPS) CAMPS.tick(dt, S.x, S.y, S.v, traffic, window.__mp && window.__mp.R); if (CIVIC) CIVIC.tick(dt, S.x, S.y, window.__mp && window.__mp.R); windU.value = t; waterTick(t, S.x, S.y); if (hillsMesh) { hillsMesh.position.set(S.x, 0, S.y); const sl = (coastY(S.x + 1500) - coastY(S.x - 1500)) / 3000; hillsMesh.rotation.y = Math.atan2(-sl, 1); } groundFollow(S.x, S.y); bldT -= dt; if (bldT <= 0) { bldT = .5; chunkVis(); if (HOUSES) HOUSES.follow(S.x, S.y); if (STATIONS) STATIONS.follow(S.x, S.y); if (MINI) MINI.follow(S.x, S.y); if (CIVIC) CIVIC.follow(S.x, S.y); for (const ch of bldChunks) { const v = Math.hypot(ch.x - S.x, ch.y - S.y) < (ch.r || 3800); for (const im of ch.ims) inScene(im, v); } } { const tw = curWx > 1 ? 1 : 0; if (t < 2) roadU.uWet.value = tw; roadU.uWet.value += (tw - roadU.uWet.value) * Math.min(1, dt / (tw ? 25 : 150)); roadMat.envMapIntensity = .7 + roadU.uWet.value * 1.1; }
+  bumpT = Math.max(0, bumpT - dt); hitT = Math.max(0, hitT - dt); updAccident(dt, t); if (CAMPS) CAMPS.tick(dt, S.x, S.y, S.v, traffic, window.__mp && window.__mp.R); if (CIVIC) CIVIC.tick(dt, S.x, S.y, window.__mp && window.__mp.R); windU.value = t; waterTick(t, S.x, S.y); if (hillsMesh) { hillsMesh.position.set(S.x, 0, S.y); const sl = (coastY(S.x + 1500) - coastY(S.x - 1500)) / 3000; hillsMesh.rotation.y = Math.atan2(-sl, 1); } groundFollow(S.x, S.y); bldT -= dt; if (bldT <= 0) { bldT = .5; if (SMOOTH) SMOOTH.near(scene, S.x, S.y); chunkVis(); if (HOUSES) HOUSES.follow(S.x, S.y); if (STATIONS) STATIONS.follow(S.x, S.y); if (MINI) MINI.follow(S.x, S.y); if (CIVIC) CIVIC.follow(S.x, S.y); for (const ch of bldChunks) { const v = Math.hypot(ch.x - S.x, ch.y - S.y) < (ch.r || 3800); for (const im of ch.ims) inScene(im, v); } } { const tw = curWx > 1 ? 1 : 0; if (t < 2) roadU.uWet.value = tw; roadU.uWet.value += (tw - roadU.uWet.value) * Math.min(1, dt / (tw ? 25 : 150)); roadMat.envMapIntensity = .7 + roadU.uWet.value * 1.1; }
   MP.update(dt);
   if (!S.paused) { updateTraffic(running ? dt : dt * .6); if (R3) R3.mind(traffic); updatePeds(running ? dt : dt * .6); updateSignals(dt); updateBoards(dt); if (SGN) SGN.tick(dt, camera.position.x, camera.position.z); if (BORDER && live) BORDER.tick(dt); if (LIMIT) LIMIT.tick(S.x, S.y, now / 1000); if (!miriTold && live) miriOffer(); }
   const c = CARS[S.car];
@@ -5882,7 +5883,7 @@ function frameDraw(now) {
     $('trip').textContent = 'Trip ' + (S.trip / 1000).toFixed(1) + ' km · avg ' + Math.round(S.tRun > 1 ? S.trip / S.tRun * 3.6 : 0) + ' · max ' + Math.round(S.vmaxSeen * 3.6) + ' km/h · hits ' + S.hits;
     drawMap();
   }
-  if (!S.paused || PACE.draw || dragId !== null || frameN % 4 === 0) { renderMirrors(); if (composer) composer.render(); else renderer.render(scene, camera); } // nothing moves while paused
+  if (!S.paused || PACE.draw || dragId !== null || frameN % 4 === 0) { if (SMOOTH && inGarage && t > 1.5 && frameN % 2) SMOOTH.ready(scene, 1); /* not while driving: a kind that is still missing then waits until it is in sight, as before */ renderMirrors(); if (composer) composer.render(); else renderer.render(scene, camera); if (SMOOTH) SMOOTH.done(scene); } // nothing moves while paused
   PACE.draw = !S.paused;
   // drop to fast graphics once if the phone is struggling
   if (live && !S.gfxSet && !S.gfx && composer) { perfN++; perfS += dt; if (perfN === 240) { if (perfS / perfN > .04) { if (SMOOTH) try { localStorage.setItem('bejaurr.fast', JSON.stringify({ t: Date.now() })); } catch (_) {} setGfx(1); toast('Switched to fast graphics for smoother driving', 3); } } }
@@ -5900,7 +5901,7 @@ const boot = async d => {
   if (d && d.route && !ROUTES.some(r => r.id === d.route && (r.soon || r.lock))) { S.route = d.route; pickRoute(S.route); } // a route that's closed or not downloaded goes back to Carry on
   if (d && d.lights) { S.lights = d.lights % 3; $('bLights').innerHTML = 'Headlights: <b>' + LIGHTS[S.lights] + '</b>'; }
   if (d && d.manual) setManual(true); if (d && d.quick) setQuick(true); if (d && d.far >= 20 && d.far <= 200) { CRU.auto = d.far; S.autoV = d.far / 3.6; } if (d && d.sens) setSens(d.sens | 0); if (d && d.cool >= 0) setCool(d.cool, true); if (d && d.wipe) { S.wipe = d.wipe % 3; $('bWipe').innerHTML = 'Wipers: <b>' + WIPE[S.wipe] + '</b>'; } if (d && d.gfx >= 0 && d.gfx !== undefined) { S.gfx = d.gfx; S.gfxSet = true; } else if (SMOOTH) try { const f = JSON.parse(localStorage.getItem('bejaurr.fast') || 'null'); if (f && Date.now() - f.t < 12096e5) S.gfx = 1; } catch (_) {} // it was too slow in High last time
-  if (LITE && (!S.gfxSet || IOS)) lightenGfx(); else setGfx(S.gfx); if (window.BEJ_CLOSED) { const t = setInterval(() => { if (!running) return; clearInterval(t); setTimeout(() => toast('This phone stopped the game or its picture before, so it now runs in a lighter way. Settings, Graphics: High brings the full look back.', 7), 3500); }, 1000); } GAR.boot(); setPlayerCar(); applyAtmos(); fetchWeather(); loadPhotoTextures().then(() => LITE || loadStrada()); loadFacades(); camSnap = true; t0 = last = performance.now(); requestAnimationFrame(frame); $('go').disabled = false; bar(100, 'Ready'); $('next1').disabled = false; modesReady(); ease(384); window.BEJ_READYAT = performance.now(); window.BEJ_READY = true; if (window.BEJ_TIDY) setTimeout(window.BEJ_TIDY, 15000); setTimeout(() => { if (!backAfterReload()) applyQuery(); }, 0);
+  if (LITE && (!S.gfxSet || IOS)) lightenGfx(); else setGfx(S.gfx); if (window.BEJ_CLOSED) { const t = setInterval(() => { if (!running) return; clearInterval(t); setTimeout(() => toast('This phone stopped the game or its picture before, so it now runs in a lighter way. Settings, Graphics: High brings the full look back.', 7), 3500); }, 1000); } GAR.boot(); setPlayerCar(); applyAtmos(); if (SMOOTH) try { const cars = new Set(traffic.map(c => c.car && c.car.grp)); for (const o of [player && player.grp, sky, stars, sunSprite, clouds, hillsMesh, ground, sea, surf, sun, sun.target, hemi, rain, grass]) cars.add(o); for (const c of worldChunks) cars.add(c.m); for (const c of bldChunks) for (const m of c.ims) cars.add(m); SMOOTH.landmarks(scene, cars); } catch (e) { console.warn('smooth:', e.message); } fetchWeather(); loadPhotoTextures().then(() => LITE || loadStrada()).catch(() => {}).then(warmUp); loadFacades(); camSnap = true; t0 = last = performance.now(); requestAnimationFrame(frame); $('go').disabled = false; bar(100, 'Ready'); $('next1').disabled = false; modesReady(); ease(384); window.BEJ_READYAT = performance.now(); window.BEJ_READY = true; if (window.BEJ_TIDY) setTimeout(window.BEJ_TIDY, 15000); setTimeout(() => { if (!backAfterReload()) applyQuery(); }, 0);
 };
 if (hot && hot.ready) hot.ready(boot); else boot(hot && hot.data || {});
 
