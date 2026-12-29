@@ -1,0 +1,25 @@
+// The real server code on this computer, for browsers and for the *-api.mjs checks, with nothing installed:  node online/test/local.mjs [port 8787] [path of another worker.js]
+// ADMIN_PASSWORD in the surroundings is passed on. Open the game with ?mp=ws://127.0.0.1:8787 to use it. For tests: /test/deaf?name=X makes X's line go dead without a word, /test/down?on=1 leaves every new question unanswered
+import http from 'node:http'; import { createHash } from 'node:crypto'; import { makeWorld } from './sim.mjs';
+const PORT = +process.argv[2] || 8787, other = process.argv[3], W = await makeWorld(other ? new URL(other, 'file://' + process.cwd() + '/').href : undefined, { ADMIN_PASSWORD: process.env.ADMIN_PASSWORD, CLOCK: process.env.CLOCK }); let down = false, stuck = [];
+const say0 = console.log; console.log = (...a) => { if (a[0] !== 'room') say0(...a); };
+const ctx = { waitUntil(p) { Promise.resolve(p).catch(() => {}); } }, body = req => new Promise(r => { const L = []; req.on('data', d => L.push(d)); req.on('end', () => r(Buffer.concat(L))); });
+const ask = (req, b) => new Request('http://' + (req.headers.host || 'x') + req.url, { method: req.method, headers: Object.fromEntries(Object.entries(req.headers).filter(([k]) => !/^(connection|upgrade|keep-alive|transfer-encoding|sec-websocket-.*)$/.test(k))), body: b && b.length ? b : undefined });
+const S = http.createServer(async (req, res) => { const u = new URL(req.url, 'http://x'), b = await body(req);
+  if (u.pathname.startsWith('/test/')) { const name = (u.searchParams.get('name') || '').toLowerCase(); let n = 0;
+    if (u.pathname === '/test/deaf') for (const o of W.env.ROOM.slots.values()) for (const ws of o.socks) if (ws.at && ws.at.name && ws.at.name.toLowerCase() === name && !ws.deaf) { ws.deaf = ws.peer.deaf = true; n++; }
+    if (u.pathname === '/test/down') { down = u.searchParams.get('on') === '1'; if (!down) for (const f of stuck.splice(0)) f(); }
+    const L = W.env.LOBBY.slots.get('lobby'); res.end(JSON.stringify({ n, stats: W.stats, spots: L ? L.db.prepare('SELECT room, t, list FROM spots').all() : [], now: Date.now() })); return; }
+  if (down) await new Promise(r => stuck.push(r));
+  try { const r = await W.fetch(ask(req, b), ctx), h = Object.fromEntries(r.headers), c = r.headers.getSetCookie ? r.headers.getSetCookie() : []; if (c.length) h['set-cookie'] = c; res.writeHead(r.status, h); res.end(Buffer.from(await r.arrayBuffer())); } catch (e) { console.error(e); res.writeHead(500); res.end(); } });
+S.on('upgrade', async (req, sock, head) => { sock.on('error', () => {}); if (down) await new Promise(r => stuck.push(r)); let r; const q = ask({ ...req, headers: { ...req.headers }, method: 'GET', url: req.url }); q.headers.set('X-Up', '1');
+  const h = new Headers(q.headers); r = await W.fetch(new Proxy(q, { get: (t, k) => k === 'headers' ? { get: n => /^upgrade$/i.test(n) ? 'websocket' : h.get(n) } : typeof t[k] === 'function' ? t[k].bind(t) : t[k] }), ctx).catch(e => { console.error(e); return { status: 500 }; });
+  if (r.status !== 101) { sock.end('HTTP/1.1 ' + r.status + ' no\r\nContent-Length: 0\r\n\r\n'); return; }
+  sock.write('HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ' + createHash('sha1').update(req.headers['sec-websocket-key'] + '258EAFA5-E914-47DA-95CA-C5AB0DC85B11').digest('base64') + '\r\n\r\n');
+  const ws = r.webSocket, frame = (op, d) => { const n = d.length, H = n < 126 ? Buffer.from([128 | op, n]) : n < 65536 ? Buffer.from([128 | op, 126, n >> 8, n & 255]) : Buffer.concat([Buffer.from([128 | op, 127, 0, 0, 0, 0]), (() => { const b = Buffer.alloc(4); b.writeUInt32BE(n); return b; })()]); sock.write(Buffer.concat([H, d])); };
+  const out = s => frame(1, Buffer.from(s)); for (const s of ws.got.splice(0)) out(s); ws.onmsg = out; ws.onend = (c, why) => { const d = Buffer.alloc(2 + Buffer.byteLength(why || '')); d.writeUInt16BE(c === 1005 ? 1000 : c); d.write(why || '', 2); frame(8, d); sock.end(); };
+  let buf = head, parts = []; const eat = d => { buf = Buffer.concat([buf, d]); for (;;) { if (buf.length < 2) return; let n = buf[1] & 127, p = 2; const op = buf[0] & 15, fin = buf[0] & 128; if (n === 126) { if (buf.length < 4) return; n = buf.readUInt16BE(2); p = 4; } else if (n === 127) { if (buf.length < 10) return; n = Number(buf.readBigUInt64BE(2)); p = 10; } if (buf.length < p + 4 + n) return;
+      const k = buf.subarray(p, p + 4), v = Buffer.from(buf.subarray(p + 4, p + 4 + n)); for (let i = 0; i < n; i++) v[i] ^= k[i & 3]; buf = buf.subarray(p + 4 + n);
+      if (op === 8) { if (!ws.deaf) { if (ws.open) ws.close(n >= 2 ? v.readUInt16BE(0) : 1005); frame(8, v); sock.end(); } return; } if (op === 9) { frame(10, v); continue; } if (op === 1 || op === 0) { parts.push(v); if (fin) { const s = Buffer.concat(parts).toString(); parts = []; if (ws.open) ws.send(s); } } } };
+  sock.on('data', eat); sock.on('close', () => { if (ws.open && !ws.deaf) ws.close(1006); }); if (head.length) eat(Buffer.alloc(0)); });
+S.listen(PORT, () => say0('the real server code on http://127.0.0.1:' + PORT));
