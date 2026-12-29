@@ -1,4 +1,4 @@
-      885x412, frames a second in this test: 12
+      885x412, frames a second in this test: 13
 ok    Menu pauses
 ok    Keep driving has the ring  [pResume]
 ok    the pause card offers the button list
