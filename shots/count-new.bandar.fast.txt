@@ -1,6 +1,6 @@
-ready ms 24142 heap MB 746
+ready ms 29301 heap MB 730
 at [69189,-31297,-2.2]
-{"frames":1,"glcalls":523,"sum":{"shadow":[59,172082],"main":[464,740099],"other":[0,0]},"objs":6432,"sceneKids":1643,"programs":62,"geoms":473,"texs":99,"geoMB":62,"texMB":409,"pr":1,"buf":[412,915],"logd":true,"fog":2600,"kidL":[["index.html:3738",1011],["cut<index.html:1635",317],["index.html:2208",253],["index.html:3186",235],["index.html:2591",220],["index.html:3121",133],["places-town.js:48",126],["index.html:3054",122],["index.html:1611",97],["index.html:2916",90],["index.html:2129",85],["index.html:3080",80],["index.html:3098",71],["index.html:2604",49]]}
+{"frames":1,"glcalls":515,"sum":{"shadow":[59,172082],"main":[456,732980],"other":[0,0]},"objs":3943,"sceneKids":1483,"programs":60,"geoms":468,"texs":97,"geoMB":59,"texMB":377,"pr":1,"buf":[412,915],"logd":true,"fog":2600,"kidL":[["cut<index.html:1635",317],["index.html:2208",253],["index.html:3186",235],["places-town.js:48",126],["index.html:3738",87],["index.html:2129",85],["index.html:2916",72],["index.html:3098",71],["index.html:2604",49],["index.html:1611",47],["index.html:3169",44],["places-bandar.js:336",42],["houses.js:45",40],["places-istana.js:32",36]]}
   calls 120 tris 148104 main cut<index.html:1635
   calls 71 tris 18424 main index.html:2208 inst
   calls 37 tris 139733 main places-town.js:48
@@ -21,7 +21,6 @@ at [69189,-31297,-2.2]
   calls 8 tris 16738 main places-bandar.js:336 inst
   calls 7 tris 92690 shadow places-town.js:48
   calls 7 tris 12226 main index.html:1635
-  calls 7 tris 7117 main index.html:2916
   calls 7 tris 736 main index.html:2235 inst
   calls 6 tris 12 main index.html:3752
   calls 5 tris 14199 shadow index.html:2798
@@ -46,6 +45,7 @@ at [69189,-31297,-2.2]
   calls 1 tris 0 main index.html:2464 NOCULL
   calls 1 tris 4380 main cut<index.html:2548 inst
   calls 1 tris 1920 main index.html:2569 NOCULL
+  calls 1 tris 144 main index.html:3576
  -- by triangles
   tris 148104 calls 120 main cut<index.html:1635
   tris 139733 calls 37 main places-town.js:48
@@ -64,7 +64,6 @@ at [69189,-31297,-2.2]
   tris 10386 calls 1 main index.html:1723 transp
   tris 7350 calls 2 shadow index.html:3148 inst
   tris 7350 calls 2 main index.html:3148 inst
-  tris 7117 calls 7 main index.html:2916
   tris 7032 calls 5 main cut<index.html:2530 inst
   tris 4594 calls 2 shadow places-game.js:102
   tris 4380 calls 1 main cut<index.html:2548 inst
@@ -72,8 +71,9 @@ at [69189,-31297,-2.2]
   tris 3534 calls 5 main cut<index.html:2547
   tris 2784 calls 30 main index.html:3186
   tris 2688 calls 3 main cut<index.html:2460 inst
-time as it is {"ms":1258,"js":18.4,"calls":523,"ktris":912}
-time no shadow pass {"ms":1086,"js":11.7,"calls":464,"ktris":740}
-time half the dots {"ms":883,"js":13.6,"calls":464,"ktris":740}
-time tiny picture {"ms":682,"js":14,"calls":464,"ktris":740}
+  tris 2179 calls 2 shadow places-bandar.js:336
+time as it is {"ms":1542,"js":10.3,"calls":515,"ktris":905}
+time no shadow pass {"ms":1355,"js":13.7,"calls":456,"ktris":733}
+time half the dots {"ms":1064,"js":12.1,"calls":456,"ktris":733}
+time tiny picture {"ms":840,"js":7.6,"calls":456,"ktris":733}
 []
