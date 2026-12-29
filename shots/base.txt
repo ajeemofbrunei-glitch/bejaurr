@@ -1,1 +1,0 @@
-{"camps":["list","stops","at","gates","keep","wall","tick","signs","fronts","boards","tile","labels","homes","pick","draw","tris","build","huts","tx","most"],"houses":68913,"news":109} []
