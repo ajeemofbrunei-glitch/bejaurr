@@ -1,6 +1,60 @@
+      885x412, frames a second in this test: 12
 ok    no controller: nothing shown
-FAIL  Xbox is known by itself  [{"idx":-1,"id":"","kind":"other","menu":false,"hud":false,"over":null,"at":null,"gas":0,"brake":0,"steer":0,"hand":false,"look":0,"away":false}]
-FAIL  says so  [You are in Seria]
+ok    Xbox is known by itself  [{"idx":0,"id":"Xbox Wireless Controller (STANDARD GAMEPAD Vendor: 045e Product: 0b13)","kind":"xbox","menu":true,"hud":false,"over":null,"at":null,"gas":0,"brake":0,"steer":0,"hand":false,"look":0,"away":false}]
+ok    says so  [Xbox controller connected. Menu pauses, View opens the menus.]
 ok    front page: a button has the ring  [newsB]
 ok    Free roam can be chosen  [mFree]
 ok    A opens the car page
+ok    the ring moves on the car page  [["next2","","Everyday","Sporty","Hatchback180 km/h"]]
+FAIL  B goes back  [2]
+ok    on the road by controller alone  [{"idx":0,"id":"Xbox Wireless Controller (STANDARD GAMEPAD Vendor: 045e Product: 0b13)","kind":"xbox","menu":false,"hud":false,"over":null,"at":null,"gas":0,"brake":0,"steer":0,"hand":false,"look":0,"away":false}]
+ok    driving: menu mode off, no ring  [{"idx":0,"id":"Xbox Wireless Controller (STANDARD GAMEPAD Vendor: 045e Product: 0b13)","kind":"xbox","menu":false,"hud":false,"over":null,"at":null,"gas":0,"brake":0,"steer":0,"hand":false,"look":0,"away":false}]
+ok    half trigger is part gas  [0.3888888888888889]
+ok    full trigger is full gas
+ok    the car goes, faster with more trigger  [[12,42]]
+ok    a worn stick (0.08) does not steer
+ok    the stick steers by degrees  [[0.2904701166180758,1]]
+ok    left trigger brakes  [[42,-20]]
+ok    held on, it reverses  [-29]
+ok    X changes the camera  [["Chase","Bonnet"]]
+ok    and round again
+ok    left signal
+ok    right signal
+ok    hazard
+ok    hazard off
+ok    cruise on
+ok    the brake trigger ends cruise
+ok    A holds the handbrake
+ok    and lets go
+ok    right stick press looks back
+ok    right stick looks aside
+ok    Y turns auto drive on
+ok    a light touch of the stick leaves auto on
+ok    steering takes over from auto
+ok    braking takes over from auto
+ok    Menu pauses
+ok    Keep driving has the ring  [pResume]
+ok    the pause card offers the button list
+ok    A carries on, without the handbrake  [{"idx":0,"id":"Xbox Wireless Controller (STANDARD GAMEPAD Vendor: 045e Product: 0b13)","kind":"xbox","menu":false,"hud":false,"over":null,"at":null,"gas":0,"brake":0,"steer":0,"hand":false,"look":0,"away":false}]
+ok    Menu pauses again
+ok    Menu carries on
+ok    the list of buttons opens  [Xbox controller]
+ok    a pressed button lights up in the list
+ok    B closes it, the pause card is back
+ok    B on the pause card carries on
+ok    View opens the quick menu  [{"idx":0,"id":"Xbox Wireless Controller (STANDARD GAMEPAD Vendor: 045e Product: 0b13)","kind":"xbox","menu":true,"hud":true,"over":null,"at":"qFind","gas":0,"brake":0,"steer":0,"hand":false,"look":0,"away":false}]
+ok    Settings can be reached  [bMenu]
+ok    and opened
+ok    the ring moves in Settings  [["OpenStreetMap","bFit","bWheel","bTilt2","bGoKB"]]
+ok    B closes Settings
+ok    B again: back to driving  [{"idx":0,"id":"Xbox Wireless Controller (STANDARD GAMEPAD Vendor: 045e Product: 0b13)","kind":"xbox","menu":false,"hud":false,"over":null,"at":null,"gas":0,"brake":0,"steer":0,"hand":false,"look":0,"away":false}]
+ok    handbrake works again after the menus
+ok    controller lost with the gas held: paused, no gas  [{"idx":-1,"id":"","kind":"xbox","menu":false,"hud":false,"over":null,"at":null,"gas":0,"brake":0,"steer":0,"hand":false,"look":0,"away":false}]
+ok    says why  [Xbox controller disconnected, so the game is paused.]
+ok    PlayStation 5 is known by itself  [{"idx":1,"id":"DualSense Wireless Controller (STANDARD GAMEPAD Vendor: 054c Product: 0ce6)","kind":"ps5","menu":true,"hud":false,"over":"pause","at":"pResume","gas":0,"brake":0,"steer":0,"hand":false,"look":0,"away":false}]
+ok    its own button names  [PlayStation 5 controller connected. Options pauses, Create opens the menus.]
+ok    a trigger that rests at half gives no gas  [{"idx":1,"id":"DualSense Wireless Controller (STANDARD GAMEPAD Vendor: 054c Product: 0ce6)","kind":"ps5","menu":false,"hud":false,"over":null,"at":null,"gas":0,"brake":0,"steer":0,"hand":false,"look":0,"away":false}]
+ok    after it was let go it does
+ok    the GAS pedal on the screen still works beside it  [[16,50]]
+ok    no page errors  [[]]
+1 FAILED
