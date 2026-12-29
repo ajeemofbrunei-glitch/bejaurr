@@ -1,5 +1,5 @@
-      885x412, frames a second in this test: 4
-      885x412, frames a second in this test: 17.5
+      885x412, frames a second in this test: 5.5
+      885x412, frames a second in this test: 30
 ok    same as live: keys  [[0,0]]
 ok    same as live: gas  [[true,true]]
 ok    same as live: handbrake  [[0,0]]
