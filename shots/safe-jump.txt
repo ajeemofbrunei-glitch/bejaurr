@@ -1,0 +1,9 @@
+seria {"on":{"near":205,"wrongPlace":0,"kids":765},"off":{"near":205,"wrongPlace":0,"kids":1109}} same
+bandar {"on":{"near":453,"wrongPlace":0,"kids":1437},"off":{"near":448,"wrongPlace":0,"kids":1865}} DIFFERENT
+highway {"on":{"near":37,"wrongPlace":0,"kids":547},"off":{"near":37,"wrongPlace":0,"kids":867}} same
+jambu {"on":{"near":31,"wrongPlace":0,"kids":746},"off":{"near":31,"wrongPlace":0,"kids":1160}} same
+seria {"on":{"near":204,"wrongPlace":0,"kids":764},"off":{"near":204,"wrongPlace":0,"kids":1108}} same
+gadong {"on":{"near":180,"wrongPlace":0,"kids":1696},"off":{"near":180,"wrongPlace":0,"kids":2330}} same
+river {"on":{"near":226,"wrongPlace":0,"kids":1500},"off":{"near":226,"wrongPlace":0,"kids":1961}} same
+bandar {"on":{"near":460,"wrongPlace":0,"kids":1565},"off":{"near":460,"wrongPlace":0,"kids":2018}} same
+[] [73,265]
