@@ -65,7 +65,7 @@ window.BejPad = (() => {
     function ring(e) { if (at === e) return; if (at) at.classList.remove('padF'); at = e || null; if (at) { at.classList.add('padF'); const s = scroller(at); if (s) { const r = at.getBoundingClientRect(), q = s.getBoundingClientRect(), m = 14; // brought into view inside its own list only, never by moving the page
         if (r.top < q.top + m) s.scrollTop -= q.top + m - r.top; else if (r.bottom > q.bottom - m) s.scrollTop += r.bottom - q.bottom + m; if (r.left < q.left + m) s.scrollLeft -= q.left + m - r.left; else if (r.right > q.right - m) s.scrollLeft += r.right - q.right + m; } } hint(); }
     function first() { const t = over && over.id !== 'chat' ? over : null; let L = t ? list(t) : []; if (!L.length && hud) { const q = panel || PANELS.find(q => $(q).classList.contains('show')); if (q) L = list($(q)); } if (!L.length) L = list();
-      const go = L.find(e => e.id === 'mFree') || L.find(e => e.classList.contains('big') && !/^(gTake)$/.test(e.id)) || L.find(e => !/close|later/i.test(e.getAttribute('aria-label') || '')) || L[0]; ring(go); }
+      const go = L.find(e => e.id === 'mFree' || e.id === 'padX') || L.find(e => e.classList.contains('big') && !/^(gTake)$/.test(e.id)) || L.find(e => !/close|later/i.test(e.getAttribute('aria-label') || '')) || L[0]; ring(go); }
     function move(d) { if (!at || !seen(at) || !reach(at)) return first(); if (at.tagName === 'INPUT' && at.type === 'range' && (d === 'l' || d === 'r')) { const s = (+at.step || 1) * (d === 'r' ? 1 : -1); at.value = clamp(+at.value + s, +at.min, +at.max); at.dispatchEvent(new Event('input', { bubbles: true })); at.dispatchEvent(new Event('change', { bubbles: true })); return; }
       const a = at.getBoundingClientRect(), v = d === 'u' || d === 'd', s = d === 'd' || d === 'r' ? 1 : -1; let best = null, bs = 1e9;
       for (const e of list()) { if (e === at || at.contains(e)) continue; const r = e.getBoundingClientRect(); // the nearest one that lies that way: its near edge past the middle, sideways distance counted more
@@ -118,7 +118,8 @@ window.BejPad = (() => {
       const o = sh.hidden; sh.hidden = false; labels(); if (o) D.hold(true); look(); }
     function labels() { const p = $('pPad'); if (p) p.hidden = idx < 0; if (!sh) return; const g = P.g || pads()[0]; $('padT').textContent = g ? KINDS[P.kind].name : 'Controller';
       $('padS').textContent = !g ? 'Pair an Xbox or PlayStation controller by Bluetooth in your phone\'s settings, or plug it in. Then press any button on it. The game finds it by itself.' : sure(g) ? 'Connected. Press a button to see it light up here.' : 'Connected, but its buttons are not known yet. Press Set them, then each button once.';
-      $('padSet').hidden = !g; $('padSet').textContent = g && !sure(g) ? 'Set the buttons' : 'Buttons wrong? Set them';
+      $('padSet').hidden = !g; $('padSet').className = g && !sure(g) ? 'big' : 'pkMgr'; // only one with an unknown order asks for it loudly
+       $('padSet').textContent = g && !sure(g) ? 'Set the buttons' : 'Buttons wrong? Set them';
       $('padL').innerHTML = ROWS.map(r => r.length === 1 ? `<h3>${r[0]}</h3>` : `<div data-p="${r[2] ? '' : r[0]}"><i>${chip(r[0])}</i><span>${r[1]}</span></div>`).join(''); }
     function lights(g) { if (!sh || sh.hidden) return; for (const e of $('padL').children) { const p = e.dataset.p; if (!p) continue; const v = p === 'rs' ? !keys[g.id] && Math.max(Math.abs(g.axes[2] || 0), Math.abs(g.axes[3] || 0)) > .3 : p === 'dp' ? [UP, DOWN, LEFT, RIGHT].some(i => on(raw(g, i))) : +p === SX ? Math.abs(raw(g, SX)) > .3 : raw(g, +p) > .3; e.classList.toggle('on', !!v); } }
 
