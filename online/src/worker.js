@@ -1,6 +1,6 @@
 // Bejaurr online server for Cloudflare Workers: a lobby that hands out rooms by map zone, rooms that pass car positions on, and player accounts.
 import { DurableObject } from 'cloudflare:workers';
-import { zoneOf, ROOM_MAX, cleanName, cleanCar, cleanOwn, cleanChat, makeLimiter, allow, believable, nearest, paceFor, both, REST, OLD, newCode, splitCode, hashSecret, hornOf, HORN_M } from './core.js';
+import { zoneOf, ROOM_MAX, cleanName, cleanCar, cleanOwn, cleanChat, makeLimiter, allow, believable, nearest, paceFor, both, REST, OLD, newCode, splitCode, hashSecret, hornOf, HORN_M, HEARD_MS, AWAY_MS, LEFT_MS, FRONT_MS } from './core.js';
 import { areaOf, AdminStore, adminWeb, errorsWeb, adminStub, addUse, useOf, utcDay, BUSY, phoneOf, TELL } from './admin.js';
 import { OrderStore, orderStub } from './orders.js';
 import { PhotoStore, photoWeb } from './photos.js';
@@ -49,8 +49,11 @@ export default {
       if (Number(req.headers.get('Content-Length') || 0) > 400) return json(req, env, { error: 'too big' }, 413);
       let body; try { body = await req.json(); } catch (_) { return json(req, env, { error: 'bad request' }, 400); }
       const r = await env.ACCOUNTS.get(env.ACCOUNTS.idFromName('accounts')).handle(u.pathname.slice(9), body);
-      if (r.friends && !r.friends.length) lone++; // nobody to look up
-      else if (r.friends) { const on = await env.LOBBY.get(env.LOBBY.idFromName('lobby')).presence(r.friends.map(f => f.name)); r.friends = r.friends.map((f, i) => ({ ...f, ...(on[i] || {}) })); }
+      if (r.friends) { const me = r.me; delete r.me; // here: 1, a game with Online on that isn't on the road: on the front page, or its line is down
+        const F = r.friends, C = (r.convoy ? r.convoy.members : []).filter(m => !m.waiting && m.name !== me && !F.some(f => f.name === m.name)), names = [...F, ...C].map(f => f.name); // C: in the convoy, but not friends
+        if (!names.length) lone++; // nobody to look up
+        else { const on = await env.LOBBY.get(env.LOBBY.idFromName('lobby')).presence(names, body.here === 1 ? me : ''); r.friends = F.map((f, i) => ({ ...f, ...(on[i] || {}) }));
+          C.forEach((m, i) => { const v = on[F.length + i] || {}, st = v.online ? 'on' : v.st; if (st) m.st = st; }); } } // the convoy hears that they're online, and only friends hear where
       return json(req, env, r, r.error ? 400 : 200);
     }
     if (u.pathname === '/admin' || u.pathname.startsWith('/admin/')) { if (u.pathname === '/admin/set') cfg = null; return adminWeb(req, env, u, adminPage); }
@@ -69,7 +72,7 @@ export default {
 
 // the lobby keeps how many players each room has, and fills the emptiest room of the player's zone first
 export class Lobby extends DurableObject {
-  constructor(ctx, env) { super(ctx, env); this.counts = new Map(); this.sql = ctx.storage.sql; this.sql.exec('CREATE TABLE IF NOT EXISTS spots (id INTEGER PRIMARY KEY, room TEXT, t INTEGER, list TEXT, day TEXT, req REAL, dob REAL, sec REAL)'); addUse.table(this.sql); this.use = { req: 0, dob: 0, sec: 0 }; } // kept on disk: the lobby can be unloaded between reports
+  constructor(ctx, env) { super(ctx, env); this.counts = new Map(); this.sql = ctx.storage.sql; this.sql.exec('CREATE TABLE IF NOT EXISTS spots (id INTEGER PRIMARY KEY, room TEXT, t INTEGER, list TEXT, day TEXT, req REAL, dob REAL, sec REAL)'); this.sql.exec('CREATE TABLE IF NOT EXISTS fronts (name TEXT PRIMARY KEY, t INTEGER) WITHOUT ROWID'); addUse.table(this.sql); this.use = { req: 0, dob: 0, sec: 0 }; } // kept on disk: the lobby can be unloaded between reports
   // the day's use of the free allowance: gathered here, and written with the rooms' 20-second reports. An object that only waits isn't charged for, so each call counts as BUSY
   note(req, dob, sec = 0) { const U = this.use; U.req += req; U.dob += dob; U.sec += sec + dob * BUSY; }
   async pick(zone) { this.note(1, 2);
@@ -78,13 +81,24 @@ export class Lobby extends DurableObject {
   }
   async report(room, n) { if (n > 0) this.counts.set(room, n); else this.counts.delete(room); }
   // who is driving where, reported by each room every 20 s, so friends can see each other online
+  // Each player's own entry says how long ago the room heard them (ago) and how they are (s): 0 on the road, 1 online with no place given, 2 away (phone locked, or another app in front). left: they have just gone
   // One line for each room (a number as its key, so no second line is written for an index), whoever is in it, with the day's use beside it: the free plan also counts the lines written
   async seen(room, list, use) { const [, z, k] = /^z(\d)-(\d+)$/.exec(room) || []; if (!z) return; const id = z * 1000 + +k, now = Date.now(), day = utcDay(now), old = [...this.sql.exec('SELECT day, req, dob, sec FROM spots WHERE id = ?', id)][0], was = old && old.day === day ? old : { req: 0, dob: 0, sec: 0 }; this.note(0, 1); const U = this.use; this.use = { req: 0, dob: 0, sec: 0 };
-    this.sql.exec('INSERT OR REPLACE INTO spots VALUES (?, ?, ?, ?, ?, ?, ?, ?)', id, room, now, JSON.stringify(list.map(p => [p.name, Math.round(p.x), Math.round(p.y), Math.round(p.h * 100) / 100])), day, was.req + U.req, was.dob + U.dob + (use ? use.dob : 0), was.sec + U.sec + (use ? use.sec : 0)); }
-  // everybody online, by name in small letters. Someone who changed rooms counts where they were seen last
-  where(ms) { const M = new Map(), now = Date.now(); for (const r of this.sql.exec('SELECT room, t, list FROM spots WHERE t > ? ORDER BY t', now - ms)) for (const [name, x, y, h] of JSON.parse(r.list)) M.set(name.toLowerCase(), { room: r.room, x, y, h }); return M; }
-  async roomsOf(names) { const out = {}, M = this.where(60000); for (const n of names) { const v = M.get(String(n).toLowerCase()); if (v) (out[v.room] = out[v.room] || []).push(n); } return out; }
-  async presence(names) { this.note(2, 2); const M = this.where(45000); return names.map(n => { const v = M.get(String(n).toLowerCase()); return v ? { online: true, x: v.x, y: v.y, h: v.h } : { online: false }; }); }
+    this.sql.exec('INSERT OR REPLACE INTO spots VALUES (?, ?, ?, ?, ?, ?, ?, ?)', id, room, now, JSON.stringify(list.map(p => [p.name, ...(p.s ? [null, null, null] : [Math.round(p.x), Math.round(p.y), Math.round(p.h * 100) / 100]), p.s || 0, p.ago || 0, p.left ? 1 : 0])), day, was.req + U.req, was.dob + U.dob + (use ? use.dob : 0), was.sec + U.sec + (use ? use.sec : 0)); }
+  // everybody the rooms know about, by name in small letters: the room that heard them last counts, so a line that died without a word doesn't hide the new one
+  people(now = Date.now()) { const M = new Map(); for (const r of this.sql.exec('SELECT room, t, list FROM spots WHERE t > ? ORDER BY t', now - AWAY_MS)) for (const [name, x, y, h, s = 0, ago = 0, left = 0] of JSON.parse(r.list)) {
+      const k = name.toLowerCase(), t = r.t - ago * 1000, o = M.get(k); if (!o || t > o.t || t === o.t && !left) M.set(k, { room: r.room, x, y, h, s, t, left }); } return M; }
+  // on the road (with a place) in the last so many milliseconds
+  where(ms) { const now = Date.now(), M = this.people(now); for (const [k, v] of M) if (v.left || v.s || v.x === null || now - v.t > ms) M.delete(k); return M; }
+  // the rooms where these players can be spoken to, also those whose place isn't given
+  async roomsOf(names) { const out = {}, now = Date.now(), M = this.people(now); for (const n of names) { const v = M.get(String(n).toLowerCase()); if (v && !v.left && v.s < 2 && now - v.t < HEARD_MS) (out[v.room] = out[v.room] || []).push(n); } return out; }
+  // How each of these players is, for their friends. online with a place, or st: 'on' (online, but not on the map) or 'away'. online stays false for those two, because a game from before this would look for their place.
+  // 'on' says the same for the front page, for a game whose line is down and for the zone round a saved home, and a home's zone sends no place here at all, so nobody can learn from it who is at home
+  async presence(names, here = '') { this.note(2, 2); const now = Date.now(), M = this.people(now); if (here) this.sql.exec('INSERT OR REPLACE INTO fronts VALUES (?, ?)', String(here).toLowerCase(), now);
+    return names.map(n => { const k = String(n).toLowerCase(), v = M.get(k), ago = v ? now - v.t : 1e9, on = v && (v.left ? ago < LEFT_MS && v.s < 2 : ago < HEARD_MS && v.s < 2); // someone who left a moment ago is often only changing rooms
+      if (on && !v.s && v.x !== null) return { online: true, x: v.x, y: v.y, h: v.h };
+      if (on || [...this.sql.exec('SELECT 1 FROM fronts WHERE name = ? AND t > ?', k, now - FRONT_MS)].length) return { online: false, st: 'on' };
+      return v && !v.left && ago < AWAY_MS ? { online: false, st: 'away' } : { online: false }; }); }
   // for the admin page: how many are driving online now and in which area (no names), and today's use
   async adminLive() { const now = Date.now(), areas = {}, M = this.where(60000), use = useOf(this.sql, now); for (const p of M.values()) { const a = areaOf(p.x, p.y); areas[a] = (areas[a] || 0) + 1; }
     for (const r of this.sql.exec('SELECT req, dob, sec FROM spots WHERE day = ?', utcDay(now))) for (const k in this.use) use[k] += r[k]; return { online: { n: M.size, areas }, use }; }
@@ -116,25 +130,34 @@ const isFriend = (A, B) => !!((A.fr && B.name && A.fr.includes(B.name.toLowerCas
 // a room: players' sockets, each player's latest position, and who hears whom
 // a room's voice clips may use about this many of the 100,000 free requests a day (two rooms: under a third in all)
 const VOICE_BUDGET = 15000;
+const REPORT_MS = 18000; // how often a room tells the lobby who is there. Less than REST (core.js), so a lone driver's every message is passed on, also one that comes early
 export class Room extends DurableObject {
-  constructor(ctx, env) { super(ctx, env); this.players = new Map(); this.room = null; this.nextId = 1; this.useN = 0; let at = 0; // useN: this room's own share of the free allowance since its last report
+  constructor(ctx, env) { super(ctx, env); this.players = new Map(); this.room = null; this.nextId = 1; this.useN = 0; let at = 0; this.gone = []; // useN: this room's own share of the free allowance since its last report. gone: who left in the last moments
+    if (ctx.setWebSocketAutoResponse) ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong')); // a game asks this to learn that its line still works; Cloudflare answers without waking the room
     for (const ws of ctx.getWebSockets()) { const a = ws.deserializeAttachment(); if (!a) continue; const { rm, ...P } = a; this.players.set(a.id, { ...P, ws, lim: makeLimiter(), hear: [], hearT: 0 }); this.nextId = Math.max(this.nextId, a.id + 1); this.room = a.room;
       if (rm && rm.at > at) { at = rm.at; [this.useN, this.repT, this.vDay, this.vCost] = rm.v; } } }
   // when nobody says anything for 10 seconds, Cloudflare puts the room to sleep and only what is kept with each line is there when it wakes: who it is, where their car was, and the room's own counts
-  keep(P) { const now = P.kept = Date.now(), { id, name, car, col, fr, aid, plate, own, look, mods, horns, nw, p, pc } = P, a = { id, room: this.room, name, car, col, fr, aid, plate, own, look, mods, horns, nw, p, pc, rm: { at: now, v: [this.useN, this.repT || 0, this.vDay, this.vCost || 0] } };
+  keep(P) { const now = P.kept = Date.now(), { id, name, car, col, fr, aid, plate, own, look, mods, horns, nw, p, pc, sid, st, hb, told } = P, a = { id, room: this.room, name, car, col, fr, aid, plate, own, look, mods, horns, nw, p, pc, sid, st, hb, told, rm: { at: now, v: [this.useN, this.repT || 0, this.vDay, this.vCost || 0] } };
     try { P.ws.serializeAttachment(a); } catch (_) { delete a.p; delete a.pc; delete a.rm; P.ws.serializeAttachment(a); } } // there is little room beside a line
   async fetch(req) {
     const u = new URL(req.url); this.room = u.searchParams.get('room');
     if (this.players.size >= 28) return new Response('room full', { status: 503 });
     const pair = new WebSocketPair(), [client, server] = Object.values(pair);
     this.ctx.acceptWebSocket(server);
-    const id = this.nextId++; server.serializeAttachment({ id, room: this.room });
-    this.players.set(id, { id, room: this.room, ws: server, lim: makeLimiter(), hear: [], hearT: 0, name: null });
-    server.send(JSON.stringify({ t: 'w', id, room: this.room }));
+    const id = this.nextId++, s = u.searchParams.get('s') || '', sid = /^[a-z0-9]{8}$/.test(s) ? s : ''; server.serializeAttachment({ id, room: this.room, sid }); // sid: a random mark for one opened game, so that its old line is known when it comes back on a new one
+    this.players.set(id, { id, sid, room: this.room, ws: server, lim: makeLimiter(), hear: [], hearT: 0, name: null });
+    server.send(JSON.stringify({ t: 'w', id, room: this.room, ka: 1 }));
     this.tellLobby();
     return new Response(null, { status: 101, webSocket: client });
   }
-  tellWhere() { const list = [...this.players.values()].filter(o => o.name && o.p).map(o => ({ name: o.name, x: o.p.x, y: o.p.y, h: o.p.h })), use = { dob: Math.round(this.useN * 100) / 100, sec: this.useN * 20 * BUSY }; this.useN = 0; this.env.LOBBY.get(this.env.LOBBY.idFromName('lobby')).seen(this.room, list, use).catch(() => {}); }
+  // tells the lobby who is here and how they are. If that doesn't get through, the next message after 5 seconds tries again
+  tellWhere() { const now = Date.now(), B = new Map(); this.gone = this.gone.filter(g => now - g.t < LEFT_MS);
+    for (const o of this.players.values()) if (o.name) { const t = o.hb || now, k = o.name.toLowerCase(), e = B.get(k); if (now - t < AWAY_MS && (!e || t > e.t)) B.set(k, { name: o.name, ...(o.p ? { x: o.p.x, y: o.p.y, h: o.p.h } : {}), s: o.st || (o.p ? 0 : 1), t }); }
+    for (const g of this.gone) { const k = g.name.toLowerCase(), e = B.get(k); if (!e || g.t > e.t) B.set(k, g); }
+    const list = [...B.values()].map(({ t, ...e }) => ({ ...e, ago: Math.round((now - t) / 1000) })), use = { dob: Math.round(this.useN * 100) / 100, sec: this.useN * 20 * BUSY }; this.useN = 0;
+    this.env.LOBBY.get(this.env.LOBBY.idFromName('lobby')).seen(this.room, list, use).catch(() => { this.repT = Math.min(this.repT || 0, Date.now() - REPORT_MS + 5000); }); }
+  // P has just been heard. Told to the lobby at most every REPORT_MS, but at once when how P is has changed (no more than once in 1.5 seconds for each player; the next message makes up for it)
+  heardFrom(P, st, now) { P.hb = now; P.st = st; const how = st || (P.p ? 0 : 1), news = P.told !== how; if (news && now - (P.newsT || 0) > 1500) P.newsT = now; else if (now - (this.repT || 0) < REPORT_MS) return; P.told = how; this.repT = now; this.tellWhere(); }
   tellLobby() { this.useN++; this.env.LOBBY.get(this.env.LOBBY.idFromName('lobby')).report(this.room, this.players.size).catch(() => {}); }
   async webSocketMessage(ws, msg) {
     const a = ws.deserializeAttachment(), P = this.players.get(a && a.id); if (!P) { ws.close(1008, 'unknown'); return; } this.useN += .05; // Cloudflare counts 20 messages as one request
@@ -147,11 +170,15 @@ export class Room extends DurableObject {
       const acc = await this.env.ACCOUNTS.get(this.env.ACCOUNTS.idFromName('accounts')).who(m.code); if (!acc) { ws.send(JSON.stringify({ t: 'e', why: 'code' })); return; }
       if (m.key && !P.boss) { this.useN++; P.boss = await orderStub(this.env).ownerKey(m.key).catch(() => false); }
       if (!this.players.has(P.id)) return;
+      if (P.sid && !P.name) for (const o of [...this.players.values()]) if (o !== P && o.sid === P.sid && o.aid === acc.id) { this.players.delete(o.id); this.sendTo(P, null, { t: 'l', id: o.id }); try { o.ws.close(1000, 'moved'); } catch (_) {} } // the same game on a new line: the old one is dead
+      P.hb = now;
       Object.assign(P, { name: acc.name, fr: acc.friends, aid: acc.id, ...cleanCar(m.car, m.col), plate: cleanPlate(m.plate), own: cleanOwn(m.own), look: cleanLook(m.look, acc.have, P.boss), mods: cleanMods(m.mods, acc.have, P.boss), horns: hornsOf(acc.have, P.boss) }); P.nw = m.r === 1; this.keep(P);
       for (const o of this.players.values()) { if (o === P || !o.name) continue; const friend = isFriend(P, o);
         try { o.ws.send(JSON.stringify({ t: 'j', id: P.id, name: P.name, car: P.car, col: P.col, plate: P.plate || '', ...(P.own ? { own: P.own } : {}), ...(P.look ? { look: P.look } : {}), ...(P.mods ? { mods: P.mods } : {}), friend })); } catch (_) {}
         ws.send(JSON.stringify({ t: 'j', id: o.id, name: o.name, car: o.car, col: o.col, plate: o.plate || '', ...(o.own ? { own: o.own } : {}), ...(o.look ? { look: o.look } : {}), ...(o.mods ? { mods: o.mods } : {}), friend })); }
-      return; }
+      if (P.sid) ws.send(JSON.stringify({ t: 'y' })); return; } // the game knows now that the others can see it
+    // how a player is when no place comes: 1 online with no place given, 2 away, 0 back
+    if (m.t === 's' && P.name) { const st = m.s === 1 || m.s === 2 ? m.s : 0; if (st === 1) P.p = null; this.heardFrom(P, st, now); this.keep(P); return; }
     if (m.t === 'c' && P.name) { if (now - (P.chatT || 0) < 700) return; const to = this.players.get(m.to), text = cleanChat(m.text);
       if (!to || to === P || !to.name || !text || !isFriend(P, to)) return; P.chatT = now;
       try { to.ws.send(JSON.stringify({ t: 'c', from: P.id, name: P.name, text })); } catch (_) {} ws.send(JSON.stringify({ t: 'cs', to: to.id, text })); return; }
@@ -176,8 +203,8 @@ export class Room extends DurableObject {
     // the horn, for whoever is near enough to hear it: at most about six blasts a second, and letting go always gets through
     if (m.t === 'b' && P.name && P.p) { const h = hornOf(m.h, P.horns); if (h === null || h && now - (P.hornT || 0) < 150) return; if (h) P.hornT = now; const out = JSON.stringify({ t: 'b', id: P.id, h }); for (const o of this.players.values()) if (o !== P && o.p && Math.hypot(o.p.x - P.p.x, o.p.y - P.p.y) < HORN_M) try { o.ws.send(out); } catch (_) {} return; }
     if (m.t === 'p' && P.name) { const p = { x: +m.x, y: +m.y, h: +m.h, v: +m.v }, b = believable(P.p, p, now); if (!b) { this.pace(P, { i: 500, e: 0 }); return; } // a jump too soon after the last one: the game tries again
-      const firstP = !P.p; P.p = { ...p, t: now, jump: b === 'jump' ? now : (P.p && P.p.jump) || 0 };
-      if (firstP || now - (this.repT || 0) > 20000) { this.repT = now; this.tellWhere(); } // a new driver shows as online at once
+      P.p = { ...p, t: now, jump: b === 'jump' ? now : (P.p && P.p.jump) || 0 };
+      this.heardFrom(P, 0, now); // a new driver shows as online at once
       // how often this car needs to be heard from now on, and whether somebody near it should speak up
       let pc = { i: REST, e: 0 }; for (const o of this.players.values()) if (o !== P && o.p) { pc = both(pc, paceFor(P, o, now)); if (o.nw) this.pace(o, both(o.pc || OLD, paceFor(o, P, now))); } if (P.nw) this.pace(P, pc);
       if (now - (P.kept || 0) > 2000) this.keep(P);
@@ -191,7 +218,7 @@ export class Room extends DurableObject {
   sendTo(P, pick, obj) { const s = JSON.stringify(obj); for (const o of this.players.values()) if (o !== P) try { o.ws.send(s); } catch (_) {} }
   async webSocketClose(ws) { this.drop(ws); }
   async webSocketError(ws) { this.drop(ws); }
-  drop(ws) { const a = ws.deserializeAttachment(); if (this.env.DEV === '1') console.log('room', this.room, 'drop', JSON.stringify(a)); if (!a || !this.players.has(a.id)) return; this.players.delete(a.id); this.sendTo(null, null, { t: 'l', id: a.id }); this.tellLobby(); this.tellWhere(); }
+  drop(ws) { const a = ws.deserializeAttachment(); if (this.env.DEV === '1') console.log('room', this.room, 'drop', JSON.stringify(a)); const P = a && this.players.get(a.id); if (!P) return; this.players.delete(a.id); if (P.told !== undefined) this.gone.push({ name: P.name, ...(P.p ? { x: P.p.x, y: P.p.y, h: P.p.h } : {}), s: P.st || (P.p ? 0 : 1), left: 1, t: Date.now() }); this.sendTo(null, null, { t: 'l', id: a.id }); this.tellLobby(); this.tellWhere(); }
 }
 
 const OWNER = 'ajeem', OWNER_SINCE = Date.UTC(2026, 11, 28, 7, 40);
@@ -252,7 +279,7 @@ export class Accounts extends DurableObject {
       if (!this.rw.called(b.id, T)) return { error: 'over' }; const r = this.rw.helped(c, me.id, T); await this.tell([who], { t: 'hk', id: c.id, name: me.name, pay: r.mine }); return { ok: true, name: who, paid: r.theirs, state: this.rw.state(me.id, T) }; }
     return { error: 'op' }; }
   friendOp(op, me, b, now) {
-    const list = () => ({ friends: this.friendNames(me.id).map(name => ({ name })),
+    const list = () => ({ me: me.name, friends: this.friendNames(me.id).map(name => ({ name })),
       incoming: [...this.sql.exec('SELECT acc.name AS name FROM fr JOIN acc ON acc.id = fr.a WHERE fr.b = ? AND fr.ok = 0', me.id)].map(r => r.name),
       outgoing: [...this.sql.exec('SELECT acc.name AS name FROM fr JOIN acc ON acc.id = fr.b WHERE fr.a = ? AND fr.ok = 0', me.id)].map(r => r.name), ...this.convoyInfo(me.id) });
     if (op === 'friends') return list();

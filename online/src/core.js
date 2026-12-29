@@ -47,6 +47,9 @@ export function paceFor(me, o, now) { // what one other player, o, asks of me
   return !o.nw && gap < 400 ? OLD : { i: 1000, e: under(CLOSE, gap / 400) }; // a game from before this draws cars from many messages a second, so it still gets them
 }
 export const both = (a, b) => { const i = Math.min(a.i, b.i); return { i, e: i <= OLD.i ? 0 : a.e && b.e ? Math.min(a.e, b.e) : a.e || b.e }; };
+// who is online, for friends. A game is heard from at least every REST. After HEARD_MS without a word it counts as away, and after AWAY_MS as offline. Someone whose line closed is offline after LEFT_MS, unless they came back.
+// FRONT_MS: a game on the front page asks for its friends every 20 s
+export const HEARD_MS = 70000, AWAY_MS = 600000, LEFT_MS = 12000, FRONT_MS = 50000;
 // private codes: AAAA-BBBBBBBBBBBB. The first part finds the account, the second is checked against a salted hash
 const ABC = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
 export function newCode(rand) { const b = rand(16); let s = ''; for (let i = 0; i < 16; i++) s += ABC[b[i] % 32]; return s.slice(0, 4) + '-' + s.slice(4); }
