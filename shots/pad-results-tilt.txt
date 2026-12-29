@@ -1,0 +1,9 @@
+      885x412, frames a second in this test: 8.5
+ok    live: leaning the phone steers (it takes over from auto drive)  [true]
+ok    live: no page errors  [[]]
+      885x412, frames a second in this test: 21.5
+ok    new: leaning the phone steers (it takes over from auto drive)  [true]
+ok    with the controller in use the lean does nothing  [true]
+ok    after a touch on the screen the lean steers again
+ok    new: no page errors  [[]]
+ALL PASSED
