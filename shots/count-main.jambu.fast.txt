@@ -1,0 +1,80 @@
+ready ms 29381 heap MB 739
+at [76951,-46335,2.18]
+{"frames":1,"glcalls":1115,"sum":{"shadow":[460,267212],"main":[655,617464],"other":[0,0]},"objs":5909,"sceneKids":1153,"programs":54,"geoms":599,"texs":75,"geoMB":25,"texMB":348,"pr":1,"buf":[412,915],"logd":true,"fog":2600}
+  calls 295 tris 38682 shadow index.html:2200 inst NOCULL
+  calls 295 tris 38682 main index.html:2200 inst NOCULL
+  calls 65 tris 117288 shadow index.html:2121 inst NOCULL
+  calls 65 tris 117288 main index.html:2121 inst NOCULL
+  calls 56 tris 49778 main cut<index.html:1628
+  calls 32 tris 11718 shadow houses.js:42 inst NOCULL
+  calls 32 tris 11718 main houses.js:42 inst NOCULL
+  calls 30 tris 9792 main cut<index.html:2418 inst NOCULL
+  calls 26 tris 10166 main index.html:2227 inst NOCULL
+  calls 22 tris 32400 main cut<index.html:2512 inst NOCULL
+  calls 16 tris 7428 shadow cut<index.html:2128 inst NOCULL
+  calls 16 tris 7428 main cut<index.html:2128 inst NOCULL
+  calls 14 tris 13467 main index.html:2898
+  calls 13 tris 16041 main index.html:2780
+  calls 11 tris 22528 main index.html:2586
+  calls 10 tris 100 shadow index.html:3276 inst NOCULL
+  calls 10 tris 4896 shadow cut<index.html:2418 inst NOCULL
+  calls 10 tris 15456 shadow cut<index.html:2442 inst NOCULL
+  calls 10 tris 48828 shadow cut<index.html:2530 inst NOCULL
+  calls 10 tris 19728 main cut<index.html:2380 inst NOCULL
+  calls 10 tris 15456 main cut<index.html:2442 inst NOCULL
+  calls 10 tris 48828 main cut<index.html:2530 inst NOCULL
+  calls 10 tris 100 main index.html:3276 inst NOCULL
+  calls 6 tris 3336 main cut<index.html:2379
+  calls 6 tris 4707 main cut<index.html:2529
+  calls 5 tris 14199 shadow index.html:2780
+  calls 4 tris 2197 main index.html:1604
+  calls 3 tris 6584 main index.html:1628
+  calls 2 tris 7350 shadow index.html:3130 inst NOCULL
+  calls 2 tris 48 shadow cut<index.html:2137 inst NOCULL
+  calls 2 tris 48 main cut<index.html:2137 inst NOCULL
+  calls 2 tris 7350 main index.html:3130 inst NOCULL
+  calls 2 tris 4 main index.html:2898 transp
+  calls 1 tris 380 shadow cut<index.html:2131 inst NOCULL
+  calls 1 tris 324 shadow cut<index.html:2379
+  calls 1 tris 515 shadow cut<index.html:2529
+  calls 1 tris 1520 main index.html:1492
+  calls 1 tris 80000 main index.html:1599 NOCULL
+  calls 1 tris 0 main index.html:1931 NOCULL
+  calls 1 tris 380 main cut<index.html:2131 inst NOCULL
+  calls 1 tris 48 main cut<index.html:2146 inst NOCULL
+  calls 1 tris 85582 main index.html:2341 inst NOCULL
+  calls 1 tris 0 main index.html:2446 NOCULL
+  calls 1 tris 1920 main index.html:2551 NOCULL
+  calls 1 tris 2 main index.html:2780 transp
+ -- by triangles
+  tris 117288 calls 65 shadow index.html:2121 inst NOCULL
+  tris 117288 calls 65 main index.html:2121 inst NOCULL
+  tris 85582 calls 1 main index.html:2341 inst NOCULL
+  tris 80000 calls 1 main index.html:1599 NOCULL
+  tris 49778 calls 56 main cut<index.html:1628
+  tris 48828 calls 10 shadow cut<index.html:2530 inst NOCULL
+  tris 48828 calls 10 main cut<index.html:2530 inst NOCULL
+  tris 38682 calls 295 shadow index.html:2200 inst NOCULL
+  tris 38682 calls 295 main index.html:2200 inst NOCULL
+  tris 32400 calls 22 main cut<index.html:2512 inst NOCULL
+  tris 22528 calls 11 main index.html:2586
+  tris 19728 calls 10 main cut<index.html:2380 inst NOCULL
+  tris 16041 calls 13 main index.html:2780
+  tris 15456 calls 10 shadow cut<index.html:2442 inst NOCULL
+  tris 15456 calls 10 main cut<index.html:2442 inst NOCULL
+  tris 14199 calls 5 shadow index.html:2780
+  tris 13467 calls 14 main index.html:2898
+  tris 11718 calls 32 shadow houses.js:42 inst NOCULL
+  tris 11718 calls 32 main houses.js:42 inst NOCULL
+  tris 10386 calls 1 main index.html:1716 transp
+  tris 10166 calls 26 main index.html:2227 inst NOCULL
+  tris 9792 calls 30 main cut<index.html:2418 inst NOCULL
+  tris 7428 calls 16 shadow cut<index.html:2128 inst NOCULL
+  tris 7428 calls 16 main cut<index.html:2128 inst NOCULL
+  tris 7350 calls 2 shadow index.html:3130 inst NOCULL
+time as it is {"ms":1632,"js":19.5,"calls":1115,"ktris":885}
+time no shadow pass {"ms":1314,"js":17.1,"calls":655,"ktris":617}
+time no far depth trick {"ms":1314,"js":15.3,"calls":655,"ktris":617}
+time half the dots {"ms":1072,"js":17.4,"calls":655,"ktris":617}
+time tiny picture {"ms":963,"js":13.7,"calls":655,"ktris":617}
+[]
