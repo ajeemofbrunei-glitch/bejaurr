@@ -1,0 +1,8 @@
+ok    a friend on the road shows as online with a place  [["30.2 s",{"how":"Online, near Seria","join":true}]]
+      the first place was sent 0 s after joining
+ok    the older game sees a friend on the new one  [["20.3 s",{"how":"Online, near Seria","join":true}]]
+ok    near home the older game still says offline, no broken place and no Join  [{"how":"Offline","join":false}]
+ok    the new game sees a friend on the older one  [0 s]
+ok    cars see each other
+ok    no errors  [[[],[],[]]]
+all good
