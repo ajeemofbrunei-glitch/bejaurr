@@ -1,11 +1,11 @@
-ready ms 29007 heap MB 726
+ready ms 22759 heap MB 729
 at [76951,-46335,2.18]
-{"frames":1,"glcalls":311,"sum":{"shadow":[56,33624],"main":[255,309128],"other":[0,0]},"objs":5753,"sceneKids":997,"programs":53,"geoms":300,"texs":76,"geoMB":23,"texMB":348,"pr":1,"buf":[412,915],"logd":true,"fog":2600}
+{"frames":1,"glcalls":311,"sum":{"shadow":[56,33624],"main":[255,311236],"other":[0,0]},"objs":1806,"sceneKids":746,"programs":51,"geoms":294,"texs":72,"geoMB":20,"texMB":310,"pr":1,"buf":[412,915],"logd":true,"fog":2600,"kidL":[["index.html:2208",203],["index.html:2916",162],["cut<index.html:1635",125],["index.html:2129",65],["index.html:1611",41],["houses.js:45",34],["index.html:2604",33],["index.html:2798",27],["index.html:2235",26],["index.html:2361",25],["index.html:1635",17],["cut<index.html:2436",15],["index.html:3294",10],["cut<index.html:2397",10]]}
   calls 71 tris 11576 main index.html:2208 inst
   calls 43 tris 39429 main cut<index.html:1635
   calls 25 tris 3166 shadow index.html:2208 inst
   calls 16 tris 30186 main index.html:2129 inst
-  calls 14 tris 13154 main index.html:2916
+  calls 14 tris 15262 main index.html:2916
   calls 13 tris 16041 main index.html:2798
   calls 11 tris 22528 main index.html:2604
   calls 10 tris 100 shadow index.html:3294 inst
@@ -47,8 +47,8 @@ at [76951,-46335,2.18]
   tris 22528 calls 11 main index.html:2604
   tris 20776 calls 9 main index.html:2361 inst
   tris 16041 calls 13 main index.html:2798
+  tris 15262 calls 14 main index.html:2916
   tris 14199 calls 5 shadow index.html:2798
-  tris 13154 calls 14 main index.html:2916
   tris 11576 calls 71 main index.html:2208 inst
   tris 10452 calls 2 main cut<index.html:2548 inst
   tris 10386 calls 1 main index.html:1723 transp
@@ -66,8 +66,8 @@ at [76951,-46335,2.18]
   tris 3108 calls 1 shadow cut<index.html:2548 inst
   tris 2954 calls 6 shadow houses.js:45 inst
   tris 2197 calls 4 main index.html:1611
-time as it is {"ms":998,"js":13.9,"calls":311,"ktris":343}
-time no shadow pass {"ms":876,"js":6.6,"calls":255,"ktris":309}
-time half the dots {"ms":679,"js":11.3,"calls":255,"ktris":309}
-time tiny picture {"ms":524,"js":11.6,"calls":255,"ktris":309}
+time as it is {"ms":836,"js":6.7,"calls":311,"ktris":345}
+time no shadow pass {"ms":748,"js":8.6,"calls":255,"ktris":311}
+time half the dots {"ms":554,"js":7.1,"calls":255,"ktris":311}
+time tiny picture {"ms":382,"js":4.1,"calls":255,"ktris":311}
 []
