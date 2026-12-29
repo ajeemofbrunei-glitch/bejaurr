@@ -1,10 +1,10 @@
-      885x412, frames a second in this test: 12.5
+      885x412, frames a second in this test: 10.5
 ok    half trigger is part gas  [0.3888888888888889]
 ok    full trigger is full gas
-ok    the car goes, faster with more trigger  [[12,42]]
+ok    the car goes, faster with more trigger  [[11,40]]
 ok    a worn stick (0.08) does not steer
 ok    the stick steers by degrees  [[0.2904701166180758,1]]
-ok    left trigger brakes  [[42,-11]]
+ok    left trigger brakes  [[40,-19]]
 ok    held on, it reverses  [-29]
 FAIL  X changes the camera  [["Chase","Chase"]]
 ok    and round again
