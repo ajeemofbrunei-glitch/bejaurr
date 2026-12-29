@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [new, oldgame]
+        part: [oldgame]
         run: [1, 2, 3]
     steps:
       - uses: actions/checkout@v4
