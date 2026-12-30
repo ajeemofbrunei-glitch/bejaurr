@@ -103,7 +103,9 @@ window.BejPlaces = (() => {
       mk(W, wm).castShadow = true; mk(F, rm).castShadow = true;
       // paved yards, laid over the ground: triangles are halved until no side is longer than 9 m, so they follow it
       const G = { p: [], n: [] }, y = (x, z) => H(x, z) + .07, put = (a, b, c) => { if (window.BejRiver && window.BejRiver.quay((a[0] + b[0] + c[0]) / 3 - 69230, (a[1] + b[1] + c[1]) / 3 + 31500)) return; /* the wharf has its own stone */ for (const q of [a, b, c]) { G.p.push(q[0], y(q[0], q[1]), q[1]); G.n.push(0, 1, 0); } };
-      const split = (a, b, c, dep) => { const l = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]) > 9, m = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], A = l(a, b), B = l(b, c), C = l(c, a); if (dep > 7 || !(A || B || C)) return put(a, b, c); const ab = A && m(a, b), bc = B && m(b, c), ca = C && m(c, a), d = dep + 1;
+      const split = (a, b, c, dep) => { const off = (p, q, t) => Math.abs(H(p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t) - H(p[0], p[1]) * (1 - t) - H(q[0], q[1]) * t) > .035, l = (p, q) => { const d = Math.hypot(p[0] - q[0], p[1] - q[1]); return d > 9 && (!J.lean || d > 40 || off(p, q, .5) || d > 18 && (off(p, q, .25) || off(p, q, .75))); } /* lean: on level ground the pieces stay large (streets.js) */, m = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], A = l(a, b), B = l(b, c), C = l(c, a);
+        if (J.lean && dep <= 7 && !(A || B || C)) { const g = [(a[0] + b[0] + c[0]) / 3, (a[1] + b[1] + c[1]) / 3]; if (Math.abs(H(g[0], g[1]) - (H(a[0], a[1]) + H(b[0], b[1]) + H(c[0], c[1])) / 3) > .035) { split(a, b, g, dep + 1); split(b, c, g, dep + 1); split(c, a, g, dep + 1); return; } }
+        if (dep > 7 || !(A || B || C)) return put(a, b, c); const ab = A && m(a, b), bc = B && m(b, c), ca = C && m(c, a), d = dep + 1;
         if (A && B && C) { split(a, ab, ca, d); split(ab, b, bc, d); split(ca, bc, c, d); split(ab, bc, ca, d); } else if (A && B) { split(ab, b, bc, d); split(a, ab, bc, d); split(a, bc, c, d); } else if (B && C) { split(bc, c, ca, d); split(b, bc, ca, d); split(b, ca, a, d); } else if (C && A) { split(ca, a, ab, d); split(c, ca, ab, d); split(c, ab, b, d); } else if (A) { split(a, ab, c, d); split(ab, b, c, d); } else if (B) { split(b, bc, a, d); split(bc, c, a, d); } else { split(c, ca, b, d); split(ca, a, b, d); } };
       for (const rings of J.pave) { const a = pts(rings[0]), h = rings.slice(1).map(pts), all = a.concat(...h); for (const t of THREE.ShapeUtils.triangulateShape(a, h)) { let [p, q, r] = t.map(i => [all[i].x, all[i].y]); if ((q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]) > 0) [q, r] = [r, q]; split(p, q, r, 0); } }
       if (G.p.length) mk(G, pm);
@@ -115,7 +117,7 @@ window.BejPlaces = (() => {
           if (!best) return; const nx = best.uz, nz = -best.ux, o = s.out || .22, x = best.px + nx * o, z = best.pz + nz * o, hw = best.w / 2, hh = s.h * best.w / s.w / 2, yc = y0 + s.y, v0 = 1 - (i + 1) / signs.length, v1 = 1 - i / signs.length, A = [x - best.ux * hw, z - best.uz * hw], B = [x + best.ux * hw, z + best.uz * hw]; // seen from outside, the edge runs right to left
           for (const [p, dy, u, v] of [[A, -1, 1, v0], [A, 1, 1, v1], [B, 1, 0, v1], [A, -1, 1, v0], [B, 1, 0, v1], [B, -1, 0, v0]]) { S.p.push(p[0], yc + dy * hh, p[1]); S.n.push(nx, 0, nz); S.uv.push(u, v); } });
         tx.wrapS = tx.wrapT = THREE.ClampToEdgeWrapping; mk(S, new THREE.MeshStandardMaterial({ map: tx, roughness: .6 })); }
-      chunks.push({ x: CX, y: CY, ims }); P['tris_' + k] = Math.round((W.p.length + F.p.length + G.p.length + Q.p.length) / 9); }
+      chunks.push({ x: CX, y: CY, r: J.far, ims }); P['tris_' + k] = Math.round((W.p.length + F.p.length + G.p.length + Q.p.length) / 9); }
     P.ms = Math.round(performance.now() - t0); };
   return P;
 })();
