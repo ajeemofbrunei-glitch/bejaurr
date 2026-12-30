@@ -709,6 +709,7 @@ window.BEJ_FILES = /*files*/
 "assets/trees/shrub_02.webp":"49a6c36f1dc2",
 "assets/trees/small/bamboo-clump.webp":"ec16fd0e0b8d",
 "assets/trees/tree_small_02.webp":"de9c3749e660",
+"ayer.js":"dcbad5247909",
 "beaches.js":"9317a98b77f5",
 "bebuloh.js":"a6c60630e221",
 "border-game.js":"c44a28123adc",
@@ -717,6 +718,7 @@ window.BEJ_FILES = /*files*/
 "camps.js":"3c01eedee42c",
 "civic-game.js":"958e653c9711",
 "cockpit.js":"e1c58188c4f6",
+"data-ayer.js":"8032619e93eb",
 "data-beach-topology.js":"53384e803ba7",
 "data-beaches.js":"09a332a3d0ed",
 "data-bebuloh.js":"30e9c86961cf",
@@ -800,7 +802,7 @@ window.BEJ_FILES = /*files*/
 "places-bandar.js":"48ea69178ca2",
 "places-coast.js":"206a6c284170",
 "places-depot.js":"19b639c1ad96",
-"places-game.js":"7e9e3dc0c51d",
+"places-game.js":"cca2d9806a36",
 "places-icons.js":"8f2ce75e3527",
 "places-istana.js":"f76dbcae7813",
 "places-labu.js":"5d24777198f7",
@@ -818,18 +820,24 @@ window.BEJ_FILES = /*files*/
 "places/bukit.js":"022c0692f14d",
 "places/empire.js":"09aa176ad4ec",
 "places/gadong.js":"c582170fc270",
+"places/gadongw.js":"8007ac528606",
 "places/jerudong-coast.js":"6c68e41d5b0c",
 "places/jerudong-park.js":"7c93fa216413",
 "places/jerudong.js":"42ff99e37679",
 "places/jpmc.js":"0a3ee8973eb6",
 "places/kb.js":"4f5000975693",
+"places/kiulap.js":"d76a3173e551",
+"places/kumbang.js":"99ef8c7d8aa2",
 "places/lambak.js":"bffb83c8bcd4",
 "places/lamunin.js":"8ab84de21546",
 "places/limau.js":"34d1e6b61ad1",
+"places/matamata.js":"232963902b81",
+"places/menglait.js":"22a26985cc4c",
 "places/muara.js":"61ce02261acc",
 "places/mulaut.js":"f18f7b462163",
 "places/pekan.js":"0cf17c451cc8",
 "places/polo.js":"b526cc22c750",
+"places/regent.js":"24497e34236e",
 "places/sengkurong.js":"d5ffc8592691",
 "places/seria.js":"3339138141a4",
 "places/tilong.js":"b736fed84291",
@@ -857,6 +865,7 @@ window.BEJ_FILES = /*files*/
 "signs-game.js":"6ed17f50317a",
 "smooth.js":"d28be3760010",
 "stations-game.js":"12b2a9f4548e",
+"streets.js":"625c1ce50a86",
 "styles.js":"530ec97ce373",
 "tamu.js":"47e10fb01a79",
 "teleport-game.js":"b99e96e3e767",
@@ -1081,7 +1090,12 @@ if (R3 && MIRI_SHOWN) try { await loadJs('limit-game.js'); } catch (e) { console
 if (!R3) CAMPS = null; // the fences and gates are made for the new roads
 // ---------- real buildings round the seven McDonald's (places-game.js, places/<store>.js): one switch for each store, turned on only after the owner's yes (Bandar's town centre and the seven towns and villages: 27 December 2026) ----------
 // ?places=gadong or ?places=all tries them on this phone only, ?places=off shows the plain map boxes. Needs the area's download, like the other buildings there.
-const PLACES_ON = { kb: true, seria: true, jerudong: true, gadong: true, airport: true, lambak: true, tilong: true, bandar: true, tutong: true, bangar: true, muara: true, sengkurong: true, mulaut: true, limau: true, lamunin: true, pekan: true, bandtree: questOK && !!R3 }, PLACES_PACK = { bandtree: 'jerudong', kb: 'kb', seria: 'seria', jerudong: 'jerudong', gadong: 'bandar', airport: 'bandar', lambak: 'bandar', tilong: 'bandar', bandar: 'bandar', tutong: 'tutong', bangar: 'temburong', muara: 'bandar', sengkurong: 'jerudong', mulaut: 'jerudong', limau: 'jerudong', lamunin: 'tutong', pekan: 'bandar' };
+// ---------- the streets of Gadong and Kiulap (streets.js): kerbs, cut grass, cars in the bays, and the real shops there (places/kiulap.js and three more) ----------
+// ?streets=off shows them as they were, for comparing; to take it out for everyone: STREETS_ON = false. No road, route or traffic is changed. tools/streets/README.md says what is known and what is a guess
+const STREETS_ON = true;
+let STREETS = null; // the streets, or null: then every line about them is passed over
+{ const ask = new URLSearchParams(location.search).get('streets'); if (ask !== 'off' && (STREETS_ON || ask === 'on') && R3 && PK.ok('bandar')) try { await loadJs('streets.js'); STREETS = window.BejStreets.start(); } catch (e) { STREETS = null; console.warn('the streets stay as they were:', e.message); } }
+const PLACES_ON = { kiulap: !!STREETS, menglait: !!STREETS, regent: !!STREETS, matamata: !!STREETS, gadongw: !!STREETS, kumbang: !!STREETS, kb: true, seria: true, jerudong: true, gadong: true, airport: true, lambak: true, tilong: true, bandar: true, tutong: true, bangar: true, muara: true, sengkurong: true, mulaut: true, limau: true, lamunin: true, pekan: true, bandtree: questOK && !!R3 }, PLACES_PACK = { kiulap: 'bandar', menglait: 'bandar', regent: 'bandar', matamata: 'bandar', gadongw: 'bandar', kumbang: 'bandar', bandtree: 'jerudong', kb: 'kb', seria: 'seria', jerudong: 'jerudong', gadong: 'bandar', airport: 'bandar', lambak: 'bandar', tilong: 'bandar', bandar: 'bandar', tutong: 'tutong', bangar: 'temburong', muara: 'bandar', sengkurong: 'jerudong', mulaut: 'jerudong', limau: 'jerudong', lamunin: 'tutong', pekan: 'bandar' };
 let NEARB = null; // the new buildings, or null: then every line about them is passed over
 { const ask = (new URLSearchParams(location.search).get('places') || '').split(','), on = Object.keys(PLACES_ON).filter(k => !ask.includes('off') && (PLACES_ON[k] || ask.includes(k) || ask.includes('all')) && PK.ok(PLACES_PACK[k]));
   if (on.length) { const js = loadJs;
@@ -1118,6 +1132,11 @@ let VILL = null; // the village, or null: then every line about it is passed ove
 const RIVER_ON = true;
 let RIVER = null; // the riverside, or null: then every line about it is passed over
 if (RIVER_ON && R3 && NEARB && NEARB.town && PK.ok('bandar') && new URLSearchParams(location.search).get('river') !== 'off') try { await loadJs('places-river.js'); RIVER = window.BejRiver; RIVER.own((window.BEJ_PLACES || {}).bandar); } catch (e) { RIVER = null; console.warn('the riverside stays as it was:', e.message); }
+// ---------- Kampong Ayer, the water village: walkways, jetties, planks to the houses and boats (ayer.js) ----------
+// ?ayer=off shows the village as it was, for comparing; to take it out for everyone: AYER_ON = false. No road is changed. tools/ayer/README.md says what is known and what is a guess
+const AYER_ON = true;
+let AYER = null; // the water village's walkways, or null: then every line about it is passed over
+if (AYER_ON && R3 && NEARB && PK.ok('bandar') && new URLSearchParams(location.search).get('ayer') !== 'off') try { await loadJs('data-ayer.js'); await loadJs('ayer.js'); AYER = window.BejAyer; AYER.own((window.BEJ_PLACES || {}).bandar); } catch (e) { AYER = null; console.warn('Kampong Ayer stays as it was:', e.message); }
 // ---------- Bandtree's warehouse (places-depot.js), with the truck deliveries only ----------
 let DEPOT = null; if (questOK && NEARB && NEARB.names.includes('bandtree')) try { await loadJs('places-depot.js'); DEPOT = window.BejDepot; } catch (e) { DEPOT = null; console.warn('places: Bandtree stays plain:', e.message); }
 // ---------- Istana Nurul Iman from outside, and Taman Persiaran Damuan beside it (places-istana.js) ----------
@@ -1375,7 +1394,7 @@ if (MINI && NEARB) MINI.before(NEARB.names); // the town's own building file dra
 if (CIVIC) CIVIC.start(window.BEJ_CIVIC.filter(s => VILL || !s.key.endsWith('bebuloh')), (x, y) => PK.ok(areaOf(x, y)), segs).before(NEARB.names); // the schools, health centres, mosques and balai ibadat
 if (TAMU) { if (R3 && NEARB && NEARB.town && (window.BEJ_PLACES || {}).bandar) TAMU.prep(window.BEJ_PLACES.bandar); else TAMU = null; } // the market's plain block makes room, before the buildings are placed
 (() => { if (NEARB) NEARB.swap({ boxes, bgrid, segs, segDist, names: NEARB.names }); })(); // the real outlines take the place of the plain boxes round each store; the stores and the landmarks above keep theirs
-(() => { if (STATIONS) STATIONS.swap({ boxes, bgrid, places: NEARB }); if (CIVIC) CIVIC.swap({ boxes, bgrid, places: NEARB }); if (VILL) VILL.start().join({ boxes, bgrid }); if (TAMU) TAMU.join({ boxes, bgrid, segs, segDist }); })();
+(() => { if (STATIONS) STATIONS.swap({ boxes, bgrid, places: NEARB }); if (CIVIC) CIVIC.swap({ boxes, bgrid, places: NEARB }); if (VILL) VILL.start().join({ boxes, bgrid }); if (TAMU) TAMU.join({ boxes, bgrid, segs, segDist }); if (STREETS && NEARB) STREETS.join({ boxes, bgrid, site: (x, y) => onSite(x, y, 6) }); })();
 const nearBuilding = (x, y, pad) => { for (const b of bgrid.near(x, y)) if (inBox(b, x, y, pad)) return true; return false; };
 // the lakes and rivers' shapes sorted into 1 km squares, so that a test looks only at those near by
 const waterAt = new Map(); for (const P of waterPolys) for (let i = Math.floor(P.bb[0] / 1000); i <= Math.floor(P.bb[2] / 1000); i++) for (let j = Math.floor(P.bb[1] / 1000); j <= Math.floor(P.bb[3] / 1000); j++) { const k = i * 100003 + j, a = waterAt.get(k); a ? a.push(P) : waterAt.set(k, [P]); }
@@ -1791,10 +1810,10 @@ const lateRoads = (x, y, ms) => { const t0 = performance.now(); let c = LATE.now
 const NOSKIP = new Set();
 // what was made while driving and now lies far behind is let go; it is made again if the car comes back
 const lateDrop = (x, y) => { const gone = LATE.cells.filter(c => c.done && c.made && LATE.far(c, x, y) > 16000); if (!gone.length) return; let k = 0; for (const q of worldChunks) if (q.late && gone.includes(q.late)) { if (q.m.parent) q.m.parent.remove(q.m); if (q.m.geometry !== NOGEO) q.m.geometry.dispose(); } else worldChunks[k++] = q; worldChunks.length = k; for (const c of gone) c.done = c.made = false; };
-const townAt = (x, y) => { let n = 0; for (const b of bgrid.near(x, y, 1)) if (b.nb !== 'house' && Math.abs(b.x - x) < 70 && Math.abs(b.y - y) < 70 && Math.hypot(b.x - x, b.y - y) < 70 && ++n >= 3) return true; return false; };
+const townAt = (x, y) => { let n = 0; for (const b of bgrid.near(x, y, 1)) if (b.nb !== 'house' && !b.car && Math.abs(b.x - x) < 70 && Math.abs(b.y - y) < 70 && Math.hypot(b.x - x, b.y - y) < 70 && ++n >= 3) return true; return false; };
 await (async () => { const P = [], I = [], kerbMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .9 }); if (SMOOTH && MOBILE) kerbMat.userData.reach = 1700;
   kerbMat.onBeforeCompile = sh => { sh.vertexShader = 'varying vec3 vKW;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vKW = (modelMatrix * vec4(transformed, 1.)).xyz;'); sh.fragmentShader = 'varying vec3 vKW;\n' + sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n  float kc = mod(floor(vKW.x * .9) + floor(vKW.z * .9), 2.);\n  diffuseColor.rgb *= mix(vec3(.82, .82, .8), vec3(.05, .055, .06), kc);'); };
-  await inParts([[P, I, kerbMat]], w => { if (!isTrunk(w) && w.t !== 'R') { const pts = densify(w.p, 6); let run = []; const flush = () => { if (run.length > 1) edges(run, w.rw || RW[w.t], -.3, .45, (x, z) => H(x, z) + RY[w.t] - .02 + (w.lift ? liftOf(w, x, z) : 0), P, I); run = []; }; for (let i = 0; i < pts.length; i++) { if (townAt(pts[i][0], pts[i][1]) && !(w.r3 && R3.raised(w, pts[i][0], pts[i][1]))) run.push(pts[i]); else { if (run.length) run.push(pts[i]); flush(); } } flush(); } }); })();
+  await inParts([[P, I, kerbMat]], w => { if (STREETS) STREETS.kerbs(w, { densify, edges, segs, segDist, H, RY: RY[w.t], rw: w.rw || RW[w.t], isTrunk: isTrunk(w), townAt, raised: (x, y) => !!w.r3 && R3.raised(w, x, y), lift: (x, y) => w.lift ? liftOf(w, x, y) : 0, paved: (x, y) => !!NEARB && NEARB.paved(x, y) || onSite(x, y, 0) }, P, I); if (!isTrunk(w) && w.t !== 'R') { const pts = densify(w.p, 6); let run = []; const flush = () => { if (run.length > 1) edges(run, w.rw || RW[w.t], -.3, .45, (x, z) => H(x, z) + RY[w.t] - .02 + (w.lift ? liftOf(w, x, z) : 0), P, I); run = []; }; for (let i = 0; i < pts.length; i++) { if (townAt(pts[i][0], pts[i][1]) && !(w.r3 && R3.raised(w, pts[i][0], pts[i][1]))) run.push(pts[i]); else { if (run.length) run.push(pts[i]); flush(); } } flush(); } }); })();
 // concrete power poles with overhead wires along town streets in Kuala Belait and Tutong (street photos show them there, not in Seria)
 (() => { const poles = [], wire = [];
   for (const w of roads) { if (isTrunk(w) || w.t === 'P') continue; const mx = w.p[w.p.length >> 1][0]; if (!(mx < -6000 || (mx > 20000 && mx < 42000))) continue;
@@ -1815,7 +1834,7 @@ await (async () => { const P = [], I = [], brickT = new THREE.CanvasTexture(cnv(
 // a strip of bare earth and gravel along the edge of roads outside town, where the grass is worn away
 await step(29);
 await (async () => { const P = [], I = [], earthMat = new THREE.MeshStandardMaterial({ color: L(0x8f7a5c), roughness: 1, map: noiseTex(6, 3) });
-  await inParts([[P, I, earthMat, 3]], w => { if (w.t !== 'R' && !w.ring) for (const sd of [1, -1]) { const pts = densify(w.p, 6), m = (w.rw || RW[w.t]) / 2 + .6; let run = []; const flush = () => { if (run.length > 1) edges(run, w.rw || RW[w.t], -.3, 1.2, (x, z) => H(x, z) + RY[w.t] - .045 + (w.lift ? liftOf(w, x, z) : 0), P, I, [sd]); run = []; }; for (let i = 0; i < pts.length; i++) { const q = pts[i], a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; if (townAt(q[0], q[1]) || cutNear(w, q[0], q[1]) || onOtherRoad(q[0], q[1], w, 2.5) || (w.r3 && onRoadAny(q[0] - (b[1] - a[1]) / l * m * sd, q[1] + (b[0] - a[0]) / l * m * sd, w, .4)) || (w.lift && liftOf(w, q[0], q[1]) > .3)) flush(); else run.push(q); } flush(); } }); })(); // none on a raised deck: there the deck ends at its wall
+  await inParts([[P, I, earthMat, 3]], w => { if (w.t !== 'R' && !w.ring) for (const sd of [1, -1]) { const pts = densify(w.p, 6), m = (w.rw || RW[w.t]) / 2 + .6; let run = []; const flush = () => { if (run.length > 1) edges(run, w.rw || RW[w.t], -.3, 1.2, (x, z) => H(x, z) + RY[w.t] - .045 + (w.lift ? liftOf(w, x, z) : 0), P, I, [sd]); run = []; }; for (let i = 0; i < pts.length; i++) { const q = pts[i], a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; if (townAt(q[0], q[1]) || (STREETS && STREETS.in(q[0], q[1])) || cutNear(w, q[0], q[1]) || onOtherRoad(q[0], q[1], w, 2.5) || (w.r3 && onRoadAny(q[0] - (b[1] - a[1]) / l * m * sd, q[1] + (b[0] - a[0]) / l * m * sd, w, .4)) || (w.lift && liftOf(w, q[0], q[1]) > .3)) flush(); else run.push(q); } flush(); } }); })(); // none on a raised deck: there the deck ends at its wall
 await step(34);
 roadMat.polygonOffset = true; roadMat.polygonOffsetFactor = -1; roadMat.polygonOffsetUnits = -2;
 const roadMatHW = new THREE.MeshStandardMaterial({ polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2, map: asphaltTex, color: new THREE.Color(1.32, 1.3, 1.26), roughness: .9, metalness: 0, envMapIntensity: .7 }); roadMatHW.onBeforeCompile = roadMat.onBeforeCompile;
@@ -2111,7 +2130,7 @@ const domes = [], pillars = [], fences = [], stilts = [], arcades = [], stPorch 
       b.h = h; kinds[i] = kd === 'm' && !house ? 3 : house ? 1 : kd === 'i' ? 2 : 0;
       q.setFromEuler(e.set(0, -b.a, 0));
       const WL = TERR ? .5 : .08, hb = stilt ? WL + 2.3 : Math.min(H(b.x - b.hw, b.y - b.hd), H(b.x + b.hw, b.y + b.hd), H(b.x, b.y)), top = stilt ? hb + h : H(b.x, b.y) + h;
-      if (stilt) { for (const [sx, sz] of [[-.42, -.42], [.42, -.42], [.42, .42], [-.42, .42], [0, -.42], [0, .42]]) { const lx = sx * b.w, lz = sz * b.d; pillars.push([b.x + lx * b.c - lz * b.s, b.y + lx * b.s + lz * b.c, WL - 1.5, hb]); } stilts.push([b.x, b.y, hb, b]); }
+      if (stilt && !(AYER && AYER.isJetty(b))) { for (const [sx, sz] of [[-.42, -.42], [.42, -.42], [.42, .42], [-.42, .42], [0, -.42], [0, .42]]) { const lx = sx * b.w, lz = sz * b.d; pillars.push([b.x + lx * b.c - lz * b.s, b.y + lx * b.s + lz * b.c, WL - 1.5, hb]); } stilts.push([b.x, b.y, hb, b]); }
       const seriaHouse = house && b.x > -7500 && b.x < 9500 && b.y > -3500 && b.y < 3500; // the oil company houses of Seria and Panaga: white walls, dark brown or charcoal roofs (street photos)
       const kbHouse = house && b.x < -6000; // Kuala Belait: cream or white walls, red and maroon roofs (street photos)
       const wc = ST ? STYLE_WALL[ST][Math.floor(rnd() * STYLE_WALL[ST].length)] : kd === 'm' && !house ? [0xf2ead2, 0xf4efe2, 0xeee4c8][Math.floor(rnd() * 3)] : stilt ? [0x8cc3dc, 0xa6d4ab, 0xf1c9d2, 0xf3efe4, 0xead9a2, 0x6fa7c9][Math.floor(rnd() * 6)] : kbHouse ? [0xf3e9cf, 0xf6f0dc, 0xefe2c0, 0xf8f5ec][Math.floor(rnd() * 4)] : seriaHouse ? [0xf4f2ec, 0xf0ede4, 0xf7f6f2, 0xece7da][Math.floor(rnd() * 4)] : house ? HOUSE_WALL[Math.floor(rnd() * HOUSE_WALL.length)] : kd === 'i' ? [0xc9ced3, 0xb9c4cc, 0xd8d4c8][Math.floor(rnd() * 3)] : kd === 'm' ? 0xf7f5ef : WALL[Math.floor(rnd() * WALL.length)];
@@ -2121,9 +2140,10 @@ const domes = [], pillars = [], fences = [], stilts = [], arcades = [], stPorch 
         if (kd === 'm') domes.push([b.x, b.y, top + .45, Math.min(b.w, b.d) * .34]); }
       else { // the hipped roof runs along the longer side, with eaves; houses get a steeper roof
         const lw = b.w >= b.d, rq = lw ? q : new THREE.Quaternion().setFromEuler(new THREE.Euler(0, -b.a - Math.PI / 2, 0)), L1 = (lw ? b.w : b.d) + (house ? 1.8 : .9), L2 = (lw ? b.d : b.w) + (house ? 1.8 : .9);
-        m.compose(V(b.x, top - .05, b.y), rq, V(L1, Math.min(b.w, b.d) * (house ? .42 : .24), L2)); if (ST && ST < 4) { gables.setMatrixAt(i, m); roofs.setMatrixAt(i, zero); } else { roofs.setMatrixAt(i, m); gables.setMatrixAt(i, zero); } flats.setMatrixAt(i, zero); const rc = RS && RS.c != null ? L(RS.c) : L(stilt ? [0x8d9297, 0xa5382e, 0x707f8e, 0x9a9fa3][Math.floor(rnd() * 4)] : kbHouse ? [0xa02a22, 0x8c1f1f, 0xb3362a, 0x7a2426][Math.floor(rnd() * 4)] : seriaHouse ? [0x3b2e28, 0x2e2f33, 0x4a3a30, 0x3a3f45][Math.floor(rnd() * 4)] : house ? HOUSE_ROOF[Math.floor(rnd() * HOUSE_ROOF.length)] : ROOF[Math.floor(rnd() * ROOF.length)]); roofs.setColorAt(i, rc); flats.setColorAt(i, rc); gables.setColorAt(i, rc); }
+        m.compose(V(b.x, top - .05, b.y), rq, V(L1, stilt && AYER ? Math.min(3.4, Math.min(b.w, b.d) * .22) : Math.min(b.w, b.d) * (house ? .42 : .24), L2)); if (ST && ST < 4) { gables.setMatrixAt(i, m); roofs.setMatrixAt(i, zero); } else { roofs.setMatrixAt(i, m); gables.setMatrixAt(i, zero); } flats.setMatrixAt(i, zero); const rc = RS && RS.c != null ? L(RS.c) : L(stilt ? [0x8d9297, 0xa5382e, 0x707f8e, 0x9a9fa3][Math.floor(rnd() * 4)] : kbHouse ? [0xa02a22, 0x8c1f1f, 0xb3362a, 0x7a2426][Math.floor(rnd() * 4)] : seriaHouse ? [0x3b2e28, 0x2e2f33, 0x4a3a30, 0x3a3f45][Math.floor(rnd() * 4)] : house ? HOUSE_ROOF[Math.floor(rnd() * HOUSE_ROOF.length)] : ROOF[Math.floor(rnd() * ROOF.length)]); roofs.setColorAt(i, rc); flats.setColorAt(i, rc); gables.setColorAt(i, rc); }
       if (porch) { const pq = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, -porch.a, 0)); m.compose(V(porch.x, H(porch.x, porch.y), porch.y), pq, V(3.2, 1, porch.w)); porches.setMatrixAt(i, m); porches.setColorAt(i, L(0xe9e6df)); }
       else { porches.setMatrixAt(i, zero); porches.setColorAt(i, L(0xffffff)); }
+      if (AYER && AYER.isJetty(b)) for (const im of [walls, roofs, gables, flats, porches]) im.setMatrixAt(i, zero); // a jetty of Kampong Ayer is drawn by ayer.js
     });
     const ims = [walls, roofs, gables, flats, porches];
     for (const im of ims) { im.frustumCulled = false; im.castShadow = true; im.receiveShadow = true; im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; scene.add(im); }
@@ -2144,8 +2164,8 @@ const domes = [], pillars = [], fences = [], stilts = [], arcades = [], stPorch 
     const cg = new THREE.BoxGeometry(.45, 3.4, .45); cg.translate(0, 1.7, 0); const ci = new THREE.InstancedMesh(cg, new THREE.MeshStandardMaterial({ color: L(0xf1ede2), roughness: .7 }), cols.length);
     cols.forEach(([x, y], i) => { m.makeTranslation(x, H(x, y) - .05, y); ci.setMatrixAt(i, m); }); for (const o of [si, ci]) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; scene.add(o); } window.BEJ_ARC = [arcades.length, cols.length, arcades.map(a => [Math.round(a[0]), Math.round(a[1]), +a[2].toFixed(2), +a[3].toFixed(2)])]; }
   // Kampong Ayer's plank walkways: each stilt house joined to its nearest neighbours
-  if (stilts.length) { const sg3 = new Grid(40), walks = [], done = new Set(); stilts.forEach((st, i) => { st.i = i; sg3.add(st, st[0], st[1], st[0], st[1]); });
-    for (const st of stilts) { const nb = [...sg3.near(st[0], st[1], 1)].filter(o => o !== st).map(o => [Math.hypot(o[0] - st[0], o[1] - st[1]), o]).filter(([d]) => d < 32).sort((a, b) => a[0] - b[0]).slice(0, 2);
+  if (stilts.length) { const sg3 = new Grid(40), walks = [], done = new Set(); stilts.forEach((st, i) => { st.i = i; if (AYER && AYER.has(st[0], st[1])) return; /* these get the real ones (ayer.js) */ sg3.add(st, st[0], st[1], st[0], st[1]); });
+    for (const st of stilts) { if (AYER && AYER.has(st[0], st[1])) continue; const nb = [...sg3.near(st[0], st[1], 1)].filter(o => o !== st).map(o => [Math.hypot(o[0] - st[0], o[1] - st[1]), o]).filter(([d]) => d < 32).sort((a, b) => a[0] - b[0]).slice(0, 2);
       for (const [d, o] of nb) { const key = Math.min(st.i, o.i) + ',' + Math.max(st.i, o.i); if (done.has(key)) continue; done.add(key); walks.push([(st[0] + o[0]) / 2, (st[1] + o[1]) / 2, Math.min(st[2], o[2]) - .15, Math.atan2(o[1] - st[1], o[0] - st[0]), d]); } }
     if (walks.length) { const g = new THREE.BoxGeometry(1, .14, 1.5), im = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ color: L(0x8a6a48), roughness: .9 }), walks.length), wq = new THREE.Quaternion();
       walks.forEach(([x, y, h, a, d], i) => { wq.setFromEuler(new THREE.Euler(0, -a, 0)); m.compose(V(x, h, y), wq, V(d, 1, 1)); im.setMatrixAt(i, m); }); im.frustumCulled = false; im.receiveShadow = true; scene.add(im); }
@@ -2164,6 +2184,7 @@ await step(56);
 (() => { if (TAMU && TERR) try { TAMU.draw({ THREE, scene, H, L, texOf, cnv, chunks: bldChunks, segs, segDist, terrTiles, R3, small: MOBILE || LITE }); } catch (e) { console.warn('places: Tamu Kianggeh not drawn:', e.message); } })();
 (() => { if (NEARB && NEARB.towns) try { NEARB.towns.draw({ THREE, scene, H, L, texOf, cnv, chunks: bldChunks, onWater, segs, segDist }); } catch (e) { console.warn('places: town mosques not drawn:', e.message); } })(); // the mosques and running tracks of the other towns
 if (RIVER) try { RIVER.draw({ THREE, scene, H, L, texOf, cnv, chunks: bldChunks, onWater, segs, segDist, roads, liftOf, small: MOBILE || LITE }); } catch (e) { console.warn('the riverside is not drawn:', e.message); }
+if (AYER) try { AYER.draw({ THREE, scene, H, L, chunks: bldChunks, onWater, houses: boxes.filter(b => AYER.has(b.x, b.y) && onWater(b.x, b.y)), near: (x, y) => [...bgrid.near(x, y)], onRoad: (x, y) => { const r = nearest(segs, x, y, 1); return !!(r && r.d < r.s.w / 2 + 2.5); }, small: MOBILE || LITE }); } catch (e) { console.warn('Kampong Ayer\'s walkways are not drawn:', e.message); }
 await step(58, 'Planting the trees…');
 // ---------- trees ----------
 const plantMats = [];
@@ -2172,6 +2193,7 @@ const EYE = { value: new THREE.Vector3() };
 const PLANTS = await fetch('assets/trees/manifest.json').then(r => r.ok ? r.json() : null).catch(() => null);
 // a plant picture strip (rendered from a 3D model at 8 angles) shown on a card that turns to face the camera
 function impostor(id, list, own) {
+  if (STREETS && !own) list = STREETS.plants(id, list, (x, y) => !!forest.bits && forestAt(x, y)); // no wild plants at a town's roadside
   const info = own || PLANTS && PLANTS.plants[id]; if (!info || !list.length && !own) return null;
   const tex = own ? own.tex : new THREE.TextureLoader().load('assets/trees/' + (MOBILE && info.small || info.file)); tex.encoding = THREE.sRGBEncoding; tex.anisotropy = ANISO;
   const hook = sh => {
@@ -2351,7 +2373,7 @@ grass.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(grassM
 const SANDG = new Grid(200); for (const a of GAREA) if (a.k === 's') SANDG.add(a, a.bb[0], a.bb[1], a.bb[2], a.bb[3]);
 const onSand = (x, y) => { for (const a of SANDG.near(x, y, 0)) if (x > a.bb[0] && x < a.bb[2] && y > a.bb[1] && y < a.bb[3] && inPoly(x, y, a.p)) return true; return false; };
 const grassTile = (i, j, some = GPER) => { const k = i * 100003 + j; let t = grassTiles.get(k); if (t) return t; const G = grassNow && grassNow.k === k ? grassNow : { k, n: 0, seed: k, out: [], col: [] }, { out, col } = G, m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(); let s0 = seed; seed = G.seed; const end = Math.min(GPER, G.n + some);
-  for (let n = G.n; n < end; n++) { const x = (i + rnd()) * GT, y = (j + rnd()) * GT; if (!clearSpot(x, y, .6, .6) || (ISTA && ISTA.lawn(x, y)) || (ICON && ICON.lawn(x, y)) || (MINI && MINI.lawn(x, y)) || onSand(x, y) || (R3 && R3.pv && R3.paved(x, y)) || inMcdLot(x, y)) continue; const rd = nearest(segs, x, y), off = rd ? rd.d - rd.s.w / 2 : 99, wild = off > 2.5 && vnoise(x / 16 + 3, y / 16) > .5 && !(SGNL && SGNL.seen(x, y, 'g')), mown = !!BEACH && BEACH.mown(x, y), dry = vnoise(x / 34, y / 34 + 7);
+  for (let n = G.n; n < end; n++) { const x = (i + rnd()) * GT, y = (j + rnd()) * GT; if (!clearSpot(x, y, .6, .6) || (ISTA && ISTA.lawn(x, y)) || (ICON && ICON.lawn(x, y)) || (MINI && MINI.lawn(x, y)) || onSand(x, y) || (R3 && R3.pv && R3.paved(x, y)) || inMcdLot(x, y)) continue; const lawn = !!STREETS && STREETS.in(x, y); if (lawn && n % 2) continue; const rd = nearest(segs, x, y), off = rd ? rd.d - rd.s.w / 2 : 99, wild = off > 2.5 && vnoise(x / 16 + 3, y / 16) > .5 && !lawn && !(SGNL && SGNL.seen(x, y, 'g')), mown = lawn || !!BEACH && BEACH.mown(x, y), dry = vnoise(x / 34, y / 34 + 7);
     const sc = (.7 + rnd() * .9) * (mown ? .8 : 1), tall = (wild ? 2.6 + rnd() * 2.6 : .8 + rnd() * .6) * (mown ? wild ? .12 : .4 : 1); q.setFromEuler(e.set((rnd() - .5) * (wild ? .3 : .1), rnd() * 6.28, (rnd() - .5) * (wild ? .3 : .1))); m.compose(new THREE.Vector3(x, H(x, y), y), q, new THREE.Vector3(sc * (wild ? 1.4 : 1), sc * tall, sc * (wild ? 1.4 : 1))); out.push(...m.elements);
     const d = clamp((dry - .5) * 3, 0, 1) * (wild ? 1 : .7), g = .9 + rnd() * .2; col.push(g * (1 + .45 * d), g * (1 + .12 * d), g * (1 - .45 * d)); }
   G.seed = seed; seed = s0; if ((G.n = end) < GPER) { grassNow = G; return null; } grassNow = null; t = { m: new Float32Array(out), c: new Float32Array(col) }; grassTiles.set(k, t); if (grassTiles.size > 600) grassTiles.delete(grassTiles.keys().next().value); return t; };
@@ -2408,6 +2430,7 @@ if (CIVIC) CIVIC.draw({ THREE, scene, H, L, texOf, cnv });
 (() => { if (BEACH) try { BEACH.draw({ THREE, scene, H, L, chunks: bldChunks, lamp: lampHeadMat, sandTex }); } catch (e) { console.warn('beaches not drawn:', e.message); } })();
 (() => { if (VILL) try { VILL.draw({ THREE, scene, H, L, texOf, cnv, chunks: bldChunks, sandTex, wind: windU, small: MOBILE || LITE }); } catch (e) { VILL.rice = null; console.warn('Bebuloh not drawn:', e.message); } })();
 if (DEPOT) try { DEPOT.draw({ THREE, scene, H, L, texOf, cnv, chunks: bldChunks }); } catch (e) { console.warn('places: Bandtree is not drawn:', e.message); }
+if (STREETS) try { STREETS.draw({ THREE, scene, H, L, small: MOBILE || LITE }); } catch (e) { console.warn('the parked cars are not drawn:', e.message); }
 if (LABU) try { LABU.draw({ THREE, scene, H, L, texOf, cnv, chunks: bldChunks }); } catch (e) { console.warn('the Labu monument is not drawn:', e.message); }
 if (STAD) try { STAD.draw({ THREE, scene, H, L, texOf, cnv, chunks: bldChunks, small: MOBILE }); } catch (e) { console.warn('the stadium is not drawn:', e.message); }
 if (MINI) try { MINI.draw({ THREE, scene, H, L, texOf, cnv }); } catch (e) { MINI = null; console.warn('the ministries are not drawn:', e.message); } // each one is made when the car comes near, by MINI.follow
@@ -2524,7 +2547,7 @@ const LANDMARK = { water: null, arch: null, base: null };
 }
 
 // ---------- marker posts on rural verges (white with a red reflector) ----------
-(() => { const spots = []; for (const w of roads) if (w.t !== 'R') { const pts = w.p; let acc = 0; for (let i = 1; i < pts.length; i++) { const [ax, ay] = pts[i - 1], [bx, by] = pts[i], len = Math.hypot(bx - ax, by - ay); if (len < .1) continue; const ux = (bx - ax) / len, uy = (by - ay) / len; for (let s = 50 - acc; s < len; s += 50) for (const side of isTrunk(w) ? [-1] : [-1, 1]) { const off = (w.rw || RW[w.t]) / 2 + .9, x = ax + ux * s - uy * off * side, y = ay + uy * s + ux * off * side; if (!(w.r3 && R3.raised(w, ax + ux * s, ay + uy * s)) && !townAt(x, y) && clearSpot(x, y, .6, 1)) spots.push([x, y, Math.atan2(uy, ux)]); } acc = (acc + len) % 50; } }
+(() => { const spots = []; for (const w of roads) if (w.t !== 'R') { const pts = w.p; let acc = 0; for (let i = 1; i < pts.length; i++) { const [ax, ay] = pts[i - 1], [bx, by] = pts[i], len = Math.hypot(bx - ax, by - ay); if (len < .1) continue; const ux = (bx - ax) / len, uy = (by - ay) / len; for (let s = 50 - acc; s < len; s += 50) for (const side of isTrunk(w) ? [-1] : [-1, 1]) { const off = (w.rw || RW[w.t]) / 2 + .9, x = ax + ux * s - uy * off * side, y = ay + uy * s + ux * off * side; if (!(w.r3 && R3.raised(w, ax + ux * s, ay + uy * s)) && !townAt(x, y) && !(STREETS && STREETS.in(x, y)) && clearSpot(x, y, .6, 1)) spots.push([x, y, Math.atan2(uy, ux)]); } acc = (acc + len) % 50; } }
   const g = mergeGeos([[new THREE.BoxGeometry(.12, 1, .12), M4(0, .5, 0), L(0xf2f2ee)], [new THREE.BoxGeometry(.13, .16, .13), M4(0, .82, 0), L(0xd0202a)]]);
   const im = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .6 }), spots.length), m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), one = new THREE.Vector3(1, 1, 1);
   spots.forEach(([x, y, a], i) => { q.setFromEuler(e.set(0, -a, 0)); m.compose(new THREE.Vector3(x, H(x, y), y), q, one); im.setMatrixAt(i, m); }); im.frustumCulled = false; scene.add(im); })();
@@ -3754,6 +3777,13 @@ const BOARD = {}; // where the red name board stands, for the stores that have a
 let route = null, routeDirty = true; document.body.classList.add('ingarage');
 // what's new: newest first; a dot shows on the front page until the latest one has been read
 const NEWS = [
+  { v: '2026-12-30r', date: '30 Dec 2026', title: 'Kampong Ayer comes to life', items: [
+    'The water village has its walkways on posts, 17 jetties with their pointed roofs and green signs, and boats: tied up, and a few on the move.',
+    'See it from the Bandar waterfront and from the RIPAS bridge. The lamps along the walkways are lit at night.',
+    'Walkways and jetties follow the free maps. The planks to each house and the places of the boats are estimates.'] },
+  { v: '2026-12-30q', date: '30 Dec 2026', title: 'Gadong and Kiulap streets', items: [
+    'More than 500 more real buildings stand in Gadong, Kiulap and Menglait, with paved fronts and cars in the parking bays.',
+    'The roadsides there have kerbs and cut grass, in place of tall grass and wild plants.'] },
   { v: '2026-12-30p', date: '30 Dec 2026', title: 'Smoother driving', items: [
     'The picture moves more smoothly, most of all in Bandar and on weaker phones. The places look the same.',
     'If High graphics stays too heavy for a phone, the game changes to Fast by itself. Settings, Graphics changes it back.'] },
@@ -5166,7 +5196,7 @@ function applyAtmos() {
   fog.near = w > 1 ? 60 : w ? 200 : 380; fog.far = w > 1 ? 900 : w ? 1800 : 2600;
   const night = t === 2;
   stars.visible = night && !grey; sunSprite.visible = !night && w === 0; clouds.visible = w < 2; cloudMat.emissive.copy(L(night ? 0x0a0e16 : t === 1 ? 0x9a6a5a : grey ? 0x6a7480 : 0x7f8a94));
-  scene.userData.lampGlow.visible = night || (t === 1 && w > 0); lampHeadMat.color.copy(L(night ? 0xffd9a0 : 0x9a9a92)); SIGNS.mats.forEach(m => { m.emissiveIntensity = night ? .1 : .06; }); if (SGN) SGN.night(night); if (TAMU) TAMU.night(night); if (window.BEJ_DOMEM) window.BEJ_DOMEM.emissive.setHex(night ? 0x5a4512 : 0x000000); if (NEARB && NEARB.towns) window.BejTown.night(night); if (CENTRE) CENTRE.night(night); if (RIVER) RIVER.night(night); if (NEARB && NEARB.park) NEARB.park.night(night); if (LABU) LABU.night(night); if (STAD) STAD.night(night); if (ISTA) ISTA.night(night); if (ICON) ICON.night(night); if (MINI) MINI.night(night); if (LANDMARK.arch) LANDMARK.arch.emissiveIntensity = night ? .55 : t === 1 ? .15 : 0; if (LANDMARK.base) LANDMARK.base.emissiveIntensity = night ? 2.2 : 0;
+  scene.userData.lampGlow.visible = night || (t === 1 && w > 0); lampHeadMat.color.copy(L(night ? 0xffd9a0 : 0x9a9a92)); SIGNS.mats.forEach(m => { m.emissiveIntensity = night ? .1 : .06; }); if (SGN) SGN.night(night); if (TAMU) TAMU.night(night); if (window.BEJ_DOMEM) window.BEJ_DOMEM.emissive.setHex(night ? 0x5a4512 : 0x000000); if (NEARB && NEARB.towns) window.BejTown.night(night); if (CENTRE) CENTRE.night(night); if (RIVER) RIVER.night(night); if (AYER) AYER.night(night); if (NEARB && NEARB.park) NEARB.park.night(night); if (LABU) LABU.night(night); if (STAD) STAD.night(night); if (ISTA) ISTA.night(night); if (ICON) ICON.night(night); if (MINI) MINI.night(night); if (LANDMARK.arch) LANDMARK.arch.emissiveIntensity = night ? .55 : t === 1 ? .15 : 0; if (LANDMARK.base) LANDMARK.base.emissiveIntensity = night ? 2.2 : 0;
   wallMat.emissive.copy(night ? L(0xffd49a) : new THREE.Color(0, 0, 0));
   applyLights();
   setCarLights(night || w > 1);
@@ -5830,7 +5860,7 @@ function frameDraw(now) {
     else if (H1 && (!none || inGarage)) { LATE.hold = false; S.paused = LATE.was; $('glost').classList.remove('show'); bldT = 0; } }
   if (live) { road = physics(dt); updateTrial(dt); if (QUEST) QUEST.tick(dt); else if (questKept) { questKept = false; questLoad(); } }
   if (R3) R3.track(S);
-  bumpT = Math.max(0, bumpT - dt); hitT = Math.max(0, hitT - dt); updAccident(dt, t); if (CAMPS) CAMPS.tick(dt, S.x, S.y, S.v, traffic, window.__mp && window.__mp.R); if (CIVIC) CIVIC.tick(dt, S.x, S.y, window.__mp && window.__mp.R); windU.value = t; waterTick(t, S.x, S.y); if (hillsMesh) { hillsMesh.position.set(S.x, 0, S.y); const sl = (coastY(S.x + 1500) - coastY(S.x - 1500)) / 3000; hillsMesh.rotation.y = Math.atan2(-sl, 1); } groundFollow(S.x, S.y); bldT -= dt; if (bldT <= 0) { bldT = .5; if (SMOOTH) SMOOTH.near(scene, S.x, S.y); chunkVis(); if (HOUSES) HOUSES.follow(S.x, S.y); if (STATIONS) STATIONS.follow(S.x, S.y); if (MINI) MINI.follow(S.x, S.y); if (CIVIC) CIVIC.follow(S.x, S.y); for (const ch of bldChunks) { const v = Math.hypot(ch.x - S.x, ch.y - S.y) < (ch.r || 3800); for (const im of ch.ims) inScene(im, v); } } { const tw = curWx > 1 ? 1 : 0; if (t < 2) roadU.uWet.value = tw; roadU.uWet.value += (tw - roadU.uWet.value) * Math.min(1, dt / (tw ? 25 : 150)); roadMat.envMapIntensity = .7 + roadU.uWet.value * 1.1; }
+  bumpT = Math.max(0, bumpT - dt); hitT = Math.max(0, hitT - dt); updAccident(dt, t); if (CAMPS) CAMPS.tick(dt, S.x, S.y, S.v, traffic, window.__mp && window.__mp.R); if (CIVIC) CIVIC.tick(dt, S.x, S.y, window.__mp && window.__mp.R); if (AYER) AYER.tick(dt, t, S.x, S.y); windU.value = t; waterTick(t, S.x, S.y); if (hillsMesh) { hillsMesh.position.set(S.x, 0, S.y); const sl = (coastY(S.x + 1500) - coastY(S.x - 1500)) / 3000; hillsMesh.rotation.y = Math.atan2(-sl, 1); } groundFollow(S.x, S.y); bldT -= dt; if (bldT <= 0) { bldT = .5; if (SMOOTH) SMOOTH.near(scene, S.x, S.y); chunkVis(); if (HOUSES) HOUSES.follow(S.x, S.y); if (STREETS) STREETS.follow(S.x, S.y); if (STATIONS) STATIONS.follow(S.x, S.y); if (MINI) MINI.follow(S.x, S.y); if (CIVIC) CIVIC.follow(S.x, S.y); for (const ch of bldChunks) { const v = Math.hypot(ch.x - S.x, ch.y - S.y) < (ch.r || 3800); for (const im of ch.ims) inScene(im, v); } } { const tw = curWx > 1 ? 1 : 0; if (t < 2) roadU.uWet.value = tw; roadU.uWet.value += (tw - roadU.uWet.value) * Math.min(1, dt / (tw ? 25 : 150)); roadMat.envMapIntensity = .7 + roadU.uWet.value * 1.1; }
   MP.update(dt);
   if (!S.paused) { updateTraffic(running ? dt : dt * .6); if (R3) R3.mind(traffic); updatePeds(running ? dt : dt * .6); updateSignals(dt); updateBoards(dt); if (SGN) SGN.tick(dt, camera.position.x, camera.position.z); if (BORDER && live) BORDER.tick(dt); if (LIMIT) LIMIT.tick(S.x, S.y, now / 1000); if (!miriTold && live) miriOffer(); }
   const c = CARS[S.car];
