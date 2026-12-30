@@ -1,0 +1,11 @@
+at [-1793,2236,-0.31]
+{"pictures":109,"metres":48,"compared":8,"state":"on","kmh":45,"hidden":6,"units":522,"calls":[286,280],"ktris":[264,257],"js":[4.1,4.1],"ms":[517,518]}
+dots that differ, %: half 0.000 worst 0.00 over 0.2% 0 over 1% 0 of 8
+   0.00 at [-1789,2235] kmh 22 hidden 0
+   0.00 at [-1786,2234] kmh 28 hidden 0
+   0.00 at [-1782,2233] kmh 34 hidden 1
+   0.00 at [-1778,2231] kmh 40 hidden 4
+   0.00 at [-1773,2230] kmh 45 hidden 6
+   0.00 at [-1767,2228] kmh 51 hidden 9
+not for this: ["index.html:2623","index.html:2623"]
+[]
