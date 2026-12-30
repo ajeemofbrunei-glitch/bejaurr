@@ -1,171 +1,171 @@
-ready after 33299 ms; most memory while loading 1121 MB; at the end {"gpu-process":449,"renderer":1072}
-0:149 2:268 4:377 6:480 8:492 10:644 12:677 14:813 16:811 18:913 20:915 22:928 24:934 26:961 28:1022 30:1108 32:1107
-after clearing up {"usedSize":333870584,"totalSize":340385792} {"gpu-process":825,"renderer":1052}
-canvases and pictures {"canvases":369,"canvasMB":270,"drawnShapesMB":23,"chunks":14965}
-largest canvases 94.3 MB 51 1024x192 places-game.js:116 < index.html:2237 < index.html:2237
-70 MB 15 1024x1979 posts-game.js:69 < index.html:2485 < index.html:2485
-5 MB 1 1024x1280 stations-game.js:39 < index.html:2483
-5 MB 2 512x512 places-ministries.js:37 < places-marks.js:20 < places-marks.js:37
+ready after 22454 ms; most memory while loading 1279 MB; at the end {"gpu-process":262,"renderer":1224}
+0:165 2:348 4:474 6:570 8:895 10:873 12:912 14:1075 16:1077 18:1114 20:1228 22:1224
+after clearing up {"usedSize":491437944,"totalSize":497676288} {"gpu-process":641,"renderer":1201}
+canvases and pictures {"canvases":300,"canvasMB":98,"drawnShapesMB":23,"chunks":14965}
+largest canvases 5 MB 2 512x512 places-ministries.js:37 < places-marks.js:20 < places-marks.js:37
 5 MB 2 512x512 places-ministries.js:37 < places-around.js:19 < places-around.js:29
-4 MB 1 1024x1024 places-ministries.js:37 < places-ministries.js:47 < index.html:2492
-3.3 MB 42 184x76 index.html:3603 < index.html:3618 < index.html:3622
+4 MB 1 1024x1024 places-ministries.js:37 < places-ministries.js:47 < index.html:2497
+3.3 MB 42 184x76 index.html:3608 < index.html:3623 < index.html:3627
 3.3 MB 8 237x260 places-town.js:46 < places-towns.js:75 < places-towns.js:77
-3 MB 1 1024x768 places-river.js:143 < places-river.js:341 < index.html:2242
+3 MB 1 1024x768 places-river.js:143 < places-river.js:341 < index.html:2247
 3 MB 3 512x512 signs-game.js:37 < signs-game.js:43 < signs-game.js:45
 3 MB 2 974x403 places-town.js:46 < places-towns.js:73 < places-towns.js:156
-2.4 MB 2 1024x307 posts-game.js:46 < index.html:2485 < index.html:2485
-2.2 MB 1 1024x559 index.html:3111 < index.html:3114 < index.html:3179
+2.2 MB 1 1024x559 index.html:3116 < index.html:3119 < index.html:3184
 2.1 MB 4 917x146 places-town.js:46 < places-towns.js:84 < places-towns.js:155
-2 MB 1 512x1024 places-stadium.js:36 < index.html:2491
-2 MB 1 1024x512 places-istana.js:121 < places-istana.js:124 < index.html:2493
-2 MB 2 1024x256 index.html:3246 < index.html:5954 < index.html:5937
-1.9 MB 2 768x332 index.html:2307 < index.html:5988 < index.html:5937
-1.9 MB 1 1024x476 places-bandar.js:323 < places-bandar.js:318 < index.html:2236
-1.8 MB 8 144x136 index.html:3603 < index.html:3618 < index.html:3620
+2 MB 1 512x1024 places-stadium.js:36 < index.html:2496
+2 MB 1 1024x512 places-istana.js:121 < places-istana.js:124 < index.html:2498
+2 MB 2 1024x256 index.html:3251 < index.html:5959 < index.html:5942
+1.9 MB 2 768x332 index.html:2312 < index.html:5993 < index.html:5942
+1.9 MB 1 1024x476 places-bandar.js:323 < places-bandar.js:318 < index.html:2241
+1.8 MB 8 144x136 index.html:3608 < index.html:3623 < index.html:3625
 1.4 MB 1 616x616 
-1.3 MB 1 1024x336 bebuloh.js:67 < bebuloh.js:40 < index.html:2487
-1.3 MB 2 512x320 places-park.js:87 < places-park.js:87 < index.html:3180
-1.3 MB 2 1024x160 index.html:3603 < index.html:3608 < index.html:3713
-1.3 MB 2 1024x160 index.html:3603 < index.html:3608 < index.html:3726
-1.3 MB 2 1024x160 index.html:3603 < index.html:3608 < index.html:3696
-1.3 MB 2 1024x160 index.html:3603 < index.html:3608 < index.html:3702
-1.3 MB 4 512x160 index.html:3826 < index.html:3830
-1.2 MB 2 320x280 index.html:3603 < index.html:3618 < index.html:3785
-1 MB 1 512x512 index.html:1593
-1 MB 1 512x512 index.html:1594
-1 MB 1 1024x256 places-depot.js:65 < index.html:2488
-1 MB 1 1024x256 places-stadium.js:105 < index.html:2491
-1 MB 1 512x512 wheels.js:19 < index.html:2771
-1 MB 1 1024x256 index.html:3320
-1 MB 2 512x256 index.html:3603 < index.html:3610 < index.html:3703
-1 MB 1 1024x256 camps.js:126 < camps.js:36 < index.html:5952
+1.3 MB 1 1024x336 bebuloh.js:67 < bebuloh.js:40 < index.html:2492
+1.3 MB 2 512x320 places-park.js:87 < places-park.js:87 < index.html:3185
+1.3 MB 2 1024x160 index.html:3608 < index.html:3613 < index.html:3718
+1.3 MB 2 1024x160 index.html:3608 < index.html:3613 < index.html:3731
+1.3 MB 2 1024x160 index.html:3608 < index.html:3613 < index.html:3701
+1.3 MB 2 1024x160 index.html:3608 < index.html:3613 < index.html:3707
+1.3 MB 4 512x160 index.html:3831 < index.html:3835
+1.2 MB 2 320x280 index.html:3608 < index.html:3623 < index.html:3790
+1 MB 1 512x512 index.html:1598
+1 MB 1 512x512 index.html:1599
+1 MB 1 1024x256 places-depot.js:65 < index.html:2493
+1 MB 1 1024x256 places-stadium.js:105 < index.html:2496
+1 MB 1 512x512 wheels.js:19 < index.html:2776
+1 MB 1 1024x256 index.html:3325
+1 MB 2 512x256 index.html:3608 < index.html:3615 < index.html:3708
+1 MB 1 1024x256 camps.js:126 < camps.js:36 < index.html:5957
 1 MB 1 1024x256 styles.js:79 < styles.js:104 < styles.js:128
-0.9 MB 1 512x448 index.html:3603 < index.html:3618 < index.html:3776
-0.8 MB 2 480x292 index.html:3603 < index.html:3618 < index.html:3796
-nodes 9999708 edges 30255202
+0.9 MB 1 512x448 index.html:3608 < index.html:3623 < index.html:3781
+0.8 MB 2 480x292 index.html:3608 < index.html:3623 < index.html:3801
+0.8 MB 1 1020x204 places-town.js:46 < places-town.js:127 < index.html:2244
+0.8 MB 2 402x118 places-town.js:46 < places-towns.js:115 < places-towns.js:156
+0.8 MB 1 512x384 places-stadium.js:108 < index.html:2496
+0.7 MB 6 504x66 places-town.js:46 < places-river.js:105 < places-river.js:106
+nodes 10042172 edges 30340253
 -- blocks of numbers 370 MB
 57.9 1148 units.geometry.attributes.position
 43.9 7645 at.position.s.d
-32 7429 worldChunks.make.ix
+32 7429 __pedNear.worldChunks.make.ix
 29.1 1151 units.geometry.attributes.normal
 26.9 7306 make.at.normal.u
 23.2 5662 at.uv.s.d
-16.4 3269 worldChunks.m.instanceMatrix
-15.5 3725 TERR.g
-13.5 18906 plantTiles.d
+16.4 3269 __pedNear.worldChunks.m.instanceMatrix
+15.5 3725 __pedNear.TERR.g
+13.5 18906 __pedNear.plantTiles.d
 13.5 544 units.geometry.attributes.color
 8.9 1247 BEJ_SMOOTH.hide.units.instanceMatrix
-6.1 1876 children.geometry.attributes.position
+6.1 1877 children.geometry.attributes.position
 5.6 1 __roads3.N.grid.F
 4.8 72 units.geometry.attributes.aK
 4.7 71 units.geometry.attributes.aW
-4 1 SAT.d
-4 1871 children.geometry.attributes.normal
-3.5 1 bits
+4 1 __pedNear.SAT.d
+4 1872 children.geometry.attributes.normal
+3.5 1 __pedNear.forest.bits
 3.5 339 units.geometry.attributes.uv
 3.5 71 units.geometry.attributes.aB
 3.2 192 make.at.normal.raw
 3 1 __roads3.N.grid.T
-2.2 1770 children.geometry.attributes.uv
+2.2 1771 children.geometry.attributes.uv
 2 66 ims.geometry.attributes.position
--- lists 117 MB
-18 247924 segs.m
+-- lists 266 MB
+57.2 143 onUpdate.paint.draw.p
+36 143 onUpdate.paint.draw.n
+18 247924 __pedNear.segs.m
+14.8 92 onUpdate.paint.draw.c
+8.2 41 onUpdate.paint.draw.k
+8.2 41 onUpdate.paint.draw.w
+6.2 41 onUpdate.paint.draw.b
 6.1 1 N.grid.slot.F
-5.4 73813 bgrid.m
+5.4 73813 __pedNear.bgrid.m
 4.7 2 BejRiver.lay.<dummy>
-4.7 158470 ROADSQ.p
-4.1 56346 wsegs.m
+4.7 158470 __pedNear.ROADSQ.p
+4.1 56346 __pedNear.wsegs.m
 3.6 12 BejRiver.lay
+3.3 75 paint.draw.<dummy>.p
+3.3 75 paint.draw.<dummy>.n
+3.3 24 paint.draw.<dummy>.c
 3.1 17578 __roads3.N.ways.at
-3 41910 BTAG.m
+3 41910 __pedNear.BTAG.m
 2.8 25 BejIcons.flat.nights.p
 2.7 18 material.onBeforeCompile.cells.bund
 2.7 18 material.onBeforeCompile.cells.bundC
+2.6 10 paint.draw.<dummy>.k
+2.6 10 paint.draw.<dummy>.w
 2 12433 ROADSQ.r3.r.cum
-1.9 25 BejIcons.flat.nights.t
-1.8 18 material.onBeforeCompile.cells.crop
-1.8 18 material.onBeforeCompile.cells.cropC
-1.7 35062 __roads3.N.ways.in
-1.6 36600 MED
-1.4 11070 worldChunks.m.matrixWorld
-1.4 11070 worldChunks.m.matrix
-1.4 11070 worldChunks.m.modelViewMatrix
-1.4 26483 __roads3.N.nodes.out
-1.4 26484 __roads3.N.nodes.in
-1.3 17578 __roads3.N.ways.L
 -- numbers 54 MB
-9.1 797328 boxes
-7.6 665984 railGrid.m
-7.1 616570 segs.m
+9.1 797328 __pedNear.boxes
+7.6 665984 __pedNear.railGrid.m
+7.1 616570 __pedNear.segs.m
 6.9 599295 __roads3.N.nodes
 2.5 217536 __roads3.N.links
-1.6 143484 medGrid.m
-1.6 139395 plantTiles
-1.3 117436 BTAG.m
-0.9 77124 spawnGrid.m
-0.7 63401 ROADSQ.r3.r
-0.6 52602 ROADSQ.r3
-0.5 44280 worldChunks.m.quaternion
+1.6 143484 __pedNear.medGrid.m
+1.6 139395 __pedNear.plantTiles
+1.3 117436 __pedNear.BTAG.m
+0.9 77124 __pedNear.spawnGrid.m
+0.7 63401 __pedNear.ROADSQ.r3.r
+0.6 52602 __pedNear.ROADSQ.r3
+0.5 44280 __pedNear.worldChunks.m.quaternion
 0.5 40799 __roads3.N.nodes.list
-0.5 39927 MLAB
+0.5 39927 __pedNear.MLAB
 0.4 37299 ROADSQ.r3.r.r3
-0.4 33210 worldChunks.m.scale
-0.4 33210 worldChunks.m.position
-0.4 33210 worldChunks.m.up
-0.4 30738 endGrid.m
-0.3 30170 __roads3.N.ways
-0.3 29930 worldChunks
-0.3 29154 routes
-0.3 26241 worldChunks.m.rotation
-0.3 25604 boxes.x
+0.4 33210 __pedNear.worldChunks.m.up
+0.4 33210 __pedNear.worldChunks.m.position
+0.4 33210 __pedNear.worldChunks.m.scale
+0.4 31688 __roads3.N.ways
+0.4 30738 __pedNear.endGrid.m
+0.3 29930 __pedNear.worldChunks
+0.3 29154 __pedNear.routes
+0.3 26241 __pedNear.worldChunks.m.rotation
+0.3 25611 __pedNear.boxes.s
 -- objects 36 MB
-5.7 114196 boxes
-5.6 123314 segs.m
-5.1 166496 railGrid.m
+5.7 114203 __pedNear.boxes
+5.6 123314 __pedNear.segs.m
+5.1 166496 __pedNear.railGrid.m
 2.3 54384 __roads3.N.links
-1.6 58718 BTAG.m
-1.5 27879 plantTiles
+1.6 58718 __pedNear.BTAG.m
+1.5 27879 __pedNear.plantTiles
 1.1 17578 __roads3.N.ways
-1.1 35871 medGrid.m
-1 38562 spawnGrid.m
-0.9 17578 ROADSQ
-0.8 17534 ROADSQ.r3
+1.1 35871 __pedNear.medGrid.m
+1 38562 __pedNear.spawnGrid.m
+0.9 17578 __pedNear.ROADSQ
+0.8 17534 __pedNear.ROADSQ.r3
 0.8 40799 __roads3.N.nodes.list
-0.6 12433 ROADSQ.r3.r
+0.6 12433 __pedNear.ROADSQ.r3.r
 0.6 12433 ROADSQ.r3.r.r3
-0.5 14965 worldChunks
+0.5 14965 __pedNear.worldChunks
 0.5 17578 __roads3.N.ways.tags
-0.4 13309 MLAB
+0.4 13309 __pedNear.MLAB
 0.3 17578 __roads3.N.ways.level
-0.3 10246 endGrid.m
-0.3 11070 worldChunks.m.userData
-0.3 5102 routes
-0.2 5101 routes.r3
-0.2 7753 worldChunks.make.at
+0.3 10246 __pedNear.endGrid.m
+0.3 11070 __pedNear.worldChunks.m.userData
+0.3 5102 __pedNear.routes
+0.2 5101 __pedNear.routes.r3
+0.2 7753 __pedNear.worldChunks.make.at
 0.2 7753 make.at.position.s
 -- small lists 21 MB
-3.8 247924 segs.m
-2.4 158470 ROADSQ.p
-1.1 73837 bgrid.m
-1 66169 boxes.rc
-0.9 56346 wsegs.m
+3.8 247924 __pedNear.segs.m
+2.4 158470 __pedNear.ROADSQ.p
+1.1 73837 __pedNear.bgrid.m
+1 66169 __pedNear.boxes.rc
+0.9 56346 __pedNear.wsegs.m
 0.8 54384 __roads3.N.links.gates
-0.6 41910 BTAG.m
-0.6 36600 MED
+0.6 41910 __pedNear.BTAG.m
+0.6 36600 __pedNear.MED
 0.5 35112 __roads3.N.ways.in
-0.5 30242 woods
+0.5 30242 __pedNear.woods
 0.4 26484 __roads3.N.nodes.in
 0.4 26483 __roads3.N.nodes.out
 0.3 18598 __roads3.N.nodes.list
-0.3 17884 fences
-0.3 17578 __roads3.N.ways.nodes
+0.3 17884 __pedNear.fences
+0.3 17578 __pedNear.ROADSQ._bb
 0.3 17578 __roads3.N.ways.at
+0.3 17578 __roads3.N.ways.nodes
 0.3 17578 __roads3.N.ways.L
-0.3 17578 ROADSQ._bb
 0.3 17528 __roads3.R
-0.2 14923 waterPolys
+0.2 14923 __pedNear.waterPolys
 0.2 12672 BejBandar.gap
 0.2 12433 ROADSQ.r3.r.cum
-0.2 11070 worldChunks.m.matrixWorld
-0.2 11070 worldChunks.m.matrix
+0.2 11070 __pedNear.worldChunks.m.children
+0.2 11070 __pedNear.worldChunks.m.modelViewMatrix
 plants and more {"lite":false,"thin":false,"gfx":0,"kids":814,"boxes":114516,"plants":"724000/560388500"}
