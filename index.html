@@ -222,7 +222,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 #pause,#glost{position:fixed;inset:0;z-index:6;display:none;place-items:center;background:rgba(4,16,24,.55)}
 #acc{position:fixed;z-index:6;left:50%;top:30%;transform:translate(-50%,-50%);display:none;border-radius:18px;padding:16px 20px;text-align:center;min-width:250px;max-width:86vw}#acc.show{display:block}#acc h2{margin:0 0 4px;font-size:26px;color:#ff9c8a}#acc p{margin:0 0 10px;font-size:15px;opacity:.9}#acc button{display:block;width:100%;height:46px;margin-top:8px;border-radius:12px;font-weight:700;font-size:17px;background:rgba(255,255,255,.12)}#acc button:first-of-type{background:var(--acc);color:#1d1400}
 #flash{position:fixed;inset:0;z-index:5;pointer-events:none;background:#fff;opacity:0;transition:opacity .5s}
-#pause.show,#glost.show{display:grid}
+#pause.show,#glost.show{display:grid}#glost.dark{background:#0a1c28}
 #pause .card,#glost .card{border-radius:18px;padding:18px 22px;text-align:center;min-width:240px}
 #pause h2,#glost h2{margin:0 0 12px;font-size:30px}
 #glost{z-index:30}#glost .card{max-width:min(86vw,380px)}#glost p{margin:0;font-size:15px;opacity:.9}#pause button,#glost button{display:block;width:100%;height:48px;margin-top:8px;border-radius:12px;font-weight:700;font-size:17px;background:rgba(255,255,255,.12)}
@@ -770,7 +770,7 @@ window.BEJ_FILES = /*files*/
 "data-tutong-land.js":"a8921f763758",
 "data-tutong-topology.js":"3e04ca71a24f",
 "find-game.js":"b1381f09ab19",
-"graphics.js":"faed7131c5c3",
+"graphics.js":"9e82d82853fe",
 "home-search.js":"6fe30e2fed72",
 "horns.js":"a971d4c8ec7e",
 "houses.js":"fe14655891c3",
@@ -888,7 +888,7 @@ window.BEJ_FILES = /*files*/
 "road-engine.js":"75bad450153d",
 "roads3-game.js":"96a0f3275f33",
 "signs-game.js":"6ed17f50317a",
-"smooth.js":"868e8b0ebc3a",
+"smooth.js":"0a5c67a3e9df",
 "stations-game.js":"12b2a9f4548e",
 "streets.js":"96849c117ee4",
 "styles.js":"530ec97ce373",
@@ -912,12 +912,17 @@ window.BEJ_FILES = /*files*/
   const o0 = XMLHttpRequest.prototype.open; XMLHttpRequest.prototype.open = function (m, u, ...a) { return o0.call(this, m, named(String(u)), ...a); };
   // late: a script asked for once the game is running (the shop, the truck, the cabins). By then a newer version may be live, and its script doesn't fit this page: sw.js holds such a one back
   for (const C of [HTMLImageElement, HTMLScriptElement]) { const d = Object.getOwnPropertyDescriptor(C.prototype, 'src'); Object.defineProperty(C.prototype, 'src', { ...d, set(u) { const a = named(String(u)); d.set.call(this, C === HTMLScriptElement && window.BEJ_READY && /\?h=\w+$/.test(a) ? a + '&late=1' : a); } }); }
+  // on a weak signal a file can get lost, and then a whole layer of the game was missing. Every script the game adds is asked for again, after 1 and after 4 seconds, before the line that wanted it hears of it. One that the page itself names can't wait: it is noted in BEJ_LOST and asked for again before the game starts
+  const lost = window.BEJ_LOST = new Set(), nameOf = e => String(e.src || '').split(/[?#]/)[0].split('/').pop(); window.BEJ_FELL = new Set();
+  addEventListener('load', e => { const s = e.target; if (s && s.tagName === 'SCRIPT') { window.BEJ_FELL.delete(nameOf(s)); lost.delete(s.src); } }, true);
+  addEventListener('error', e => { const s = e.target; if (!s || s.tagName !== 'SCRIPT' || !s.src) return; const n = s.tries || 0; window.BEJ_FELL.add(nameOf(s)); if (document.readyState === 'loading' && !s.async && !s.onerror) { lost.add(s.src); return; } if (n >= 2 || window.BEJ_OLD.has(nameOf(s))) return;
+    e.stopImmediatePropagation(); setTimeout(() => { const t = document.createElement('script'); t.tries = n + 1; Object.getOwnPropertyDescriptor(HTMLScriptElement.prototype, 'src').set.call(t, s.src); t.async = s.async; t.onload = s.onload && (v => s.onload.call(s, v)); t.onerror = s.onerror && (v => s.onerror.call(s, v)); document.head.appendChild(t); }, n ? 4000 : 1000); }, true);
   // a new version is live and this page is still an old one. While it is loading, or in its first seconds on the start page: start again on the new one, once. Later, with a drive going on, the Update bar shows instead
   const old = window.BEJ_OLD = new Set(), again = () => { try { if (Date.now() - (+sessionStorage.getItem('bejaurr.newer') || 0) < 60000) return false; sessionStorage.setItem('bejaurr.newer', Date.now()); } catch (_) { return false; } location.reload(); return true; };
   if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if (!e.data || e.data.t !== 'newer') return; old.add(String(e.data.file).split('/').pop()); if (!window.BEJ_READY) { again(); return; }
     if (performance.now() - window.BEJ_READYAT < 10000 && document.body.classList.contains('ingarage') && again()) return; if (window.BEJ_NEWER) window.BEJ_NEWER(); }); }
 </script>
-<script src="graphics.js?h=faed7131c5c3"></script>
+<script src="graphics.js?h=9e82d82853fe"></script>
 <script>
 // for the owner's private page: counts how many play and which trips they pick, and passes on errors. No names, no codes, no chat, no exact places.
 // It also brings back which areas and trips are closed, and the notice to players. If the server can't be reached, the game carries on as it is.
@@ -937,7 +942,7 @@ window.BEJ_ADM = (() => {
   A.tell = (k, a) => { if (!BASE) return; const m = kept(), d = bn(Date.now()).slice(0, 10); if (k === 'visit') { if (m.v === d) return; m.v = d; } if (m.t.length < 10) m.t.push(k + '.' + a + '.' + d); put('bejaurr.tells', m); };
   A.err = (t, v) => { t = String(t || '').replace(/https?:\/\/[^\s)]*\/([^\s)\/?#]*)[^\s)]*/g, '$1').replace(/\s+/g, ' ').trim().slice(0, 240); // file names only, never a full web address
     if (!BASE || !t || told.has(t) || told.size >= 5 || /ResizeObserver loop|^Script error/.test(t)) return; told.add(t); post('/count', { err: t, ver: v || ver, area: area() }).catch(() => {}); };
-  addEventListener('error', e => { if (e.message) A.err(e.message + (e.filename ? ' (' + e.filename.split(/[?#]/)[0].split('/').pop() + ':' + (e.lineno || 0) + ')' : '')); else if (e.target && e.target.tagName === 'SCRIPT') { const u = e.target.src; setTimeout(() => { if (!window.BEJ_OLD.has(u.split(/[?#]/)[0].split('/').pop())) A.err('A file did not load: ' + u); }, 1000); } }, true); // one that was held back because a newer version is live is no fault
+  addEventListener('error', e => { if (e.message) A.err(e.message + (e.filename ? ' (' + e.filename.split(/[?#]/)[0].split('/').pop() + ':' + (e.lineno || 0) + ')' : '')); else if (e.target && e.target.tagName === 'SCRIPT') { const u = e.target.src, n = u.split(/[?#]/)[0].split('/').pop(); setTimeout(() => { if (!window.BEJ_OLD.has(n) && window.BEJ_FELL.has(n)) A.err('A file did not load: ' + u); }, 1000); } }, true); // one that was held back because a newer version is live is no fault, and neither is one that came when it was asked for again
   addEventListener('unhandledrejection', e => { const r = e.reason; if (r && (r.name === 'AbortError' || r.name === 'NotAllowedError')) return; A.err((r && (r.message || r.name)) || r); });
   let gone = 0; document.addEventListener('webglcontextlost', () => { gone = 1; mark(); A.err('The phone stopped the 3D picture ' + (document.hidden ? 'while the game was put away' : '(white screen)')); if (!document.hidden) put('bejaurr.lite', { t: Date.now() }); }, true); // stopped in front of the player: the next start is the lighter one
   // a phone short of memory closes the page without a word: a mark that is still there next time shows that it did. The mark says when the game was last alive and what it was doing.
@@ -977,7 +982,7 @@ window.BEJ_ADM = (() => {
 <script src="data-roofs.js?h=d1001838d727"></script>
 <script src="data-poi.js?h=a05acd06c817"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="smooth.js?h=868e8b0ebc3a"></script>
+<script src="smooth.js?h=0a5c67a3e9df"></script>
 <script>
 addEventListener('error', e => { document.documentElement.dataset.err = (e.message || 'error') + ' @' + (e.lineno || 0); });
 addEventListener('unhandledrejection', e => { document.documentElement.dataset.err = 'promise: ' + ((e.reason && (e.reason.stack || e.reason.message)) || e.reason); });
@@ -985,7 +990,11 @@ addEventListener('unhandledrejection', e => { document.documentElement.dataset.e
 const $ = id => document.getElementById(id), SMOOTH = window.BEJ_SMOOTH && window.BEJ_SMOOTH.on ? window.BEJ_SMOOTH : null; // smooth.js: less work in every picture. ?smooth=off plays without all of it
 // a file of the game's own. One lost file used to take a whole layer away (all the real buildings, or the truck deliveries): on a weak signal it is asked for again, twice
 const loadJs = async u => { for (let n = 0; ; n++) try { return await new Promise((ok, no) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = () => { s.remove(); no(new Error(u + ' did not load')); }; document.head.appendChild(s); }); } catch (e) { if (n >= 2) throw e; await new Promise(r => setTimeout(r, 400 * 3 ** n)); } };
-if (!window.THREE || !window.SERIA_WAYS) { $('load').textContent = 'Could not load the 3D engine. Check your connection and reload.'; throw new Error('missing'); }
+// the files that the page itself names, when one got lost on the way: asked for again, in their order
+for (const u of [...(window.BEJ_LOST || [])]) try { await loadJs(u); } catch (e) { console.warn(e.message); }
+// a start that can't go on: one press tries it all again
+const noStart = (text, why) => { $('load').textContent = text; const b = document.createElement('button'); b.id = 'loadGo'; b.type = 'button'; b.textContent = 'Try again'; b.style.cssText = 'display:block;margin:12px auto 0;padding:12px 26px;border:0;border-radius:12px;background:#ffb81c;color:#1d1400;font:700 17px/1 inherit;font-family:inherit'; b.onclick = () => location.reload(); $('load').after(b); throw why instanceof Error ? why : new Error(why); };
+if (!window.THREE || !window.SERIA_WAYS) noStart('Some of the game did not arrive. Check your connection, then try again.', 'missing');
 const MOBILE = matchMedia('(hover:none),(pointer:coarse)').matches;
 if (window.BEJ_LAST) await window.BEJ_LAST;
 const LITE = window.BEJ_LITE === true, IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || /Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1; // LITE: the phone closed the game before, see the note at BEJ_LITE. IOS: Safari closes a page that takes too much memory, so the glow, which needs a lot, stays off there unless the player picks High
@@ -1524,8 +1533,12 @@ const densify = (pts, step) => { const out = [pts[0]]; for (let i = 1; i < pts.l
 
 // ---------- renderer and scene ----------
 const canvas = $('c');
-let renderer; try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, logarithmicDepthBuffer: true, powerPreference: 'high-performance' }); }
-catch (e) { $('load').textContent = 'This browser can\'t show 3D pictures right now. Close other tabs, or try another browser or phone.'; throw e; }
+// Safari sometimes has no 3D picture to give for a moment, right after it closed one. So the game asks again for a few seconds, then for a simpler one, then starts itself over once
+let renderer; for (let n = 0, bad; !renderer; n++) { try { renderer = new THREE.WebGLRenderer({ canvas, antialias: n < 3, logarithmicDepthBuffer: true, powerPreference: n < 3 ? 'high-performance' : 'default' }); } catch (e) { bad = e; }
+  if (renderer) break; if (n < 5) { if (n) $('load').textContent = 'Waiting for the 3D picture…'; await new Promise(r => setTimeout(r, 500 + n * 500)); continue; }
+  let again = 0; try { again = +sessionStorage.getItem('bejaurr.nogl') || 0; sessionStorage.setItem('bejaurr.nogl', Date.now()); } catch (_) { again = Date.now(); } if (Date.now() - again > 12e4) { location.reload(); await new Promise(() => {}); }
+  noStart('This browser can\'t show 3D pictures right now. Close other tabs and try again. If it stays like this, close the browser fully and open it again.', bad); }
+let lostEarly = 0; canvas.addEventListener('webglcontextlost', () => { lostEarly++; }); // taken away while the game is still loading: looked at once it is ready
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, MOBILE ? 1.5 : 1.75));
 renderer.outputEncoding = THREE.sRGBEncoding;
 // The headlights and the soft light over your car are always there and only their brightness changes: adding or taking away a light makes the graphics chip prepare every surface in the world again, a long stop. A spot they don't reach skips their sums, so they cost next to nothing by day
@@ -5105,16 +5118,22 @@ $('bGfx').onclick = () => { if (!GFX) return pickGfx(S.gfx ? 0 : 1); closeSheet(
 // and if the browser doesn't give it back in a few seconds, one tap reloads the game at the same place
 const GLOST = { on: false, was: false, t: 0, n: 0 };
 const lightenGfx = () => setGfx(Math.max(1, S.gfx)); // with smaller shadows (shadowSize). Not kept as the player's own choice
-const glostAsk = () => { $('glostH').textContent = 'The picture stopped'; $('glostT').textContent = 'Your phone stopped the graphics. Your drive is saved.'; $('glostGo').hidden = false; };
-canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); if (GLOST.on) return;
+const glostAsk = () => { $('glostH').textContent = 'The picture stopped'; $('glostT').textContent = (inGarage ? '' : 'Your drive is saved. ') + 'Closing other tabs and apps helps.'; $('glostGo').hidden = false; };
+// not given back, or taken again and again: the game starts itself over at the same place. At most twice in three minutes, so that a phone that can't hold the picture isn't kept going round; then the button is there
+const glostOver = () => { if (!GLOST.on || document.hidden) return; let L = []; try { L = JSON.parse(sessionStorage.getItem('bejaurr.over') || '[]').filter(t => Date.now() - t < 18e4); if (L.length >= 2) return glostAsk(); sessionStorage.setItem('bejaurr.over', JSON.stringify([...L, Date.now()])); } catch (_) { return glostAsk(); }
+  $('glostH').textContent = 'Starting the game again…'; keepDrive(true); setTimeout(() => location.reload(), 350); };
+const glostWait = () => { clearTimeout(GLOST.t); if (GLOST.on && !document.hidden) GLOST.t = setTimeout(glostOver, GLOST.n > 2 ? 0 : 5000); }; // a page that was put away gets its picture back only when it is opened again
+const glostGone = () => { if (GLOST.on) return;
   GLOST.was = S.paused; if (!inGarage) { togglePause(true); $('pause').classList.remove('show'); saveNow(); }
-  GLOST.on = true; GLOST.n++; $('glostH').textContent = 'Bringing the picture back…'; $('glostT').textContent = inGarage ? '' : 'Your drive is waiting for you.'; $('glostGo').hidden = true; $('glost').classList.add('show');
-  lightenGfx(); clearTimeout(GLOST.t); GLOST.t = setTimeout(glostAsk, GLOST.n > 2 ? 0 : 6000); });
-canvas.addEventListener('webglcontextrestored', () => { clearTimeout(GLOST.t); GLOST.on = false; $('glost').classList.remove('show');
+  GLOST.on = true; GLOST.n++; $('glostH').textContent = 'Bringing the picture back…'; $('glostT').textContent = inGarage ? '' : 'Your drive is waiting for you.'; $('glostGo').hidden = true; $('glost').classList.add('show', 'dark');
+  lightenGfx(); glostWait(); };
+canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); glostGone(); });
+document.addEventListener('visibilitychange', () => { if (GLOST.on) glostWait(); });
+canvas.addEventListener('webglcontextrestored', () => { clearTimeout(GLOST.t); GLOST.on = false; $('glost').classList.remove('show', 'dark');
   rebuildEnv(); camSnap = true; if (inGarage) return; // the reflections are drawn by the graphics chip, so they are made again
   if (GLOST.was) $('pause').classList.add('show'); else { togglePause(false); toast('The picture is back, with lighter graphics', 3.5); } });
 const keepDrive = lost => { if (inGarage) return; saveNow(); try { sessionStorage.setItem('bejaurr.back', JSON.stringify({ to: route && !route.done ? route.to : '', find: PLACES.find, auto: S.auto, lost: lost ? 1 : 0 })); } catch (_) {} };
-$('glostGo').onclick = () => { keepDrive(true); location.reload(); };
+$('glostGo').onclick = () => { try { sessionStorage.removeItem('bejaurr.over'); } catch (_) {} keepDrive(true); location.reload(); };
 const backAfterReload = () => { let b = null; try { b = JSON.parse(sessionStorage.getItem('bejaurr.back') || 'null'); sessionStorage.removeItem('bejaurr.back'); } catch (_) {} if (!b) return false;
   if (b.lost) lightenGfx(); routeDirty = false; $('go').onclick(); if (b.find && b.find.name) PLACES.find = b.find; if (b.to && PLACES[b.to]) driveTo(b.to); if (b.auto) setAuto(true); togglePause(true); return true; }; // the pause card is up, so the first tap also starts the sound
 
@@ -6001,7 +6020,7 @@ const boot = async d => {
   if (d && d.route && !ROUTES.some(r => r.id === d.route && (r.soon || r.lock))) { S.route = d.route; pickRoute(S.route); } // a route that's closed or not downloaded goes back to Carry on
   if (d && d.lights) { S.lights = d.lights % 3; $('bLights').innerHTML = 'Headlights: <b>' + LIGHTS[S.lights] + '</b>'; }
   if (d && d.manual) setManual(true); if (d && d.quick) setQuick(true); if (d && d.far >= 20 && d.far <= 200) { CRU.auto = d.far; S.autoV = d.far / 3.6; } if (d && d.sens) setSens(d.sens | 0); if (d && d.cool >= 0) setCool(d.cool, true); if (d && d.wipe) { S.wipe = d.wipe % 3; $('bWipe').innerHTML = 'Wipers: <b>' + WIPE[S.wipe] + '</b>'; } if (d && d.gfx >= 0 && d.gfx !== undefined) { S.gfx = clamp(d.gfx | 0, 0, 2); S.gfxSet = true; } else S.gfx = GFX ? GFX.auto() : 0; // what suits this phone, or what it could keep up with last time
-  if (LITE && (!S.gfxSet || IOS)) lightenGfx(); else setGfx(S.gfx); if (window.BEJ_CLOSED) { const t = setInterval(() => { if (!running) return; clearInterval(t); setTimeout(() => toast('This phone stopped the game or its picture before, so it now runs in a lighter way. Settings, Graphics: High brings the full look back.', 7), 3500); }, 1000); } GAR.boot(); setPlayerCar(); applyAtmos(); if (SMOOTH) try { const cars = new Set(traffic.map(c => c.car && c.car.grp)); for (const o of [player && player.grp, sky, stars, sunSprite, clouds, hillsMesh, ground, sea, surf, sun, sun.target, hemi, rain, grass]) cars.add(o); for (const c of worldChunks) cars.add(c.m); for (const c of bldChunks) for (const m of c.ims) cars.add(m); SMOOTH.landmarks(scene, cars); SMOOTH.behind(scene, camera, renderer, sun, [ground, ...cars].filter(o => o && (!o.isMesh || o === ground || o === sky || o === sea || o === surf || o === hillsMesh || o === grass || o === sunSprite))); } catch (e) { console.warn('smooth:', e.message); } fetchWeather(); loadPhotoTextures().then(() => LITE || loadStrada()).catch(() => {}).then(warmUp); loadFacades(); camSnap = true; t0 = last = performance.now(); requestAnimationFrame(frame); $('go').disabled = false; bar(100, 'Ready'); $('next1').disabled = false; modesReady(); ease(384); window.BEJ_READYAT = performance.now(); window.BEJ_READY = true; if (window.BEJ_TIDY) setTimeout(window.BEJ_TIDY, 15000); setTimeout(() => { if (!backAfterReload()) applyQuery(); }, 0);
+  if (LITE && (!S.gfxSet || IOS)) lightenGfx(); else setGfx(S.gfx); if (window.BEJ_CLOSED) { const t = setInterval(() => { if (!running) return; clearInterval(t); setTimeout(() => toast('This phone stopped the game or its picture before, so it now runs in a lighter way. Settings, Graphics: High brings the full look back.', 7), 3500); }, 1000); } GAR.boot(); setPlayerCar(); applyAtmos(); if (SMOOTH) try { const cars = new Set(traffic.map(c => c.car && c.car.grp)); for (const o of [player && player.grp, sky, stars, sunSprite, clouds, hillsMesh, ground, sea, surf, sun, sun.target, hemi, rain, grass]) cars.add(o); for (const c of worldChunks) cars.add(c.m); for (const c of bldChunks) for (const m of c.ims) cars.add(m); SMOOTH.landmarks(scene, cars); SMOOTH.behind(scene, camera, renderer, sun, [ground, ...cars].filter(o => o && (!o.isMesh || o === ground || o === sky || o === sea || o === surf || o === hillsMesh || o === grass || o === sunSprite))); } catch (e) { console.warn('smooth:', e.message); } fetchWeather(); loadPhotoTextures().then(() => LITE || loadStrada()).catch(() => {}).then(warmUp); loadFacades(); camSnap = true; t0 = last = performance.now(); requestAnimationFrame(frame); $('go').disabled = false; bar(100, 'Ready'); $('next1').disabled = false; modesReady(); ease(384); window.BEJ_READYAT = performance.now(); if (lostEarly && !GLOST.n) { if (renderer.getContext().isContextLost()) glostGone(); else rebuildEnv(); } window.BEJ_READY = true; if (window.BEJ_TIDY) setTimeout(window.BEJ_TIDY, 15000); setTimeout(() => { if (!backAfterReload()) applyQuery(); }, 0);
 };
 if (hot && hot.ready) hot.ready(boot); else boot(hot && hot.data || {});
 
