@@ -1,0 +1,39 @@
+at [67293,-33657,0.16]
+turn 0 main calls 247 tris 305820 | wholly hidden calls 247 tris 305820 | shadow calls 53 tris 51098 | by nearest distance [calls, tris, hidden calls] {"0-100":[60,175462,60],"300-800":[58,45627,58],"1500+":[77,50469,77],"800-1500":[42,33488,42],"100-300":[10,774,10]}
+turn 1 main calls 374 tris 442622 | wholly hidden calls 374 tris 442622 | shadow calls 53 tris 51098 | by nearest distance [calls, tris, hidden calls] {"0-100":[58,173356,58],"800-1500":[139,85034,139],"1500+":[90,81646,90],"300-800":[65,79726,65],"100-300":[22,22860,22]}
+turn 2 main calls 317 tris 378900 | wholly hidden calls 317 tris 378900 | shadow calls 53 tris 51098 | by nearest distance [calls, tris, hidden calls] {"0-100":[64,176282,64],"1500+":[64,37259,64],"800-1500":[51,48625,51],"300-800":[84,86949,84],"100-300":[54,29785,54]}
+turn 3 main calls 631 tris 397945 | wholly hidden calls 631 tris 397945 | shadow calls 53 tris 51098 | by nearest distance [calls, tris, hidden calls] {"0-100":[58,176640,58],"1500+":[417,92444,417],"800-1500":[57,43040,57],"300-800":[72,74086,72],"100-300":[27,11735,27]}
+average of four directions, by maker: calls tris | hidden calls tris | beyond 800 m calls tris
+   cut<index.html:1654 65 81869 | 65 81869 | 38 35300
+   index.html:1625 1 80000 | 1 80000 | 0 0
+   index.html:2149 inst 22 43491 | 22 43491 | 14 29103
+   places-game.js:102 13 37393 | 13 37393 | 1 2351
+   index.html:2627 11 23040 | 11 23040 | 7 14336
+   index.html:2821 14 16043 | 14 16043 | 0 0
+   index.html:2230 inst 69 14406 | 69 14406 | 44 11373
+   index.html:1654 6 13159 | 6 13159 | 2 2140
+   index.html:1742 1 10386 | 1 10386 | 0 0
+   streets.js:50 inst 1 9360 | 1 9360 | 0 0
+   index.html:3171 inst 2 7350 | 2 7350 | 0 0
+   cut<index.html:2571 inst 2 6501 | 2 6501 | 1 1356
+   index.html:3121 18 3807 | 18 3807 | 18 3807
+   index.html:2939 4 3558 | 4 3558 | 0 0
+   places-ministries.js:112 3 3331 | 3 3331 | 3 3331
+   houses.js:45 inst 11 2793 | 11 2793 | 9 2135
+   cut<index.html:2570 3 2274 | 3 2274 | 1 1406
+   cut<index.html:2483 inst 1 2184 | 1 2184 | 1 2184
+   cut<index.html:2553 inst 2 2178 | 2 2178 | 1 1668
+   index.html:2592 1 1920 | 1 1920 | 0 0
+   cut<index.html:2156 inst 3 1671 | 3 1671 | 2 1002
+   index.html:1518 1 1520 | 1 1520 | 0 0
+   cut<index.html:2459 inst 4 1512 | 4 1512 | 0 0
+   index.html:2383 inst 6 1463 | 6 1463 | 0 0
+   camps.js:169 inst 1 1293 | 1 1293 | 1 1293
+   index.html:3761 75 1282 | 75 1282 | 75 1282
+   cut<index.html:2420 inst 1 1176 | 1 1176 | 1 438
+   cut<index.html:2419 2 1019 | 2 1019 | 1 774
+   index.html:1630 6 995 | 6 995 | 2 256
+   index.html:2257 inst 7 933 | 7 933 | 3 442
+   cut<index.html:2165 inst 4 717 | 4 717 | 3 513
+   index.html:3209 5 464 | 5 464 | 0 0
+[]
