@@ -1,0 +1,13 @@
+{
+ "buildings": {
+  "w282855399": {"wall": "#f0f1f4", "roof": "#7d7889", "roofType": "hip", "source": "Wikimedia Commons, Jalan Tutong at Tanjong Bunut.jpg, looked at only"},
+  "w282855407": {"wall": "#f0f1f4", "roof": "#7d7889", "roofType": "hip", "source": "Wikimedia Commons, Jalan Tutong at Tanjong Bunut.jpg, looked at only"},
+  "w282855402": {"wall": "#f0f1f4", "roof": "#7d7889", "roofType": "hip", "source": "Wikimedia Commons, Jalan Tutong at Tanjong Bunut.jpg, looked at only"},
+  "w282855409": {"wall": "#f0f1f4", "roof": "#7d7889", "roofType": "hip", "source": "Wikimedia Commons, Jalan Tutong at Tanjong Bunut.jpg, looked at only"},
+  "w282855400": {"wall": "#f0f1f4", "roof": "#7d7889", "roofType": "hip", "source": "Wikimedia Commons, Jalan Tutong at Tanjong Bunut.jpg, looked at only"},
+  "w282855410": {"wall": "#f0f1f4", "roof": "#7d7889", "roofType": "hip", "source": "Wikimedia Commons, Jalan Tutong at Tanjong Bunut.jpg, looked at only"},
+  "w482198729": {"wall": "#f1f1ef", "source": "Wikimedia Commons, Jalan Tutong at Tanjong Bunut.jpg, looked at only"},
+  "w482198762": {"wall": "#f1f1ef"},
+  "w282855412": {"signText": "Hua Ho", "note": "drawn by its own model in places-around.js; this plain one stands only with ?around=off"}
+ }
+}
