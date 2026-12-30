@@ -1,0 +1,7 @@
+ready after 21598 ms; most memory while loading 1008 MB; at the end {"gpu-process":299,"renderer":989}
+0:139 2:301 4:438 6:491 8:703 10:668 12:739 14:777 16:846 18:945 20:977
+after clearing up {"usedSize":336768284,"totalSize":343695360} {"gpu-process":471,"renderer":900}
+FAIL stopped RangeError: Invalid string length
+    at Array.join (<anonymous>)
+    at Module.default (file:///home/runner/work/bejaurr/bejaurr/tools/lag/mem.mjs:9:214)
+    at async file:///home/runner/work/bejaurr/bejaurr/tools/lag/run.mjs:9:7
