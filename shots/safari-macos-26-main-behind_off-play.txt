@@ -1,0 +1,6 @@
+Safari 27.2 macOS 26.7.3
+FAIL Error: did not load: [false,"ingarage","Reading the hills…",{"tex":0,"buf":0,"ctx":2,"query":0,"rb":0}]
+    at load (file:///Users/runner/work/bejaurr/bejaurr/tools/lag/safari.mjs:14:445)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async file:///Users/runner/work/bejaurr/bejaurr/tools/lag/safari.mjs:16:267
+crash report 
