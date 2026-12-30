@@ -1,3 +1,3 @@
-strong Adreno (TM) 740 {"gfx":0,"own":false,"lite":false,"menu":"Graphics: Auto (High)","glow":true,"shadow":2048,"fog":2600,"traffic":24,"trees":780132} heap MB 484 []
-middle Mali-G57 MC2 {"gfx":1,"own":false,"lite":false,"menu":"Graphics: Auto (Medium)","glow":false,"shadow":2048,"fog":2600,"traffic":24,"trees":780132} heap MB 482 []
-weak PowerVR Rogue GE8320 {"gfx":2,"own":false,"lite":true,"menu":"Graphics: Auto (Low)","glow":false,"shadow":1024,"fog":1900,"traffic":14,"trees":776187} heap MB 365 []
+strong Adreno (TM) 740 {"gfx":0,"own":false,"lite":false,"menu":"Graphics: Auto (High)","glow":true,"shadow":2048,"fog":2600,"traffic":24,"trees":780132} heap MB 483 []
+middle Mali-G57 MC2 {"gfx":1,"own":false,"lite":false,"menu":"Graphics: Auto (Medium)","glow":false,"shadow":2048,"fog":2600,"traffic":24,"trees":780132} heap MB 483 []
+weak PowerVR Rogue GE8320 {"gfx":2,"own":false,"lite":true,"menu":"Graphics: Auto (Low)","glow":false,"shadow":1024,"fog":1900,"traffic":14,"trees":776187} heap MB 351 []
