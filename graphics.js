@@ -4,7 +4,8 @@
 window.BEJ_GFX = (() => {
   const get = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (_) { return null; } }, put = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} };
   const nav = navigator, ua = nav.userAgent, apple = /iP(hone|ad|od)/.test(ua) || /Mac/.test(ua) && nav.maxTouchPoints > 1, touch = matchMedia('(hover:none),(pointer:coarse)').matches, ask = new URLSearchParams(location.search);
-  let gpu = ''; try { const c = document.createElement('canvas'), gl = c.getContext('webgl2') || c.getContext('webgl'), x = gl && gl.getExtension('WEBGL_debug_renderer_info'); gpu = gl ? String(gl.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : gl.RENDERER) || '') : ''; const l = gl && gl.getExtension('WEBGL_lose_context'); if (l) l.loseContext(); } catch (_) {}
+  // reading the chip's name takes a small 3D picture of its own, which is given back at once. The name is kept, so that only the first start needs it. Apple's phones and tablets never tell the name and hold few pictures at a time, so nothing is asked there
+  let gpu = ''; const kept = get('bejaurr.chip'); if (kept && kept.ua === ua) gpu = kept.g; else if (!apple) try { const c = document.createElement('canvas'), gl = c.getContext('webgl2') || c.getContext('webgl'), x = gl && gl.getExtension('WEBGL_debug_renderer_info'); gpu = gl ? String(gl.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : gl.RENDERER) || '') : ''; const l = gl && gl.getExtension('WEBGL_lose_context'); if (l) l.loseContext(); if (gpu) put('bejaurr.chip', { ua, g: gpu }); } catch (_) {}
   // level(chip, memory in GB as the browser says it (8 at most, 0 unknown), processor cores, a phone or tablet, Apple's)
   const level = (g, mem, cores, phone, ios) => { let m, n; const few = mem && mem <= 3;
     if (/swiftshader|llvmpipe|basic render|software/i.test(g)) return 2; // no graphics chip at all
