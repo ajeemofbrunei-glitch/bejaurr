@@ -1,4 +1,4 @@
-      885x412, frames a second in this test: 25
+      885x412, frames a second in this test: 40
 ok    no controller: nothing shown
 ok    Xbox is known by itself  [{"idx":0,"id":"Xbox Wireless Controller (STANDARD GAMEPAD Vendor: 045e Product: 0b13)","kind":"xbox","menu":true,"hud":false,"over":null,"at":null,"gas":0,"brake":0,"steer":0,"hand":false,"look":0,"away":false}]
 ok    says so  [Xbox controller connected. Menu pauses, View opens the menus.]
