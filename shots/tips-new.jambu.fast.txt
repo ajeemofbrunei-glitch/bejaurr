@@ -1,0 +1,35 @@
+at [76951,-46335,2.18]
+turn 0 main calls 246 tris 303269 | wholly hidden calls 246 tris 303269 | shadow calls 53 tris 33602 | by nearest distance [calls, tris, hidden calls] {"0-100":[63,163606,63],"800-1500":[28,17090,28],"100-300":[46,16916,46],"1500+":[91,83597,91],"300-800":[18,22060,18]}
+turn 1 main calls 87 tris 189758 | wholly hidden calls 58 tris 138801 | shadow calls 53 tris 33602 | by nearest distance [calls, tris, hidden calls] {"0-100":[62,174232,33],"1500+":[4,9398,4],"800-1500":[3,2700,3],"100-300":[14,2874,14],"300-800":[4,554,4]}
+turn 2 main calls 175 tris 254333 | wholly hidden calls 113 tris 179679 | shadow calls 53 tris 33602 | by nearest distance [calls, tris, hidden calls] {"0-100":[65,173111,20],"1500+":[17,19820,17],"300-800":[33,22596,27],"800-1500":[39,31763,39],"100-300":[21,7043,10]}
+turn 3 main calls 239 tris 301729 | wholly hidden calls 206 tris 238119 | shadow calls 53 tris 33602 | by nearest distance [calls, tris, hidden calls] {"0-100":[66,188427,35],"300-800":[32,27387,32],"100-300":[29,5320,27],"800-1500":[22,11639,22],"1500+":[90,68956,90]}
+average of four directions, by maker: calls tris | hidden calls tris | beyond 800 m calls tris
+   index.html:1625 1 80000 | 1 80000 | 0 0
+   index.html:2383 inst 10 28662 | 4 9009 | 0 0
+   cut<index.html:1654 27 27715 | 23 24163 | 16 13843
+   index.html:2627 9 18432 | 8 16896 | 5 10752
+   index.html:2821 14 16043 | 10 8326 | 0 0
+   index.html:2149 inst 8 11439 | 8 11439 | 6 11277
+   index.html:1742 1 10386 | 1 10386 | 0 0
+   cut<index.html:2571 inst 2 9930 | 1 6210 | 1 2208
+   index.html:2939 10 8679 | 10 7614 | 0 0
+   index.html:2230 inst 48 7660 | 42 6288 | 25 4137
+   index.html:3171 inst 2 7350 | 2 7350 | 2 7350
+   index.html:1654 2 5638 | 1 2773 | 1 1818
+   cut<index.html:2553 inst 3 4920 | 3 4050 | 1 708
+   cut<index.html:2483 inst 3 4368 | 3 3696 | 2 2184
+   houses.js:45 inst 8 3651 | 7 3266 | 2 1106
+   index.html:2257 inst 7 3205 | 6 2533 | 3 891
+   cut<index.html:2420 inst 2 3177 | 2 2358 | 1 1068
+   cut<index.html:2570 4 2634 | 3 2016 | 2 1350
+   index.html:2592 1 1920 | 1 1920 | 0 0
+   cut<index.html:2419 3 1871 | 3 1604 | 2 1182
+   cut<index.html:2459 inst 6 1560 | 5 1176 | 2 528
+   index.html:1518 1 1520 | 0 380 | 0 0
+   index.html:1630 4 1284 | 4 1284 | 3 710
+   index.html:3317 inst 10 100 | 10 100 | 0 0
+   cut<index.html:2156 inst 0 96 | 0 96 | 0 96
+   index.html:2171 inst 0 36 | 0 36 | 0 36
+   index.html:1958 1 0 | 1 0 | 1 0
+   index.html:2487 1 0 | 1 0 | 0 0
+[]
