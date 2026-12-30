@@ -1,50 +1,50 @@
-ready after 19494 ms; most memory while loading 989 MB; at the end {"gpu-process":305,"renderer":989}
-0:165 2:363 4:476 6:533 8:702 10:770 12:767 14:844 16:929 18:958
-after clearing up {"usedSize":321008588,"totalSize":329789440} {"gpu-process":508,"renderer":891}
-held, MB 299
-28.6 - index.html:1279
-23.8 push :0
-19.3 build road-engine.js:48
-18.8 add index.html:1273
-16 Ce three.min.js:6
-14 read houses.js:6
-12 N.swap beaches.js:11
-11.1 set :0
-10.4 - index.html:2613
-8.3 lay index.html:1772
-7.7 - index.html:2457
+ready after 19191 ms; most memory while loading 1110 MB; at the end {"gpu-process":220,"renderer":1073}
+0:161 2:344 4:464 6:512 8:687 10:798 12:849 14:909 16:1055 18:1110
+after clearing up {"usedSize":474712116,"totalSize":480526336} {"gpu-process":411,"renderer":1033}
+held, MB 439
+66.3 push :0
+53.6 split places-game.js:107
+33 quad places-game.js:84
+27 - index.html:1279
+19.3 add index.html:1273
+18.7 build road-engine.js:48
+17.2 Ce three.min.js:6
+14.6 read houses.js:6
+11.7 set :0
+11 N.swap beaches.js:11
+10.8 - index.html:2620
+8.3 put places-game.js:105
+8.3 lay index.html:1779
+7.1 road roads3-game.js:83
+7 - index.html:2464
 6.7 segs road-engine.js:182
-6.4 road roads3-game.js:83
-5.5 impostor index.html:2251
-5.3 - roads3-game.js:72
-5.2 - index.html:990
-4.6 - index.html:2117
-3.8 map :0
-3.5 - houses.js:21
-3.3 clip road-engine.js:167
-3 se three.min.js:6
-3 - index.html:1064
-2.5 swap roads3-game.js:54
-2.5 Float32Array :0
-2.5 - bebuloh.js:32
+5.8 - index.html:990
+5.4 impostor index.html:2258
+4.9 - index.html:2124
+4.1 tri places-game.js:77
+4.1 map :0
+4.1 - roads3-game.js:72
+3 up places-game.js:78
+2.8 clip road-engine.js:167
+2.7 - houses.js:21
+2.6 window.BejStreets.P.join streets.js:64
+2.6 swap roads3-game.js:54
+2.6 Point road-engine.js:42
 2.5 trim :0
-2.4 window.BejStreets.P.join streets.js:64
-2.4 linkAt roads3-game.js:91
-2.4 add road-engine.js:44
-2.3 put roads3-game.js:71
+2.5 put roads3-game.js:71
+2.4 - bebuloh.js:32
+2.3 - index.html:1064
+2.2 add road-engine.js:44
+2 Float32Array :0
 1.9 cell places-bandar.js:268
-1.8 - index.html:2153
-1.7 B.quad places-icons.js:39
-1.7 window.BejStations.P.swap stations-game.js:26
-1.7 split :0
-1.6 Point road-engine.js:42
-1.5 window.BejPlaces.P.swap places-game.js:10
+1.8 split :0
+1.8 se three.min.js:6
+1.7 linkAt roads3-game.js:91
+1.6 - index.html:2160
+1.6 B.quad places-icons.js:39
+1.5 tri posts-game.js:12
 1.4 - index.html:1338
-1.3 start limit-game.js:8
-1.2 mn three.min.js:6
-1.2 - road-engine.js:58
-1.1 near index.html:1275
-1 polyStrips index.html:1266
-1 packSteps index.html:1817
-1 - index.html:5358
-plants and more {"lite":true,"thin":false,"gfx":1,"kids":694,"boxes":114516,"plants":"720029/542659600"}
+1.3 polyStrips index.html:1266
+1.3 mn three.min.js:6
+1.2 flat places-game.js:87
+plants and more {"lite":true,"thin":false,"gfx":1,"kids":693,"boxes":114516,"plants":"720029/542659600"}
