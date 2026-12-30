@@ -1565,7 +1565,9 @@ scene.add(sun, sun.target);
 const AHEAD = new URLSearchParams(location.search).get('ahead') === 'on';
 const paintLate = (t, paint) => { if (AHEAD) { t.image = paint(); return t; } let c = null; Object.defineProperty(t, 'image', { configurable: true, enumerable: true, get: () => c || (c = paint()), set: v => { c = v || null; } }); t.onUpdate = () => { if (c && c.getContext) { c.width = c.height = 0; } c = null; }; return t; };
 const texOf = (cv, rep) => { const t = cv.later ? paintLate(new THREE.Texture(), cv.later) : new THREE.CanvasTexture(cv); if (cv.later) t.needsUpdate = true; t.encoding = THREE.sRGBEncoding; t.anisotropy = ANISO; t.wrapS = t.wrapT = THREE.RepeatWrapping; if (rep) t.repeat.set(rep, rep); return t; };
-const cnv = (w, h, draw) => { const c = document.createElement('canvas'), f = LITE && w * h >= 60000 && !/ImageData/.test(String(draw)) ? 2 : 1, g = c.getContext('2d'); c.width = Math.ceil(w / f); c.height = Math.ceil(h / f); if (f > 1) g.scale(1 / f, 1 / f); draw(g, w, h); return c; }; // drawn signs and walls: in the lighter mode at half their size, a quarter of the memory
+// Reading a painted picture back fails in Safari ("The object is in an invalid state") when its graphics have just been dropped, and that one error stopped the whole start. So such pictures are painted in plain memory there; one that fails is painted once more, and kept as far as it came if that fails too
+const APPLEWEB = /AppleWebKit/.test(navigator.userAgent) && !/Chrome|Chromium|Android/.test(navigator.userAgent);
+const cnv = (w, h, draw) => { const reads = /ImageData/.test(String(draw)), f = LITE && w * h >= 60000 && !reads ? 2 : 1, s0 = seed; let c; for (let n = 0; n < 2; n++) { c = document.createElement('canvas'); const g = c.getContext('2d', reads && (APPLEWEB || n) ? { willReadFrequently: true } : undefined); c.width = Math.ceil(w / f); c.height = Math.ceil(h / f); if (f > 1) g.scale(1 / f, 1 / f); try { draw(g, w, h); break; } catch (e) { console.warn('a picture was not painted:', e.message); if (n === 0) seed = s0; } } return c; }; // drawn signs and walls: in the lighter mode at half their size, a quarter of the memory
 cnv.later = (w, h, draw) => ({ later: () => cnv(w, h, draw) }); // for texOf alone: nothing may draw on it later, and draw may not use the shared dice (rnd)
 
 // sky dome
@@ -1639,7 +1641,7 @@ async function loadPhotoTextures() {
 const groundMat = new THREE.MeshStandardMaterial({ map: grassTex, vertexColors: true, roughness: 1, envMapIntensity: .25 });
 // the real ground colours from space (Sentinel-2 cloudless 2016, EOX, CC BY 4.0): one colour for each terrain point, mixed into the ground
 const SAT = TERR && await (async () => { try { const j = await fetch('assets/sat/ground.json').then(r => r.ok ? r.json() : null); if (!j || j.n !== TERR.N) return null;
-  const img = new Image(); img.src = 'assets/sat/ground.jpg'; await img.decode(); const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const g = c.getContext('2d'); g.drawImage(img, 0, 0);
+  const img = new Image(); img.src = 'assets/sat/ground.jpg'; await img.decode(); const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const g = c.getContext('2d', APPLEWEB ? { willReadFrequently: true } : undefined); g.drawImage(img, 0, 0);
   return Object.assign(j, { d: g.getImageData(0, 0, c.width, c.height).data, w: c.width }); } catch (_) { return null; } })();
 // farmland and orchards, sand and beaches, from OpenStreetMap: the ground under them takes their colour
 const GAREA = (window.BEJ_AREA || '').trim().split('\n').filter(l => l[0] === 'f' || l[0] === 's').map(l => { const p = l.slice(2).split(' ').map(q => q.split(',').map(Number)); const xs = p.map(q => q[0]), ys = p.map(q => q[1]); return { k: l[0], p, bb: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)] }; }).filter(a => a.p.length > 3);
