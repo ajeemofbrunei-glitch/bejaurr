@@ -1,0 +1,71 @@
+Safari 27.2 macOS 15.8.3
+2 s ["Loading the 3D engine…","",null,{"tex":0,"buf":0,"ctx":0,"query":0,"rb":0},[],null] WebContent 151 MB, WebContent 
+5 s ["Loading the 3D engine…","scaleX(0.12)",null,{"tex":0,"buf":0,"ctx":0,"query":0,"rb":0},[],null] WebContent 318 MB
+10 s ["Reading the hills…","scaleX(0.2)",null,{"tex":0,"buf":0,"ctx":0,"query":0,"rb":0},[],null] WebContent 613 MB
+14 s ["Reading the hills…","scaleX(0.22)",null,{"tex":0,"buf":0,"ctx":1,"query":0,"rb":0},[],null] WebContent 812 MB
+18 s ["Reading the hills…","scaleX(0.5)",null,{"tex":0,"buf":0,"ctx":1,"query":0,"rb":0},[],null] WebContent 745 MB
+20 s ["Planting the trees…","scaleX(0.58)",null,{"tex":0,"buf":0,"ctx":1,"query":0,"rb":0},[],null] WebContent 943 MB
+23 s ["Planting the trees…","scaleX(0.64)",null,{"tex":0,"buf":0,"ctx":1,"query":0,"rb":0},[],null] WebContent 897 MB
+27 s ["Planting the trees…","scaleX(0.72)",null,{"tex":0,"buf":0,"ctx":1,"query":0,"rb":0},[],null] WebContent 1091 MB
+29 s ["Lighting the roads…","scaleX(0.76)",null,{"tex":0,"buf":0,"ctx":1,"query":0,"rb":0},[],null] WebContent 1127 MB
+31 s ["Loading the cars…","scaleX(0.92)",null,{"tex":0,"buf":0,"ctx":1,"query":0,"rb":0},[],null] WebContent 1024 MB
+34 s ["Ready","scaleX(1)",null,{"tex":2,"buf":0,"ctx":1,"query":0,"rb":2},[],null] WebContent 1079 MB
+ready after 34 s; most memory in one part 1127 MB WebContent 1089 MB
+jerudong {"behind":null,"gpu":{"tex":118,"buf":25,"ctx":1,"query":0,"rb":6},"lite":true,"frames":1821,"glost":"","pr":1,"at":[57012,-33453],"v":11,"log":[],"gfx":1} WebContent 1250 MB
+longest [{"tex":0,"t":88973,"buf":217476,"tris":655254,"rb":0,"draws":930,"ms":35,"link":0,"big":24576,"texN":0},{"tex":0,"t":89008,"buf":0,"tris":654947,"rb":0,"draws":929,"ms":35,"link":0,"big":0,"texN":0},{"tex":0,"t":85851,"buf":0,"tris":631744,"rb":0,"draws":909,"ms":31,"link":0,"big":0,"texN":0},{"tex":0,"t":85986,"buf":0,"tris":633410,"rb":0,"draws":910,"ms":30,"link":0,"big":0,"texN":0},{"tex":0,"t":86311,"buf":0,"tris":635426,"rb":0,"draws":911,"ms":30,"link":0,"big":0,"texN":0}]
+bandar {"behind":null,"gpu":{"tex":133,"buf":35,"ctx":1,"query":0,"rb":6},"lite":true,"frames":3313,"glost":"","pr":1,"at":[68016,-32430],"v":18,"log":[],"gfx":1} WebContent 1359 MB
+longest [{"tex":0,"t":114187,"buf":0,"tris":538940,"rb":0,"draws":649,"ms":85,"link":0,"big":0,"texN":0},{"tex":0,"t":117920,"buf":1081086,"tris":557418.6666666666,"rb":0,"draws":756,"ms":47,"link":0,"big":23244,"texN":0},{"tex":0,"t":114272,"buf":0,"tris":546334.6666666666,"rb":0,"draws":650,"ms":44,"link":0,"big":0,"texN":0},{"tex":0,"t":114337,"buf":0,"tris":546334.6666666666,"rb":0,"draws":650,"ms":36,"link":0,"big":0,"texN":0},{"tex":0,"t":114852,"buf":0,"tris":537864.6666666666,"rb":0,"draws":646,"ms":35,"link":0,"big":0,"texN":0}]
+jambu {"behind":null,"gpu":{"tex":132,"buf":33,"ctx":1,"query":0,"rb":6},"lite":true,"frames":4992,"glost":"","pr":1,"at":[76309,-44416],"v":15,"log":[],"gfx":1} WebContent 1388 MB
+longest [{"tex":0,"t":146263,"buf":0,"tris":405647,"rb":0,"draws":451,"ms":37,"link":0,"big":0,"texN":0},{"tex":0,"t":144757,"buf":0,"tris":410021,"rb":0,"draws":456,"ms":29,"link":0,"big":0,"texN":0},{"tex":0,"t":151145,"buf":0,"tris":386960,"rb":0,"draws":466,"ms":29,"link":0,"big":0,"texN":0},{"tex":0,"t":147307,"buf":0,"tris":391821,"rb":0,"draws":455,"ms":28,"link":0,"big":0,"texN":0},{"tex":0,"t":148638,"buf":0,"tris":390825,"rb":0,"draws":458,"ms":27,"link":0,"big":0,"texN":0}]
+seria {"behind":null,"gpu":{"tex":134,"buf":33,"ctx":1,"query":0,"rb":6},"lite":true,"frames":6683,"glost":"","pr":1,"at":[-1181,2039],"v":27,"log":[],"gfx":1} WebContent 1360 MB
+longest [{"tex":0,"t":176123,"buf":0,"tris":385294.6666666666,"rb":0,"draws":388,"ms":25,"link":0,"big":0,"texN":0},{"tex":0,"t":176285,"buf":0,"tris":382914.6666666666,"rb":0,"draws":387,"ms":25,"link":0,"big":0,"texN":0},{"tex":0,"t":174507,"buf":0,"tris":383656.6666666666,"rb":0,"draws":393,"ms":24,"link":0,"big":0,"texN":0},{"tex":0,"t":177774,"buf":0,"tris":382974.6666666666,"rb":0,"draws":387,"ms":24,"link":0,"big":0,"texN":0},{"tex":0,"t":179374,"buf":205368,"tris":427214.6666666666,"rb":0,"draws":394,"ms":24,"link":0,"big":69632,"texN":0}]
+gadong {"behind":null,"gpu":{"tex":153,"buf":65,"ctx":1,"query":0,"rb":6},"lite":true,"frames":8089,"glost":"","pr":1,"at":[67398,-33740],"v":9,"log":[],"gfx":1} WebContent 1540 MB, GPU 102 MB
+longest [{"tex":0,"t":209230,"buf":0,"tris":551665,"rb":0,"draws":996,"ms":226,"link":0,"big":0,"texN":0},{"tex":1048576,"t":211023,"buf":13876,"tris":502411.6666666666,"rb":0,"draws":700,"ms":72,"link":1,"big":5040,"texN":1},{"tex":0,"t":204194,"buf":0,"tris":526232,"rb":0,"draws":1000,"ms":71,"link":0,"big":0,"texN":0},{"tex":262144,"t":210897,"buf":62888,"tris":508196.6666666666,"rb":0,"draws":701,"ms":44,"link":0,"big":14208,"texN":1},{"tex":262144,"t":210786,"buf":114544,"tris":482708.6666666666,"rb":0,"draws":687,"ms":43,"link":0,"big":11616,"texN":1}]
+highway {"behind":null,"gpu":{"tex":154,"buf":50,"ctx":1,"query":0,"rb":6},"lite":true,"frames":9779,"glost":"","pr":1,"at":[24996,-12591],"v":19,"log":[],"gfx":1} WebContent 1438 MB
+longest [{"tex":0,"t":241626,"buf":0,"tris":255834.6666666667,"rb":0,"draws":277,"ms":35,"link":0,"big":0,"texN":0},{"tex":0,"t":241661,"buf":0,"tris":255834.6666666667,"rb":0,"draws":277,"ms":32,"link":0,"big":0,"texN":0},{"tex":0,"t":242056,"buf":0,"tris":244130.6666666667,"rb":0,"draws":272,"ms":32,"link":0,"big":0,"texN":0},{"tex":0,"t":241739,"buf":0,"tris":248764.6666666667,"rb":0,"draws":274,"ms":30,"link":0,"big":0,"texN":0},{"tex":0,"t":242172,"buf":0,"tris":244126.6666666667,"rb":0,"draws":271,"ms":28,"link":0,"big":0,"texN":0}]
+log lines 1084
+1x Timestamp               Ty Process[PID:TID]
+1x 2026-12-30 23:07:44.636 Df kernel[0:b1] (AppleParavirtIOSurface) IOSurfaceParavirtMapperDevice enabling 64-bit descriptor support
+1x 2026-12-30 23:07:44.636 Df kernel[0:b1] (AppleParavirtIOSurface) IOSurfaceParavirtMapperDevice started
+1x 2026-12-30 23:07:44.658 Df kernel[0:ca] (IOSurface) IOSurfaceRoot using IOSurfaceRootParavirtMapperInterface <private>
+1x 2026-12-30 23:07:44.658 Df kernel[0:ca] (IOSurface) IOSurfaceRoot using IOSurfaceRootParavirtMapperInterface
+1x 2026-12-30 23:07:44.658 Df kernel[0:ca] (AppleParavirtIOSurface) IOSurfaceParavirtMapperService started
+151x 2026-12-30 23:07:52.911 Df kernel[0:342] (AppleParavirtIOSurface) IOSurfaceParavirtMapperDevice creating mapping
+151x 2026-12-30 23:07:52.911 Df kernel[0:342] (AppleParavirtIOSurface) IOReturn IOSurfaceParavirtMapperDevice::populate_descriptor2(sIOSurfaceDeviceDescriptor2 *, OSSharedPtr<IOSurface>): IOSurfaceParavirtMapperDevice: success
+10x 2026-12-30 23:09:05.305 Df kernel[0:1a58] (AppleParavirtIOSurface) IOSurfaceParavirtMapperDevice creating mapping
+10x 2026-12-30 23:09:05.305 Df kernel[0:1a58] (AppleParavirtIOSurface) IOReturn IOSurfaceParavirtMapperDevice::populate_descriptor2(sIOSurfaceDeviceDescriptor2 *, OSSharedPtr<IOSurface>): IOSurfaceParavirtMapperDevice: success
+139x 2026-12-30 23:09:09.392 Df kernel[0:1c79] (AppleParavirtIOSurface) IOSurfaceParavirtMapperDevice creating mapping
+139x 2026-12-30 23:09:09.392 Df kernel[0:1c79] (AppleParavirtIOSurface) IOReturn IOSurfaceParavirtMapperDevice::populate_descriptor2(sIOSurfaceDeviceDescriptor2 *, OSSharedPtr<IOSurface>): IOSurfaceParavirtMapperDevice: success
+1x 2026-12-30 23:09:10.445 Df kernel[0:1d60] (AppleParavirtIOSurface) IOSurfaceParavirtMapperDevice creating mapping
+1x 2026-12-30 23:09:10.445 Df kernel[0:1d60] (AppleParavirtIOSurface) IOReturn IOSurfaceParavirtMapperDevice::populate_descriptor2(sIOSurfaceDeviceDescriptor2 *, OSSharedPtr<IOSurface>): IOSurfaceParavirtMapperDevice: success
+1x 2026-12-30 23:09:15.510 E  kernel[0:1b03] [com.apple.sandbox.reporting:violation] Sandbox: com.apple.WebDriver.HTTPService(1403) deny(1) iokit-open-user-client AppleParavirtDeviceUserClient
+1x 2026-12-30 23:09:15.510 Df kernel[0:1b03] IOUC AppleParavirtDeviceUserClient failed MACF in process pid 1403, com.apple.WebDri
+6x 2026-12-30 23:09:18.202 Df Safari[1442:1c0a] [com.apple.WebKit:Process] 0x1130900c0 - [PID=1471] WebProcessProxy::canTerminateAuxiliaryProcess: returns false (pageCount=1, remotePageCount=0, provisionalPageCount=0, suspendedPageCount=0, m_isInProcessCache=0, m_shutdownPreventingScopeCounter=0)
+1x 2026-12-30 23:09:22.062 Df Safari[1442:1c0a] [com.apple.WebKit:Process] 0x113091200 - [PID=1670] WebProcessProxy::canTerminateAuxiliaryProcess: returns true
+1x 2026-12-30 23:09:22.064 Df Safari[1442:1d0e] [com.apple.WebKit:ProcessSuspension] 0x1131843c0 - ProcessAssertion::acquireSync Trying to take RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=1670
+1x 2026-12-30 23:09:22.065 Df Safari[1442:1d0e] [com.apple.WebKit:ProcessSuspension] 0x1131843c0 - ProcessAssertion::acquireSync Successfully took RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=1670
+1x 2026-12-30 23:09:31.052 E  kernel[0:343] [com.apple.xnu:memorystatus] memorystatus: process com.apple.WebKit.GPU [1945] opted in to both Management and ActivityTracking
+2x 2026-12-30 23:09:31.274 Df kernel[0:245e] [com.apple.sandbox.reporting:violation] Sandbox: com.apple.WebKit.GPU(1945) allow iokit-external-trap AppleParavirtDeviceUserClient 257
+1x 2026-12-30 23:09:31.636 E  kernel[0:18bb] [com.apple.sandbox.reporting:violation] Sandbox: com.apple.WebKit.GPU(1945) deny(1) mach-lookup com.apple.analyticsd
+41x 2026-12-30 23:09:32.450 Df kernel[0:246d] (AppleParavirtIOSurface) IOSurfaceParavirtMapperDevice creating mapping
+41x 2026-12-30 23:09:32.450 Df kernel[0:246d] (AppleParavirtIOSurface) IOReturn IOSurfaceParavirtMapperDevice::populate_descriptor2(sIOSurfaceDeviceDescriptor2 *, OSSharedPtr<IOSurface>): IOSurfaceParavirtMapperDevice: success
+1x 2026-12-30 23:09:32.528 E  kernel[0:1e6d] [com.apple.sandbox.reporting:violation] Sandbox: com.apple.WebKit.WebContent(1471) deny(1) iokit-open-service AppleVideoToolboxParavirtualizationDriver
+43x 2026-12-30 23:09:40.140 Df kernel[0:246c] (AppleParavirtIOSurface) IOSurfaceParavirtMapperDevice creating mapping
+43x 2026-12-30 23:09:40.140 Df kernel[0:246c] (AppleParavirtIOSurface) IOReturn IOSurfaceParavirtMapperDevice::populate_descriptor2(sIOSurfaceDeviceDescriptor2 *, OSSharedPtr<IOSurface>): IOSurfaceParavirtMapperDevice: success
+102x 2026-12-30 23:09:51.621 Df kernel[0:2bec] (AppleParavirtIOSurface) IOSurfaceParavirtMapperDevice creating mapping
+102x 2026-12-30 23:09:51.621 Df kernel[0:2bec] (AppleParavirtIOSurface) IOReturn IOSurfaceParavirtMapperDevice::populate_descriptor2(sIOSurfaceDeviceDescriptor2 *, OSSharedPtr<IOSurface>): IOSurfaceParavirtMapperDevice: success
+1x 2026-12-30 23:09:52.064 Df Safari[1442:1c0a] [com.apple.WebKit:ProcessSuspension] 0x1131843c0 - ~ProcessAssertion: Releasing process assertion 'XPCConnectionTerminationWatchdog' for process with PID=1670
+7x 2026-12-30 23:09:53.041 Df kernel[0:24c9] [com.apple.sandbox.reporting:violation] Sandbox: com.apple.WebKit.GPU(1945) allow iokit-external-trap AppleParavirtDeviceUserClient 258
+49x 2026-12-30 23:09:55.690 E  com.apple.WebKit.GPU[1945:24c9] [com.apple.Metal:Metal Compiler Warning] Warning: <private>
+10x 2026-12-30 23:10:07.604 Df kernel[0:304e] (AppleParavirtIOSurface) IOSurfaceParavirtMapperDevice creating mapping
+10x 2026-12-30 23:10:07.604 Df kernel[0:304e] (AppleParavirtIOSurface) IOReturn IOSurfaceParavirtMapperDevice::populate_descriptor2(sIOSurfaceDeviceDescriptor2 *, OSSharedPtr<IOSurface>): IOSurfaceParavirtMapperDevice: success
+1x 2026-12-30 23:10:12.470 Df kernel[0:3169] [com.apple.sandbox.reporting:violation] 1 duplicate report for Sandbox: com.apple.WebKit.GPU(1945) allow iokit-external-trap AppleParavirtDeviceUserClient 258
+2x 2026-12-30 23:11:07.272 Df kernel[0:3df8] (AppleParavirtIOSurface) IOSurfaceParavirtMapperDevice creating mapping
+2x 2026-12-30 23:11:07.272 Df kernel[0:3df8] (AppleParavirtIOSurface) IOReturn IOSurfaceParavirtMapperDevice::populate_descriptor2(sIOSurfaceDeviceDescriptor2 *, OSSharedPtr<IOSurface>): IOSurfaceParavirtMapperDevice: success
+1x 2026-12-30 23:12:05.963 Df kernel[0:5074] [com.apple.sandbox.reporting:violation] 3 duplicate reports for Sandbox: com.apple.WebKit.GPU(1945) allow iokit-external-trap AppleParavirtDeviceUserClient 258
+1x 2026-12-30 23:12:31.855 Df kernel[0:42f9] [com.apple.sandbox.reporting:violation] 1 duplicate report for Sandbox: com.apple.WebKit.GPU(1945) allow iokit-external-trap AppleParavirtDeviceUserClient 258
+1x 2026-12-30 23:12:32.489 E  kernel[0:545] [com.apple.sandbox.reporting:violation] Sandbox: softwareupdated(248) deny(1) iokit-open-user-client AppleVideoToolboxParavirtualizationUserClient
+1x 2026-12-30 23:12:32.489 Df kernel[0:545] IOUC AppleVideoToolboxParavirtualizationUserClient failed MACF in process pid 248, softwareupdated
+1x 2026-12-30 23:13:15.203 Df kernel[0:25fd] [com.apple.sandbox.reporting:violation] 1 duplicate report for Sandbox: com.apple.WebKit.GPU(1945) allow iokit-external-trap AppleParavirtDeviceUserClient 258
+1x 
+crash report 
