@@ -7,7 +7,7 @@ module.exports = c => {
   const fn = ['H','liftHere','deckLift','setPlayerCar','applyAtmos','setAuto','driveTo','startRoute','pickRoute','goPlace','setSig','chunkVis','onWater','camLabel','buildCockpit','setGfx','placeOn','navReplan','apFind','physics','areaName','setCruise','accident','inScene','questLoad','ensureExtra','warmCabin','paintSky','rebuildEnv','drawMap','loadStrada','updateBoards','startTrial','placeCp','buildCar','addCarLamps','toast','navPlan','apFindFrom','nextRoad','siteGet','crashSound','accident','backToRoad','setRadio','cycleCam'].map(n => `${n}: (typeof ${n} !== 'undefined' ? ${n} : null)`);
   const set = ['route','camSnap','bldT','look','lookK','inGarage','running','curWx','curTime','composer','player','lastDrag','orbitA','trafficOn'].map(n => `get ${n}() { return ${n}; }, set ${n}(v) { ${n} = v; }`).filter(q => !/trafficOn/.test(q));
   s = `\nwindow.__H = { ${[...get, ...fn, ...set].join(', ')} };\n`;
-  s += 'window.__placeCp = placeCp;\n'; const i = c.lastIndexOf('})();'); c = c.slice(0, i) + s + c.slice(i);
+  s += 'window.__placeCp = placeCp;\nwindow.__H.plantCount = plantTiles.reduce((n, q) => n + q.n, 0) + "/" + Math.round(plantTiles.reduce((n, q) => n + q.x + q.y * 3, 0)); window.__H.boxCount = boxes.length;\n'; const i = c.lastIndexOf('})();'); c = c.slice(0, i) + s + c.slice(i);
   const mark = "document.body.classList.toggle('incab', inCab);"; if (!c.includes(mark)) throw new Error('camera mark');
   c = c.replace(mark, m => m + " if (window.__cam && window.__cam(camera, dt)) { camPos.copy(camera.position); camera.updateProjectionMatrix(); camera.updateMatrixWorld(); }");
   // running ahead without drawing, to let traffic fill up before a shot
