@@ -1,5 +1,5 @@
 page loaded 1 0 s
-page loaded 2 15 s
+page loaded 2 12 s
 not ready: page.waitForFunction: Timeout 150000ms exceeded.
 asked for {}
 {"load":"This browser can't show 3D pictures right now. Close other tabs and try again. If it stays like this, close the browser fully and open it again.","button":true,"forest":false,"three":true,"gltf":false,"fell":[],"tamu":true,"wheels":false,"horns":false,"bodyclass":"ingarage"}
