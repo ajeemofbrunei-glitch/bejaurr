@@ -1,0 +1,39 @@
+at [129,-768,5.96]
+turn 0 main calls 280 tris 326410 | wholly hidden calls 280 tris 326410 | shadow calls 61 tris 62709 | by nearest distance [calls, tris, hidden calls] {"0-100":[79,193210,79],"800-1500":[86,23378,86],"1500+":[51,37597,51],"300-800":[55,65240,55],"100-300":[9,6985,9]}
+turn 1 main calls 204 tris 303834 | wholly hidden calls 204 tris 303834 | shadow calls 61 tris 62709 | by nearest distance [calls, tris, hidden calls] {"0-100":[72,181616,72],"300-800":[38,46256,38],"800-1500":[30,22209,30],"1500+":[48,43629,48],"100-300":[16,10124,16]}
+turn 2 main calls 445 tris 309085 | wholly hidden calls 445 tris 309085 | shadow calls 61 tris 62709 | by nearest distance [calls, tris, hidden calls] {"0-100":[78,188828,78],"800-1500":[39,25891,39],"100-300":[38,27880,38],"1500+":[249,29289,249],"300-800":[41,37197,41]}
+turn 3 main calls 145 tris 201077 | wholly hidden calls 145 tris 201077 | shadow calls 61 tris 62709 | by nearest distance [calls, tris, hidden calls] {"0-100":[83,184018,83],"100-300":[19,4988,19],"300-800":[40,4721,40],"1500+":[3,7350,3]}
+average of four directions, by maker: calls tris | hidden calls tris | beyond 800 m calls tris
+   index.html:1625 1 80000 | 1 80000 | 0 0
+   index.html:2149 inst 12 43059 | 12 43059 | 2 3105
+   cut<index.html:1654 33 32644 | 33 32644 | 14 11014
+   index.html:2383 inst 10 28252 | 10 28252 | 0 0
+   index.html:2627 10 20992 | 10 20992 | 6 12288
+   index.html:2821 14 16043 | 14 16043 | 0 0
+   index.html:1742 1 10386 | 1 10386 | 0 0
+   index.html:3171 inst 2 7350 | 2 7350 | 2 7350
+   index.html:2939 8 6866 | 8 6866 | 0 0
+   index.html:1654 2 5884 | 2 5884 | 1 2016
+   cut<index.html:2156 inst 3 5328 | 3 5328 | 2 1662
+   index.html:2230 inst 48 5076 | 48 5076 | 23 2650
+   camps.js:169 5 4680 | 5 4680 | 1 1121
+   places-game.js:102 2 3823 | 2 3823 | 0 0
+   cut<index.html:2553 inst 3 3042 | 3 3042 | 1 1542
+   index.html:2592 1 1920 | 1 1920 | 0 0
+   index.html:1518 1 1520 | 1 1520 | 0 0
+   camps.js:169 inst 2 1323 | 2 1323 | 0 0
+   cut<index.html:2570 1 945 | 1 945 | 1 945
+   index.html:3149 7 842 | 7 842 | 0 0
+   index.html:2257 inst 5 794 | 5 794 | 3 564
+   cut<index.html:2483 inst 1 672 | 1 672 | 1 672
+   index.html:3077 33 640 | 33 640 | 33 640
+   stations-game.js:143 2 590 | 2 590 | 2 590
+   index.html:1630 1 574 | 1 574 | 0 0
+   houses.js:45 inst 5 515 | 5 515 | 2 112
+   cut<index.html:2419 1 479 | 1 479 | 1 479
+   index.html:2614 26 312 | 26 312 | 22 264
+   index.html:3599 1 136 | 1 136 | 1 136
+   signs-game.js:49 5 102 | 5 102 | 0 0
+   index.html:3317 inst 10 100 | 10 100 | 0 0
+   cut<index.html:2159 inst 0 95 | 0 95 | 0 95
+[]
