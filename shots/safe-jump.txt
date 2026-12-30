@@ -1,9 +1,9 @@
 seria {"on":{"near":207,"wrongPlace":0,"kids":813},"off":{"near":205,"wrongPlace":0,"kids":1116}} DIFFERENT
-bandar {"on":{"near":462,"wrongPlace":0,"kids":1520},"off":{"near":461,"wrongPlace":0,"kids":1910}} DIFFERENT
-highway {"on":{"near":38,"wrongPlace":0,"kids":590},"off":{"near":37,"wrongPlace":0,"kids":875}} DIFFERENT
-jambu {"on":{"near":32,"wrongPlace":0,"kids":785},"off":{"near":31,"wrongPlace":0,"kids":1162}} DIFFERENT
+bandar {"on":{"near":464,"wrongPlace":0,"kids":1515},"off":{"near":462,"wrongPlace":0,"kids":1896}} DIFFERENT
+highway {"on":{"near":38,"wrongPlace":0,"kids":594},"off":{"near":37,"wrongPlace":0,"kids":881}} DIFFERENT
+jambu {"on":{"near":32,"wrongPlace":0,"kids":788},"off":{"near":31,"wrongPlace":0,"kids":1168}} DIFFERENT
 seria {"on":{"near":206,"wrongPlace":0,"kids":808},"off":{"near":204,"wrongPlace":0,"kids":1115}} DIFFERENT
-gadong {"on":{"near":200,"wrongPlace":0,"kids":1746},"off":{"near":199,"wrongPlace":0,"kids":2321}} DIFFERENT
-river {"on":{"near":243,"wrongPlace":0,"kids":1565},"off":{"near":242,"wrongPlace":0,"kids":1953}} DIFFERENT
-bandar {"on":{"near":474,"wrongPlace":0,"kids":1657},"off":{"near":471,"wrongPlace":0,"kids":2053}} DIFFERENT
-[] [76,268]
+gadong {"on":{"near":194,"wrongPlace":0,"kids":1743},"off":{"near":193,"wrongPlace":0,"kids":2313}} DIFFERENT
+river {"on":{"near":240,"wrongPlace":0,"kids":1556},"off":{"near":242,"wrongPlace":0,"kids":1948}} DIFFERENT
+bandar {"on":{"near":472,"wrongPlace":0,"kids":1647},"off":{"near":471,"wrongPlace":0,"kids":2035}} DIFFERENT
+[] [77,268]
