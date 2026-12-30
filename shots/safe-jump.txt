@@ -1,9 +1,9 @@
-seria {"on":{"near":206,"wrongPlace":0,"kids":810},"off":{"near":205,"wrongPlace":0,"kids":1113}} DIFFERENT
-bandar {"on":{"near":463,"wrongPlace":0,"kids":1486},"off":{"near":461,"wrongPlace":0,"kids":1875}} DIFFERENT
-highway {"on":{"near":38,"wrongPlace":0,"kids":591},"off":{"near":37,"wrongPlace":0,"kids":870}} DIFFERENT
-jambu {"on":{"near":32,"wrongPlace":0,"kids":778},"off":{"near":31,"wrongPlace":0,"kids":1155}} DIFFERENT
-seria {"on":{"near":198,"wrongPlace":0,"kids":801},"off":{"near":197,"wrongPlace":0,"kids":1105}} DIFFERENT
-gadong {"on":{"near":184,"wrongPlace":0,"kids":1781},"off":{"near":156,"wrongPlace":0,"kids":2307}} DIFFERENT
-river {"on":{"near":238,"wrongPlace":0,"kids":1567},"off":{"near":237,"wrongPlace":0,"kids":1965}} DIFFERENT
-bandar {"on":{"near":478,"wrongPlace":0,"kids":1621},"off":{"near":477,"wrongPlace":0,"kids":2016}} DIFFERENT
-[] [null,268]
+seria {"on":{"near":207,"wrongPlace":0,"kids":813},"off":{"near":205,"wrongPlace":0,"kids":1116}} DIFFERENT
+bandar {"on":{"near":462,"wrongPlace":0,"kids":1520},"off":{"near":461,"wrongPlace":0,"kids":1910}} DIFFERENT
+highway {"on":{"near":38,"wrongPlace":0,"kids":590},"off":{"near":37,"wrongPlace":0,"kids":875}} DIFFERENT
+jambu {"on":{"near":32,"wrongPlace":0,"kids":785},"off":{"near":31,"wrongPlace":0,"kids":1162}} DIFFERENT
+seria {"on":{"near":206,"wrongPlace":0,"kids":808},"off":{"near":204,"wrongPlace":0,"kids":1115}} DIFFERENT
+gadong {"on":{"near":200,"wrongPlace":0,"kids":1746},"off":{"near":199,"wrongPlace":0,"kids":2321}} DIFFERENT
+river {"on":{"near":243,"wrongPlace":0,"kids":1565},"off":{"near":242,"wrongPlace":0,"kids":1953}} DIFFERENT
+bandar {"on":{"near":474,"wrongPlace":0,"kids":1657},"off":{"near":471,"wrongPlace":0,"kids":2053}} DIFFERENT
+[] [76,268]
