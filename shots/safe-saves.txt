@@ -1,6 +1,6 @@
 start {"x":-1300,"y":2078,"cam":1,"car":2,"col":3,"trip":12345,"gfx":0,"set":true,"keys":"bejaurr.garage,bejaurr.names,bejaurr.open,bejaurr.packs,bejaurr.save"}
-drove {"x":-1257,"y":2064,"cam":1,"car":2,"col":3,"trip":12390,"gfx":0,"set":true,"keys":"bejaurr.garage,bejaurr.names,bejaurr.packs,bejaurr.save"} saved {"x":-1257.0599450368509,"y":2064.2451193257475,"h":-0.31,"cam":1,"car":2,"col":3,"time":1,"wx":1,"trip":12390.08930097706,"manual":false,"far":0,"gfx":0,"wipe":0,"lights":0,"sens":0,"cool":-1,"route":"free"}
+drove {"x":-1257,"y":2064,"cam":1,"car":2,"col":3,"trip":12390,"gfx":0,"set":true,"keys":"bejaurr.garage,bejaurr.names,bejaurr.packs,bejaurr.save"} saved {"x":-1257.060233814493,"y":2064.2452118291653,"h":-0.31,"cam":1,"car":2,"col":3,"time":1,"wx":1,"trip":12390.088997745472,"manual":false,"far":0,"gfx":0,"wipe":0,"lights":0,"sens":0,"cool":-1,"route":"free"}
 after opening again {"x":-1257,"y":2064,"cam":1,"car":2,"col":3,"trip":12390,"gfx":0,"set":true,"keys":"bejaurr.garage,bejaurr.names,bejaurr.open,bejaurr.packs,bejaurr.save"}
 []
-nothing downloaded {"houses":519,"kids":757,"marks":245} []
-Seria and Bandar {"houses":36768,"kids":781,"marks":250} []
+nothing downloaded {"houses":519,"kids":761,"marks":245} []
+Seria and Bandar {"houses":34980,"kids":777,"marks":250} []
