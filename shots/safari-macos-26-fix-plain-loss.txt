@@ -1,0 +1,21 @@
+Safari 27.2 macOS 26.7.3
+2 s ["Loading the 3D engine…","",null,{"tex":0,"buf":0,"ctx":0,"query":0,"rb":0},[],null] WebContent 
+5 s ["Loading the 3D engine…","scaleX(0.12)",null,{"tex":0,"buf":0,"ctx":0,"query":0,"rb":0},[],null] WebContent 281 MB
+10 s ["Reading the hills…","scaleX(0.2)",null,{"tex":0,"buf":0,"ctx":0,"query":0,"rb":0},[],null] WebContent 472 MB
+21 s ["Reading the hills…","scaleX(0.22)",null,{"tex":0,"buf":0,"ctx":1,"query":0,"rb":0},[],null] WebContent 724 MB
+23 s ["Planting the trees…","scaleX(0.65)",null,{"tex":0,"buf":0,"ctx":1,"query":0,"rb":0},[],null] WebContent 897 MB
+25 s ["Planting the trees…","scaleX(0.72)",null,{"tex":0,"buf":0,"ctx":1,"query":0,"rb":0},[],null] WebContent 876 MB
+28 s ["Lighting the roads…","scaleX(0.76)",null,{"tex":0,"buf":0,"ctx":1,"query":0,"rb":0},[],null] WebContent 1021 MB
+30 s ["Ready","scaleX(1)",null,{"tex":2,"buf":0,"ctx":1,"query":0,"rb":2},[],null] WebContent 1058 MB
+ready after 30 s; most memory in one part 1058 MB WebContent 1063 MB
+before {"behind":null,"gpu":{"tex":108,"buf":41,"ctx":1,"query":0,"rb":6},"lite":true,"frames":448,"glost":"","pr":0.8500000000000001,"at":[69189,-31297],"v":0,"log":[],"gfx":1} WebContent 1227 MB
+lost {"behind":null,"gpu":{"tex":108,"buf":41,"ctx":1,"query":0,"rb":6},"lite":true,"frames":720,"glost":"show dark","pr":0.6000000000000001,"at":[69189,-31297],"v":0,"log":["71.4 LOST c visible"],"gfx":2} WebContent 1222 MB
+given back {"behind":null,"gpu":{"tex":110,"buf":41,"ctx":1,"query":0,"rb":6},"lite":true,"frames":755,"glost":"","pr":0.6000000000000001,"at":[69189,-31297],"v":0,"log":["71.4 LOST c visible","73.2 RESTORED c","88.3 error Script error. "],"gfx":2} WebContent 1148 MB
+6 s after [0,false,"","Reading the hills…",0]
+12 s after [0,false,"","Reading the hills…",0]
+18 s after [0,false,"","Reading the hills…",0]
+24 s after [0,false,"","Planting the trees…",0]
+30 s after [0,false,"","Planting the trees…",0]
+36 s after [0,false,"","Loading the cars…",0]
+42 s after [0,true,"","Ready",[69189,-31297,true]]
+crash report 
