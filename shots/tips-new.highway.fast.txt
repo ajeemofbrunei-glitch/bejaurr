@@ -1,40 +1,40 @@
 at [25695,-13207,-0.72]
-turn 0 no answer 0 main calls 241 tris 266560 | wholly hidden calls 144 tris 158809 | shadow calls 36 tris 27367 | by nearest distance [calls, tris, hidden calls] {"0-100":[48,153564,16],"1500+":[57,39926,52],"800-1500":[53,24235,38],"300-800":[47,39564,22],"100-300":[36,9271,16]}
-turn 1 no answer 0 main calls 128 tris 215119 | wholly hidden calls 101 tris 168073 | shadow calls 36 tris 27367 | by nearest distance [calls, tris, hidden calls] {"0-100":[45,151752,20],"800-1500":[8,6647,7],"300-800":[19,10803,19],"1500+":[38,39893,38],"100-300":[18,6024,17]}
-turn 2 no answer 0 main calls 153 tris 205159 | wholly hidden calls 84 tris 139998 | shadow calls 36 tris 27367 | by nearest distance [calls, tris, hidden calls] {"0-100":[44,149110,14],"300-800":[27,13623,14],"800-1500":[20,6231,9],"1500+":[45,35375,34],"100-300":[17,820,13]}
-turn 3 no answer 0 main calls 70 tris 178958 | wholly hidden calls 46 tris 132192 | shadow calls 36 tris 27367 | by nearest distance [calls, tris, hidden calls] {"0-100":[49,170746,25],"1500+":[3,7350,3],"100-300":[17,820,17],"300-800":[1,42,1]}
+turn 0 no answer 0 main calls 249 tris 271615 | wholly hidden calls 153 tris 165605 | BOX: units 212 camera inside 33 hidden units, calls, tris [63,63,109000] | shadow calls 36 tris 27367 | by nearest distance [calls, tris, hidden calls] {"0-100":[48,153564,16],"1500+":[57,39926,52],"800-1500":[53,24235,38],"300-800":[55,44619,31],"100-300":[36,9271,16]}
+turn 1 no answer 0 main calls 128 tris 214772 | wholly hidden calls 101 tris 167726 | BOX: units 108 camera inside 23 hidden units, calls, tris [57,64,127393] | shadow calls 36 tris 27367 | by nearest distance [calls, tris, hidden calls] {"0-100":[45,151752,20],"800-1500":[8,6647,7],"300-800":[19,10456,19],"1500+":[38,39893,38],"100-300":[18,6024,17]}
+turn 2 no answer 0 main calls 153 tris 205407 | wholly hidden calls 82 tris 139506 | BOX: units 130 camera inside 22 hidden units, calls, tris [29,29,102409] | shadow calls 36 tris 27367 | by nearest distance [calls, tris, hidden calls] {"0-100":[44,149110,14],"300-800":[27,13871,12],"800-1500":[20,6231,9],"1500+":[45,35375,34],"100-300":[17,820,13]}
+turn 3 no answer 0 main calls 70 tris 178958 | wholly hidden calls 46 tris 132192 | BOX: units 57 camera inside 24 hidden units, calls, tris [24,24,100958] | shadow calls 36 tris 27367 | by nearest distance [calls, tris, hidden calls] {"0-100":[49,170746,25],"1500+":[3,7350,3],"100-300":[17,820,17],"300-800":[1,42,1]}
 average of four directions, by maker: calls tris | hidden calls tris | beyond 800 m calls tris
-   index.html:1625 1 80000 | 1 80000 | 0 0
-   index.html:2383 inst 10 36309 | 2 8813 | 0 0
-   index.html:2627 10 19968 | 7 13312 | 7 13312
-   index.html:2821 14 16043 | 7 5752 | 0 0
-   cut<index.html:1654 24 13807 | 16 7507 | 17 9026
-   index.html:1742 1 10386 | 1 10386 | 0 0
-   index.html:3171 inst 2 7350 | 2 7350 | 2 7350
-   index.html:2939 8 6916 | 6 3310 | 0 0
-   index.html:2149 inst 5 6255 | 3 2994 | 2 678
-   index.html:2230 inst 33 2405 | 19 913 | 15 1339
-   index.html:2257 inst 7 2387 | 4 1476 | 3 801
-   index.html:2592 1 1920 | 0 480 | 0 0
-   index.html:1654 0 1835 | 0 1835 | 0 1835
-   index.html:1518 1 1520 | 0 0 | 0 0
-   beaches.js:72 1 1514 | 0 17 | 1 1514
-   cut<index.html:1827 inst 2 1359 | 1 186 | 1 522
-   cut<index.html:2553 inst 2 1344 | 1 660 | 1 378
-   cut<index.html:2483 inst 1 1176 | 1 1176 | 1 1176
-   cut<index.html:2156 inst 2 987 | 2 957 | 1 66
-   cut<index.html:2570 1 982 | 1 982 | 1 982
-   index.html:1630 3 655 | 3 655 | 2 72
-   cut<index.html:2419 1 493 | 1 493 | 1 493
-   stations-game.js:143 2 360 | 1 68 | 1 112
-   houses.js:45 inst 2 175 | 2 175 | 1 88
-   index.html:3317 inst 10 100 | 10 100 | 0 0
-   cut<index.html:2159 inst 0 95 | 0 95 | 0 95
-   places-game.js:102 1 78 | 1 78 | 1 78
-   signs-game.js:49 2 34 | 1 1 | 0 0
-   index.html:1828 1 0 | 1 0 | 0 0
-   index.html:1958 1 0 | 1 0 | 1 0
-   index.html:2487 1 0 | 1 0 | 0 0
+   index.html:1625 1 80000 | 1 80000 | 0 0 | box hidden 1
+   index.html:2383 inst 10 36309 | 2 8813 | 0 0 | box hidden 0
+   index.html:2627 10 19968 | 7 13312 | 7 13312 | box hidden 4
+   index.html:2821 14 16043 | 7 5752 | 0 0 | box hidden 0
+   cut<index.html:1654 24 13807 | 16 7507 | 17 9026 | box hidden 10
+   index.html:1742 1 10386 | 1 10386 | 0 0 | box hidden 1
+   index.html:2939 10 8155 | 8 4800 | 0 0 | box hidden 2
+   index.html:3171 inst 2 7350 | 2 7350 | 2 7350 | box hidden 0
+   index.html:2149 inst 5 6255 | 3 2994 | 2 678 | box hidden 1
+   index.html:2230 inst 33 2405 | 19 913 | 15 1339 | box hidden 8
+   index.html:2257 inst 7 2387 | 4 1476 | 3 801 | box hidden 3
+   index.html:2592 1 1920 | 0 480 | 0 0 | box hidden 0
+   index.html:1654 0 1835 | 0 1835 | 0 1835 | box hidden 0
+   index.html:1518 1 1520 | 0 0 | 0 0 | box hidden 0
+   beaches.js:72 1 1514 | 0 17 | 1 1514 | box hidden 0
+   cut<index.html:1827 inst 2 1359 | 1 186 | 1 522 | box hidden 0
+   cut<index.html:2553 inst 2 1344 | 1 660 | 1 378 | box hidden 0
+   cut<index.html:2483 inst 1 1176 | 1 1176 | 1 1176 | box hidden 1
+   cut<index.html:2156 inst 2 987 | 2 957 | 1 66 | box hidden 1
+   cut<index.html:2570 1 982 | 1 982 | 1 982 | box hidden 1
+   index.html:1630 3 655 | 3 655 | 2 72 | box hidden 3
+   cut<index.html:2419 1 493 | 1 493 | 1 493 | box hidden 1
+   stations-game.js:143 2 360 | 1 68 | 1 112 | box hidden 0
+   houses.js:45 inst 2 175 | 2 175 | 1 88 | box hidden 1
+   index.html:3317 inst 10 100 | 10 100 | 0 0 | box hidden 8
+   cut<index.html:2159 inst 0 95 | 0 95 | 0 95 | box hidden 0
+   places-game.js:102 1 78 | 1 78 | 1 78 | box hidden 0
+   signs-game.js:49 2 34 | 1 1 | 0 0 | box hidden 0
+   index.html:1828 1 0 | 1 0 | 0 0 | box hidden 0
+   index.html:1958 1 0 | 1 0 | 1 0 | box hidden 1
+   index.html:2487 1 0 | 1 0 | 0 0 | box hidden 0
 pictures in memory 76 MB 318 of these on the graphics chip 280
    12.7 4096x581 trees/coconut-palm.webp?h=e94245a19f1c chip index.html:2230
    11.5 4096x526 trees/banana-plant.webp?h=851b9f033e01 chip index.html:2230
@@ -60,14 +60,14 @@ pictures in memory 76 MB 318 of these on the graphics chip 280
    5.6 1024x1024 tex/road_diff.jpg?h=d20080d6d8f5 chip index.html:1654
    5.6 1024x1024 strada/asphalt_n.jpg?h=49fbe15abbb9 chip index.html:1654
    5.6 1024x1024 strada/asphalt_r.jpg?h=f7426bcb17f6 chip index.html:1654
+   5.6 1024x1024 ImageBitmap waiting 
+   5.6 1024x1024 ImageBitmap waiting 
+   5.6 1024x1024 ImageBitmap chip 
+   5.6 1024x1024 ImageBitmap waiting 
    5.6 1024x1024 ImageBitmap chip 
    5.6 1024x1024 ImageBitmap chip 
    5.6 1024x1024 ImageBitmap waiting 
    5.6 1024x1024 ImageBitmap chip 
-   5.6 1024x1024 ImageBitmap waiting 
-   5.6 1024x1024 ImageBitmap chip 
-   5.6 1024x1024 ImageBitmap waiting 
-   5.6 1024x1024 ImageBitmap waiting 
    5.6 1024x1024 ImageBitmap waiting 
    5.6 1024x1024 tex2/lawn_diff.jpg?h=e913030324e5 chip index.html:2627
    5.6 1024x1024 tex2/lawn_nor.jpg?h=2ca8d2a8e8ca chip index.html:2627
