@@ -803,6 +803,7 @@ mall|Leong Wui||Masin, Brunei-Muara|58591,-24646|93
 mall|Leong Wui Department Store||Tutong, Tutong|37436,-22715|44
 mall|Leong Wui Department Store||Sengkurong, Brunei-Muara|57814,-31376|25
 mall|M-porium Jaya||Parit, Brunei-Muara|68131,-31027|29
+mall|Mabohai Shopping Complex|supa save mabohai|Mabohai, Brunei-Muara|69365,-33552|38
 mall|Mahmoon - Lumut||Kampong Lumut, Belait|13366,-5815|18
 mall|Mahraj||Kampong Sungai Tali, Belait|11289,-5017|1
 mall|Mahraj - Lumut||Kampong Sungai Tali, Belait|11373,-5048|11

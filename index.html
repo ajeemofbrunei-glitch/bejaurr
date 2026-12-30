@@ -752,7 +752,7 @@ window.BEJ_FILES = /*files*/
 "data-poi.js":"a05acd06c817",
 "data-public.js":"ede6aff45f15",
 "data-roofs.js":"d1001838d727",
-"data-search.js":"02253be5722a",
+"data-search.js":"39ea153c3791",
 "data-signs.js":"323e0959e73b",
 "data-stations.js":"432d5abe27bc",
 "data-tags.js":"1a8f274b1415",
@@ -815,6 +815,7 @@ window.BEJ_FILES = /*files*/
 "places-towns.js":"429294702050",
 "places/abraco.js":"4be17e92f86b",
 "places/airport.js":"43ab5fb71a71",
+"places/anggerek.js":"bacc803ea2f1",
 "places/bandar.js":"c09f90dcc815",
 "places/bandtree.js":"a5edd56ce265",
 "places/bangar.js":"507294726907",
@@ -823,7 +824,7 @@ window.BEJ_FILES = /*files*/
 "places/beribiw.js":"7ba202c841ae",
 "places/bukit.js":"022c0692f14d",
 "places/empire.js":"09aa176ad4ec",
-"places/estet.js":"a6358c2df096",
+"places/estet.js":"993998867f18",
 "places/gadong.js":"c582170fc270",
 "places/gadongw.js":"8007ac528606",
 "places/jangsak.js":"d005a066ce4c",
@@ -840,6 +841,7 @@ window.BEJ_FILES = /*files*/
 "places/lamunin.js":"8ab84de21546",
 "places/limau.js":"34d1e6b61ad1",
 "places/mabohai.js":"4ab8aef17595",
+"places/mabohaimall.js":"fb5c28bb82b6",
 "places/manggis.js":"a1b7a41afca3",
 "places/matamata.js":"232963902b81",
 "places/menglait.js":"22a26985cc4c",
@@ -855,6 +857,7 @@ window.BEJ_FILES = /*files*/
 "places/salamind.js":"fd59b2556cea",
 "places/sengkurong.js":"d5ffc8592691",
 "places/seria.js":"3339138141a4",
+"places/serusop.js":"c5c90aeb7f57",
 "places/telanai.js":"4f1ddbcacb44",
 "places/thewalk.js":"94294dcd2936",
 "places/tilong.js":"b736fed84291",
@@ -883,7 +886,7 @@ window.BEJ_FILES = /*files*/
 "signs-game.js":"6ed17f50317a",
 "smooth.js":"d28be3760010",
 "stations-game.js":"12b2a9f4548e",
-"streets.js":"656f1bf0ff4a",
+"streets.js":"ce0086e80358",
 "styles.js":"530ec97ce373",
 "tamu.js":"47e10fb01a79",
 "teleport-game.js":"b99e96e3e767",
@@ -1113,7 +1116,7 @@ if (!R3) CAMPS = null; // the fences and gates are made for the new roads
 const STREETS_ON = true;
 let STREETS = null; // the streets, or null: then every line about them is passed over
 { const ask = new URLSearchParams(location.search).get('streets'); if (ask !== 'off' && (STREETS_ON || ask === 'on') && R3 && (PK.ok('bandar') || PK.ok('jerudong'))) try { await loadJs('streets.js'); STREETS = window.BejStreets.start(); } catch (e) { STREETS = null; console.warn('the streets stay as they were:', e.message); } }
-const PLACES_ON = { ripas: !!STREETS, mabohai: !!STREETS, beribi: !!STREETS, beribiw: !!STREETS, thewalk: !!STREETS, telanai: !!STREETS, jangsak: !!STREETS, jangsakw: !!STREETS, warisan: !!STREETS, estet: !!STREETS, penghubung: !!STREETS, serusop: !!STREETS, anggerek: !!STREETS, manggis: !!STREETS, lambind: !!STREETS, abraco: !!STREETS, salamind: !!STREETS, salam: !!STREETS, onecity: !!STREETS, kiulap: !!STREETS, menglait: !!STREETS, regent: !!STREETS, matamata: !!STREETS, gadongw: !!STREETS, kumbang: !!STREETS, kb: true, seria: true, jerudong: true, gadong: true, airport: true, lambak: true, tilong: true, bandar: true, tutong: true, bangar: true, muara: true, sengkurong: true, mulaut: true, limau: true, lamunin: true, pekan: true, bandtree: questOK && !!R3 }, PLACES_PACK = { ripas: 'bandar', mabohai: 'bandar', beribi: 'bandar', beribiw: 'bandar', thewalk: 'bandar', telanai: 'bandar', jangsak: 'jerudong', jangsakw: 'jerudong', warisan: 'bandar', estet: 'bandar', penghubung: 'bandar', serusop: 'bandar', anggerek: 'bandar', manggis: 'bandar', lambind: 'bandar', abraco: 'bandar', salamind: 'bandar', salam: 'bandar', onecity: 'bandar', kiulap: 'bandar', menglait: 'bandar', regent: 'bandar', matamata: 'bandar', gadongw: 'bandar', kumbang: 'bandar', bandtree: 'jerudong', kb: 'kb', seria: 'seria', jerudong: 'jerudong', gadong: 'bandar', airport: 'bandar', lambak: 'bandar', tilong: 'bandar', bandar: 'bandar', tutong: 'tutong', bangar: 'temburong', muara: 'bandar', sengkurong: 'jerudong', mulaut: 'jerudong', limau: 'jerudong', lamunin: 'tutong', pekan: 'bandar' };
+const PLACES_ON = { ripas: !!STREETS, mabohai: !!STREETS, beribi: !!STREETS, beribiw: !!STREETS, thewalk: !!STREETS, telanai: !!STREETS, jangsak: !!STREETS, jangsakw: !!STREETS, warisan: !!STREETS, estet: !!STREETS, penghubung: !!STREETS, serusop: !!STREETS, anggerek: !!STREETS, manggis: !!STREETS, lambind: !!STREETS, abraco: !!STREETS, salamind: !!STREETS, salam: !!STREETS, onecity: !!STREETS, mabohaimall: !!STREETS, kiulap: !!STREETS, menglait: !!STREETS, regent: !!STREETS, matamata: !!STREETS, gadongw: !!STREETS, kumbang: !!STREETS, kb: true, seria: true, jerudong: true, gadong: true, airport: true, lambak: true, tilong: true, bandar: true, tutong: true, bangar: true, muara: true, sengkurong: true, mulaut: true, limau: true, lamunin: true, pekan: true, bandtree: questOK && !!R3 }, PLACES_PACK = { ripas: 'bandar', mabohai: 'bandar', beribi: 'bandar', beribiw: 'bandar', thewalk: 'bandar', telanai: 'bandar', jangsak: 'jerudong', jangsakw: 'jerudong', warisan: 'bandar', estet: 'bandar', penghubung: 'bandar', serusop: 'bandar', anggerek: 'bandar', manggis: 'bandar', lambind: 'bandar', abraco: 'bandar', salamind: 'bandar', salam: 'bandar', onecity: 'bandar', mabohaimall: 'bandar', kiulap: 'bandar', menglait: 'bandar', regent: 'bandar', matamata: 'bandar', gadongw: 'bandar', kumbang: 'bandar', bandtree: 'jerudong', kb: 'kb', seria: 'seria', jerudong: 'jerudong', gadong: 'bandar', airport: 'bandar', lambak: 'bandar', tilong: 'bandar', bandar: 'bandar', tutong: 'tutong', bangar: 'temburong', muara: 'bandar', sengkurong: 'jerudong', mulaut: 'jerudong', limau: 'jerudong', lamunin: 'tutong', pekan: 'bandar' };
 let NEARB = null; // the new buildings, or null: then every line about them is passed over
 { const ask = (new URLSearchParams(location.search).get('places') || '').split(','), on = Object.keys(PLACES_ON).filter(k => !ask.includes('off') && (PLACES_ON[k] || ask.includes(k) || ask.includes('all')) && PK.ok(PLACES_PACK[k]));
   if (on.length) { const js = loadJs;
@@ -1417,7 +1420,7 @@ if (MINI && NEARB) MINI.before(NEARB.names); // the town's own building file dra
 if (CIVIC) CIVIC.start(window.BEJ_CIVIC.filter(s => VILL || !s.key.endsWith('bebuloh')), (x, y) => PK.ok(areaOf(x, y)), segs).before(NEARB.names); // the schools, health centres, mosques and balai ibadat
 if (TAMU) { if (R3 && NEARB && NEARB.town && (window.BEJ_PLACES || {}).bandar) TAMU.prep(window.BEJ_PLACES.bandar); else TAMU = null; } // the market's plain block makes room, before the buildings are placed
 (() => { if (NEARB) NEARB.swap({ boxes, bgrid, segs, segDist, names: NEARB.names }); })(); // the real outlines take the place of the plain boxes round each store; the stores and the landmarks above keep theirs
-(() => { if (STATIONS) STATIONS.swap({ boxes, bgrid, places: NEARB }); if (CIVIC) CIVIC.swap({ boxes, bgrid, places: NEARB }); if (VILL) VILL.start().join({ boxes, bgrid }); if (TAMU) TAMU.join({ boxes, bgrid, segs, segDist }); if (STREETS && NEARB) STREETS.join({ boxes, bgrid, site: (x, y) => onSite(x, y, 6) }); })();
+(() => { if (STATIONS) STATIONS.swap({ boxes, bgrid, places: NEARB }); if (CIVIC) CIVIC.swap({ boxes, bgrid, places: NEARB }); if (VILL) VILL.start().join({ boxes, bgrid }); if (TAMU) TAMU.join({ boxes, bgrid, segs, segDist }); if (STREETS && NEARB) STREETS.join({ boxes, bgrid, site: (x, y) => onSite(x, y, 6) || !!(MINI && MINI.keep(x, y)) }); })();
 const nearBuilding = (x, y, pad) => { for (const b of bgrid.near(x, y)) if (inBox(b, x, y, pad)) return true; return false; };
 // the lakes and rivers' shapes sorted into 1 km squares, so that a test looks only at those near by
 const waterAt = new Map(); for (const P of waterPolys) for (let i = Math.floor(P.bb[0] / 1000); i <= Math.floor(P.bb[2] / 1000); i++) for (let j = Math.floor(P.bb[1] / 1000); j <= Math.floor(P.bb[3] / 1000); j++) { const k = i * 100003 + j, a = waterAt.get(k); a ? a.push(P) : waterAt.set(k, [P]); }
