@@ -806,7 +806,8 @@ window.BEJ_FILES = /*files*/
 "places-icons.js":"8f2ce75e3527",
 "places-istana.js":"f76dbcae7813",
 "places-labu.js":"5d24777198f7",
-"places-ministries.js":"d9938bc7faeb",
+"places-marks.js":"d0a3a9ef4165",
+"places-ministries.js":"46365742a85f",
 "places-park.js":"0edc35e7d2f4",
 "places-river.js":"3ceb1d9285ce",
 "places-stadium.js":"e1b4cd313aa6",
@@ -1159,6 +1160,11 @@ if (STADIUM_ON && R3 && PK.ok('bandar') && new URLSearchParams(location.search).
 const MINISTRIES_ON = true;
 let MINI = null; // the ministries, or null: then every line about them is passed over
 if (MINISTRIES_ON && R3 && PK.ok('bandar') && new URLSearchParams(location.search).get('ministries') !== 'off') try { await loadJs('places-ministries.js'); MINI = window.BejMinistries; } catch (e) { MINI = null; console.warn('the ministries stay off:', e.message); }
+// Bandar's other landmarks by their own look (places-marks.js): the Supreme Court, Jame' Asr mosque and more. Drawn with the ministries' tools, so they need those.
+// ?marks=off leaves them out, for comparing; to take them out for everyone: MARKS_ON = false
+const MARKS_ON = true;
+let MARKS = null;
+if (MARKS_ON && MINI && new URLSearchParams(location.search).get('marks') !== 'off') try { await loadJs('places-marks.js'); MARKS = window.BejMarks; } catch (e) { MARKS = null; console.warn('the other landmarks stay off:', e.message); }
 // ---------- the Mukim Labu monument in the roundabout after the Temburong Bridge (places-labu.js) ----------
 // ?labu=off leaves it out, for comparing; to take it out for everyone: LABU_ON = false. It stands on the rebuilt roundabout, so it needs the new roads.
 const LABU_ON = true;
@@ -1386,7 +1392,7 @@ for (const [k, name, x, y] of MCD) { if (x < WB.x0 || x > WB.x1 - 300 || y < WB.
 for (const o of boxes) if (STAD && STAD.keep(o.x, o.y) || ISTA && ISTA.keep(o.x, o.y) || ICON && ICON.keep(o.x, o.y) || MINI && !o.mcd && MINI.owns(o.x, o.y)) o.drop2 = true; // plain boxes give way to the landmarks drawn by their own look
 { const kept = boxes.filter(b => !b.drop2); if (kept.length < boxes.length) { boxes.length = 0; boxes.push(...kept); bgrid.m.clear(); for (const b of boxes) { const r = Math.hypot(b.w, b.d) / 2; bgrid.add(b, b.x - r, b.y - r, b.x + r, b.y + r); } } }
 // Bandar's two great mosques get their own models; the plain map blocks on their sites are not drawn (they still stop the car)
-const BIGM = [['omar', 68984, -31450, 60], ['jame', 67066, -32396, 70], ['supa', -3380, 503, 50], ['pandan', -9438, 2067, 45], ['regalia', 69206, -31823, 45], ['secretariat', 69265, -31584, 45], ['clock', 69346, -31551, 6]].filter(([k, x, y]) => PK.ok(areaOf(x, y)) && (BANDAR_V2 || !['regalia', 'secretariat', 'clock'].includes(k)) && !(NEARB && NEARB.town && !['jame', 'supa', 'pandan'].includes(k))).map(([k, x, y, r]) => { let main = null;
+const BIGM = [['omar', 68984, -31450, 60], ['jame', 67066, -32396, 70], ['supa', -3380, 503, 50], ['pandan', -9438, 2067, 45], ['regalia', 69206, -31823, 45], ['secretariat', 69265, -31584, 45], ['clock', 69346, -31551, 6]].filter(([k, x, y]) => PK.ok(areaOf(x, y)) && (BANDAR_V2 || !['regalia', 'secretariat', 'clock'].includes(k)) && !(NEARB && NEARB.town && !['jame', 'supa', 'pandan'].includes(k)) && !(MARKS && k === 'jame')).map(([k, x, y, r]) => { let main = null;
   for (const o of bgrid.near(x, y, 2)) if (Math.hypot(o.x - x, o.y - y) < r) { o.lm = true; if (!main || o.w * o.d > main.w * main.d) main = o; }
   return { k, x: main ? main.x : x, y: main ? main.y : y, a: main ? main.a : 0, w: main ? main.w : 40, d: main ? main.d : 30 }; });
 if (STATIONS) STATIONS.start(window.BEJ_STATIONS, (x, y) => PK.ok(areaOf(x, y)), segs).before(NEARB.names); // the fire, police and petrol stations
@@ -3162,7 +3168,7 @@ if (PK.ok('jerudong')) { const wh = NEARB && NEARB.wheel, R = wh ? 12.5 : 15, [w
     for (const [w, h, d, m, x, y] of [[4.5, 1.6, 1.6, black, 0, 1.3], [1.6, 2.4, 1.8, black, -2.6, 1.7], [6.6, .3, 1.9, red, -.4, .45], [.5, .9, .5, black, 1.8, 2.5]]) { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, 0); o.castShadow = true; loco.add(o); }
     for (const x of [-2.6, -.8, 1, 2.2]) for (const z of [-.95, .95]) { const wh = new THREE.Mesh(new THREE.CylinderGeometry(.55, .55, .2, 14), red); wh.rotation.x = Math.PI / 2; wh.position.set(x, .5, z); loco.add(wh); } } }
 // mosques get a minaret beside the dome (white shaft, gold cap)
-(() => { const ms = POI.filter(p => p.k === 'mosque' && !BIGM.some(b => b.k !== 'supa' && Math.hypot(b.x - p.x, b.y - p.y) < 120) && !(NEARB && NEARB.town && Math.hypot(p.x - 68984, p.y + 31450) < 60) && !(NEARB && NEARB.towns && NEARB.towns.minaret(p.x, p.y)) && !(CIVIC && CIVIC.has(p.x, p.y))); if (ms.length) { const g = new THREE.CylinderGeometry(.9, 1.1, 22, 10); g.translate(0, 11, 0); const cap = new THREE.ConeGeometry(1.3, 3.4, 10); cap.translate(0, 23.7, 0);
+(() => { const ms = POI.filter(p => p.k === 'mosque' && !BIGM.some(b => b.k !== 'supa' && Math.hypot(b.x - p.x, b.y - p.y) < 120) && !(NEARB && NEARB.town && Math.hypot(p.x - 68984, p.y + 31450) < 60) && !(MARKS && MINI.keep(p.x, p.y)) && !(NEARB && NEARB.towns && NEARB.towns.minaret(p.x, p.y)) && !(CIVIC && CIVIC.has(p.x, p.y))); if (ms.length) { const g = new THREE.CylinderGeometry(.9, 1.1, 22, 10); g.translate(0, 11, 0); const cap = new THREE.ConeGeometry(1.3, 3.4, 10); cap.translate(0, 23.7, 0);
     const im = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ color: L(0xf4f1ea), roughness: .7 }), ms.length), ic = new THREE.InstancedMesh(cap, new THREE.MeshStandardMaterial({ color: L(0xd9a92e), metalness: .85, roughness: .3 }), ms.length), mm = new THREE.Matrix4();
     // a mosque of data-public.js: the minaret stands just outside a corner of its block, not through the dome
     const PQ = PUBLIC_ON && window.BEJ_PUBLIC ? window.BEJ_PUBLIC.split(' ').filter(q => /,m\d*$/.test(q)).map(q => q.split(',').map(parseFloat)) : [], PM = PQ.length ? boxes.filter(b => PQ.some(q => Math.hypot(q[0] - b.x, q[1] - b.y) < 4)) : [], at0 = [[9, 0], [-9, 0], [0, 9], [0, -9], [12, 12]];
