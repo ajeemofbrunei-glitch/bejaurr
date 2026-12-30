@@ -1,0 +1,50 @@
+ready after 25383 ms; most memory while loading 1145 MB; at the end {"gpu-process":454,"renderer":1098}
+0:158 2:302 4:473 6:558 8:722 10:760 12:863 14:838 16:964 18:942 20:979 22:1082 24:1117
+after clearing up {"usedSize":353705176,"totalSize":359010304} {"gpu-process":835,"renderer":1073}
+held, MB 323
+33 push :0
+29.5 build road-engine.js:41
+26.4 - index.html:1268
+22.9 Ce three.min.js:6
+19.3 add index.html:1262
+12.3 N.swap beaches.js:11
+12.3 read houses.js:6
+11.1 set :0
+10.9 - index.html:2597
+8.8 - index.html:2441
+8.3 lay index.html:1757
+6.7 segs road-engine.js:175
+5.4 road roads3-game.js:83
+4.9 impostor index.html:2235
+4.9 - index.html:984
+4.8 - road-engine.js:51
+4.7 - index.html:2101
+3.9 - roads3-game.js:72
+3.6 map :0
+3.4 swap roads3-game.js:54
+3.3 - houses.js:21
+3.3 clip road-engine.js:160
+2.8 se three.min.js:6
+2.6 trim :0
+2.5 packGeo index.html:1806
+2.4 - index.html:1053
+2.3 put roads3-game.js:71
+2.1 B.quad places-icons.js:39
+2.1 window.BejStations.P.swap stations-game.js:26
+2 Float32Array :0
+2 window.BejStreets.P.join streets.js:64
+1.9 packSteps index.html:1802
+1.9 cell places-bandar.js:268
+1.8 - bebuloh.js:32
+1.8 - index.html:2137
+1.4 (V8 API) :0
+1.4 cutUp index.html:1810
+1.4 linkAt roads3-game.js:91
+1.4 split :0
+1.4 mn three.min.js:6
+1.3 - index.html:1327
+1.3 ct three.min.js:6
+1.1 window.BejPlaces.P.swap places-game.js:10
+1.1 near index.html:1264
+1.1 No three.min.js:6
+plants and more {"lite":false,"gfx":0,"kids":796,"boxes":114516,"plants":"724000/560388500"}
