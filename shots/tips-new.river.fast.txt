@@ -1,41 +1,41 @@
 at [68242,-31117,2.22]
-turn 0 no answer 0 main calls 256 tris 336083 | wholly hidden calls 183 tris 253120 | shadow calls 49 tris 72143 | by nearest distance [calls, tris, hidden calls] {"0-100":[66,170393,30],"1500+":[89,63469,74],"800-1500":[37,20570,32],"300-800":[43,49023,33],"100-300":[21,32628,14]}
-turn 1 no answer 0 main calls 443 tris 455065 | wholly hidden calls 419 tris 416856 | shadow calls 49 tris 72143 | by nearest distance [calls, tris, hidden calls] {"0-100":[71,180167,47],"1500+":[211,124452,211],"800-1500":[56,82510,56],"300-800":[81,33191,81],"100-300":[24,34745,24]}
-turn 2 no answer 0 main calls 287 tris 473477 | wholly hidden calls 206 tris 369207 | shadow calls 49 tris 72143 | by nearest distance [calls, tris, hidden calls] {"0-100":[70,187116,33],"1500+":[58,37434,39],"800-1500":[72,44383,61],"300-800":[66,167279,61],"100-300":[21,37265,12]}
-turn 3 no answer 0 main calls 283 tris 446149 | wholly hidden calls 260 tris 391426 | shadow calls 49 tris 72143 | by nearest distance [calls, tris, hidden calls] {"0-100":[67,189802,44],"100-300":[15,35148,15],"800-1500":[68,99557,68],"1500+":[116,64221,116],"300-800":[17,57421,17]}
+turn 0 no answer 0 main calls 256 tris 336083 | wholly hidden calls 180 tris 253090 | BOX: units 236 camera inside 29 hidden units, calls, tris [68,68,157787] | shadow calls 49 tris 72143 | by nearest distance [calls, tris, hidden calls] {"0-100":[66,170393,27],"1500+":[89,63469,74],"800-1500":[37,20570,32],"300-800":[43,49023,33],"100-300":[21,32628,14]}
+turn 1 no answer 0 main calls 443 tris 455065 | wholly hidden calls 421 tris 416876 | BOX: units 308 camera inside 30 hidden units, calls, tris [266,388,368127] | shadow calls 49 tris 72143 | by nearest distance [calls, tris, hidden calls] {"0-100":[71,180167,49],"1500+":[211,124452,211],"800-1500":[56,82510,56],"300-800":[81,33191,81],"100-300":[24,34745,24]}
+turn 2 no answer 0 main calls 295 tris 480596 | wholly hidden calls 215 tris 376654 | BOX: units 272 camera inside 36 hidden units, calls, tris [107,114,211218] | shadow calls 49 tris 72143 | by nearest distance [calls, tris, hidden calls] {"0-100":[70,187116,34],"1500+":[58,37434,39],"800-1500":[72,44383,61],"300-800":[74,174398,69],"100-300":[21,37265,12]}
+turn 3 no answer 0 main calls 283 tris 446149 | wholly hidden calls 260 tris 391426 | BOX: units 269 camera inside 35 hidden units, calls, tris [213,214,299381] | shadow calls 49 tris 72143 | by nearest distance [calls, tris, hidden calls] {"0-100":[67,189802,44],"100-300":[15,35148,15],"800-1500":[68,99557,68],"1500+":[116,64221,116],"300-800":[17,57421,17]}
 average of four directions, by maker: calls tris | hidden calls tris | beyond 800 m calls tris
-   index.html:1625 1 80000 | 1 80000 | 0 0
-   cut<index.html:1654 63 62791 | 58 55222 | 39 33650
-   index.html:2149 inst 18 58934 | 14 49032 | 12 27356
-   index.html:2383 inst 10 32732 | 3 9888 | 0 0
-   index.html:2627 12 25088 | 10 19456 | 9 17920
-   places-game.js:102 3 23034 | 3 22464 | 2 4540
-   cut<index.html:2174 inst 3 17178 | 3 17178 | 1 7050
-   index.html:2821 14 16043 | 7 5696 | 0 0
-   ayer.js:99 7 13048 | 7 13048 | 4 5721
-   index.html:1654 5 11847 | 5 10085 | 2 2353
-   index.html:2230 inst 60 11776 | 50 8594 | 35 7268
-   places-town.js:48 7 10949 | 7 10949 | 3 2651
-   index.html:1742 1 10386 | 1 10386 | 0 0
-   places-istana.js:32 12 9539 | 9 5522 | 12 9539
-   ayer.js:99 inst 2 8964 | 2 8964 | 0 0
-   index.html:3171 inst 2 7350 | 2 7350 | 0 0
-   index.html:3121 18 3807 | 18 3807 | 18 3807
-   houses.js:45 inst 10 3633 | 9 3545 | 7 3087
-   cut<index.html:2553 inst 3 3204 | 3 2856 | 2 1350
-   cut<index.html:2571 inst 1 2676 | 1 2157 | 0 1095
-   index.html:2592 1 1920 | 1 960 | 0 0
-   stations-game.js:143 5 1553 | 5 1553 | 5 1553
-   index.html:1518 1 1520 | 0 0 | 0 0
-   index.html:2257 inst 7 1335 | 5 703 | 4 608
-   index.html:1630 6 1124 | 6 1124 | 3 303
-   civic-game.js:56 0 1076 | 0 1076 | 0 0
-   cut<index.html:2156 inst 2 912 | 2 912 | 2 771
-   cut<index.html:2459 inst 2 744 | 2 744 | 1 216
-   cut<index.html:2159 inst 2 665 | 2 665 | 2 665
-   cut<index.html:2165 inst 4 627 | 4 612 | 3 522
-   cut<roads3-game.js:303 2 573 | 2 573 | 2 573
-   cut<index.html:2570 2 517 | 1 441 | 1 274
+   index.html:1625 1 80000 | 1 80000 | 0 0 | box hidden 1
+   cut<index.html:1654 63 62791 | 58 55222 | 39 33650 | box hidden 46
+   index.html:2149 inst 18 58934 | 14 49032 | 12 27356 | box hidden 6
+   index.html:2383 inst 10 32732 | 3 9888 | 0 0 | box hidden 2
+   index.html:2627 12 25088 | 10 19456 | 9 17920 | box hidden 6
+   places-game.js:102 3 23034 | 3 22464 | 2 4540 | box hidden 3
+   cut<index.html:2174 inst 3 17178 | 3 17178 | 1 7050 | box hidden 1
+   index.html:2821 14 16043 | 7 5696 | 0 0 | box hidden 0
+   ayer.js:99 7 13048 | 7 13048 | 4 5721 | box hidden 7
+   index.html:1654 5 11847 | 5 10167 | 2 2353 | box hidden 3
+   index.html:2230 inst 60 11776 | 50 8594 | 35 7268 | box hidden 32
+   places-town.js:48 7 10949 | 7 10949 | 3 2651 | box hidden 6
+   index.html:1742 1 10386 | 1 10386 | 0 0 | box hidden 1
+   places-istana.js:32 12 9539 | 9 5522 | 12 9539 | box hidden 6
+   ayer.js:99 inst 2 8964 | 2 8964 | 0 0 | box hidden 2
+   index.html:3171 inst 2 7350 | 2 7350 | 0 0 | box hidden 0
+   index.html:3121 18 3807 | 18 3807 | 18 3807 | box hidden 18
+   houses.js:45 inst 10 3633 | 9 3545 | 7 3087 | box hidden 6
+   cut<index.html:2553 inst 3 3204 | 3 2856 | 2 1350 | box hidden 3
+   cut<index.html:2571 inst 1 2676 | 1 2157 | 0 1095 | box hidden 1
+   index.html:2592 1 1920 | 1 960 | 0 0 | box hidden 0
+   index.html:2939 2 1780 | 2 1780 | 0 0 | box hidden 2
+   stations-game.js:143 5 1553 | 5 1553 | 5 1553 | box hidden 5
+   index.html:1518 1 1520 | 0 0 | 0 0 | box hidden 0
+   index.html:2257 inst 7 1335 | 5 703 | 4 608 | box hidden 4
+   index.html:1630 6 1124 | 6 1124 | 3 303 | box hidden 6
+   civic-game.js:56 0 1076 | 0 1076 | 0 0 | box hidden 0
+   cut<index.html:2156 inst 2 912 | 2 912 | 2 771 | box hidden 2
+   cut<index.html:2459 inst 2 744 | 2 744 | 1 216 | box hidden 2
+   cut<index.html:2159 inst 2 665 | 2 665 | 2 665 | box hidden 2
+   cut<index.html:2165 inst 4 627 | 4 612 | 3 522 | box hidden 3
+   cut<roads3-game.js:303 2 573 | 2 573 | 2 573 | box hidden 2
 pictures in memory 170 MB 377 of these on the graphics chip 287
    12.7 4096x581 trees/coconut-palm.webp?h=e94245a19f1c chip index.html:2230
    11.5 4096x526 trees/banana-plant.webp?h=851b9f033e01 chip index.html:2230
