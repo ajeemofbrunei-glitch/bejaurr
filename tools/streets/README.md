@@ -1,4 +1,6 @@
-# The streets of Gadong and Kiulap
+# The streets of Bandar's districts
+
+Gadong and Kiulap (live since 30 December 2026), then the RIPAS side, Mabohai, Beribi, Jangsak, the Batu Bersurat side, Menglait, and Berakas: Serusop, Anggerek Desa, Manggis, Lambak and Salambigar.
 
 `streets.js` gives a built-up area its roadsides: kerbs, cut grass, and cars in the parking bays. The buildings themselves are in `places/<key>.js`, made by `tools/places/build_places.py`. One switch: `STREETS_ON` in `index.html`; `?streets=off` shows the streets as they were.
 
@@ -13,6 +15,9 @@
 - Which bays have a car in them (a bit over half), and its colour.
 - Where exactly a kerb starts and ends on the small roads.
 - Buildings whose outline stands on one of the game's roads are left out.
+- Outlines found by machine (Microsoft, Google) stand only where the 2023 height data shows something as well; what these buildings are is a guess from size and height.
+- The mosques in these areas: only the biggest dome is drawn. Serusop's gold dome was seen on a photo, its size judged by eye; Beribi's and Salambigar's were not checked.
+- The police headquarters: colours after a photo, its curved front is not drawn.
 
 ## To add an area
 1. Draw its outline in `ZONES` in `streets.js`, and list its place keys in `PLACES` there.

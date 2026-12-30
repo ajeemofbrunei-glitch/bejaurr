@@ -752,7 +752,7 @@ window.BEJ_FILES = /*files*/
 "data-poi.js":"a05acd06c817",
 "data-public.js":"ede6aff45f15",
 "data-roofs.js":"d1001838d727",
-"data-search.js":"02253be5722a",
+"data-search.js":"897edc32e557",
 "data-signs.js":"323e0959e73b",
 "data-stations.js":"432d5abe27bc",
 "data-tags.js":"1a8f274b1415",
@@ -807,22 +807,30 @@ window.BEJ_FILES = /*files*/
 "places-icons.js":"8f2ce75e3527",
 "places-istana.js":"f76dbcae7813",
 "places-labu.js":"5d24777198f7",
+"places-marks.js":"8b5d665b325a",
 "places-ministries.js":"ff180b74a448",
 "places-park.js":"0edc35e7d2f4",
 "places-river.js":"3ceb1d9285ce",
 "places-stadium.js":"e1b4cd313aa6",
-"places-town.js":"f5255f4ca8ca",
+"places-town.js":"25db6c7340ab",
 "places-towns.js":"429294702050",
+"places/abraco.js":"4be17e92f86b",
 "places/airport.js":"43ab5fb71a71",
+"places/anggerek.js":"bacc803ea2f1",
 "places/bandar.js":"c09f90dcc815",
 "places/bandtree.js":"a5edd56ce265",
 "places/bangar.js":"507294726907",
 "places/beach.js":"8990becf0610",
+"places/beribi.js":"996e33c8f38e",
+"places/beribiw.js":"7ba202c841ae",
 "places/bukit.js":"022c0692f14d",
 "places/bunut.js":"318ad400a98e",
 "places/empire.js":"09aa176ad4ec",
+"places/estet.js":"993998867f18",
 "places/gadong.js":"c582170fc270",
 "places/gadongw.js":"8007ac528606",
+"places/jangsak.js":"68cc100e68e8",
+"places/jangsakw.js":"1e9ead330f4b",
 "places/jerudong-coast.js":"6c68e41d5b0c",
 "places/jerudong-park.js":"7c93fa216413",
 "places/jerudong.js":"42ff99e37679",
@@ -831,20 +839,33 @@ window.BEJ_FILES = /*files*/
 "places/kiulap.js":"d76a3173e551",
 "places/kumbang.js":"99ef8c7d8aa2",
 "places/lambak.js":"bffb83c8bcd4",
+"places/lambind.js":"d36f6137d109",
 "places/lamunin.js":"8ab84de21546",
 "places/limau.js":"34d1e6b61ad1",
+"places/mabohai.js":"4ab8aef17595",
+"places/mabohaimall.js":"fb5c28bb82b6",
+"places/manggis.js":"a1b7a41afca3",
 "places/matamata.js":"232963902b81",
 "places/menglait.js":"22a26985cc4c",
 "places/muara.js":"61ce02261acc",
 "places/mulaut.js":"f18f7b462163",
+"places/onecity.js":"6b3588ffff7b",
 "places/pekan.js":"0cf17c451cc8",
+"places/penghubung.js":"7631562fb3b1",
 "places/polo.js":"b526cc22c750",
 "places/regent.js":"24497e34236e",
 "places/rimba.js":"6b9794fb837b",
+"places/ripas.js":"094dfb7c69c4",
+"places/salam.js":"fe1e1608dcb1",
+"places/salamind.js":"fd59b2556cea",
 "places/sengkurong.js":"d5ffc8592691",
 "places/seria.js":"3339138141a4",
+"places/serusop.js":"0b962495ef44",
+"places/telanai.js":"4f1ddbcacb44",
+"places/thewalk.js":"b53c7561b710",
 "places/tilong.js":"b736fed84291",
 "places/tutong.js":"9d7ffc571acf",
+"places/warisan.js":"41b2a8899f4d",
 "posts-game.js":"4b7102b76931",
 "posts/airport_t.js":"e1e6a5af7ec7",
 "posts/anduki.js":"c1e4bfdddfaa",
@@ -868,7 +889,7 @@ window.BEJ_FILES = /*files*/
 "signs-game.js":"6ed17f50317a",
 "smooth.js":"d28be3760010",
 "stations-game.js":"12b2a9f4548e",
-"streets.js":"7b082745812c",
+"streets.js":"96849c117ee4",
 "styles.js":"530ec97ce373",
 "tamu.js":"47e10fb01a79",
 "teleport-game.js":"b99e96e3e767",
@@ -1097,8 +1118,8 @@ if (!R3) CAMPS = null; // the fences and gates are made for the new roads
 // ?streets=off shows them as they were, for comparing; to take it out for everyone: STREETS_ON = false. No road, route or traffic is changed. tools/streets/README.md says what is known and what is a guess
 const STREETS_ON = true;
 let STREETS = null; // the streets, or null: then every line about them is passed over
-{ const ask = new URLSearchParams(location.search).get('streets'); if (ask !== 'off' && (STREETS_ON || ask === 'on') && R3 && PK.ok('bandar')) try { await loadJs('streets.js'); STREETS = window.BejStreets.start(); } catch (e) { STREETS = null; console.warn('the streets stay as they were:', e.message); } }
-const PLACES_ON = { bunut: !!STREETS, rimba: !!STREETS, kiulap: !!STREETS, menglait: !!STREETS, regent: !!STREETS, matamata: !!STREETS, gadongw: !!STREETS, kumbang: !!STREETS, kb: true, seria: true, jerudong: true, gadong: true, airport: true, lambak: true, tilong: true, bandar: true, tutong: true, bangar: true, muara: true, sengkurong: true, mulaut: true, limau: true, lamunin: true, pekan: true, bandtree: questOK && !!R3 }, PLACES_PACK = { bunut: 'bandar', rimba: 'bandar', kiulap: 'bandar', menglait: 'bandar', regent: 'bandar', matamata: 'bandar', gadongw: 'bandar', kumbang: 'bandar', bandtree: 'jerudong', kb: 'kb', seria: 'seria', jerudong: 'jerudong', gadong: 'bandar', airport: 'bandar', lambak: 'bandar', tilong: 'bandar', bandar: 'bandar', tutong: 'tutong', bangar: 'temburong', muara: 'bandar', sengkurong: 'jerudong', mulaut: 'jerudong', limau: 'jerudong', lamunin: 'tutong', pekan: 'bandar' };
+{ const ask = new URLSearchParams(location.search).get('streets'); if (ask !== 'off' && (STREETS_ON || ask === 'on') && R3 && (PK.ok('bandar') || PK.ok('jerudong'))) try { await loadJs('streets.js'); STREETS = window.BejStreets.start(); } catch (e) { STREETS = null; console.warn('the streets stay as they were:', e.message); } }
+const PLACES_ON = { bunut: !!STREETS, rimba: !!STREETS, ripas: !!STREETS, mabohai: !!STREETS, beribi: !!STREETS, beribiw: !!STREETS, thewalk: !!STREETS, telanai: !!STREETS, jangsak: !!STREETS, jangsakw: !!STREETS, warisan: !!STREETS, estet: !!STREETS, penghubung: !!STREETS, serusop: !!STREETS, anggerek: !!STREETS, manggis: !!STREETS, lambind: !!STREETS, abraco: !!STREETS, salamind: !!STREETS, salam: !!STREETS, onecity: !!STREETS, mabohaimall: !!STREETS, kiulap: !!STREETS, menglait: !!STREETS, regent: !!STREETS, matamata: !!STREETS, gadongw: !!STREETS, kumbang: !!STREETS, kb: true, seria: true, jerudong: true, gadong: true, airport: true, lambak: true, tilong: true, bandar: true, tutong: true, bangar: true, muara: true, sengkurong: true, mulaut: true, limau: true, lamunin: true, pekan: true, bandtree: questOK && !!R3 }, PLACES_PACK = { bunut: 'bandar', rimba: 'bandar', ripas: 'bandar', mabohai: 'bandar', beribi: 'bandar', beribiw: 'bandar', thewalk: 'bandar', telanai: 'bandar', jangsak: 'jerudong', jangsakw: 'jerudong', warisan: 'bandar', estet: 'bandar', penghubung: 'bandar', serusop: 'bandar', anggerek: 'bandar', manggis: 'bandar', lambind: 'bandar', abraco: 'bandar', salamind: 'bandar', salam: 'bandar', onecity: 'bandar', mabohaimall: 'bandar', kiulap: 'bandar', menglait: 'bandar', regent: 'bandar', matamata: 'bandar', gadongw: 'bandar', kumbang: 'bandar', bandtree: 'jerudong', kb: 'kb', seria: 'seria', jerudong: 'jerudong', gadong: 'bandar', airport: 'bandar', lambak: 'bandar', tilong: 'bandar', bandar: 'bandar', tutong: 'tutong', bangar: 'temburong', muara: 'bandar', sengkurong: 'jerudong', mulaut: 'jerudong', limau: 'jerudong', lamunin: 'tutong', pekan: 'bandar' };
 let NEARB = null; // the new buildings, or null: then every line about them is passed over
 { const ask = (new URLSearchParams(location.search).get('places') || '').split(','), on = Object.keys(PLACES_ON).filter(k => !ask.includes('off') && (PLACES_ON[k] || ask.includes(k) || ask.includes('all')) && PK.ok(PLACES_PACK[k]));
   if (on.length) { const js = loadJs;
@@ -1162,6 +1183,11 @@ if (STADIUM_ON && R3 && PK.ok('bandar') && new URLSearchParams(location.search).
 const MINISTRIES_ON = true;
 let MINI = null; // the ministries, or null: then every line about them is passed over
 if (MINISTRIES_ON && R3 && PK.ok('bandar') && new URLSearchParams(location.search).get('ministries') !== 'off') try { await loadJs('places-ministries.js'); MINI = window.BejMinistries; } catch (e) { MINI = null; console.warn('the ministries stay off:', e.message); }
+// Bandar's other landmarks by their own look (places-marks.js): the Supreme Court, Jame' Asr mosque and more. Drawn with the ministries' tools, so they need those.
+// ?marks=off leaves them out, for comparing; to take them out for everyone: MARKS_ON = false
+const MARKS_ON = true;
+let MARKS = null;
+if (MARKS_ON && MINI && new URLSearchParams(location.search).get('marks') !== 'off') try { await loadJs('places-marks.js'); MARKS = window.BejMarks; } catch (e) { MARKS = null; console.warn('the other landmarks stay off:', e.message); }
 // Rimba Point, Hua Ho Tanjong Bunut, five mosques and Sengkurong's footbridge by their own look (places-around.js). Drawn with the ministries' tools, so they need those.
 // ?around=off leaves them out, for comparing; to take them out for everyone: AROUND_ON = false
 const AROUND_ON = true;
@@ -1394,7 +1420,7 @@ for (const [k, name, x, y] of MCD) { if (x < WB.x0 || x > WB.x1 - 300 || y < WB.
 for (const o of boxes) if (STAD && STAD.keep(o.x, o.y) || ISTA && ISTA.keep(o.x, o.y) || ICON && ICON.keep(o.x, o.y) || MINI && !o.mcd && MINI.owns(o.x, o.y)) o.drop2 = true; // plain boxes give way to the landmarks drawn by their own look
 { const kept = boxes.filter(b => !b.drop2); if (kept.length < boxes.length) { boxes.length = 0; boxes.push(...kept); bgrid.m.clear(); for (const b of boxes) { const r = Math.hypot(b.w, b.d) / 2; bgrid.add(b, b.x - r, b.y - r, b.x + r, b.y + r); } } }
 // Bandar's two great mosques get their own models; the plain map blocks on their sites are not drawn (they still stop the car)
-const BIGM = [['omar', 68984, -31450, 60], ['jame', 67066, -32396, 70], ['supa', -3380, 503, 50], ['pandan', -9438, 2067, 45], ['regalia', 69206, -31823, 45], ['secretariat', 69265, -31584, 45], ['clock', 69346, -31551, 6]].filter(([k, x, y]) => PK.ok(areaOf(x, y)) && (BANDAR_V2 || !['regalia', 'secretariat', 'clock'].includes(k)) && !(NEARB && NEARB.town && !['jame', 'supa', 'pandan'].includes(k))).map(([k, x, y, r]) => { let main = null;
+const BIGM = [['omar', 68984, -31450, 60], ['jame', 67066, -32396, 70], ['supa', -3380, 503, 50], ['pandan', -9438, 2067, 45], ['regalia', 69206, -31823, 45], ['secretariat', 69265, -31584, 45], ['clock', 69346, -31551, 6]].filter(([k, x, y]) => PK.ok(areaOf(x, y)) && (BANDAR_V2 || !['regalia', 'secretariat', 'clock'].includes(k)) && !(NEARB && NEARB.town && !['jame', 'supa', 'pandan'].includes(k)) && !(MARKS && k === 'jame')).map(([k, x, y, r]) => { let main = null;
   for (const o of bgrid.near(x, y, 2)) if (Math.hypot(o.x - x, o.y - y) < r) { o.lm = true; if (!main || o.w * o.d > main.w * main.d) main = o; }
   return { k, x: main ? main.x : x, y: main ? main.y : y, a: main ? main.a : 0, w: main ? main.w : 40, d: main ? main.d : 30 }; });
 if (STATIONS) STATIONS.start(window.BEJ_STATIONS, (x, y) => PK.ok(areaOf(x, y)), segs).before(NEARB.names); // the fire, police and petrol stations
@@ -1402,7 +1428,7 @@ if (MINI && NEARB) MINI.before(NEARB.names); // the town's own building file dra
 if (CIVIC) CIVIC.start(window.BEJ_CIVIC.filter(s => (VILL || !s.key.endsWith('bebuloh')) && !(AROUND && MINI.owns(s.x, s.y))), (x, y) => PK.ok(areaOf(x, y)), segs).before(NEARB.names); // the schools, health centres, mosques and balai ibadat
 if (TAMU) { if (R3 && NEARB && NEARB.town && (window.BEJ_PLACES || {}).bandar) TAMU.prep(window.BEJ_PLACES.bandar); else TAMU = null; } // the market's plain block makes room, before the buildings are placed
 (() => { if (NEARB) NEARB.swap({ boxes, bgrid, segs, segDist, names: NEARB.names }); })(); // the real outlines take the place of the plain boxes round each store; the stores and the landmarks above keep theirs
-(() => { if (STATIONS) STATIONS.swap({ boxes, bgrid, places: NEARB }); if (CIVIC) CIVIC.swap({ boxes, bgrid, places: NEARB }); if (VILL) VILL.start().join({ boxes, bgrid }); if (TAMU) TAMU.join({ boxes, bgrid, segs, segDist }); if (STREETS && NEARB) STREETS.join({ boxes, bgrid, site: (x, y) => onSite(x, y, 6) || !!AROUND && AROUND.yard(x, y) }), STREETS.verge({ roads, wide: w => w.rw || RW[w.t], boxes }); })();
+(() => { if (STATIONS) STATIONS.swap({ boxes, bgrid, places: NEARB }); if (CIVIC) CIVIC.swap({ boxes, bgrid, places: NEARB }); if (VILL) VILL.start().join({ boxes, bgrid }); if (TAMU) TAMU.join({ boxes, bgrid, segs, segDist }); if (STREETS && NEARB) STREETS.join({ boxes, bgrid, site: (x, y) => onSite(x, y, 6) || !!(MINI && MINI.keep(x, y)) || !!AROUND && AROUND.yard(x, y) }), STREETS.verge({ roads, wide: w => w.rw || RW[w.t], boxes }); })();
 const nearBuilding = (x, y, pad) => { for (const b of bgrid.near(x, y)) if (inBox(b, x, y, pad)) return true; return false; };
 // the lakes and rivers' shapes sorted into 1 km squares, so that a test looks only at those near by
 const waterAt = new Map(); for (const P of waterPolys) for (let i = Math.floor(P.bb[0] / 1000); i <= Math.floor(P.bb[2] / 1000); i++) for (let j = Math.floor(P.bb[1] / 1000); j <= Math.floor(P.bb[3] / 1000); j++) { const k = i * 100003 + j, a = waterAt.get(k); a ? a.push(P) : waterAt.set(k, [P]); }
@@ -3171,7 +3197,7 @@ if (PK.ok('jerudong')) { const wh = NEARB && NEARB.wheel, R = wh ? 12.5 : 15, [w
     for (const [w, h, d, m, x, y] of [[4.5, 1.6, 1.6, black, 0, 1.3], [1.6, 2.4, 1.8, black, -2.6, 1.7], [6.6, .3, 1.9, red, -.4, .45], [.5, .9, .5, black, 1.8, 2.5]]) { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, 0); o.castShadow = true; loco.add(o); }
     for (const x of [-2.6, -.8, 1, 2.2]) for (const z of [-.95, .95]) { const wh = new THREE.Mesh(new THREE.CylinderGeometry(.55, .55, .2, 14), red); wh.rotation.x = Math.PI / 2; wh.position.set(x, .5, z); loco.add(wh); } } }
 // mosques get a minaret beside the dome (white shaft, gold cap)
-(() => { const ms = POI.filter(p => p.k === 'mosque' && !BIGM.some(b => b.k !== 'supa' && Math.hypot(b.x - p.x, b.y - p.y) < 120) && !(NEARB && NEARB.town && Math.hypot(p.x - 68984, p.y + 31450) < 60) && !(NEARB && NEARB.towns && NEARB.towns.minaret(p.x, p.y)) && !(CIVIC && CIVIC.has(p.x, p.y)) && !(AROUND && MINI.keep(p.x, p.y))); if (ms.length) { const g = new THREE.CylinderGeometry(.9, 1.1, 22, 10); g.translate(0, 11, 0); const cap = new THREE.ConeGeometry(1.3, 3.4, 10); cap.translate(0, 23.7, 0);
+(() => { const ms = POI.filter(p => p.k === 'mosque' && !BIGM.some(b => b.k !== 'supa' && Math.hypot(b.x - p.x, b.y - p.y) < 120) && !(NEARB && NEARB.town && Math.hypot(p.x - 68984, p.y + 31450) < 60) && !((MARKS || AROUND) && MINI.keep(p.x, p.y)) && !(NEARB && NEARB.towns && NEARB.towns.minaret(p.x, p.y)) && !(CIVIC && CIVIC.has(p.x, p.y))); if (ms.length) { const g = new THREE.CylinderGeometry(.9, 1.1, 22, 10); g.translate(0, 11, 0); const cap = new THREE.ConeGeometry(1.3, 3.4, 10); cap.translate(0, 23.7, 0);
     const im = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ color: L(0xf4f1ea), roughness: .7 }), ms.length), ic = new THREE.InstancedMesh(cap, new THREE.MeshStandardMaterial({ color: L(0xd9a92e), metalness: .85, roughness: .3 }), ms.length), mm = new THREE.Matrix4();
     // a mosque of data-public.js: the minaret stands just outside a corner of its block, not through the dome
     const PQ = PUBLIC_ON && window.BEJ_PUBLIC ? window.BEJ_PUBLIC.split(' ').filter(q => /,m\d*$/.test(q)).map(q => q.split(',').map(parseFloat)) : [], PM = PQ.length ? boxes.filter(b => PQ.some(q => Math.hypot(q[0] - b.x, q[1] - b.y) < 4)) : [], at0 = [[9, 0], [-9, 0], [0, 9], [0, -9], [12, 12]];
@@ -3786,6 +3812,16 @@ const BOARD = {}; // where the red name board stands, for the stores that have a
 let route = null, routeDirty = true; document.body.classList.add('ingarage');
 // what's new: newest first; a dot shows on the front page until the latest one has been read
 const NEWS = [
+  { v: '2026-12-30u', date: '30 Dec 2026', title: 'Airport and more landmarks', items: [
+    'The airport has its runway, control tower, arched terminal and prayer hall.',
+    'Jangsak mosque, The Mall in Gadong, the Legislative Council, Mercu Dirgahayu 60 and the city arch look like the real ones, as far as photos show.',
+    'Over 260 more building names are in Find a place.'] },
+  { v: '2026-12-30t', date: '30 Dec 2026', title: 'More real streets in Bandar', items: [
+    'The RIPAS side, Beribi, Jangsak, Menglait, Mabohai, Serusop, Lambak and Salambigar have their real buildings, with cars in the parking bays.',
+    'The roadsides there have kerbs and cut grass, and Mabohai Shopping Complex is in Find a place.'] },
+  { v: '2026-12-30s', date: '30 Dec 2026', title: 'Five Bandar landmarks', items: [
+    'The Supreme Court, the Jame’ Asr mosque, the Arts and Handicraft Centre, the Brunei Museum and RIPAS Hospital now look like the real ones.',
+    'Each was built from open photos and the free map. Exact heights and the sides no photo shows are estimates.'] },
   { v: '2026-12-30r', date: '30 Dec 2026', title: 'Kampong Ayer comes to life', items: [
     'The water village has its walkways on posts, 17 jetties with their pointed roofs and green signs, and boats: tied up, and a few on the move.',
     'See it from the Bandar waterfront and from the RIPAS bridge. The lamps along the walkways are lit at night.',
