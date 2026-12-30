@@ -1,60 +1,100 @@
-ready after 18850 ms; most memory while loading 991 MB; at the end {"gpu-process":314,"renderer":978}
-0:172 2:347 4:479 6:575 8:595 10:800 12:757 14:834 16:916 18:975
-after clearing up {"usedSize":321000260,"totalSize":326905856} {"gpu-process":513,"renderer":891}
+ready after 18809 ms; most memory while loading 976 MB; at the end {"gpu-process":309,"renderer":936}
+0:159 2:345 4:474 6:573 8:619 10:682 12:714 14:789 16:843 18:976
+after clearing up {"usedSize":320550212,"totalSize":326381568} {"gpu-process":498,"renderer":886}
 canvases and pictures {"canvases":398,"canvasMB":125,"drawnShapesMB":20,"chunks":9683}
-all, MB 12421296
-6123768 657078 hidden (Compilation cache)
-3591346.9 410582 hidden (Bootstrapper)
-1672626.4 187757 hidden 1
-431626.9 89774 hidden <dummy>
-173274.6 13000 hidden (Builtins)
-151408.4 15460 hidden (GC roots)
-131767.4 10706 hidden (Client heap)
-97869.7 11804 hidden (Debugger)
-31269.3 2448 hidden (Micro tasks)
-9076.9 800 hidden (External strings)
-4873.1 352 hidden (Eternal handles)
-947.2 821977 array <dummy>
-336.8 78219 string <dummy>
-261.7 141083 object <dummy>
-187.2 56592 code <dummy>
-167.2 54702 closure <dummy>
-110.8 58740 regexp <dummy>
-100.8 20582 number <dummy>
-43.2 7 hidden (Code flusher)
-33.2 7564 native system / JSArrayBufferData
-21 985 undefined <dummy>
-13.9 182471 array (object elements)
-11.9 2297 undefined <dummy>
-11.8 1373 undefined <dummy>
-11.6 12614 shape <dummy>
-11.6 827 undefined <dummy>
-8.9 40355 symbol <dummy>
-8 12168 undefined <dummy>
+largest canvases 42.5 MB 31 512x512 
+23.6 MB 51 512x96 places-game.js:116 < index.html:2237 < index.html:2237
+17.5 MB 15 512x990 posts-game.js:69 < index.html:2485 < index.html:2485
+3.3 MB 42 184x76 index.html:3603 < index.html:3618 < index.html:3622
+2 MB 2 512x512 signs-game.js:37 < signs-game.js:43 < signs-game.js:45
+2 MB 2 1024x256 styles.js:79 < styles.js:104 < styles.js:128
+1.9 MB 2 768x332 index.html:2307 < index.html:5988 < index.html:5937
+1.3 MB 1 512x640 stations-game.js:39 < index.html:2483
+1.3 MB 2 256x256 places-ministries.js:37 < places-marks.js:20 < places-marks.js:37
+1.3 MB 2 256x256 places-ministries.js:37 < places-around.js:19 < places-around.js:29
+1 MB 1 512x512 index.html:1594
+1 MB 1 512x512 places-ministries.js:37 < places-ministries.js:47 < index.html:2492
+1 MB 1 512x512 wheels.js:19 < index.html:2771
+1 MB 1 1024x256 index.html:3320
+0.8 MB 8 119x130 places-town.js:46 < places-towns.js:75 < places-towns.js:77
+0.8 MB 8 144x136 index.html:3603 < index.html:3618 < index.html:3620
+0.8 MB 2 487x202 places-town.js:46 < places-towns.js:73 < places-towns.js:156
+0.8 MB 1 512x384 places-river.js:143 < places-river.js:341 < index.html:2242
+0.7 MB 6 504x66 places-town.js:46 < places-river.js:105 < places-river.js:106
+0.7 MB 1 1024x176 beaches.js:63 < beaches.js:62 < index.html:2486
+0.6 MB 4 250x58 index.html:3603 < index.html:3629 < index.html:3752
+0.6 MB 2 512x154 posts-game.js:46 < index.html:2485 < index.html:2485
+0.6 MB 3 32x32 index.html:2243
+0.5 MB 1 512x280 index.html:3111 < index.html:3114 < index.html:3179
+0.5 MB 2 528x132 styles.js:104 < styles.js:128 < styles.js:133
+0.5 MB 5 192x38 index.html:3603 < index.html:3629 < index.html:3771
+0.5 MB 4 459x73 places-town.js:46 < places-towns.js:84 < places-towns.js:155
+0.5 MB 1 256x512 places-stadium.js:36 < index.html:2491
+0.5 MB 1 512x256 places-istana.js:121 < places-istana.js:124 < index.html:2493
+0.5 MB 2 512x128 index.html:3246 < index.html:5954 < index.html:5937
+0.5 MB 1 512x238 places-bandar.js:323 < places-bandar.js:318 < index.html:2236
+0.4 MB 6 128x128 places-icons.js:67 < places-icons.js:68 < index.html:2494
+0.3 MB 1 512x168 bebuloh.js:67 < bebuloh.js:40 < index.html:2487
+0.3 MB 2 402x118 places-town.js:46 < places-towns.js:115 < places-towns.js:156
+0.3 MB 2 256x160 places-park.js:87 < places-park.js:87 < index.html:3180
+0.3 MB 2 512x80 index.html:3603 < index.html:3608 < index.html:3713
+0.3 MB 2 512x80 index.html:3603 < index.html:3608 < index.html:3726
+0.3 MB 2 512x80 index.html:3603 < index.html:3608 < index.html:3696
+0.3 MB 2 512x80 index.html:3603 < index.html:3608 < index.html:3702
+0.3 MB 4 256x80 index.html:3826 < index.html:3830
+all, MB 571
+264 53114 native system / JSArrayBufferData
+115 1279884 array (object elements)
+52.4 4579943 number heap number
+34.9 967669 object Object
+20.9 1367809 object Array
+12.4 1669 array 1
+10.6 26072 array (object properties)
+7.7 389486 hidden system / PropertyArray
+6 120081 object Point
+3.2 64395 object ArrayBuffer
+2.7 46986 object Float32Array
+2.5 1 string P|-10806,2801 -10813,2823 -10814,2842 -10794,2983 -10777,307
+1.9 62776 closure 1
+1.6 640 code 1
+1.5 3098 code system / BytecodeArray
+1.5 7584 code system / TrustedByteArray
+1.4 59782 object Lt
+1.4 11434 object Wn
+1 758 code (BASELINE instruction stream)
+0.8 1 string -2069,2387,y 1563,-1609,y 2410,-1598,y 2396,-1641,y 2503,-16
+0.8 52708 object se
+0.7 2718 code system / FeedbackVector
+0.7 5219 object la
+0.6 1 string -3813,1472,22,11,-1 -3846,1487,23,10,-1 -3888,1505,10,22,-15
+0.6 24999 object system / Context
+0.6 29040 object vt
+0.5 17560 object At
+0.5 17554 object fe
 large pieces
-77.4 930 x 85 KB array <dummy>
-18.2 1 x 18647 KB hidden <dummy>
-18.2 1 x 18647 KB hidden (Builtins)
-18.2 1 x 18647 KB hidden (Builtins)
-18.2 1 x 18647 KB hidden (Builtins)
-18.2 1 x 18647 KB hidden (Builtins)
-18.2 1 x 18647 KB hidden (Builtins)
-18.2 1 x 18647 KB hidden (Builtins)
-18.2 1 x 18647 KB hidden (Builtins)
-18.2 1 x 18647 KB hidden (Builtins)
-18.2 1 x 18647 KB hidden (Builtins)
-18.2 1 x 18647 KB hidden (Builtins)
-18.2 1 x 18647 KB hidden (Builtins)
-18.2 1 x 18647 KB hidden (Builtins)
-18.2 1 x 18647 KB hidden (Builtins)
-18.2 1 x 18647 KB hidden <dummy>
-18.2 1 x 18647 KB hidden (Builtins)
-18.2 1 x 18647 KB hidden (Builtins)
-18.2 1 x 18647 KB hidden (Builtins)
-18.2 1 x 18647 KB hidden (Builtins)
-18.2 1 x 18647 KB hidden <dummy>
-18.2 1 x 18647 KB hidden (Builtins)
-18.2 1 x 18647 KB hidden (Builtins)
-18.2 1 x 18647 KB hidden (Builtins)
-18.2 1 x 18647 KB hidden (Builtins)
-plants and more {"lite":true,"thin":false,"gfx":1,"kids":712,"boxes":114516,"plants":"720029/542659600"}
+6.1 1 x 6202 KB array (object elements)
+5.6 1 x 5750 KB native system / JSArrayBufferData
+4.7 1 x 4860 KB array (object elements)
+4 1 x 4084 KB native system / JSArrayBufferData
+3.6 1 x 3645 KB array (object elements)
+3.5 1 x 3591 KB native system / JSArrayBufferData
+3.5 2 x 1792 KB array 1
+3.5 1 x 3584 KB array 1
+3 1 x 3072 KB native system / JSArrayBufferData
+2.8 10 x 284 KB array (object elements)
+2.6 21 x 126 KB array (object elements)
+2.5 1 x 2546 KB native system / JSArrayBufferData
+2.5 2 x 1273 KB native system / JSArrayBufferData
+2.5 1 x 2525 KB string P|-10806,2801 -10813,2823 -10814,2842 -10794,2983 -10777,307
+2.2 12 x 189 KB array (object elements)
+2.2 1 x 2266 KB native system / JSArrayBufferData
+1.9 1 x 1961 KB native system / JSArrayBufferData
+1.9 1 x 1920 KB native system / JSArrayBufferData
+1.9 2 x 960 KB array (object elements)
+1.8 1 x 1837 KB native system / JSArrayBufferData
+1.8 2 x 896 KB array 1
+1.6 20 x 84 KB array (object elements)
+1.4 3 x 473 KB native system / JSArrayBufferData
+1.3 2 x 671 KB array (object elements)
+1.1 1 x 1133 KB native system / JSArrayBufferData
+plants and more {"lite":true,"thin":false,"gfx":1,"kids":699,"boxes":114516,"plants":"720029/542659600"}
