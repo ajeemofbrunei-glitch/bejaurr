@@ -2,7 +2,7 @@ name: Less lag, measured in headless Chrome
 on:
   push:
     branches: [less-lag-test]
-    paths-ignore: ['shots/**']
+    paths: ["tools/lag/jobs.json"]
 permissions:
   contents: write
 jobs:
