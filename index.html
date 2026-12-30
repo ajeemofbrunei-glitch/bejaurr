@@ -813,15 +813,21 @@ window.BEJ_FILES = /*files*/
 "places-stadium.js":"e1b4cd313aa6",
 "places-town.js":"f5255f4ca8ca",
 "places-towns.js":"429294702050",
+"places/abraco.js":"4be17e92f86b",
 "places/airport.js":"43ab5fb71a71",
 "places/bandar.js":"c09f90dcc815",
 "places/bandtree.js":"a5edd56ce265",
 "places/bangar.js":"507294726907",
 "places/beach.js":"8990becf0610",
+"places/beribi.js":"996e33c8f38e",
+"places/beribiw.js":"7ba202c841ae",
 "places/bukit.js":"022c0692f14d",
 "places/empire.js":"09aa176ad4ec",
+"places/estet.js":"a6358c2df096",
 "places/gadong.js":"c582170fc270",
 "places/gadongw.js":"8007ac528606",
+"places/jangsak.js":"d005a066ce4c",
+"places/jangsakw.js":"1e9ead330f4b",
 "places/jerudong-coast.js":"6c68e41d5b0c",
 "places/jerudong-park.js":"7c93fa216413",
 "places/jerudong.js":"42ff99e37679",
@@ -830,19 +836,30 @@ window.BEJ_FILES = /*files*/
 "places/kiulap.js":"d76a3173e551",
 "places/kumbang.js":"99ef8c7d8aa2",
 "places/lambak.js":"bffb83c8bcd4",
+"places/lambind.js":"d36f6137d109",
 "places/lamunin.js":"8ab84de21546",
 "places/limau.js":"34d1e6b61ad1",
+"places/mabohai.js":"4ab8aef17595",
+"places/manggis.js":"a1b7a41afca3",
 "places/matamata.js":"232963902b81",
 "places/menglait.js":"22a26985cc4c",
 "places/muara.js":"61ce02261acc",
 "places/mulaut.js":"f18f7b462163",
+"places/onecity.js":"6b3588ffff7b",
 "places/pekan.js":"0cf17c451cc8",
+"places/penghubung.js":"7631562fb3b1",
 "places/polo.js":"b526cc22c750",
 "places/regent.js":"24497e34236e",
+"places/ripas.js":"094dfb7c69c4",
+"places/salam.js":"a8dc3b30b5fc",
+"places/salamind.js":"fd59b2556cea",
 "places/sengkurong.js":"d5ffc8592691",
 "places/seria.js":"3339138141a4",
+"places/telanai.js":"4f1ddbcacb44",
+"places/thewalk.js":"94294dcd2936",
 "places/tilong.js":"b736fed84291",
 "places/tutong.js":"9d7ffc571acf",
+"places/warisan.js":"41b2a8899f4d",
 "posts-game.js":"4b7102b76931",
 "posts/airport_t.js":"e1e6a5af7ec7",
 "posts/anduki.js":"c1e4bfdddfaa",
@@ -866,7 +883,7 @@ window.BEJ_FILES = /*files*/
 "signs-game.js":"6ed17f50317a",
 "smooth.js":"d28be3760010",
 "stations-game.js":"12b2a9f4548e",
-"streets.js":"625c1ce50a86",
+"streets.js":"656f1bf0ff4a",
 "styles.js":"530ec97ce373",
 "tamu.js":"47e10fb01a79",
 "teleport-game.js":"b99e96e3e767",
@@ -1095,8 +1112,8 @@ if (!R3) CAMPS = null; // the fences and gates are made for the new roads
 // ?streets=off shows them as they were, for comparing; to take it out for everyone: STREETS_ON = false. No road, route or traffic is changed. tools/streets/README.md says what is known and what is a guess
 const STREETS_ON = true;
 let STREETS = null; // the streets, or null: then every line about them is passed over
-{ const ask = new URLSearchParams(location.search).get('streets'); if (ask !== 'off' && (STREETS_ON || ask === 'on') && R3 && PK.ok('bandar')) try { await loadJs('streets.js'); STREETS = window.BejStreets.start(); } catch (e) { STREETS = null; console.warn('the streets stay as they were:', e.message); } }
-const PLACES_ON = { kiulap: !!STREETS, menglait: !!STREETS, regent: !!STREETS, matamata: !!STREETS, gadongw: !!STREETS, kumbang: !!STREETS, kb: true, seria: true, jerudong: true, gadong: true, airport: true, lambak: true, tilong: true, bandar: true, tutong: true, bangar: true, muara: true, sengkurong: true, mulaut: true, limau: true, lamunin: true, pekan: true, bandtree: questOK && !!R3 }, PLACES_PACK = { kiulap: 'bandar', menglait: 'bandar', regent: 'bandar', matamata: 'bandar', gadongw: 'bandar', kumbang: 'bandar', bandtree: 'jerudong', kb: 'kb', seria: 'seria', jerudong: 'jerudong', gadong: 'bandar', airport: 'bandar', lambak: 'bandar', tilong: 'bandar', bandar: 'bandar', tutong: 'tutong', bangar: 'temburong', muara: 'bandar', sengkurong: 'jerudong', mulaut: 'jerudong', limau: 'jerudong', lamunin: 'tutong', pekan: 'bandar' };
+{ const ask = new URLSearchParams(location.search).get('streets'); if (ask !== 'off' && (STREETS_ON || ask === 'on') && R3 && (PK.ok('bandar') || PK.ok('jerudong'))) try { await loadJs('streets.js'); STREETS = window.BejStreets.start(); } catch (e) { STREETS = null; console.warn('the streets stay as they were:', e.message); } }
+const PLACES_ON = { ripas: !!STREETS, mabohai: !!STREETS, beribi: !!STREETS, beribiw: !!STREETS, thewalk: !!STREETS, telanai: !!STREETS, jangsak: !!STREETS, jangsakw: !!STREETS, warisan: !!STREETS, estet: !!STREETS, penghubung: !!STREETS, serusop: !!STREETS, anggerek: !!STREETS, manggis: !!STREETS, lambind: !!STREETS, abraco: !!STREETS, salamind: !!STREETS, salam: !!STREETS, onecity: !!STREETS, kiulap: !!STREETS, menglait: !!STREETS, regent: !!STREETS, matamata: !!STREETS, gadongw: !!STREETS, kumbang: !!STREETS, kb: true, seria: true, jerudong: true, gadong: true, airport: true, lambak: true, tilong: true, bandar: true, tutong: true, bangar: true, muara: true, sengkurong: true, mulaut: true, limau: true, lamunin: true, pekan: true, bandtree: questOK && !!R3 }, PLACES_PACK = { ripas: 'bandar', mabohai: 'bandar', beribi: 'bandar', beribiw: 'bandar', thewalk: 'bandar', telanai: 'bandar', jangsak: 'jerudong', jangsakw: 'jerudong', warisan: 'bandar', estet: 'bandar', penghubung: 'bandar', serusop: 'bandar', anggerek: 'bandar', manggis: 'bandar', lambind: 'bandar', abraco: 'bandar', salamind: 'bandar', salam: 'bandar', onecity: 'bandar', kiulap: 'bandar', menglait: 'bandar', regent: 'bandar', matamata: 'bandar', gadongw: 'bandar', kumbang: 'bandar', bandtree: 'jerudong', kb: 'kb', seria: 'seria', jerudong: 'jerudong', gadong: 'bandar', airport: 'bandar', lambak: 'bandar', tilong: 'bandar', bandar: 'bandar', tutong: 'tutong', bangar: 'temburong', muara: 'bandar', sengkurong: 'jerudong', mulaut: 'jerudong', limau: 'jerudong', lamunin: 'tutong', pekan: 'bandar' };
 let NEARB = null; // the new buildings, or null: then every line about them is passed over
 { const ask = (new URLSearchParams(location.search).get('places') || '').split(','), on = Object.keys(PLACES_ON).filter(k => !ask.includes('off') && (PLACES_ON[k] || ask.includes(k) || ask.includes('all')) && PK.ok(PLACES_PACK[k]));
   if (on.length) { const js = loadJs;
