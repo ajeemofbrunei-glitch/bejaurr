@@ -3,8 +3,9 @@
 // Each one is made only when the car comes near (P.follow) and put away again: first its shape, then, close by, its windows frames, signs, fences and plants. Nothing here moves or changes a road.
 window.BejMinistries = (() => {
   const TAU = Math.PI * 2, P = {}, SITES = [], cl = (v, a, b) => Math.max(a, Math.min(b, v)), sm = v => { v = cl(v, 0, 1); return v * v * (3 - 2 * v); }, lerp = (a, b, t) => a + (b - a) * t, deg = Math.PI / 180;
-  const inside = (R, x, y) => { let c = false; for (let i = 0, j = R.length - 1; i < R.length; j = i++) { const [a, b] = R[i], [d, e] = R[j]; if (b > y !== e > y && x < (d - a) * (y - b) / (e - b) + a) c = !c; } return c; };
-  const edge = (R, x, y, open) => { let m = 1e9; for (let i = open ? 1 : 0, j = open ? 0 : R.length - 1; i < R.length; j = i++) { const [a, b] = R[j], [d, e] = R[i], l = (d - a) ** 2 + (e - b) ** 2 || 1, t = cl(((x - a) * (d - a) + (y - b) * (e - b)) / l, 0, 1); m = Math.min(m, Math.hypot(a + (d - a) * t - x, b + (e - b) * t - y)); } return m; };
+  // these two are asked some millions of times while the country is planted, so they make nothing new: what they threw away filled phones while loading
+  const inside = (R, x, y) => { let c = false; for (let i = 0, j = R.length - 1; i < R.length; j = i++) { const p = R[i], q = R[j], a = p[0], b = p[1], d = q[0], e = q[1]; if (b > y !== e > y && x < (d - a) * (y - b) / (e - b) + a) c = !c; } return c; };
+  const edge = (R, x, y, open) => { let m = 1e18; for (let i = open ? 1 : 0, j = open ? 0 : R.length - 1; i < R.length; j = i++) { const p = R[j], q = R[i], a = p[0], b = p[1], g = q[0] - a, h = q[1] - b, l = g * g + h * h || 1; let t = ((x - a) * g + (y - b) * h) / l; t = t < 0 ? 0 : t > 1 ? 1 : t; const u = a + g * t - x, v = b + h * t - y, k = u * u + v * v; if (k < m) m = k; } return Math.sqrt(m); };
   const rect = (u0, u1, v0, v1) => [[u0, v0], [u1, v0], [u1, v1], [u0, v1]]; // clockwise on the map, so that the outside is on the left of each side
   const wing = (p, q, d) => { const l = Math.hypot(q[0] - p[0], q[1] - p[1]), n = [-(q[1] - p[1]) / l * d, (q[0] - p[0]) / l * d]; return [p, q, [q[0] + n[0], q[1] + n[1]], [p[0] + n[0], p[1] + n[1]]]; }; // from its front line back
   const round = (u, v, r, n, a0 = 0, a1 = a0 + TAU) => Array.from({ length: n + (a1 - a0 < TAU - .01 ? 1 : 0) }, (_, i) => { const a = a0 + (a1 - a0) * i / n; return [u + Math.cos(a) * r, v + Math.sin(a) * r]; });
@@ -13,7 +14,7 @@ window.BejMinistries = (() => {
 
   // ---------- where things stand ----------
   const ways = o => o.ways || [];
-  P.keep = (x, y) => { for (const o of SITES) { if (Math.abs(x - o.x) > o.r || Math.abs(y - o.y) > o.r) continue; const [u, v] = o.T(x, y); if (o.foot.some(R => inside(R, u, v) || edge(R, u, v) < 3)) return true; if (o.bare && o.bare.some(R => inside(R, u, v))) return true; if (ways(o).some(([Q, w]) => edge(Q, u, v, true) < w + 1.5)) return true; } return false; };
+  P.keep = (x, y) => { for (const o of SITES) { if (Math.abs(x - o.x) > o.r || Math.abs(y - o.y) > o.r) continue; const p = x - o.x, q = y - o.y, u = p * o.c + q * o.s, v = -p * o.s + q * o.c; for (const R of o.foot) if (inside(R, u, v) || edge(R, u, v) < 3) return true; if (o.bare) for (const R of o.bare) if (inside(R, u, v)) return true; if (o.ways) for (const W of o.ways) if (edge(W[0], u, v, true) < W[1] + 1.5) return true; } return false; };
   P.lawn = (x, y) => SITES.some(o => o.mown && Math.abs(x - o.x) < (o.wide || 340) && Math.abs(y - o.y) < (o.wide || 340) && o.mown.some(R => inside(R, ...o.T(x, y))));
   // the plain boxes that these take the place of: those whose middle lies inside an outline
   P.owns = (x, y) => SITES.some(o => Math.abs(x - o.x) < o.r && Math.abs(y - o.y) < o.r && o.foot.some(R => { const q = o.T(x, y); return inside(R, ...q) || edge(R, ...q) < 1.5; }));
@@ -21,7 +22,7 @@ window.BejMinistries = (() => {
   P.boxes = () => { const L = []; for (const o of SITES) for (const e of o.solid) { let q = e; if (Array.isArray(e[0])) { const [A, B, C] = e, w = Math.hypot(B[0] - A[0], B[1] - A[1]), d = Math.hypot(C[0] - B[0], C[1] - B[1]), u = (A[0] + C[0]) / 2, v = (A[1] + C[1]) / 2; q = [u - w / 2, u + w / 2, v - d / 2, v + d / 2, Math.atan2(B[1] - A[1], B[0] - A[0])]; } const [u0, u1, v0, v1, t = 0] = q, w = u1 - u0, d = v1 - v0, [x, y] = o.W((u0 + u1) / 2, (v0 + v1) / 2), a = (o.a || 0) + t; L.push({ x, y, w, d, hw: w / 2, hd: d / 2, a, c: Math.cos(a), s: Math.sin(a), nb: o.quiet ? 'house' : 'ministry' }); } return L; };
   P.sites = SITES; P.more = []; P.kit = { TAU, deg, cl, sm, lerp, inside, edge, rect, wing, round, site }; // places-marks.js draws more landmarks with the same tools; its own surfaces come through P.more
   // their trees and tall palms join the game's own, before it plants, and the open ground before them, which the photos show, stays without trees: [x, y, palm, size]. ok(x, y) says that no road runs there
-  P.open = (x, y) => SITES.some(o => o.open && Math.abs(x - o.x) < (o.wide || 340) && Math.abs(y - o.y) < (o.wide || 340) && o.open.some(R => inside(R, ...o.T(x, y))));
+  P.open = (x, y) => { for (const o of SITES) { if (!o.open || Math.abs(x - o.x) >= (o.wide || 340) || Math.abs(y - o.y) >= (o.wide || 340)) continue; const p = x - o.x, q = y - o.y, u = p * o.c + q * o.s, v = -p * o.s + q * o.c; for (const R of o.open) if (inside(R, u, v)) return true; } return false; };
   P.trees = (T, ok) => { let n = 0; for (const t of T) if (!P.open(t[0], t[1])) T[n++] = t; T.length = n; for (const o of SITES) for (const [u, v, h, palm] of o.plants || []) { const [x, y] = o.W(u, v); if (ok(x, y)) T.push([x, y, palm ? 1 : 0, palm ? h / 7.8 : h / 10.4]); } };
   // level ground under each one, falling back to the land's own height outside and beside the roads. Called once, before anything stands on it
   let TT = null; P.dig = (TERR, segs, segDist) => { TT = TERR; const st = TERR.step, n = TERR.N;
