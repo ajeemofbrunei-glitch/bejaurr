@@ -1,0 +1,18 @@
+Safari 27.2 macOS 15.8.3
+2 s ["Loading the 3D engine…","",null,{"tex":0,"buf":0,"ctx":0,"query":0,"rb":0},[],null] WebContent 114 MB, WebContent 
+4 s ["Loading the 3D engine…","scaleX(0.12)",null,{"tex":0,"buf":0,"ctx":0,"query":0,"rb":0},[],null] WebContent 251 MB
+8 s ["Reading the hills…","scaleX(0.2)",null,{"tex":0,"buf":0,"ctx":0,"query":0,"rb":0},[],null] WebContent 563 MB
+11 s ["Reading the hills…","scaleX(0.22)",null,{"tex":0,"buf":0,"ctx":1,"query":0,"rb":0},[],null] WebContent 523 MB
+13 s ["Reading the hills…","scaleX(0.41)",null,{"tex":0,"buf":0,"ctx":1,"query":0,"rb":0},[],null] WebContent 664 MB
+24 s ["Building the towns…","scaleX(0.56)",null,{"tex":0,"buf":0,"ctx":1,"query":0,"rb":0},[],null] WebContent 848 MB
+38 s ["Ready","scaleX(1)",null,{"tex":56,"buf":9,"ctx":1,"query":0,"rb":6},[],null] WebContent 1271 MB
+ready after 38 s; most memory in one part 1271 MB WebContent 1237 MB
+before {"behind":null,"gpu":{"tex":168,"buf":45,"ctx":1,"query":0,"rb":10},"lite":true,"frames":447,"glost":"","pr":0.6800000000000002,"at":[69189,-31297],"v":0,"log":["54.6 LOST c visible","55.8 RESTORED c"],"gfx":2} WebContent 1329 MB
+lost {"behind":null,"gpu":{"tex":168,"buf":45,"ctx":1,"query":0,"rb":10},"lite":true,"frames":593,"glost":"show dark","pr":0.7200000000000002,"at":[69189,-31297],"v":0,"log":["54.6 LOST c visible","55.8 RESTORED c","79.4 LOST c visible"],"gfx":2} WebContent 1331 MB
+given back {"behind":null,"gpu":{"tex":171,"buf":45,"ctx":1,"query":0,"rb":10},"lite":true,"frames":595,"glost":"","pr":0.7200000000000002,"at":[69189,-31297],"v":0,"log":["54.6 LOST c visible","55.8 RESTORED c","79.4 LOST c visible","81.1 RESTORED c","96.2 error Script error. "],"gfx":2} WebContent 1376 MB
+FAIL Error: javascript error: A JavaScript exception occured: undefined is not an object (evaluating 'window.__H.renderer')
+    at W (file:///Users/runner/work/bejaurr/bejaurr/tools/lag/safari.mjs:9:245)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async Module.default (file:///Users/runner/work/bejaurr/bejaurr/tools/lag/safari-loss.mjs:5:3)
+    at async file:///Users/runner/work/bejaurr/bejaurr/tools/lag/safari.mjs:18:281
+crash report 
