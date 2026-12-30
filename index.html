@@ -716,7 +716,7 @@ window.BEJ_FILES = /*files*/
 "camps-bld.js":"93312d7c77f1",
 "camps-data.js":"be6e81af611b",
 "camps.js":"3c01eedee42c",
-"civic-game.js":"958e653c9711",
+"civic-game.js":"441fc17451cd",
 "cockpit.js":"e1c58188c4f6",
 "data-ayer.js":"8032619e93eb",
 "data-beach-topology.js":"53384e803ba7",
@@ -804,12 +804,12 @@ window.BEJ_FILES = /*files*/
 "places-bandar.js":"48ea69178ca2",
 "places-coast.js":"206a6c284170",
 "places-depot.js":"19b639c1ad96",
-"places-game.js":"cca2d9806a36",
+"places-game.js":"2bde08328c3f",
 "places-icons.js":"8f2ce75e3527",
 "places-istana.js":"f76dbcae7813",
 "places-labu.js":"5d24777198f7",
 "places-marks.js":"8b5d665b325a",
-"places-ministries.js":"ff180b74a448",
+"places-ministries.js":"53f3c7222efb",
 "places-park.js":"0edc35e7d2f4",
 "places-river.js":"2fd16bdf2aef",
 "places-stadium.js":"e1b4cd313aa6",
@@ -892,7 +892,7 @@ window.BEJ_FILES = /*files*/
 "stations-game.js":"12b2a9f4548e",
 "streets.js":"96849c117ee4",
 "styles.js":"530ec97ce373",
-"tamu.js":"47e10fb01a79",
+"tamu.js":"16223dcaa05a",
 "teleport-game.js":"b99e96e3e767",
 "terrain.bin":"6515d36523fd",
 "terrain.json":"94817fbbc9ef",
@@ -914,7 +914,7 @@ window.BEJ_FILES = /*files*/
   for (const C of [HTMLImageElement, HTMLScriptElement]) { const d = Object.getOwnPropertyDescriptor(C.prototype, 'src'); Object.defineProperty(C.prototype, 'src', { ...d, set(u) { const a = named(String(u)); d.set.call(this, C === HTMLScriptElement && window.BEJ_READY && /\?h=\w+$/.test(a) ? a + '&late=1' : a); } }); }
   // on a weak signal a file can get lost, and then a whole layer of the game was missing. Every script the game adds is asked for again, after 1 and after 4 seconds, before the line that wanted it hears of it. One that the page itself names can't wait: it is noted in BEJ_LOST and asked for again before the game starts
   const lost = window.BEJ_LOST = new Set(), nameOf = e => String(e.src || '').split(/[?#]/)[0].split('/').pop(); window.BEJ_FELL = new Set();
-  addEventListener('load', e => { const s = e.target; if (s && s.tagName === 'SCRIPT') { window.BEJ_FELL.delete(nameOf(s)); lost.delete(s.src); } }, true);
+  document.addEventListener('load', e => { const s = e.target; if (s && s.tagName === 'SCRIPT') { window.BEJ_FELL.delete(nameOf(s)); lost.delete(s.src); } }, true);
   addEventListener('error', e => { const s = e.target; if (!s || s.tagName !== 'SCRIPT' || !s.src) return; const n = s.tries || 0; window.BEJ_FELL.add(nameOf(s)); if (document.readyState === 'loading' && !s.async && !s.onerror) { lost.add(s.src); return; } if (n >= 2 || window.BEJ_OLD.has(nameOf(s))) return;
     e.stopImmediatePropagation(); setTimeout(() => { const t = document.createElement('script'); t.tries = n + 1; Object.getOwnPropertyDescriptor(HTMLScriptElement.prototype, 'src').set.call(t, s.src); t.async = s.async; t.onload = s.onload && (v => s.onload.call(s, v)); t.onerror = s.onerror && (v => s.onerror.call(s, v)); document.head.appendChild(t); }, n ? 4000 : 1000); }, true);
   // a new version is live and this page is still an old one. While it is loading, or in its first seconds on the start page: start again on the new one, once. Later, with a drive going on, the Update bar shows instead
@@ -956,7 +956,8 @@ window.BEJ_ADM = (() => {
   const last = DB.then(d => d && new Promise(ok => { try { const q = d.transaction('s').objectStore('s').get('last'); q.onsuccess = () => ok(q.result || null); q.onerror = () => ok(null); } catch (_) { ok(null); } }).then(r => { db = d; say(); return r; })).catch(() => null);
   const mark = () => { put('bejaurr.open', document.hidden ? null : { t: Date.now(), p: at(), id, s: T1, g: gone, v: ver, l: window.BEJ_LITE ? 1 : 0 }); say(); };
   // the lighter mode: when the phone closed the game or stopped its picture, this phone gets smaller pictures, fewer trees, people and cars and simpler shadows from then on, for two weeks or until the player picks High graphics. ?lite=on and ?lite=off for tests
-  const was = get('bejaurr.open'), ask = new URLSearchParams(location.search).get('lite'); let lite = get('bejaurr.lite'); if (lite && !(Date.now() - lite.t < 12096e5)) put('bejaurr.lite', lite = null); const apple = /iP(hone|ad|od)/.test(navigator.userAgent) || /Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1; window.BEJ_CLOSED = !!lite; window.BEJ_THIN = ask ? ask === 'thin' : !!(lite && lite.thin); // thin: it happened again although the game was in the lighter mode already, so that phone gets the least the game can do with window.BEJ_LITE = ask ? ask === 'on' || ask === 'thin' : !!lite || !!(window.BEJ_GFX && window.BEJ_GFX.light) || apple && !get('bejaurr.full'); // Apple's phones and tablets start that way: Safari takes about three times the memory for the same game and closes the page at its limit. bejaurr.full: the player chose High there
+  const was = get('bejaurr.open'), ask = new URLSearchParams(location.search).get('lite'); let lite = get('bejaurr.lite'); if (lite && !(Date.now() - lite.t < 12096e5)) put('bejaurr.lite', lite = null); const apple = /iP(hone|ad|od)/.test(navigator.userAgent) || /Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1; window.BEJ_CLOSED = !!lite; window.BEJ_THIN = ask ? ask === 'thin' : !!(lite && lite.thin); window.BEJ_LITE = ask ? ask === 'on' || ask === 'thin' : !!lite || !!(window.BEJ_GFX && window.BEJ_GFX.light) || apple && !get('bejaurr.full'); // Apple's phones and tablets start that way: Safari takes about three times the memory for the same game and closes the page at its limit. bejaurr.full: the player chose High there
+  // BEJ_THIN: it happened again although the game was in the lighter mode already, so that phone gets the least the game can do with
   const lighter = () => { const thin = !!(lite && lite.thin || was && was.l); put('bejaurr.lite', { t: Date.now(), thin: thin || undefined }); put('bejaurr.full', null); if (!ask) { window.BEJ_LITE = window.BEJ_CLOSED = true; window.BEJ_THIN = thin; } }, soon = was && was !== 1 && Date.now() - was.t < 20000;
   const how = r => { if (was === 1) return A.err('The game closed by itself while open, maybe out of memory'); const known = !!(was.id && r && r.id === was.id); if (known && r.w === 'away') return; // the player put the game away, and left
     if (known) { was.p = r.p; was.g = r.g; } const w = { loading: 'loading', start: 'on the start page' }[was.p] || 'driving', m = (was.t - was.s) / 6e4, after = (m >= 0 ? ', after ' + (m < 5 ? 'less than 5' : m < 20 ? '5 to 20' : 'more than 20') + ' minutes' : '') + (was.g ? ', the 3D picture had stopped' : ''); if (soon || known && Date.now() - was.t < 864e5) lighter();
