@@ -26,3 +26,5 @@ Gadong and Kiulap (live since 30 December 2026), then the RIPAS side, Mabohai, B
 4. Check that no building or parked car stands on a road, let auto drive cross the area, and count what is drawn with and without `?streets=off`: it must not go up.
 
 No road, route or traffic is changed by any of this.
+
+Round Bandar (Tanjong Bunut, Rimba, Tungku, Lumapas): see [../places/AROUND.md](../places/AROUND.md). `P.mown` is asked for the grass: a zone, or the short verges that `P.verge` lays out.
