@@ -1,7 +1,50 @@
-ready after 23727 ms; most memory while loading 974 MB; at the end {"gpu-process":508,"renderer":941}
-0:156 2:283 4:416 6:493 8:564 10:733 12:679 14:751 16:774 18:837 20:925 22:933
-after clearing up {"usedSize":320602520,"totalSize":324022272} {"gpu-process":778,"renderer":916}
-FAIL stopped RangeError: Invalid string length
-    at Array.join (<anonymous>)
-    at Module.default (file:///home/runner/work/bejaurr/bejaurr/tools/lag/mem.mjs:9:214)
-    at async file:///home/runner/work/bejaurr/bejaurr/tools/lag/run.mjs:9:7
+ready after 18260 ms; most memory while loading 978 MB; at the end {"gpu-process":369,"renderer":978}
+0:170 2:346 4:478 6:546 8:732 10:790 12:727 14:790 16:944
+after clearing up {"usedSize":320324992,"totalSize":325857280} {"gpu-process":501,"renderer":890}
+held, MB 293
+30.1 - index.html:1279
+25.1 push :0
+21.2 build road-engine.js:48
+17.9 Ce three.min.js:6
+15.5 read houses.js:6
+14.9 add index.html:1273
+11.4 - index.html:2613
+11.3 set :0
+10.8 N.swap beaches.js:11
+8.3 lay index.html:1772
+7.6 - index.html:2457
+6.9 road roads3-game.js:83
+6.7 segs road-engine.js:182
+6.5 - index.html:2117
+5.6 - index.html:990
+4.8 - roads3-game.js:72
+3.9 impostor index.html:2251
+3.5 map :0
+3.4 - houses.js:21
+2.9 clip road-engine.js:167
+2.7 put roads3-game.js:71
+2.6 trim :0
+2.6 Float32Array :0
+2.2 - index.html:1064
+2 - bebuloh.js:32
+1.9 window.BejStations.P.swap stations-game.js:26
+1.9 - index.html:2153
+1.9 cell places-bandar.js:268
+1.8 window.BejStreets.P.join streets.js:64
+1.8 swap roads3-game.js:54
+1.8 split :0
+1.7 Point road-engine.js:42
+1.6 B.quad places-icons.js:39
+1.5 add road-engine.js:44
+1.4 linkAt roads3-game.js:91
+1.4 - index.html:1338
+1.4 se three.min.js:6
+1.4 mn three.min.js:6
+1.3 - road-engine.js:58
+1.3 polyStrips index.html:1266
+1.3 cutUp index.html:1825
+1.2 (V8 API) :0
+1.2 tapers roads3-game.js:262
+1.2 near index.html:1275
+1 start limit-game.js:8
+plants and more {"lite":true,"thin":false,"gfx":2,"kids":699,"boxes":114516,"plants":"720029/542659600"}
