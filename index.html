@@ -885,7 +885,7 @@ window.BEJ_FILES = /*files*/
 "posts/wharf.js":"db56052d0a13",
 "quests-game.js":"41a79f9a5225",
 "rewards.js":"a6668b920123",
-"road-engine.js":"75bad450153d",
+"road-engine.js":"b7fd278d670f",
 "roads3-game.js":"96a0f3275f33",
 "signs-game.js":"6ed17f50317a",
 "smooth.js":"0a5c67a3e9df",
@@ -944,7 +944,7 @@ window.BEJ_ADM = (() => {
     if (!BASE || !t || told.has(t) || told.size >= 5 || /ResizeObserver loop|^Script error/.test(t)) return; told.add(t); post('/count', { err: t, ver: v || ver, area: area() }).catch(() => {}); };
   addEventListener('error', e => { if (e.message) A.err(e.message + (e.filename ? ' (' + e.filename.split(/[?#]/)[0].split('/').pop() + ':' + (e.lineno || 0) + ')' : '')); else if (e.target && e.target.tagName === 'SCRIPT') { const u = e.target.src, n = u.split(/[?#]/)[0].split('/').pop(); setTimeout(() => { if (!window.BEJ_OLD.has(n) && window.BEJ_FELL.has(n)) A.err('A file did not load: ' + u); }, 1000); } }, true); // one that was held back because a newer version is live is no fault, and neither is one that came when it was asked for again
   addEventListener('unhandledrejection', e => { const r = e.reason; if (r && (r.name === 'AbortError' || r.name === 'NotAllowedError')) return; A.err((r && (r.message || r.name)) || r); });
-  let gone = 0; document.addEventListener('webglcontextlost', () => { gone = 1; mark(); A.err('The phone stopped the 3D picture ' + (document.hidden ? 'while the game was put away' : '(white screen)')); if (!document.hidden) put('bejaurr.lite', { t: Date.now() }); }, true); // stopped in front of the player: the next start is the lighter one
+  let gone = 0; document.addEventListener('webglcontextlost', () => { gone = 1; mark(); A.err('The phone stopped the 3D picture ' + (document.hidden ? 'while the game was put away' : '(white screen)')); if (!document.hidden) put('bejaurr.lite', { t: Date.now(), thin: window.BEJ_LITE === true || undefined }); }, true); // stopped in front of the player: the next start is the lighter one
   // a phone short of memory closes the page without a word: a mark that is still there next time shows that it did. The mark says when the game was last alive and what it was doing.
   // Safari opens a page that it had to close again at once, so back within 20 seconds means that the phone closed it. After longer, the player may just have left
   // s: when this visit began. g: the 3D picture had stopped. v: this version
@@ -954,10 +954,10 @@ window.BEJ_ADM = (() => {
   const DB = new Promise(ok => { setTimeout(ok, 1500, null); try { const q = indexedDB.open('bejaurr-bye', 1); q.onupgradeneeded = () => q.result.createObjectStore('s'); q.onsuccess = () => ok(q.result); q.onerror = q.onblocked = () => ok(null); } catch (_) { ok(null); } }); let db = null, said = '';
   const say = () => { const w = document.hidden ? 'away' : 'here', p = at(), k = w + p + gone; if (!db || k === said) return; said = k; try { const t = db.transaction('s', 'readwrite', { durability: 'strict' }); t.objectStore('s').put({ id, w, p, g: gone }, 'last'); if (t.commit) t.commit(); } catch (_) {} };
   const last = DB.then(d => d && new Promise(ok => { try { const q = d.transaction('s').objectStore('s').get('last'); q.onsuccess = () => ok(q.result || null); q.onerror = () => ok(null); } catch (_) { ok(null); } }).then(r => { db = d; say(); return r; })).catch(() => null);
-  const mark = () => { put('bejaurr.open', document.hidden ? null : { t: Date.now(), p: at(), id, s: T1, g: gone, v: ver }); say(); };
+  const mark = () => { put('bejaurr.open', document.hidden ? null : { t: Date.now(), p: at(), id, s: T1, g: gone, v: ver, l: window.BEJ_LITE ? 1 : 0 }); say(); };
   // the lighter mode: when the phone closed the game or stopped its picture, this phone gets smaller pictures, fewer trees, people and cars and simpler shadows from then on, for two weeks or until the player picks High graphics. ?lite=on and ?lite=off for tests
-  const was = get('bejaurr.open'), ask = new URLSearchParams(location.search).get('lite'); let lite = get('bejaurr.lite'); if (lite && !(Date.now() - lite.t < 12096e5)) put('bejaurr.lite', lite = null); const apple = /iP(hone|ad|od)/.test(navigator.userAgent) || /Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1; window.BEJ_CLOSED = !!lite; window.BEJ_LITE = ask ? ask === 'on' : !!lite || !!(window.BEJ_GFX && window.BEJ_GFX.light) || apple && !get('bejaurr.full'); // Apple's phones and tablets start that way: Safari takes about three times the memory for the same game and closes the page at its limit. bejaurr.full: the player chose High there
-  const lighter = () => { put('bejaurr.lite', { t: Date.now() }); put('bejaurr.full', null); if (!ask) window.BEJ_LITE = window.BEJ_CLOSED = true; }, soon = was && was !== 1 && Date.now() - was.t < 20000;
+  const was = get('bejaurr.open'), ask = new URLSearchParams(location.search).get('lite'); let lite = get('bejaurr.lite'); if (lite && !(Date.now() - lite.t < 12096e5)) put('bejaurr.lite', lite = null); const apple = /iP(hone|ad|od)/.test(navigator.userAgent) || /Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1; window.BEJ_CLOSED = !!lite; window.BEJ_THIN = ask ? ask === 'thin' : !!(lite && lite.thin); // thin: it happened again although the game was in the lighter mode already, so that phone gets the least the game can do with window.BEJ_LITE = ask ? ask === 'on' || ask === 'thin' : !!lite || !!(window.BEJ_GFX && window.BEJ_GFX.light) || apple && !get('bejaurr.full'); // Apple's phones and tablets start that way: Safari takes about three times the memory for the same game and closes the page at its limit. bejaurr.full: the player chose High there
+  const lighter = () => { const thin = !!(lite && lite.thin || was && was.l); put('bejaurr.lite', { t: Date.now(), thin: thin || undefined }); put('bejaurr.full', null); if (!ask) { window.BEJ_LITE = window.BEJ_CLOSED = true; window.BEJ_THIN = thin; } }, soon = was && was !== 1 && Date.now() - was.t < 20000;
   const how = r => { if (was === 1) return A.err('The game closed by itself while open, maybe out of memory'); const known = !!(was.id && r && r.id === was.id); if (known && r.w === 'away') return; // the player put the game away, and left
     if (known) { was.p = r.p; was.g = r.g; } const w = { loading: 'loading', start: 'on the start page' }[was.p] || 'driving', m = (was.t - was.s) / 6e4, after = (m >= 0 ? ', after ' + (m < 5 ? 'less than 5' : m < 20 ? '5 to 20' : 'more than 20') + ' minutes' : '') + (was.g ? ', the 3D picture had stopped' : ''); if (soon || known && Date.now() - was.t < 864e5) lighter();
     A.err((soon ? 'The phone closed the game and opened it again, while ' : known ? 'The game was cut off in front of the player, most likely closed by the phone, while ' : 'The game ended without a goodbye (closed by the phone, or the player left), while ') + w + after, was.v); };
@@ -997,14 +997,15 @@ const noStart = (text, why) => { $('load').textContent = text; const b = documen
 if (!window.THREE || !window.SERIA_WAYS) noStart('Some of the game did not arrive. Check your connection, then try again.', 'missing');
 const MOBILE = matchMedia('(hover:none),(pointer:coarse)').matches;
 if (window.BEJ_LAST) await window.BEJ_LAST;
-const LITE = window.BEJ_LITE === true, IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || /Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1; // LITE: the phone closed the game before, see the note at BEJ_LITE. IOS: Safari closes a page that takes too much memory, so the glow, which needs a lot, stays off there unless the player picks High
+const LITE = window.BEJ_LITE === true, THIN = LITE && window.BEJ_THIN === true, IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || /Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1; // LITE: the phone closed the game before, see the note at BEJ_LITE. IOS: Safari closes a page that takes too much memory, so the glow, which needs a lot, stays off there unless the player picks High
 if (LITE) { const load = THREE.TextureLoader.prototype.load; THREE.TextureLoader.prototype.load = function (url, ok, prog, bad) { return load.call(this, url, t => { const im = t.image; if (im && im.width > 600) { const c = document.createElement('canvas'); c.width = im.width >> 1; c.height = im.height >> 1; c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); t.image = c; t.needsUpdate = true; } if (ok) ok(t); }, prog, bad); }; } // pictures at half their size take a quarter of the memory
 // Safari lets thrown-away things pile up until they take as much room as what is still in use, and closes the page at its limit. It counts every new block of memory towards its next clean-up, also one that is given back at once.
 // So while the map is being made it is shown a few empty blocks now and then (16 MB at most at a time are really held), and it cleans up early. Other browsers do this well by themselves. ?ease=off for comparing
-const EASE = { on: IOS && new URLSearchParams(location.search).get('ease') !== 'off' && typeof structuredClone === 'function', n: 0, t: 0, ms: 0, k: 0 };
-const ease = mb => { if (!EASE.on) return; const t0 = performance.now(); try { for (let i = 0; i < mb; i += 16) { const b = new ArrayBuffer(16777216); if (b.transfer) b.transfer(0); else structuredClone(b, { transfer: [b] }); } } catch (_) { EASE.on = false; } EASE.t = performance.now(); EASE.ms += EASE.t - t0; EASE.k++; };
+const EASE = { on: IOS && new URLSearchParams(location.search).get('ease') !== 'off' && typeof structuredClone === 'function', n: 0, t: 0, ms: 0, k: 0, gap: 70 };
+// Where it turns out slow, it comes less often: the clean-up may take a tenth of the time at most
+const ease = mb => { if (!EASE.on) return; const t0 = performance.now(); if (EASE.k && t0 - EASE.t < EASE.gap - 70) return; try { for (let i = 0; i < mb; i += 16) { const b = new ArrayBuffer(16777216); if (b.transfer) b.transfer(0); else structuredClone(b, { transfer: [b] }); } } catch (_) { EASE.on = false; } EASE.t = performance.now(); EASE.ms += EASE.t - t0; EASE.k++; EASE.gap = Math.max(70, (EASE.t - t0) * 9); };
 // called from the things that all map-making goes through; it looks at the clock only now and then
-const easeLook = () => { if (!window.BEJ_READY && performance.now() - EASE.t > 70) ease(384); }, easeNow = window.BEJ_EASE = () => { if (EASE.on && (++EASE.n & 1023) === 0) easeLook(); };
+const easeLook = () => { if (!window.BEJ_READY && performance.now() - EASE.t > EASE.gap) ease(384); }, easeNow = window.BEJ_EASE = () => { if (EASE.on && (++EASE.n & 1023) === 0) easeLook(); };
 { const G = THREE.BufferGeometry.prototype, set = G.setAttribute; if (EASE.on) G.setAttribute = function (n, a) { easeLook(); return set.call(this, n, a); }; }
 // the loading bar. bar(): how far along, never back. step(): the same, and lets the phone draw it before the next piece of work. The phone's drawing side moves the bar on its own, so it glides on while the page is busy.
 // The numbers come from timing each piece of work; they need no change when something is added
@@ -1115,7 +1116,7 @@ let R3 = null; // the new roads, or null: then every Stage 3 line below is passe
     const js = async u => { for (let n = 0; ; n++) try { return await js1(u); } catch (e) { if (n >= 3) throw e; await new Promise(r => setTimeout(r, 700 * 2 ** n)); } };
     // roads that lay over each other stand a little apart (at most 4 m), and a few sharp corners are rounder. To take it out: NUDGE_ON = false. ?nudge=off shows the roads as they were
     const NUDGE_ON = true;
-    try { const t = performance.now(); let here = 0; await Promise.all(['road-engine.js', 'roads3-game.js', ...(NUDGE_ON && new URLSearchParams(location.search).get('nudge') !== 'off' ? ['data-nudge.js'] : []), ...on.flatMap(k => ROADS3_FILE[k])].map((u, i, all) => js(u).then(() => bar(4 + 8 * ++here / all.length)))); askRest(); await step(12); R3 = window.BejRoads3.start(window.BejRoads.load(on.map(k => window.BEJ_TOPO[k]), on.map(k => window.BEJ_HEIGHTS[k])), on).swap(WAYS); window.__roads3 = R3; window.__roads3ms = Math.round(performance.now() - t); console.log('roads3', on.join(' '), window.__roads3ms + ' ms'); }
+    try { const t = performance.now(); let here = 0; await Promise.all(['road-engine.js', 'roads3-game.js', ...(NUDGE_ON && new URLSearchParams(location.search).get('nudge') !== 'off' ? ['data-nudge.js'] : []), ...on.flatMap(k => ROADS3_FILE[k])].map((u, i, all) => js(u).then(() => bar(4 + 8 * ++here / all.length)))); askRest(); await step(12); R3 = window.BejRoads3.start(window.BejRoads.load(on.map(k => window.BEJ_TOPO[k]), on.map(k => window.BEJ_HEIGHTS[k])), on).swap(WAYS); window.BEJ_TOPO = window.BEJ_HEIGHTS = null; /* the files' texts, 10 MB, are read now */ window.__roads3 = R3; window.__roads3ms = Math.round(performance.now() - t); console.log('roads3', on.join(' '), window.__roads3ms + ' ms'); }
     catch (e) { R3 = null; window.__roads3 = null; ROADS3_LOST = true; console.warn('roads3 stays off:', e.message); } } }
 // ---------- road signs (signs-game.js, data-signs.js): direction and distance boards, highway names, speed limits, billboards and the lines at junctions, all worked out from the road map ----------
 // To take them out for everyone: SIGNS_ON = false. ?signs=off shows none on this phone. They need the Stage 3 roads. After any change to the roads build data-signs.js again (tools/signs/build_signs.mjs)
@@ -1534,7 +1535,7 @@ const densify = (pts, step) => { const out = [pts[0]]; for (let i = 1; i < pts.l
 // ---------- renderer and scene ----------
 const canvas = $('c');
 // Safari sometimes has no 3D picture to give for a moment, right after it closed one. So the game asks again for a few seconds, then for a simpler one, then starts itself over once
-let renderer; for (let n = 0, bad; !renderer; n++) { try { renderer = new THREE.WebGLRenderer({ canvas, antialias: n < 3, logarithmicDepthBuffer: true, powerPreference: n < 3 ? 'high-performance' : 'default' }); } catch (e) { bad = e; }
+let renderer; for (let n = 0, bad; !renderer; n++) { try { renderer = new THREE.WebGLRenderer({ canvas, antialias: n < 3 && !THIN, logarithmicDepthBuffer: true, powerPreference: n < 3 ? 'high-performance' : 'default' }); } catch (e) { bad = e; }
   if (renderer) break; if (n < 5) { if (n) $('load').textContent = 'Waiting for the 3D picture…'; await new Promise(r => setTimeout(r, 500 + n * 500)); continue; }
   let again = 0; try { again = +sessionStorage.getItem('bejaurr.nogl') || 0; sessionStorage.setItem('bejaurr.nogl', Date.now()); } catch (_) { again = Date.now(); } if (Date.now() - again > 12e4) { location.reload(); await new Promise(() => {}); }
   noStart('This browser can\'t show 3D pictures right now. Close other tabs and try again. If it stays like this, close the browser fully and open it again.', bad); }
@@ -2316,7 +2317,7 @@ if (POSTS) POSTS.trees(trees);
 seed = 5;
 (() => { const segL = []; let tot = 0; for (const w of roads) for (let i = 1; i < w.p.length; i++) { const l = Math.hypot(w.p[i][0] - w.p[i - 1][0], w.p[i][1] - w.p[i - 1][1]); tot += l; segL.push([tot, w.p[i - 1], w.p[i]]); }
   const pick = v => { let lo = 0, hi = segL.length - 1; while (lo < hi) { const m = (lo + hi) >> 1; if (segL[m][0] < v) lo = m + 1; else hi = m; } return segL[lo]; };
-  const want = LITE ? 5000 : MOBILE ? 9000 : 15000;
+  const want = THIN ? 2500 : LITE ? 5000 : MOBILE ? 9000 : 15000;
   for (let k = 0; k < want * 4 && trees.length < want; k++) { const [, a, b] = pick(rnd() * tot), t = rnd(), dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, side = rnd() < .5 ? -1 : 1, off = 14 + Math.pow(rnd(), 1.6) * 420, x = a[0] + dx * t - dy / l * off * side, y = a[1] + dy * t + dx / l * off * side; if (clearSpot(x, y, 8, 3)) trees.push([x, y, rnd() < .3 ? 1 : 0, .8 + rnd() * .6]); } })();
 // the jungle edge along the highways: two or three rows of trees some way back from the outer verge
 (() => { for (const w of roads) if (isTrunk(w)) { const pts = densify(w.p, MOBILE ? 11 : 8); for (let i = 1; i < pts.length; i++) { const [ax, ay] = pts[i - 1], [bx, by] = pts[i], l = Math.hypot(bx - ax, by - ay) || 1, ux = (bx - ax) / l, uy = (by - ay) / l; for (let r = 0; r < 3; r++) { const off = RW.P / 2 + 12 + r * 6 + rnd() * 6, x = ax - uy * -off + ux * rnd() * l, y = ay + ux * -off + uy * rnd() * l; if (rnd() < .2) continue; if (clearSpot(x, y, 10, 3)) trees.push([x, y, rnd() < .12 ? 1 : 0, .95 + rnd() * .6]); } } } })();
@@ -2413,7 +2414,7 @@ if (!FLAT_WALL) seed = -1943705797; else {
 }
 
 // grass clumps near the car, generated tile by tile and cached
-const GT = 24, GR = MOBILE ? 2 : 3, GPER = LITE ? 170 : MOBILE ? 320 : 520;
+const GT = 24, GR = MOBILE ? 2 : 3, GPER = THIN ? 90 : LITE ? 170 : MOBILE ? 320 : 520;
 const grassTiles = new Map(); let grassNow = null; // the tile that is being made, a part at a time
 const clumpG = (() => { const P = [], C = [], base = L(0x2c4f18), tip = L(0x86b552); for (let k = 0; k < 14; k++) { const a = k / 14 * 6.283 + rnd() * .8, rr = .05 + rnd() * .18, h = .14 + rnd() * .22, lx = Math.cos(a) * rr, lz = Math.sin(a) * rr, px = -Math.sin(a) * .018, pz = Math.cos(a) * .018, tx = Math.cos(a) * .07, tz = Math.sin(a) * .07; P.push(lx - px, 0, lz - pz, lx + px, 0, lz + pz, lx + tx, h, lz + tz); C.push(base.r, base.g, base.b, base.r, base.g, base.b, tip.r, tip.g, tip.b); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.computeVertexNormals(); return g; })();
 const grassMax = SMOOTH ? 1 : (2 * GR + 1) ** 2 * GPER; // smooth.js on: the grass is drawn by grassSets below
@@ -2983,7 +2984,7 @@ const addCarLamps = (car, k) => { const c = car.spec || CARS[k] || CARS[0], hf =
   for (const l of car.lamps) l.visible = CARLIGHTS.on; return car; };
 const setCarLights = on => { CARLIGHTS.on = on; for (const c of traffic) if (c.car.lamps) for (const l of c.car.lamps) l.visible = on; if (window.__mp) for (const r of window.__mp.R.values()) if (r.car.lamps) for (const l of r.car.lamps) l.visible = on; };
 {
-  seed = 909; const total = routes.reduce((a, r) => a + r.len, 0), N = LITE ? 14 : MOBILE ? 24 : 34, weights = [.14, .14, .12, .14, .16, .03, .04, .12, .05, .06];
+  seed = 909; const total = routes.reduce((a, r) => a + r.len, 0), N = THIN ? 9 : LITE ? 14 : MOBILE ? 24 : 34, weights = [.14, .14, .12, .14, .16, .03, .04, .12, .05, .06];
   const pickCar = () => { let v = rnd(); for (let i = 0; i < weights.length; i++) { if ((v -= weights[i]) < 0) return i; } return 0; };
   const main = routes.find(r => !r.oneway && r.speed === 19.4);
   for (let i = 0; i < N; i++) {
@@ -3329,7 +3330,7 @@ function updateSignals(dt) { sigUp -= dt; if (sigUp > 0 || !JCT.length) return; 
 
 // ---------- people walking on the roadsides in town: simple figures of our own, kept near the car ----------
 const PEDS = [];
-{ const N = LITE ? 20 : MOBILE ? 48 : 80, pm = new THREE.MeshStandardMaterial({ roughness: .85, envMapIntensity: .4 });
+{ const N = THIN ? 10 : LITE ? 20 : MOBILE ? 48 : 80, pm = new THREE.MeshStandardMaterial({ roughness: .85, envMapIntensity: .4 });
   const torsoG = new THREE.BoxGeometry(.44, .62, .26); torsoG.translate(0, 1.16, 0);
   const headG = mergeGeos([[new THREE.SphereGeometry(.13, 10, 8), M4(0, 1.62, 0), new THREE.Color(1, 1, 1)]]);
   const armG = new THREE.BoxGeometry(.11, .58, .13); armG.translate(0, -.27, 0);
@@ -5117,7 +5118,7 @@ $('bGfx').onclick = () => { if (!GFX) return pickGfx(S.gfx ? 0 : 1); closeSheet(
 // a phone short of memory can stop the 3D picture: the page goes white while the rest carries on. The drive waits, the picture comes back lighter,
 // and if the browser doesn't give it back in a few seconds, one tap reloads the game at the same place
 const GLOST = { on: false, was: false, t: 0, n: 0 };
-const lightenGfx = () => setGfx(Math.max(1, S.gfx)); // with smaller shadows (shadowSize). Not kept as the player's own choice
+const lightenGfx = () => setGfx(THIN || GLOST.n && !S.gfxSet ? 2 : Math.max(1, S.gfx)); // with smaller shadows (shadowSize). Not kept as the player's own choice
 const glostAsk = () => { $('glostH').textContent = 'The picture stopped'; $('glostT').textContent = (inGarage ? '' : 'Your drive is saved. ') + 'Closing other tabs and apps helps.'; $('glostGo').hidden = false; };
 // not given back, or taken again and again: the game starts itself over at the same place. At most twice in three minutes, so that a phone that can't hold the picture isn't kept going round; then the button is there
 const glostOver = () => { if (!GLOST.on || document.hidden) return; let L = []; try { L = JSON.parse(sessionStorage.getItem('bejaurr.over') || '[]').filter(t => Date.now() - t < 18e4); if (L.length >= 2) return glostAsk(); sessionStorage.setItem('bejaurr.over', JSON.stringify([...L, Date.now()])); } catch (_) { return glostAsk(); }
