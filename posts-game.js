@@ -65,7 +65,7 @@ window.BejPosts = (() => {
         sw: g => { g.fillStyle = '#fcd116'; g.fillRect(0, 0, 512, 256); const band = (p, c) => { g.fillStyle = c; g.beginPath(); p.forEach(([x, y]) => g.lineTo(x, y)); g.fill(); }; band([[0, 0], [0, 85], [341, 256], [512, 256]], '#ce1126'); band([[0, 0], [171, 0], [512, 171], [512, 256]], '#111111'); g.fillStyle = '#fcd116'; g.beginPath(); for (let i = 0; i < 18; i++) { const r = i % 2 ? 22 : 60, a = i * Math.PI / 9 - Math.PI / 2; g.lineTo(256 + Math.cos(a) * r, 128 + Math.sin(a) * r); } g.fill(); } };
       const flagRow = {}; for (const q of X.flag || []) { const k = FLAG[q[3]] ? q[3] : ''; if (flagRow[k] === undefined) flagRow[k] = row(256, (g, y) => { g.save(); g.beginPath(); g.rect(0, y, 512, 256); g.clip(); g.translate(0, y); FLAG[k](g); g.restore(); }); }
       const words = [...new Set((X.word || []).map(w => w[3]))].map(s => [s, row(150, (g, y) => { g.clearRect(0, y, TW, 150); text(g, s, 0, y + 10, TW, 130, '#f4f4ee'); })]);
-      if (!rows.length) { chunks.push({ x: CX, y: CY, ims }); continue; }
+      const letGo = (...l) => { for (const o of l) for (const n in o) o[n] = null; }; if (!rows.length) { chunks.push({ x: CX, y: CY, ims }); letGo(M, G, Q, Lp); continue; }
       const tx = texOf((cnv.later || cnv)(TW, yy, g => rows.forEach(([y, , d]) => d(g, y)))); tx.wrapS = tx.wrapT = THREE.ClampToEdgeWrapping; const V = i => [1 - rows[i][0] / yy, 1 - (rows[i][0] + rows[i][1]) / yy]; // top and bottom of a row
       const face = (o, a, b, c, d, i, u1 = 1) => { const [v1, v0] = V(i), u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [d[0] - a[0], d[1] - a[1], d[2] - a[2]], n = [v[1] * u[2] - v[2] * u[1], v[2] * u[0] - v[0] * u[2], v[0] * u[1] - v[1] * u[0]], l = Math.hypot(...n) || 1; for (const [p, s, t] of [[a, 0, v1], [d, 0, v0], [c, u1, v0], [a, 0, v1], [c, u1, v0], [b, u1, v1]]) { o.p.push(CX + p[0], p[1], CY + p[2]); o.n.push(n[0] / l, n[1] / l, n[2] / l); o.uv.push(s, t); } }; // corners as read: top left, top right, bottom right, bottom left
       const extra = { p: [], n: [], c: [] };
@@ -77,6 +77,6 @@ window.BejPosts = (() => {
       // letters on the road, long and narrow so that a driver can read them
       for (const [x, z, a, s, w, len] of X.word || []) { const i = words.find(q => q[0] === s)[1], fx = Math.cos(a), fz = Math.sin(a), rx = -fz, rz = fx, at = (r, f) => { const px = x + rx * r * w / 2 + fx * f * len / 2, pz = z + rz * r * w / 2 + fz * f * len / 2; return [px, h(px, pz) + .16, pz]; }; face(W, at(-1, 1), at(1, 1), at(1, -1), at(-1, -1), i); }
       mk(W, new THREE.MeshStandardMaterial({ map: tx, transparent: true, depthWrite: false, roughness: .8, polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -10 }));
-      chunks.push({ x: CX, y: CY, ims }); } };
+      chunks.push({ x: CX, y: CY, ims }); letGo(M, G, Q, Lp, S, W, extra); } }; // the boards are painted later and keep this place's names alive, so what the shapes were made from is let go by hand
   return P;
 })();

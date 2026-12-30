@@ -118,7 +118,8 @@ window.BejPlaces = (() => {
           if (!best) return; const nx = best.uz, nz = -best.ux, o = s.out || .22, x = best.px + nx * o, z = best.pz + nz * o, hw = best.w / 2, hh = s.h * best.w / s.w / 2, yc = y0 + s.y, v0 = 1 - (i + 1) / signs.length, v1 = 1 - i / signs.length, A = [x - best.ux * hw, z - best.uz * hw], B = [x + best.ux * hw, z + best.uz * hw]; // seen from outside, the edge runs right to left
           for (const [p, dy, u, v] of [[A, -1, 1, v0], [A, 1, 1, v1], [B, 1, 0, v1], [A, -1, 1, v0], [B, 1, 0, v1], [B, -1, 0, v0]]) { S.p.push(p[0], yc + dy * hh, p[1]); S.n.push(nx, 0, nz); S.uv.push(u, v); } });
         tx.wrapS = tx.wrapT = THREE.ClampToEdgeWrapping; mk(S, new THREE.MeshStandardMaterial({ map: tx, roughness: .6 })); }
-      chunks.push({ x: CX, y: CY, r: J.far, ims }); P['tris_' + k] = Math.round((W.p.length + F.p.length + G.p.length + Q.p.length) / 9); }
+      chunks.push({ x: CX, y: CY, r: J.far, ims }); P['tris_' + k] = Math.round((W.p.length + F.p.length + G.p.length + Q.p.length) / 9);
+      for (const o of [W, F, G, Q]) for (const n in o) o[n] = null; } // the signs are painted later and keep this place's names alive, so what the shapes were made from is let go by hand
     P.ms = Math.round(performance.now() - t0); };
   return P;
 })();
