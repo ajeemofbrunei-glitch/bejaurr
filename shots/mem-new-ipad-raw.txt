@@ -1,8 +1,8 @@
-ready after 18809 ms; most memory while loading 976 MB; at the end {"gpu-process":309,"renderer":936}
-0:159 2:345 4:474 6:573 8:619 10:682 12:714 14:789 16:843 18:976
-after clearing up {"usedSize":320550212,"totalSize":326381568} {"gpu-process":498,"renderer":886}
+ready after 18886 ms; most memory while loading 1005 MB; at the end {"gpu-process":307,"renderer":970}
+0:162 2:353 4:476 6:551 8:580 10:686 12:750 14:831 16:902 18:968
+after clearing up {"usedSize":319689984,"totalSize":322711552} {"gpu-process":500,"renderer":888}
 canvases and pictures {"canvases":398,"canvasMB":125,"drawnShapesMB":20,"chunks":9683}
-largest canvases 42.5 MB 31 512x512 
+largest canvases 40.5 MB 29 512x512 
 23.6 MB 51 512x96 places-game.js:116 < index.html:2237 < index.html:2237
 17.5 MB 15 512x990 posts-game.js:69 < index.html:2485 < index.html:2485
 3.3 MB 42 184x76 index.html:3603 < index.html:3618 < index.html:3622
@@ -42,59 +42,130 @@ largest canvases 42.5 MB 31 512x512
 0.3 MB 2 512x80 index.html:3603 < index.html:3608 < index.html:3696
 0.3 MB 2 512x80 index.html:3603 < index.html:3608 < index.html:3702
 0.3 MB 4 256x80 index.html:3826 < index.html:3830
-all, MB 571
-264 53114 native system / JSArrayBufferData
-115 1279884 array (object elements)
-52.4 4579943 number heap number
-34.9 967669 object Object
-20.9 1367809 object Array
-12.4 1669 array 1
-10.6 26072 array (object properties)
-7.7 389486 hidden system / PropertyArray
-6 120081 object Point
-3.2 64395 object ArrayBuffer
-2.7 46986 object Float32Array
-2.5 1 string P|-10806,2801 -10813,2823 -10814,2842 -10794,2983 -10777,307
-1.9 62776 closure 1
-1.6 640 code 1
-1.5 3098 code system / BytecodeArray
-1.5 7584 code system / TrustedByteArray
-1.4 59782 object Lt
-1.4 11434 object Wn
-1 758 code (BASELINE instruction stream)
-0.8 1 string -2069,2387,y 1563,-1609,y 2410,-1598,y 2396,-1641,y 2503,-16
-0.8 52708 object se
-0.7 2718 code system / FeedbackVector
-0.7 5219 object la
-0.6 1 string -3813,1472,22,11,-1 -3846,1487,23,10,-1 -3888,1505,10,22,-15
-0.6 24999 object system / Context
-0.6 29040 object vt
-0.5 17560 object At
-0.5 17554 object fe
-large pieces
-6.1 1 x 6202 KB array (object elements)
-5.6 1 x 5750 KB native system / JSArrayBufferData
-4.7 1 x 4860 KB array (object elements)
-4 1 x 4084 KB native system / JSArrayBufferData
-3.6 1 x 3645 KB array (object elements)
-3.5 1 x 3591 KB native system / JSArrayBufferData
-3.5 2 x 1792 KB array 1
-3.5 1 x 3584 KB array 1
-3 1 x 3072 KB native system / JSArrayBufferData
-2.8 10 x 284 KB array (object elements)
-2.6 21 x 126 KB array (object elements)
-2.5 1 x 2546 KB native system / JSArrayBufferData
-2.5 2 x 1273 KB native system / JSArrayBufferData
-2.5 1 x 2525 KB string P|-10806,2801 -10813,2823 -10814,2842 -10794,2983 -10777,307
-2.2 12 x 189 KB array (object elements)
-2.2 1 x 2266 KB native system / JSArrayBufferData
-1.9 1 x 1961 KB native system / JSArrayBufferData
-1.9 1 x 1920 KB native system / JSArrayBufferData
-1.9 2 x 960 KB array (object elements)
-1.8 1 x 1837 KB native system / JSArrayBufferData
-1.8 2 x 896 KB array 1
-1.6 20 x 84 KB array (object elements)
-1.4 3 x 473 KB native system / JSArrayBufferData
-1.3 2 x 671 KB array (object elements)
-1.1 1 x 1133 KB native system / JSArrayBufferData
-plants and more {"lite":true,"thin":false,"gfx":1,"kids":699,"boxes":114516,"plants":"720029/542659600"}
+nodes 9563920 edges 28979241
+-- blocks of numbers 264 MB
+59.9 1214 ims.geometry.attributes.position
+30.1 1216 ims.geometry.attributes.normal
+16.4 3269 __pedNear.worldChunks.m.instanceMatrix
+15.5 3725 __pedNear.TERR.g
+14.4 581 ims.geometry.attributes.color
+13.5 18827 __pedNear.plantTiles.d
+10.1 2413 at.position.s.d
+8.9 1247 __pedNear.bldChunks.ims.instanceMatrix
+7.3 2215 __pedNear.worldChunks.make.ix
+5.6 1 __roads3.N.grid.F
+5.4 1887 children.geometry.attributes.position
+4.8 72 ims.geometry.attributes.aK
+4.7 71 ims.geometry.attributes.aW
+4.4 2110 make.at.normal.u
+4.1 379 ims.geometry.attributes.uv
+4 1 __pedNear.SAT.d
+3.5 1 __pedNear.forest.bits
+3.5 71 ims.geometry.attributes.aB
+3.3 1883 children.geometry.attributes.normal
+3.1 184 make.at.normal.raw
+3 1 __roads3.N.grid.T
+2.2 1015 at.uv.s.d
+2 1890 __pedNear.TERR.wb
+1.9 1 __roads3.N.grid.L
+-- lists 114 MB
+18 247924 __pedNear.segs.m
+6.1 1 N.grid.slot.F
+5.4 73813 __pedNear.bgrid.m
+4.7 2 BejRiver.lay.<dummy>
+4.7 158470 __pedNear.ROADSQ.p
+4.1 56346 __pedNear.wsegs.m
+3.6 12 BejRiver.lay
+3.1 17578 __roads3.N.ways.at
+3 41910 __pedNear.BTAG.m
+2.8 25 BejIcons.flat.nights.p
+2.7 18 material.onBeforeCompile.cells.bund
+2.7 18 material.onBeforeCompile.cells.bundC
+2 12433 ROADSQ.r3.r.cum
+1.9 25 BejIcons.flat.nights.t
+1.8 18 material.onBeforeCompile.cells.crop
+1.8 18 material.onBeforeCompile.cells.cropC
+1.7 35062 __roads3.N.ways.in
+1.6 36600 __pedNear.MED
+1.4 26483 __roads3.N.nodes.out
+1.4 26484 __roads3.N.nodes.in
+1.3 17578 __roads3.N.ways.L
+1.3 17528 __roads3.R
+1.3 66169 __pedNear.boxes.rc
+1.3 8552 __pedNear.railGrid.m
+-- numbers 52 MB
+9.1 797328 __pedNear.boxes
+7.6 665984 __pedNear.railGrid.m
+7.1 616570 __pedNear.segs.m
+6.9 599295 __roads3.N.nodes
+2.5 217536 __roads3.N.links
+1.6 143484 __pedNear.medGrid.m
+1.6 136830 __pedNear.plantTiles
+1.3 117436 __pedNear.BTAG.m
+0.9 77124 __pedNear.spawnGrid.m
+0.7 63401 __pedNear.ROADSQ.r3.r
+0.6 52602 __pedNear.ROADSQ.r3
+0.5 40799 __roads3.N.nodes.list
+0.5 39927 __pedNear.MLAB
+0.4 37299 ROADSQ.r3.r.r3
+0.4 31688 __roads3.N.ways
+0.4 30738 __pedNear.endGrid.m
+0.3 29154 __pedNear.routes
+0.3 25611 __pedNear.boxes.c
+0.3 25611 __pedNear.boxes.hd
+0.3 25611 __pedNear.boxes.s
+0.3 25611 __pedNear.boxes.hw
+0.3 25611 __pedNear.boxes.a
+0.3 25611 __pedNear.boxes.x
+0.3 25426 parameters.shapes.curves.v1
+-- objects 35 MB
+5.7 114203 __pedNear.boxes
+5.6 123314 __pedNear.segs.m
+5.1 166496 __pedNear.railGrid.m
+2.3 54384 __roads3.N.links
+1.6 58718 __pedNear.BTAG.m
+1.5 27366 __pedNear.plantTiles
+1.1 17578 __roads3.N.ways
+1.1 35871 __pedNear.medGrid.m
+1 38562 __pedNear.spawnGrid.m
+0.9 17578 __pedNear.ROADSQ
+0.8 17534 __pedNear.ROADSQ.r3
+0.8 40799 __roads3.N.nodes.list
+0.6 12433 __pedNear.ROADSQ.r3.r
+0.6 12433 ROADSQ.r3.r.r3
+0.5 17578 __roads3.N.ways.tags
+0.4 13309 __pedNear.MLAB
+0.3 17578 __roads3.N.ways.level
+0.3 9683 __pedNear.worldChunks
+0.3 10246 __pedNear.endGrid.m
+0.3 5102 __pedNear.routes
+0.2 5101 __pedNear.routes.r3
+0.2 3660 groundMat.onBeforeCompile.rs.p
+0.2 5786 __pedNear.worldChunks.m.userData
+0.1 4886 __pedNear.wsegs.m
+-- small lists 21 MB
+3.8 247924 __pedNear.segs.m
+2.4 158470 __pedNear.ROADSQ.p
+1.1 73837 __pedNear.bgrid.m
+1 66169 __pedNear.boxes.rc
+0.9 56346 __pedNear.wsegs.m
+0.8 54384 __roads3.N.links.gates
+0.6 41910 __pedNear.BTAG.m
+0.6 36600 __pedNear.MED
+0.5 35112 __roads3.N.ways.in
+0.5 30242 __pedNear.woods
+0.4 26484 __roads3.N.nodes.in
+0.4 26483 __roads3.N.nodes.out
+0.3 18598 __roads3.N.nodes.list
+0.3 17884 __pedNear.fences
+0.3 17578 __pedNear.ROADSQ._bb
+0.3 17578 __roads3.N.ways.nodes
+0.3 17578 __roads3.N.ways.at
+0.3 17578 __roads3.N.ways.L
+0.3 17528 __roads3.R
+0.2 14923 __pedNear.waterPolys
+0.2 12672 BejBandar.gap
+0.2 12433 ROADSQ.r3.r.cum
+0.2 10968 __roads3.tap.p
+0.2 10882 __pedNear.woods.strips
+plants and more {"lite":true,"thin":false,"gfx":1,"kids":712,"boxes":114516,"plants":"720029/542659600"}
