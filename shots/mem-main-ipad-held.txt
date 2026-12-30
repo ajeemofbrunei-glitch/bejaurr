@@ -1,7 +1,50 @@
-ready after 21598 ms; most memory while loading 1008 MB; at the end {"gpu-process":299,"renderer":989}
-0:139 2:301 4:438 6:491 8:703 10:668 12:739 14:777 16:846 18:945 20:977
-after clearing up {"usedSize":336768284,"totalSize":343695360} {"gpu-process":471,"renderer":900}
-FAIL stopped RangeError: Invalid string length
-    at Array.join (<anonymous>)
-    at Module.default (file:///home/runner/work/bejaurr/bejaurr/tools/lag/mem.mjs:9:214)
-    at async file:///home/runner/work/bejaurr/bejaurr/tools/lag/run.mjs:9:7
+ready after 24484 ms; most memory while loading 1035 MB; at the end {"gpu-process":307,"renderer":969}
+0:157 2:287 4:436 6:506 8:595 10:588 12:668 14:793 16:761 18:833 20:896 22:977 24:969
+after clearing up {"usedSize":339161016,"totalSize":345530368} {"gpu-process":485,"renderer":910}
+held, MB 312
+32.4 push :0
+26.4 build road-engine.js:41
+26.3 - index.html:1268
+19.8 add index.html:1262
+16.1 Ce three.min.js:6
+13.1 read houses.js:6
+11.3 set :0
+11.3 - index.html:2597
+10.3 N.swap beaches.js:11
+8.9 - index.html:2441
+8.3 lay index.html:1757
+7.9 road roads3-game.js:83
+6.7 segs road-engine.js:175
+5.6 - index.html:2101
+5.1 - index.html:984
+4.5 impostor index.html:2235
+4.4 - houses.js:21
+3.7 - road-engine.js:51
+3.6 - roads3-game.js:72
+3.3 swap roads3-game.js:54
+3.3 clip road-engine.js:160
+3.2 se three.min.js:6
+3.1 map :0
+2.8 put roads3-game.js:71
+2.8 - bebuloh.js:32
+2.5 trim :0
+2.4 Float32Array :0
+2.3 - index.html:2137
+2.2 - index.html:1053
+2.1 window.BejStreets.P.join streets.js:64
+2 window.BejStations.P.swap stations-game.js:26
+1.9 cell places-bandar.js:268
+1.8 linkAt roads3-game.js:91
+1.8 B.quad places-icons.js:39
+1.7 split :0
+1.6 near index.html:1264
+1.4 mn three.min.js:6
+1.4 polyStrips index.html:1255
+1.3 (V8 API) :0
+1.3 window.BejPlaces.P.swap places-game.js:10
+1.3 dig roads3-game.js:308
+1.1 No three.min.js:6
+1.1 - index.html:1327
+1 - index.html:1627
+0.9 start limit-game.js:8
+plants and more {"lite":true,"gfx":2,"kids":685,"boxes":114516,"plants":"720029/542659600"}
