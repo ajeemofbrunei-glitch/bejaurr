@@ -1,73 +1,76 @@
-ready ms 29498 heap MB 724
+ready ms 22110 heap MB 740
 at [67293,-33657,0.16]
-{"frames":1,"glcalls":318,"sum":{"shadow":[66,64655],"main":[252,306224],"other":[0,0]},"objs":4513,"sceneKids":1734,"programs":52,"geoms":302,"texs":72,"geoMB":63,"texMB":383,"pr":1,"buf":[412,915],"logd":true,"fog":2600,"kidL":[["cut<index.html:1635",410],["index.html:3738",326],["index.html:2208",322],["index.html:2916",162],["places-town.js:48",126],["index.html:2129",100],["houses.js:45",80],["index.html:3098",71],["index.html:2604",49],["index.html:1611",46],["places-icons.js:41",44],["camps.js:169",44],["places-ministries.js:112",38],["index.html:3169",36]]}
-  calls 67 tris 15152 main index.html:2208 inst
-  calls 55 tris 56552 main cut<index.html:1635
-  calls 26 tris 4204 shadow index.html:2208 inst
-  calls 20 tris 50886 main index.html:2129 inst
-  calls 18 tris 3668 main houses.js:45 inst
-  calls 13 tris 16041 main index.html:2798
-  calls 12 tris 24576 main index.html:2604
-  calls 10 tris 100 shadow index.html:3294 inst
-  calls 10 tris 32454 shadow index.html:2129 inst
-  calls 10 tris 100 main index.html:3294 inst
-  calls 8 tris 14896 main index.html:2361 inst
-  calls 7 tris 11221 main index.html:1635
-  calls 7 tris 1510 main index.html:2235 inst
-  calls 6 tris 1792 shadow houses.js:45 inst
-  calls 6 tris 1229 main index.html:1611
-  calls 5 tris 14199 shadow index.html:2798
-  calls 5 tris 1572 main cut<index.html:2145 inst
-  calls 4 tris 68 main signs-game.js:49
-  calls 3 tris 1104 main cut<index.html:2436 inst
-  calls 3 tris 4128 main cut<index.html:2530 inst
-  calls 2 tris 492 shadow index.html:1635
-  calls 2 tris 7350 shadow index.html:3148 inst
-  calls 2 tris 504 main cut<index.html:2136 inst
-  calls 2 tris 7350 main index.html:3148 inst
-  calls 1 tris 1709 shadow cut<index.html:1635
-  calls 1 tris 180 shadow cut<index.html:2136 inst
-  calls 1 tris 552 shadow cut<index.html:2436 inst
-  calls 1 tris 219 shadow cut<index.html:2547
-  calls 1 tris 1404 shadow cut<index.html:2548 inst
-  calls 1 tris 1520 main index.html:1499
-  calls 1 tris 80000 main index.html:1606 NOCULL
-  calls 1 tris 0 main index.html:1939 NOCULL
-  calls 1 tris 216 main cut<index.html:2154 inst
-  calls 1 tris 0 main index.html:2464 NOCULL
-  calls 1 tris 219 main cut<index.html:2547
-  calls 1 tris 1404 main cut<index.html:2548 inst
-  calls 1 tris 1920 main index.html:2569 NOCULL
-  calls 1 tris 2 main index.html:2798 transp
-  calls 1 tris 10386 main index.html:1723 transp
+{"frames":1,"glcalls":308,"sum":{"shadow":[53,51098],"main":[255,312172],"other":[0,0]},"objs":4518,"sceneKids":1751,"programs":54,"geoms":305,"texs":76,"geoMB":67,"texMB":418,"pr":1,"buf":[412,915],"logd":true,"fog":2600,"kidL":[["cut<index.html:1654",410],["index.html:3761",326],["index.html:2230",318],["places-town.js:48",126],["index.html:2149",100],["index.html:2939",90],["houses.js:45",74],["index.html:3121",71],["index.html:2627",49],["index.html:1630",46],["places-icons.js:41",44],["camps.js:169",44],["places-game.js:102",40],["places-ministries.js:112",38]]}
+  calls 62 tris 11640 main index.html:2230 inst
+  calls 54 tris 59031 main cut<index.html:1654
+  calls 20 tris 32670 main index.html:2149 inst
+  calls 16 tris 998 shadow index.html:2230 inst
+  calls 16 tris 3164 main houses.js:45 inst
+  calls 13 tris 16041 main index.html:2821
+  calls 12 tris 24576 main index.html:2627
+  calls 10 tris 100 shadow index.html:3317 inst
+  calls 10 tris 25465 main places-game.js:102
+  calls 10 tris 100 main index.html:3317 inst
+  calls 8 tris 14388 shadow index.html:2149 inst
+  calls 7 tris 11221 main index.html:1654
+  calls 7 tris 6350 main index.html:2939
+  calls 7 tris 1496 main index.html:2257 inst
+  calls 6 tris 1229 main index.html:1630
+  calls 5 tris 14199 shadow index.html:2821
+  calls 5 tris 1428 main cut<index.html:2165 inst
+  calls 5 tris 1470 main index.html:2383 inst
+  calls 4 tris 9519 shadow places-game.js:102
+  calls 3 tris 1104 main cut<index.html:2459 inst
+  calls 2 tris 492 shadow index.html:1654
+  calls 2 tris 7350 shadow index.html:3171 inst
+  calls 2 tris 168 shadow houses.js:45 inst
+  calls 2 tris 384 main cut<index.html:2156 inst
+  calls 2 tris 2496 main cut<index.html:2553 inst
+  calls 2 tris 7350 main index.html:3171 inst
+  calls 1 tris 1709 shadow cut<index.html:1654
+  calls 1 tris 552 shadow cut<index.html:2459 inst
+  calls 1 tris 219 shadow cut<index.html:2570
+  calls 1 tris 1404 shadow cut<index.html:2571 inst
+  calls 1 tris 1520 main index.html:1518
+  calls 1 tris 80000 main index.html:1625 NOCULL
+  calls 1 tris 0 main index.html:1958 NOCULL
+  calls 1 tris 144 main index.html:2171 inst
+  calls 1 tris 9360 main streets.js:50 inst
+  calls 1 tris 0 main index.html:2487 NOCULL
+  calls 1 tris 219 main cut<index.html:2570
+  calls 1 tris 1404 main cut<index.html:2571 inst
+  calls 1 tris 1920 main index.html:2592 NOCULL
+  calls 1 tris 2 main index.html:2939 transp
+  calls 1 tris 2 main index.html:2821 transp
+  calls 1 tris 10386 main index.html:1742 transp
  -- by triangles
-  tris 80000 calls 1 main index.html:1606 NOCULL
-  tris 56552 calls 55 main cut<index.html:1635
-  tris 50886 calls 20 main index.html:2129 inst
-  tris 32454 calls 10 shadow index.html:2129 inst
-  tris 24576 calls 12 main index.html:2604
-  tris 16041 calls 13 main index.html:2798
-  tris 15152 calls 67 main index.html:2208 inst
-  tris 14896 calls 8 main index.html:2361 inst
-  tris 14199 calls 5 shadow index.html:2798
-  tris 11221 calls 7 main index.html:1635
-  tris 10386 calls 1 main index.html:1723 transp
-  tris 7350 calls 2 shadow index.html:3148 inst
-  tris 7350 calls 2 main index.html:3148 inst
-  tris 4204 calls 26 shadow index.html:2208 inst
-  tris 4128 calls 3 main cut<index.html:2530 inst
-  tris 3668 calls 18 main houses.js:45 inst
-  tris 1920 calls 1 main index.html:2569 NOCULL
-  tris 1792 calls 6 shadow houses.js:45 inst
-  tris 1709 calls 1 shadow cut<index.html:1635
-  tris 1572 calls 5 main cut<index.html:2145 inst
-  tris 1520 calls 1 main index.html:1499
-  tris 1510 calls 7 main index.html:2235 inst
-  tris 1404 calls 1 shadow cut<index.html:2548 inst
-  tris 1404 calls 1 main cut<index.html:2548 inst
-  tris 1229 calls 6 main index.html:1611
-time as it is {"ms":934,"js":8.9,"calls":318,"ktris":371}
-time no shadow pass {"ms":863,"js":6,"calls":252,"ktris":306}
-time half the dots {"ms":633,"js":6.2,"calls":252,"ktris":306}
-time tiny picture {"ms":375,"js":8,"calls":252,"ktris":306}
+  tris 80000 calls 1 main index.html:1625 NOCULL
+  tris 59031 calls 54 main cut<index.html:1654
+  tris 32670 calls 20 main index.html:2149 inst
+  tris 25465 calls 10 main places-game.js:102
+  tris 24576 calls 12 main index.html:2627
+  tris 16041 calls 13 main index.html:2821
+  tris 14388 calls 8 shadow index.html:2149 inst
+  tris 14199 calls 5 shadow index.html:2821
+  tris 11640 calls 62 main index.html:2230 inst
+  tris 11221 calls 7 main index.html:1654
+  tris 10386 calls 1 main index.html:1742 transp
+  tris 9519 calls 4 shadow places-game.js:102
+  tris 9360 calls 1 main streets.js:50 inst
+  tris 7350 calls 2 shadow index.html:3171 inst
+  tris 7350 calls 2 main index.html:3171 inst
+  tris 6350 calls 7 main index.html:2939
+  tris 3164 calls 16 main houses.js:45 inst
+  tris 2496 calls 2 main cut<index.html:2553 inst
+  tris 1920 calls 1 main index.html:2592 NOCULL
+  tris 1709 calls 1 shadow cut<index.html:1654
+  tris 1520 calls 1 main index.html:1518
+  tris 1496 calls 7 main index.html:2257 inst
+  tris 1470 calls 5 main index.html:2383 inst
+  tris 1428 calls 5 main cut<index.html:2165 inst
+  tris 1404 calls 1 shadow cut<index.html:2571 inst
+time as it is {"ms":594,"js":5.7,"calls":308,"ktris":363}
+time no shadow pass {"ms":570,"js":10.6,"calls":255,"ktris":312}
+time half the dots {"ms":422,"js":7.3,"calls":255,"ktris":312}
+time tiny picture {"ms":281,"js":5.3,"calls":255,"ktris":312}
 []
