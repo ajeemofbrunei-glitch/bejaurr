@@ -885,7 +885,7 @@ window.BEJ_FILES = /*files*/
 "posts/wharf.js":"db56052d0a13",
 "quests-game.js":"41a79f9a5225",
 "rewards.js":"a6668b920123",
-"road-engine.js":"75bad450153d",
+"road-engine.js":"b7fd278d670f",
 "roads3-game.js":"96a0f3275f33",
 "signs-game.js":"6ed17f50317a",
 "smooth.js":"0a5c67a3e9df",
@@ -1115,7 +1115,7 @@ let R3 = null; // the new roads, or null: then every Stage 3 line below is passe
     const js = async u => { for (let n = 0; ; n++) try { return await js1(u); } catch (e) { if (n >= 3) throw e; await new Promise(r => setTimeout(r, 700 * 2 ** n)); } };
     // roads that lay over each other stand a little apart (at most 4 m), and a few sharp corners are rounder. To take it out: NUDGE_ON = false. ?nudge=off shows the roads as they were
     const NUDGE_ON = true;
-    try { const t = performance.now(); let here = 0; await Promise.all(['road-engine.js', 'roads3-game.js', ...(NUDGE_ON && new URLSearchParams(location.search).get('nudge') !== 'off' ? ['data-nudge.js'] : []), ...on.flatMap(k => ROADS3_FILE[k])].map((u, i, all) => js(u).then(() => bar(4 + 8 * ++here / all.length)))); askRest(); await step(12); R3 = window.BejRoads3.start(window.BejRoads.load(on.map(k => window.BEJ_TOPO[k]), on.map(k => window.BEJ_HEIGHTS[k])), on).swap(WAYS); window.__roads3 = R3; window.__roads3ms = Math.round(performance.now() - t); console.log('roads3', on.join(' '), window.__roads3ms + ' ms'); }
+    try { const t = performance.now(); let here = 0; await Promise.all(['road-engine.js', 'roads3-game.js', ...(NUDGE_ON && new URLSearchParams(location.search).get('nudge') !== 'off' ? ['data-nudge.js'] : []), ...on.flatMap(k => ROADS3_FILE[k])].map((u, i, all) => js(u).then(() => bar(4 + 8 * ++here / all.length)))); askRest(); await step(12); R3 = window.BejRoads3.start(window.BejRoads.load(on.map(k => window.BEJ_TOPO[k]), on.map(k => window.BEJ_HEIGHTS[k])), on).swap(WAYS); window.BEJ_TOPO = window.BEJ_HEIGHTS = null; /* the files' texts, 10 MB, are read now */ window.__roads3 = R3; window.__roads3ms = Math.round(performance.now() - t); console.log('roads3', on.join(' '), window.__roads3ms + ' ms'); }
     catch (e) { R3 = null; window.__roads3 = null; ROADS3_LOST = true; console.warn('roads3 stays off:', e.message); } } }
 // ---------- road signs (signs-game.js, data-signs.js): direction and distance boards, highway names, speed limits, billboards and the lines at junctions, all worked out from the road map ----------
 // To take them out for everyone: SIGNS_ON = false. ?signs=off shows none on this phone. They need the Stage 3 roads. After any change to the roads build data-signs.js again (tools/signs/build_signs.mjs)

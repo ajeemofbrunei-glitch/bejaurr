@@ -37,18 +37,25 @@
     return { area: H.area, roads, crossings, given: H.given || [] };
   }
 
+  // a point of a road. Nine in ten only give a road its shape: one road, no turns. Those keep no lists of their own (a third of the graph's memory); ways then makes its list when it is asked for
+  const NONE = Object.freeze([]);
+  class Point { constructor(n) { this.id = n.id; this.x = n.x; this.y = n.y; this.marks = n.marks; this.way = 0; this.at = 0; this.list = null; this.out = NONE; this.in = NONE; this.joint = false; }
+    get ways() { return this.list || (this.way ? [{ way: this.way, at: this.at }] : []); }
+    add(way, at) { if (this.list) this.list.push({ way, at }); else if (this.way) this.list = [{ way: this.way, at: this.at }, { way, at }]; else { this.way = way; this.at = at; } }
+    link(k, i) { if (this[k] === NONE) this[k] = [i]; else this[k].push(i); } }
+
   // the graph of one or more areas. Areas meet at the points they share, by id, so nothing has to be matched by distance.
   function build(files, heights = []) {
     const N = new Map(), W = new Map(), R = new Map();
     for (const f of files) {
-      for (const n of f.nodes) if (!N.has(n.id)) N.set(n.id, { id: n.id, x: n.x, y: n.y, marks: n.marks, ways: [], out: [], in: [] });
+      for (const n of f.nodes) if (!N.has(n.id)) N.set(n.id, new Point(n));
       for (const w of f.ways) if (!W.has(w.id)) W.set(w.id, { ...w, level: levelOf(w) });
       for (const r of f.rules) if (!R.has(r.id)) R.set(r.id, r);
     }
     // small moves where the map draws two roads closer together than they are wide, and names that short pieces lack (data-nudge.js)
     const G = globalThis; if (G.BEJ_NUDGE) { let id = 0; for (const q of G.BEJ_NUDGE.split(' ')) { const [a, dx, dy] = q.split(','), p = N.get(id += n36(a)); if (p) { p.x += dx / 10; p.y += dy / 10; } } G.BEJ_NUDGE = null; }
     for (const k in G.BEJ_ROADFIX || {}) { const w = W.get(+k), f = G.BEJ_ROADFIX[k]; if (w) { w.name = w.name || f[0]; w.cls = f[1] || w.cls; } }
-    for (const w of W.values()) w.nodes.forEach((n, k) => N.get(n).ways.push({ way: w.id, at: k }));
+    for (const w of W.values()) w.nodes.forEach((n, k) => N.get(n).add(w.id, k));
     // a point is a joint when a road ends there or when it carries more than one road (or one road twice)
     const joint = n => n.ways.length > 1 || n.ways.some(q => { const w = W.get(q.way); return q.at === 0 || q.at === w.nodes.length - 1; });
     for (const n of N.values()) n.joint = joint(n);
@@ -56,7 +63,7 @@
     for (const w of W.values()) { ease(); let a = 0; const L = w.nodes.length;
       for (let k = 1; k < L; k++) { if (!N.get(w.nodes[k]).joint) continue; let len = 0;
         for (let i = a + 1; i <= k; i++) { const p = N.get(w.nodes[i - 1]), q = N.get(w.nodes[i]); len += Math.hypot(q.x - p.x, q.y - p.y); }
-        for (const d of [1, -1]) { if (w.dir && w.dir !== d) continue; const l = { i: links.length, way: w.id, dir: d, a: w.nodes[d > 0 ? a : k], b: w.nodes[d > 0 ? k : a], from: d > 0 ? a : k, to: d > 0 ? k : a, len }; links.push(l); N.get(l.a).out.push(l.i); N.get(l.b).in.push(l.i); }
+        for (const d of [1, -1]) { if (w.dir && w.dir !== d) continue; const l = { i: links.length, way: w.id, dir: d, a: w.nodes[d > 0 ? a : k], b: w.nodes[d > 0 ? k : a], from: d > 0 ? a : k, to: d > 0 ? k : a, len }; links.push(l); N.get(l.a).link('out', l.i); N.get(l.b).link('in', l.i); }
         a = k; } }
     return new Net(N, W, R, links, heights);
   }
