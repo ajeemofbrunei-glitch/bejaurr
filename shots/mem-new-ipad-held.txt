@@ -1,7 +1,50 @@
-ready after 26998 ms; most memory while loading 970 MB; at the end {"gpu-process":445,"renderer":931}
-0:170 2:280 4:386 6:485 8:570 10:566 12:636 14:775 16:750 18:778 20:843 22:864 24:880 26:970
-after clearing up {"usedSize":320810396,"totalSize":328740864} {"gpu-process":798,"renderer":916}
-FAIL stopped RangeError: Invalid string length
-    at Array.join (<anonymous>)
-    at Module.default (file:///home/runner/work/bejaurr/bejaurr/tools/lag/mem.mjs:9:214)
-    at async file:///home/runner/work/bejaurr/bejaurr/tools/lag/run.mjs:9:7
+ready after 19494 ms; most memory while loading 989 MB; at the end {"gpu-process":305,"renderer":989}
+0:165 2:363 4:476 6:533 8:702 10:770 12:767 14:844 16:929 18:958
+after clearing up {"usedSize":321008588,"totalSize":329789440} {"gpu-process":508,"renderer":891}
+held, MB 299
+28.6 - index.html:1279
+23.8 push :0
+19.3 build road-engine.js:48
+18.8 add index.html:1273
+16 Ce three.min.js:6
+14 read houses.js:6
+12 N.swap beaches.js:11
+11.1 set :0
+10.4 - index.html:2613
+8.3 lay index.html:1772
+7.7 - index.html:2457
+6.7 segs road-engine.js:182
+6.4 road roads3-game.js:83
+5.5 impostor index.html:2251
+5.3 - roads3-game.js:72
+5.2 - index.html:990
+4.6 - index.html:2117
+3.8 map :0
+3.5 - houses.js:21
+3.3 clip road-engine.js:167
+3 se three.min.js:6
+3 - index.html:1064
+2.5 swap roads3-game.js:54
+2.5 Float32Array :0
+2.5 - bebuloh.js:32
+2.5 trim :0
+2.4 window.BejStreets.P.join streets.js:64
+2.4 linkAt roads3-game.js:91
+2.4 add road-engine.js:44
+2.3 put roads3-game.js:71
+1.9 cell places-bandar.js:268
+1.8 - index.html:2153
+1.7 B.quad places-icons.js:39
+1.7 window.BejStations.P.swap stations-game.js:26
+1.7 split :0
+1.6 Point road-engine.js:42
+1.5 window.BejPlaces.P.swap places-game.js:10
+1.4 - index.html:1338
+1.3 start limit-game.js:8
+1.2 mn three.min.js:6
+1.2 - road-engine.js:58
+1.1 near index.html:1275
+1 polyStrips index.html:1266
+1 packSteps index.html:1817
+1 - index.html:5358
+plants and more {"lite":true,"thin":false,"gfx":1,"kids":694,"boxes":114516,"plants":"720029/542659600"}
