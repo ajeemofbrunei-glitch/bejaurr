@@ -804,7 +804,7 @@ window.BEJ_FILES = /*files*/
 "places-bandar.js":"48ea69178ca2",
 "places-coast.js":"206a6c284170",
 "places-depot.js":"19b639c1ad96",
-"places-game.js":"2bde08328c3f",
+"places-game.js":"f9262700e490",
 "places-icons.js":"8f2ce75e3527",
 "places-istana.js":"f76dbcae7813",
 "places-labu.js":"5d24777198f7",
@@ -867,7 +867,7 @@ window.BEJ_FILES = /*files*/
 "places/tilong.js":"b736fed84291",
 "places/tutong.js":"9d7ffc571acf",
 "places/warisan.js":"41b2a8899f4d",
-"posts-game.js":"4b7102b76931",
+"posts-game.js":"25e19c6e762b",
 "posts/airport_t.js":"e1e6a5af7ec7",
 "posts/anduki.js":"c1e4bfdddfaa",
 "posts/emartr.js":"80e66a30c847",
@@ -889,7 +889,7 @@ window.BEJ_FILES = /*files*/
 "roads3-game.js":"96a0f3275f33",
 "signs-game.js":"6ed17f50317a",
 "smooth.js":"0a5c67a3e9df",
-"stations-game.js":"12b2a9f4548e",
+"stations-game.js":"a97d8f41bad7",
 "streets.js":"96849c117ee4",
 "styles.js":"530ec97ce373",
 "tamu.js":"16223dcaa05a",
@@ -999,7 +999,7 @@ if (!window.THREE || !window.SERIA_WAYS) noStart('Some of the game did not arriv
 const MOBILE = matchMedia('(hover:none),(pointer:coarse)').matches;
 if (window.BEJ_LAST) await window.BEJ_LAST;
 const LITE = window.BEJ_LITE === true, THIN = LITE && window.BEJ_THIN === true, IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || /Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1; // LITE: the phone closed the game before, see the note at BEJ_LITE. IOS: Safari closes a page that takes too much memory, so the glow, which needs a lot, stays off there unless the player picks High
-if (LITE) { const load = THREE.TextureLoader.prototype.load; THREE.TextureLoader.prototype.load = function (url, ok, prog, bad) { return load.call(this, url, t => { const im = t.image; if (im && im.width > 600) { const c = document.createElement('canvas'); c.width = im.width >> 1; c.height = im.height >> 1; c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); t.image = c; t.needsUpdate = true; } if (ok) ok(t); }, prog, bad); }; } // pictures at half their size take a quarter of the memory
+if (LITE) { const load = THREE.TextureLoader.prototype.load; THREE.TextureLoader.prototype.load = function (url, ok, prog, bad) { return load.call(this, url, t => { const im = t.image; if (im && im.width > 600) { paintLate(t, () => { const c = document.createElement('canvas'); c.width = im.width >> 1; c.height = im.height >> 1; c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); return c; }); t.needsUpdate = true; } if (ok) ok(t); }, prog, bad); }; } // pictures at half their size take a quarter of the memory
 // Safari lets thrown-away things pile up until they take as much room as what is still in use, and closes the page at its limit. It counts every new block of memory towards its next clean-up, also one that is given back at once.
 // So while the map is being made it is shown a few empty blocks now and then (16 MB at most at a time are really held), and it cleans up early. Other browsers do this well by themselves. ?ease=off for comparing
 const EASE = { on: IOS && new URLSearchParams(location.search).get('ease') !== 'off' && typeof structuredClone === 'function', n: 0, t: 0, ms: 0, k: 0, gap: 70 };
@@ -1560,8 +1560,13 @@ Object.assign(sun.shadow.camera, { left: -55, right: 55, top: 55, bottom: -55, n
 sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.02;
 scene.add(sun, sun.target);
 
-const texOf = (cv, rep) => { const t = new THREE.CanvasTexture(cv); t.encoding = THREE.sRGBEncoding; t.anisotropy = ANISO; t.wrapS = t.wrapT = THREE.RepeatWrapping; if (rep) t.repeat.set(rep, rep); return t; };
+// A picture that is painted only when it first comes into view, and whose canvas is let go as soon as the graphics chip has its copy: three.js asks for image just then. The signs of the whole country, painted while loading, took up to 160 MB.
+// If the chip loses its copy, it asks again, and the picture is painted again. ?ahead=on paints them all while loading, for comparing
+const AHEAD = new URLSearchParams(location.search).get('ahead') === 'on';
+const paintLate = (t, paint) => { if (AHEAD) { t.image = paint(); return t; } let c = null; Object.defineProperty(t, 'image', { configurable: true, enumerable: true, get: () => c || (c = paint()), set: v => { c = v || null; } }); t.onUpdate = () => { if (c && c.getContext) { c.width = c.height = 0; } c = null; }; return t; };
+const texOf = (cv, rep) => { const t = cv.later ? paintLate(new THREE.Texture(), cv.later) : new THREE.CanvasTexture(cv); if (cv.later) t.needsUpdate = true; t.encoding = THREE.sRGBEncoding; t.anisotropy = ANISO; t.wrapS = t.wrapT = THREE.RepeatWrapping; if (rep) t.repeat.set(rep, rep); return t; };
 const cnv = (w, h, draw) => { const c = document.createElement('canvas'), f = LITE && w * h >= 60000 && !/ImageData/.test(String(draw)) ? 2 : 1, g = c.getContext('2d'); c.width = Math.ceil(w / f); c.height = Math.ceil(h / f); if (f > 1) g.scale(1 / f, 1 / f); draw(g, w, h); return c; }; // drawn signs and walls: in the lighter mode at half their size, a quarter of the memory
+cnv.later = (w, h, draw) => ({ later: () => cnv(w, h, draw) }); // for texOf alone: nothing may draw on it later, and draw may not use the shared dice (rnd)
 
 // sky dome
 const skyGeo = new THREE.SphereGeometry(5200, 40, 20);
