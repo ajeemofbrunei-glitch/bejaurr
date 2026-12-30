@@ -7,7 +7,7 @@ permissions:
   contents: write
 jobs:
   list:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     outputs: { jobs: '${{ steps.a.outputs.jobs }}' }
     steps:
       - uses: actions/checkout@v4
@@ -15,7 +15,7 @@ jobs:
         run: echo "jobs=$(cat tools/lag/jobs.json | tr -d '\n')" >> $GITHUB_OUTPUT
   run:
     needs: list
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 40
     strategy:
       fail-fast: false
