@@ -1,0 +1,10 @@
+Safari 27.2 macOS 15.8.3
+1 s ["Loading the 3D engine…","",null,{"tex":0,"buf":0,"ctx":1,"query":0,"rb":0},["1.1 LOST small canvas visible"],null] 
+4 s ["Loading the 3D engine…","scaleX(0.12)",[10,420],{"tex":0,"buf":0,"ctx":1,"query":0,"rb":0},["1.1 LOST small canvas visible"],null] WebContent 298 MB
+10 s ["Reading the hills…","scaleX(0.2)",[33,944],{"tex":0,"buf":0,"ctx":1,"query":0,"rb":0},["1.1 LOST small canvas visible"],null] WebContent 542 MB
+11 s ["Reading the hills…","scaleX(0.22)",[38,1063],{"tex":0,"buf":0,"ctx":2,"query":0,"rb":0},["1.1 LOST small canvas visible","12.3 rejection InvalidStateError The object is in an invalid state. getImageData@[native code]\n@http://127.0.0.1:8000/v/main/index.html:1597:126\ncnv@http://127.0.0.1:8000/v/main/index.html:1567:265\n@http://127.0.0.1:8000/v/main/index.html:1597:29"],null] WebContent 468 MB
+FAIL Error: stopped: [false,"Reading the hills…","scaleX(0.22)",[38,1063],{"tex":0,"buf":0,"ctx":2,"query":0,"rb":0},["1.1 LOST small canvas visible","12.3 rejection InvalidStateError The object is in an invalid state. getImageData@[native code]\n@http://127.0.0.1:8000/v/main/index.html:1597:126\ncnv@http://127.0.0.1:8000/v/main/index.html:1567:265\n@http://127.0.0.1:8000/v/main/index.html:1597:29"],null]
+    at load (file:///Users/runner/work/bejaurr/bejaurr/tools/lag/safari.mjs:15:120)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async file:///Users/runner/work/bejaurr/bejaurr/tools/lag/safari.mjs:17:267
+crash report 
