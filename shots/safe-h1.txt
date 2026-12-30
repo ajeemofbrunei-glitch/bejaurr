@@ -1,3 +1,3 @@
 [24643,-12278,-0.73]
-{"arrived":true,"left":379,"metres":7843,"secs":526,"hits":0,"crashes":0,"auto":false}
+{"arrived":false,"left":1475,"metres":6479,"secs":541,"hits":0,"crashes":0,"auto":true}
 []
