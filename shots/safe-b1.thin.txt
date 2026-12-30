@@ -1,0 +1,3 @@
+[68407,-32360,-3.03]
+{"arrived":true,"left":189,"metres":3650,"secs":303,"hits":0,"crashes":0,"auto":false}
+[]
