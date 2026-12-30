@@ -1,79 +1,79 @@
-ready ms 29301 heap MB 730
+ready ms 23719 heap MB 756
 at [69189,-31297,-2.2]
-{"frames":1,"glcalls":515,"sum":{"shadow":[59,172082],"main":[456,732980],"other":[0,0]},"objs":3943,"sceneKids":1483,"programs":60,"geoms":468,"texs":97,"geoMB":59,"texMB":377,"pr":1,"buf":[412,915],"logd":true,"fog":2600,"kidL":[["cut<index.html:1635",317],["index.html:2208",253],["index.html:3186",235],["places-town.js:48",126],["index.html:3738",87],["index.html:2129",85],["index.html:2916",72],["index.html:3098",71],["index.html:2604",49],["index.html:1611",47],["index.html:3169",44],["places-bandar.js:336",42],["houses.js:45",40],["places-istana.js:32",36]]}
-  calls 120 tris 148104 main cut<index.html:1635
-  calls 71 tris 18424 main index.html:2208 inst
+{"frames":1,"glcalls":511,"sum":{"shadow":[59,171308],"main":[452,684519],"other":[0,0]},"objs":3977,"sceneKids":1513,"programs":61,"geoms":469,"texs":101,"geoMB":61,"texMB":379,"pr":1,"buf":[412,915],"logd":true,"fog":2600,"kidL":[["cut<index.html:1654",316],["index.html:2230",250],["index.html:3209",235],["places-town.js:48",126],["index.html:3761",87],["index.html:2149",85],["index.html:3121",71],["index.html:2627",49],["index.html:1630",47],["index.html:3192",44],["places-bandar.js:336",42],["houses.js:45",40],["index.html:2939",36],["places-istana.js:32",36]]}
+  calls 115 tris 143535 main cut<index.html:1654
+  calls 67 tris 14994 main index.html:2230 inst
   calls 37 tris 139733 main places-town.js:48
-  calls 30 tris 2784 main index.html:3186
-  calls 25 tris 91398 main index.html:2129 inst
-  calls 20 tris 1618 main index.html:3738
-  calls 15 tris 1588 shadow index.html:2208 inst
-  calls 13 tris 16041 main index.html:2798
+  calls 30 tris 2784 main index.html:3209
+  calls 25 tris 72522 main index.html:2149 inst
+  calls 20 tris 1618 main index.html:3761
+  calls 15 tris 1760 shadow index.html:2230 inst
+  calls 15 tris 92461 main places-game.js:102
+  calls 13 tris 16041 main index.html:2821
   calls 12 tris 3591 main stations-game.js:143
-  calls 11 tris 47898 shadow index.html:2129 inst
-  calls 11 tris 22528 main index.html:2604
-  calls 11 tris 1104 main index.html:1611
-  calls 10 tris 100 shadow index.html:3294 inst
+  calls 11 tris 46968 shadow index.html:2149 inst
+  calls 11 tris 22528 main index.html:2627
+  calls 11 tris 1104 main index.html:1630
+  calls 10 tris 100 shadow index.html:3317 inst
   calls 10 tris 2058 main houses.js:45 inst
-  calls 10 tris 115691 main places-game.js:102
-  calls 10 tris 100 main index.html:3294 inst
-  calls 9 tris 2160 main cut<index.html:2145 inst
+  calls 10 tris 100 main index.html:3317 inst
   calls 8 tris 16738 main places-bandar.js:336 inst
   calls 7 tris 92690 shadow places-town.js:48
-  calls 7 tris 12226 main index.html:1635
-  calls 7 tris 736 main index.html:2235 inst
-  calls 6 tris 12 main index.html:3752
-  calls 5 tris 14199 shadow index.html:2798
-  calls 5 tris 7032 main cut<index.html:2530 inst
-  calls 5 tris 3534 main cut<index.html:2547
+  calls 7 tris 12226 main index.html:1654
+  calls 7 tris 730 main index.html:2257 inst
+  calls 6 tris 1812 main cut<index.html:2165 inst
+  calls 6 tris 12 main index.html:3775
+  calls 5 tris 14199 shadow index.html:2821
+  calls 5 tris 3534 main cut<index.html:2570
+  calls 4 tris 5376 main cut<index.html:2553 inst
   calls 3 tris 992 shadow places-bandar.js:336 inst
-  calls 3 tris 648 main cut<index.html:1876 inst
-  calls 3 tris 1624 main cut<index.html:2397
-  calls 3 tris 2688 main cut<index.html:2460 inst
-  calls 2 tris 492 shadow index.html:1635
-  calls 2 tris 7350 shadow index.html:3148 inst
+  calls 3 tris 648 main cut<index.html:1895 inst
+  calls 3 tris 1624 main cut<index.html:2419
+  calls 3 tris 2688 main cut<index.html:2483 inst
+  calls 2 tris 492 shadow index.html:1654
+  calls 2 tris 7350 shadow index.html:3171 inst
   calls 2 tris 2179 shadow places-bandar.js:336
-  calls 2 tris 4594 shadow places-game.js:102
-  calls 2 tris 1584 main cut<index.html:2136 inst
-  calls 2 tris 540 main cut<index.html:2154 inst
+  calls 2 tris 4578 shadow places-game.js:102
+  calls 2 tris 1416 main cut<index.html:2156 inst
+  calls 2 tris 540 main cut<index.html:2174 inst
   calls 2 tris 14168 main places-bandar.js:336
-  calls 2 tris 7350 main index.html:3148 inst
-  calls 1 tris 1520 main index.html:1499
-  calls 1 tris 80000 main index.html:1606 NOCULL
-  calls 1 tris 0 main index.html:1939 NOCULL
-  calls 1 tris 380 main cut<index.html:2139 inst
-  calls 1 tris 0 main index.html:2464 NOCULL
-  calls 1 tris 4380 main cut<index.html:2548 inst
-  calls 1 tris 1920 main index.html:2569 NOCULL
-  calls 1 tris 144 main index.html:3576
+  calls 2 tris 2220 main ayer.js:99
+  calls 2 tris 7350 main index.html:3171 inst
+  calls 1 tris 1520 main index.html:1518
+  calls 1 tris 80000 main index.html:1625 NOCULL
+  calls 1 tris 0 main index.html:1958 NOCULL
+  calls 1 tris 380 main cut<index.html:2159 inst
+  calls 1 tris 1568 main ayer.js:99 inst
+  calls 1 tris 34 main ayer.js:102
+  calls 1 tris 0 main index.html:2487 NOCULL
  -- by triangles
-  tris 148104 calls 120 main cut<index.html:1635
+  tris 143535 calls 115 main cut<index.html:1654
   tris 139733 calls 37 main places-town.js:48
-  tris 115691 calls 10 main places-game.js:102
   tris 92690 calls 7 shadow places-town.js:48
-  tris 91398 calls 25 main index.html:2129 inst
-  tris 80000 calls 1 main index.html:1606 NOCULL
-  tris 47898 calls 11 shadow index.html:2129 inst
-  tris 22528 calls 11 main index.html:2604
-  tris 18424 calls 71 main index.html:2208 inst
+  tris 92461 calls 15 main places-game.js:102
+  tris 80000 calls 1 main index.html:1625 NOCULL
+  tris 72522 calls 25 main index.html:2149 inst
+  tris 46968 calls 11 shadow index.html:2149 inst
+  tris 22528 calls 11 main index.html:2627
   tris 16738 calls 8 main places-bandar.js:336 inst
-  tris 16041 calls 13 main index.html:2798
-  tris 14199 calls 5 shadow index.html:2798
+  tris 16041 calls 13 main index.html:2821
+  tris 14994 calls 67 main index.html:2230 inst
+  tris 14199 calls 5 shadow index.html:2821
   tris 14168 calls 2 main places-bandar.js:336
-  tris 12226 calls 7 main index.html:1635
-  tris 10386 calls 1 main index.html:1723 transp
-  tris 7350 calls 2 shadow index.html:3148 inst
-  tris 7350 calls 2 main index.html:3148 inst
-  tris 7032 calls 5 main cut<index.html:2530 inst
-  tris 4594 calls 2 shadow places-game.js:102
-  tris 4380 calls 1 main cut<index.html:2548 inst
+  tris 12226 calls 7 main index.html:1654
+  tris 10386 calls 1 main index.html:1742 transp
+  tris 7350 calls 2 shadow index.html:3171 inst
+  tris 7350 calls 2 main index.html:3171 inst
+  tris 5376 calls 4 main cut<index.html:2553 inst
+  tris 4578 calls 2 shadow places-game.js:102
+  tris 4380 calls 1 main cut<index.html:2571 inst
   tris 3591 calls 12 main stations-game.js:143
-  tris 3534 calls 5 main cut<index.html:2547
-  tris 2784 calls 30 main index.html:3186
-  tris 2688 calls 3 main cut<index.html:2460 inst
-  tris 2179 calls 2 shadow places-bandar.js:336
-time as it is {"ms":1542,"js":10.3,"calls":515,"ktris":905}
-time no shadow pass {"ms":1355,"js":13.7,"calls":456,"ktris":733}
-time half the dots {"ms":1064,"js":12.1,"calls":456,"ktris":733}
-time tiny picture {"ms":840,"js":7.6,"calls":456,"ktris":733}
+  tris 3534 calls 5 main cut<index.html:2570
+  tris 2784 calls 30 main index.html:3209
+  tris 2688 calls 3 main cut<index.html:2483 inst
+  tris 2220 calls 2 main ayer.js:99
+time as it is {"ms":993,"js":9.9,"calls":511,"ktris":856}
+time no shadow pass {"ms":824,"js":6.5,"calls":452,"ktris":685}
+time half the dots {"ms":669,"js":6.6,"calls":452,"ktris":685}
+time tiny picture {"ms":582,"js":7.4,"calls":452,"ktris":685}
 []
