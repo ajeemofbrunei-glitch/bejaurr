@@ -1,0 +1,49 @@
+ready after 21593 ms; most memory while loading 1068 MB; at the end {"gpu-process":306,"renderer":972}
+0:155 2:306 4:415 6:493 8:570 10:714 12:692 14:807 16:885 18:922 20:1068
+asked for in all, MB 13337
+1194.2 next :0
+961.2 window.BejMinistries.P.keep places-ministries.js:16
+731.3 push :0
+633.7 hypot :0
+474 window.BejMinistries.P.trees places-ministries.js:25
+444.7 split places-game.js:106
+393.5 places.paved civic-game.js:36
+277.5 near road-engine.js:183
+255.7 dist tamu.js:35
+233 nearBuilding index.html:1434
+232.6 dig roads3-game.js:308
+199.8 mn three.min.js:6
+192.9 Float32Array :0
+183.1 add places-town.js:36
+175.1 - index.html:1485
+172 segDist index.html:1276
+169.2 - index.html:3209
+166.2 - places-game.js:14
+162.5 edge places-ministries.js:7
+157.2 quad places-game.js:84
+140.4 - index.html:2321
+115.2 seams roads3-game.js:257
+113.4 lay index.html:1757
+101.1 max :0
+97.4 swap roads3-game.js:54
+94.1 nearest index.html:1277
+90 cutUp index.html:1810
+87.7 inside places-ministries.js:6
+85.4 - index.html:1915
+83.5 near index.html:1264
+81.6 tri beaches.js:30
+81.5 min :0
+79.5 H index.html:1503
+78.5 window.BejPlaces.P.swap places-game.js:10
+71.8 window.BejIcons.P.keep places-icons.js:33
+69.7 slimBld index.html:2481
+69.3 - index.html:2597
+68 split index.html:1750
+66.7 window.BejMinistries.P.owns places-ministries.js:19
+66.4 up places-game.js:78
+66 - index.html:2313
+62 townAt index.html:1853
+61.6 - index.html:1379
+61.1 railOk index.html:2601
+59 add places-park.js:30
+after clearing up {"usedSize":337086072,"totalSize":340549632} {"gpu-process":562,"renderer":925}
