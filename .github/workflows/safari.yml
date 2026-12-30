@@ -1,0 +1,34 @@
+name: The game in real Safari
+on:
+  push:
+    branches: [less-lag-test]
+    paths: ['tools/lag/safari-jobs.json']
+permissions:
+  contents: write
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    outputs: { jobs: '${{ steps.a.outputs.jobs }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - id: a
+        run: echo "jobs=$(cat tools/lag/safari-jobs.json | tr -d '\n')" >> $GITHUB_OUTPUT
+  run:
+    needs: list
+    strategy:
+      fail-fast: false
+      matrix:
+        job: ${{ fromJson(needs.list.outputs.jobs) }}
+    runs-on: ${{ matrix.job[0] }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { ref: 87319ce60a43249a80627593d3f8b28015eae748, path: v/main }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: sudo safaridriver --enable && mkdir -p shots && OSN="${{ matrix.job[0] }}" CASE="${{ matrix.job[1] }}" node tools/lag/safari.mjs
+      - if: always()
+        run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add shots && git commit -m "Lag test results" && for i in 1 2 3 4 5 6 7 8 9 10; do git pull -q --rebase -X theirs && git push && break; sleep $((RANDOM % 8 + 2)); done || true
