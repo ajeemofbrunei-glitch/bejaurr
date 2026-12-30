@@ -1,0 +1,15 @@
+Safari 27.2 macOS 15.8.3
+2 s ["Loading the 3D engine…","scaleX(0.117419)",null,{"tex":0,"buf":0,"ctx":0,"query":0,"rb":0},[],null] WebContent 295 MB
+6 s ["Reading the hills…","scaleX(0.2)",null,{"tex":0,"buf":0,"ctx":0,"query":0,"rb":0},[],null] WebContent 585 MB
+10 s ["Reading the hills…","scaleX(0.22)",null,{"tex":0,"buf":0,"ctx":1,"query":0,"rb":0},[],null] WebContent 626 MB
+12 s ["Building the towns…","scaleX(0.53)",null,{"tex":0,"buf":0,"ctx":1,"query":0,"rb":0},[],null] WebContent 986 MB
+17 s ["Planting the trees…","scaleX(0.64)",null,{"tex":0,"buf":0,"ctx":1,"query":0,"rb":0},[],null] WebContent 1221 MB
+20 s ["Lighting the roads…","scaleX(0.89)",null,{"tex":0,"buf":0,"ctx":1,"query":0,"rb":0},[],null] WebContent 1236 MB
+32 s ["Ready","scaleX(1)",null,{"tex":5,"buf":0,"ctx":1,"query":0,"rb":2},[],null] WebContent 1422 MB
+ready after 32 s; most memory in one part 1422 MB WebContent 1418 MB
+ready {"behind":null,"gpu":{"tex":70,"buf":9,"ctx":1,"query":0,"rb":6},"lite":true,"frames":3,"glost":"","pr":1,"at":[116,-760],"v":0,"log":[],"gfx":1} WebContent 1353 MB
+start page 30 s {"behind":null,"gpu":{"tex":127,"buf":18,"ctx":1,"query":0,"rb":6},"lite":true,"frames":1410,"glost":"","pr":1,"at":[116,-760],"v":0,"log":[],"gfx":1} WebContent 1421 MB
+Bandar 15 s {"behind":null,"gpu":{"tex":140,"buf":26,"ctx":1,"query":0,"rb":6},"lite":true,"frames":2523,"glost":"","pr":1,"at":[68224,-32383],"v":18,"log":[],"gfx":1} WebContent 1547 MB
+Bandar 30 s {"behind":null,"gpu":{"tex":147,"buf":28,"ctx":1,"query":0,"rb":6},"lite":true,"frames":3453,"glost":"","pr":1,"at":[67957,-32448],"v":18,"log":[],"gfx":1} WebContent 1493 MB
+Bandar 45 s {"behind":null,"gpu":{"tex":150,"buf":29,"ctx":1,"query":0,"rb":6},"lite":true,"frames":4380,"glost":"","pr":1,"at":[67817,-32496],"v":0,"log":[],"gfx":1} WebContent 1519 MB
+crash report 
