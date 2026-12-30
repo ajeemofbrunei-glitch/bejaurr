@@ -1849,7 +1849,8 @@ const cutUp = (skip, early, only) => { // only: just these, whatever their size 
 // what runs along every road of the country is made a part at a time, one stretch of land after the other, and each part is cut into squares at once. Made in one go it took over 600 MB for a moment, and phones closed the game there
 const LAND = new Set([ground, sea, surf]), PART = 300000, ROADSQ = roads.map(w => { const [x, y] = w.p[w.p.length >> 1], i = Math.floor(x / 5000), j = Math.floor(y / 5000); return [i * 1000 + (i & 1 ? -j : j), w]; }).sort((a, b) => a[0] - b[0]).map(q => q[1]);
 // In the lighter mode only the roads round the car are made while loading, and the others when the car comes near: all of them together took a few hundred MB in Safari. They are sorted into squares of 5 km; box: the land that a square's roads really cover, since some run far out of it
-const LATE = LITE ? (() => { const M = new Map(), jobs = []; for (const w of ROADSQ) { const [x, y] = w.p[w.p.length >> 1], k = Math.floor(x / 5000) * 1000 + Math.floor(y / 5000); let c = M.get(k); if (!c) M.set(k, c = { ws: [], x0: 1e9, y0: 1e9, x1: -1e9, y1: -1e9, done: false, j: 0, i: 0 }); c.ws.push(w); for (const q of w.p) { c.x0 = Math.min(c.x0, q[0]); c.x1 = Math.max(c.x1, q[0]); c.y0 = Math.min(c.y0, q[1]); c.y1 = Math.max(c.y1, q[1]); } }
+// The same on every phone but the strongest: it is a quarter less memory while loading. ?late=off makes them all at once
+const LATE = LITE || MOBILE && !!window.BEJ_GFX && window.BEJ_GFX.device > 0 && new URLSearchParams(location.search).get('late') !== 'off' ? (() => { const M = new Map(), jobs = []; for (const w of ROADSQ) { const [x, y] = w.p[w.p.length >> 1], k = Math.floor(x / 5000) * 1000 + Math.floor(y / 5000); let c = M.get(k); if (!c) M.set(k, c = { ws: [], x0: 1e9, y0: 1e9, x1: -1e9, y1: -1e9, done: false, j: 0, i: 0 }); c.ws.push(w); for (const q of w.p) { c.x0 = Math.min(c.x0, q[0]); c.x1 = Math.max(c.x1, q[0]); c.y0 = Math.min(c.y0, q[1]); c.y1 = Math.max(c.y1, q[1]); } }
   let at = null; try { const d = JSON.parse(localStorage.getItem('bejaurr.save') || 'null'); if (d && Number.isFinite(d.x) && Number.isFinite(d.y)) at = [d.x, d.y]; } catch (_) {} if (!at) at = [0, 0]; // where the drive goes on; a new player starts in Seria
   const far = (c, x, y) => Math.hypot(Math.max(c.x0 - x, 0, x - c.x1), Math.max(c.y0 - y, 0, y - c.y1)), cells = [...M.values()], first = []; for (const c of cells) if (far(c, at[0], at[1]) < 6000) { c.done = true; first.push(...c.ws); }
   return { cells, jobs, first, far, now: null, hold: false, was: false, t: 0 }; })() : null;
@@ -1859,7 +1860,7 @@ const inParts = async (stores, work, list = ROADSQ) => { if (LATE && list === RO
 // the roads that were left for later: a little in every picture, the nearest square first. ms: how long it may work now. True while the car stands where they are still missing
 const lateRoads = (x, y, ms) => { const t0 = performance.now(); let c = LATE.now; if (!c) { let d = 6500; for (const q of LATE.cells) if (!q.done) { const e = LATE.far(q, x, y); if (e < d) { d = e; c = q; } } if (!c) return false; LATE.now = c; c.j = c.i = 0; }
   const flush = J => { for (const [P, I, mat, uv, end] of J.stores) if (P.length) { const n = worldChunks.length, m = meshFrom(P, I, mat, uv); if (end) end(m); P.length = 0; I.length = 0; cutUp(NOSKIP, false, [m]); for (let k = n; k < worldChunks.length; k++) worldChunks[k].late = c; } };
-  while (performance.now() - t0 < ms) { const J = LATE.jobs[c.j]; if (!J) { c.done = c.made = true; LATE.now = null; break; } if (c.i < c.ws.length) { J.work(c.ws[c.i++]); if (J.stores.reduce((n, q) => n + q[0].length, 0) > 30000) flush(J); } else { flush(J); c.j++; c.i = 0; } }
+  while (performance.now() - t0 < ms) { const J = LATE.jobs[c.j]; if (!J) { c.done = c.made = true; LATE.now = null; break; } if (c.i < c.ws.length) { J.work(c.ws[c.i++]); if (J.stores.reduce((n, q) => n + q[0].length, 0) > (LITE ? 30000 : 15000)) flush(J); } else { flush(J); c.j++; c.i = 0; } }
   return LATE.cells.some(q => !q.done && LATE.far(q, x, y) < 2400); };
 const NOSKIP = new Set();
 // what was made while driving and now lies far behind is let go; it is made again if the car comes back
@@ -5941,7 +5942,7 @@ function frameDraw(now) {
   let road = null;
   const live = running && !inGarage && !S.paused;
   if (HORN) HORN.tick(live ? S : null);
-  if (LATE && !GLOST.on) { const H1 = LATE.hold, none = lateRoads(S.x, S.y, H1 ? 120 : live ? 5 : 20); if (now - LATE.t > 5000) { LATE.t = now; lateDrop(S.x, S.y); if (now - EASE.t > (live ? 15000 : 4500)) ease(384); }
+  if (LATE && !GLOST.on) { const H1 = LATE.hold, none = lateRoads(S.x, S.y, H1 ? 120 : live ? LITE ? 5 : 3 : 20); if (now - LATE.t > 5000) { LATE.t = now; lateDrop(S.x, S.y); if (now - EASE.t > (live ? 15000 : 4500)) ease(384); }
     // after a jump to a far place its roads are made first: the drive waits behind a small card for a moment
     if (none && !H1 && running && !inGarage) { LATE.hold = true; LATE.was = S.paused; S.paused = true; $('glostH').textContent = 'Drawing the roads here…'; $('glostT').textContent = 'Your drive goes on in a moment.'; $('glostGo').hidden = true; $('glost').classList.add('show'); }
     else if (H1 && (!none || inGarage)) { LATE.hold = false; S.paused = LATE.was; $('glost').classList.remove('show'); bldT = 0; } }
