@@ -1,11 +1,16 @@
 Safari 27.2 macOS 26.7.3
-2 s ["Loading the 3D engine…","",null,{"tex":0,"buf":0,"ctx":0,"query":0,"rb":0},[],null] WebContent 125 MB
-3 s ["Loading the 3D engine…","scaleX(0.12)",null,{"tex":0,"buf":0,"ctx":0,"query":0,"rb":0},[],null] WebContent 278 MB
-7 s ["Reading the hills…","scaleX(0.2)",null,{"tex":0,"buf":0,"ctx":0,"query":0,"rb":0},[],null] WebContent 525 MB
-10 s ["Reading the hills…","scaleX(0.22)",null,{"tex":0,"buf":0,"ctx":1,"query":0,"rb":0},[],null] WebContent 622 MB
-11 s ["Reading the hills…","scaleX(0.22)",null,{"tex":0,"buf":0,"ctx":1,"query":0,"rb":0},["10.1 rejection The object is in an invalid state."],null] WebContent 391 MB
-FAIL Error: did not load: [false,"Reading the hills…","scaleX(0.22)",null,{"tex":0,"buf":0,"ctx":1,"query":0,"rb":0},["10.1 rejection The object is in an invalid state."],null]
-    at load (file:///Users/runner/work/bejaurr/bejaurr/tools/lag/safari.mjs:15:173)
-    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
-    at async file:///Users/runner/work/bejaurr/bejaurr/tools/lag/safari.mjs:17:267
+2 s ["Loading the 3D engine…","",null,{"tex":0,"buf":0,"ctx":0,"query":0,"rb":0},[],null] WebContent 
+4 s ["Loading the 3D engine…","scaleX(0.12)",null,{"tex":0,"buf":0,"ctx":0,"query":0,"rb":0},[],null] WebContent 271 MB
+8 s ["Reading the hills…","scaleX(0.2)",null,{"tex":0,"buf":0,"ctx":0,"query":0,"rb":0},[],null] WebContent 591 MB
+21 s ["Reading the hills…","scaleX(0.22)",null,{"tex":0,"buf":0,"ctx":1,"query":0,"rb":0},[],null] WebContent 984 MB
+23 s ["Planting the trees…","scaleX(0.72)",null,{"tex":0,"buf":0,"ctx":1,"query":0,"rb":0},[],null] WebContent 1105 MB
+26 s ["Lighting the roads…","scaleX(0.76)",null,{"tex":0,"buf":0,"ctx":1,"query":0,"rb":0},[],null] WebContent 1105 MB
+28 s ["Loading the cars…","scaleX(0.89)",null,{"tex":0,"buf":0,"ctx":1,"query":0,"rb":0},[],null] WebContent 1099 MB
+29 s ["Ready","scaleX(1)",null,{"tex":2,"buf":0,"ctx":1,"query":0,"rb":2},[],null] WebContent 1159 MB
+ready after 29 s; most memory in one part 1159 MB WebContent 1119 MB
+ready {"behind":null,"gpu":{"tex":51,"buf":9,"ctx":1,"query":0,"rb":6},"lite":true,"frames":2,"glost":"","pr":1,"at":[116,-760],"v":0,"log":[],"gfx":1} WebContent 1271 MB
+start page 30 s {"behind":null,"gpu":{"tex":114,"buf":18,"ctx":1,"query":0,"rb":6},"lite":true,"frames":1067,"glost":"","pr":1,"at":[116,-760],"v":0,"log":[],"gfx":1} WebContent 1270 MB, WebContent 
+Bandar 15 s {"behind":null,"gpu":{"tex":120,"buf":25,"ctx":1,"query":0,"rb":6},"lite":true,"frames":2130,"glost":"","pr":0.9000000000000001,"at":[68230,-32382],"v":18,"log":[],"gfx":1} WebContent 1350 MB
+Bandar 30 s {"behind":null,"gpu":{"tex":121,"buf":27,"ctx":1,"query":0,"rb":6},"lite":true,"frames":3052,"glost":"","pr":0.9000000000000001,"at":[67960,-32447],"v":18,"log":[],"gfx":1} WebContent 1374 MB
+Bandar 45 s {"behind":null,"gpu":{"tex":130,"buf":29,"ctx":1,"query":0,"rb":6},"lite":true,"frames":3577,"glost":"","pr":0.6,"at":[67817,-32496],"v":0,"log":[],"gfx":1} WebContent 1366 MB
 crash report 
