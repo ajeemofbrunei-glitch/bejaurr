@@ -1,0 +1,4 @@
+High {"ms":2608,"calls":530,"ktris":800,"hidden":0,"size":[618,1372],"shadow":2048,"fog":2600,"glow":true,"menu":"Graphics: High"}
+Medium {"ms":1472,"calls":520,"ktris":801,"hidden":8,"size":[412,915],"shadow":2048,"fog":2600,"glow":false,"menu":"Graphics: Medium"}
+Low {"ms":942,"calls":354,"ktris":636,"hidden":105,"size":[329,732],"shadow":1024,"fog":1900,"glow":false,"menu":"Graphics: Low"}
+[]
