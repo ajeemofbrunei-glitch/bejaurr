@@ -1,0 +1,5 @@
+main signs 155 looked at 16
+main []
+new signs 155 looked at 16
+dots that differ, % [0,0,0.29,0,5.71,0,3.82,0.06,0.09,0,3.26,0,0.17,0.32,0.28,0,0,0.01,0.73]
+new []
