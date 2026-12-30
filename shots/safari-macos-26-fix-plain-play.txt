@@ -1,0 +1,29 @@
+Safari 27.2 macOS 26.7.3
+2 s ["Loading the 3D engine…","",null,{"tex":0,"buf":0,"ctx":0,"query":0,"rb":0},[],null] WebContent 
+4 s ["Loading the 3D engine…","scaleX(0.12)",null,{"tex":0,"buf":0,"ctx":0,"query":0,"rb":0},[],null] WebContent 214 MB
+10 s ["Reading the hills…","scaleX(0.2)",null,{"tex":0,"buf":0,"ctx":0,"query":0,"rb":0},[],null] WebContent 519 MB
+20 s ["Reading the hills…","scaleX(0.22)",null,{"tex":0,"buf":0,"ctx":1,"query":0,"rb":0},[],null] WebContent 863 MB
+22 s ["Planting the trees…","scaleX(0.72)",null,{"tex":0,"buf":0,"ctx":1,"query":0,"rb":0},[],null] WebContent 940 MB
+25 s ["Lighting the roads…","scaleX(0.79)",null,{"tex":0,"buf":0,"ctx":1,"query":0,"rb":0},[],null] WebContent 1038 MB
+27 s ["Ready","scaleX(1)",null,{"tex":5,"buf":0,"ctx":1,"query":0,"rb":2},[],null] WebContent 1023 MB
+ready after 27 s; most memory in one part 1038 MB WebContent 1068 MB, GPU 112 MB
+start page {"behind":null,"gpu":{"tex":51,"buf":9,"ctx":1,"query":0,"rb":6},"lite":true,"frames":2,"glost":"","pr":1,"at":[116,-760],"v":0,"log":[],"gfx":1} WebContent 1157 MB
+start page 15 s {"behind":null,"gpu":{"tex":92,"buf":9,"ctx":1,"query":0,"rb":6},"lite":true,"frames":100,"glost":"","pr":1,"at":[116,-760],"v":0,"log":[],"gfx":1} WebContent 1146 MB
+start page 30 s {"behind":null,"gpu":{"tex":122,"buf":17,"ctx":1,"query":0,"rb":6},"lite":true,"frames":884,"glost":"","pr":1,"at":[116,-760],"v":0,"log":[],"gfx":1} WebContent 1183 MB
+start page 45 s {"behind":null,"gpu":{"tex":122,"buf":18,"ctx":1,"query":0,"rb":6},"lite":true,"frames":1707,"glost":"","pr":1,"at":[116,-760],"v":0,"log":[],"gfx":1} WebContent 1196 MB
+start page 60 s {"behind":null,"gpu":{"tex":122,"buf":18,"ctx":1,"query":0,"rb":6},"lite":true,"frames":2167,"glost":"","pr":1,"at":[116,-760],"v":0,"log":[],"gfx":1} WebContent 1202 MB
+jerudong 15 s {"behind":null,"gpu":{"tex":121,"buf":13,"ctx":1,"query":0,"rb":6},"lite":true,"frames":2677,"glost":"show","pr":0.9500000000000001,"at":[56885,-33329],"v":0,"log":[],"gfx":1} WebContent 1199 MB
+jerudong 30 s {"behind":null,"gpu":{"tex":221,"buf":24,"ctx":1,"query":0,"rb":10},"lite":true,"frames":3296,"glost":"","pr":0.8,"at":[56980,-33353],"v":8,"log":["135 LOST c visible","135.2 RESTORED c"],"gfx":2} WebContent 1148 MB
+jerudong 45 s {"behind":null,"gpu":{"tex":232,"buf":33,"ctx":1,"query":0,"rb":10},"lite":true,"frames":4161,"glost":"","pr":0.6800000000000002,"at":[57011,-33467],"v":9,"log":["135 LOST c visible","135.2 RESTORED c"],"gfx":2} WebContent 1345 MB
+bandar 15 s {"behind":null,"gpu":{"tex":243,"buf":35,"ctx":1,"query":0,"rb":10},"lite":true,"frames":4252,"glost":"show","pr":0.6,"at":[68407,-32360],"v":0,"log":["135 LOST c visible","135.2 RESTORED c"],"gfx":2} WebContent 1114 MB
+bandar 30 s {"behind":null,"gpu":{"tex":327,"buf":52,"ctx":1,"query":0,"rb":14},"lite":true,"frames":4870,"glost":"","pr":0.6000000000000002,"at":[68262,-32377],"v":18,"log":["135 LOST c visible","135.2 RESTORED c","187 LOST c visible","187.7 RESTORED c"],"gfx":2} WebContent 1329 MB
+bandar 45 s {"behind":null,"gpu":{"tex":329,"buf":54,"ctx":1,"query":0,"rb":14},"lite":true,"frames":5769,"glost":"","pr":0.7200000000000003,"at":[67998,-32435],"v":18,"log":["135 LOST c visible","135.2 RESTORED c","187 LOST c visible","187.7 RESTORED c"],"gfx":2} WebContent 1280 MB
+gadong 15 s {"behind":null,"gpu":{"tex":332,"buf":69,"ctx":1,"query":0,"rb":14},"lite":true,"frames":5820,"glost":"","pr":0.7200000000000003,"at":[67293,-33657],"v":0,"log":["135 LOST c visible","135.2 RESTORED c","187 LOST c visible","187.7 RESTORED c","235 error Script error. "],"gfx":2} WebContent 1336 MB
+gadong 30 s {"behind":null,"gpu":{"tex":0,"buf":0,"ctx":1,"query":0,"rb":0},"lite":true,"frames":null,"glost":"","pr":null,"at":null,"v":null,"log":[],"gfx":null} WebContent 639 MB
+gadong 45 s {"behind":null,"gpu":{"tex":0,"buf":0,"ctx":1,"query":0,"rb":0},"lite":true,"frames":null,"glost":"","pr":null,"at":null,"v":null,"log":[],"gfx":null} WebContent 735 MB
+FAIL Error: javascript error: A JavaScript exception occured: undefined is not an object (evaluating 'H.PLACES')
+    at W (file:///Users/runner/work/bejaurr/bejaurr/tools/lag/safari.mjs:9:245)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async Module.default (file:///Users/runner/work/bejaurr/bejaurr/tools/lag/safari-play.mjs:4:24)
+    at async file:///Users/runner/work/bejaurr/bejaurr/tools/lag/safari.mjs:18:281
+crash report 
