@@ -451,7 +451,7 @@ body.ingarage .hud,body.ingarage #lp,body.ingarage #lookB,body.ingarage #rtbCard
   <button id="bTrial">Time trial</button>
   <button id="bAutoV">Auto drive: <b>Normal</b></button>
   <button id="bWipe">Wipers: <b>Auto</b></button>
-  <button id="bGfx">Graphics: <b>High</b></button>
+  <button id="bGfx">Graphics: <b>Auto</b></button>
   <button id="bCool">Cool phone: <b>Off</b></button>
   <button id="bFull">Full screen</button>
   <button id="bFit">Screen cut off?</button>
@@ -770,6 +770,7 @@ window.BEJ_FILES = /*files*/
 "data-tutong-land.js":"a8921f763758",
 "data-tutong-topology.js":"3e04ca71a24f",
 "find-game.js":"b1381f09ab19",
+"graphics.js":"0677aeeea5ef",
 "home-search.js":"6fe30e2fed72",
 "horns.js":"a971d4c8ec7e",
 "houses.js":"fe14655891c3",
@@ -893,6 +894,7 @@ window.BEJ_FILES = /*files*/
   if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if (!e.data || e.data.t !== 'newer') return; old.add(String(e.data.file).split('/').pop()); if (!window.BEJ_READY) { again(); return; }
     if (performance.now() - window.BEJ_READYAT < 10000 && document.body.classList.contains('ingarage') && again()) return; if (window.BEJ_NEWER) window.BEJ_NEWER(); }); }
 </script>
+<script src="graphics.js?h=0677aeeea5ef"></script>
 <script>
 // for the owner's private page: counts how many play and which trips they pick, and passes on errors. No names, no codes, no chat, no exact places.
 // It also brings back which areas and trips are closed, and the notice to players. If the server can't be reached, the game carries on as it is.
@@ -926,7 +928,7 @@ window.BEJ_ADM = (() => {
   const last = DB.then(d => d && new Promise(ok => { try { const q = d.transaction('s').objectStore('s').get('last'); q.onsuccess = () => ok(q.result || null); q.onerror = () => ok(null); } catch (_) { ok(null); } }).then(r => { db = d; say(); return r; })).catch(() => null);
   const mark = () => { put('bejaurr.open', document.hidden ? null : { t: Date.now(), p: at(), id, s: T1, g: gone, v: ver }); say(); };
   // the lighter mode: when the phone closed the game or stopped its picture, this phone gets smaller pictures, fewer trees, people and cars and simpler shadows from then on, for two weeks or until the player picks High graphics. ?lite=on and ?lite=off for tests
-  const was = get('bejaurr.open'), ask = new URLSearchParams(location.search).get('lite'); let lite = get('bejaurr.lite'); if (lite && !(Date.now() - lite.t < 12096e5)) put('bejaurr.lite', lite = null); const apple = /iP(hone|ad|od)/.test(navigator.userAgent) || /Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1; window.BEJ_CLOSED = !!lite; window.BEJ_LITE = ask ? ask === 'on' : !!lite || apple && !get('bejaurr.full'); // Apple's phones and tablets start that way: Safari takes about three times the memory for the same game and closes the page at its limit. bejaurr.full: the player chose High there
+  const was = get('bejaurr.open'), ask = new URLSearchParams(location.search).get('lite'); let lite = get('bejaurr.lite'); if (lite && !(Date.now() - lite.t < 12096e5)) put('bejaurr.lite', lite = null); const apple = /iP(hone|ad|od)/.test(navigator.userAgent) || /Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1; window.BEJ_CLOSED = !!lite; window.BEJ_LITE = ask ? ask === 'on' : !!lite || !!(window.BEJ_GFX && window.BEJ_GFX.light) || apple && !get('bejaurr.full'); // Apple's phones and tablets start that way: Safari takes about three times the memory for the same game and closes the page at its limit. bejaurr.full: the player chose High there
   const lighter = () => { put('bejaurr.lite', { t: Date.now() }); put('bejaurr.full', null); if (!ask) window.BEJ_LITE = window.BEJ_CLOSED = true; }, soon = was && was !== 1 && Date.now() - was.t < 20000;
   const how = r => { if (was === 1) return A.err('The game closed by itself while open, maybe out of memory'); const known = !!(was.id && r && r.id === was.id); if (known && r.w === 'away') return; // the player put the game away, and left
     if (known) { was.p = r.p; was.g = r.g; } const w = { loading: 'loading', start: 'on the start page' }[was.p] || 'driving', m = (was.t - was.s) / 6e4, after = (m >= 0 ? ', after ' + (m < 5 ? 'less than 5' : m < 20 ? '5 to 20' : 'more than 20') + ' minutes' : '') + (was.g ? ', the 3D picture had stopped' : ''); if (soon || known && Date.now() - was.t < 864e5) lighter();
@@ -2235,7 +2237,7 @@ const plantMesh = q => { const g = new THREE.PlaneGeometry(1, 1), yaw = new Floa
   const im = new THREE.InstancedMesh(g, q.mat, q.n), A = im.instanceMatrix.array; for (let i = 0; i < q.n; i++) { const o = i * 16, p = i * 5; A[o] = A[o + 5] = A[o + 10] = d[p + 3]; A[o + 12] = d[p]; A[o + 13] = d[p + 1]; A[o + 14] = d[p + 2]; A[o + 15] = 1; yaw[i] = d[p + 4]; }
   im.customDepthMaterial = q.dmat; im.castShadow = true; im.matrixAutoUpdate = false; im.pad = 40; if (q.w) im.size = [q.w, q.hh]; /* the shader makes the cards wider and higher than their shape */ return im; };
 let plantAt = [1e9, 1e9];
-function updatePlants(px, py) { if (Math.hypot(px - plantAt[0], py - plantAt[1]) < 80) return; plantAt = [px, py]; const thin = LITE ? 1300 : MOBILE ? 2100 : 2700, thick = Math.max(thin, 1500, fog.far) + 760; // squares with many plants are seen from further off
+function updatePlants(px, py) { if (Math.hypot(px - plantAt[0], py - plantAt[1]) < 80) return; plantAt = [px, py]; const thin = LITE || S.gfx === 2 ? 1300 : MOBILE ? 2100 : 2700, thick = Math.max(thin, 1500, fog.far) + 760; // squares with many plants are seen from further off
   for (const q of plantTiles) { const D = Math.hypot(q.x - px, q.y - py), far = Math.min(q.n < 24 ? thin : thick, q.reach || 1e9); if (D < far) { if (!q.im) scene.add(q.im = plantMesh(q)); } else if (q.im && D > far + 300) { scene.remove(q.im); q.im.geometry.dispose(); q.im.dispose(); q.im = null; } } }
 // ---------- forest: where the land cover map shows trees, away from the roads ----------
 // data-forest.js says for every 60 m whether forest stands there (ESA WorldCover 2021, CC BY 4.0). The trees of a 700 m square are made only while the car is within about 2 km, so the hills are green without filling the memory.
@@ -2392,7 +2394,7 @@ let gti = 1e9, gtj = 1e9;
 const grassSets = SMOOTH ? Array.from({ length: (2 * GR + 1) ** 2 }, () => { const im = new THREE.InstancedMesh(clumpG, grassMat, GPER); im.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(GPER * 3).fill(1), 3); im.count = 0; im.visible = false; im.matrixAutoUpdate = false; scene.add(im); return { im, k: null }; }) : null, grassTodo = [];
 const updateGrass = (x, y) => { if (grassSets) return growGrass(x, y);  const i0 = Math.floor(x / GT), j0 = Math.floor(y / GT); if (i0 === gti && j0 === gtj) return; gti = i0; gtj = j0; const arr = grass.instanceMatrix.array, ca = grass.instanceColor.array; let o = 0; for (let i = i0 - GR; i <= i0 + GR; i++) for (let j = j0 - GR; j <= j0 + GR; j++) { const t = grassTile(i, j); if (o + t.m.length > arr.length) break; arr.set(t.m, o); ca.set(t.c, o / 16 * 3); o += t.m.length; } grass.count = o / 16; grass.instanceMatrix.needsUpdate = true; grass.instanceColor.needsUpdate = true; };
 function growGrass(x, y) { const i0 = Math.floor(x / GT), j0 = Math.floor(y / GT);
-  const plant = (i, j) => { const k = i * 100003 + j, t = grassTiles.get(k), s = grassSets.find(q => q.k === null); if (!t || !s) return; const im = s.im; s.k = k; s.i = i; s.j = j; im.instanceMatrix.array.set(t.m); im.instanceColor.array.set(t.c); im.count = t.m.length / 16; im.visible = im.count > 0; im.instanceMatrix.needsUpdate = im.instanceColor.needsUpdate = true;
+  const plant = (i, j) => { const k = i * 100003 + j, t = grassTiles.get(k), s = grassSets.find(q => q.k === null); if (!t || !s) return; const im = s.im; s.k = k; s.i = i; s.j = j; im.instanceMatrix.array.set(t.m); im.instanceColor.array.set(t.c); im.count = S.gfx === 2 ? t.m.length >> 5 : t.m.length / 16; im.visible = im.count > 0; im.instanceMatrix.needsUpdate = im.instanceColor.needsUpdate = true;
     if (im.count) { let lo = 1e9, hi = -1e9; for (let o = 13; o < t.m.length; o += 16) { lo = Math.min(lo, t.m[o]); hi = Math.max(hi, t.m[o]); } im.ball = new THREE.Sphere(new THREE.Vector3((i + .5) * GT, (lo + hi) / 2, (j + .5) * GT), Math.hypot(GT * .72, (hi - lo) / 2) + 2); } };
   if (i0 !== gti || j0 !== gtj) { const far = Math.max(Math.abs(i0 - gti), Math.abs(j0 - gtj)) > 2; gti = i0; gtj = j0; const have = new Set(); for (const s of grassSets) if (s.k !== null) { if (Math.abs(s.i - i0) > GR || Math.abs(s.j - j0) > GR) { s.k = null; s.im.visible = false; } else have.add(s.k); }
     grassTodo.length = 0; for (let i = i0 - GR; i <= i0 + GR; i++) for (let j = j0 - GR; j <= j0 + GR; j++) if (!have.has(i * 100003 + j)) grassTodo.push([Math.hypot((i + .5) * GT - x, (j + .5) * GT - y), i, j]); grassTodo.sort((a, b) => a[0] - b[0]);
@@ -3787,6 +3789,10 @@ const BOARD = {}; // where the red name board stands, for the stores that have a
 let route = null, routeDirty = true; document.body.classList.add('ingarage');
 // what's new: newest first; a dot shows on the front page until the latest one has been read
 const NEWS = [
+  { v: '2026-12-30t', date: '30 Dec 2026', title: 'Graphics that fit your phone', items: [
+    'Settings, Graphics now has Auto, Low, Medium and High. Auto looks at your phone and picks what suits it.',
+    'If the picture gets jerky on Auto, the game goes one step lighter by itself. What you pick yourself always stays.',
+    'Houses, trees and shops hidden behind something else are no longer drawn, so the phone has less to do.'] },
   { v: '2026-12-30s', date: '30 Dec 2026', title: 'Five Bandar landmarks', items: [
     'The Supreme Court, the Jame’ Asr mosque, the Arts and Handicraft Centre, the Brunei Museum and RIPAS Hospital now look like the real ones.',
     'Each was built from open photos and the free map. Exact heights and the sides no photo shows are estimates.'] },
@@ -5023,14 +5029,16 @@ $('rlX').onclick = () => radioList(false);
 function radioStep(d) { let i = radioI + d; if (i >= RADIO.length) i = -1; if (i < -1) i = RADIO.length - 1; tune(i); }
 $('bRadio').onclick = () => { closeSheet(); radioList(true); };
 
-// ---------- graphics: High has a soft glow on bright lights; Fast skips it ----------
+// ---------- graphics: High, Medium and Low, or Auto ----------
 let composer = null, fxLoad = null;
 const fxScripts = ['shaders/CopyShader.js', 'shaders/LuminosityHighPassShader.js', 'shaders/GammaCorrectionShader.js', 'postprocessing/EffectComposer.js', 'postprocessing/RenderPass.js', 'postprocessing/ShaderPass.js', 'postprocessing/UnrealBloomPass.js'];
 function loadFx() { return fxLoad || (fxLoad = fxScripts.reduce((p, f) => p.then(() => new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/' + f; sc.onload = res; sc.onerror = rej; document.head.appendChild(sc); })), Promise.resolve())); }
 const warmUp = () => { if (SMOOTH && window.BEJ_READY && inGarage) SMOOTH.kinds([scene.children, worldChunks.map(c => c.m), ...bldChunks.map(c => c.ims)]); }; // smooth.js, 5
+// 0 High: the glow, and the sharpest picture. 1 Medium: no glow. 2 Low: also a smaller picture, simpler shadows, nearer haze, fewer far plants and half the grass; from the next start on also smaller pictures on things (LITE). graphics.js picks the level while the player leaves it on Auto
+const GFX = window.BEJ_GFX, GN = ['High', 'Medium', 'Low'], shadowSize = () => { const sh = sun.shadow, n = LITE || S.gfx === 2 || GLOST.n ? 1024 : MOBILE ? 2048 : 4096; if (sh.mapSize.x === n) return; if (sh.map) { sh.map.dispose(); sh.map = null; } sh.mapSize.set(n, n); };
 async function setGfx(level, manual) {
-  S.gfx = level; if (manual) S.gfxSet = true; $('bGfx').innerHTML = 'Graphics: <b>' + (level ? 'Fast' : 'High') + '</b>';
-  renderer.setPixelRatio(Math.max(.6, Math.min(window.devicePixelRatio || 1, level ? 1 : (MOBILE ? 1.5 : 1.75)) * ADR.scale));
+  S.gfx = level; if (manual) S.gfxSet = true; $('bGfx').innerHTML = 'Graphics: <b>' + (S.gfxSet ? GN[level] : 'Auto (' + GN[level] + ')') + '</b>';
+  renderer.setPixelRatio(Math.max(.6, basePR() * ADR.scale)); shadowSize(); setHaze(); plantAt = [1e9, 1e9];
   const old = composer; composer = null; if (old) { old.renderTarget1.dispose(); old.renderTarget2.dispose(); for (const p of old.passes) if (p.dispose) p.dispose(); } // give the glow's picture memory back at once
   if (level || IOS && !S.gfxSet) { resize(); return; }
   try { await loadFx(); } catch (_) { return; }
@@ -5045,13 +5053,15 @@ async function setGfx(level, manual) {
     fragmentShader: 'uniform sampler2D tDiffuse; varying vec2 vUv; void main() { vec4 c = texture2D(tDiffuse, vUv); vec3 col = c.rgb; float l = dot(col, vec3(.2126, .7152, .0722)); col = mix(vec3(l), col, 1.12); col = (col - .5) * 1.07 + .5; vec2 d = vUv - .5; col *= 1. - dot(d, d) * .5; gl_FragColor = vec4(clamp(col, 0., 1.), c.a); }' }));
   composer = cmp; resize(); warmUp(); // High draws into a picture of its own, for which every surface is prepared once more
 }
-$('bGfx').onclick = () => { setGfx(S.gfx ? 0 : 1, true); if (LITE) try { if (S.gfx) localStorage.removeItem('bejaurr.full'); else { localStorage.removeItem('bejaurr.lite'); if (IOS) localStorage.setItem('bejaurr.full', '1'); } } catch (_) {} toast(S.gfx ? 'Fast graphics' : LITE ? 'High graphics. The full pictures are back the next time you open the game' : 'High graphics, with glow', LITE ? 4 : undefined); };
+const pickGfx = l => { try { localStorage.removeItem('bejaurr.lite'); if (l === 0 && IOS) localStorage.setItem('bejaurr.full', '1'); else localStorage.removeItem('bejaurr.full'); } catch (_) {} const was = LITE;
+  if (l < 0) { S.gfxSet = false; if (GFX) GFX.forget(); l = GFX ? GFX.auto() : 1; setGfx(l); toast('Graphics: Auto. ' + GN[l] + ' suits this device', 3); } else { setGfx(l, true); toast(l === 0 ? was ? 'High graphics. The full pictures are back the next time you open the game' : 'High graphics, with glow' : l === 1 ? 'Medium graphics' : 'Low graphics. It gets lighter still the next time you open the game', l === 1 ? undefined : 4); } saveNow(); };
+$('bGfx').onclick = () => { if (!GFX) return pickGfx(S.gfx ? 0 : 1); closeSheet(); GFX.sheet(S.gfx, S.gfxSet, pickGfx); };
 
 // ---------- when the phone takes the graphics away ----------
 // a phone short of memory can stop the 3D picture: the page goes white while the rest carries on. The drive waits, the picture comes back lighter,
 // and if the browser doesn't give it back in a few seconds, one tap reloads the game at the same place
 const GLOST = { on: false, was: false, t: 0, n: 0 };
-const lightenGfx = () => { setGfx(1); const sh = sun.shadow; if (sh.mapSize.x > 1024) { if (sh.map) { sh.map.dispose(); sh.map = null; } sh.mapSize.set(1024, 1024); } }; // not kept as the player's own choice
+const lightenGfx = () => setGfx(Math.max(1, S.gfx)); // with smaller shadows (shadowSize). Not kept as the player's own choice
 const glostAsk = () => { $('glostH').textContent = 'The picture stopped'; $('glostT').textContent = 'Your phone stopped the graphics. Your drive is saved.'; $('glostGo').hidden = false; };
 canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); if (GLOST.on) return;
   GLOST.was = S.paused; if (!inGarage) { togglePause(true); $('pause').classList.remove('show'); saveNow(); }
@@ -5193,6 +5203,7 @@ const TIMES = ['Live', 'Day', 'Sunset', 'Night'], TN = ['Day', 'Sunset', 'Night'
 let curTime = 0, curWx = 0, liveWx = null;
 const liveTime = () => { const d = new Date(), h = (d.getUTCHours() + 8) % 24 + d.getUTCMinutes() / 60; return h >= 6.6 && h < 17.8 ? 0 : (h >= 17.8 && h < 19.1) || (h >= 5.9 && h < 6.6) ? 1 : 2; };
 let wxAt = [0, 0];
+const setHaze = () => { const w = curWx, low = S.gfx === 2; fog.near = w > 1 ? 60 : w ? 200 : low ? 260 : 380; fog.far = w > 1 ? 900 : w ? low ? 1500 : 1800 : low ? 1900 : 2600; };
 async function fetchWeather() { try { const lat = (4.605 - S.y / 110574).toFixed(3), lon = (114.3175 + S.x / (111320 * Math.cos(4.605 * Math.PI / 180))).toFixed(3); wxAt = [S.x, S.y]; const r = await fetch('https://api.open-meteo.com/v1/forecast?latitude=' + lat + '&longitude=' + lon + '&current=weather_code,precipitation&timezone=Asia%2FBrunei'); if (!r.ok) return; const j = await r.json(), c = j.current.weather_code, p = j.current.precipitation || 0; liveWx = c >= 51 || p > 0.1 ? 2 : c >= 2 ? 1 : 0; applyAtmos(); } catch (_) {} }
 // your own lamps only: switching them must not paint the sky and its reflections again
 function applyLights() {
@@ -5206,7 +5217,7 @@ function applyAtmos() {
   if (t === 0) { grey ? paintSky(w > 1 ? 0x6f7b86 : 0x8fa6b8, w > 1 ? 0x9aa6ae : 0xbfccd5, 0xd2dade) : paintSky(0x2f7fd0, 0x92cdee, 0xd4eef6); scene.userData.sunDir = [.35, .9, .3]; sun.color.copy(L(0xfff1d6)); sun.intensity = grey ? (w > 1 ? .5 : 1.1) : 2.2; hemi.intensity = grey ? .55 : .35; hemi.color.copy(L(0xdff3ff)); fog.color.copy(L(grey ? 0xbac4ca : 0xc5e3ef)); renderer.toneMappingExposure = 1; }
   else if (t === 1) { grey ? paintSky(0x4b4f6a, 0xb7887a, 0xd9a98a) : paintSky(0x2d3d7c, 0xe5805a, 0xffc584); scene.userData.sunDir = [-.75, .2, -.55]; sun.color.copy(L(0xff9a55)); sun.intensity = grey ? .6 : 1.7; hemi.intensity = .3; hemi.color.copy(L(0xffc7a0)); fog.color.copy(L(0xe2a07c)); renderer.toneMappingExposure = 1.05; }
   else { paintSky(grey ? 0x0b0f16 : 0x050a1c, grey ? 0x161c26 : 0x0f1b3a, grey ? 0x1d232c : 0x1c2a48); scene.userData.sunDir = [-.3, .8, .4]; sun.color.copy(L(0x9fb4ff)); sun.intensity = .5; hemi.intensity = .32; hemi.color.copy(L(0x8096c4)); fog.color.copy(L(0x182338)); renderer.toneMappingExposure = 1.4; }
-  fog.near = w > 1 ? 60 : w ? 200 : 380; fog.far = w > 1 ? 900 : w ? 1800 : 2600;
+  setHaze();
   const night = t === 2;
   stars.visible = night && !grey; sunSprite.visible = !night && w === 0; clouds.visible = w < 2; cloudMat.emissive.copy(L(night ? 0x0a0e16 : t === 1 ? 0x9a6a5a : grey ? 0x6a7480 : 0x7f8a94));
   scene.userData.lampGlow.visible = night || (t === 1 && w > 0); lampHeadMat.color.copy(L(night ? 0xffd9a0 : 0x9a9a92)); SIGNS.mats.forEach(m => { m.emissiveIntensity = night ? .1 : .06; }); if (SGN) SGN.night(night); if (TAMU) TAMU.night(night); if (window.BEJ_DOMEM) window.BEJ_DOMEM.emissive.setHex(night ? 0x5a4512 : 0x000000); if (NEARB && NEARB.towns) window.BejTown.night(night); if (CENTRE) CENTRE.night(night); if (RIVER) RIVER.night(night); if (AYER) AYER.night(night); if (NEARB && NEARB.park) NEARB.park.night(night); if (LABU) LABU.night(night); if (STAD) STAD.night(night); if (ISTA) ISTA.night(night); if (ICON) ICON.night(night); if (MINI) MINI.night(night); if (LANDMARK.arch) LANDMARK.arch.emissiveIntensity = night ? .55 : t === 1 ? .15 : 0; if (LANDMARK.base) LANDMARK.base.emissiveIntensity = night ? 2.2 : 0;
@@ -5489,7 +5500,7 @@ addEventListener('resize', resize); resize();
 let frameN = 0;
 // adaptive resolution (idea from Strada): draw fewer pixels when the phone can't keep up, and more again when it can
 const ADR = { acc: 0, n: 0, scale: 1, high: 0, top: 1, topT: 0, up: 0 };
-const basePR = () => Math.min(window.devicePixelRatio || 1, S.gfx ? 1 : (MOBILE ? 1.5 : 1.75));
+const basePR = () => Math.min(window.devicePixelRatio || 1, S.gfx === 2 ? .8 : S.gfx ? 1 : (MOBILE ? 1.5 : 1.75));
 // how often the game draws. A phone gets hot when it draws as often as its screen allows, so: at most about 60 pictures a second while driving, 30 with Cool phone, 30 on the front page and 7 while paused
 const paceGap = () => S.cool || inGarage || S.paused || !running ? 1000 / 30 : 1000 / 60;
 const paceNow = () => 1000 / (Math.max(1, Math.ceil((paceGap() - 3) / PACE.hz)) * PACE.hz); // what this screen really gives: a 90 Hz screen draws every second time, 45
@@ -5503,8 +5514,8 @@ $('bCool').onclick = () => { setCool(!S.cool, true); toast(S.cool ? 'Cool phone:
 function adaptRes(dt) { if (inGarage || S.paused || !running) { ADR.acc = ADR.n = 0; return; } ADR.acc += dt; ADR.n++; if (ADR.acc < 2) return; const fps = ADR.n / ADR.acc, best = paceNow(), now = performance.now(); ADR.acc = ADR.n = 0; let sc = ADR.scale;
   // a phone that can't keep up runs flat out and gets hot: after ten such seconds it goes to a steady, cooler pace
   if (MOBILE && !S.cool && !S.coolSet && sc <= .75 && fps < best * .75) { if ((ADR.slow = (ADR.slow || 0) + 1) >= 5) { setCool(true); toast('Your phone was working very hard, so Cool phone is on now. Settings, Cool phone turns it off', 6); return; } } else ADR.slow = 0;
-  // a phone that stays slow in High graphics, with a smaller picture already, goes to Fast by itself, and starts there next time, for two weeks or until the player picks for themselves
-  if (SMOOTH && !S.gfx && !S.gfxSet && sc <= .85 && fps < best * .75) { if (++ADR.high >= 3) { ADR.high = 0; ADR.scale = 1; ADR.top = 1; try { localStorage.setItem('bejaurr.fast', JSON.stringify({ t: Date.now() })); } catch (_) {} setGfx(1); toast('Switched to Fast graphics for smoother driving. Settings, Graphics changes it back', 5); return; } } else ADR.high = 0;
+  // a phone that stays slow in High graphics, with a smaller picture already, goes to Medium by itself, and from there to Low, and starts there next time, for two weeks or until the player picks for themselves
+  if (SMOOTH && S.gfx < 2 && !S.gfxSet && (S.gfx ? sc <= .7 && fps < best * .6 : sc <= .85 && fps < best * .75)) { if (++ADR.high >= (S.gfx ? 5 : 3)) { ADR.high = 0; ADR.scale = 1; ADR.top = 1; const l = S.gfx + 1; if (GFX) GFX.slow(l); setGfx(l); toast('Switched to ' + GN[l] + ' graphics for smoother driving. Settings, Graphics changes it back', 5); return; } } else ADR.high = 0;
   // each change of size makes the phone set up its picture again, a small jerk: a size that turned out too much is not tried again for a minute
   if (SMOOTH) { if (fps < best * .67) { if (ADR.up && now - ADR.up < 12000) { ADR.top = Math.max(.55, sc - .05); ADR.topT = now; } sc = Math.max(.55, sc - .1); ADR.up = 0; } else if (fps > best * .92) { if (now - ADR.topT > 60000) ADR.top = 1; if (sc + .05 <= ADR.top + .001) { sc = Math.min(1, sc + .05); ADR.up = now; } } }
   else if (fps < best * .67) sc = Math.max(.55, sc - .1); else if (fps > best * .92) sc = Math.min(1, sc + .05); if (Math.abs(sc - ADR.scale) > .01) { ADR.scale = sc; renderer.setPixelRatio(Math.max(.6, basePR() * sc)); resize(); } }
@@ -5932,7 +5943,7 @@ function frameDraw(now) {
   if (!S.paused || PACE.draw || dragId !== null || frameN % 4 === 0) { if (SMOOTH && inGarage && t > 1.5 && frameN % 2) SMOOTH.ready(scene, 1); /* not while driving: a kind that is still missing then waits until it is in sight, as before */ renderMirrors(); if (composer) composer.render(); else renderer.render(scene, camera); if (SMOOTH) SMOOTH.done(scene); } // nothing moves while paused
   PACE.draw = !S.paused;
   // drop to fast graphics once if the phone is struggling
-  if (live && !S.gfxSet && !S.gfx && composer) { perfN++; perfS += dt; if (perfN === 240) { if (perfS / perfN > .04) { if (SMOOTH) try { localStorage.setItem('bejaurr.fast', JSON.stringify({ t: Date.now() })); } catch (_) {} setGfx(1); toast('Switched to fast graphics for smoother driving', 3); } } }
+  if (live && !S.gfxSet && !S.gfx && composer) { perfN++; perfS += dt; if (perfN === 240) { if (perfS / perfN > .04) { if (GFX) GFX.slow(1); setGfx(1); toast('Switched to Medium graphics for smoother driving', 3); } } }
   requestAnimationFrame(frame);
 }
 
@@ -5946,7 +5957,7 @@ const boot = async d => {
   else goPlace('seria'); // first visit: start on a road, not on the grass at the map's origin
   if (d && d.route && !ROUTES.some(r => r.id === d.route && (r.soon || r.lock))) { S.route = d.route; pickRoute(S.route); } // a route that's closed or not downloaded goes back to Carry on
   if (d && d.lights) { S.lights = d.lights % 3; $('bLights').innerHTML = 'Headlights: <b>' + LIGHTS[S.lights] + '</b>'; }
-  if (d && d.manual) setManual(true); if (d && d.quick) setQuick(true); if (d && d.far >= 20 && d.far <= 200) { CRU.auto = d.far; S.autoV = d.far / 3.6; } if (d && d.sens) setSens(d.sens | 0); if (d && d.cool >= 0) setCool(d.cool, true); if (d && d.wipe) { S.wipe = d.wipe % 3; $('bWipe').innerHTML = 'Wipers: <b>' + WIPE[S.wipe] + '</b>'; } if (d && d.gfx >= 0 && d.gfx !== undefined) { S.gfx = d.gfx; S.gfxSet = true; } else if (SMOOTH) try { const f = JSON.parse(localStorage.getItem('bejaurr.fast') || 'null'); if (f && Date.now() - f.t < 12096e5) S.gfx = 1; } catch (_) {} // it was too slow in High last time
+  if (d && d.manual) setManual(true); if (d && d.quick) setQuick(true); if (d && d.far >= 20 && d.far <= 200) { CRU.auto = d.far; S.autoV = d.far / 3.6; } if (d && d.sens) setSens(d.sens | 0); if (d && d.cool >= 0) setCool(d.cool, true); if (d && d.wipe) { S.wipe = d.wipe % 3; $('bWipe').innerHTML = 'Wipers: <b>' + WIPE[S.wipe] + '</b>'; } if (d && d.gfx >= 0 && d.gfx !== undefined) { S.gfx = clamp(d.gfx | 0, 0, 2); S.gfxSet = true; } else S.gfx = GFX ? GFX.auto() : 0; // what suits this phone, or what it could keep up with last time
   if (LITE && (!S.gfxSet || IOS)) lightenGfx(); else setGfx(S.gfx); if (window.BEJ_CLOSED) { const t = setInterval(() => { if (!running) return; clearInterval(t); setTimeout(() => toast('This phone stopped the game or its picture before, so it now runs in a lighter way. Settings, Graphics: High brings the full look back.', 7), 3500); }, 1000); } GAR.boot(); setPlayerCar(); applyAtmos(); if (SMOOTH) try { const cars = new Set(traffic.map(c => c.car && c.car.grp)); for (const o of [player && player.grp, sky, stars, sunSprite, clouds, hillsMesh, ground, sea, surf, sun, sun.target, hemi, rain, grass]) cars.add(o); for (const c of worldChunks) cars.add(c.m); for (const c of bldChunks) for (const m of c.ims) cars.add(m); SMOOTH.landmarks(scene, cars); SMOOTH.behind(scene, camera, renderer, sun, [ground, ...cars].filter(o => o && (!o.isMesh || o === ground || o === sky || o === sea || o === surf || o === hillsMesh || o === grass || o === sunSprite))); } catch (e) { console.warn('smooth:', e.message); } fetchWeather(); loadPhotoTextures().then(() => LITE || loadStrada()).catch(() => {}).then(warmUp); loadFacades(); camSnap = true; t0 = last = performance.now(); requestAnimationFrame(frame); $('go').disabled = false; bar(100, 'Ready'); $('next1').disabled = false; modesReady(); ease(384); window.BEJ_READYAT = performance.now(); window.BEJ_READY = true; if (window.BEJ_TIDY) setTimeout(window.BEJ_TIDY, 15000); setTimeout(() => { if (!backAfterReload()) applyQuery(); }, 0);
 };
 if (hot && hot.ready) hot.ready(boot); else boot(hot && hot.data || {});
@@ -5960,7 +5971,7 @@ function applyQuery() {
   const wi = ['live', 'clear', 'cloudy', 'rain', 'changing'].indexOf(q('weather')); if (wi >= 0) S.wx = wi;
   if (ti >= 0 || wi >= 0) applyAtmos();
   const cm = ['chase', 'bonnet', 'high', 'orbit', 'driver'].indexOf(q('camera')); if (cm >= 0) { S.cam = cm; camLabel(); }
-  if (q('graphics') === 'fast') setGfx(1, true);
+  if (q('graphics')) { const l = { high: 0, medium: 1, fast: 1, low: 2 }[q('graphics')]; if (l !== undefined) setGfx(l, true); }
   if (ROUTES.some(r => r.id === q('route') && !r.soon && !r.lock)) pickRoute(q('route'));
   if (PLACES[q('start')]) goPlace(q('start'));
   const at = q('at').split(',').map(Number); if (at.length >= 2 && at.every(Number.isFinite)) { S.x = at[0]; S.y = at[1]; if (at.length > 2) S.h = at[2]; S.v = 0; camSnap = true; bldT = 0; }
