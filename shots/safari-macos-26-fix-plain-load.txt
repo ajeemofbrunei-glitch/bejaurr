@@ -1,0 +1,11 @@
+Safari 27.2 macOS 26.7.3
+2 s ["Loading the 3D engine…","",null,{"tex":0,"buf":0,"ctx":0,"query":0,"rb":0},[],null] WebContent 125 MB
+3 s ["Loading the 3D engine…","scaleX(0.12)",null,{"tex":0,"buf":0,"ctx":0,"query":0,"rb":0},[],null] WebContent 278 MB
+7 s ["Reading the hills…","scaleX(0.2)",null,{"tex":0,"buf":0,"ctx":0,"query":0,"rb":0},[],null] WebContent 525 MB
+10 s ["Reading the hills…","scaleX(0.22)",null,{"tex":0,"buf":0,"ctx":1,"query":0,"rb":0},[],null] WebContent 622 MB
+11 s ["Reading the hills…","scaleX(0.22)",null,{"tex":0,"buf":0,"ctx":1,"query":0,"rb":0},["10.1 rejection The object is in an invalid state."],null] WebContent 391 MB
+FAIL Error: did not load: [false,"Reading the hills…","scaleX(0.22)",null,{"tex":0,"buf":0,"ctx":1,"query":0,"rb":0},["10.1 rejection The object is in an invalid state."],null]
+    at load (file:///Users/runner/work/bejaurr/bejaurr/tools/lag/safari.mjs:15:173)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async file:///Users/runner/work/bejaurr/bejaurr/tools/lag/safari.mjs:17:267
+crash report 
