@@ -1,0 +1,5 @@
+{"gfx":0,"own":true,"lite":false,"menu":"Graphics: High","glow":true,"shadow":2048,"fog":2600,"traffic":24,"trees":780132}
+{"gfx":0,"own":true,"lite":false,"menu":"Graphics: High","glow":true,"shadow":2048,"fog":2600,"traffic":24,"trees":780132}
+{"gfx":0,"own":true,"lite":false,"menu":"Graphics: High","glow":true,"shadow":2048,"fog":2600,"traffic":24,"trees":780132}
+{"gfx":0,"own":true,"lite":false,"menu":"Graphics: High","glow":true,"shadow":2048,"fog":2600,"traffic":24,"trees":780132}
+{"gfx":0,"own":true,"lite":false,"menu":"Graphics: High","glow":true,"shadow":2048,"fog":2600,"traffic":24,"trees":780132}
