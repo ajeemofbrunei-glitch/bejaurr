@@ -799,6 +799,7 @@ window.BEJ_FILES = /*files*/
 "mine.js":"55a3376d0581",
 "mods.js":"44727bb48bfe",
 "pad-game.js":"513d8c5f9462",
+"places-around.js":"638651803f77",
 "places-bandar.js":"48ea69178ca2",
 "places-coast.js":"206a6c284170",
 "places-depot.js":"19b639c1ad96",
@@ -806,7 +807,7 @@ window.BEJ_FILES = /*files*/
 "places-icons.js":"8f2ce75e3527",
 "places-istana.js":"f76dbcae7813",
 "places-labu.js":"5d24777198f7",
-"places-ministries.js":"d9938bc7faeb",
+"places-ministries.js":"ff180b74a448",
 "places-park.js":"0edc35e7d2f4",
 "places-river.js":"3ceb1d9285ce",
 "places-stadium.js":"e1b4cd313aa6",
@@ -818,6 +819,7 @@ window.BEJ_FILES = /*files*/
 "places/bangar.js":"507294726907",
 "places/beach.js":"8990becf0610",
 "places/bukit.js":"022c0692f14d",
+"places/bunut.js":"318ad400a98e",
 "places/empire.js":"09aa176ad4ec",
 "places/gadong.js":"c582170fc270",
 "places/gadongw.js":"8007ac528606",
@@ -838,6 +840,7 @@ window.BEJ_FILES = /*files*/
 "places/pekan.js":"0cf17c451cc8",
 "places/polo.js":"b526cc22c750",
 "places/regent.js":"24497e34236e",
+"places/rimba.js":"6b9794fb837b",
 "places/sengkurong.js":"d5ffc8592691",
 "places/seria.js":"3339138141a4",
 "places/tilong.js":"b736fed84291",
@@ -865,7 +868,7 @@ window.BEJ_FILES = /*files*/
 "signs-game.js":"6ed17f50317a",
 "smooth.js":"d28be3760010",
 "stations-game.js":"12b2a9f4548e",
-"streets.js":"625c1ce50a86",
+"streets.js":"7b082745812c",
 "styles.js":"530ec97ce373",
 "tamu.js":"47e10fb01a79",
 "teleport-game.js":"b99e96e3e767",
@@ -1095,7 +1098,7 @@ if (!R3) CAMPS = null; // the fences and gates are made for the new roads
 const STREETS_ON = true;
 let STREETS = null; // the streets, or null: then every line about them is passed over
 { const ask = new URLSearchParams(location.search).get('streets'); if (ask !== 'off' && (STREETS_ON || ask === 'on') && R3 && PK.ok('bandar')) try { await loadJs('streets.js'); STREETS = window.BejStreets.start(); } catch (e) { STREETS = null; console.warn('the streets stay as they were:', e.message); } }
-const PLACES_ON = { kiulap: !!STREETS, menglait: !!STREETS, regent: !!STREETS, matamata: !!STREETS, gadongw: !!STREETS, kumbang: !!STREETS, kb: true, seria: true, jerudong: true, gadong: true, airport: true, lambak: true, tilong: true, bandar: true, tutong: true, bangar: true, muara: true, sengkurong: true, mulaut: true, limau: true, lamunin: true, pekan: true, bandtree: questOK && !!R3 }, PLACES_PACK = { kiulap: 'bandar', menglait: 'bandar', regent: 'bandar', matamata: 'bandar', gadongw: 'bandar', kumbang: 'bandar', bandtree: 'jerudong', kb: 'kb', seria: 'seria', jerudong: 'jerudong', gadong: 'bandar', airport: 'bandar', lambak: 'bandar', tilong: 'bandar', bandar: 'bandar', tutong: 'tutong', bangar: 'temburong', muara: 'bandar', sengkurong: 'jerudong', mulaut: 'jerudong', limau: 'jerudong', lamunin: 'tutong', pekan: 'bandar' };
+const PLACES_ON = { bunut: !!STREETS, rimba: !!STREETS, kiulap: !!STREETS, menglait: !!STREETS, regent: !!STREETS, matamata: !!STREETS, gadongw: !!STREETS, kumbang: !!STREETS, kb: true, seria: true, jerudong: true, gadong: true, airport: true, lambak: true, tilong: true, bandar: true, tutong: true, bangar: true, muara: true, sengkurong: true, mulaut: true, limau: true, lamunin: true, pekan: true, bandtree: questOK && !!R3 }, PLACES_PACK = { bunut: 'bandar', rimba: 'bandar', kiulap: 'bandar', menglait: 'bandar', regent: 'bandar', matamata: 'bandar', gadongw: 'bandar', kumbang: 'bandar', bandtree: 'jerudong', kb: 'kb', seria: 'seria', jerudong: 'jerudong', gadong: 'bandar', airport: 'bandar', lambak: 'bandar', tilong: 'bandar', bandar: 'bandar', tutong: 'tutong', bangar: 'temburong', muara: 'bandar', sengkurong: 'jerudong', mulaut: 'jerudong', limau: 'jerudong', lamunin: 'tutong', pekan: 'bandar' };
 let NEARB = null; // the new buildings, or null: then every line about them is passed over
 { const ask = (new URLSearchParams(location.search).get('places') || '').split(','), on = Object.keys(PLACES_ON).filter(k => !ask.includes('off') && (PLACES_ON[k] || ask.includes(k) || ask.includes('all')) && PK.ok(PLACES_PACK[k]));
   if (on.length) { const js = loadJs;
@@ -1159,6 +1162,11 @@ if (STADIUM_ON && R3 && PK.ok('bandar') && new URLSearchParams(location.search).
 const MINISTRIES_ON = true;
 let MINI = null; // the ministries, or null: then every line about them is passed over
 if (MINISTRIES_ON && R3 && PK.ok('bandar') && new URLSearchParams(location.search).get('ministries') !== 'off') try { await loadJs('places-ministries.js'); MINI = window.BejMinistries; } catch (e) { MINI = null; console.warn('the ministries stay off:', e.message); }
+// Rimba Point, Hua Ho Tanjong Bunut, five mosques and Sengkurong's footbridge by their own look (places-around.js). Drawn with the ministries' tools, so they need those.
+// ?around=off leaves them out, for comparing; to take them out for everyone: AROUND_ON = false
+const AROUND_ON = true;
+let AROUND = null;
+if (AROUND_ON && MINI && new URLSearchParams(location.search).get('around') !== 'off') try { await loadJs('places-around.js'); AROUND = window.BejAround; } catch (e) { AROUND = null; console.warn('the places around Bandar stay off:', e.message); }
 // ---------- the Mukim Labu monument in the roundabout after the Temburong Bridge (places-labu.js) ----------
 // ?labu=off leaves it out, for comparing; to take it out for everyone: LABU_ON = false. It stands on the rebuilt roundabout, so it needs the new roads.
 const LABU_ON = true;
@@ -1391,10 +1399,10 @@ const BIGM = [['omar', 68984, -31450, 60], ['jame', 67066, -32396, 70], ['supa',
   return { k, x: main ? main.x : x, y: main ? main.y : y, a: main ? main.a : 0, w: main ? main.w : 40, d: main ? main.d : 30 }; });
 if (STATIONS) STATIONS.start(window.BEJ_STATIONS, (x, y) => PK.ok(areaOf(x, y)), segs).before(NEARB.names); // the fire, police and petrol stations
 if (MINI && NEARB) MINI.before(NEARB.names); // the town's own building file draws some of these as plain buildings: those are passed over
-if (CIVIC) CIVIC.start(window.BEJ_CIVIC.filter(s => VILL || !s.key.endsWith('bebuloh')), (x, y) => PK.ok(areaOf(x, y)), segs).before(NEARB.names); // the schools, health centres, mosques and balai ibadat
+if (CIVIC) CIVIC.start(window.BEJ_CIVIC.filter(s => (VILL || !s.key.endsWith('bebuloh')) && !(AROUND && MINI.owns(s.x, s.y))), (x, y) => PK.ok(areaOf(x, y)), segs).before(NEARB.names); // the schools, health centres, mosques and balai ibadat
 if (TAMU) { if (R3 && NEARB && NEARB.town && (window.BEJ_PLACES || {}).bandar) TAMU.prep(window.BEJ_PLACES.bandar); else TAMU = null; } // the market's plain block makes room, before the buildings are placed
 (() => { if (NEARB) NEARB.swap({ boxes, bgrid, segs, segDist, names: NEARB.names }); })(); // the real outlines take the place of the plain boxes round each store; the stores and the landmarks above keep theirs
-(() => { if (STATIONS) STATIONS.swap({ boxes, bgrid, places: NEARB }); if (CIVIC) CIVIC.swap({ boxes, bgrid, places: NEARB }); if (VILL) VILL.start().join({ boxes, bgrid }); if (TAMU) TAMU.join({ boxes, bgrid, segs, segDist }); if (STREETS && NEARB) STREETS.join({ boxes, bgrid, site: (x, y) => onSite(x, y, 6) }); })();
+(() => { if (STATIONS) STATIONS.swap({ boxes, bgrid, places: NEARB }); if (CIVIC) CIVIC.swap({ boxes, bgrid, places: NEARB }); if (VILL) VILL.start().join({ boxes, bgrid }); if (TAMU) TAMU.join({ boxes, bgrid, segs, segDist }); if (STREETS && NEARB) STREETS.join({ boxes, bgrid, site: (x, y) => onSite(x, y, 6) || !!AROUND && AROUND.yard(x, y) }), STREETS.verge({ roads, wide: w => w.rw || RW[w.t], boxes }); })();
 const nearBuilding = (x, y, pad) => { for (const b of bgrid.near(x, y)) if (inBox(b, x, y, pad)) return true; return false; };
 // the lakes and rivers' shapes sorted into 1 km squares, so that a test looks only at those near by
 const waterAt = new Map(); for (const P of waterPolys) for (let i = Math.floor(P.bb[0] / 1000); i <= Math.floor(P.bb[2] / 1000); i++) for (let j = Math.floor(P.bb[1] / 1000); j <= Math.floor(P.bb[3] / 1000); j++) { const k = i * 100003 + j, a = waterAt.get(k); a ? a.push(P) : waterAt.set(k, [P]); }
@@ -1407,6 +1415,7 @@ if (RIVER) for (const b of RIVER.boxes()) { const r = Math.hypot(b.hw, b.hd); bo
 if (ISTA) for (const b of ISTA.boxes()) { const r = Math.hypot(b.hw, b.hd); boxes.push(b); bgrid.add(b, b.x - r, b.y - r, b.x + r, b.y + r); }
 if (ICON) for (const b of ICON.boxes(k => PK.ok(k))) { const r = Math.hypot(b.hw, b.hd); boxes.push(b); bgrid.add(b, b.x - r, b.y - r, b.x + r, b.y + r); }
 if (MINI) for (const b of MINI.boxes()) { const r = Math.hypot(b.hw, b.hd); boxes.push(b); bgrid.add(b, b.x - r, b.y - r, b.x + r, b.y + r); }
+if (AROUND) AROUND.join({ boxes, bgrid, ok: (x, y, m) => { const r = nearest(segs, x, y); return !(r && r.d < r.s.w / 2 + m) && !nearBuilding(x, y, .6); } }); // parked cars at Rimba Point and Hua Ho, in the streets' own set
 (() => { if (HOUSES) HOUSES.join({ boxes, bgrid, places: NEARB ? NEARB.names.map(k => (window.BEJ_PLACES || {})[k]).filter(Boolean) : [], blocked: (x, y) => onSite(x, y, 6) || !!(STAD && STAD.keep(x, y) || ISTA && ISTA.keep(x, y) || ICON && ICON.keep(x, y) || MINI && MINI.owns(x, y)) || onWater(x, y) || !!(NEARB && (NEARB.paved(x, y) || NEARB.park && NEARB.park.keep(x, y))) }); })(); // stores, landmarks and places with their own models keep theirs
 
 await step(20, 'Reading the hills…');
@@ -2373,7 +2382,7 @@ grass.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(grassM
 const SANDG = new Grid(200); for (const a of GAREA) if (a.k === 's') SANDG.add(a, a.bb[0], a.bb[1], a.bb[2], a.bb[3]);
 const onSand = (x, y) => { for (const a of SANDG.near(x, y, 0)) if (x > a.bb[0] && x < a.bb[2] && y > a.bb[1] && y < a.bb[3] && inPoly(x, y, a.p)) return true; return false; };
 const grassTile = (i, j, some = GPER) => { const k = i * 100003 + j; let t = grassTiles.get(k); if (t) return t; const G = grassNow && grassNow.k === k ? grassNow : { k, n: 0, seed: k, out: [], col: [] }, { out, col } = G, m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(); let s0 = seed; seed = G.seed; const end = Math.min(GPER, G.n + some);
-  for (let n = G.n; n < end; n++) { const x = (i + rnd()) * GT, y = (j + rnd()) * GT; if (!clearSpot(x, y, .6, .6) || (ISTA && ISTA.lawn(x, y)) || (ICON && ICON.lawn(x, y)) || (MINI && MINI.lawn(x, y)) || onSand(x, y) || (R3 && R3.pv && R3.paved(x, y)) || inMcdLot(x, y)) continue; const lawn = !!STREETS && STREETS.in(x, y); if (lawn && n % 2) continue; const rd = nearest(segs, x, y), off = rd ? rd.d - rd.s.w / 2 : 99, wild = off > 2.5 && vnoise(x / 16 + 3, y / 16) > .5 && !lawn && !(SGNL && SGNL.seen(x, y, 'g')), mown = lawn || !!BEACH && BEACH.mown(x, y), dry = vnoise(x / 34, y / 34 + 7);
+  for (let n = G.n; n < end; n++) { const x = (i + rnd()) * GT, y = (j + rnd()) * GT; if (!clearSpot(x, y, .6, .6) || (ISTA && ISTA.lawn(x, y)) || (ICON && ICON.lawn(x, y)) || (MINI && MINI.lawn(x, y)) || onSand(x, y) || (R3 && R3.pv && R3.paved(x, y)) || inMcdLot(x, y)) continue; const lawn = !!STREETS && STREETS.mown(x, y); if (lawn && n % 2) continue; const rd = nearest(segs, x, y), off = rd ? rd.d - rd.s.w / 2 : 99, wild = off > 2.5 && vnoise(x / 16 + 3, y / 16) > .5 && !lawn && !(SGNL && SGNL.seen(x, y, 'g')), mown = lawn || !!BEACH && BEACH.mown(x, y), dry = vnoise(x / 34, y / 34 + 7);
     const sc = (.7 + rnd() * .9) * (mown ? .8 : 1), tall = (wild ? 2.6 + rnd() * 2.6 : .8 + rnd() * .6) * (mown ? wild ? .12 : .4 : 1); q.setFromEuler(e.set((rnd() - .5) * (wild ? .3 : .1), rnd() * 6.28, (rnd() - .5) * (wild ? .3 : .1))); m.compose(new THREE.Vector3(x, H(x, y), y), q, new THREE.Vector3(sc * (wild ? 1.4 : 1), sc * tall, sc * (wild ? 1.4 : 1))); out.push(...m.elements);
     const d = clamp((dry - .5) * 3, 0, 1) * (wild ? 1 : .7), g = .9 + rnd() * .2; col.push(g * (1 + .45 * d), g * (1 + .12 * d), g * (1 - .45 * d)); }
   G.seed = seed; seed = s0; if ((G.n = end) < GPER) { grassNow = G; return null; } grassNow = null; t = { m: new Float32Array(out), c: new Float32Array(col) }; grassTiles.set(k, t); if (grassTiles.size > 600) grassTiles.delete(grassTiles.keys().next().value); return t; };
@@ -3162,7 +3171,7 @@ if (PK.ok('jerudong')) { const wh = NEARB && NEARB.wheel, R = wh ? 12.5 : 15, [w
     for (const [w, h, d, m, x, y] of [[4.5, 1.6, 1.6, black, 0, 1.3], [1.6, 2.4, 1.8, black, -2.6, 1.7], [6.6, .3, 1.9, red, -.4, .45], [.5, .9, .5, black, 1.8, 2.5]]) { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, 0); o.castShadow = true; loco.add(o); }
     for (const x of [-2.6, -.8, 1, 2.2]) for (const z of [-.95, .95]) { const wh = new THREE.Mesh(new THREE.CylinderGeometry(.55, .55, .2, 14), red); wh.rotation.x = Math.PI / 2; wh.position.set(x, .5, z); loco.add(wh); } } }
 // mosques get a minaret beside the dome (white shaft, gold cap)
-(() => { const ms = POI.filter(p => p.k === 'mosque' && !BIGM.some(b => b.k !== 'supa' && Math.hypot(b.x - p.x, b.y - p.y) < 120) && !(NEARB && NEARB.town && Math.hypot(p.x - 68984, p.y + 31450) < 60) && !(NEARB && NEARB.towns && NEARB.towns.minaret(p.x, p.y)) && !(CIVIC && CIVIC.has(p.x, p.y))); if (ms.length) { const g = new THREE.CylinderGeometry(.9, 1.1, 22, 10); g.translate(0, 11, 0); const cap = new THREE.ConeGeometry(1.3, 3.4, 10); cap.translate(0, 23.7, 0);
+(() => { const ms = POI.filter(p => p.k === 'mosque' && !BIGM.some(b => b.k !== 'supa' && Math.hypot(b.x - p.x, b.y - p.y) < 120) && !(NEARB && NEARB.town && Math.hypot(p.x - 68984, p.y + 31450) < 60) && !(NEARB && NEARB.towns && NEARB.towns.minaret(p.x, p.y)) && !(CIVIC && CIVIC.has(p.x, p.y)) && !(AROUND && MINI.keep(p.x, p.y))); if (ms.length) { const g = new THREE.CylinderGeometry(.9, 1.1, 22, 10); g.translate(0, 11, 0); const cap = new THREE.ConeGeometry(1.3, 3.4, 10); cap.translate(0, 23.7, 0);
     const im = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ color: L(0xf4f1ea), roughness: .7 }), ms.length), ic = new THREE.InstancedMesh(cap, new THREE.MeshStandardMaterial({ color: L(0xd9a92e), metalness: .85, roughness: .3 }), ms.length), mm = new THREE.Matrix4();
     // a mosque of data-public.js: the minaret stands just outside a corner of its block, not through the dome
     const PQ = PUBLIC_ON && window.BEJ_PUBLIC ? window.BEJ_PUBLIC.split(' ').filter(q => /,m\d*$/.test(q)).map(q => q.split(',').map(parseFloat)) : [], PM = PQ.length ? boxes.filter(b => PQ.some(q => Math.hypot(q[0] - b.x, q[1] - b.y) < 4)) : [], at0 = [[9, 0], [-9, 0], [0, 9], [0, -9], [12, 12]];

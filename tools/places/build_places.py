@@ -24,6 +24,7 @@ STORE = {'kb': (-9919, 1741, 'kb'), 'seria': (864, -1097, 'seria'), 'jerudong': 
          'empire': (59430, -39980, 'jerudong'), 'polo': (56850, -37690, 'jerudong'), 'beach': (57975, -38740, 'jerudong'), 'bukit': (58985, -38960, 'jerudong'), 'bandar': (69230, -31500, 'bandar'),
          'tutong': (37750, -22250, 'tutong'), 'bangar': (83700, -11430, 'temburong'), 'muara': (82850, -46720, 'bandar'), 'sengkurong': (58080, -31130, 'jerudong'), 'mulaut': (58650, -28800, 'jerudong'), 'limau': (55250, -18180, 'jerudong'), 'lamunin': (44250, -8600, 'tutong'), 'pekan': (83520, -46580, 'bandar'), 'post_muara': (83775.3, -46695.4, 'bandar'),
          'kiulap': (67640, -32850, 'bandar'), 'menglait': (67230, -33560, 'bandar'), 'regent': (66960, -33040, 'bandar'), 'matamata': (66160, -34440, 'bandar'), 'gadongw': (66450, -33850, 'bandar'), 'kumbang': (68010, -33170, 'bandar')}  # the last six: the shopping streets of Kiulap and Gadong (tools/streets/README.md)
+RAD.update(bunut=330, rimba=345); NOT_IN.update(rimba=['matamata']); STORE.update(bunut=(59870, -31480, 'bandar'), rimba=(66150, -35160, 'bandar'))  # the shops round Hua Ho Tanjong Bunut, and Rimba's two shop complexes (tools/places/AROUND.md)
 UTM = pyproj.Transformer.from_crs(4326, 32650, always_xy=True)
 def lonlat(x, y): return x / KX + LON0, -y / KY + LAT0
 def polys(g): return [p for p in getattr(g, 'geoms', [g]) if p.geom_type == 'Polygon' and p.area > .5]
