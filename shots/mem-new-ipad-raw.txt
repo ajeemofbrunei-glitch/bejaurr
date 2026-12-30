@@ -1,0 +1,60 @@
+ready after 18850 ms; most memory while loading 991 MB; at the end {"gpu-process":314,"renderer":978}
+0:172 2:347 4:479 6:575 8:595 10:800 12:757 14:834 16:916 18:975
+after clearing up {"usedSize":321000260,"totalSize":326905856} {"gpu-process":513,"renderer":891}
+canvases and pictures {"canvases":398,"canvasMB":125,"drawnShapesMB":20,"chunks":9683}
+all, MB 12421296
+6123768 657078 hidden (Compilation cache)
+3591346.9 410582 hidden (Bootstrapper)
+1672626.4 187757 hidden 1
+431626.9 89774 hidden <dummy>
+173274.6 13000 hidden (Builtins)
+151408.4 15460 hidden (GC roots)
+131767.4 10706 hidden (Client heap)
+97869.7 11804 hidden (Debugger)
+31269.3 2448 hidden (Micro tasks)
+9076.9 800 hidden (External strings)
+4873.1 352 hidden (Eternal handles)
+947.2 821977 array <dummy>
+336.8 78219 string <dummy>
+261.7 141083 object <dummy>
+187.2 56592 code <dummy>
+167.2 54702 closure <dummy>
+110.8 58740 regexp <dummy>
+100.8 20582 number <dummy>
+43.2 7 hidden (Code flusher)
+33.2 7564 native system / JSArrayBufferData
+21 985 undefined <dummy>
+13.9 182471 array (object elements)
+11.9 2297 undefined <dummy>
+11.8 1373 undefined <dummy>
+11.6 12614 shape <dummy>
+11.6 827 undefined <dummy>
+8.9 40355 symbol <dummy>
+8 12168 undefined <dummy>
+large pieces
+77.4 930 x 85 KB array <dummy>
+18.2 1 x 18647 KB hidden <dummy>
+18.2 1 x 18647 KB hidden (Builtins)
+18.2 1 x 18647 KB hidden (Builtins)
+18.2 1 x 18647 KB hidden (Builtins)
+18.2 1 x 18647 KB hidden (Builtins)
+18.2 1 x 18647 KB hidden (Builtins)
+18.2 1 x 18647 KB hidden (Builtins)
+18.2 1 x 18647 KB hidden (Builtins)
+18.2 1 x 18647 KB hidden (Builtins)
+18.2 1 x 18647 KB hidden (Builtins)
+18.2 1 x 18647 KB hidden (Builtins)
+18.2 1 x 18647 KB hidden (Builtins)
+18.2 1 x 18647 KB hidden (Builtins)
+18.2 1 x 18647 KB hidden (Builtins)
+18.2 1 x 18647 KB hidden <dummy>
+18.2 1 x 18647 KB hidden (Builtins)
+18.2 1 x 18647 KB hidden (Builtins)
+18.2 1 x 18647 KB hidden (Builtins)
+18.2 1 x 18647 KB hidden (Builtins)
+18.2 1 x 18647 KB hidden <dummy>
+18.2 1 x 18647 KB hidden (Builtins)
+18.2 1 x 18647 KB hidden (Builtins)
+18.2 1 x 18647 KB hidden (Builtins)
+18.2 1 x 18647 KB hidden (Builtins)
+plants and more {"lite":true,"thin":false,"gfx":1,"kids":712,"boxes":114516,"plants":"720029/542659600"}
