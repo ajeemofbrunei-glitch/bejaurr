@@ -1,0 +1,5 @@
+wide {"text":"Your device: Snapdragon 8 Elite (graphics: Adreno 830)","inSight":["Auto yes","Low yes","Medium yes","High* yes"],"card":[720,253]}
+upright {"text":"Your device: Snapdragon 8 Elite (graphics: Adreno 830)","inSight":["Auto yes","Low yes","Medium yes","High* yes"],"card":[362,517]}
+unfolded {"text":"Your device: Snapdragon 8 Elite (graphics: Adreno 830)","inSight":["Auto yes","Low yes","Medium yes","High* yes"],"card":[440,479]}
+small {"text":"Your device: Snapdragon 8 Elite (graphics: Adreno 830)","inSight":["Auto yes","Low yes","Medium yes","High* yes"],"card":[616,291]}
+[]
