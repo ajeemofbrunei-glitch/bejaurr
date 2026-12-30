@@ -1,3 +1,3 @@
-at https://bejaurr.ajeemofbrunei-9eb.workers.dev/?time=day&weather=clear&muted=1&graphics=fast {"smooth":true,"marks":245,"files":309}
-{"kmh":"64","road":"Jalan Tengah","trip":"Trip 0.2 km · avg 53 · max 64 km/h · hits 0","err":""}
+at https://bejaurr.ajeemofbrunei-9eb.workers.dev/?time=day&weather=clear&muted=1&gfxchip=Mali-G57%20MC2&gfxmem=4 {"smooth":true,"marks":245,"gfx":[1,1,"Mali-G57"],"menu":"Graphics: Auto (Medium)","news":true,"files":343}
+{"behind":["on",32],"kmh":"61","road":"Jalan Tengah","trip":"Trip 0.0 km · avg 34 · max 61 km/h · hits 0","err":""}
 page errors []
