@@ -31,3 +31,4 @@ Photos were only looked at (Wikimedia Commons, TripAdvisor). Spots and outlines:
 Not built: the teachers' union's brown pyramid (its look is known, its spot is not), the gold ribbed monument north of the mosque and the gold-domed jetty on Sungai Kedayan (no clear photo or point found).
 265 building names and the arch and the Council went into Find a place (tools/more_places.csv).
 
+Joined with the streets of the other districts (30 December, 11:45am): places/jangsak.js gives way to the mosque here, the RIPAS block at 68257,-31916 stands once and 17 m high as measured, and the Jangsak fence leaves the car park's way in free. Open: Google's heights say 24 m for the RIPAS block at 68175,-31923, which stands 9 m high here.
