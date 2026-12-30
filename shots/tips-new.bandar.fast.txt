@@ -1,0 +1,39 @@
+at [69189,-31297,-2.2]
+turn 0 main calls 452 tris 684519 | wholly hidden calls 452 tris 684519 | shadow calls 59 tris 171308 | by nearest distance [calls, tris, hidden calls] {"0-100":[84,348261,84],"1500+":[177,150895,177],"800-1500":[58,34283,58],"300-800":[69,96421,69],"100-300":[64,54659,64]}
+turn 1 main calls 341 tris 552654 | wholly hidden calls 341 tris 552654 | shadow calls 59 tris 171308 | by nearest distance [calls, tris, hidden calls] {"0-100":[78,345711,78],"1500+":[35,39156,35],"800-1500":[29,11460,29],"300-800":[130,79412,130],"100-300":[69,76915,69]}
+turn 2 main calls 316 tris 565971 | wholly hidden calls 316 tris 565971 | shadow calls 59 tris 171308 | by nearest distance [calls, tris, hidden calls] {"0-100":[81,340623,81],"300-800":[19,101586,19],"800-1500":[95,49441,95],"1500+":[77,36377,77],"100-300":[44,37944,44]}
+turn 3 main calls 277 tris 598639 | wholly hidden calls 277 tris 598639 | shadow calls 59 tris 171308 | by nearest distance [calls, tris, hidden calls] {"0-100":[79,341033,79],"1500+":[101,71436,101],"800-1500":[39,36037,39],"300-800":[37,118344,37],"100-300":[21,31789,21]}
+average of four directions, by maker: calls tris | hidden calls tris | beyond 800 m calls tris
+   places-town.js:48 28 113482 | 28 113482 | 2 945
+   index.html:1625 1 80000 | 1 80000 | 0 0
+   places-game.js:102 8 78596 | 8 78596 | 3 4622
+   cut<index.html:1654 70 77841 | 70 77841 | 42 34309
+   index.html:2149 inst 18 55047 | 18 55047 | 11 19574
+   index.html:2627 12 24576 | 12 24576 | 9 17408
+   places-bandar.js:336 inst 11 17607 | 11 17607 | 0 0
+   index.html:2821 14 16043 | 14 16043 | 0 0
+   places-bandar.js:336 6 14743 | 6 14743 | 0 0
+   ayer.js:99 8 14418 | 8 14418 | 3 2248
+   cut<index.html:2174 inst 2 12003 | 2 12003 | 1 183
+   index.html:1742 1 10386 | 1 10386 | 0 0
+   places-bandar.js:317 inst 2 9864 | 2 9864 | 0 0
+   ayer.js:99 inst 1 8504 | 1 8504 | 0 0
+   index.html:1654 6 8431 | 6 8431 | 1 1847
+   places-istana.js:32 9 8391 | 9 8391 | 9 8391
+   tamu.js:55 5 8166 | 5 8166 | 0 0
+   index.html:2230 inst 44 8144 | 44 8144 | 32 6636
+   index.html:3171 inst 2 7350 | 2 7350 | 0 0
+   cut<index.html:2553 inst 3 3720 | 3 3720 | 1 1602
+   civic-game.js:56 3 2117 | 3 2117 | 2 784
+   index.html:3209 23 2088 | 23 2088 | 0 0
+   index.html:2592 1 1920 | 1 1920 | 0 0
+   index.html:2939 2 1908 | 2 1908 | 0 0
+   tamu.js:111 inst 1 1650 | 1 1650 | 0 0
+   index.html:1518 1 1520 | 1 1520 | 0 0
+   index.html:2257 inst 6 1398 | 6 1398 | 5 1176
+   stations-game.js:143 5 1322 | 5 1322 | 1 393
+   index.html:1630 7 1158 | 7 1158 | 4 394
+   cut<index.html:2571 inst 0 1095 | 0 1095 | 0 1095
+   tamu.js:93 0 963 | 0 963 | 0 0
+   cut<index.html:2570 1 884 | 1 884 | 1 884
+[]
