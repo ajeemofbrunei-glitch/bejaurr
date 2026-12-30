@@ -5118,7 +5118,7 @@ $('bGfx').onclick = () => { if (!GFX) return pickGfx(S.gfx ? 0 : 1); closeSheet(
 // a phone short of memory can stop the 3D picture: the page goes white while the rest carries on. The drive waits, the picture comes back lighter,
 // and if the browser doesn't give it back in a few seconds, one tap reloads the game at the same place
 const GLOST = { on: false, was: false, t: 0, n: 0 };
-const lightenGfx = () => setGfx(THIN || GLOST.n ? 2 : Math.max(1, S.gfx)); // with smaller shadows (shadowSize). Not kept as the player's own choice
+const lightenGfx = () => setGfx(THIN || GLOST.n && !S.gfxSet ? 2 : Math.max(1, S.gfx)); // with smaller shadows (shadowSize). Not kept as the player's own choice
 const glostAsk = () => { $('glostH').textContent = 'The picture stopped'; $('glostT').textContent = (inGarage ? '' : 'Your drive is saved. ') + 'Closing other tabs and apps helps.'; $('glostGo').hidden = false; };
 // not given back, or taken again and again: the game starts itself over at the same place. At most twice in three minutes, so that a phone that can't hold the picture isn't kept going round; then the button is there
 const glostOver = () => { if (!GLOST.on || document.hidden) return; let L = []; try { L = JSON.parse(sessionStorage.getItem('bejaurr.over') || '[]').filter(t => Date.now() - t < 18e4); if (L.length >= 2) return glostAsk(); sessionStorage.setItem('bejaurr.over', JSON.stringify([...L, Date.now()])); } catch (_) { return glostAsk(); }
