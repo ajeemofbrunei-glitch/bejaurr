@@ -1536,7 +1536,10 @@ const densify = (pts, step) => { const out = [pts[0]]; for (let i = 1; i < pts.l
 // ---------- renderer and scene ----------
 const canvas = $('c');
 // Safari sometimes has no 3D picture to give for a moment, right after it closed one. So the game asks again for a few seconds, then for a simpler one, then starts itself over once
-let renderer; for (let n = 0, bad; !renderer; n++) { try { renderer = new THREE.WebGLRenderer({ canvas, antialias: n < 3 && !THIN, logarithmicDepthBuffer: true, powerPreference: n < 3 ? 'high-performance' : 'default' }); } catch (e) { bad = e; }
+// It asks for the picture itself and hands it to three.js: a three.js that fails half made keeps listening, and broke when a later picture was given back. noGL: the browser's own words for why, for the error report
+let noGL = ''; canvas.addEventListener('webglcontextcreationerror', e => { noGL = String(e.statusMessage || '').slice(0, 90); }); canvas.addEventListener('webglcontextlost', e => e.preventDefault()); // one that is gone at once may still come back
+let renderer; for (let n = 0, bad; !renderer; n++) { try { const o = { alpha: false, depth: true, stencil: true, antialias: n < 3 && !THIN, premultipliedAlpha: true, preserveDrawingBuffer: false, powerPreference: n < 3 ? 'high-performance' : 'default' }, context = canvas.getContext('webgl2', o) || canvas.getContext('webgl', o);
+    if (!context || context.isContextLost()) throw new Error('Error creating WebGL context' + (context ? ': gone at once' : noGL ? ': ' + noGL : '')); renderer = new THREE.WebGLRenderer({ canvas, context, logarithmicDepthBuffer: true }); } catch (e) { bad = e; }
   if (renderer) break; if (n < 5) { if (n) $('load').textContent = 'Waiting for the 3D picture…'; await new Promise(r => setTimeout(r, 500 + n * 500)); continue; }
   let again = 0; try { again = +sessionStorage.getItem('bejaurr.nogl') || 0; sessionStorage.setItem('bejaurr.nogl', Date.now()); } catch (_) { again = Date.now(); } if (Date.now() - again > 12e4) { location.reload(); await new Promise(() => {}); }
   noStart('This browser can\'t show 3D pictures right now. Close other tabs and try again. If it stays like this, close the browser fully and open it again.', bad); }
