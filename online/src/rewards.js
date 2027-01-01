@@ -1,5 +1,6 @@
 // The rewards for the truck deliveries: game money, which stores were done on which day, and what was bought with it. Kept with the player's account.
-// Game money is earned by driving. It has nothing to do with BND or with orders.js: it can't be bought, sent to someone or changed into real money.
+// Game money is earned by driving. It has nothing to do with BND or with orders.js: it can't be bought or changed into real money.
+// A player can give some of it to a friend, a pembarian (GIFT below). That makes no new money: what one gets, the other has given.
 // The one other way: the game's owner can fill the money of their own player on the admin page (fill below), to try everything. Nothing in the game or at /account/ can do that.
 // The days are Brunei's (UTC+8), by the server's clock, so the date on a phone doesn't matter.
 export const PLAN = [['mcdKB'], ['mcdSeria'], ['mcdGadong'], ['mcdJer'], ['mcdTilong'], ['mcdAirport', 'mcdLambak'], []]; // Monday to Sunday; Sunday is for one store missed that week
@@ -18,10 +19,12 @@ export const KATOK = { pay: 5, day: 3 };
 export const TOLL = 3;
 // ---- Brunei's EES at Sungai Tujoh, taken once, on the way out ($3, as for a real car one way; owner, 28 December 2026: "make it cheap")
 export const EES = 3;
+// ---- pembarian: money given to a friend, in whole dollars. So much a day at most, given and received, so that a few extra names don't make the prices in the shop meaningless
+export const GIFT = { give: 100, get: 200 };
 // what the owner's player is filled up to: more than all of PRICE together
 export const FULL = 10000;
 import { HORNS } from './core.js';
-const TABLES = ['rwtoll', 'rwkjob', 'rwkday', 'rw', 'rwjob', 'rwday', 'rwhave', 'rwev', 'rwcall', 'rwhelp'];
+const TABLES = ['rwtoll', 'rwkjob', 'rwkday', 'rw', 'rwjob', 'rwday', 'rwhave', 'rwev', 'rwcall', 'rwhelp', 'rwgift'];
 const KM = { mcdKB: 96, mcdSeria: 82, mcdGadong: 16, mcdJer: 3.1, mcdTilong: 23, mcdAirport: 19, mcdLambak: 18 }; // the way by road from Bandtree
 const least = store => KM[store] * 1000 / 28 * .8 * 1000; // ms: the truck does 28 m/s at most, so a delivery much quicker than that was not driven
 export const dayOf = t => Math.floor((t + 8 * 3600e3) / 864e5), weekday = d => (d + 3) % 7; // day 0, 1 January 1970, was a Thursday; 0 is Monday
@@ -49,7 +52,19 @@ export class RewardStore {
     sql.exec('CREATE TABLE IF NOT EXISTS rwkday (acc TEXT, job TEXT, day INTEGER, pay INTEGER, stars INTEGER, PRIMARY KEY (acc, job))');
     sql.exec('CREATE TABLE IF NOT EXISTS rwev (acc TEXT, store TEXT, day INTEGER, kind TEXT, helped INTEGER, PRIMARY KEY (acc, store, day))'); // the surprise of a day's delivery: starting again brings the same one, so nobody can pick
     sql.exec('CREATE TABLE IF NOT EXISTS rwcall (acc TEXT PRIMARY KEY, id TEXT, x REAL, y REAL, t INTEGER, store TEXT, day INTEGER, by TEXT)'); // who is waiting for a friend, and where. store is empty for a delivery without pay
-    sql.exec('CREATE TABLE IF NOT EXISTS rwhelp (acc TEXT, friend TEXT, day INTEGER, PRIMARY KEY (acc, friend, day))'); }
+    sql.exec('CREATE TABLE IF NOT EXISTS rwhelp (acc TEXT, friend TEXT, day INTEGER, PRIMARY KEY (acc, friend, day))');
+    sql.exec('CREATE TABLE IF NOT EXISTS rwgift (k INTEGER PRIMARY KEY AUTOINCREMENT, acc TEXT, frm TEXT, who TEXT, id TEXT, pay INTEGER, day INTEGER, seen INTEGER, UNIQUE (frm, id))'); // pembarian: acc got it from frm, whose name was who. seen: 1 once their game has told them
+    sql.exec('CREATE INDEX IF NOT EXISTS rwgiftnew ON rwgift (acc) WHERE seen = 0'); sql.exec('CREATE INDEX IF NOT EXISTS rwgiftday ON rwgift (day, frm, acc)'); }
+  // ---- pembarian. me: { id, name }, to: the friend's account (worker.js has checked that they are friends)
+  gaveOn(acc, day) { return this.rows('SELECT SUM(pay) AS n FROM rwgift WHERE day = ? AND frm = ?', day, acc)[0].n || 0; }
+  gotOn(acc, day) { return this.rows('SELECT SUM(pay) AS n FROM rwgift WHERE day = ? AND acc = ?', day, acc)[0].n || 0; }
+  gift(me, to, b, now) { const id = String(b.id || '').slice(0, 20), n = b.n, day = dayOf(now), st = () => this.state(me.id, now); if (!id) return { error: 'id' };
+    const old = this.rows('SELECT pay FROM rwgift WHERE frm = ? AND id = ?', me.id, id)[0]; if (old) return { gave: old.pay, again: true, state: st() }; // asked twice, on a weak signal: given once
+    if (!Number.isInteger(n) || n < 1 || n > GIFT.give) return { error: 'amount' }; if (this.money(me.id) < n) return { error: 'money', state: st() };
+    if (this.gaveOn(me.id, day) + n > GIFT.give) return { error: 'day', state: st() }; const room = GIFT.get - this.gotOn(to, day); if (n > room) return { error: 'full', room: Math.max(0, room), state: st() };
+    this.sql.exec('INSERT INTO rwgift (acc, frm, who, id, pay, day, seen) VALUES (?, ?, ?, ?, ?, ?, 0)', to, me.id, me.name, id, n, day); this.add(me.id, -n); this.add(to, n); return { gave: n, state: st() }; }
+  // what this player hasn't been told about yet; it goes out with the friends list
+  gifts(acc) { return this.rows('SELECT k, who AS name, pay FROM rwgift WHERE acc = ? AND seen = 0 ORDER BY k LIMIT 20', acc); }
   // the surprise for this delivery: drawn once, then kept. want: only a test server passes it on
   event(acc, store, day, want) { if (want !== undefined) { this.sql.exec('INSERT OR REPLACE INTO rwev VALUES (?, ?, ?, ?, 0)', acc, store, day, own(EVENT.kinds, want) ? want : ''); }
     const r = this.rows('SELECT kind FROM rwev WHERE acc = ? AND store = ? AND day = ?', acc, store, day)[0]; if (r) return r.kind;
@@ -73,16 +88,17 @@ export class RewardStore {
   open(acc, day) { const wd = weekday(day), week = this.rows('SELECT store, day FROM rwday WHERE acc = ? AND day >= ? AND day <= ?', acc, day - wd, day), today = week.filter(r => r.day === day).map(r => r.store);
     if (wd < 6) return PLAN[wd].filter(s => !today.includes(s)); return today.length ? [] : Object.keys(PAY).filter(s => !week.some(r => r.store === s)); }
   state(acc, now) { const day = dayOf(now), stores = this.rows('SELECT DISTINCT store FROM rwday WHERE acc = ?', acc).map(r => r.store);
-    return { money: this.money(acc), have: this.have(acc), stores, truck: stores.length >= Object.keys(PAY).length, day: weekday(day), open: this.open(acc, day), paid: this.rows('SELECT store FROM rwday WHERE acc = ? AND day = ?', acc, day).map(r => r.store), pay: PAY, price: PRICE, sets: SET, plan: PLAN, event: EVENT, ...(this.boss(acc) ? { boss: true } : {}), toll: TOLL, ees: EES, katok: { pay: KATOK.pay, left: this.left(acc, day) } }; }
+    return { money: this.money(acc), have: this.have(acc), stores, truck: stores.length >= Object.keys(PAY).length, day: weekday(day), open: this.open(acc, day), paid: this.rows('SELECT store FROM rwday WHERE acc = ? AND day = ?', acc, day).map(r => r.store), pay: PAY, price: PRICE, sets: SET, plan: PLAN, event: EVENT, ...(this.boss(acc) ? { boss: true } : {}), toll: TOLL, ees: EES, gift: { left: Math.max(0, GIFT.give - this.gaveOn(acc, day)), ...GIFT }, katok: { pay: KATOK.pay, left: this.left(acc, day) } }; }
   // how many nasi katok deliveries still pay on this day
   left(acc, day) { return Math.max(0, KATOK.day - this.rows('SELECT COUNT(*) AS n FROM rwkday WHERE acc = ? AND day = ?', acc, day)[0].n); }
   have(acc) { return this.rows('SELECT item FROM rwhave WHERE acc = ?', acc).map(r => r.item); }
   drop(acc) { for (const t of TABLES) this.sql.exec(`DELETE FROM ${t} WHERE acc = ?`, acc); }
   // everything goes over when a player takes a new name, which makes a new account
-  move(from, to) { if (from === to || this.rows('SELECT 1 FROM rw WHERE acc = ? UNION SELECT 1 FROM rwhave WHERE acc = ?', to, to).length) return false; this.drop(to); for (const t of TABLES) this.sql.exec(`UPDATE ${t} SET acc = ? WHERE acc = ?`, to, from); return true; }
+  move(from, to) { if (from === to || this.rows('SELECT 1 FROM rw WHERE acc = ? UNION SELECT 1 FROM rwhave WHERE acc = ?', to, to).length) return false; this.drop(to); for (const t of TABLES) this.sql.exec(`UPDATE ${t} SET acc = ? WHERE acc = ?`, to, from); this.sql.exec('UPDATE rwgift SET frm = ? WHERE frm = ?', to, from); return true; }
   handle(op, acc, b, now) {
     const st = () => this.state(acc, now);
     if (op === 'rewards') return st();
+    if (op === 'rewardGiftSeen') { if (!Number.isInteger(b.k)) return { error: 'k' }; this.sql.exec('UPDATE rwgift SET seen = 1 WHERE acc = ? AND seen = 0 AND k <= ?', acc, b.k); return { ok: true, state: st() }; }
     if (op === 'rewardStart') { if (!own(PAY, b.store)) return { error: 'store' }; const day = dayOf(now); if (!this.open(acc, day).includes(b.store)) return { error: 'notoday', state: st() };
       const id = [...crypto.getRandomValues(new Uint8Array(8))].map(x => x.toString(16).padStart(2, '0')).join(''); this.sql.exec('INSERT OR REPLACE INTO rwjob VALUES (?, ?, ?, ?, ?)', acc, id, b.store, day, now); return { job: id, pay: PAY[b.store], ev: this.event(acc, b.store, day, b.ev) }; }
     if (op === 'rewardDone') { const id = String(b.job || ''), old = this.rows('SELECT pay FROM rwday WHERE acc = ? AND job = ?', acc, id)[0]; if (old) return { paid: old.pay, state: st() }; // asked twice, on a weak signal: paid once

@@ -1,6 +1,6 @@
-// Rewards for the truck deliveries: what this player has earned and bought, as the server says (online/src/rewards.js). Loaded with the deliveries only (questOK in index.html).
-// Game money only: it is earned by driving and has nothing to do with BND, mine-pay.js or the photo orders. The screens are in quests-game.js, and in styles.js and mods.js in My garage.
-window.BEJ_REWARDS = (() => {
+// Rewards for the truck deliveries: what this player has earned and bought, as the server says (online/src/rewards.js). BEJ_REWARDS is there with the deliveries only (questOK in index.html); BEJ_PURSE always, for pembarian in the friends list.
+// Game money only: it is earned by driving, or given by a friend (pembarian), and has nothing to do with BND, mine-pay.js or the photo orders. The screens are in quests-game.js, and in styles.js and mods.js in My garage.
+window.BEJ_PURSE = (() => {
   // the plan, pay and prices to show before the server has answered; the server's own list decides. online/test/rewards-api.mjs checks that the two are the same
   const PLAN = [['mcdKB'], ['mcdSeria'], ['mcdGadong'], ['mcdJer'], ['mcdTilong'], ['mcdAirport', 'mcdLambak'], []], PAY = { mcdKB: 150, mcdSeria: 100, mcdGadong: 30, mcdJer: 15, mcdTilong: 35, mcdAirport: 30, mcdLambak: 30 };
   const PRICE = { plate: 900, stripes: 100, ombak: 100, kotak: 100, kilat: 100, api: 100, race: 200, carbon: 200, belukar: 200, rimba: 200, harimau: 200, songket: 300, senja: 300, batik: 300, simpur: 300, galaksi: 300, rfive: 100, rsteel: 100, rmulti: 150, rmesh: 150, rmag: 150, rsix: 150, rturbo: 200, rdish: 200, rwire: 200, rbead: 200, rgold: 300, rwireg: 300, slip: 100, sduck: 150, sroof: 150, sbar: 200, swing: 250, sgt: 400, tblue: 200, tpurple: 200, hslight: 100, hlow: 200, hlift: 300, fkit: 150, kkit: 100, bkit: 150, fbar: 150, kstep: 100, brear: 150, kapcai: 5, bulb: 10, classic: 15, cruiser: 20, lorry: 25, gmelody: 30, gtelolet: 35, gcuca: 40 }; const SET = { kit: 350, steel: 350 }; // a whole body kit
@@ -27,5 +27,11 @@ window.BEJ_REWARDS = (() => {
     async done(job, stars, less, k) { if (M.id !== id()) { M = { id: id() }; } M.wait = [...(M.wait || []).filter(w => w.job !== job), { job, stars, ...(less ? { less: 1 } : {}), ...(k ? { k } : {}) }].slice(-5); keep(); try { const r = await post(k ? 'rewardKatokDone' : 'rewardDone', { job, stars, ...(less ? { less: 1 } : {}) }); M.wait = M.wait.filter(w => w.job !== job); keep(); take(r.state); return r; } catch (_) { return { wait: true }; } },
     // the toll on the way to Miri (border-game.js). Not kept for later when the signal is gone: then that trip is free
     get toll() { return (st() || {}).toll || TOLL; }, get ees() { return (st() || {}).ees || EES; }, async payEes() { const id = Math.random().toString(36).slice(2, 12); try { const r = await post('rewardEes', { id }); take(r.state); return r; } catch (_) { return { error: 'net' }; } }, async payToll() { const id = Math.random().toString(36).slice(2, 12); try { const r = await post('rewardToll', { id }); take(r.state); return r; } catch (_) { return { error: 'net' }; } },
+    // pembarian: { left: what can still be given today, give, get } or null on a server that doesn't know it yet
+    get gift() { const g = (st() || {}).gift; return g ? M.at === dayNo() ? g : { ...g, left: g.give } : null; },
+    // the same id again after a lost answer, so that it is never given twice
+    async give(name, n) { const w = name + '.' + n; if (!R.gid || R.gid.w !== w || Date.now() - R.gid.t > 3e5) R.gid = { w, t: Date.now(), id: Math.random().toString(36).slice(2, 12) }; try { const r = await post('rewardGift', { name, n, id: R.gid.id }); R.gid = null; take(r.state); return r; } catch (_) { return { error: 'net' }; } },
+    async giftSeen(k) { try { const r = await post('rewardGiftSeen', { k }); take(r.state); } catch (_) {} }, // not told: the server says it again next time
     async buy(item) { try { const r = await post('rewardBuy', { item }); take(r.state); return r; } catch (_) { return { error: 'net' }; } } };
   R.load(); return R; })();
+if (window.BEJ_TRUCK) window.BEJ_REWARDS = window.BEJ_PURSE; // the shop, the tolls and the rest of the rewards come with the deliveries; without them only the friends list uses this file

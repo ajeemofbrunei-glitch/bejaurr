@@ -262,6 +262,9 @@ export class Accounts extends DurableObject {
     if (op.startsWith('help')) return this.helpOp(op, row, b, now);
     if (op.startsWith('reward')) { const t = this.env.DEV === '1' ? Number(b.now) || now + (Number(this.env.CLOCK) || 0) * 3600e3 : now; // on a test server the clock can be set
       if (op === 'rewardMove') { const from = await this.check(b.from); if (from) this.rw.move(from.id, k.id); return this.rw.state(k.id, t); }
+      // a pembarian, for a friend only. Their game is told at once if they are on the road, and otherwise hears it with its next friends list
+      if (op === 'rewardGift') { const them = [...this.sql.exec('SELECT id, name FROM acc WHERE name = ?', String(b.name || ''))][0]; if (!them || them.id === k.id || !this.friendNames(k.id).includes(them.name)) return { error: 'notfriend' };
+        const r = this.rw.gift(row, them.id, b, t); if (r.gave && !r.again) await this.tell([them.name], { t: 'gf' }).catch(() => {}); return r; }
       if (this.env.DEV !== '1') delete b.ev; return this.rw.handle(op, k.id, b, t); }
     if (op === 'open') { this.sql.exec('UPDATE acc SET seen = ? WHERE id = ?', now, k.id); return { name: row.name, car: row.car, col: row.col }; }
     if (op === 'save') { const c = cleanCar(b.car, b.col); this.sql.exec('UPDATE acc SET car = ?, col = ?, seen = ? WHERE id = ?', c.car, c.col, now, k.id); return { ok: true, ...c }; }
@@ -281,7 +284,7 @@ export class Accounts extends DurableObject {
   friendOp(op, me, b, now) {
     const list = () => ({ me: me.name, friends: this.friendNames(me.id).map(name => ({ name })),
       incoming: [...this.sql.exec('SELECT acc.name AS name FROM fr JOIN acc ON acc.id = fr.a WHERE fr.b = ? AND fr.ok = 0', me.id)].map(r => r.name),
-      outgoing: [...this.sql.exec('SELECT acc.name AS name FROM fr JOIN acc ON acc.id = fr.b WHERE fr.a = ? AND fr.ok = 0', me.id)].map(r => r.name), ...this.convoyInfo(me.id) });
+      outgoing: [...this.sql.exec('SELECT acc.name AS name FROM fr JOIN acc ON acc.id = fr.b WHERE fr.a = ? AND fr.ok = 0', me.id)].map(r => r.name), ...this.convoyInfo(me.id), gifts: this.rw.gifts(me.id) });
     if (op === 'friends') return list();
     const them = [...this.sql.exec('SELECT id, name FROM acc WHERE name = ?', String(b.name || '').trim())][0];
     if (!them) return { error: 'noplayer' }; if (them.id === me.id) return { error: 'self' };
