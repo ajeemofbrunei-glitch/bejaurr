@@ -19,8 +19,8 @@ export const KATOK = { pay: 5, day: 3 };
 export const TOLL = 3;
 // ---- Brunei's EES at Sungai Tujoh, taken once, on the way out ($3, as for a real car one way; owner, 28 December 2026: "make it cheap")
 export const EES = 3;
-// ---- pembarian: money given to a friend, in whole dollars. So much a day at most, given and received, so that a few extra names don't make the prices in the shop meaningless
-export const GIFT = { give: 100, get: 200 };
+// ---- pembarian: money given to a friend, in whole dollars. So much in all for each friend, and no limit by the day (owner, 1 January 2027)
+export const GIFT = { each: 100 };
 // what the owner's player is filled up to: more than all of PRICE together
 export const FULL = 10000;
 import { HORNS } from './core.js';
@@ -54,14 +54,14 @@ export class RewardStore {
     sql.exec('CREATE TABLE IF NOT EXISTS rwcall (acc TEXT PRIMARY KEY, id TEXT, x REAL, y REAL, t INTEGER, store TEXT, day INTEGER, by TEXT)'); // who is waiting for a friend, and where. store is empty for a delivery without pay
     sql.exec('CREATE TABLE IF NOT EXISTS rwhelp (acc TEXT, friend TEXT, day INTEGER, PRIMARY KEY (acc, friend, day))');
     sql.exec('CREATE TABLE IF NOT EXISTS rwgift (k INTEGER PRIMARY KEY AUTOINCREMENT, acc TEXT, frm TEXT, who TEXT, id TEXT, pay INTEGER, day INTEGER, seen INTEGER, UNIQUE (frm, id))'); // pembarian: acc got it from frm, whose name was who. seen: 1 once their game has told them
-    sql.exec('CREATE INDEX IF NOT EXISTS rwgiftnew ON rwgift (acc) WHERE seen = 0'); sql.exec('CREATE INDEX IF NOT EXISTS rwgiftday ON rwgift (day, frm, acc)'); }
+    sql.exec('CREATE INDEX IF NOT EXISTS rwgiftnew ON rwgift (acc) WHERE seen = 0'); sql.exec('DROP INDEX IF EXISTS rwgiftday'); } // that one was for a limit by the day
   // ---- pembarian. me: { id, name }, to: the friend's account (worker.js has checked that they are friends)
-  gaveOn(acc, day) { return this.rows('SELECT SUM(pay) AS n FROM rwgift WHERE day = ? AND frm = ?', day, acc)[0].n || 0; }
-  gotOn(acc, day) { return this.rows('SELECT SUM(pay) AS n FROM rwgift WHERE day = ? AND acc = ?', day, acc)[0].n || 0; }
+  gaveTo(acc, to) { return this.rows('SELECT SUM(pay) AS n FROM rwgift WHERE frm = ? AND acc = ?', acc, to)[0].n || 0; }
+  gave(acc) { return Object.fromEntries(this.rows('SELECT acc.name AS name, SUM(g.pay) AS n FROM rwgift g JOIN acc ON acc.id = g.acc WHERE g.frm = ? GROUP BY g.acc', acc).map(r => [r.name, r.n])); } // { a friend's name now: all they have had from this player }
   gift(me, to, b, now) { const id = String(b.id || '').slice(0, 20), n = b.n, day = dayOf(now), st = () => this.state(me.id, now); if (!id) return { error: 'id' };
     const old = this.rows('SELECT pay FROM rwgift WHERE frm = ? AND id = ?', me.id, id)[0]; if (old) return { gave: old.pay, again: true, state: st() }; // asked twice, on a weak signal: given once
-    if (!Number.isInteger(n) || n < 1 || n > GIFT.give) return { error: 'amount' }; if (this.money(me.id) < n) return { error: 'money', state: st() };
-    if (this.gaveOn(me.id, day) + n > GIFT.give) return { error: 'day', state: st() }; const room = GIFT.get - this.gotOn(to, day); if (n > room) return { error: 'full', room: Math.max(0, room), state: st() };
+    if (!Number.isInteger(n) || n < 1 || n > GIFT.each) return { error: 'amount' }; if (this.money(me.id) < n) return { error: 'money', state: st() };
+    const left = Math.max(0, GIFT.each - this.gaveTo(me.id, to)); if (n > left) return { error: 'each', left, state: st() };
     this.sql.exec('INSERT INTO rwgift (acc, frm, who, id, pay, day, seen) VALUES (?, ?, ?, ?, ?, ?, 0)', to, me.id, me.name, id, n, day); this.add(me.id, -n); this.add(to, n); return { gave: n, state: st() }; }
   // what this player hasn't been told about yet; it goes out with the friends list
   gifts(acc) { return this.rows('SELECT k, who AS name, pay FROM rwgift WHERE acc = ? AND seen = 0 ORDER BY k LIMIT 20', acc); }
@@ -88,7 +88,7 @@ export class RewardStore {
   open(acc, day) { const wd = weekday(day), week = this.rows('SELECT store, day FROM rwday WHERE acc = ? AND day >= ? AND day <= ?', acc, day - wd, day), today = week.filter(r => r.day === day).map(r => r.store);
     if (wd < 6) return PLAN[wd].filter(s => !today.includes(s)); return today.length ? [] : Object.keys(PAY).filter(s => !week.some(r => r.store === s)); }
   state(acc, now) { const day = dayOf(now), stores = this.rows('SELECT DISTINCT store FROM rwday WHERE acc = ?', acc).map(r => r.store);
-    return { money: this.money(acc), have: this.have(acc), stores, truck: stores.length >= Object.keys(PAY).length, day: weekday(day), open: this.open(acc, day), paid: this.rows('SELECT store FROM rwday WHERE acc = ? AND day = ?', acc, day).map(r => r.store), pay: PAY, price: PRICE, sets: SET, plan: PLAN, event: EVENT, ...(this.boss(acc) ? { boss: true } : {}), toll: TOLL, ees: EES, gift: { left: Math.max(0, GIFT.give - this.gaveOn(acc, day)), ...GIFT }, katok: { pay: KATOK.pay, left: this.left(acc, day) } }; }
+    return { money: this.money(acc), have: this.have(acc), stores, truck: stores.length >= Object.keys(PAY).length, day: weekday(day), open: this.open(acc, day), paid: this.rows('SELECT store FROM rwday WHERE acc = ? AND day = ?', acc, day).map(r => r.store), pay: PAY, price: PRICE, sets: SET, plan: PLAN, event: EVENT, ...(this.boss(acc) ? { boss: true } : {}), toll: TOLL, ees: EES, gift: { ...GIFT, gave: this.gave(acc) }, katok: { pay: KATOK.pay, left: this.left(acc, day) } }; }
   // how many nasi katok deliveries still pay on this day
   left(acc, day) { return Math.max(0, KATOK.day - this.rows('SELECT COUNT(*) AS n FROM rwkday WHERE acc = ? AND day = ?', acc, day)[0].n); }
   have(acc) { return this.rows('SELECT item FROM rwhave WHERE acc = ?', acc).map(r => r.item); }

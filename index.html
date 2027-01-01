@@ -885,7 +885,7 @@ window.BEJ_FILES = /*files*/
 "posts/ujong.js":"0d2a80994de4",
 "posts/wharf.js":"db56052d0a13",
 "quests-game.js":"2e26aabe65da",
-"rewards.js":"ccdea5de075f",
+"rewards.js":"0916d3df7c66",
 "road-engine.js":"b7fd278d670f",
 "roads3-game.js":"96a0f3275f33",
 "signs-game.js":"6ed17f50317a",
@@ -3858,7 +3858,7 @@ let route = null, routeDirty = true; document.body.classList.add('ingarage');
 const NEWS = [
   { v: '2027-01-01a', date: '1 Jan 2027', title: 'Pembarian: give money to friends', items: [
     'Open Friends and tap the gift beside a friend to give them some of your Bejaurr money.',
-    'You can give up to $100 a day. Your friend sees who it came from, even if they were offline.',
+    'You can give each friend up to $100 in all. Your friend sees who it came from, even if they were offline.',
     'It is game money only, and a pembarian can\'t be taken back.'] },
   { v: '2026-12-31a', date: '31 Dec 2026', title: 'Steadier on iPads and phones', items: [
     'If your phone or iPad stops the 3D picture, the game brings it back by itself and you carry on from the same spot.',
@@ -5863,14 +5863,14 @@ const MP = (() => {
     const how = f => cold() ? 'Can\'t check now, no signal' : f.online ? 'Online, near ' + near(f.x, f.y) : f.st === 'on' ? 'Online, not on the map' : f.st === 'away' ? 'Away' : 'Offline';
     // pembarian: Bejaurr money given to a friend. The rules are in online/src/rewards.js (GIFT); purse() is null until the server has answered, or on a server from before this. It is there without the deliveries too (a phone without the Jerudong download)
     const GIFT = document.querySelector('.gvH svg').outerHTML, purse = () => { const W = window.BEJ_PURSE; return W && W.s && W.gift ? W : null; }; let gvTo = '', gvBusy = false, gvW = null;
-    const gvN = () => /^\d{1,3}$/.test($('gvIn').value.trim()) ? +$('gvIn').value : 0, gvMost = W => Math.min(W.money, W.gift.left);
-    const gvDraw = () => { const W = purse(); if (!W) return; const n = gvN(), most = gvMost(W); $('gvWho').textContent = gvTo; $('gvHave').textContent = `You have $${W.money}. You can give ${W.gift.left === W.gift.give ? 'up to' : 'another'} $${W.gift.left} today.`;
+    const gvN = () => /^\d{1,3}$/.test($('gvIn').value.trim()) ? +$('gvIn').value : 0, gvLeft = W => W.gift.left(gvTo), gvMost = W => Math.min(W.money, W.gift.left(gvTo));
+    const gvDraw = () => { const W = purse(); if (!W) return; const n = gvN(), most = gvMost(W); $('gvWho').textContent = gvTo; $('gvHave').textContent = `You have $${W.money}. ` + (gvLeft(W) === W.gift.each ? `You can give ${gvTo} up to $${W.gift.each} in all.` : gvLeft(W) ? `You can give ${gvTo} another $${gvLeft(W)}.` : `${gvTo} has had the full $${W.gift.each} from you.`);
       $('gvAmt').innerHTML = [5, 10, 20, 50, 100].map(a => `<button type="button" data-n="${a}"${a === n ? ' class="on" aria-pressed="true"' : ''}${a > most ? ' disabled' : ''}>$${a}</button>`).join(''); $('gvGo').disabled = gvBusy || n < 1 || n > most; $('gvGo').textContent = gvBusy ? 'Giving...' : n ? 'Give $' + n : 'Pick an amount';
-      if (!gvBusy && n > most) $('gvMsg').textContent = n > W.money ? 'You have $' + W.money + '. Deliveries earn more.' : 'You can give another $' + W.gift.left + ' today.'; };
-    const giveTo = name => { gvTo = name; $('gvIn').value = ''; $('gvMsg').textContent = ''; const W = purse(); if (!W) return; if (!gvMost(W)) $('gvMsg').textContent = W.money ? 'You have given all you can today. Come back tomorrow.' : 'You have no Bejaurr money yet. ' + (window.BEJ_REWARDS ? 'Tap the truck button to earn some.' : 'Deliveries earn it: they come with the Jerudong area.'); gvDraw(); tab('give'); W.load().then(gvDraw); };
+      if (!gvBusy && n > most) $('gvMsg').textContent = n > W.money ? 'You have $' + W.money + '. Deliveries earn more.' : gvLeft(W) ? 'You can give ' + gvTo + ' another $' + gvLeft(W) + '.' : ''; };
+    const giveTo = name => { gvTo = name; $('gvIn').value = ''; $('gvMsg').textContent = ''; const W = purse(); if (!W) return; if (!W.money) $('gvMsg').textContent = 'You have no Bejaurr money yet. ' + (window.BEJ_REWARDS ? 'Tap the truck button to earn some.' : 'Deliveries earn it: they come with the Jerudong area.'); gvDraw(); tab('give'); W.load().then(gvDraw); };
     $('gvAmt').onclick = e => { const t = e.target.closest('button'); if (t) { $('gvIn').value = t.dataset.n; $('gvMsg').textContent = ''; gvDraw(); } }; $('gvIn').oninput = () => { $('gvMsg').textContent = ''; gvDraw(); }; $('gvIn').addEventListener('keydown', e => e.stopPropagation()); $('gvBack').onclick = () => { $('gvIn').blur(); tab('list'); };
     $('gvGo').onclick = async () => { const W = purse(), n = gvN(), to = gvTo; if (!W || gvBusy || !n) return; gvBusy = true; $('gvMsg').textContent = ''; gvDraw(); const r = await W.give(to, n); gvBusy = false; if (r.gave) { toast('Pembarian: you gave ' + to + ' $' + r.gave + '.', 4); if (gvTo === to) { $('gvIn').value = ''; $('gvIn').blur(); tab('list'); } draw(); return; } gvDraw(); if (gvTo !== to) return;
-      $('gvMsg').textContent = r.error === 'net' ? 'No answer from the server. Tap Give again: it is never taken twice.' : r.error === 'money' ? 'You don\'t have that much.' : r.error === 'day' ? 'You can give another $' + W.gift.left + ' today.' : r.error === 'full' ? to + (r.room ? ' can only get another $' + r.room + ' today.' : ' has had all they can get today. Try tomorrow.') : r.error === 'notfriend' ? 'You can only give to friends.' : 'That didn\'t work. Try again later.'; };
+      $('gvMsg').textContent = r.error === 'net' ? 'No answer from the server. Tap Give again: it is never taken twice.' : r.error === 'money' ? 'You don\'t have that much.' : r.error === 'each' ? to + (r.left ? ' can only get another $' + r.left + ' from you.' : ' has had the full $' + W.gift.each + ' from you.') : r.error === 'notfriend' ? 'You can only give to friends.' : 'That didn\'t work. Try again later.'; };
     // money that came from friends: said once, and told to the server so that it isn't said again
     // It waits until the game is on the screen and no other message is showing, and counts as said once it has stood there for 3 seconds
     const gvTold = new Set(); let gvNew = [], gvT = 0;
